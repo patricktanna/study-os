@@ -174,6 +174,20 @@ export function emptyFeed(): string {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Termtrail//Term feed//TH", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${esc(APP_NAME)}`, "END:VCALENDAR"].join("\r\n") + "\r\n";
 }
 
+/** Her current address answers with an empty calendar from now on (subscribed apps clear their copy). */
+function revokeFeedToken(db: DB, userId: string): void {
+  const old = (db.prepare("SELECT token FROM calendar_feeds WHERE user_id = ?").get(userId) as { token: string } | undefined)?.token;
+  if (old) db.prepare("INSERT OR REPLACE INTO calendar_feeds_revoked (token_hash, revoked_at) VALUES (?, datetime('now'))").run(hashOf(old));
+}
+
+/** "Turn off" (and a reset of the account): the address is revoked and she has no feed. */
+export function turnOffCalendarFeed(db: DB, userId: string): void {
+  db.transaction(() => {
+    revokeFeedToken(db, userId);
+    db.prepare("DELETE FROM calendar_feeds WHERE user_id = ?").run(userId);
+  })();
+}
+
 /** The routes she manages her feed with (signed in). */
 export function createCalendarFeedRouter(db: DB): Router {
   const router = Router();
@@ -182,10 +196,7 @@ export function createCalendarFeedRouter(db: DB): Router {
     const t = current(req.user!.id);
     res.json({ url: t ? feedUrl(t) : null });
   });
-  const revoke = (userId: string) => {
-    const old = current(userId);
-    if (old) db.prepare("INSERT OR REPLACE INTO calendar_feeds_revoked (token_hash, revoked_at) VALUES (?, datetime('now'))").run(hashOf(old));
-  };
+  const revoke = (userId: string) => revokeFeedToken(db, userId);
   // Turn it on. If it is on already, the same address: a tap here never breaks a subscription.
   router.post("/calendar-feed", (req, res) => {
     const existing = current(req.user!.id);
@@ -204,10 +215,7 @@ export function createCalendarFeedRouter(db: DB): Router {
     res.json({ url: feedUrl(token) });
   });
   router.delete("/calendar-feed", (req, res) => {
-    db.transaction(() => {
-      revoke(req.user!.id);
-      db.prepare("DELETE FROM calendar_feeds WHERE user_id = ?").run(req.user!.id);
-    })();
+    turnOffCalendarFeed(db, req.user!.id);
     res.json({ url: null });
   });
   return router;

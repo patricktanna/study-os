@@ -38,6 +38,7 @@ import { createTrailRouter, entryYearOf } from "./trailRoutes.js";
 import { createMyExamsRouter } from "./myExams.js";
 import { createEtestingRouter } from "./etestingBookings.js";
 import { createCalendarFeedRouter, serveFeed } from "./calendarFeed.js";
+import { createAccountResetRouter } from "./accountReset.js";
 import { createPushRouter, loadVapidKeys, startPushScheduler } from "./push.js";
 import { parseOldAddresses, movedMiddleware } from "./moved.js";
 
@@ -245,6 +246,8 @@ app.use("/api", createTrailRouter(db));
 app.use("/api", createEtestingRouter(db));
 app.use("/api", createCalendarFeedRouter(db));
 app.use("/api", createMyExamsRouter(db));
+// Settings → Reset account: everything she made or chose, gone; her sign-in stays (accountReset.ts).
+app.use("/api", createAccountResetRouter(db));
 
 // Notifications when the app is closed: routes for devices, and the half-minute check for due items.
 const vapidKeys = loadVapidKeys(db);

@@ -100,3 +100,9 @@ export function passedCreditsByCategory(db: DB, userId: string): Record<string, 
   }
   return out;
 }
+
+/** Reset of the account (accountReset.ts): every result she recorded, in a term or before the app, is gone. */
+export function clearResults(db: DB, userId: string): void {
+  db.prepare("DELETE FROM enrollments WHERE user_id = ?").run(userId);
+  db.prepare("DELETE FROM passed_courses WHERE user_id = ?").run(userId);
+}

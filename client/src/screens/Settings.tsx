@@ -2,7 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
-import { useTheme } from "../components/ui.tsx";
+import { useTheme, ConfirmDialog } from "../components/ui.tsx";
+import { useAccount } from "../components/Account.tsx";
+import { resetAccount } from "../accountReset.ts";
 import UniversityPicker from "../components/UniversityPicker.tsx";
 import { DEFAULT_UNIVERSITY } from "../data/universityList.ts";
 import CalendarLinks from "../components/CalendarLinks.tsx";
@@ -18,8 +20,9 @@ const THEMES = [
 
 /**
  * Settings: how the app looks and reads on this device (light/dark mode, colour palettes, school
- * colours, high contrast, font, time format: see theme.ts and format.ts). Signing out is in the
- * account menu (her picture, at the right of the header: components/Account.tsx).
+ * colours, high contrast, font, time format: see theme.ts and format.ts), and Reset account
+ * (accountReset.ts: everything she made or chose is deleted, after a confirmation). Signing out is
+ * in the account menu (her picture, at the right of the header: components/Account.tsx).
  * Opened from the gear in the header, the rail or the sidebar.
  */
 export default function Settings() {
@@ -248,6 +251,8 @@ export default function Settings() {
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("more.clock_hint")}</p>
       </section>
 
+      <ResetAccount />
+
       {pickingSchool && createPortal(
         <UniversityPicker
           current={school ?? (colour === "default" ? UNIVERSITIES.find((u) => u.id === DEFAULT_UNIVERSITY) ?? null : null)}
@@ -259,5 +264,55 @@ export default function Settings() {
       )}
 
     </div>
+  );
+}
+
+/** Reset account: asks first (it cannot be undone), then starts the account again at onboarding. */
+function ResetAccount() {
+  const { t } = useT();
+  const account = useAccount();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const run = async () => {
+    if (!account) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await resetAccount(account.id); // reloads the app at onboarding
+    } catch {
+      setBusy(false);
+      setAsking(false);
+      setFailed(true);
+    }
+  };
+  return (
+    <section
+      className="rounded-2xl border px-4 py-4 space-y-3"
+      style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}
+    >
+      <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("reset.title")}</h2>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("reset.body")}</p>
+      {failed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t("reset.failed")}</p>}
+      <button
+        onClick={() => setAsking(true)}
+        disabled={!account}
+        className="w-full rounded-xl min-h-11 px-4 font-semibold disabled:opacity-40"
+        style={{ backgroundColor: "var(--danger)", color: "#fff" }}
+      >
+        {t("reset.button")}
+      </button>
+      {asking && (
+        <ConfirmDialog
+          title={t("reset.confirmTitle")}
+          message={t("reset.confirmBody")}
+          confirmLabel={t("reset.confirm")}
+          cancelLabel={t("nav.cancel")}
+          busy={busy}
+          onConfirm={run}
+          onCancel={() => { if (!busy) setAsking(false); }}
+        />
+      )}
+    </section>
   );
 }

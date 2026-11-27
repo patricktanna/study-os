@@ -48,7 +48,9 @@ export function setBusyOwner(userId: string): void {
     localStorage.setItem(OWNER, userId);
   } catch { /* ok */ }
 }
-window.addEventListener(SIGNED_OUT, () => { token = null; try { localStorage.removeItem(KEY); localStorage.removeItem(OWNER); } catch { /* ok */ } });
+/** Forget the choice and Google's token on this device: on sign-out, and on a reset of the account. */
+export function forgetBusyTimes(): void { token = null; try { localStorage.removeItem(KEY); localStorage.removeItem(OWNER); } catch { /* ok */ } }
+window.addEventListener(SIGNED_OUT, forgetBusyTimes);
 const choose = (v: BusySource | null) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch { /* ok */ } window.dispatchEvent(new Event(CHANGED)); };
 export const CHANGED = "studyos:busy-changed";
 

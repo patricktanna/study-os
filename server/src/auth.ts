@@ -59,9 +59,14 @@ export function findOrCreateUser(
     `INSERT INTO users (id, email, name, avatar_url, google_id, referral_code, created_at, last_login_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(id, profile.email, profile.name, profile.avatar, profile.googleId ?? null, referralCode, now, now);
-  db.prepare("INSERT INTO user_profiles (user_id) VALUES (?)").run(id);
-  db.prepare("INSERT INTO notification_settings (user_id) VALUES (?)").run(id);
+  addStartingRows(db, id);
   return id;
+}
+
+/** The rows a brand-new account starts with: a profile not yet onboarded, default notifications. */
+export function addStartingRows(db: DB, userId: string): void {
+  db.prepare("INSERT INTO user_profiles (user_id) VALUES (?)").run(userId);
+  db.prepare("INSERT INTO notification_settings (user_id) VALUES (?)").run(userId);
 }
 
 /** Compare two strings without giving away, by timing, how much of a guess was right. */

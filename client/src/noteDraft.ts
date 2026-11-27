@@ -69,6 +69,16 @@ export function noteDraftKey(lecture?: { code: string; sessionNo: number }): str
   return lecture ? `lecture-note:${owner}:${lecture.code}:${lecture.sessionNo}` : `note:${owner}`;
 }
 
+/** Every note draft of one student on this device (the general one and each lecture's): for a reset of the account. */
+export async function clearNoteDraftsOf(userId: string): Promise<void> {
+  try {
+    const keys = await run<IDBValidKey[]>("readonly", (s) => s.getAllKeys());
+    const mine = keys.filter((k) => typeof k === "string" && (k === `note:${userId}` || k.startsWith(`lecture-note:${userId}:`)));
+    for (const k of mine) await run("readwrite", (s) => s.delete(k));
+  } catch { /* storage blocked: there are no drafts to clear */ }
+  window.dispatchEvent(new Event(DRAFT_CHANGED));
+}
+
 export async function loadNoteDraft(key = noteDraftKey()): Promise<NoteDraft | null> {
   try {
     const d = await run<NoteDraft | undefined>("readonly", (s) => s.get(key));
