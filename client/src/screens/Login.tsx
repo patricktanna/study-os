@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useT, LanguageToggle } from "../i18n.tsx";
 import { getJSON, postJSON } from "../api.ts";
-import { ThemeToggle } from "../components/ui.tsx";
+import { ThemeToggle, useTheme } from "../components/ui.tsx";
 import Icon from "../components/Icon.tsx";
 import UniversityPicker, { useUniversity } from "../components/UniversityPicker.tsx";
 import Logo from "../components/Logo.tsx";
@@ -10,7 +10,9 @@ import { DEFAULT_UNIVERSITY } from "../data/universityList.ts";
 import { withBase } from "../base.ts";
 import { inNativeApp, canGoogleSignInInApp, googleSignInInApp } from "../native.ts";
 import LandingMore, { AppStoreButton, PhoneShot } from "../components/Landing.tsx";
+import { TermieCallout } from "../components/NongTerm.tsx";
 import { TrailPath } from "../components/Trail.tsx";
+import { DAY_LOOK, clockSceneTime, sceneTimeFor } from "../landing/sceneTime.ts";
 
 const DARK = "#0b0b18";
 
@@ -33,30 +35,63 @@ function GoogleMark() {
 }
 
 /**
- * Scroll slowly (about 1.6 s, easing in and out) until the mountain's peak, which stands just under
- * the sign-in card, is near the top edge of the screen. With reduced motion: straight there.
+ * Glide (easing in and out) down to น้องเทอม's introduction at the trailhead, centred on the
+ * screen. With reduced motion: straight there.
  */
-function scrollToMountain() {
-  const card = document.querySelector("[data-trail-summit]");
-  if (!card) return;
-  const peak = card.getBoundingClientRect().bottom + window.scrollY + 28; // TrailPath puts the peak 28 px under the card
-  const target = Math.max(0, peak - 24);
+function scrollToGuide() {
+  // Termie in the first screen's corner glides all the way down to the trailhead, where น้องเทอม introduces herself
+  // (owner 2026-11-27): the journey starts at the foot of the trail and climbs back up to here.
+  const guide = document.querySelector("[data-guide-intro]");
+  if (!guide) return;
+  const r = guide.getBoundingClientRect();
+  const end = document.documentElement.scrollHeight - window.innerHeight;
+  const target = Math.max(0, Math.min(end, r.top + window.scrollY + r.height / 2 - window.innerHeight / 2));
   const from = window.scrollY;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { window.scrollTo(0, target); return; }
-  const duration = 1600, start = performance.now();
+  // A long page: the glide takes longer the further it goes, from 1.4 to 2.8 seconds.
+  const duration = Math.min(2800, Math.max(1400, Math.abs(target - from) / 3)), start = performance.now();
   const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  // The visitor can take over at any moment: a wheel, a touch, a click or a key stops the glide.
+  let stopped = false;
+  const stop = () => { stopped = true; };
+  const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const done = () => events.forEach((e) => window.removeEventListener(e, stop));
   const step = (now: number) => {
+    if (stopped) return done();
     const k = Math.min(1, (now - start) / duration);
     window.scrollTo(0, from + (target - from) * ease(k));
     if (k < 1) requestAnimationFrame(step);
+    else done();
   };
-  requestAnimationFrame(step);
+  // Listened for from the next frame, so the click that started the glide does not stop it.
+  requestAnimationFrame((now) => {
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    step(now);
+  });
 }
 
 export default function Login({ onAuthed }: { onAuthed: () => void }) {
   const { t, lang } = useT();
   const [uni, chooseUni] = useUniversity();
   const [picking, setPicking] = useState(false);
+  // The city round the mountain by day or by night, chosen by the theme button (sceneTime.ts):
+  // light is day, dark is night, and "system" (the default) follows the visitor's clock, looked at
+  // again every minute and whenever the tab comes back, so a page left open turns at six.
+  const { theme } = useTheme();
+  const [clockTime, setClockTime] = useState(clockSceneTime);
+  useEffect(() => {
+    if (theme !== "system") return;
+    const look = () => setClockTime(clockSceneTime());
+    look();
+    const id = window.setInterval(look, 60_000);
+    const back = () => { if (document.visibilityState === "visible") look(); };
+    document.addEventListener("visibilitychange", back);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", back); };
+  }, [theme]);
+  const sceneTime = sceneTimeFor(theme, clockTime);
+  // The first screen's quieter white text, by its strength at night. The day's sky is lighter than
+  // the night's, so by day it is drawn stronger (measured: 12 px text stays above 4.5:1 on both).
+  const soft = (night: number) => `rgba(255,255,255,${sceneTime === "day" ? Math.min(1, night + 0.25) : night})`;
 
   // Theme colours: the chosen university's, or the default purple/blue/pink.
   // With no university chosen, the page wears the brand's own indigo.
@@ -142,7 +177,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   return (
     <div ref={landing} className="relative">
     {/* The mountain under the sign-in card, and the trail that winds up the whole page to its summit (Trail.tsx). */}
-    <TrailPath root={landing} />
+    <TrailPath root={landing} day={sceneTime === "day"} />
     {/* The first screen, the summit: signing in or creating an account, with room below it for
         the mountain (pb-56), so the mountain never sits behind the text. Below, what the app does (Landing.tsx). */}
     <section id="top" className="min-h-dvh flex flex-col items-center justify-center px-6 pt-10 pb-56 relative overflow-hidden">
@@ -154,6 +189,11 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             ? `linear-gradient(135deg, ${mix(primary, DARK, 0.85)} 0%, ${mix(primary, DARK, 0.6)} 40%, ${mix(secondary, DARK, 0.8)} 100%)`
             : "linear-gradient(135deg, #0f0c29 0%, #302b63 40%, #24243e 100%)" /* the brand's deep indigo */,
         }}
+      />
+      {/* The day's sky, over the night's: it fades in and out as the theme button turns the city (sceneTime.ts). */}
+      <div
+        className="absolute inset-0 transition-opacity duration-500"
+        style={{ background: DAY_LOOK.sky, opacity: sceneTime === "day" ? 1 : 0 }}
       />
       {/* Floating gradient orbs */}
       <div
@@ -184,12 +224,20 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         }}
       />
 
-      {/* Theme/language controls */}
+      {/* Theme/language controls. The theme button also turns the city to day or night. This screen
+          is dark in the light theme too, so the buttons take their colour from here, not from the
+          theme (whose light-theme grey was 1.7:1 on this sky). Above the content (z-20): the sign-in
+          column's wrapper starts level with them on a phone and would take their taps. */}
       <div
-        className="absolute right-4 flex items-center gap-1 z-10"
-        style={{ top: "calc(1rem + env(safe-area-inset-top))", color: "rgba(255,255,255,0.7)" }}
+        className="absolute right-4 flex items-center gap-1 z-20"
+        style={{ top: "calc(1rem + env(safe-area-inset-top))", "--text-secondary": "rgba(255,255,255,0.85)", "--bg-surface-hover": "rgba(255,255,255,0.12)" } as CSSProperties}
       >
-        <ThemeToggle />
+        {/* It also turns the city: its name says so, and from "system" it first goes to the light the
+            city is NOT in, so the first press always changes what the visitor sees. */}
+        <ThemeToggle
+          label={(th) => t(`scene.theme.${th}`)}
+          next={(th) => (th === "system" ? (clockTime === "day" ? "dark" : "light") : th === "light" ? (clockTime === "day" ? "system" : "dark") : clockTime === "day" ? "light" : "system")}
+        />
         <LanguageToggle />
       </div>
 
@@ -212,8 +260,8 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           <h1 ref={summitHeading} tabIndex={-1} className="text-4xl font-extrabold tracking-tight outline-none" style={{ color: "#fff" }}>
             {t("app.name")}
           </h1>
-          <p className="text-sm mt-2 font-medium" style={{ color: "rgba(255,255,255,0.75)" }}>{t("app.tagline")}</p>
-          {uni && <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.6)" }}>{lang === "th" ? uni.nameTh : uni.nameEn}</p>}
+          <p className="text-sm mt-2 font-medium" style={{ color: soft(0.75) }}>{t("app.tagline")}</p>
+          {uni && <p className="text-xs mt-1" style={{ color: soft(0.6) }}>{lang === "th" ? uni.nameTh : uni.nameEn}</p>}
         </div>
 
         {/* Login card */}
@@ -244,7 +292,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
-                  <span className="text-xs" style={{ color: "rgba(255,255,255,0.65)" }}>{t("land.newHere")}</span>
+                  <span className="text-xs" style={{ color: soft(0.65) }}>{t("land.newHere")}</span>
                   <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
                 </div>
                 {inApp ? (
@@ -256,11 +304,11 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                     {t("land.register")}
                   </a>
                 )}
-                <p className="text-xs text-center text-balance" style={{ color: "rgba(255,255,255,0.7)" }}>{t("land.registerNote")}</p>
+                <p className="text-xs text-center text-balance" style={{ color: soft(0.7) }}>{t("land.registerNote")}</p>
               </div>
             )}
             {methods?.google && inApp && !appCanGoogle && (
-              <p role="alert" className="text-sm text-center" style={{ color: "rgba(255,255,255,0.75)" }}>{t("auth.appTooOld")}</p>
+              <p role="alert" className="text-sm text-center" style={{ color: soft(0.75) }}>{t("auth.appTooOld")}</p>
             )}
 
             {notInvited && (
@@ -271,13 +319,13 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             )}
 
             {methods && !methods.google && !methods.devLogin && (
-              <p role="alert" className="text-sm text-center" style={{ color: "rgba(255,255,255,0.75)" }}>{t("auth.none")}</p>
+              <p role="alert" className="text-sm text-center" style={{ color: soft(0.75) }}>{t("auth.none")}</p>
             )}
 
             {/* Divider */}
             {methods?.google && methods.devLogin && <div className="flex items-center gap-3">
               <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
-              <span className="text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>{t("auth.or")}</span>
+              <span className="text-xs" style={{ color: soft(0.6) }}>{t("auth.or")}</span>
               <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
             </div>}
 
@@ -367,7 +415,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           onClick={() => setPicking(true)}
           className="w-full mt-4 flex items-center justify-center gap-2 text-sm py-3 rounded-2xl transition-all active:scale-[0.98] min-h-11"
           style={{
-            color: "rgba(255,255,255,0.75)",
+            color: soft(0.75),
             border: "1px solid rgba(255,255,255,0.1)",
             background: "rgba(255,255,255,0.05)",
           }}
@@ -380,28 +428,28 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <AppStoreButton compact />
         </div>
-
-        {/* The way down to what the app does, hard to miss (owner 2026-11-16): in the trail's amber,
-            with a caret bouncing under it. Not a jump: the page glides down until the top of the
-            mountain is near the top of the screen, so she sees where the trail begins. */}
+        {/* On a short phone Termie (lower right corner of this screen) is below the fold: a small
+            link in the column says the same and does the same. Shown only there (.termie-cue). */}
         <button
-          onClick={scrollToMountain}
-          className="mx-auto mt-6 flex flex-col items-center gap-0.5 rounded-xl px-4 min-h-11 text-base font-semibold"
-          style={{ color: BRAND.secondary }}
+          type="button"
+          onClick={scrollToGuide}
+          className="termie-cue mx-auto mt-4 items-center gap-1 rounded-xl px-4 min-h-11 text-sm font-semibold"
+          style={{ color: sceneTime === "day" ? "#fcd34d" : BRAND.secondary }}
         >
-          {t("land.preview")}
-          <span className="preview-caret" aria-hidden="true"><Icon name="chevronDown" size={22} /></span>
+          {t("land.seeFeatures")}
+          <Icon name="chevronDown" size={18} />
         </button>
 
+
         {/* Bottom text: school colours (as the university names them) */}
-        <div className="text-center text-xs mt-5 space-y-1" style={{ color: "rgba(255,255,255,0.65)" }}>
+        <div className="text-center text-xs mt-5 space-y-1" style={{ color: soft(0.65) }}>
           {look && (
             <>
               <p title={approx ? t("uni.approx") : undefined}>
                 {lang === "th" ? look.colourTh : look.colourEn}
                 {approx && " *"}
               </p>
-              {approx && <p style={{ color: "rgba(255,255,255,0.58)" }}>* {t("uni.approx")}</p>}
+              {approx && <p style={{ color: soft(0.58) }}>* {t("uni.approx")}</p>}
             </>
           )}
         </div>
@@ -409,6 +457,10 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
       <PhoneShot shot="today" className="hidden md:block w-[270px] shrink-0 animate-slide-up" />
       </div>
 
+      {/* The way down to what the app does (owner 2026-11-27): Termie up close in the corner, asking to
+          be clicked. Not a jump: the page glides all the way down to the trailhead, where the trail
+          begins and she introduces herself. */}
+      <TermieCallout label={t("land.termie.call")} onClick={scrollToGuide} />
     </section>
 
       <LandingMore
@@ -428,12 +480,13 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           0%, 100% { transform: translateY(0px) scale(1); }
           50% { transform: translateY(-20px) scale(1.05); }
         }
-        @keyframes caret-bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(6px); }
-        }
-        .preview-caret { display: inline-flex; animation: caret-bounce 1.4s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .preview-caret { animation: none; } }
+        .termie-call { animation: termie-rise .7s cubic-bezier(.2,.9,.3,1.2) .8s both; }
+        /* her own focus ring, inside her box: the first screen clips anything outside it */
+        .termie-call:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+        .termie-cue { display: none; }
+        @media (max-width: 767px) and (max-height: 799px) { .termie-cue { display: flex; } }
+        @keyframes termie-rise { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .termie-call { animation: none; } }
       `}</style>
     </div>
   );

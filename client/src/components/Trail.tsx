@@ -17,6 +17,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { SceneApi, SceneLayers } from "../landing/futureScene.js";
+import { DAY_LOOK } from "../landing/sceneTime.ts";
 
 type Pt = { x: number; y: number };
 
@@ -70,7 +71,7 @@ function ridgeY(ridge: number, gx: number): number {
   return p[p.length - 1][1];
 }
 
-export function TrailPath({ root, faint = false }: { root: RefObject<HTMLDivElement | null>; /** A campus photo is behind: keep the mountain light. */ faint?: boolean }) {
+export function TrailPath({ root, faint = false, day = false }: { root: RefObject<HTMLDivElement | null>; /** A campus photo is behind: keep the mountain light. */ faint?: boolean; /** The city and the mountain by day (landing/sceneTime.ts). */ day?: boolean }) {
   const [shape, setShape] = useState<{ w: number; h: number; trail: string; ridges: string[]; rim: string; cap: string } | null>(null);
   // The near-future city around the mountain (landing/futureScene.js): drawn for the page as
   // measured, and only again when that changes, so its animations are not restarted by a
@@ -80,15 +81,28 @@ export function TrailPath({ root, faint = false }: { root: RefObject<HTMLDivElem
   const sceneKey = useRef("");
   const sceneApi = useRef<SceneApi | null>(null);
   const draw = useRef<((a: SceneApi) => SceneLayers) | null>(null);
+  // Day or night is not part of the measured layout: the same layout is drawn in either light.
+  const isDay = useRef(day);
+  const paint = useRef(() => {
+    if (!draw.current || !sceneApi.current) return;
+    const fills = RIDGES.map((r, i) => (isDay.current ? DAY_LOOK.ridges[i].fill : r.fill));
+    setScene(draw.current({ ...sceneApi.current, day: isDay.current, ridgeFills: fills }));
+  });
   useEffect(() => {
     let alive = true;
     void import("../landing/futureScene.js").then((m) => {
       if (!alive) return;
       draw.current = m.drawScene;
-      if (sceneApi.current) setScene(m.drawScene(sceneApi.current));
+      paint.current();
     }).catch(() => {});
     return () => { alive = false; };
   }, []);
+  // A layout effect, so the city and the mountain change light in the same frame.
+  useLayoutEffect(() => {
+    if (isDay.current === day) return;
+    isDay.current = day;
+    paint.current();
+  }, [day]);
   // Out of sight (scrolled down the page), the scene's animations rest.
   useEffect(() => {
     const hero = root.current?.querySelector("[data-trail-summit]")?.closest("section");
@@ -131,6 +145,7 @@ export function TrailPath({ root, faint = false }: { root: RefObject<HTMLDivElem
       frame = requestAnimationFrame(() => {
         const box = el.getBoundingClientRect();
         const W = box.width, H = box.height;
+        if (W < 100) return; // not laid out yet: the observer measures again when it is
         const at = (r: DOMRect, fx = 0.5, fy = 0.5): Pt => ({ x: r.left - box.left + r.width * fx, y: r.top - box.top + r.height * fy });
         const summit = el.querySelector("[data-trail-summit]");
         const start = el.querySelector("[data-trail-start]");
@@ -191,7 +206,7 @@ export function TrailPath({ root, faint = false }: { root: RefObject<HTMLDivElem
             trailBand: [590, 830], peak, climb: [...CLIMB, CAP_BASE].map(place),
             column: rect(col), mock: beside && beside.width > 0 ? rect(beside) : null,
           };
-          if (draw.current) setScene(draw.current(sceneApi.current));
+          paint.current();
         }
       });
     };
@@ -211,6 +226,11 @@ export function TrailPath({ root, faint = false }: { root: RefObject<HTMLDivElem
   }, [root]);
 
   if (!shape) return null;
+  // The mountain's own colours: by day the two farther ridges take the day's (sceneTime.ts).
+  const ridgeLook = RIDGES.map((r, i) => {
+    const d = day ? (DAY_LOOK.ridges[i] as { fill: string; opacity?: number; rim?: string }) : null;
+    return { fill: d?.fill ?? r.fill, opacity: d?.opacity ?? r.opacity, rim: d?.rim ?? "rgba(196,187,255,0.28)" };
+  });
   return (
     <svg
       ref={svg}
@@ -227,16 +247,17 @@ export function TrailPath({ root, faint = false }: { root: RefObject<HTMLDivElem
         <SceneLayer markup={scene?.sky} />
         {shape.ridges.map((points, i) => (
           <g key={i}>
-            <polygon points={points} fill={RIDGES[i].fill} fillOpacity={RIDGES[i].opacity} />
+            <polygon points={points} fill={ridgeLook[i].fill} fillOpacity={ridgeLook[i].opacity} />
             {/* The summit's ridge catches the light along its top edge, so its slopes read against the sky. */}
-            {RIDGES[i].rim && <polyline points={shape.rim} fill="none" stroke="rgba(196,187,255,0.28)" strokeWidth={1.5} strokeLinejoin="round" />}
+            {RIDGES[i].rim && <polyline points={shape.rim} fill="none" stroke={ridgeLook[i].rim} strokeWidth={1.5} strokeLinejoin="round" />}
             {RIDGES[i].rim && <polygon points={shape.cap} fill="#fbbf24" fillOpacity={0.6} />}
             <SceneLayer markup={[scene?.far, scene?.mid, scene?.near][i]} />
           </g>
         ))}
       </g>
-      <path d={shape.trail} fill="none" stroke="rgba(251,191,36,0.10)" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
-      <path className="trail-steps" d={shape.trail} fill="none" stroke="#fbbf24" strokeOpacity={0.7} strokeWidth={3} strokeLinecap="round" strokeDasharray="0.1 11" />
+      {/* By day the mountain is lighter: the trail walks on a darker band, so its amber steps still lead the eye. */}
+      <path d={shape.trail} fill="none" stroke={day ? "rgba(15,12,41,0.4)" : "rgba(251,191,36,0.10)"} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
+      <path className="trail-steps" d={shape.trail} fill="none" stroke="#fbbf24" strokeOpacity={day ? 0.95 : 0.7} strokeWidth={3} strokeLinecap="round" strokeDasharray="0.1 11" />
       <SceneLayer markup={scene?.top} />
     </svg>
   );

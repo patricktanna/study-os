@@ -85,16 +85,23 @@ export function useTheme() {
   return useContext(ThemeCtx);
 }
 
-export function ThemeToggle() {
+/**
+ * Light, dark or the device's own setting, in turn. A screen may name the button in its own words
+ * (`label`) and choose what comes next (`next`): the front page, whose city follows the theme,
+ * says so, and makes the first press from "system" change the city (Login.tsx).
+ */
+export function ThemeToggle({ label, next: nextOf }: { label?: (theme: Theme) => string; next?: (theme: Theme) => Theme } = {}) {
   const { theme, setTheme } = useTheme();
-  const next: Theme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
+  const next: Theme = nextOf ? nextOf(theme) : theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
   const iconName = theme === "light" ? "sun" : theme === "dark" ? "moon" : "monitor";
+  const name = label ? label(theme) : `Theme: ${theme}`;
 
   return (
     <button
       onClick={() => setTheme(next)}
       className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-hover)] transition-colors"
-      title={`Theme: ${theme}`}
+      title={name}
+      aria-label={label ? name : undefined}
       style={{ color: "var(--text-secondary)" }}
     >
       <Icon name={iconName} size={18} />

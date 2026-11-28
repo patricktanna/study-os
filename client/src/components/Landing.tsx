@@ -16,6 +16,8 @@ import { withBase } from "../base.ts";
 import Icon from "./Icon.tsx";
 import { PhoneDemo, type NotesDemo } from "./LandingNotesDemo.tsx";
 import { TrailFriend } from "./TrailFriend.tsx";
+import { NongTerm, SpeechBubble } from "./NongTerm.tsx";
+import type { NongTermPose } from "../landing/nongTerm.ts";
 import type { FriendId } from "../landing/trailFriends.js";
 
 /**
@@ -23,17 +25,22 @@ import type { FriendId } from "../landing/trailFriends.js";
  * 2026-11-16: "the trail planner and auto-scheduling of near-term and long-term activities …
  * that's the killer app"): the whole degree, then the study week, then the rest.
  */
-const SHOWN: { shot?: string; demo?: NotesDemo; key: string; icon: string; /** Who waits at this stop (TrailFriend.tsx). */ friend: FriendId }[] = [
-  { shot: "trail", key: "trail", icon: "flag", friend: "planner" },
+// น้องเทอม presents some of them, standing beside the phone (owner 2026-11-27: "she should be next to
+// the screenshots as if she's the one presenting the features"), spread along the whole climb ("should be
+// more spread out to the beginning steps as well": the journey starts at the foot of the page): she waves
+// beside the map, the first stop up from the trailhead, winks beside the exams, talks through the lecture
+// notes and points at the trail planner, the last stop before the summit.
+const SHOWN: { shot?: string; demo?: NotesDemo; key: string; icon: string; /** Who waits at this stop (TrailFriend.tsx). */ friend: FriendId; /** Nong Term presenting it (NongTerm.tsx). */ presenter?: NongTermPose }[] = [
+  { shot: "trail", key: "trail", icon: "flag", friend: "planner", presenter: "point" },
   { shot: "studyplan", key: "studyplan", icon: "bookOpen", friend: "timekeeper" },
   // The lecture notes that write themselves (owner 2026-11-16: "these are very unique capabilities"),
   // right after the planning. Drawn illustrations until real screenshots are taken (LandingNotesDemo.tsx).
-  { demo: "lecture", key: "lecture", icon: "transcript", friend: "listener" },
+  { demo: "lecture", key: "lecture", icon: "transcript", friend: "listener", presenter: "talk" },
   { demo: "annotate", key: "annotate", icon: "pen", friend: "scribe" },
   { demo: "combine", key: "combine", icon: "notebook", friend: "weaver" },
-  { shot: "exams", key: "exams", icon: "fileEdit", friend: "coach" },
+  { shot: "exams", key: "exams", icon: "fileEdit", friend: "coach", presenter: "wink" },
   { shot: "timetable", key: "timetable", icon: "calendarRange", friend: "conductor" },
-  { shot: "map", key: "map", icon: "mapPin", friend: "pathfinder" },
+  { shot: "map", key: "map", icon: "mapPin", friend: "pathfinder", presenter: "wave" },
 ];
 /** And the rest, as small cards. */
 const MORE: { icon: string; key: string }[] = [
@@ -142,15 +149,26 @@ export default function LandingMore({ onSignIn }: { onSignIn: () => void }) {
       {/* One feature at a time, a stop each: what it does, beside the screen that does it. */}
       <div className="relative z-[2] max-w-5xl mx-auto px-9 md:px-6 py-14 space-y-20 md:space-y-28">
         {SHOWN.map((f, i) => (
-          <section key={f.key} data-trail-row className={`flex flex-col gap-8 md:gap-16 items-center ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
+          <section key={f.key} data-trail-row className={`flex flex-col gap-8 ${f.presenter ? "md:gap-40" : "md:gap-16"} items-center ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
             <div className="flex-1 max-w-md text-center md:text-left">
               <Milestone icon={f.icon} friend={f.friend} nth={i + 1} />
               <h3 className="mt-4 text-xl md:text-2xl font-bold">{t(`land.f.${f.key}`)}</h3>
               <p className="mt-2 text-sm md:text-base" style={{ color: "rgba(255,255,255,0.66)" }}>{t(`land.f.${f.key}.body`)}</p>
             </div>
-            {f.demo
-              ? <PhoneDemo kind={f.demo} label={t(`land.f.${f.key}`)} className="w-[230px] md:w-[260px] shrink-0" />
-              : <PhoneShot shot={f.shot!} className="w-[230px] md:w-[260px] shrink-0" />}
+            {/* The phone, and (at some stops) Nong Term presenting it: half-length, her waist on the phone's
+                foot, overlapping only its frame and the edge of its bottom bar (about 30 px wide, 42 on a phone, where
+                she must stay inside a 320 px screen), so the screen she presents stays in view. On a wide screen she stands between the phone and
+                the text (in the row's wider gap), so on the phone's left or right as the rows alternate; on a
+                phone, where the rows stack, always at its lower left, inside the screen's margin. She is out of
+                the layout (absolute), so the trail's measurements of the row do not change. */}
+            <div className="relative shrink-0">
+              {f.demo
+                ? <PhoneDemo kind={f.demo} label={t(`land.f.${f.key}`)} className="w-[230px] md:w-[260px]" />
+                : <PhoneShot shot={f.shot!} className="w-[230px] md:w-[260px]" />}
+              {f.presenter && (
+                <NongTerm pose={f.presenter} className={`absolute bottom-0 w-[88px] md:w-[150px] lg:w-[178px] pointer-events-none right-[calc(100%-42px)] ${i % 2 ? "md:right-auto md:left-[calc(100%-28px)]" : "md:right-[calc(100%-28px)]"}`} />
+              )}
+            </div>
           </section>
         ))}
       </div>
@@ -188,6 +206,15 @@ export default function LandingMore({ onSignIn }: { onSignIn: () => void }) {
 
       {/* The trailhead: where the trail starts, on its way up to the sign-in card. */}
       <section className="relative z-[2] max-w-5xl mx-auto px-6 pt-8 pb-16 text-center">
+        {/* The start of the journey: น้องเทอม introduces herself as the visitor's trail guide (owner
+            2026-11-27); on the way up she presents the features. Termie in the first screen's corner
+            glides down to her (Login.tsx). Half-length, fading out below the waist; what she says is in a speech bubble. */}
+        <div data-guide-intro className="mb-10 mx-auto max-w-xl flex items-start gap-2 md:gap-3">
+          <NongTerm pose="wave" className="nt-fade w-[104px] md:w-[140px] shrink-0" />
+          <SpeechBubble tail="left" className="mt-3 md:mt-6 text-sm md:text-base">
+            <span className="font-semibold">{t("land.guide.hello")}</span> {t("land.guide.body")}
+          </SpeechBubble>
+        </div>
         <h2 className="text-xl font-bold">{t("land.readyTitle")}</h2>
         <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.6)" }}>{t("land.readyBody")}</p>
         {/* The last friend, or the first: waiting on the button to walk up with you. */}

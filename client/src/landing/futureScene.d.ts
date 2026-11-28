@@ -19,7 +19,15 @@ export type SceneApi = {
   /** What stands above the scene: the sign-in column and, on a wide screen, the phone beside it. */
   column: { x: number; y: number; w: number; h: number };
   mock: { x: number; y: number; w: number; h: number } | null;
+  /** The city by day (classes) instead of by night (studying). */
+  day?: boolean;
+  /** The mountain's three ridge fills as the page draws them, farthest first: they differ by day. */
+  ridgeFills?: string[];
 };
 /** SVG markup for each depth of the scene, back to front, and the CSS that animates it. */
 export type SceneLayers = { sky?: string; far?: string; mid?: string; near?: string; top?: string; css?: string };
-export function drawScene(a: SceneApi): SceneLayers;
+export const drawScene: {
+  (a: SceneApi): SceneLayers;
+  /** How the day looks on the page itself (repeated in sceneTime.ts, DAY_LOOK; a test keeps them equal). */
+  DAY?: { sky: string; ridges: { fill: string; opacity?: number; rim?: string }[] };
+};
