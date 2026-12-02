@@ -66,7 +66,10 @@ export async function googleSignInInApp(
     if ((err as { code?: string } | null)?.code === "CANCELLED") return "cancelled";
     throw err;
   }
-  const code = new URL(back).searchParams.get("code");
+  const returned = new URL(back).searchParams;
+  // Sign-ups closed and this Google account has no account here (server/src/auth.ts).
+  if (returned.get("error") === "signups_closed") throw Object.assign(new Error("sign-ups are closed"), { code: "SIGNUPS_CLOSED" });
+  const code = returned.get("code");
   if (!code) throw new Error("the sign-in did not finish");
   await redeem(code, verifier);
   return "done";

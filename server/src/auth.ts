@@ -7,7 +7,7 @@ import type { Request, Response, NextFunction } from "express";
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import type { DB } from "./db.js";
-import { env, signInMethods, codeGuard } from "./env.js";
+import { env, signInMethods, signupState, codeGuard } from "./env.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createHandoffs, isChallenge, appState, challengeFromState, appReturnUrl } from "./appSignIn.js";
 
@@ -63,6 +63,20 @@ export function findOrCreateUser(
   return id;
 }
 
+/**
+ * The account for a sign-in, when new accounts may not be made (sign-ups closed): the existing
+ * account, matched as findOrCreateUser matches it, or null. Nothing is written for a stranger.
+ */
+export function accountForSignIn(
+  db: DB,
+  profile: { googleId?: string; email: string; name: string; avatar: string },
+  allowNew: boolean,
+): string | null {
+  if (allowNew) return findOrCreateUser(db, profile);
+  const known = db.prepare("SELECT 1 FROM users WHERE lower(email) = lower(?) LIMIT 1").get(profile.email);
+  return known ? findOrCreateUser(db, profile) : null;
+}
+
 /** The rows a brand-new account starts with: a profile not yet onboarded, default notifications. */
 export function addStartingRows(db: DB, userId: string): void {
   db.prepare("INSERT INTO user_profiles (user_id) VALUES (?)").run(userId);
@@ -94,12 +108,9 @@ export function setupAuth(db: DB): Router {
           if (!email || verified === false) return done(null, false);
           const name = profile.displayName ?? "";
           const avatar = profile.photos?.[0]?.value ?? "";
-          const userId = findOrCreateUser(db, {
-            googleId: profile.id,
-            email,
-            name,
-            avatar,
-          });
+          const userId = accountForSignIn(db, { googleId: profile.id, email, name, avatar }, !env.signupsClosed);
+          // Sign-ups closed and no account for this address: refused, and the page says why.
+          if (!userId) return done(null, false, { message: "SIGNUPS_CLOSED" });
           done(null, { id: userId } as any);
         },
       ),
@@ -127,7 +138,7 @@ export function setupAuth(db: DB): Router {
   router.get("/auth/config", (_req: Request, res: Response) => {
     // The Google client's ID is public (it is in every sign-in address); the page needs it to ask
     // Google for busy times (client/src/busyTimes.ts).
-    res.json({ ...methods, googleClientId: env.googleClientId || null });
+    res.json({ ...methods, ...signupState(env), googleClientId: env.googleClientId || null });
   });
 
   // Dev login: any email, no password. Off in production unless allowed on purpose (see signInMethods).
@@ -152,11 +163,11 @@ export function setupAuth(db: DB): Router {
         res.status(400).json({ error: "email required" });
         return;
       }
-      const userId = findOrCreateUser(db, {
-        email,
-        name: name ?? email.split("@")[0]!,
-        avatar: "",
-      });
+      const userId = accountForSignIn(db, { email, name: name ?? email.split("@")[0]!, avatar: "" }, !env.signupsClosed);
+      if (!userId) {
+        res.status(403).json({ error: "ยังไม่เปิดรับสมัครบัญชีใหม่", code: "SIGNUPS_CLOSED" });
+        return;
+      }
       (req.session as any).passport = { user: userId };
       req.session.save(() => {
         const user = db
@@ -189,15 +200,16 @@ export function setupAuth(db: DB): Router {
     // page with a plain message, never a bare server error.
     router.get("/auth/google/callback", (req: Request, res: Response, next: NextFunction) => {
       const challenge = challengeFromState(req.query.state);
-      passport.authenticate("google", (err: unknown, user: Express.User | false) => {
-        signInLog(req, `${challenge ? "app" : "web"}: back from Google, ${err ? "error" : user ? `user ${(user as { id: string }).id.slice(0, 8)}` : "refused"}`);
+      passport.authenticate("google", (err: unknown, user: Express.User | false, info?: { message?: string }) => {
+        const closed = !err && !user && info?.message === "SIGNUPS_CLOSED";
+        signInLog(req, `${challenge ? "app" : "web"}: back from Google, ${err ? "error" : user ? `user ${(user as { id: string }).id.slice(0, 8)}` : closed ? "refused (sign-ups closed, no account)" : "refused"}`);
         if (challenge) {
           // This browser is the sign-in sheet, not the app: it gets no session. It
           // goes back to the app with a one-time code for the app's web view.
-          if (err || !user) return res.redirect(appReturnUrl(env.iosAppScheme, { error: "failed" }));
+          if (err || !user) return res.redirect(appReturnUrl(env.iosAppScheme, { error: closed ? "signups_closed" : "failed" }));
           return res.redirect(appReturnUrl(env.iosAppScheme, { code: handoffs.issue(user.id, challenge) }));
         }
-        if (err || !user) return res.redirect(`${env.basePath}/?signin=failed`);
+        if (err || !user) return res.redirect(`${env.basePath}/?signin=${closed ? "closed" : "failed"}`);
         req.logIn(user, (loginErr) => res.redirect(loginErr ? `${env.basePath}/?signin=failed` : `${env.basePath}/`));
       })(req, res, next);
     });

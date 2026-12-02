@@ -104,9 +104,11 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   const approx = look?.swatches.some((s) => s.source !== "official") ?? false;
   const [showDev, setShowDev] = useState(false);
   // Which ways of signing in this server offers (dev login is off on a live site).
-  const [methods, setMethods] = useState<{ google: boolean; devLogin: boolean; needsCode?: boolean } | null>(null);
+  // signupsOpen false: only existing accounts may sign in, until betaOpens (server/src/env.ts signupState).
+  type Methods = { google: boolean; devLogin: boolean; needsCode?: boolean; signupsOpen?: boolean; betaOpens?: string | null };
+  const [methods, setMethods] = useState<Methods | null>(null);
   useEffect(() => {
-    getJSON<{ google: boolean; devLogin: boolean; needsCode?: boolean }>("/api/auth/config")
+    getJSON<Methods>("/api/auth/config")
       .then(setMethods)
       .catch(() => setMethods({ google: true, devLogin: false })); // an older server: offer Google only
   }, []);
@@ -115,12 +117,23 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   // A private trial site asks for the access code its owner handed out.
   const [devCode, setDevCode] = useState("");
   const [error, setError] = useState("");
-  // Back from Google without being signed in (cancelled, expired, or an unverified address).
-  const [googleFailed] = useState(() => {
-    const failed = new URLSearchParams(window.location.search).get("signin") === "failed";
-    if (failed) window.history.replaceState(null, "", window.location.pathname);
-    return failed;
+  // Back from Google without being signed in: "failed" (cancelled, expired, or an unverified
+  // address), or "closed" (sign-ups are closed and that Google account has no account here).
+  const [googleBack] = useState(() => {
+    const was = new URLSearchParams(window.location.search).get("signin");
+    if (was === "failed" || was === "closed") window.history.replaceState(null, "", window.location.pathname);
+    return was === "failed" || was === "closed" ? was : null;
   });
+  const googleFailed = googleBack === "failed";
+  const signupsOpen = methods?.signupsOpen !== false;
+  // The date sign-ups open, written the way each language writes dates (Thai: the Buddhist year).
+  const betaDate = (() => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(methods?.betaOpens ?? "");
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d);
+  })();
+  const closedNote = betaDate ? t("land.signupsClosedOn", { date: betaDate }) : t("land.signupsClosed");
   // Signed in with an account that is not invited to the trial (server/src/allowlist.ts).
   const [notInvited] = useState(() => {
     try {
@@ -138,10 +151,12 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   const inApp = inNativeApp();
   const appCanGoogle = inApp && canGoogleSignInInApp();
   const [appGoogleFailed, setAppGoogleFailed] = useState(false);
+  const [appSignupsClosed, setAppSignupsClosed] = useState(false);
 
   async function googleInApp() {
     if (busy) return;
     setAppGoogleFailed(false);
+    setAppSignupsClosed(false);
     setBusy(true);
     try {
       const result = await googleSignInInApp(
@@ -149,8 +164,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         (code, verifier) => postJSON("/api/auth/app/redeem", { code, verifier }),
       );
       if (result === "done") onAuthed();
-    } catch {
-      setAppGoogleFailed(true);
+    } catch (err) {
+      if ((err as { code?: string } | null)?.code === "SIGNUPS_CLOSED") setAppSignupsClosed(true);
+      else setAppGoogleFailed(true);
     } finally {
       setBusy(false);
     }
@@ -168,7 +184,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
       await postJSON("/api/auth/dev-login", { email: devEmail, name: devName || devEmail.split("@")[0], code: devCode });
       onAuthed();
     } catch (err: any) {
-      setError(err?.code === "BAD_CODE" ? t("auth.badCode") : err?.code === "TOO_MANY" ? t("auth.tooMany") : (err?.message ?? t("auth.wrong")));
+      setError(err?.code === "BAD_CODE" ? t("auth.badCode") : err?.code === "TOO_MANY" ? t("auth.tooMany") : err?.code === "SIGNUPS_CLOSED" ? closedNote : (err?.message ?? t("auth.wrong")));
     } finally {
       setBusy(false);
     }
@@ -287,8 +303,14 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                 {t("auth.google")}
               </button>
             )}
+            {/* Sign-ups closed (before the beta): no "create an account", and the date they open. */}
+            {methods && !signupsOpen && (
+              <p className="text-sm text-center text-balance rounded-xl px-3 py-2.5" style={{ color: "#fff", background: "rgba(251,191,36,0.14)", border: "1px solid rgba(251,191,36,0.4)" }}>
+                {closedNote}
+              </p>
+            )}
             {/* New here: a first Google sign-in creates the account, so this is the same step, said for a newcomer. */}
-            {methods?.google && (!inApp || appCanGoogle) && (
+            {methods?.google && signupsOpen && (!inApp || appCanGoogle) && (
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
@@ -313,6 +335,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
 
             {notInvited && (
               <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.notInvited")}</p>
+            )}
+            {(googleBack === "closed" || appSignupsClosed) && (
+              <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.noAccountYet")}</p>
             )}
             {(googleFailed || appGoogleFailed) && (
               <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.googleFailed")}</p>
@@ -464,6 +489,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
     </section>
 
       <LandingMore
+        signupsOpen={signupsOpen}
         onSignIn={() => {
           const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
           document.getElementById("top")?.scrollIntoView({ behavior: still ? "auto" : "smooth" });

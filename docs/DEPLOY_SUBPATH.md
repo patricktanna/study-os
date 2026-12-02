@@ -112,3 +112,13 @@ Sign-in there is now Google, for the test users listed in the owner's Google Clo
 What the move costs anyone who used the old address: they sign in again (the session cookie
 belonged to the old site), turn notifications on again, and add the app to the Home Screen again
 (all three belong to a site's address). The data is untouched.
+
+## Sign-ups closed before the beta (2026-12-02)
+
+The live site takes no new accounts until the beta opens on 7 December 2026 (owner's request).
+Two settings in `~/termtrail/termtrail.env` do it: `SIGNUPS_CLOSED=true` and
+`BETA_OPENS=2026-12-07`. Existing accounts sign in as before; a Google account with no account
+here is refused without anything being created, and the sign-in page says when sign-ups open.
+To open sign-ups, remove `SIGNUPS_CLOSED` (or set it to anything but `true`) and restart the
+service (`launchctl kickstart -k gui/$(id -u)/com.amsima.termtrail`). Note that while the Google
+project is in Testing, only its listed test users can get through Google at all.

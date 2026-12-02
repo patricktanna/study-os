@@ -134,7 +134,7 @@ function Milestone({ icon, friend, nth, centred = false }: { icon: string; frien
 /** Cards that the trail passes behind are solid, so it never runs through their text. */
 const SOLID = { backgroundColor: "#1a1934", borderColor: "rgba(255,255,255,0.09)" };
 
-export default function LandingMore({ onSignIn }: { onSignIn: () => void }) {
+export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn: () => void; /** false before the beta: the trailhead button only signs in. */ signupsOpen?: boolean }) {
   const { t } = useT();
   const native = inNativeApp();
   return (
@@ -227,7 +227,7 @@ export default function LandingMore({ onSignIn }: { onSignIn: () => void }) {
           style={{ backgroundColor: "#fff", color: "#24243e", boxShadow: "0 0 0 6px rgba(251,191,36,0.12)" }}
         >
           <Icon name="flag" size={16} />
-          {t("land.readyButton")}
+          {t(signupsOpen ? "land.readyButton" : "land.readyButtonSignIn")}
         </button>
       </section>
 

@@ -64,6 +64,13 @@ export const env = {
   iosAppScheme: process.env.IOS_APP_SCHEME ?? "com.patrick.termtrail",
   /** Production only: set ALLOW_DEV_LOGIN=true to keep the password-less dev login. See signInMethods. */
   allowDevLogin: process.env.ALLOW_DEV_LOGIN === "true",
+  /**
+   * SIGNUPS_CLOSED=true: only accounts that already exist can sign in; a sign-in by anyone else
+   * creates nothing and is told when sign-ups open (owner 2026-12-02, before the beta). BETA_OPENS
+   * (YYYY-MM-DD) is that date, shown on the sign-in page. See signupState().
+   */
+  signupsClosed: process.env.SIGNUPS_CLOSED === "true",
+  betaOpens: process.env.BETA_OPENS ?? "",
   /** With the dev login on: the access code a visitor must give to use it (a private trial site). */
   devLoginCode: process.env.DEV_LOGIN_CODE ?? "",
   /**
@@ -91,6 +98,15 @@ export function signInMethods(config: { nodeEnv: string; googleClientId: string;
   const devLogin = !google && (config.nodeEnv !== "production" || config.allowDevLogin);
   // DEV_LOGIN_CODE turns the open dev login into "anyone who was given the code".
   return { google, devLogin, needsCode: devLogin && !!config.devLoginCode };
+}
+
+/**
+ * Whether new accounts may be made, and the date sign-ups open, for the sign-in page. A date
+ * that is not a real YYYY-MM-DD is left out rather than shown wrong.
+ */
+export function signupState(config: { signupsClosed: boolean; betaOpens: string }): { signupsOpen: boolean; betaOpens: string | null } {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(config.betaOpens) && !Number.isNaN(Date.parse(config.betaOpens)) ? config.betaOpens : null;
+  return { signupsOpen: !config.signupsClosed, betaOpens: config.signupsClosed ? date : null };
 }
 
 /**
