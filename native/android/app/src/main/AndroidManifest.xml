@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- No backup: everything she makes lives on the server, and the web view's session cookie
+         must not travel to another phone through Google's backup. -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="${usesCleartextTraffic}">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Google sign-in comes back here from the Custom Tab: <applicationId>://signin?code=…
+                 (server/src/appSignIn.ts appReturnUrl; AppSignInPlugin.java). The same scheme as
+                 the iOS app's, its bundle identifier, so the server needs nothing new. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="signin" />
+            </intent-filter>
+
+        </activity>
+
+        <!-- Lets the camera app save a photo she takes for a note (Capacitor's file chooser). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+
+    <!-- Android 11+ shows an app only the other apps it names here. -->
+    <queries>
+        <!-- A browser that can open the sign-in as a Custom Tab. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <!-- The camera, for "take a photo" in a note. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <!-- A speech recognizer, for Speak in a note. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
+    <!-- Permissions: Android asks her for each when it is first needed, never at start. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Telling the web view when the connection comes and goes (MainActivity). Granted without asking. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- "Where am I?" on the campus map and walking directions. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Photographing notes. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Busy times from her calendars (AppCalendarPlugin.java): start and end times only, on the phone. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Speak, in a note (AppDictationPlugin.java). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- None is needed to use the app: phones without them can still install it. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+</manifest>

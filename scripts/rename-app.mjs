@@ -11,7 +11,8 @@
 // identifiers (localStorage keys, the "studyos-" notification tags, the
 // StudyOSCollector global, server log prefixes), documentation, or the Fly app
 // name. After running it: npm run build, and check docs/brand/README.md. For the iOS app also
-// run `npm run sync` in native/; the name in the App Store is changed in App Store Connect.
+// run `npm run sync` in native/; the name in the App Store is changed in App Store Connect. The
+// Android app takes its name at its next build; on Google Play it is changed in Play Console.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +23,8 @@ const FILES = [
   "server/src/brand.ts",
   // The iOS app (native/): its "cannot connect" page, its Capacitor config, and the name under the icon.
   "native/www/index.html", "native/capacitor.config.json", "native/ios/App/App/Info.plist",
+  // The Android app: the name under the icon and on its screen.
+  "native/android/app/src/main/res/values/strings.xml",
 ];
 const [first, second] = process.argv.slice(2);
 
@@ -50,7 +53,8 @@ for (const file of FILES) {
     .replace(/((?:const|var) APP_NAME = )"[^"]*"(; \/\/ @app-name)$/m, `$1"${name}"$2`)
     .replace(/((?:const|var) APP_NAME_TH = )"[^"]*"(; \/\/ @app-name-th)$/m, `$1"${nameTh}"$2`)
     .replace(/("appName": )"[^"]*"/, `$1"${name}"`)
-    .replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${name}$2`);
+    .replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${name}$2`)
+    .replace(/(<string name="(?:app_name|title_activity_main)">)[^<]*(<\/string>)/g, `$1${name}$2`);
   if (after !== before) { writeFileSync(root + file, after); changed++; }
   console.log(`${after !== before ? "updated  " : "unchanged"} ${file}`);
 }

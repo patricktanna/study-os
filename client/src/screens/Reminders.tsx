@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, type ReminderListItem, type ReminderOccurrence } from "../api.ts";
 import { AddButton, Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { nativePlatform } from "../native.ts";
 import Icon from "../components/Icon.tsx";
 import { ReminderForm, ReminderRow, setDone, useRemindersChanged } from "../components/Reminders.tsx";
 import { notificationState, askForNotifications } from "../reminderAlerts.ts";
@@ -168,7 +169,7 @@ export default function Reminders() {
             {/* When StudyOS is closed: a push from the server, per device */}
             {push && notify !== "blocked" && (
               <div className="pt-2 mt-1 border-t space-y-2" style={{ borderColor: "var(--border-light)" }}>
-                <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>{t(`rem.push.${push}`)}</p>
+                <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>{t(push === "native-app" && nativePlatform() === "android" ? "rem.push.native-android" : `rem.push.${push}`)}</p>
                 {push === "off" && (
                   <button
                     onClick={() => changePush(enablePush)}

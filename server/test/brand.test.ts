@@ -27,6 +27,17 @@ describe("the logo is the same drawing everywhere", () => {
     expect(paths(read("docs/brand/icon-cairn.svg"))).toEqual(full);
   });
 
+  it("in the Android app's icon, launch screen and themed icon", () => {
+    const vectorPaths = (xml: string) => [...xml.matchAll(/android:pathData="([^"]+)"/g)].map((m) => m[1]);
+    const res = "native/android/app/src/main/res";
+    expect(vectorPaths(read(`${res}/drawable/ic_launcher_foreground.xml`))).toEqual(full);
+    expect(vectorPaths(read(`${res}/drawable/ic_launcher_monochrome.xml`))).toEqual(small);
+    // The top book alone takes the amber, and the tile behind it is the icons' indigo.
+    expect(read(`${res}/drawable/ic_launcher_foreground.xml`).match(/#fbbf24/gi)?.length).toBe(1);
+    expect(read(`${res}/values/ic_launcher_background.xml`)).toMatch(/#4F46E5/i);
+    expect(read(`${res}/values/styles.xml`)).toContain('<item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>');
+  });
+
   it("and the top book is the one that takes the second colour", () => {
     expect(read("docs/brand/mark-cairn.svg").match(/--logo-accent/g)?.length).toBe(1);
     expect(app.match(/"accent": true/g)?.length).toBe(2); // once in each drawing
@@ -62,6 +73,16 @@ describe("the product's name is the same everywhere", () => {
     expect(/var APP_NAME = "([^"]*)"; \/\/ @app-name/.exec(page)![1]).toBe(name);
     // The "cannot connect" page returns to the same site the app opens.
     expect(/var APP_URL = "([^"]*)"; \/\/ @app-url/.exec(page)![1]).toBe(config.server.url);
+  });
+
+  it("in the Android app", () => {
+    const strings = read("native/android/app/src/main/res/values/strings.xml");
+    expect(/<string name="app_name">([^<]*)<\/string>/.exec(strings)![1]).toBe(name);
+    expect(/<string name="title_activity_main">([^<]*)<\/string>/.exec(strings)![1]).toBe(name);
+    // Its "cannot connect" page is the iOS app's own (native/www, copied in by `cap sync android`).
+    // Android serves only the page itself from inside the app, so its icon is written into it.
+    expect(read("native/android/app/src/main/AndroidManifest.xml")).toContain('android:label="@string/app_name"');
+    expect(read("native/www/index.html")).toMatch(/<img id="icon" src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}"/);
   });
 
   it("and no translated string spells it out instead of using {app}", () => {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The icon tile's indigo (scripts/make-icons.mjs TILE, docs/brand/): the splash screen and the icon's background. -->
+    <color name="brand_tile">#4F46E5</color>
+</resources>

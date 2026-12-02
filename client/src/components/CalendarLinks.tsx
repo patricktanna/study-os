@@ -5,7 +5,8 @@
  * Calendar subscribes to. It holds her classes, finals, e-Testing registration days and her
  * e-Testing bookings, and updates itself. Anyone with the address can read it, so she can reset
  * it (the old one stops at once) or turn it off.
- * - iPhone / iPad / Mac: a webcal:// link opens the Calendar app's own "subscribe" prompt.
+ * - iPhone / iPad / Mac: a webcal:// link opens the Calendar app's own "subscribe" prompt. Not
+ *   offered inside the Android app, where no app answers a webcal:// link.
  * - Google Calendar: subscribing works from a computer's browser (Google: "You can't subscribe to
  *   a calendar in the Google Calendar app for Android, iPhone, or iPad"), so the link opens Google
  *   Calendar's add-by-address page there; the address can also be copied.
@@ -17,16 +18,19 @@ import { deleteJSON, getJSON, postJSON } from "../api.ts";
 import { ConfirmDialog } from "./ui.tsx";
 import Icon from "./Icon.tsx";
 import { availableSource, chosenSource, connect, disconnect, prepareGoogle, CHANGED, type BusySource } from "../busyTimes.ts";
+import { nativePlatform } from "../native.ts";
 
 /**
  * Busy times from her own calendars (busyTimes.ts): on this device only, start and end times only.
- * In the iPhone app: the phone's calendars. In a browser: Google Calendar.
+ * In the iPhone or Android app: the phone's calendars (each app names its own settings). In a
+ * browser: Google Calendar.
  */
 function BusySettings() {
   const { t } = useT();
   const [available, setAvailable] = useState<BusySource | null | undefined>(undefined);
   const [chosen, setChosen] = useState<BusySource | null>(chosenSource());
   const [state, setState] = useState<"" | "busy" | "denied" | "failed">("");
+  const android = nativePlatform() === "android";
   useEffect(() => { availableSource().then((s) => { setAvailable(s); if (s === "google") void prepareGoogle(); }); }, []);
   useEffect(() => { const on = () => setChosen(chosenSource()); window.addEventListener(CHANGED, on); return () => window.removeEventListener(CHANGED, on); }, []);
   if (available === undefined) return null;
@@ -43,16 +47,16 @@ function BusySettings() {
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("busy.unavailable")}</p>
       ) : chosen ? (
         <>
-          <p className="text-sm font-medium" style={{ color: "var(--success)" }}>{t(chosen === "iphone" ? "busy.onIphone" : "busy.onGoogle")}</p>
+          <p className="text-sm font-medium" style={{ color: "var(--success)" }}>{t(chosen === "phone" ? (android ? "busy.onAndroid" : "busy.onIphone") : "busy.onGoogle")}</p>
           <button onClick={() => disconnect()} className="tap-area text-sm" style={{ color: "var(--text-tertiary)" }}>{t("busy.turnOff")}</button>
-          {chosen === "iphone" && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("busy.iphoneRevoke")}</p>}
+          {chosen === "phone" && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t(android ? "busy.androidRevoke" : "busy.iphoneRevoke")}</p>}
         </>
       ) : (
         <button onClick={() => turnOn(available)} disabled={state === "busy"} className={button} style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
-          <Icon name="calendarRange" size={16} /> {t(available === "iphone" ? "busy.connectIphone" : "busy.connectGoogle")}
+          <Icon name="calendarRange" size={16} /> {t(available === "phone" ? (android ? "busy.connectAndroid" : "busy.connectIphone") : "busy.connectGoogle")}
         </button>
       )}
-      {state === "denied" && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t(available === "iphone" ? "busy.deniedIphone" : "busy.failed")}</p>}
+      {state === "denied" && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t(available === "phone" ? (android ? "busy.deniedAndroid" : "busy.deniedIphone") : "busy.failed")}</p>}
       {state === "failed" && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t("busy.failed")}</p>}
       <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("busy.privacy")}</p>
     </div>
@@ -78,11 +82,12 @@ export default function CalendarLinks() {
   const webcal = url ? url.replace(/^https?:\/\//, "webcal://") : "";
   const google = url ? `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` : "";
   const button = "inline-flex items-center justify-center gap-1.5 rounded-xl min-h-11 px-4 text-sm font-semibold";
+  const apple = nativePlatform() !== "android";
 
   return (
     <section className="rounded-2xl border px-4 py-4 space-y-3" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}>
       <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("feed.title")}</h2>
-      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("feed.what")}</p>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t(apple ? "feed.what" : "feed.whatAndroid")}</p>
       {loadFailed ? (
         <div className="flex items-center gap-3">
           <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t("status.error")}</p>
@@ -95,8 +100,10 @@ export default function CalendarLinks() {
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
-            <a href={webcal} className={button} style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{t("feed.addApple")}</a>
-            <a href={google} target="_blank" rel="noopener noreferrer" className={`${button} border`} style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}>{t("feed.addGoogle")}</a>
+            {apple && <a href={webcal} className={button} style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{t("feed.addApple")}</a>}
+            {/* Alone (in the Android app) it is the main button. */}
+            <a href={google} target="_blank" rel="noopener noreferrer" className={apple ? `${button} border` : button}
+              style={apple ? { borderColor: "var(--accent-text)", color: "var(--accent-text)" } : { backgroundColor: "var(--accent)", color: "#fff" }}>{t("feed.addGoogle")}</a>
           </div>
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("feed.googleHint")}</p>
           <div className="flex gap-2">

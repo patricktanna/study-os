@@ -114,6 +114,21 @@ describe("the address that returns to the app", () => {
     expect(new Set(inProject)).toEqual(new Set([appId]));
   });
 
+  it("is the same in the Android app: its application id, which its screen listens for", () => {
+    const appId = JSON.parse(read("native/capacitor.config.json")).appId as string;
+    expect(/applicationId "([^"]+)"/.exec(read("native/android/app/build.gradle"))![1]).toBe(appId);
+    const manifest = read("native/android/app/src/main/AndroidManifest.xml");
+    // <applicationId>://signin, on the activity that registers the plugin, which a browser may open.
+    expect(manifest).toMatch(/<data android:scheme="\$\{applicationId\}" android:host="signin" \/>/);
+    expect(manifest).toContain('<category android:name="android.intent.category.BROWSABLE" />');
+    expect(manifest).toContain('android:launchMode="singleTask"');
+    const activity = read("native/android/app/src/main/java/com/patrick/termtrail/MainActivity.java");
+    expect(activity).toContain("registerPlugin(AppSignInPlugin.class)");
+    const plugin = read("native/android/app/src/main/java/com/patrick/termtrail/AppSignInPlugin.java");
+    expect(plugin).toContain('static final String RETURN_HOST = "signin";');
+    expect(appReturnUrl(appId, { code: "c" }).startsWith(`${appId}://signin?`)).toBe(true);
+  });
+
   it("is opened by the app's own screen, which carries the sign-in plugin", () => {
     // What the app really shows is built in SceneDelegate, not taken from the storyboard: a
     // plain CAPBridgeViewController there left the plugin out of TestFlight build 202611151106.

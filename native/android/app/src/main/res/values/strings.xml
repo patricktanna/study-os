@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- The name under the icon: kept equal to client/src/brand.ts by scripts/rename-app.mjs. -->
+    <string name="app_name">Termtrail</string>
+    <string name="title_activity_main">Termtrail</string>
+    <string name="package_name">com.patrick.termtrail</string>
+    <string name="custom_url_scheme">com.patrick.termtrail</string>
+    <!-- Shown by MainActivity when the site sends a file to save. -->
+    <string name="download_started">Saving %1$s to Downloads</string>
+    <string name="download_unsupported">This file can\'t be saved from the app yet. Open %1$s in Chrome to save it.</string>
+</resources>

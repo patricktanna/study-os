@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="download_started">กำลังบันทึก %1$s ลงในโฟลเดอร์ดาวน์โหลด</string>
+    <string name="download_unsupported">ยังบันทึกไฟล์นี้จากแอปไม่ได้ เปิด %1$s ใน Chrome เพื่อบันทึก</string>
+</resources>

@@ -146,8 +146,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   // The whole front page, which the trail is measured against.
   const landing = useRef<HTMLDivElement>(null);
   const summitHeading = useRef<HTMLHeadingElement>(null);
-  // In the iPhone app Google sign-in goes through the system's sign-in sheet (native.ts).
-  // A copy of the app from before it could do that cannot sign in with Google at all.
+  // In the iPhone app Google sign-in goes through the system's sign-in sheet, in the Android app
+  // through a Custom Tab (native.ts). A copy of the iPhone app from before it could do that
+  // cannot sign in with Google at all.
   const inApp = inNativeApp();
   const appCanGoogle = inApp && canGoogleSignInInApp();
   const [appGoogleFailed, setAppGoogleFailed] = useState(false);

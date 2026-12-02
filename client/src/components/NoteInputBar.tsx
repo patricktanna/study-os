@@ -29,6 +29,8 @@ type Recognition = {
 };
 
 function speechRecognition(): (new () => Recognition) | null {
+  // Neither app's web view can recognise speech (Android's has the object, which does not work):
+  // inside an app, Speak uses the app's own plugin (nativeDictation.ts).
   if (inNativeApp()) return null;
   const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
@@ -140,7 +142,7 @@ export function NoteInputBar({
           if (nativeSession.current === session && text.trim()) onDictated(text.trim());
         })
         .catch((e) => {
-          if (nativeSession.current === session) setSpeechError(t(e?.code === "DENIED" ? "input.micDenied" : "input.micFailed"));
+          if (nativeSession.current === session) setSpeechError(t(e?.code === "DENIED" ? "input.micDeniedApp" : "input.micFailed")); // the app's own permission, in the phone's settings
         })
         .finally(() => {
           if (nativeSession.current === session) { nativeSession.current = null; setListening(false); }

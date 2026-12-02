@@ -4,8 +4,9 @@
  * Termtrail's server, never stored; only start and end times, never what the event is.
  *
  * Two sources, one chosen per device (localStorage "studyos.busy"):
- * - "iphone": inside the iPhone app, the phone's calendars through the app's own plugin
- *   (native/ios/App/App/AppCalendar.swift): iCloud, and any Google or work account added on the phone.
+ * - "phone": inside the iPhone or Android app, the phone's calendars through the app's own plugin
+ *   AppCalendar (native/ios/App/App/AppCalendar.swift: iCloud, and any Google or work account added
+ *   on the phone; native/android/…/AppCalendarPlugin.java: every calendar the phone's calendar shows).
  * - "google": in a browser, Google Calendar's free/busy answer (scope calendar.freebusy: busy
  *   periods only), with a short-lived token from Google Identity Services, asked for when she
  *   connects and again (with a tap) after it expires. Nothing of it reaches the server.
@@ -13,7 +14,7 @@
 import { getJSON, SIGNED_OUT } from "./api.ts";
 import { inNativeApp } from "./native.ts";
 
-export type BusySource = "iphone" | "google";
+export type BusySource = "phone" | "google";
 export type BusyBlock = { start: string; end: string };
 const KEY = "studyos.busy";
 
@@ -25,17 +26,18 @@ type CalendarPlugin = {
 const plugin = () => (window as { Capacitor?: { Plugins?: { AppCalendar?: CalendarPlugin } } }).Capacitor?.Plugins?.AppCalendar;
 
 /**
- * The source this device can use: the iPhone's calendars in the app, Google in a browser (when
+ * The source this device can use: the phone's calendars in either app, Google in a browser (when
  * configured). Inside an older iPhone app without the calendar plugin, none: Google's window
  * cannot work inside the app (it needs the app update).
  */
 export async function availableSource(): Promise<BusySource | null> {
-  if (plugin()) return "iphone";
+  if (plugin()) return "phone";
   if (inNativeApp()) return null;
   const config = await getJSON<{ googleClientId: string | null }>("/api/auth/config").catch(() => null);
   return config?.googleClientId ? "google" : null;
 }
-export const chosenSource = (): BusySource | null => { try { const v = localStorage.getItem(KEY); return v === "iphone" || v === "google" ? v : null; } catch { return null; } };
+// "iphone" is what the iPhone app saved before the Android app came (2026-12): the same source.
+export const chosenSource = (): BusySource | null => { try { const v = localStorage.getItem(KEY); return v === "phone" || v === "iphone" ? "phone" : v === "google" ? v : null; } catch { return null; } };
 /**
  * Busy times belong to the student who connected them: on another sign-in on this device, or a
  * sign-out, the choice and Google's token are forgotten (App.tsx calls this with the signed-in id).
@@ -131,17 +133,17 @@ export async function connect(source: BusySource): Promise<boolean> {
     choose("google");
     return true;
   }
-  if (source === "iphone") {
+  if (source === "phone") {
     const p = plugin();
     if (!p) return false;
     const now = await p.status();
     const ok = now.status === "granted" || (now.status === "notDetermined" && (await p.request()).granted);
-    if (ok) choose("iphone");
+    if (ok) choose("phone");
     return ok;
   }
   return false;
 }
-/** Turn them off on this device (the iPhone's own permission stays until she changes it in Settings). */
+/** Turn them off on this device (the phone's own permission stays until she changes it in its settings). */
 export function disconnect() { token = null; choose(null); }
 /** After a token expired: ask Google again (from a tap). */
 export const reconnectGoogle = () => googleToken().then(() => { window.dispatchEvent(new Event(CHANGED)); return true; }); // every view asks again
@@ -154,7 +156,7 @@ export async function busyBetween(fromDate: string, toDate: string): Promise<Bus
   if (!source) return null;
   const from = new Date(`${fromDate}T00:00:00+07:00`), to = new Date(`${toDate}T23:59:59+07:00`);
   try {
-    if (source === "iphone") {
+    if (source === "phone") {
       const p = plugin();
       if (!p) return { source, error: true };
       return { source, blocks: (await p.busy({ from: from.toISOString(), to: to.toISOString() })).blocks };

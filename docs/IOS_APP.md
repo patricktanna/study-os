@@ -6,14 +6,15 @@ the web app changes when the shell is built, and nothing in `native/` is needed 
 the web app.
 
 It is made with Capacitor 8 (the route `LECTURE_TRANSCRIPTS_PLAN.md` chose for the later in-app
-browser). Capacitor's native code comes in through Swift Package Manager, so no CocoaPods.
+browser). Capacitor's native code comes in through Swift Package Manager, so no CocoaPods. The
+Android app (`native/android`, `docs/ANDROID_APP.md`) shares its configuration and offline page.
 
 ## What is where
 
 | Path | What it is |
 |---|---|
 | `native/capacitor.config.json` | The app's identifier, name, and the address it shows (`server.url`). |
-| `native/www/` | The only page inside the app itself: "cannot connect", with a try-again button. Shown when the site cannot be reached. Plain HTML, no build. |
+| `native/www/` | The only page inside the app itself: "cannot connect", with a try-again button. Shown when the site cannot be reached. Plain HTML, no build; shared with the Android app. Its icon is written into the page (a data address) by `make-icons.mjs`, because the Android app serves only the page itself. |
 | `native/ios/App/` | The Xcode project (committed). `App/Info.plist` has the permission texts; `App/Assets.xcassets` the icon and launch screen. |
 | `native/scripts/testflight.sh` | Build, sign and upload to TestFlight. |
 | `native/scripts/run-on-mac.sh` | Build a signed Debug copy and open it on an Apple silicon Mac. |

@@ -1,0 +1,247 @@
+# The Android app
+
+`native/android` holds the Android app for Termtrail, made the way the iPhone app was
+(`docs/IOS_APP.md`): a Capacitor 8 **shell**, one web view that shows the same web app from the
+same server (`native/capacitor.config.json` → `server.url` = `https://termtrail.com/`). Nothing
+about the web app changes when the shell is built, and nothing in `native/` is needed to run or
+deploy the web app. Pages ask `nativePlatform()` (`client/src/native.ts`) only where the two apps
+differ.
+
+## What is where
+
+| Path | What it is |
+|---|---|
+| `native/capacitor.config.json` | Shared with iOS: identifier, name, `server.url`, `server.errorPath`. |
+| `native/www/index.html` | Shared with iOS: the "cannot connect" page, the only page inside the app. Copied into the Android project by `npm run sync:android` in `native/`. |
+| `native/android/` | The Android Studio / Gradle project (committed). |
+| `native/android/app/src/main/AndroidManifest.xml` | Permissions, the sign-in return address, no backup. |
+| `native/android/app/src/main/java/com/patrick/termtrail/` | `MainActivity` and the three plugins: `AppSignInPlugin`, `AppCalendarPlugin`, `AppDictationPlugin`. |
+| `native/android/app/src/test/…/PluginRulesTest.java` | Unit tests for the plugins' rules (run by both scripts). |
+| `native/android/app/src/main/res/` | Name (`values/strings.xml`), icon, splash, Thai toasts (`values-th`). |
+| `native/android/store/play-icon-512.png` | The icon Google Play asks for in the listing (not in the app). |
+| `native/scripts/android-debug.sh` | Build a debug APK; `--run` opens it in the emulator; `--server` points it at a local copy. |
+| `native/scripts/android-release.sh` | Build a signed release bundle (AAB) for Google Play. Uploads nothing. |
+
+Generated, do not edit by hand: the icon drawings, PNG icons and Play icon (`node scripts/make-icons.mjs`,
+from the logo), and `native/android/app/src/main/assets/` (`npm run sync:android`). The name is
+kept in step with the web app by `node scripts/rename-app.mjs`; `server/test/brand.test.ts` fails
+if it, the icon drawing or the offline page's icon drifts.
+
+## The identity
+
+| | |
+|---|---|
+| Application id | `com.patrick.termtrail`, the same as the iPhone app's bundle identifier. Once an app with it is on Google Play it can never change. It is also the scheme Google sign-in returns to. |
+| Version | `versionName` 0.1.0 (as on iOS); `versionCode` is the UTC time of the release build as `yyDDDHHmm` (year, day of the year, hour, minute), set by `android-release.sh`, so every upload is higher than the last. A debug build is 1. |
+| Runs on | Android 7.0 (API 24) or later; built for Android 16 (target and compile SDK 36). Phones without a camera, GPS or microphone can install it. |
+
+## What it does, and how it differs from the iPhone app
+
+Everything the web app does in Chrome on a phone, it does here, with these differences:
+
+- **Links to other sites** (Google Maps directions, the university's pages) leave the app, to the
+  Google Maps app or the browser. A map or page **inside** a page (the walking-directions map) stays
+  in the app.
+- **Permissions** are asked by Android the first time they are needed, never at start: location
+  ("Where am I?", walking directions), camera (photographing notes), calendar (busy times),
+  microphone (Speak). Android writes its own question; there are no custom texts as on iOS.
+- **Offline.** Unlike the iPhone's web view, Android's runs the site's service worker, so after one
+  visit the app opens even with no connection and shows the last-loaded app, with the web app's own
+  "offline" notices. The "cannot connect" page shows when nothing is cached yet (a first start
+  offline) or the site answers with an error, and goes back to the site by itself when the
+  connection returns (`MainActivity` tells the web view; Android's does not notice by itself).
+- **Saving files.** A file from the site (the study plan's calendar file) is saved into Downloads by
+  Android's download manager, signed in. A file the page makes itself (a note saved as a text file)
+  cannot be saved from the app yet: a message says to use Chrome. **Printing** a note does nothing
+  in the app (web views cannot print).
+- **Back** goes back in the web app's own history when there is any (the web app keeps little), and
+  otherwise puts the app in the background, so a half-written note is still there.
+- **The screen edges.** On phones whose Android System WebView is version 140 or later (kept up to
+  date by Google Play), the page draws under the status and navigation bars, using the same safe
+  areas as on iPhone. On older ones Android pads the page instead (plain bars above and below).
+- **No notifications when the app is closed** (below). The To-dos screen says so, and that Chrome
+  can: open termtrail.com in Chrome and turn them on there.
+
+## Each iOS-only feature, decided
+
+| iPhone app | Android app | Decision |
+|---|---|---|
+| Google sign-in in the system sign-in sheet (`AppSignIn.swift`) | `AppSignInPlugin`: a **Custom Tab** (Chrome, or the phone's default browser, with its own cookies) | Ported. Same contract and limits; details below. |
+| Busy times from the phone's calendars (`AppCalendar.swift`, EventKit) | `AppCalendarPlugin`: Android's **CalendarContract**, read on the phone | Ported. Start and end times only; details below. |
+| Apple's PencilKit for handwriting (`AppInk.swift`) | none | **The web drawing pad** (`HandwritingPad`, with Pen only and palm rejection) is used, as in a browser. There is no system-wide pen canvas on Android to match PencilKit; the web pad already works with a stylus. Revisit only if testers with a stylus find it lacking. |
+| Dictation (`AppDictation.swift`, Apple's speech recognition) | `AppDictationPlugin`: Android's **SpeechRecognizer** | Ported as a native plugin: Android's web view has no working web speech recognition. One utterance per tap, Thai or English with the app's language. Registered only on a phone that has a recognizer (almost every phone with Google's app), so elsewhere the Speak button is hidden. **Privacy difference:** iOS keeps the audio on the phone when it can; Android's recognizer (Google's) may send it to Google to transcribe, as Chrome's dictation does. |
+| No notifications when closed | No notifications when closed | Same. A web view has no Web Push. On Android this needs **Firebase Cloud Messaging (FCM)**: a Firebase project, its `google-services.json` in `native/android/app/`, the notification permission, a plugin that hands the page an FCM token, and the server sending through FCM beside its web push (`server/src/push.ts`, which never puts reminder text in a push; FCM data messages can keep that rule). **The owner's decision**, not started. |
+
+### Signing in with Google
+
+As on iOS (`docs/IOS_APP.md`, "Signing in with Google"), Google refuses a sign-in inside the
+app's web view, so the login page's Google button calls the app's plugin. It opens
+`https://termtrail.com/api/auth/google?app=<challenge>` in a Custom Tab. After Google, the server
+sends the tab to `com.patrick.termtrail://signin?code=<one-time code>`; Android gives that address
+to the app (the intent filter in `AndroidManifest.xml`; the activity is `singleTask`, so the tab
+closes), the plugin hands it to the page, and the page redeems the code with its verifier for its
+own session (`server/src/appSignIn.ts`: once, two minutes, bound to the verifier).
+
+- **Nothing new on the server or at Google.** The return scheme is both apps' identifier
+  (`IOS_APP_SCHEME`'s default), and the Custom Tab is a browser, so it uses the same web client
+  "Termtrail web" and its `https://termtrail.com/api/auth/google/callback`. No Android OAuth client.
+- **The limits, kept from iOS.** The tab opens only an https address under `server.url`, checked
+  with `java.net.URI`, which refuses `@` and `\` (Android's own `Uri` would read
+  `https://evil.example\@termtrail.com/` as termtrail.com). Only `<applicationId>://signin` comes
+  back, and only while a sign-in is waiting: a stray link does nothing. Another app could claim the
+  same scheme on Android; the verifier is why a code it catches is useless.
+- **Cancelling.** Closing the tab (Back or ×) returns to the login page with no message.
+- **The Google project is in Testing**: only the listed test users can sign in, in the app as in a
+  browser. Sign-ups are closed on the live site until 7 December 2026 (`SIGNUPS_CLOSED`): a Google
+  account with no Termtrail account gets the same "not open yet" message in the app.
+
+### Busy times
+
+Settings → Calendars → "Use this phone's calendars" asks for the calendar permission, then reads
+every calendar the phone shows (Google, Exchange, Samsung…) on the phone: only start and end
+times; never titles, places, notes or people; nothing stored or sent to the server. Left out:
+events marked free (Google Calendar marks all-day events free unless she changes it), cancelled
+events, invitations she declined, Google's Birthdays calendar, and her own Termtrail feed (a
+calendar whose name starts with the app's name: Android has no event address to recognise it by,
+as iOS does). An all-day event marked busy covers her whole day where the phone is. If she refuses
+the permission for good, the screen says where to allow it (Settings → Apps → Termtrail →
+Permissions → Calendar).
+
+## Building
+
+Needs, on the development Mac (installed 2026-12-02):
+
+- **JDK 21**: `brew install openjdk@21` (Capacitor 8 compiles for Java 21; the scripts find it at
+  Homebrew's path, or set `JAVA_HOME`).
+- **The Android SDK** at `~/Library/Android/sdk` (or set `ANDROID_HOME`) with platform 36
+  (`sdkmanager "platforms;android-36"`), build tools, platform tools, the emulator and the system
+  image `system-images;android-36;google_apis;arm64-v8a`. Android Studio is not needed.
+
+```bash
+bash native/scripts/android-debug.sh
+```
+
+Runs the plugin tests and writes `native/build/android/termtrail-debug.apk`, signed with this Mac's
+Android debug key (it installs on an emulator, or on a phone with "Install unknown apps" allowed;
+Google Play does not take it).
+
+```bash
+bash native/scripts/android-debug.sh --run
+```
+
+Also opens it: on a phone plugged in with USB debugging on, or a running emulator; with neither, it
+starts the emulator **Termtrail** (a Pixel 7 on Android 16, made the first time from the installed
+system image).
+
+To try web changes in the app before they are deployed, run a local copy of the site and point a
+debug build at it (Google sign-in needs https, so use the local dev login there):
+
+```bash
+bash native/scripts/android-debug.sh --run --server http://localhost:5280/
+```
+
+The script connects the phone's `localhost:5280` to this Mac's (`adb reverse`). Use `localhost`,
+not `10.0.2.2`: only a page from localhost or https may ask for location or the camera. Such a build
+allows plain http; a release never does. The next plain build shows `server.url` again.
+
+To open the project in Android Studio instead: `npm run open:android` in `native/`.
+
+## Publishing to Google Play (internal testing)
+
+Nothing is uploaded by any script. Each step below is the owner's, and only with his go-ahead.
+
+### Once: the developer account and the app
+
+1. A Google Play developer account (one-time fee of US$25, with identity verification), at
+   play.google.com/console.
+2. Play Console → Create app: name **Termtrail**, default language **Thai**, app (not game), free.
+3. **Play App Signing** is on by default for a new app: Google keeps the key that signs what phones
+   install; each upload is signed with the owner's **upload key**, below.
+
+### Once: the upload key
+
+The owner makes it on his Mac and keeps it out of the repository (`*.jks` is ignored there). The
+password is typed, never shown, and kept in the Mac's keychain, where `android-release.sh` reads it:
+
+```bash
+mkdir -p ~/.termtrail && keytool -genkeypair -keystore ~/.termtrail/upload-keystore.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+```
+
+```bash
+security add-generic-password -a "$USER" -s termtrail-android-upload -w
+```
+
+(`keytool` asks for the password and the name to put in the key; `security` asks for the same
+password and stores it.) Back up `upload-keystore.jks` and its password somewhere safe, apart
+from this Mac. Losing them is not fatal with Play App Signing (Play Console can register a new
+upload key), but it stops uploads until then. Another place or alias: `TERMTRAIL_UPLOAD_KEYSTORE`,
+`TERMTRAIL_UPLOAD_KEY_ALIAS`.
+
+### Each release
+
+```bash
+bash native/scripts/android-release.sh
+```
+
+Writes `native/build/android/termtrail-0.1.0-<versionCode>.aab`, signed with the upload key (the
+script checks the signature). Then, in Play Console → Termtrail → Testing → **Internal testing**:
+Create new release → upload the `.aab` → release notes → roll out. Testers: an email list of
+Google accounts (up to 100), each of whom opens the opt-in link once and then installs Termtrail
+from the Play Store. Internal test releases usually reach testers within minutes.
+
+The first upload also asks for the store listing basics and some declarations before a release can
+go out, even to internal testers (Play Console lists what is missing): app access, ads, content
+rating, target audience, data safety, a privacy policy address.
+
+### Before a public release
+
+- **Google's rules for new personal accounts** (as of 2025; check Play Console): a closed test
+  with at least 12 testers for 14 days before production access can be requested.
+- **A privacy policy** at a public address, and honest **Data safety** answers: the app reads
+  location, calendar times and audio on the phone; the site keeps her account and study data.
+- **Sign-in for Google's reviewers** (App access): the Google project must be published, or a
+  reviewer account listed as a test user, and sign-ups open.
+- **Minimum functionality.** Google Play, like Apple (guideline 4.2), turns away apps that are a
+  website in a frame. The native parts (sign-in, calendar, dictation) help; notifications through
+  FCM and shipping the web app inside the app (`docs/IOS_APP.md`, "Before it can go to App Review")
+  would settle it.
+- Google Play requires new apps and updates to target a recent Android version each year; this
+  one targets 36 (Android 16).
+
+## What has been checked (2026-12-02, the emulator "Termtrail": Pixel 7, Android 16, Google APIs, WebView 133)
+
+- The project builds a debug APK and a signed release bundle (signed, for the check only, with a
+  throwaway key that was then deleted, never the owner's); the plugin unit tests pass (3);
+  the APK carries the identifier, version, name, permissions and target SDK above; the release has
+  no backup and no plain http.
+- **The live site** (`https://termtrail.com/`): the app shows the front page with the beta note.
+  The Google button opened Chrome for `https://termtrail.com/api/auth/google?app=<challenge>`;
+  the live server hands that address to Google with the app's mark in `state` and the right return
+  address. Back from Chrome = cancelled, no message. The return address delivered to the app
+  (`com.patrick.termtrail://signin?…`, as the server sends it) closed Chrome and came back into the
+  page: `error=signups_closed` showed "This Google account has no Termtrail account, and sign-ups
+  are not open yet"; a made-up `code=` was redeemed by the page and refused by the server ("couldn't
+  sign in"); a stray return link with no sign-in waiting did nothing.
+- **A local copy of this branch** (`--server http://localhost:5280/`, dev login): the room button's
+  "Open in Google Maps" left the app for the Google Maps app; a cross-site map in a frame stayed
+  inside; "Where am I?" asked for location and put the dot on the right building at Bang Na; the
+  camera button asked for the camera, opened the camera app, and the photo joined the note; Speak
+  asked for the microphone and started Android's recognizer in Thai (the emulator has no microphone
+  input, so it heard nothing and the app ended quietly); busy times asked for the calendar and read
+  a work shift and an all-day trip from a test calendar, leaving out a free event, a cancelled one
+  and a calendar named like the app's feed; Settings → Calendars showed the Android wording and only
+  the Google Calendar button; the To-dos card showed the Android advice; the study plan's calendar
+  file was saved to Downloads, signed in; a note's text file showed the "use Chrome" message.
+- **Offline**: a first start with no connection showed the "cannot connect" page with its icon,
+  and the app went to the site by itself within two seconds of the connection returning; "Try
+  again" works; after a visit, an offline start shows the cached app; the web view now knows when
+  it is offline.
+- **Back**: goes back in the page's history, else to the home screen with the app kept.
+
+**Not checked**: a real Google sign-in all the way round. On the fresh emulator Chrome first shows
+its own first-run screen, whose "continue" accepts Google's terms: that is for the owner to tap,
+and the sign-in itself needs one of the Google project's test users. To try it: `bash
+native/scripts/android-debug.sh --run`, tap through Chrome's first screen in the emulator window,
+then sign in with a test user (and an existing Termtrail account while sign-ups are closed). Also
+not checked: a real phone, real speech, a stylus on the web pad, a WebView 140+ (edge-to-edge
+drawing), Android 7–9.
