@@ -326,11 +326,13 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
     {!inApp && <TrailPath root={landing} day={sceneTime === "day"} />}
     {/* The first screen, the summit: signing in or creating an account, with room below it for
         the mountain (pb-56), so the mountain never sits behind the text. On a phone the column is
-        tighter (logo, card, one row for the university and the App Store), so Termie fits beside it
-        above the browser's bars, and the screen is at least as tall as the browser shows with those
+        tighter (less space at the top, a 56 px logo tile, a tighter card whose privacy and help
+        links are one line of text, one row for the university and the App Store), so Termie fits
+        beside it above the browser's bars with the sign-in card's privacy lines in it (owner
+        2026-12-03, "Deploy now, fix after"), and the screen is at least as tall as the browser shows with those
         bars out (svh), so it does not grow and move the column when they slide away. Inside the apps
         there is no mountain and no Termie (pb-10). Below, what the app does (Landing.tsx). */}
-    <section ref={hero} id="top" className={`min-h-svh md:min-h-dvh flex flex-col items-center justify-center px-6 pt-10 ${inApp ? "pb-10" : "pb-56"} relative overflow-hidden`}>
+    <section ref={hero} id="top" className={`min-h-svh md:min-h-dvh flex flex-col items-center justify-center px-6 ${inApp ? "pt-10 pb-10" : "pt-6 md:pt-10 pb-56"} relative overflow-hidden`}>
       {/* Modern animated gradient background: the dark sky behind the white text, in the apps too */}
       <div
         className="absolute inset-0"
@@ -387,9 +389,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
       <div className="relative z-10 w-full max-w-5xl flex items-center justify-center gap-16">
       <div ref={summitColumn} data-trail-summit className="w-full max-w-sm animate-slide-up">
         {/* Logo and branding */}
-        <div className="text-center mb-6 md:mb-8">
+        <div className="text-center mb-5 md:mb-8">
           <div
-            className="inline-flex items-center justify-center w-16 h-16 mb-4 *:size-9 md:w-20 md:h-20 md:mb-5 md:*:size-11 rounded-3xl"
+            className="inline-flex items-center justify-center w-14 h-14 mb-2.5 *:size-8 md:w-20 md:h-20 md:mb-5 md:*:size-11 rounded-3xl"
             style={{
               background: `linear-gradient(135deg, ${mix(primary, "#ffffff", 0.15, 0.35)} 0%, ${mix(secondary, "#ffffff", 0.15, 0.22)} 100%)`,
               border: "1px solid rgba(255,255,255,0.1)",
@@ -399,16 +401,16 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           >
             <Logo size={44} accent={look ? undefined : BRAND.secondary} style={{ color: "rgba(255,255,255,0.95)" }} />
           </div>
-          <h1 ref={summitHeading} tabIndex={-1} className="text-4xl font-extrabold tracking-tight outline-none" style={{ color: "#fff" }}>
+          <h1 ref={summitHeading} tabIndex={-1} className="text-4xl leading-none md:leading-10 font-extrabold tracking-tight outline-none" style={{ color: "#fff" }}>
             {t("app.name")}
           </h1>
-          <p className="text-sm mt-2 font-medium" style={{ color: soft(0.75) }}>{t("app.tagline")}</p>
+          <p className="text-sm mt-1.5 md:mt-2 font-medium" style={{ color: soft(0.75) }}>{t("app.tagline")}</p>
           {uni && <p className="text-xs mt-1" style={{ color: soft(0.6) }}>{lang === "th" ? uni.nameTh : uni.nameEn}</p>}
         </div>
 
         {/* Login card */}
         <div
-          className="rounded-3xl px-7 py-6 md:py-7 border"
+          className="rounded-3xl px-6 py-5 md:px-7 md:py-7 border"
           style={{
             background: "rgba(255,255,255,0.05)",
             backdropFilter: "blur(40px)",
@@ -417,7 +419,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             boxShadow: "0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05)",
           }}
         >
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {accountDeleted && (
               <p role="status" className="text-sm text-center text-balance rounded-xl px-3 py-2.5" style={{ color: "#fff", background: "rgba(251,191,36,0.14)", border: "1px solid rgba(251,191,36,0.4)" }}>
                 {t("delete.done")}
@@ -453,7 +455,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
               </div>
             )}
             {methods?.google && signupsOpen && !mode && (!inApp || appCanGoogle) && (
-              <div className="space-y-2">
+              <div className="space-y-1.5 md:space-y-2">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
                   <span className="text-xs" style={{ color: soft(0.65) }}>{t("land.newHere")}</span>
@@ -586,10 +588,12 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             <div className="text-center text-xs text-balance" style={{ color: soft(0.75) }}>
               {methods?.google && <p>{t("land.signinData")}</p>}
               {mode && <p className="mt-1">{t("land.signinDataApple")}</p>}
-              <div className="flex flex-wrap items-center justify-center gap-x-2">
+              {/* On a phone the two links are one line of text with a 44 px touch area each (tap-area)
+                  rather than a 44 px row, so the card leaves Termie her place (see the section above). */}
+              <div className="mt-1 md:mt-0 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 md:gap-x-2">
                 <a
                   href={withBase(legalPath("privacy", lang))}
-                  className="inline-flex items-center justify-center min-h-11 px-2 font-semibold underline underline-offset-2"
+                  className="tap-area inline-flex items-center justify-center md:min-h-11 md:px-2 font-semibold underline underline-offset-2"
                   style={{ color: "#fff" }}
                 >
                   {t("legal.privacy")}
@@ -597,7 +601,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                 {/* The support page (client/src/support/), readable before signing in. */}
                 <a
                   href={withBase(lang === "en" ? "/support/en/" : "/support/")}
-                  className="inline-flex items-center justify-center min-h-11 px-2 font-semibold underline underline-offset-2"
+                  className="tap-area inline-flex items-center justify-center md:min-h-11 md:px-2 font-semibold underline underline-offset-2"
                   style={{ color: "#fff" }}
                 >
                   {t("support.link")}
@@ -662,7 +666,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             one row less, so Termie fits beside the column above the browser's bars; where the two do not
             fit on one line (a narrow phone in English) the badge goes under the picker. From md one under
             the other. */}
-        {!inApp && <div className="mt-4 flex flex-wrap items-center justify-center gap-3 md:block">
+        {!inApp && <div className="mt-2.5 md:mt-4 flex flex-wrap items-center justify-center gap-3 md:block">
           <button
             type="button"
             onClick={() => setPicking(true)}
