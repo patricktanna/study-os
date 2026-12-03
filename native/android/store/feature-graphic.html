@@ -1,0 +1,83 @@
+<!doctype html>
+<!--
+  Google Play feature graphic for Termtrail: 1024 x 500. Open with ?lang=th or ?lang=en.
+  Rendered to native/android/store/feature-graphic-<th|en>.png by
+    node native/scripts/play-shots.mjs --feature-graphic
+  (Playwright's headless shell, alpha removed).
+
+  - The logo and name: docs/brand/lockups/termtrail-dark.svg, unchanged (lettering outlined, so no font needed).
+  - The tagline: "app.tagline" in client/src/i18n.tsx, the front page's own words.
+  - Termie (น้องเทอม): docs/brand/nong-term/svg/character-04-pointing.svg, unchanged and not mirrored,
+    so the kit's rules hold (gold clip on the image's right, navy tie with a gold stripe, purple phone in
+    the image-left hand, flat colours). She points at the name.
+  - Colours: the icon tile indigo #4f46e5 and the amber top book #fbbf24 (docs/brand/README.md);
+    the ridges are darker indigo shades, flat, kept to the edges.
+  - Google asks for the focal point near the centre and nothing important near the edges.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Termtrail feature graphic</title>
+<!-- The app's own typeface (client/index.html), with Thai-capable fallbacks. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@500;600&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1024px; height: 500px; overflow: hidden; position: relative;
+    background: #4f46e5;
+    font-family: "IBM Plex Sans Thai Looped", "Sukhumvit Set", "Thonburi", "Noto Sans Thai", sans-serif;
+  }
+  .scene, .front { position: absolute; inset: 0; }
+  /* Termie stands on the ground: the front ridge hides where the kit's drawing ends (its torso is
+     cut flat at the bottom of its view box). */
+  .termie { position: absolute; left: 96px; top: 18px; height: 470px; width: auto; }
+  .brand { position: absolute; left: 470px; top: 128px; width: 470px; }
+  html[lang="th"] .brand { top: 112px; }
+  .lockup { display: block; width: 470px; height: auto; margin-left: -18px; }
+  .tagline {
+    margin: 22px 0 0; color: #ffffff; font-weight: 600; line-height: 1.3;
+    font-size: 34px; letter-spacing: 0.005em;
+  }
+  html[lang="th"] .tagline { font-size: 36px; line-height: 1.35; }
+</style>
+</head>
+<body>
+  <!-- Original background: a flat circle behind Termie, a far ridge with a dotted trail up to an
+       amber-capped summit (the cairn's amber top book), and a near ridge in front of her feet. -->
+  <svg class="scene" viewBox="0 0 1024 500" width="1024" height="500" aria-hidden="true">
+    <circle cx="268" cy="292" r="196" fill="#5b54ea" />
+    <path d="M0 420 L130 384 L250 404 L380 372 L500 400 L640 384 L780 396 L880 352 L958 332 L1024 350 L1024 500 L0 500 Z" fill="#4338ca" />
+    <path d="M958 332 L984 344 L972 352 L958 346 L944 354 L934 344 Z" fill="#fbbf24" />
+    <path d="M612 470 C 700 452, 790 430, 850 400 S 930 356, 952 346" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 15" />
+  </svg>
+
+  <img class="termie" src="../../../docs/brand/nong-term/svg/character-04-pointing.svg" alt="" />
+
+  <svg class="front" viewBox="0 0 1024 500" width="1024" height="500" aria-hidden="true">
+    <path d="M0 482 L110 474 L230 480 L360 470 L500 477 L640 464 L800 472 L920 462 L1024 468 L1024 500 L0 500 Z" fill="#3730a3" />
+  </svg>
+
+  <div class="brand">
+    <img class="lockup" src="../../../docs/brand/lockups/termtrail-dark.svg" alt="Termtrail" />
+    <p class="tagline" id="tagline"></p>
+  </div>
+
+  <script>
+    // The front page's tagline, word for word ("app.tagline" in client/src/i18n.tsx). The Thai is
+    // broken into two lines at its natural phrase, so it never wraps with one word alone.
+    const TAGLINE = {
+      th: ["เส้นทางสู่ปริญญา", "ที่นำทางให้คุณ"],
+      en: ["Your guided path to a degree"],
+    };
+    const lang = new URLSearchParams(location.search).get("lang") === "th" ? "th" : "en";
+    document.documentElement.lang = lang;
+    const tagline = document.getElementById("tagline");
+    TAGLINE[lang].forEach((line, i) => {
+      if (i) tagline.append(document.createElement("br"));
+      tagline.append(line);
+    });
+  </script>
+</body>
+</html>
