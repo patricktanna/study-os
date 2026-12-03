@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Termtrail: the nightly encrypted copy on pat-nas (deploy/nas-backup.sh, docs/NAS_BACKUP.md).
+     Replace __HOME__ with the account's home folder and save as
+     ~/Library/LaunchAgents/com.termtrail.nas-backup.plist (docs/NAS_BACKUP.md, "Installing the job").
+     It runs the copy of nas-backup.sh in the app's checkout when there is one, so an update
+     (deploy/update.sh) also updates the job; otherwise the copy in ~/termtrail/bin.
+     21:15 and 03:15, the Mac's own time (Bangkok). A copy already sent is not sent again, and the
+     NAS deletions run every time. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.termtrail.nas-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>f="$HOME/termtrail/app/deploy/nas-backup.sh"; [ -f "$f" ] || f="$HOME/termtrail/bin/nas-backup.sh"; exec /bin/bash "$f"</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>15</integer></dict>
+  </array>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>__HOME__/termtrail/logs/nas-backup.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/termtrail/logs/nas-backup.out.log</string>
+</dict>
+</plist>
