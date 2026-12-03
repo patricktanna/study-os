@@ -76,21 +76,27 @@ export function SpeechBubble({ children, tail, className = "" }: { children: Rea
  * Termie up close in the first screen's lower right corner (owner 2026-11-27: in place of the
  * "Preview features" link), asking to be clicked; a click glides down to where the trail and her
  * introduction begin. She rises into view once, a moment after the page opens.
+ *
+ * `inView` (phones only): stand at the foot of what the browser shows with its bars out (100svh),
+ * not at the foot of the first screen, which on a phone runs below the browser's address bar and
+ * toolbars and, on an iPhone, behind Safari's floating bar (owner 2026-12-03). Login.tsx turns it
+ * off when the sign-in column would reach her there; she then stands at the first screen's foot.
  */
-export function TermieCallout({ label, onClick }: { label: string; onClick: () => void }) {
+export function TermieCallout({ label, onClick, inView = false }: { label: string; onClick: () => void; inView?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      // On a phone she stands at the first screen's foot, beside her bubble (higher than her head, so the
-      // party on the trail stays in sight). From md up she keeps to the foot of the WINDOW while the first
+      // On a phone she stands beside her bubble: with `inView` at the foot of the visible screen, her bubble
+      // level with her head; otherwise at the first screen's foot, her bubble higher than her head, so the
+      // party on the trail stays in sight. From md up she keeps to the foot of the WINDOW while the first
       // screen runs below it, so she is always in view there, and her bubble sits above her head (clear
       // of the hall and its clock in the city). Up to 1400 px wide she is smaller and her bubble narrower
       // and right above her, so neither reaches the phone picture beside the sign-in card.
-      className="termie-call absolute bottom-0 md:bottom-[max(0px,calc(100%-100dvh))] right-0 z-20 flex md:flex-col items-start md:items-end gap-1 pr-1 md:pr-5 rounded-2xl"
+      className={`termie-call absolute ${inView ? "bottom-[max(0px,calc(100%-100svh))]" : "bottom-0"} md:bottom-[max(0px,calc(100%-100dvh))] right-0 z-20 flex md:flex-col items-start md:items-end gap-1 pr-1 md:pr-5 rounded-2xl`}
     >
-      <SpeechBubble tail="right" className="md:hidden -mt-10 max-w-[170px] text-sm font-semibold">
+      <SpeechBubble tail="right" className={`md:hidden ${inView ? "" : "-mt-10 "}max-w-[170px] text-sm font-semibold`}>
         <span aria-hidden="true">{label}</span>
       </SpeechBubble>
       <SpeechBubble tail="below" className="hidden md:block mb-1 max-w-[128px] text-xs min-[1100px]:max-w-[160px] min-[1100px]:text-sm min-[1400px]:max-w-[230px]! min-[1400px]:mr-12 min-[1400px]:text-base! font-semibold">

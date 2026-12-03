@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useT, LanguageToggle } from "../i18n.tsx";
 import { getJSON, postJSON } from "../api.ts";
 import { ThemeToggle, useTheme } from "../components/ui.tsx";
@@ -172,6 +172,49 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   // The whole front page, which the trail is measured against.
   const landing = useRef<HTMLDivElement>(null);
   const summitHeading = useRef<HTMLHeadingElement>(null);
+  // The first screen, its sign-in column, and the column's own link down to the features.
+  const hero = useRef<HTMLElement>(null);
+  const summitColumn = useRef<HTMLDivElement>(null);
+  const cue = useRef<HTMLButtonElement>(null);
+  // On a phone Termie stands at the foot of what the browser shows with its bars out (100svh), so the
+  // address bar on Android and Safari's floating bar on an iPhone never hide her (owner 2026-12-03).
+  // On a phone too short for her beside the column, she stands at the first screen's foot instead and
+  // a link in the column says what she says: termieLow.
+  const [termieLow, setTermieLow] = useState(false);
+  useLayoutEffect(() => {
+    const section = hero.current, column = summitColumn.current;
+    if (!section || !column) return;
+    const wide = window.matchMedia("(min-width: 768px)");
+    const measure = () => {
+      if (wide.matches) { setTermieLow(false); return; }
+      const termie = section.querySelector<HTMLElement>(".termie-call");
+      // Where the column would end WITHOUT the link, whether or not it is showing, so showing it never
+      // changes the answer. The column's row is the only thing in the section's flow, centred in it:
+      // offsets and padding, not getBoundingClientRect, because the column and Termie rise into
+      // place with a transform.
+      const row = column.parentElement ?? column;
+      const style = getComputedStyle(section);
+      const top = parseFloat(style.paddingTop) || 0, bottom = parseFloat(style.paddingBottom) || 0;
+      const link = cue.current ? cue.current.offsetHeight + (parseFloat(getComputedStyle(cue.current).marginTop) || 0) : 0;
+      const rowHeight = row.offsetHeight - link;
+      const height = Math.max(parseFloat(style.minHeight) || 0, top + rowHeight + bottom);
+      const columnEnd = top + Math.max(0, (height - top - bottom - rowHeight) / 2) + rowHeight;
+      // The visible screen with the browser's bars out, measured in the unit her CSS uses.
+      const probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(probe);
+      const screen = probe.offsetHeight;
+      probe.remove();
+      setTermieLow(columnEnd + 8 > screen - (termie?.offsetHeight ?? 0));
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(section);
+    watch.observe(column);
+    window.addEventListener("resize", measure);
+    wide.addEventListener("change", measure);
+    return () => { watch.disconnect(); window.removeEventListener("resize", measure); wide.removeEventListener("change", measure); };
+  }, []);
   // In the iPhone app Google sign-in goes through the system's sign-in sheet, in the Android app
   // through a Custom Tab (native.ts). A copy of the iPhone app from before it could do that
   // cannot sign in with Google at all.
@@ -282,8 +325,12 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         Inside the apps the first screen is only the sign-in (STORE_FIX_SPEC D20): no front page. */}
     {!inApp && <TrailPath root={landing} day={sceneTime === "day"} />}
     {/* The first screen, the summit: signing in or creating an account, with room below it for
-        the mountain (pb-56), so the mountain never sits behind the text. Below, what the app does (Landing.tsx). */}
-    <section id="top" className={`min-h-dvh flex flex-col items-center justify-center px-6 pt-10 ${inApp ? "pb-10" : "pb-56"} relative overflow-hidden`}>
+        the mountain (pb-56), so the mountain never sits behind the text. On a phone the column is
+        tighter (logo, card, one row for the university and the App Store), so Termie fits beside it
+        above the browser's bars, and the screen is at least as tall as the browser shows with those
+        bars out (svh), so it does not grow and move the column when they slide away. Inside the apps
+        there is no mountain and no Termie (pb-10). Below, what the app does (Landing.tsx). */}
+    <section ref={hero} id="top" className={`min-h-svh md:min-h-dvh flex flex-col items-center justify-center px-6 pt-10 ${inApp ? "pb-10" : "pb-56"} relative overflow-hidden`}>
       {/* Modern animated gradient background: the dark sky behind the white text, in the apps too */}
       <div
         className="absolute inset-0"
@@ -337,11 +384,11 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
 
       {/* On a wide screen a phone stands beside the card, showing the app. */}
       <div className="relative z-10 w-full max-w-5xl flex items-center justify-center gap-16">
-      <div data-trail-summit className="w-full max-w-sm animate-slide-up">
+      <div ref={summitColumn} data-trail-summit className="w-full max-w-sm animate-slide-up">
         {/* Logo and branding */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6 md:mb-8">
           <div
-            className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5"
+            className="inline-flex items-center justify-center w-16 h-16 mb-4 *:size-9 md:w-20 md:h-20 md:mb-5 md:*:size-11 rounded-3xl"
             style={{
               background: `linear-gradient(135deg, ${mix(primary, "#ffffff", 0.15, 0.35)} 0%, ${mix(secondary, "#ffffff", 0.15, 0.22)} 100%)`,
               border: "1px solid rgba(255,255,255,0.1)",
@@ -360,7 +407,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
 
         {/* Login card */}
         <div
-          className="rounded-3xl px-7 py-7 border"
+          className="rounded-3xl px-7 py-6 md:py-7 border"
           style={{
             background: "rgba(255,255,255,0.05)",
             backdropFilter: "blur(40px)",
@@ -610,40 +657,46 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           </div>
         </div>
 
-        {/* University theme picker (the front page only) */}
-        {!inApp && <button
-          type="button"
-          onClick={() => setPicking(true)}
-          className="w-full mt-4 flex items-center justify-center gap-2 text-sm py-3 rounded-2xl transition-all active:scale-[0.98] min-h-11"
-          style={{
-            color: soft(0.75),
-            border: "1px solid rgba(255,255,255,0.1)",
-            background: "rgba(255,255,255,0.05)",
-          }}
-        >
-          <Icon name="graduationCap" size={18} />
-          {uni ? t("uni.change") : t("uni.choose")}
-        </button>}
-
-        {/* The iPhone app, and the way down to what the app does (the front page only). */}
-        {!inApp && <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <AppStoreButton compact />
+        {/* University theme picker, and the iPhone app (the front page only). On a phone side by side,
+            one row less, so Termie fits beside the column above the browser's bars; where the two do not
+            fit on one line (a narrow phone in English) the badge goes under the picker. From md one under
+            the other. */}
+        {!inApp && <div className="mt-4 flex flex-wrap items-center justify-center gap-3 md:block">
+          <button
+            type="button"
+            onClick={() => setPicking(true)}
+            className="grow basis-40 md:w-full flex items-center justify-center gap-2 text-sm px-3 py-3 rounded-2xl transition-all active:scale-[0.98] min-h-11"
+            style={{
+              color: soft(0.75),
+              border: "1px solid rgba(255,255,255,0.1)",
+              background: "rgba(255,255,255,0.05)",
+            }}
+          >
+            <Icon name="graduationCap" size={18} />
+            {uni ? t("uni.change") : t("uni.choose")}
+          </button>
+          <div className="shrink-0 flex justify-center md:mt-5 empty:hidden">
+            <AppStoreButton compact />
+          </div>
         </div>}
-        {/* On a short phone Termie (lower right corner of this screen) is below the fold: a small
-            link in the column says the same and does the same. Shown only there (.termie-cue). */}
-        {!inApp && <button
-          type="button"
-          onClick={scrollToGuide}
-          className="termie-cue mx-auto mt-4 items-center gap-1 rounded-xl px-4 min-h-11 text-sm font-semibold"
-          style={{ color: sceneTime === "day" ? "#fcd34d" : BRAND.secondary }}
-        >
-          {t("land.seeFeatures")}
-          <Icon name="chevronDown" size={18} />
-        </button>}
+        {/* On a phone too short for Termie beside the column (termieLow) she stands below the fold:
+            a small link in the column says the same and does the same. */}
+        {!inApp && termieLow && (
+          <button
+            ref={cue}
+            type="button"
+            onClick={scrollToGuide}
+            className="flex md:hidden mx-auto mt-4 items-center gap-1 rounded-xl px-4 min-h-11 text-sm font-semibold"
+            style={{ color: sceneTime === "day" ? "#fcd34d" : BRAND.secondary }}
+          >
+            {t("land.seeFeatures")}
+            <Icon name="chevronDown" size={18} />
+          </button>
+        )}
 
-
-        {/* Bottom text: school colours (as the university names them) */}
-        <div className="text-center text-xs mt-5 space-y-1" style={{ color: soft(0.65) }}>
+        {/* Bottom text: school colours (as the university names them). With none to name, on a phone
+            the empty block is left out so it adds no height; from md it keeps its place as before. */}
+        <div className={`${look ? "" : "hidden md:block "}text-center text-xs mt-5 space-y-1`} style={{ color: soft(0.65) }}>
           {look && (
             <>
               <p title={approx ? t("uni.approx") : undefined}>
@@ -660,8 +713,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
 
       {/* The way down to what the app does (owner 2026-11-27): Termie up close in the corner, asking to
           be clicked. Not a jump: the page glides all the way down to the trailhead, where the trail
-          begins and she introduces herself. */}
-      {!inApp && <TermieCallout label={t("land.termie.call")} onClick={scrollToGuide} />}
+          begins and she introduces herself. On a phone she stands above the browser's bars unless the
+          column needs the room (termieLow). */}
+      {!inApp && <TermieCallout label={t("land.termie.call")} onClick={scrollToGuide} inView={!termieLow} />}
     </section>
 
       {!inApp && <LandingMore
@@ -685,8 +739,6 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         .termie-call { animation: termie-rise .7s cubic-bezier(.2,.9,.3,1.2) .8s both; }
         /* her own focus ring, inside her box: the first screen clips anything outside it */
         .termie-call:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-        .termie-cue { display: none; }
-        @media (max-width: 767px) and (max-height: 799px) { .termie-cue { display: flex; } }
         @keyframes termie-rise { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
         @media (prefers-reduced-motion: reduce) { .termie-call { animation: none; } }
       `}</style>
