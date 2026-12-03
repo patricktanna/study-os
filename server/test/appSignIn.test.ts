@@ -163,7 +163,7 @@ describe("the sign-in routes, end to end", () => {
     const { setupAuth, findOrCreateUser } = await import("../src/auth.js");
 
     const db = openDb(":memory:");
-    userId = findOrCreateUser(db, { email: "student@example.com", name: "Student", avatar: "" });
+    userId = findOrCreateUser(db, { email: "student@example.com" });
 
     const app = express();
     app.use(express.json());

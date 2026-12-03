@@ -11,7 +11,7 @@ describe("note search", () => {
   beforeAll(() => {
     db = openDb(":memory:");
     seedDatabase(db);
-    db.prepare("INSERT INTO users (id, email, name, created_at) VALUES (?, 'b@test', 'B', '2026-11-01T00:00:00')").run(B);
+    db.prepare("INSERT INTO users (id, email, created_at) VALUES (?, 'b@test', '2026-11-01T00:00:00')").run(B);
     const add = db.prepare("INSERT INTO notes (user_id, course_code, created_at, title, raw_text, ai_summary_md) VALUES (?, ?, ?, ?, ?, ?)");
     add.run(A, null, "2026-11-01T10:00:00", "Debits and credits", "Assets = Liabilities + Equity. Every debit has a credit.", null);
     add.run(A, null, "2026-11-05T10:00:00", "บทที่ 2", "ส่วนประสมการตลาด 4P ได้แก่ ผลิตภัณฑ์ ราคา ช่องทาง การส่งเสริม", "สรุป: 4P ของการตลาด");

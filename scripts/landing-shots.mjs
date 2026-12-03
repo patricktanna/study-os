@@ -85,8 +85,11 @@ const shoot = async (lang, name) => {
 // Sign in, and set up the made-up student once.
 await go(`${ORIGIN}/`);
 await run(`
-  const r = await fetch("/api/auth/dev-login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "landing-shots@termtrail.test", name: "Student" }) });
+  const r = await fetch("/api/auth/dev-login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "landing-shots@termtrail.test" }) });
   if (!r.ok) throw new Error("dev login refused: start the copy without a Google client");
+  // The privacy notice (server/src/privacyNotice.ts): every other route waits for it.
+  const notice = await (await fetch("/api/privacy/notice")).json();
+  await fetch("/api/privacy/notice", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version: notice.version, lang: "th" }) });
   localStorage.setItem("studyos-theme", "dark");
   localStorage.setItem("studyos.university", "ru");
   return true;`);

@@ -5,6 +5,7 @@
 import { config } from "dotenv";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
+import { listenHost } from "./transport.js";
 
 // Resolve default data paths to the repo root, so they don't depend on which
 // directory `npm run ...` was launched from (workspace scripts run in server/).
@@ -28,15 +29,47 @@ export function normaliseBasePath(value: string | undefined): string {
   return trimmed ? `/${trimmed}` : "";
 }
 
-// AI provider. With DEEPSEEK_API_KEY set (the owner's DeepSeek account, 2026-11-16) every AI
-// call goes to DeepSeek through its Anthropic-compatible API, so the Anthropic SDK code is unchanged.
-// Without it the app falls back to Anthropic (ANTHROPIC_API_KEY).
-const deepseekKey = (process.env.DEEPSEEK_API_KEY ?? "").trim();
+// AI: DeepSeek only (owner 2026-12-02, decision 7: no Anthropic fallback). The Anthropic SDK is only
+// the client library for DeepSeek's Anthropic-compatible API; nothing goes to Anthropic. Without
+// DEEPSEEK_API_KEY there is no AI at all (ai.ts isAiConfigured). See deepSeekBaseUrl for the address.
+const DEEPSEEK_DEFAULT_URL = "https://api.deepseek.com/anthropic";
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
+
+/**
+ * Where AI requests go. Unset: DeepSeek's Anthropic-compatible endpoint. In production ONLY
+ * DeepSeek itself (https://api.deepseek.com) is accepted; anything else turns AI off (null), and
+ * index.ts says so at start-up. A local stand-in (http://localhost, 127.0.0.1 or ::1) is accepted in
+ * production only with AI_LOCAL_STANDIN=1 set on purpose, and index.ts then warns at every start:
+ * whatever listens on that port can forward students' content anywhere, and the key would travel
+ * over plain http. Outside production any address is allowed (tests point it at a stand-in).
+ */
+export function deepSeekBaseUrl(value: string | undefined, nodeEnv: string, localStandin = false): string | null {
+  const raw = (value ?? "").trim() || DEEPSEEK_DEFAULT_URL;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  if (nodeEnv !== "production") return raw;
+  if (url.username || url.password) return null;
+  if (url.protocol === "https:" && url.hostname === "api.deepseek.com") return raw;
+  if (localStandin && LOOPBACK.has(url.hostname)) return raw;
+  return null;
+}
+
+/** AI_LOCAL_STANDIN=1: a deliberate local stand-in for DeepSeek, even in production (deepSeekBaseUrl). */
+export const aiLocalStandin = process.env.AI_LOCAL_STANDIN === "1";
 
 export const env = {
   port: Number(process.env.PORT ?? 3100),
-  /** Address to listen on. Unset: every address (what a container host expects). Set 127.0.0.1 behind a tunnel or proxy on the same machine. */
-  host: process.env.HOST || undefined,
+  /**
+   * Address to listen on. In production this computer only (127.0.0.1 when unset; any other HOST is
+   * refused at start: the tunnel is the only way in, privacy policy section 9). Elsewhere: HOST, or
+   * every address when unset. See listenHost in transport.ts.
+   */
+  host: listenHost(process.env.HOST, process.env.NODE_ENV ?? "development"),
   /** Serve the whole app under this path (the client must be built with the same BASE_PATH). */
   basePath: normaliseBasePath(process.env.BASE_PATH),
   nodeEnv: process.env.NODE_ENV ?? "development",
@@ -44,14 +77,19 @@ export const env = {
   sessionSecret: required("SESSION_SECRET", "dev-secret"),
   dbPath: resolve(repoRoot, process.env.DB_PATH ?? "data/studyos.db"),
   uploadDir: resolve(repoRoot, process.env.UPLOAD_DIR ?? "data/uploads"),
+  /**
+   * The folder launchd writes the server's logs to (the Mac that hosts the site: ~/termtrail/logs).
+   * With it, logs are moved into dated files every hour and deleted after 90 days
+   * (logRetention.ts). "" when unset: nothing is trimmed, and production warns at start-up.
+   */
+  logDir: process.env.LOG_DIR ? resolve(process.env.LOG_DIR) : "",
   clientDist: process.env.CLIENT_DIST ?? `${repoRoot}client/dist`,
-  aiProvider: (deepseekKey ? "deepseek" : "anthropic") as "deepseek" | "anthropic",
-  aiApiKey: deepseekKey || (process.env.ANTHROPIC_API_KEY ?? ""),
-  /** DeepSeek's Anthropic-compatible endpoint; undefined = Anthropic's own. */
-  aiBaseUrl: deepseekKey ? (process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com/anthropic") : undefined,
+  /** The owner's DeepSeek key. "" = no AI. */
+  aiApiKey: (process.env.DEEPSEEK_API_KEY ?? "").trim(),
+  /** DeepSeek's Anthropic-compatible endpoint (deepSeekBaseUrl); null = refused, AI off. */
+  aiBaseUrl: deepSeekBaseUrl(process.env.DEEPSEEK_BASE_URL, process.env.NODE_ENV ?? "development", aiLocalStandin),
   /** DeepSeek V4 Flash ("deepseek-flash" is the API's id for it). */
-  aiModel: deepseekKey ? (process.env.DEEPSEEK_MODEL || "deepseek-flash") : (process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5"),
-  anthropicWorkspaceId: process.env.ANTHROPIC_WORKSPACE_ID ?? "",
+  aiModel: process.env.DEEPSEEK_MODEL || "deepseek-flash",
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
   appUrl: process.env.APP_URL ?? "http://localhost:3100",

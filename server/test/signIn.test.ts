@@ -14,6 +14,15 @@ describe("the offline worker and the server's own addresses", () => {
     for (const path of ["/api/auth/google", "/api/auth/google/callback?code=x&state=y", "/termtrail/api/auth/google", "/api/calendar.ics", "/api/uploads/a.pdf"]) expect(denied(path)).toBe(true);
     for (const path of ["/", "/notes/12", "/termtrail/plan", "/apiary"]) expect(denied(path)).toBe(false);
   });
+
+  it("never answers the privacy policy or the delete-account page with the app (they are pages of their own)", () => {
+    const config = readFileSync(new URL("../../client/vite.config.ts", import.meta.url), "utf8");
+    const list = /navigateFallbackDenylist: \[([^\]]*)\]/.exec(config)!;
+    const patterns = list[1]!.split(",").map((p) => p.trim()).filter(Boolean).map((p) => new RegExp(p.slice(1, p.lastIndexOf("/"))));
+    const denied = (path: string) => patterns.some((p) => p.test(path));
+    for (const path of ["/privacy", "/privacy/", "/privacy/en/", "/delete-account", "/delete-account/", "/termtrail/delete-account/en/", "/termtrail/privacy"]) expect(denied(path), path).toBe(true);
+    for (const path of ["/privacy-tips", "/notes/privacy-x", "/deleted"]) expect(denied(path), path).toBe(false);
+  });
 });
 
 describe("which sign-in methods a server offers", () => {
@@ -85,25 +94,26 @@ describe("serving the app under a sub-path", () => {
 describe("the account behind a sign-in", () => {
   it("creates a student with their profile rows on first sign-in", () => {
     const db = openDb(":memory:");
-    const id = findOrCreateUser(db, { googleId: "g-1", email: "new@student.test", name: "New", avatar: "https://img/x" });
-    expect(db.prepare("SELECT email, name, google_id, plan FROM users WHERE id = ?").get(id)).toEqual({ email: "new@student.test", name: "New", google_id: "g-1", plan: "free" });
+    const id = findOrCreateUser(db, { googleId: "g-1", email: "new@student.test" });
+    // No name and no picture address (owner 2026-12-02): only the email and the Google ID.
+    expect(db.prepare("SELECT email, name, avatar_url, google_id, plan FROM users WHERE id = ?").get(id)).toEqual({ email: "new@student.test", name: null, avatar_url: null, google_id: "g-1", plan: "free" });
     expect(db.prepare("SELECT COUNT(*) n FROM user_profiles WHERE user_id = ?").get(id)).toEqual({ n: 1 });
   });
 
   it("gives a returning student the same account, by email", () => {
     const db = openDb(":memory:");
-    const first = findOrCreateUser(db, { googleId: "g-1", email: "a@student.test", name: "A", avatar: "" });
-    const again = findOrCreateUser(db, { googleId: "g-1", email: "a@student.test", name: "A (renamed)", avatar: "" });
+    const first = findOrCreateUser(db, { googleId: "g-1", email: "a@student.test" });
+    const again = findOrCreateUser(db, { googleId: "g-1", email: "a@student.test" });
     expect(again).toBe(first);
     expect(db.prepare("SELECT COUNT(*) n FROM users WHERE email = 'a@student.test'").get()).toEqual({ n: 1 });
-    expect((db.prepare("SELECT name FROM users WHERE id = ?").get(first) as { name: string }).name).toBe("A (renamed)");
+    expect(db.prepare("SELECT name, avatar_url FROM users WHERE id = ?").get(first)).toEqual({ name: null, avatar_url: null });
   });
 
   it("keeps a dev-login account's data when the same email later signs in with Google", () => {
     const db = openDb(":memory:");
-    const dev = findOrCreateUser(db, { email: "trial@student.test", name: "Trial", avatar: "" });
+    const dev = findOrCreateUser(db, { email: "trial@student.test" });
     db.prepare("INSERT INTO notes (user_id, created_at, title, raw_text) VALUES (?, '2026-11-01T00:00:00', 'Kept', 'x')").run(dev);
-    const google = findOrCreateUser(db, { googleId: "g-77", email: "trial@student.test", name: "Trial", avatar: "" });
+    const google = findOrCreateUser(db, { googleId: "g-77", email: "trial@student.test" });
     expect(google).toBe(dev);
     expect((db.prepare("SELECT google_id FROM users WHERE id = ?").get(dev) as { google_id: string }).google_id).toBe("g-77");
     expect(db.prepare("SELECT COUNT(*) n FROM notes WHERE user_id = ?").get(google)).toEqual({ n: 1 });
@@ -111,9 +121,9 @@ describe("the account behind a sign-in", () => {
 
   it("knows the same address whatever its capitals: typed with a capital at the trial login, lowercase from Google", () => {
     const db = openDb(":memory:");
-    const dev = findOrCreateUser(db, { email: "Trial.Student@gmail.com", name: "Trial", avatar: "" });
+    const dev = findOrCreateUser(db, { email: "Trial.Student@gmail.com" });
     db.prepare("INSERT INTO notes (user_id, created_at, title, raw_text) VALUES (?, '2026-11-01T00:00:00', 'Kept', 'x')").run(dev);
-    const google = findOrCreateUser(db, { googleId: "g-88", email: "trial.student@gmail.com", name: "Trial", avatar: "" });
+    const google = findOrCreateUser(db, { googleId: "g-88", email: "trial.student@gmail.com" });
     expect(google).toBe(dev);
     expect(db.prepare("SELECT COUNT(*) n FROM users WHERE lower(email) = 'trial.student@gmail.com'").get()).toEqual({ n: 1 });
     expect(db.prepare("SELECT COUNT(*) n FROM notes WHERE user_id = ?").get(google)).toEqual({ n: 1 });
@@ -123,17 +133,17 @@ describe("the account behind a sign-in", () => {
     const db = openDb(":memory:");
     const now = "2026-11-01T00:00:00.000Z";
     for (const [id, email] of [["u-upper", "Twin@gmail.com"], ["u-lower", "twin@gmail.com"]]) {
-      db.prepare("INSERT INTO users (id, email, name, referral_code, created_at, last_login_at) VALUES (?, ?, 'Twin', ?, ?, ?)").run(id, email, id, now, now);
+      db.prepare("INSERT INTO users (id, email, referral_code, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)").run(id, email, id, now, now);
     }
-    expect(findOrCreateUser(db, { googleId: "g-1", email: "twin@gmail.com", name: "Twin", avatar: "" })).toBe("u-lower");
-    expect(findOrCreateUser(db, { email: "Twin@gmail.com", name: "Twin", avatar: "" })).toBe("u-upper");
+    expect(findOrCreateUser(db, { googleId: "g-1", email: "twin@gmail.com" })).toBe("u-lower");
+    expect(findOrCreateUser(db, { email: "Twin@gmail.com" })).toBe("u-upper");
     expect(db.prepare("SELECT COUNT(*) n FROM users WHERE lower(email) = 'twin@gmail.com'").get()).toEqual({ n: 2 });
   });
 
   it("does not let a second Google identity take over an account already linked to one", () => {
     const db = openDb(":memory:");
-    const id = findOrCreateUser(db, { googleId: "g-1", email: "a@student.test", name: "A", avatar: "" });
-    findOrCreateUser(db, { googleId: "g-other", email: "a@student.test", name: "A", avatar: "" });
+    const id = findOrCreateUser(db, { googleId: "g-1", email: "a@student.test" });
+    findOrCreateUser(db, { googleId: "g-other", email: "a@student.test" });
     expect((db.prepare("SELECT google_id FROM users WHERE id = ?").get(id) as { google_id: string }).google_id).toBe("g-1");
   });
 });

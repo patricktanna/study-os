@@ -61,8 +61,12 @@ export function loadVapidKeys(db: DB): VapidKeys {
   return made;
 }
 
-/** Who a push service can contact about this sender. Set VAPID_SUBJECT to a real address before launch. */
-export const vapidSubject = () => process.env.VAPID_SUBJECT ?? "mailto:admin@example.com"; // TODO(deploy): real contact address
+/**
+ * Who a push service can contact about this sender: the owner's contact address (decision 13), the
+ * same one the privacy policy publishes. VAPID_SUBJECT overrides it; set it to the same in the env file.
+ */
+export const VAPID_DEFAULT_SUBJECT = "mailto:hello@termtrail.com";
+export const vapidSubject = () => process.env.VAPID_SUBJECT || VAPID_DEFAULT_SUBJECT;
 
 /** The Authorization header that proves a push comes from this server (RFC 8292). */
 export function vapidHeader(endpoint: string, keys: VapidKeys, subject = vapidSubject(), now = Date.now()): string {
@@ -154,7 +158,8 @@ export async function sendPush(db: DB, sub: Subscription, keys: VapidKeys, fetch
 export async function sendDuePushes(db: DB, keys: VapidKeys, now = new Date(), fetchImpl: Fetch = fetch): Promise<number> {
   const users = db.prepare("SELECT DISTINCT user_id FROM push_subscriptions").all() as { user_id: string }[];
   const already = db.prepare("SELECT 1 FROM reminder_pushes WHERE reminder_id = ? AND date = ?");
-  const mark = db.prepare("INSERT OR IGNORE INTO reminder_pushes (reminder_id, date) VALUES (?, ?)");
+  // Stamped with the same clock the 7-day prune reads (pruneSentPushes).
+  const mark = db.prepare("INSERT OR IGNORE INTO reminder_pushes (reminder_id, date, sent_at) VALUES (?, ?, ?)");
   let accepted = 0;
   // The university's reminders (universityReminders.ts), worked out once for the whole round.
   let university: ReturnType<typeof universityReminders> = [];
@@ -175,10 +180,20 @@ export async function sendDuePushes(db: DB, keys: VapidKeys, now = new Date(), f
     const results = await Promise.all(subs.map((s) => sendPush(db, s, keys, fetchImpl)));
     accepted += results.filter(Boolean).length;
     // Marked even if a device was unreachable: the window is short, and a late repeat is worse than a miss.
-    for (const o of fresh) mark.run(o.id, o.on);
+    for (const o of fresh) mark.run(o.id, o.on, now.toISOString());
   }
-  db.prepare("DELETE FROM reminder_pushes WHERE sent_at < datetime('now', '-7 days')").run();
+  pruneSentPushes(db, now);
   return accepted;
+}
+
+/** How long a record of a sent notification is kept (privacy policy section 6). */
+export const PUSH_RECORD_DAYS = 7;
+
+/** Delete the records of notifications sent more than 7 days before `now` (and any whose time cannot be read). */
+export function pruneSentPushes(db: DB, now = new Date()): number {
+  return db.prepare(
+    "DELETE FROM reminder_pushes WHERE julianday(sent_at) IS NULL OR julianday(sent_at) < julianday(?) - ?",
+  ).run(now.toISOString(), PUSH_RECORD_DAYS).changes;
 }
 
 /** Check every half minute. Never keeps the process alive on its own. */

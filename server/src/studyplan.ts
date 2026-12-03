@@ -696,21 +696,33 @@ export function createStudyPlanRouter(db: DB): Router {
     res.json({ rescheduled, noTime: [...noTime].sort(), expired: [...expired].sort() });
   });
 
-  // ICS export
+  // ICS export (a browser and the iPhone app, with their own session). The Android app saves the
+  // same file through a one-time address instead (downloadLinks.ts), so its download manager never
+  // gets her session.
   router.get("/studyplan/ics", (req, res) => {
-    const userId = req.user!.id;
-    const plan = db.prepare("SELECT id FROM study_plans WHERE status = 'active' AND user_id = ? ORDER BY id DESC LIMIT 1").get(userId) as { id: number } | undefined;
-    if (!plan) return res.status(404).send("ไม่มีแผน");
-
-    const tasks = db.prepare(
-      `SELECT date, description, minutes, course_code, task_type FROM study_tasks WHERE plan_id = ? AND done = 0 ORDER BY date, sort_order`,
-    ).all(plan.id) as Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string }>;
-
-    const ics = tasksToICS(db, tasks);
+    const ics = studyPlanIcs(db, req.user!.id);
+    if (ics === null) return res.status(404).send("ไม่มีแผน");
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
-    res.setHeader("Content-Disposition", 'attachment; filename="studyos-plan.ics"');
+    res.setHeader("Content-Disposition", `attachment; filename="${STUDY_PLAN_ICS_FILE}"`);
     res.send(ics);
   });
 
   return router;
+}
+
+/** The name the study plan's calendar file is saved under (in a browser and in the apps). */
+export const STUDY_PLAN_ICS_FILE = "studyos-plan.ics";
+
+/**
+ * Her active study plan's tasks still to do, as an iCalendar file; null when she has no active plan.
+ * The one source of the file: GET /api/studyplan/ics and the Android app's one-time address
+ * (downloadLinks.ts) both send exactly this.
+ */
+export function studyPlanIcs(db: DB, userId: string): string | null {
+  const plan = db.prepare("SELECT id FROM study_plans WHERE status = 'active' AND user_id = ? ORDER BY id DESC LIMIT 1").get(userId) as { id: number } | undefined;
+  if (!plan) return null;
+  const tasks = db.prepare(
+    `SELECT date, description, minutes, course_code, task_type FROM study_tasks WHERE plan_id = ? AND done = 0 ORDER BY date, sort_order`,
+  ).all(plan.id) as Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string }>;
+  return tasksToICS(db, tasks);
 }

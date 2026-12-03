@@ -14,6 +14,7 @@ import {
   type ApiError,
 } from "../api.ts";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
+import { useAiConsent } from "../components/AiConsent.tsx";
 import { AddButton, Card, ConfirmDialog, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseChip } from "../components/CourseTitle.tsx";
 import { hasPendingUpload, takePendingUpload } from "../shareIntake.ts";
@@ -470,6 +471,16 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
     setSharedName(file.name);
   }, []);
 
+  /** Why the server refused the file, in her language (its own text is Thai only). */
+  function uploadError(e: ApiError & { pages?: number; max?: number }): string {
+    const key = ({
+      UPLOAD_TYPE: "lib.uploadType", IMAGE_UNREADABLE: "lib.imageUnreadable", PDF_UNREADABLE: "lib.pdfUnreadable",
+      PDF_TOO_LONG: "lib.pdfTooLong", TEXT_UNREADABLE: "lib.textUnreadable", FILE_TOO_LARGE: "lib.fileTooLarge",
+    } as Record<string, string>)[e?.code ?? ""];
+    if (key) return t(key, { pages: String(e.pages ?? ""), max: String(e.max ?? "") });
+    return e?.error ?? t("lib.uploadFailed");
+  }
+
   async function handleUpload() {
     const file = fileRef.current?.files?.[0];
     if (!courseCode || !file) return;
@@ -483,7 +494,7 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
       await postForm<{ id: number }>("/api/materials/upload", fd);
       onDone();
     } catch (e) {
-      setErr((e as ApiError)?.error ?? t("lib.uploadFailed"));
+      setErr(uploadError(e as ApiError & { pages?: number; max?: number }));
     } finally {
       setUploading(false);
     }
@@ -499,7 +510,7 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
     setDragging(false);
     const file = e.dataTransfer.files[0];
     if (!file || !fileRef.current) return;
-    if (!ACCEPT.test(file.name)) { setErr(t("lib.uploadFailed")); return; }
+    if (!ACCEPT.test(file.name)) { setErr(t("lib.uploadType")); return; }
     const one = new DataTransfer();
     one.items.add(file);
     fileRef.current.files = one.files; // the file field now shows this file
@@ -549,10 +560,13 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
             <option key={k} value={k}>{t(`lib.kind.${k}`)}</option>
           ))}
         </select>
+        {/* No HEIC in the list: an iPhone then hands over a JPEG it made itself. A HEIC that still
+            arrives (dragged in, or shared) is converted by the server, or refused if it cannot be read. */}
         <input
           ref={fileRef}
           type="file"
-          accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp,.txt"
+          aria-label={t("lib.pickFile")}
+          accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain"
           className="w-full text-sm min-h-11"
           style={{ color: "var(--text-secondary)" }}
         />
@@ -582,6 +596,7 @@ function MaterialDetail({
 }) {
   const { t } = useT();
   const { showPaywall } = useSubscription();
+  const ai = useAiConsent();
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [parsed, setParsed] = useState<number | null>(null);
@@ -604,8 +619,8 @@ function MaterialDetail({
     setBusy("extract");
     setErr("");
     try {
-      await postJSON(`/api/materials/${material.id}/process`, {});
-      onReload();
+      // A picture is read only by AI: without her yes she is shown the AI notice first.
+      if ((await ai.runAi(() => postJSON(`/api/materials/${material.id}/process`, {}))) !== null) onReload();
     } catch (e) {
       setErr((e as ApiError)?.error ?? t("status.failed"));
     } finally {
@@ -617,8 +632,8 @@ function MaterialDetail({
     setBusy("parse");
     setErr("");
     try {
-      const res = await postJSON<{ parsed: number }>(`/api/materials/${material.id}/parse-exam`, {});
-      setParsed(res.parsed);
+      const res = await ai.runAi(() => postJSON<{ parsed: number }>(`/api/materials/${material.id}/parse-exam`, {}));
+      if (res) setParsed(res.parsed);
     } catch (e) {
       const err2 = e as ApiError;
       if (handleSubscriptionError(err2, showPaywall)) { setBusy(""); return; }
@@ -684,6 +699,9 @@ function MaterialDetail({
           >
             {busy === "extract" ? t("lib.extracting") : t("lib.extract")}
           </button>
+        )}
+        {material.upload_status === "pending" && ai.available && ai.state !== "on" && ai.state !== "loading" && (
+          <p className="col-span-2 text-xs" style={{ color: "var(--text-tertiary)" }}>{t("ai.off.scanned")}</p>
         )}
         {material.upload_status === "done" && (
           <button
@@ -820,6 +838,7 @@ function PageViewer({ materialId, filename }: { materialId: number; filename: st
 function ChapterManager({ courseCode, materialId }: { courseCode: string; materialId: number }) {
   const { t } = useT();
   const { showPaywall } = useSubscription();
+  const ai = useAiConsent();
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
@@ -839,10 +858,10 @@ function ChapterManager({ courseCode, materialId }: { courseCode: string; materi
   async function suggestChapters() {
     setBusy("suggest");
     try {
-      const res = await postJSON<{ suggested: Array<{ name: string; start_page?: number }> }>("/api/chapters/suggest", {
+      const res = await ai.runAi(() => postJSON<{ suggested: Array<{ name: string; start_page?: number }> }>("/api/chapters/suggest", {
         material_id: materialId,
-      });
-      setSuggested(res.suggested);
+      }));
+      if (res) setSuggested(res.suggested);
     } catch (e) {
       const err2 = e as ApiError;
       if (err2?.code) handleSubscriptionError(err2, showPaywall);

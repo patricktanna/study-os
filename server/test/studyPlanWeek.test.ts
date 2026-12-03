@@ -45,7 +45,7 @@ async function call(user: string, method: string, path: string, body?: unknown):
 
 const TERM = "2/69";
 function student(email: string, program: string, codes: string[]): string {
-  const id = findOrCreateUser(db, { email, name: email, avatar: "" });
+  const id = findOrCreateUser(db, { email });
   db.prepare("UPDATE user_profiles SET program_id = ?, university_id = 'ru', entry_year = '69', onboarded = 1 WHERE user_id = ?").run(program, id);
   for (const c of codes) db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, ?, ?)").run(id, TERM, c);
   return id;

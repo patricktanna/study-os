@@ -33,7 +33,7 @@ beforeAll(async () => {
 afterAll(() => server?.close());
 
 const student = (email: string, university = "ru") => {
-  const id = findOrCreateUser(db, { email, name: email, avatar: "" });
+  const id = findOrCreateUser(db, { email });
   db.prepare("UPDATE user_profiles SET university_id = ?, program_id = 'bus-mkt', onboarded = 1 WHERE user_id = ?").run(university, id);
   return id;
 };

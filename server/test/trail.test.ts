@@ -169,7 +169,7 @@ describe("the trail planner on the real curriculum", () => {
   beforeAll(() => {
     db = openDb(":memory:");
     seedDatabase(db, { reset: false });
-    user = findOrCreateUser(db, { email: "trail@studyos.test", name: "T", avatar: "" });
+    user = findOrCreateUser(db, { email: "trail@studyos.test" });
     db.prepare("UPDATE user_profiles SET program_id = 'bus-mkt', university_id = 'ru', entry_year = '69', onboarded = 1 WHERE user_id = ?").run(user);
   });
 
@@ -227,7 +227,7 @@ describe("the trail planner on the real curriculum", () => {
   });
 
   it("has nothing to plan for a student with no major or at a university without a curriculum", () => {
-    const other = findOrCreateUser(db, { email: "cmu@studyos.test", name: "C", avatar: "" });
+    const other = findOrCreateUser(db, { email: "cmu@studyos.test" });
     db.prepare("UPDATE user_profiles SET university_id = 'cmu', onboarded = 1 WHERE user_id = ?").run(other);
     expect(loadTrailInput(db, other)).toBeNull();
   });
@@ -271,7 +271,7 @@ describe("Phase 59 — suggestions for the course picker, and the new-term check
   beforeAll(() => {
     db = openDb(":memory:");
     seedDatabase(db, { reset: false });
-    user = findOrCreateUser(db, { email: "p59@studyos.test", name: "P", avatar: "" });
+    user = findOrCreateUser(db, { email: "p59@studyos.test" });
     db.prepare("UPDATE user_profiles SET program_id = 'bus-mkt', university_id = 'ru', entry_year = '69', onboarded = 1 WHERE user_id = ?").run(user);
   });
 
@@ -333,7 +333,7 @@ describe("Phase 59 — suggestions for the course picker, and the new-term check
   });
 
   it("answering 'none' still counts as answered", () => {
-    const other = findOrCreateUser(db, { email: "p59b@studyos.test", name: "Q", avatar: "" });
+    const other = findOrCreateUser(db, { email: "p59b@studyos.test" });
     db.prepare("UPDATE user_profiles SET program_id = 'bus-mkt', university_id = 'ru', entry_year = '69', onboarded = 1 WHERE user_id = ?").run(other);
     db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', 'MKT2101')").run(other);
     setTerm("1/70");
@@ -345,7 +345,7 @@ describe("Phase 59 — suggestions for the course picker, and the new-term check
   });
 
   it("suggests nothing to a student without a major", () => {
-    const none = findOrCreateUser(db, { email: "p59c@studyos.test", name: "N", avatar: "" });
+    const none = findOrCreateUser(db, { email: "p59c@studyos.test" });
     expect(suggestedCourses(db, none)).toEqual({ term: "2/69", codes: [], credits: 0 });
     expect(termCheck(db, none).due).toBe(false);
   });
@@ -361,7 +361,7 @@ describe("the trail screen's \"this term\" card", () => {
   beforeAll(() => {
     db = openDb(":memory:");
     seedDatabase(db, { reset: false });
-    user = findOrCreateUser(db, { email: "now@studyos.test", name: "N", avatar: "" });
+    user = findOrCreateUser(db, { email: "now@studyos.test" });
     db.prepare("UPDATE user_profiles SET program_id = 'bus-mkt', university_id = 'ru', entry_year = '69', onboarded = 1 WHERE user_id = ?").run(user);
   });
 

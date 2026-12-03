@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed": "tsx src/seed.ts"
+    "seed": "tsx src/seed.ts",
+    "delete-account": "tsx src/deleteAccountCli.ts",
+    "export-account": "tsx src/exportAccountCli.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

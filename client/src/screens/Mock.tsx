@@ -18,6 +18,7 @@ import { CourseMockExams } from "../components/CourseMockExams.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import Icon from "../components/Icon.tsx";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
+import { useAiConsent } from "../components/AiConsent.tsx";
 
 type MockQuestion = QuizQuestion & { chapter_id?: number | null };
 type GradeCutoff = { label: string; min_pct: number };
@@ -34,6 +35,8 @@ type MockResultData = {
   chapterScores: ChapterScore[];
   totalSeconds: number;
   timePerQ: Record<string, number>;
+  /** Written answers were not marked because she has not said yes to AI (this device only). */
+  shortUnmarked?: boolean;
 };
 
 type HistoryItem = {
@@ -402,7 +405,6 @@ function CourseList({
 }
 
 const AUTOSAVE_INTERVAL = 15_000;
-const LS_KEY = "studyos_mock_session";
 
 function Runner({
   mockId, questions, durationMin,
@@ -420,6 +422,7 @@ function Runner({
   onFinish: (r: MockResultData) => void;
 }) {
   const { t } = useT();
+  const ai = useAiConsent();
   const [idx, setIdx] = useState(initialIdx);
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers);
   const [flags, setFlags] = useState<Set<number>>(new Set(initialFlags));
@@ -451,7 +454,7 @@ function Runner({
       setSecondsLeft((s) => {
         if (s <= 1) {
           clearInterval(timer);
-          void doFinish();
+          void doFinish(true);
           return 0;
         }
         return s - 1;
@@ -471,9 +474,8 @@ function Runner({
         seconds_left: secondsLeft,
         time_per_q: timePerQ,
       };
-      try {
-        localStorage.setItem(LS_KEY, JSON.stringify(state));
-      } catch { /* quota */ }
+      // Saved on the server only (owner 2026-12-02, decision 4(a)): a copy on the device was never
+      // read back and was not tied to her account (offlineCopy.ts deletes any old one).
       postJSON(`/api/mock/${mockId}/save`, state).catch(() => {});
       setAutoSaveMsg(true);
       setTimeout(() => setAutoSaveMsg(false), 2000);
@@ -506,18 +508,32 @@ function Runner({
     });
   }
 
-  async function doFinish() {
+  async function doFinish(timeUp = false) {
     if (finished.current) return;
     finished.current = true;
     recordTimeOnQuestion();
     setSubmitting(true);
 
+    // Written answers are marked by AI: only with her yes (aiConsent.ts). Not answered yet: she is
+    // asked once (not when time ran out, which must not wait). After a no they are left unmarked,
+    // without asking again. Her answer is read again first, in case it could not be read before.
+    const written = (qid: string) => questions.find((x) => String(x.id) === qid)?.type !== "mcq";
+    const hasWritten = Object.entries(answers).some(([qid, ans]) => ans.trim() && written(qid));
+    const now = hasWritten ? await ai.refresh() : null;
+    const state = now?.state ?? ai.state;
+    const available = now?.available ?? ai.available;
+    let markWritten = state === "on" || (!available && !!now); // a server without AI marks what it can by itself
+    if (hasWritten && !markWritten && !timeUp && state === "ask" && available) markWritten = await ai.ask();
+    if (!now && state === "loading") markWritten = true; // could not tell: the server decides, and a refusal counts as unmarked
+    let refused = false;
+
     const gradePromises = Object.entries(answers).map(([qid, ans]) => {
       if (!ans.trim()) return Promise.resolve();
+      if (!markWritten && written(qid)) return Promise.resolve();
       return postJSON("/api/quiz/answer", {
         question_id: Number(qid),
         my_answer: ans,
-      }).catch(() => {});
+      }).catch((e) => { if ((e as ApiError)?.code === "AI_CONSENT_REQUIRED" && written(qid)) refused = true; });
     });
     await Promise.all(gradePromises);
 
@@ -525,8 +541,7 @@ function Runner({
       const r = await postJSON<MockResultData>(`/api/mock/${mockId}/finish`, {
         time_per_q: timePerQ,
       });
-      try { localStorage.removeItem(LS_KEY); } catch { /* ok */ }
-      onFinish(r);
+      onFinish({ ...r, shortUnmarked: hasWritten && (!markWritten || refused) });
     } catch {
       onFinish({
         score: 0, maxScore: questions.length * 2, pct: 0, grade: "?",
@@ -781,6 +796,9 @@ function ResultView({ result, onDone }: { result: MockResultData; onDone: () => 
           <p className="text-lg font-bold" style={{ color: "var(--warning)" }}>
             {t("mock.grade", { grade: result.grade })}
           </p>
+          {result.shortUnmarked && (
+            <p role="status" className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ai.off.mockShort")}</p>
+          )}
           {result.totalSeconds > 0 && (
             <div className="text-xs space-y-0.5" style={{ color: "var(--text-tertiary)" }}>
               <p>{t("mock.timeSpent", { min: totalMin, sec: totalSec })}</p>

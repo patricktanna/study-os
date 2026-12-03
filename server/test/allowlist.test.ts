@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
-import { allowedEmails, onlyInvited } from "../src/allowlist.js";
+import { allowedEmails, isInvited, onlyInvited } from "../src/allowlist.js";
 
 function serve(email: string | null, list: string) {
   const app = express();
@@ -26,6 +26,14 @@ describe("invite-only trial", () => {
   it("reads the list in any case, separated by commas or spaces", () => {
     expect([...allowedEmails(" A@x.com,b@X.com  c@x.com ")]).toEqual(["a@x.com", "b@x.com", "c@x.com"]);
     expect(allowedEmails("").size).toBe(0);
+  });
+  it("says who is invited (the check every sign-in makes first), ignoring capitals and spaces", () => {
+    const invited = allowedEmails(list);
+    expect(isInvited("partner@example.com", invited)).toBe(true);
+    expect(isInvited("  PATRICK@Example.com ", invited)).toBe(true);
+    expect(isInvited("stranger@example.com", invited)).toBe(false);
+    expect(isInvited("", invited)).toBe(false);
+    expect(isInvited("anyone@example.com", allowedEmails(""))).toBe(true); // no list: everyone
   });
   it("lets invited accounts in, whatever the case of their email", async () => {
     const s = serve("partner@example.com", list);

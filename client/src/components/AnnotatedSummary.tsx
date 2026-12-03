@@ -9,6 +9,7 @@ import { readableInk } from "../theme.ts";
 import { AnnotationPad, InkDialog, type AnnotationInk } from "./AnnotationPad.tsx";
 import Icon from "./Icon.tsx";
 import { OriginalPageThumbnail } from "./OriginalPageThumbnail.tsx";
+import { useAiConsent } from "./AiConsent.tsx";
 import "./lectureAnnotations.css";
 
 type Run = { text: string; color: string };
@@ -22,15 +23,19 @@ type Rect = { left: number; top: number; width: number; height: number };
 type Placement = { id: number; slot: HTMLElement | null; rects: Rect[] };
 type Menu = { id: number; anchor: HTMLElement; point: Point };
 
-function InlineNote({ row, open, retry, working, retryFailed }: {
+function InlineNote({ row, open, retry, working, retryFailed, aiOff, turnOn }: {
   row: Annotation;
   open: (row: Annotation, button: HTMLElement) => void;
   retry: (row: Annotation) => void;
   working: boolean;
   retryFailed: boolean;
+  /** She has not said yes to AI: pending ink waits unread (aiConsent.ts). */
+  aiOff: boolean;
+  turnOn: (row: Annotation) => void;
 }) {
-  const { lang } = useT(), th = lang === "th";
-  const reading = row.ocr_status === "pending", failed = row.ocr_status === "failed";
+  const { lang, t } = useT(), th = lang === "th";
+  const waiting = row.ocr_status === "pending" && aiOff;
+  const reading = row.ocr_status === "pending" && !aiOff, failed = row.ocr_status === "failed";
   return <span role="listitem" className="lecture-inline-note">
     <button type="button" className="lecture-note-button" aria-haspopup="dialog" data-annotation={row.id}
       onClick={e => open(row, e.currentTarget)}>
@@ -39,12 +44,16 @@ function InlineNote({ row, open, retry, working, retryFailed }: {
         {row.runs.length ? row.runs.map((run, i) =>
           <span key={i} style={{ color: `color-mix(in srgb, ${readableInk(run.color, "light")} 85%, #181400)` }}>{run.text}</span>
         ) : <span role="status">
-          {reading ? th ? "กำลังอ่านข้อความจากลายมือ…" : "Reading handwriting…"
+          {waiting ? t("ai.off.ink")
+            : reading ? th ? "กำลังอ่านข้อความจากลายมือ…" : "Reading handwriting…"
             : failed ? th ? "อ่านลายมือไม่สำเร็จ" : "Couldn’t read the handwriting"
             : th ? "โน้ตลายมือ" : "Handwritten note"}
         </span>}
       </span>
     </button>
+    {waiting && !row.runs.length && <button type="button" className="underline min-h-11 text-xs" disabled={working} onClick={() => turnOn(row)}>
+      {t("ai.off.turnOn")}
+    </button>}
     {failed && <button type="button" className="underline min-h-11 text-xs" disabled={working} onClick={() => retry(row)}>
       {th ? "ลองอ่านอีกครั้ง" : "Retry reading"}
     </button>}
@@ -65,6 +74,10 @@ export function AnnotatedSummary({ courseCode, sessionNo, source = "summary", fi
   children: ReactNode;
 }) {
   const { lang } = useT(), th = lang === "th";
+  const ai = useAiConsent();
+  // Without her yes to AI, pending ink is not read (the server skips it): no point polling for it.
+  const aiOn = ai.state === "on";
+  const aiOff = ai.available && (ai.state === "ask" || ai.state === "off");
   const base = `/api/lectures/${encodeURIComponent(courseCode)}/${sessionNo}/annotations`;
   const url = (suffix = "", extra = "") => `${base}${suffix}?source=${source}${extra}`;
   const listURL = url();
@@ -139,17 +152,18 @@ export function AnnotatedSummary({ courseCode, sessionNo, source = "summary", fi
         writeRows(annotations);
         setLoadFailed(false);
         if (finished) changed.current?.();
-        again = annotations.some(a => a.ocr_status === "pending");
+        again = aiOn && annotations.some(a => a.ocr_status === "pending");
       } catch {
         if (!active) return;
         setLoadFailed(true);
-        again = currentRows.current.some(a => a.ocr_status === "pending");
+        again = aiOn && currentRows.current.some(a => a.ocr_status === "pending");
       }
       if (again && active) timer = setTimeout(() => void load(), 1700);
     }
     void load();
     return () => { active = false; clearTimeout(timer); };
-  }, [listURL, reload]);
+    // Reloaded when she says yes to AI: opening the list then reads the ink that waited.
+  }, [listURL, reload, aiOn]);
 
   useLayoutEffect(() => {
     if (!rows.length && !draftMark) { setPlacements(current => current.length ? [] : current); return; }
@@ -198,6 +212,9 @@ export function AnnotatedSummary({ courseCode, sessionNo, source = "summary", fi
     setBusy(true); setError(""); setPending(item);
     const { editor: ed, ink } = item;
     try {
+      // AI reads saved ink by itself: the first time, she is shown the AI notice. The ink is saved
+      // whatever she answers.
+      await ai.askFirst();
       const row = ed.previous
         ? await putJSON<Annotation>(url(`/${ed.previous.id}/ink`), { ...ink, revision: ed.previous.revision })
         : await postJSON<Annotation>(listURL, { ...ink, key: ed.key, anchor: ed.anchor });
@@ -332,7 +349,11 @@ export function AnnotatedSummary({ courseCode, sessionNo, source = "summary", fi
   const menuRow = menu && rows.find(r => r.id === menu.id);
   async function retry(row: Annotation) {
     setWorkingId(row.id); setActionError(""); setRetryFailed(null);
-    try { update(await postJSON<Annotation>(url(`/${row.id}/retry`), { revision: row.revision })); }
+    try {
+      // Reading again is AI: without her yes she is shown the AI notice; after a no nothing changes.
+      const next = await ai.runAi(() => postJSON<Annotation>(url(`/${row.id}/retry`), { revision: row.revision }));
+      if (next) update(next);
+    }
     catch { if (menu) setActionError(failed); else setRetryFailed(row.id); reloadList(); }
     finally { setWorkingId(null); }
   }
@@ -367,7 +388,8 @@ export function AnnotatedSummary({ courseCode, sessionNo, source = "summary", fi
     const group = bySlot.get(p.slot) ?? [];
     group.push(row); bySlot.set(p.slot, group);
   }
-  const note = (a: Annotation) => <InlineNote key={a.id} row={a} open={openMenu} retry={retry} working={workingId === a.id} retryFailed={retryFailed === a.id}/>;
+  const note = (a: Annotation) => <InlineNote key={a.id} row={a} open={openMenu} retry={retry} working={workingId === a.id}
+    retryFailed={retryFailed === a.id} aiOff={aiOff} turnOn={retry}/>;
   const activeId = editor?.previous?.id ?? (draftMark ? 0 : undefined);
   const markRect = () => editor && content.current
     ? locateMark(indexSource(content.current), editor.anchor, false)?.rects[0] : undefined;

@@ -33,6 +33,7 @@ import { OriginalPageViewer } from "../components/OriginalPageThumbnail.tsx";
 import { NoteInputBar, type NoteMode } from "../components/NoteInputBar.tsx";
 import { drawWithPencilKit, hasNativeInk, inkBlob, penAccent } from "../nativeInk.ts";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
+import { useAiConsent } from "../components/AiConsent.tsx";
 import { withBase } from "../base.ts";
 
 import { LectureLinks } from "./Library.tsx";
@@ -326,6 +327,7 @@ function CourseNotes({
 }) {
   const { t, lang } = useT();
   const { showPaywall } = useSubscription();
+  const ai = useAiConsent();
   const lectureCourse = useLectureCourses().find((c) => c.code === group.code);
   const [summaryBusy, setSummaryBusy] = useState(false);
   const [summary, setSummary] = useState<CourseSummaryResult | null>(null);
@@ -336,10 +338,11 @@ function CourseNotes({
     setSummaryBusy(true);
     setSummaryError(null);
     try {
-      const r = await postJSON<CourseSummaryResult>("/api/notes/summarize-course", {
+      // Without her yes to AI the server refuses: she is shown the AI notice, and after a yes it runs.
+      const r = await ai.runAi(() => postJSON<CourseSummaryResult>("/api/notes/summarize-course", {
         course_code: group.code,
-      });
-      setSummary(r);
+      }));
+      if (r) setSummary(r);
     } catch (e) {
       const err = e as ApiError;
       if (handleSubscriptionError(err, showPaywall)) return;
@@ -495,6 +498,7 @@ function NoteView({ noteId, onBack, onDeleted, onOpenLecture }: { onOpenLecture:
   }
 
   const { showPaywall } = useSubscription();
+  const ai = useAiConsent();
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState("");
   /** Summarise this saved note now (one saved while AI was off): same fields as a new note gets. */
@@ -502,7 +506,8 @@ function NoteView({ noteId, onBack, onDeleted, onOpenLecture }: { onOpenLecture:
     setAiBusy(true);
     setAiError("");
     try {
-      setNote(await postJSON<NoteDetail>(`/api/notes/${noteId}/summarize`, {}));
+      const summarised = await ai.runAi(() => postJSON<NoteDetail>(`/api/notes/${noteId}/summarize`, {}));
+      if (summarised) setNote(summarised);
     } catch (e) {
       const err = e as ApiError;
       if (handleSubscriptionError(err, showPaywall)) return;
@@ -685,7 +690,7 @@ function NoteView({ noteId, onBack, onDeleted, onOpenLecture }: { onOpenLecture:
       {confirmDelete && (
         <ConfirmDialog
           title={t("notes.deleteTitle")}
-          message={t("confirm.cannotUndo")}
+          message={t("notes.deleteMessage")}
           confirmLabel={t("confirm.delete")}
           cancelLabel={t("nav.cancel")}
           busy={deleting}
@@ -720,6 +725,7 @@ function AddNote({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const { t } = useT();
+  const ai = useAiConsent();
   const [courses, setCourses] = useState<Course[]>([]);
   const [draftKey] = useState(() => noteDraftKey(lecture));
   const [courseCode, setCourseCode] = useState(lecture?.code ?? "");
@@ -915,6 +921,10 @@ function AddNote({
       setError(t("notes.needInput"));
       return;
     }
+    // AI would read this note by itself (its summary; in a lecture, its photos and its place beside the
+    // summary; a page drawn outside a lecture is read only when she asks): the first time, she is
+    // shown the AI notice. Whatever she answers, the note is saved.
+    if (lecture || !(page && (page.ink || page.strokes.length))) await ai.askFirst();
     const form = new FormData();
     if (lecture) form.append("lecture_tray", "1");
     if (courseCode) form.append("course_code", courseCode);
@@ -940,7 +950,9 @@ function AddNote({
       onCreated(r);
     } catch (e) {
       const err = e as ApiError;
-      setError(err.code === "AI_NOT_CONFIGURED" ? t("notes.aiNotConfigured") : err.error || t("status.failed"));
+      setError(err.code === "AI_NOT_CONFIGURED" ? t("notes.aiNotConfigured")
+        : err.code === "PHOTO_UNREADABLE" ? t("notes.photoUnreadable")
+        : err.error || t("status.failed"));
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -1201,7 +1213,7 @@ function ResultView({ result, onDone }: { result: NoteLearning; onDone: () => vo
           <Icon name="checkCircle" size={16} /> {t("notes.saved")}
         </div>
         <div className="rounded-lg text-xs px-3 py-2 flex items-center gap-1" style={{ backgroundColor: "var(--warning-bg)", color: "var(--warning)" }}>
-          <Icon name="lightbulb" size={14} /> {t("notes.aiNotConfigured")}
+          <Icon name="lightbulb" size={14} /> {t(result.ai_off ? "ai.off.noteSaved" : "notes.aiNotConfigured")}
         </div>
         <button
           onClick={onDone}

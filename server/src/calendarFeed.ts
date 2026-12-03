@@ -167,6 +167,21 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
   return lines.map(fold).join("\r\n") + "\r\n";
 }
 
+/**
+ * How long a revoked address (kept only as a SHA-256, linked to nobody) still answers an empty
+ * calendar, so subscribed calendars clear their copy. After that the hash is deleted (owner
+ * 2026-12-02, decision 4(f)) and the address answers "not found". serveFeed and the prune use
+ * this one number, so what is served and what is kept never differ.
+ */
+export const REVOKED_FEED_DAYS = 180;
+
+/** Delete revoked-address hashes older than REVOKED_FEED_DAYS (and any with an unreadable date). Returns how many. */
+export function pruneRevokedFeeds(db: DB, now = new Date()): number {
+  return db.prepare(
+    "DELETE FROM calendar_feeds_revoked WHERE julianday(revoked_at) IS NULL OR julianday(revoked_at) <= julianday(?) - ?",
+  ).run(now.toISOString(), REVOKED_FEED_DAYS).changes;
+}
+
 const feedUrl = (token: string) => `${env.appUrl.replace(/\/$/, "")}/cal/${token}.ics`;
 const hashOf = (token: string) => createHash("sha256").update(token).digest("hex");
 /** An empty calendar, for an address she reset or turned off: subscribed apps clear their copy. */
@@ -234,8 +249,8 @@ export function serveFeed(db: DB) {
       ? (db.prepare("SELECT user_id FROM calendar_feeds WHERE token = ?").get(token) as { user_id: string } | undefined)
       : undefined;
     if (!row) {
-      // An address she reset or turned off (in the last 180 days): empty, so calendars clear it.
-      const revoked = /^[A-Za-z0-9_-]{20,64}$/.test(token) && db.prepare("SELECT 1 FROM calendar_feeds_revoked WHERE token_hash = ? AND revoked_at > datetime('now', '-180 days')").get(hashOf(token));
+      // An address she reset or turned off (in the last REVOKED_FEED_DAYS): empty, so calendars clear it.
+      const revoked = /^[A-Za-z0-9_-]{20,64}$/.test(token) && db.prepare("SELECT 1 FROM calendar_feeds_revoked WHERE token_hash = ? AND julianday(revoked_at) > julianday('now') - ?").get(hashOf(token), REVOKED_FEED_DAYS);
       if (!revoked) return res.status(404).type("text/plain").send("not found");
       res.set("Content-Type", "text/calendar; charset=utf-8");
       return res.send(emptyFeed());

@@ -189,7 +189,9 @@ describe("private sketch routes", () => {
     const { createSketchRouter } = await import("../src/sketchRoutes.js");
     const { findOrCreateUser } = await import("../src/auth.js");
     db = openDb(":memory:");
-    student = findOrCreateUser(db, { email: "first@example.com", name: "First", avatar: "" });
+    student = findOrCreateUser(db, { email: "first@example.com" });
+    const { setAiConsent, AI_CONSENT_VERSION } = await import("../src/aiConsent.js");
+    setAiConsent(db, student, true, AI_CONSENT_VERSION);
     noteId = Number(
       db
         .prepare("INSERT INTO notes(user_id,created_at,image_paths) VALUES (?,datetime('now'),?)")
@@ -202,7 +204,7 @@ describe("private sketch routes", () => {
       req.user = { id: student } as Express.User;
       next();
     });
-    const sketches = createSketchRouter(db, (...args) => sketchCall(...args), () => true, lectureChanged);
+    const sketches = createSketchRouter(db, () => (...args) => sketchCall(...args), () => true, lectureChanged);
     const { createNotesRouter } = await import("../src/notes.js");
     app.use("/api", createNotesRouter(db, undefined, sketches.startLecturePages));
     app.use("/api", sketches);
@@ -272,7 +274,9 @@ describe("private sketch routes", () => {
     const { findOrCreateUser } = await import("../src/auth.js");
     const { sketchSources } = await import("../src/sketchRoutes.js");
     seedDatabase(db, { reset: false });
-    student = findOrCreateUser(db, {email:"image-owner@example.test",name:"Owner",avatar:""});
+    student = findOrCreateUser(db, {email:"image-owner@example.test"});
+    const { setAiConsent, AI_CONSENT_VERSION } = await import("../src/aiConsent.js");
+    setAiConsent(db, student, true, AI_CONSENT_VERSION);
     const form = new FormData();
     form.append("course_code","ACC1101"); form.append("lecture_no","1"); form.append("handwriting_image_index","0");
     form.append("images",new Blob([new Uint8Array(photo)], {type:"image/jpeg"}),"drawing.jpg");
@@ -324,17 +328,80 @@ describe("private sketch routes", () => {
       expect(state).toMatchObject({included:true,verified:false,document:{checks:[]}});
     } finally {release(); sketchCall=fake();}
   });
+  it("stops reading a page once she deletes its note: no further model call is made", async () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    const purposes: string[] = [];
+    sketchCall = async (purpose, ...args) => {
+      purposes.push(purpose);
+      if (purposes.length === 1) await held; // the first call is under way when she deletes the note
+      return fake()(purpose, ...args);
+    };
+    try {
+      const origin = new URL(base).origin;
+      await writeFile(join(dir, "gone.jpg"), photo);
+      const id = Number(db.prepare("INSERT INTO notes(user_id,created_at,image_paths) VALUES (?,datetime('now'),?)")
+        .run(student, JSON.stringify(["/api/uploads/gone.jpg"])).lastInsertRowid);
+      const page = origin + "/api/notes/" + id + "/sketch/0";
+      expect((await fetch(page, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status).toBe(202);
+      await vi.waitFor(() => expect(purposes).toHaveLength(1));
+      expect((await fetch(origin + "/api/notes/" + id, { method: "DELETE" })).status).toBe(200);
+      release();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(purposes).toHaveLength(1); // a reading of a whole page takes several calls: none after the delete
+      expect(db.prepare("SELECT COUNT(*) FROM sketch_pages WHERE note_id = ?").pluck().get(id)).toBe(0);
+    } finally { release(); sketchCall = fake(); }
+  });
+  it("reads nothing of a student who has not said yes to AI, and asks her when she asks for AI", async () => {
+    const { findOrCreateUser } = await import("../src/auth.js");
+    student = findOrCreateUser(db, { email: "no-ai@example.test" });
+    let calls = 0;
+    sketchCall = async (...args) => { calls++; return fake()(...args); };
+    try {
+      const origin = new URL(base).origin;
+      // Lecture photos saved without consent: kept, never read automatically.
+      const forms = new FormData();
+      forms.append("course_code","ACC1101"); forms.append("lecture_no","1"); forms.append("lecture_tray","1");
+      forms.append("images",new Blob([new Uint8Array(photo)],{type:"image/jpeg"}),"photo.jpg");
+      const r = await fetch(origin + "/api/notes",{method:"POST",body:forms}); expect(r.status).toBe(201);
+      const { id } = (await r.json()) as { id: number };
+      const page = origin + "/api/notes/" + id + "/sketch/0";
+      expect(await (await fetch(page)).json()).toMatchObject({ document: null, busy: false, failed: false });
+      expect((await (await fetch(origin + "/api/lectures/ACC1101/1/personal-notes")).json())).toMatchObject({ reading_images: false });
+      // Asking to read the page: 403 with the code the app turns into the AI notice.
+      const asked = await fetch(page, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      expect(asked.status).toBe(403);
+      expect(await asked.json()).toMatchObject({ code: "AI_CONSENT_REQUIRED" });
+      // A correction needs AI; yes-only answers do not.
+      db.prepare("UPDATE sketch_pages SET document_json=?, revision=1 WHERE note_id=? AND image_index=0")
+        .run(JSON.stringify({ ...(await extractSketch(fake(), photo)), checks: [{ question: "q?", your_reading: "x" }] }), id);
+      calls = 0;
+      const answers = (body: unknown) => fetch(page + "/answers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const correction = await answers({ revision: 1, answers: [{ yes: false, correction: "y" }] });
+      expect(correction.status).toBe(403);
+      expect(await correction.json()).toMatchObject({ code: "AI_CONSENT_REQUIRED" });
+      expect((await answers({ revision: 1, answers: [{ yes: true }] })).status).toBe(202);
+      await vi.waitFor(async () => expect(((await (await fetch(page)).json()) as SketchState).revision).toBe(2));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(calls).toBe(0);
+      const rows = db.prepare("SELECT auto_read, document_json IS NULL AS unread FROM sketch_pages p JOIN notes n ON n.id=p.note_id WHERE n.user_id=?").all(student);
+      expect(rows).toEqual([{ auto_read: 1, unread: 0 }]);
+    } finally { sketchCall = fake(); }
+  });
 });
 
 describe("DeepSeek drawing stream", () => {
   it("recovers a full reasoning budget with the same images and reads only answer deltas", async () => {
     const { env } = await import("../src/env.js");
-    vi.spyOn(env, "aiProvider", "get").mockReturnValue("deepseek");
     vi.spyOn(env, "aiApiKey", "get").mockReturnValue("test");
     vi.spyOn(env, "aiBaseUrl", "get").mockReturnValue("https://test.invalid/anthropic");
     const { openDb } = await import("../src/db.js");
-    const { sketchModel } = await import("../src/sketchModel.js");
+    const { sketchModelFor } = await import("../src/sketchModel.js");
+    const { findOrCreateUser } = await import("../src/auth.js");
+    const { setAiConsent, AI_CONSENT_VERSION } = await import("../src/aiConsent.js");
     const db = openDb(":memory:");
+    const userId = findOrCreateUser(db, { email: "stream@example.test" });
+    setAiConsent(db, userId, true, AI_CONSENT_VERSION);
     const calls: { reasoning_effort: string; messages: unknown }[] = [];
     vi.stubGlobal(
       "fetch",
@@ -358,7 +425,7 @@ describe("DeepSeek drawing stream", () => {
     );
     try {
       const png = await sharp(photo).png().toBuffer();
-      expect(await sketchModel(db)("sketch_read", "Read in JSON", [png, photo])).toEqual({ text: "ทดสอบ" });
+      expect(await sketchModelFor({ db, userId })("sketch_read", "Read in JSON", [png, photo])).toEqual({ text: "ทดสอบ" });
       expect(JSON.stringify(calls[0].messages)).toContain("data:image/png;base64," + png.toString("base64"));
       expect(JSON.stringify(calls[0].messages)).toContain("data:image/jpeg;base64," + photo.toString("base64"));
       expect(calls.map((c) => c.reasoning_effort)).toEqual(["max", "high"]);

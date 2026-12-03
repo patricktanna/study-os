@@ -97,7 +97,7 @@ describe("the faculty's majors", () => {
 
 describe("what follows from the corrected lists", () => {
   it("a Tourism student now gets the classes and exams of courses that were missing", () => {
-    const user = findOrCreateUser(db, { email: "tour-student@studyos.test", name: "T", avatar: "" });
+    const user = findOrCreateUser(db, { email: "tour-student@studyos.test" });
     db.prepare("UPDATE user_profiles SET program_id = 'bus-tour', university_id = 'ru', onboarded = 1 WHERE user_id = ?").run(user);
     expect(weekClasses(db, "2/69", user)).toEqual([]); // nothing until they choose
     for (const code of ["HOT4304", "HOT4321", "HOT2402", "HOT1101"]) db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', ?)").run(user, code);

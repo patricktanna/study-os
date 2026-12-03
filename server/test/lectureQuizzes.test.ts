@@ -82,8 +82,8 @@ beforeEach(async () => {
   db = openDb(":memory:");
   for (const user of [other, outsider]) {
     db.prepare(
-      "INSERT INTO users (id,email,name,created_at,last_login_at) VALUES(?,?,?,datetime('now'),datetime('now'))"
-    ).run(user, user + "@example.test", user);
+      "INSERT INTO users (id,email,created_at,last_login_at) VALUES(?,?,datetime('now'),datetime('now'))"
+    ).run(user, user + "@example.test");
   }
   for (const user of [student, other, outsider]) {
     db.prepare(

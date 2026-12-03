@@ -32,7 +32,7 @@ beforeAll(async () => {
   seedDatabase(db, { reset: false });
   process.env.SHARED_LECTURE_USERS = [a,b].join(",");
   for (const id of [a,b,outside]) {
-    db.prepare("INSERT INTO users (id,email,name,created_at,last_login_at) VALUES (?, ?, ?, datetime('now'),datetime('now'))").run(id, id+"@example.test", id);
+    db.prepare("INSERT INTO users (id,email,created_at,last_login_at) VALUES (?, ?, datetime('now'),datetime('now'))").run(id, id+"@example.test");
     db.prepare("INSERT INTO user_profiles (user_id, university_id, program_id, onboarded) VALUES (?, 'ru', 'bus-mkt', 1)").run(id);
   }
   mkdirSync(join(root,"transcripts/raw"), { recursive: true });
@@ -80,7 +80,7 @@ describe("saved lectures", () => {
     importSavedLectures(db, root);
     const user = "lecture-test-term";
     process.env.SHARED_LECTURE_USERS = [a, b, user].join(",");
-    db.prepare("INSERT INTO users (id,email,name,created_at,last_login_at) VALUES (?, ?, ?, datetime('now'),datetime('now'))").run(user, user + "@example.test", user);
+    db.prepare("INSERT INTO users (id,email,created_at,last_login_at) VALUES (?, ?, datetime('now'),datetime('now'))").run(user, user + "@example.test");
     db.prepare("INSERT INTO user_profiles (user_id, university_id, program_id, onboarded) VALUES (?, 'ru', 'bus-adpr', 1)").run(user);
     type Listing = { courses: { code: string; mine: boolean }[]; unrecorded: { code: string; name_th: string }[] };
     const before = (await (await request("/lectures", user)).json()) as Listing;
@@ -231,7 +231,7 @@ describe("saved lectures", () => {
     const lectures = old.prepare("SELECT id FROM course_lectures WHERE course_code='MGT3204' ORDER BY session_no LIMIT 2")
       .all() as {id:number}[];
     for (const user of [a, b]) {
-      old.prepare("INSERT INTO users(id,email,name,created_at,last_login_at) VALUES(?,?,?,'today','today')").run(user,user+"@test.invalid",user);
+      old.prepare("INSERT INTO users(id,email,created_at,last_login_at) VALUES(?,?,'today','today')").run(user,user+"@test.invalid");
       old.prepare("INSERT INTO lecture_note_preferences VALUES(?,'combined')").run(user);
     }
     old.prepare("INSERT INTO created_lecture_notes VALUES(?,?,'combined','[]',4)").run(a,lectures[0].id);

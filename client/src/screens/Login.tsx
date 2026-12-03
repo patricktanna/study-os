@@ -13,6 +13,7 @@ import LandingMore, { AppStoreButton, PhoneShot } from "../components/Landing.ts
 import { TermieCallout } from "../components/NongTerm.tsx";
 import { TrailPath } from "../components/Trail.tsx";
 import { DAY_LOOK, clockSceneTime, sceneTimeFor } from "../landing/sceneTime.ts";
+import { legalPath } from "../legal/legalDoc.ts";
 
 const DARK = "#0b0b18";
 
@@ -113,16 +114,23 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
       .catch(() => setMethods({ google: true, devLogin: false })); // an older server: offer Google only
   }, []);
   const [devEmail, setDevEmail] = useState("");
-  const [devName, setDevName] = useState("");
   // A private trial site asks for the access code its owner handed out.
   const [devCode, setDevCode] = useState("");
   const [error, setError] = useState("");
   // Back from Google without being signed in: "failed" (cancelled, expired, or an unverified
-  // address), or "closed" (sign-ups are closed and that Google account has no account here).
+  // address), "closed" (sign-ups are closed and that Google account has no account here), or
+  // "not_invited" (the address is not on the trial's invite list: nothing was made).
   const [googleBack] = useState(() => {
     const was = new URLSearchParams(window.location.search).get("signin");
-    if (was === "failed" || was === "closed") window.history.replaceState(null, "", window.location.pathname);
-    return was === "failed" || was === "closed" ? was : null;
+    const known = was === "failed" || was === "closed" || was === "not_invited";
+    if (known) window.history.replaceState(null, "", window.location.pathname);
+    return known ? was : null;
+  });
+  // Just deleted her account (Settings → Delete account, client/src/accountDelete.ts).
+  const [accountDeleted] = useState(() => {
+    const was = new URLSearchParams(window.location.search).get("account") === "deleted";
+    if (was) window.history.replaceState(null, "", window.location.pathname);
+    return was;
   });
   const googleFailed = googleBack === "failed";
   const signupsOpen = methods?.signupsOpen !== false;
@@ -153,11 +161,13 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   const appCanGoogle = inApp && canGoogleSignInInApp();
   const [appGoogleFailed, setAppGoogleFailed] = useState(false);
   const [appSignupsClosed, setAppSignupsClosed] = useState(false);
+  const [appNotInvited, setAppNotInvited] = useState(false);
 
   async function googleInApp() {
     if (busy) return;
     setAppGoogleFailed(false);
     setAppSignupsClosed(false);
+    setAppNotInvited(false);
     setBusy(true);
     try {
       const result = await googleSignInInApp(
@@ -166,7 +176,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
       );
       if (result === "done") onAuthed();
     } catch (err) {
-      if ((err as { code?: string } | null)?.code === "SIGNUPS_CLOSED") setAppSignupsClosed(true);
+      const code = (err as { code?: string } | null)?.code;
+      if (code === "SIGNUPS_CLOSED") setAppSignupsClosed(true);
+      else if (code === "NOT_INVITED") setAppNotInvited(true);
       else setAppGoogleFailed(true);
     } finally {
       setBusy(false);
@@ -182,10 +194,11 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
     setError("");
     setBusy(true);
     try {
-      await postJSON("/api/auth/dev-login", { email: devEmail, name: devName || devEmail.split("@")[0], code: devCode });
+      // No name: Termtrail keeps only the email address (owner 2026-12-02).
+      await postJSON("/api/auth/dev-login", { email: devEmail, code: devCode });
       onAuthed();
     } catch (err: any) {
-      setError(err?.code === "BAD_CODE" ? t("auth.badCode") : err?.code === "TOO_MANY" ? t("auth.tooMany") : err?.code === "SIGNUPS_CLOSED" ? closedNote : (err?.message ?? t("auth.wrong")));
+      setError(err?.code === "BAD_CODE" ? t("auth.badCode") : err?.code === "TOO_MANY" ? t("auth.tooMany") : err?.code === "SIGNUPS_CLOSED" ? closedNote : err?.code === "NOT_INVITED" ? t("auth.notInvited") : (err?.message ?? t("auth.wrong")));
     } finally {
       setBusy(false);
     }
@@ -293,6 +306,11 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           }}
         >
           <div className="space-y-4">
+            {accountDeleted && (
+              <p role="status" className="text-sm text-center text-balance rounded-xl px-3 py-2.5" style={{ color: "#fff", background: "rgba(251,191,36,0.14)", border: "1px solid rgba(251,191,36,0.4)" }}>
+                {t("delete.done")}
+              </p>
+            )}
             {/* Google OAuth */}
             {methods?.google && !inApp && <a href={withBase("/api/auth/google")} className={googleClass} style={googleStyle}>
               <GoogleMark />
@@ -334,7 +352,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
               <p role="alert" className="text-sm text-center" style={{ color: soft(0.75) }}>{t("auth.appTooOld")}</p>
             )}
 
-            {notInvited && (
+            {(notInvited || googleBack === "not_invited" || appNotInvited) && (
               <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.notInvited")}</p>
             )}
             {(googleBack === "closed" || appSignupsClosed) && (
@@ -377,20 +395,10 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                   type="email"
                   value={devEmail}
                   onChange={(e) => setDevEmail(e.target.value)}
-                  placeholder="Email"
+                  placeholder={t("auth.email")}
+                  aria-label={t("auth.email")}
+                  autoComplete="email"
                   required
-                  className="w-full rounded-xl border px-4 py-3 text-sm placeholder:text-white/25 min-h-11"
-                  style={{
-                    backgroundColor: "rgba(255,255,255,0.04)",
-                    borderColor: "rgba(255,255,255,0.08)",
-                    color: "#fff",
-                  }}
-                />
-                <input
-                  type="text"
-                  value={devName}
-                  onChange={(e) => setDevName(e.target.value)}
-                  placeholder={t("auth.name_optional")}
                   className="w-full rounded-xl border px-4 py-3 text-sm placeholder:text-white/25 min-h-11"
                   style={{
                     backgroundColor: "rgba(255,255,255,0.04)",
@@ -432,6 +440,19 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                 </button>
               </form>
             )}
+
+            {/* What signing in shares, and the privacy policy, beside the sign-in buttons (owner
+                2026-12-02, decision 4(h)): a plain link to the public page, readable before signing in. */}
+            <div className="text-center text-xs text-balance" style={{ color: soft(0.75) }}>
+              {methods?.google && <p>{t("land.signinData")}</p>}
+              <a
+                href={withBase(legalPath("privacy", lang))}
+                className="inline-flex items-center justify-center min-h-11 px-2 font-semibold underline underline-offset-2"
+                style={{ color: "#fff" }}
+              >
+                {t("legal.privacy")}
+              </a>
+            </div>
           </div>
         </div>
 

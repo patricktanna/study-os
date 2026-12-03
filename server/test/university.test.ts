@@ -121,7 +121,7 @@ describe("Phase 34 — timetable follows the courses chosen for the term", () =>
   });
 
   it("keeps one student's choice from affecting another", () => {
-    db.prepare("INSERT OR IGNORE INTO users (id, email, name, created_at, last_login_at) VALUES ('other', 'o@x.test', 'O', datetime('now'), datetime('now'))").run();
+    db.prepare("INSERT OR IGNORE INTO users (id, email, created_at, last_login_at) VALUES ('other', 'o@x.test', datetime('now'), datetime('now'))").run();
     db.prepare("INSERT OR IGNORE INTO user_profiles (user_id, university_id, program_id, onboarded) VALUES ('other', 'ru', 'bus-mkt', 1)").run();
     choose("other", "TSTA101");
     expect(classes("other")).toEqual(["TSTA101"]);

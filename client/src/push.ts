@@ -74,6 +74,17 @@ export async function disablePush(): Promise<PushState> {
 }
 
 /**
+ * Stop this browser's push subscription, without telling the server (Delete account: the server
+ * has already forgotten the device and the account; a request now would only be refused).
+ */
+export async function dropBrowserPush(): Promise<void> {
+  try {
+    const sub = await (await registration())?.pushManager?.getSubscription();
+    await sub?.unsubscribe().catch(() => undefined);
+  } catch { /* no worker or no push here: nothing to stop */ }
+}
+
+/**
  * Called when the app opens: if this device is subscribed, make sure the
  * server still has it, under the account now signed in, with today's language
  * and time format.

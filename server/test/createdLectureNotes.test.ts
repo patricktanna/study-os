@@ -6,6 +6,7 @@ import { createLectureNotesRouter, assembleLectureNotes } from "../src/createdLe
 import { openDb } from "../src/db.js";
 import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
+import { AI_CONSENT_VERSION, setAiConsent } from "../src/aiConsent.js";
 
 describe("personal notes alongside a saved lecture", () => {
   const db = openDb(":memory:");
@@ -16,8 +17,9 @@ describe("personal notes alongside a saved lecture", () => {
   let whilePlacing: (() => Promise<void>) | undefined;
   beforeAll(async () => {
     seedDatabase(db, { reset: false });
-    owner = findOrCreateUser(db, { email: "one@example.test", name: "One", avatar: "" });
-    other = findOrCreateUser(db, { email: "two@example.test", name: "Two", avatar: "" });
+    owner = findOrCreateUser(db, { email: "one@example.test" });
+    other = findOrCreateUser(db, { email: "two@example.test" });
+    setAiConsent(db, owner, true, AI_CONSENT_VERSION); // `other` has not said yes to AI
     lecture = (
       db.prepare("SELECT id FROM course_lectures WHERE course_code='ACC1101' AND session_no=1").get() as {
         id: number;
@@ -90,6 +92,14 @@ describe("personal notes alongside a saved lecture", () => {
       expect((await request(owner, "POST", path)).status).toBe(409);
       expect(await (await request(owner, "GET", path)).json()).toEqual({mode: "separate", created: old.created});
     } finally { whilePlacing = undefined; }
+  });
+  it("places nothing with AI for a student who has not said yes, but separate notes still work", async () => {
+    const before = calls;
+    const combined = await request(other, "POST", path, "combined");
+    expect(combined.status).toBe(403);
+    expect(await combined.json()).toMatchObject({ code: "AI_CONSENT_REQUIRED" });
+    expect((await request(other, "POST", path, "separate")).status).toBe(200);
+    expect(calls).toBe(before);
   });
   it("rejects invented indices and missing passages and keeps the saved ink shade", () => {
     const input = {

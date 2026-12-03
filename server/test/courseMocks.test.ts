@@ -73,7 +73,7 @@ function secondForms(originals: ReturnType<typeof fixtures>) {
 beforeEach(async () => {
   vi.stubEnv("SHARED_LECTURE_USERS", student + "," + other);
   db = openDb(":memory:");
-  db.prepare("INSERT INTO users(id,email,name,created_at,last_login_at) VALUES(?,'student@example.test','student','now','now')").run(other);
+  db.prepare("INSERT INTO users(id,email,created_at,last_login_at) VALUES(?,'student@example.test','now','now')").run(other);
   for (const user of [student, other]) {
     db.prepare("INSERT OR REPLACE INTO user_profiles(user_id,program_id,university_id) VALUES(?,'bus-mkt','ru')").run(user);
   }

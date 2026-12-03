@@ -30,7 +30,7 @@ beforeAll(async () => {
 afterAll(() => server?.close());
 
 const student = (email: string, registered: string[], lang: "th" | "en" = "en") => {
-  const id = findOrCreateUser(db, { email, name: email, avatar: "" });
+  const id = findOrCreateUser(db, { email });
   db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'bus-mkt', onboarded = 1, ui_lang = ? WHERE user_id = ?").run(lang, id);
   for (const c of registered) db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', ?)").run(id, c);
   return id;

@@ -1,4 +1,11 @@
-"""Generate and install transcript-grounded Thai quiz banks. Keep all generated files outside git."""
+"""Generate and install transcript-grounded Thai quiz banks. Keep all generated files outside git.
+
+Only SHARED lecture transcripts (the owner's, shared_lecture_transcripts or his notes folder) are
+used. A student's own imported transcripts (PRIVATE_TABLES) are NEVER read or sent to AI
+(owner 2026-12-02, decision 8): every database connection is made by connect(), which installs an
+SQLite authorizer that refuses any read of that table except its key (needed by foreign-key
+checks), and any bank or source carrying a student's transcript or id is refused before any work.
+server/test/privateTranscripts.test.ts keeps it so."""
 
 import argparse
 import fcntl
@@ -48,10 +55,37 @@ def source_hash(cues):
     return hashlib.sha256(compact(cues).encode()).hexdigest()
 
 
-def open_readonly(database):
+PRIVATE_TABLES = frozenset({"lecture_transcripts"})
+PRIVATE_KEYS = ("private_transcript_id", "user_id")
+
+
+def _guard(action, a1, a2, _db, source):
+    # Foreign-key checks of lecture_quiz_banks.private_transcript_id read only the key column.
+    if action == sqlite3.SQLITE_READ and a1 in PRIVATE_TABLES:
+        return sqlite3.SQLITE_OK if a2 == "id" and source is None else sqlite3.SQLITE_DENY
+    if action == sqlite3.SQLITE_ATTACH:
+        return sqlite3.SQLITE_DENY
+    if a1 in PRIVATE_TABLES or a2 in PRIVATE_TABLES:
+        return sqlite3.SQLITE_DENY
+    return sqlite3.SQLITE_OK
+
+
+def connect(database, mode):
+    """The ONLY way these scripts open a database: a student's transcripts cannot be read."""
     uri = Path(database).resolve().as_uri()
+    db = sqlite3.connect(uri + "?mode=" + mode, uri=True, timeout=30)
+    db.set_authorizer(_guard)
+    return db
+
+
+def refuse_private(item):
+    if any(key in item for key in PRIVATE_KEYS):
+        raise ValueError("A student's own transcript is never used")
+
+
+def open_readonly(database):
     for mode in ("ro", "rw"):
-        db = sqlite3.connect(uri + "?mode=" + mode, uri=True, timeout=30)
+        db = connect(database, mode)
         try:
             db.execute("PRAGMA query_only=ON")
             db.execute("PRAGMA schema_version").fetchone()
@@ -70,25 +104,13 @@ def read_sources(notes=None, database=None):
             rows = connection.execute(
                 "SELECT id,course_code,session_no,source_url,cues FROM shared_lecture_transcripts"
             )
-            result = [
+            return [
                 {
                     **source_row(code, num, url, json.loads(cues)),
                     "shared_transcript_id": tid,
                 }
                 for tid, code, num, url, cues in rows
             ]
-            rows = connection.execute(
-                "SELECT id,user_id,course_code,session_no,source_url,cues FROM lecture_transcripts"
-            )
-            result += [
-                {
-                    **source_row(code, num, url, json.loads(cues)),
-                    "private_transcript_id": tid,
-                    "user_id": owner,
-                }
-                for tid, owner, code, num, url, cues in rows
-            ]
-            return result
         finally:
             connection.close()
     released = json.loads(
@@ -140,13 +162,8 @@ def source_row(code, num, url, raw):
 
 
 def name(row):
-    prefix = (
-        f"private_{row['private_transcript_id']}_"
-        if "private_transcript_id" in row
-        else ""
-    )
     code = encode_component(row["course_code"], safe="")
-    return prefix + f"{code}_L{row['session_no']:02d}"
+    return f"{code}_L{row['session_no']:02d}"
 
 
 def write_json(path, obj):
@@ -379,6 +396,8 @@ def call_model(user, count, system=None):
 
 
 def validate(bank, source):
+    refuse_private(source)
+    refuse_private(bank)
     if (
         bank["source_hash"] != source["source_hash"]
         or bank["source_url"] != source["source_url"]
@@ -386,10 +405,6 @@ def validate(bank, source):
         or bank["session_no"] != source["session_no"]
     ):
         raise ValueError("bank does not match transcript")
-    if bank.get("private_transcript_id") != source.get(
-        "private_transcript_id"
-    ) or bank.get("user_id") != source.get("user_id"):
-        raise ValueError("bank owner mismatch")
     if bank.get("prompt_version") != VERSION:
         raise ValueError("unexpected generation prompt version")
     if (
@@ -651,7 +666,7 @@ def checked_banks(folder, sources):
         validate(bank, source)
         # Students can draw questions across lectures in a course. Changing only
         # the numbers in a calculation does not make it a new problem.
-        scope = (source.get("user_id"), source["course_code"])
+        scope = source["course_code"]
         course_stems = seen.setdefault(scope, [])
         for q in bank["questions"]:
             stem = normalize(re.sub(r"\d+(?:[.,]\d+)*", "0", q["stem"]))
@@ -717,30 +732,24 @@ def import_banks(database, folder, sources, dry_run, revise_from=None):
     columns = (
         "slot,stem,options,correct_index,explanation,evidence_ms,evidence_quote,concept,stimulus"
     )
+    for source in sources:
+        refuse_private(source)
     ready = checked_banks(folder, sources)
     originals = {}
     if revise_from is not None:
         for src, old in checked_banks(revise_from, sources):
             originals[name(src)] = (question_values(old), (old["source_hash"], old["model"], old["prompt_version"]))
-    uri = Path(database).resolve().as_uri() + "?mode=rw"
-    db = (
-        open_readonly(database)
-        if dry_run
-        else sqlite3.connect(uri, uri=True, timeout=30)
-    )
+    db = open_readonly(database) if dry_run else connect(database, "rw")
     new_count = matches = 0
     try:
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("BEGIN" if dry_run else "BEGIN IMMEDIATE")
         for source, bank in ready:
-            private = "private_transcript_id" in source
-            column = "private_transcript_id" if private else "shared_transcript_id"
+            column = "shared_transcript_id"
             source_id = source[column]
-            table = "lecture_transcripts" if private else "shared_lecture_transcripts"
             row = db.execute(
-                f"SELECT course_code,session_no,source_url,cues FROM {table} WHERE id=?"
-                + (" AND user_id=?" if private else ""),
-                (source_id, source["user_id"]) if private else (source_id,),
+                "SELECT course_code,session_no,source_url,cues FROM shared_lecture_transcripts WHERE id=?",
+                (source_id,),
             ).fetchone()
             if (
                 not row
@@ -808,6 +817,7 @@ def import_banks(database, folder, sources, dry_run, revise_from=None):
 
 
 def process_source(action, source, output, repairs):
+    refuse_private(source)  # before any file, lock or model call
     with bank_lock(output, name(source)):
         if action == "polish":
             return polish(source, output)

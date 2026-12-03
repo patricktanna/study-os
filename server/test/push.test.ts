@@ -95,7 +95,7 @@ describe("push: announcing what is due", () => {
   beforeEach(() => {
     db = openDb(":memory:");
     seedDatabase(db, { reset: false });
-    db.prepare("INSERT INTO users (id, email, name, created_at, last_login_at) VALUES (?, 'b@x.test', 'B', datetime('now'), datetime('now'))").run(B);
+    db.prepare("INSERT INTO users (id, email, created_at, last_login_at) VALUES (?, 'b@x.test', datetime('now'), datetime('now'))").run(B);
   });
 
   it("picks items whose time has just arrived, and nothing else", () => {

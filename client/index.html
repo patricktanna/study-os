@@ -5,6 +5,10 @@
 <html lang="th" translate="no">
   <head>
     <meta charset="UTF-8" />
+    <!-- Fonts and stylesheets come from this app only (owner 2026-12-02, decision 4(l)): even if a
+         script from another site asks for a web font, the browser does not fetch it. Google's own
+         sign-in stylesheet is allowed; its fonts are not. Scripts, images and frames are not limited here. -->
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline' https://accounts.google.com" />
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#4f46e5" />
@@ -14,9 +18,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="%APP_NAME%" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <title>%APP_NAME%</title>
   </head>
   <body>

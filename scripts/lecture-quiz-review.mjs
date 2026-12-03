@@ -1,10 +1,10 @@
-// Independent, answer-key-blind review of private lecture banks. Run with node --import tsx.
+// Independent, answer-key-blind review of the owner's shared lecture banks (made from the shared
+// transcripts in his notes folder, never from a student's own transcript). Run with node --import tsx.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { aiClient } from "../server/src/ai.ts";
-import { env } from "../server/src/env.ts";
+import { isAiConfigured, sharedContentAiClient } from "../server/src/ai.ts";
 
 const { values } = parseArgs({ options: {
   "notes-folder": { type: "string" },
@@ -41,7 +41,7 @@ async function readPrevious(file) {
 }
 
 async function solve(bank, cues, outstanding, hashes) {
-  if (env.aiProvider !== "deepseek") throw Error("DEEPSEEK_API_KEY is required for blind review");
+  if (!isAiConfigured()) throw Error("DEEPSEEK_API_KEY is required for blind review");
   const mapping = new Map();
   const targets = outstanding.map(i => {
     const q = bank.questions[i];
@@ -51,7 +51,7 @@ async function solve(bank, cues, outstanding, hashes) {
   });
   const other_stems = bank.questions.map((q, i) => ({ i: i + 1, stem: q.stem })).filter(q => !mapping.has(q.i));
   const transcript = cues.map(c => `${c.startMs} ${c.text}`).join("\n");
-  const response = await aiClient().messages.stream({
+  const response = await sharedContentAiClient().messages.stream({
     model, max_tokens: 24000, system: instruction,
     messages: [{ role: "user", content: JSON.stringify({ transcript, other_stems, targets }) }],
   }).finalMessage();
@@ -70,8 +70,20 @@ async function solve(bank, cues, outstanding, hashes) {
   }) };
 }
 
+// Decision 8 (owner 2026-12-02): nothing made from a student's own transcript is ever sent to AI.
+// Older generator versions wrote such banks as private_<transcript id>_<CODE>_L<NN>.json with the
+// student's id and transcript id inside; they may still be in the banks folder. Refused by name and by
+// content, before anything is read from the transcripts or sent.
+const PRIVATE_KEYS = ["private_transcript_id", "user_id"];
+function refusePrivate(file, bank) {
+  if (file.startsWith("private_") || (bank && typeof bank === "object" && PRIVATE_KEYS.some(k => k in bank)))
+    throw Error("A student's own transcript is never used (decision 8): delete this bank file");
+}
+
 async function review(file) {
+  refusePrivate(file, null);
   const bank = await readJson(path.join(banks, file));
+  refusePrivate(file, bank);
   if (bank.model !== model || bank.questions.length !== 25 || !cuesByUrl.has(bank.source_url)) throw Error("Unmatched bank or model");
   const hashes = bank.questions.map(q => hash([version, bank.source_hash, q]));
   const output = path.join(reports, file);
@@ -93,7 +105,10 @@ async function review(file) {
 }
 
 if (!values["check-only"]) await fs.mkdir(reports, { recursive: true, mode: 0o700 });
-const files = (await fs.readdir(banks)).filter(n => /_L\d+\.json$/.test(n));
+// Shared banks only: <CODE>_L<NN>.json (the generator's name()); a private_… name never matches.
+const files = (await fs.readdir(banks)).filter(n => /^[^_]+_L\d+\.json$/.test(n));
+const leftovers = (await fs.readdir(banks)).filter(n => n.startsWith("private_"));
+if (leftovers.length) console.error(`${leftovers.length} bank file(s) made from a student's own transcript are in ${banks}: never reviewed; delete them`);
 const selected = values.only?.length ? [...new Set(values.only.map(code => code + ".json"))] : files;
 if (!selected.length || selected.some(f => !files.includes(f))) throw Error("No matching lecture bank");
 const count = selected.length;

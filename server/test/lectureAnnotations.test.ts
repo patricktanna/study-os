@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { openDb, type DB } from "../src/db.js";
 import { annotationSources, createAnnotationReader, createLectureAnnotationsRouter } from "../src/lectureAnnotations.js";
 import { createLecturesRouter, importBundle } from "../src/lectures.js";
+import { AI_CONSENT_VERSION, setAiConsent } from "../src/aiConsent.js";
 
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=";
 const anchor = { quote: "Cited text", prefix: "A ", suffix: " example", mark: "circle" };
@@ -20,8 +21,9 @@ beforeAll(async () => {
   vi.stubEnv("SHARED_LECTURE_USERS", `${student},another`);
   db = openDb(":memory:");
   db.prepare(
-    "INSERT INTO users(id, email, name, created_at, last_login_at) VALUES('another','b@local','B',datetime('now'),datetime('now'))",
+    "INSERT INTO users(id, email, created_at, last_login_at) VALUES('another','b@local',datetime('now'),datetime('now'))",
   ).run();
+  setAiConsent(db, student, true, AI_CONSENT_VERSION); // "another" has not said yes to AI
   for (const id of [student, "another"]) {
     db.prepare(
       "INSERT OR REPLACE INTO user_profiles(user_id,university_id,program_id,onboarded) VALUES(?,'ru','bus-mkt',1)",
@@ -259,5 +261,85 @@ describe("moving a note whose words were edited away", () => {
     expect(Buffer.from(await (await request(`/${note.id}/image`)).arrayBuffer()).toString("base64")).toBe(png);
     expect((await request(`/${note.id}/anchor`, "PUT", { anchor, revision: note.revision })).status).toBe(409);
     expect((await request(`/${note.id}/anchor`, "PUT", { anchor, revision: note.revision + 1 }, "another")).status).toBe(404);
+  });
+});
+
+describe("handwriting is read only with her yes to AI", () => {
+  it("keeps a new mark pending without reading it, and asks her when she asks for a reading", async () => {
+    const before = recognition.mock.calls.length;
+    const a = (await (await request("", "POST", dataFor(), "another")).json()) as { id: number; revision: number; ocr_status: string };
+    expect(a.ocr_status).toBe("pending");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(((await (await request("", "GET", undefined, "another")).json()) as { annotations: { id: number }[] }).annotations.find((n) => n.id === a.id))
+      .toMatchObject({ ocr_status: "pending" });
+    for (const path of ["/retry", "/read"]) {
+      const r = await request(`/${a.id}${path}`, "POST", { revision: a.revision }, "another");
+      expect(r.status).toBe(403);
+      expect(await r.json()).toMatchObject({ code: "AI_CONSENT_REQUIRED" });
+    }
+    expect(recognition.mock.calls.length).toBe(before);
+    expect(db.prepare("SELECT ocr_status FROM lecture_annotations WHERE id=?").get(a.id)).toEqual({ ocr_status: "pending" });
+    // After a yes, opening her notes reads it.
+    setAiConsent(db, "another", true, AI_CONSENT_VERSION);
+    await request("", "GET", undefined, "another");
+    await vi.waitFor(() => expect(db.prepare("SELECT ocr_status FROM lecture_annotations WHERE id=?").get(a.id)).toEqual({ ocr_status: "ready" }));
+    expect(recognition.mock.calls.length).toBe(before + 1);
+    setAiConsent(db, "another", false, AI_CONSENT_VERSION);
+  });
+
+  it("never sends a mark that was waiting in the queue when she said no", async () => {
+    const lecture = (db.prepare("SELECT lecture_id FROM lecture_annotations WHERE user_id=? LIMIT 1").get(student) as { lecture_id: number }).lecture_id;
+    const insert = db.prepare(`INSERT INTO lecture_annotations(user_id,lecture_id,client_key,quote,prefix,suffix,mark,png,colors)
+      VALUES(?,?,?,'Cited text','','','circle',?,'["#006688"]')`);
+    const first = Number(insert.run(student, lecture, randomUUID(), Buffer.from(png, "base64")).lastInsertRowid);
+    const second = Number(insert.run(student, lecture, randomUUID(), Buffer.from(png, "base64")).lastInsertRowid);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const read = vi.fn(async () => { await gate; return [{ text: "words", color: "#006688" }]; });
+    const schedule = createAnnotationReader(db, read);
+    void schedule(first, student, 1);
+    const queued = schedule(second, student, 1);
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+    setAiConsent(db, student, false, AI_CONSENT_VERSION);
+    release();
+    await queued;
+    expect(read).toHaveBeenCalledTimes(1); // the second was never sent
+    const status = db.prepare("SELECT ocr_status FROM lecture_annotations WHERE id=?");
+    expect(status.get(first)).toEqual({ ocr_status: "ready" }); // already sent with her yes
+    expect(status.get(second)).toEqual({ ocr_status: "pending" }); // waits, not failed
+    // Saying yes again: the next look reads it.
+    setAiConsent(db, student, true, AI_CONSENT_VERSION);
+    await schedule(second, student, 1);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(status.get(second)).toEqual({ ocr_status: "ready" });
+  });
+});
+
+describe("the ink is stored without hidden details (owner 2026-12-02, decision 4(c))", () => {
+  it("drops text, EXIF and time chunks from a mark's PNG on create and on edit, every pixel kept; refuses a broken PNG", async () => {
+    const { pngChunk, pngWith, pngChunks, pixels, has } = await import("./helpers/gpsPhoto.js");
+    const ink = await sharp({ create: { width: 6, height: 4, channels: 4, background: "#00668880" } }).png().toBuffer();
+    const tagged = (where: string) => pngWith(ink,
+      pngChunk("tEXt", Buffer.from(`Comment\0GPS 13.75 100.62 ${where}`, "latin1")),
+      pngChunk("eXIf", Buffer.from("MM\0*\0\0\0\x08\0\0", "latin1")),
+      pngChunk("tIME", Buffer.alloc(7)));
+    const created = await request("", "POST", { key: randomUUID(), anchor, png: tagged("create").toString("base64"), colors: ["#006688"] });
+    expect(created.status).toBe(200);
+    const { id } = (await created.json()) as { id: number };
+    const stored = async () => Buffer.from(await (await request(`/${id}/image`)).arrayBuffer());
+    let out = await stored();
+    expect(pngChunks(out)).toEqual(pngChunks(ink)); // exactly the chunks of the plain ink
+    expect(has(out, "GPS 13.75")).toBe(false);
+    expect(await pixels(out)).toEqual(await pixels(ink));
+
+    const revision = (db.prepare("SELECT revision FROM lecture_annotations WHERE id = ?").get(id) as { revision: number }).revision;
+    const edited = await request(`/${id}/ink`, "PUT", { png: tagged("edit").toString("base64"), colors: ["#006688"], revision });
+    expect(edited.status).toBe(200);
+    out = await stored();
+    expect(has(out, "GPS 13.75")).toBe(false);
+    expect(await pixels(out)).toEqual(await pixels(ink));
+
+    const broken = "iVBORw0KGgoAAAANSUhEUgAA"; // a PNG header cut short
+    expect((await request("", "POST", { key: randomUUID(), anchor, png: broken, colors: ["#006688"] })).status).toBe(400);
   });
 });

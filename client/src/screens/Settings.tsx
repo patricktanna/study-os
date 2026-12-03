@@ -5,11 +5,15 @@ import Icon from "../components/Icon.tsx";
 import { useTheme, ConfirmDialog } from "../components/ui.tsx";
 import { useAccount } from "../components/Account.tsx";
 import { resetAccount } from "../accountReset.ts";
+import { deleteAccount } from "../accountDelete.ts";
 import UniversityPicker from "../components/UniversityPicker.tsx";
 import { DEFAULT_UNIVERSITY } from "../data/universityList.ts";
 import CalendarLinks from "../components/CalendarLinks.tsx";
 import { UNIVERSITIES } from "../data/universities.ts";
-import { formatTime, getClock, setClock, subscribeClock, type Clock } from "../format.ts";
+import { formatDate, formatTime, getClock, setClock, subscribeClock, type Clock } from "../format.ts";
+import { useAiConsent } from "../components/AiConsent.tsx";
+import { PolicyLink } from "../components/LegalDoc.tsx";
+import PrivacySettings from "../components/PrivacySettings.tsx";
 import { PALETTES, DEFAULT_SWATCH, forcedMode, FONTS, FONT_SAMPLE, fontStack, loadFontPreviews } from "../theme.ts";
 
 const THEMES = [
@@ -20,9 +24,12 @@ const THEMES = [
 
 /**
  * Settings: how the app looks and reads on this device (light/dark mode, colour palettes, school
- * colours, high contrast, font, time format: see theme.ts and format.ts), and Reset account
- * (accountReset.ts: everything she made or chose is deleted, after a confirmation). Signing out is
- * in the account menu (her picture, at the right of the header: components/Account.tsx).
+ * colours, high contrast, font, time format: see theme.ts and format.ts), AI study help (her
+ * answer to the AI notice: components/AiConsent.tsx, server/src/aiConsent.ts), Privacy (the
+ * notice she read, the policy and the delete-account page: components/PrivacySettings.tsx), Reset account
+ * (accountReset.ts: everything she made or chose is deleted, after a confirmation) and Delete
+ * account (accountDelete.ts: the account itself goes, after a confirmation). Signing out is
+ * in the account menu (the first letter of her email, at the right of the header: components/Account.tsx).
  * Opened from the gear in the header, the rail or the sidebar.
  */
 export default function Settings() {
@@ -251,7 +258,11 @@ export default function Settings() {
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("more.clock_hint")}</p>
       </section>
 
+      <AiSettings />
+      {/* Privacy: the notice she read, the policy, the delete-account page (components/PrivacySettings.tsx). */}
+      <PrivacySettings />
       <ResetAccount />
+      <DeleteAccount />
 
       {pickingSchool && createPortal(
         <UniversityPicker
@@ -264,6 +275,80 @@ export default function Settings() {
       )}
 
     </div>
+  );
+}
+
+/**
+ * AI study help (owner 2026-12-02, decision 2): one switch. Turning it off is one tap and sends
+ * nothing more; turning it on always shows the full AI notice first, and only her "Use AI" there
+ * turns it on.
+ */
+function AiSettings() {
+  const { t, lang } = useT();
+  const ai = useAiConsent();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const on = ai.state === "on";
+  // Read her answer again whenever Settings opens (it may have failed at start, or changed on another device).
+  const { refresh } = ai;
+  useEffect(() => { void refresh(); }, [refresh]);
+  // Withdrawing never waits: while her answer cannot be read, "turn off" is still offered.
+  const turnOff = async () => {
+    setBusy(true);
+    setFailed(false);
+    if (!(await ai.setAllowed(false))) setFailed(true);
+    setBusy(false);
+  };
+  const toggle = async () => {
+    setBusy(true);
+    setFailed(false);
+    const saved = await ai.setAllowed(!on);
+    if (!saved && on) setFailed(true); // a "no" that could not be saved (a dismissed notice is not a failure)
+    setBusy(false);
+  };
+  // When she said yes, as a day in Bangkok (Thai shows the Buddhist year).
+  const since = ai.grantedAt
+    ? formatDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date(ai.grantedAt)), lang)
+    : "";
+  const status = !ai.available && ai.state !== "on" && ai.state !== "loading" ? t("ai.settings.unavailable")
+    : on ? t("ai.settings.on", { date: since })
+    : ai.state === "off" ? t("ai.settings.off")
+    : ai.state === "ask" ? t(ai.changed ? "ai.settings.changed" : "ai.settings.ask")
+    : "";
+  return (
+    <section
+      className="rounded-2xl border px-4 py-4 space-y-3"
+      style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}
+    >
+      <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("ai.settings.title")}</h2>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={busy || ai.state === "loading" || (!ai.available && !on)}
+        onClick={() => void toggle()}
+        className="flex items-center gap-2 min-h-11 disabled:opacity-50"
+        style={{ color: "var(--text-primary)" }}
+      >
+        <span className="relative inline-block w-11 h-6 rounded-full transition-colors" style={{ backgroundColor: on ? "var(--accent)" : "var(--border)" }}>
+          <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all" style={{ left: on ? 22 : 2 }} />
+        </span>
+        <span className="text-sm font-medium">{t("ai.settings.switch")}</span>
+      </button>
+      {ai.state === "loading" && (
+        <button type="button" onClick={() => void turnOff()} disabled={busy}
+          className="w-full rounded-xl border min-h-11 px-4 text-sm font-medium disabled:opacity-50"
+          style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}>
+          {t("notice.aiTurnOff")}
+        </button>
+      )}
+      <p className="text-sm" aria-live="polite" style={{ color: "var(--text-primary)" }}>{status}</p>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ai.settings.body")}</p>
+      {failed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t("ai.settings.failed")}</p>}
+      <PolicyLink doc="privacy" className="inline-flex items-center min-h-11 text-sm underline underline-offset-2" style={{ color: "var(--accent-text)" }}>
+        {t("ai.consent.policy")}
+      </PolicyLink>
+    </section>
   );
 }
 
@@ -307,6 +392,62 @@ function ResetAccount() {
           title={t("reset.confirmTitle")}
           message={t("reset.confirmBody")}
           confirmLabel={t("reset.confirm")}
+          cancelLabel={t("nav.cancel")}
+          busy={busy}
+          onConfirm={run}
+          onCancel={() => { if (!busy) setAsking(false); }}
+        />
+      )}
+    </section>
+  );
+}
+
+/**
+ * Delete account (owner 2026-12-02): asks first, showing her address (it cannot be undone), then
+ * deletes the account and everything in it, signs her out on every device and opens the front page.
+ */
+function DeleteAccount() {
+  const { t } = useT();
+  const account = useAccount();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const run = async () => {
+    if (!account) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await deleteAccount(account.id); // opens the front page
+    } catch {
+      setBusy(false);
+      setAsking(false);
+      setFailed(true);
+    }
+  };
+  return (
+    <section
+      className="rounded-2xl border px-4 py-4 space-y-3"
+      style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}
+    >
+      <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("delete.title")}</h2>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("delete.body")}</p>
+      <PolicyLink doc="delete-account" className="inline-flex items-center min-h-11 text-sm underline underline-offset-2" style={{ color: "var(--accent-text)" }}>
+        {t("delete.more")}
+      </PolicyLink>
+      {failed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t("delete.failed")}</p>}
+      <button
+        onClick={() => setAsking(true)}
+        disabled={!account}
+        className="w-full rounded-xl min-h-11 px-4 font-semibold disabled:opacity-40"
+        style={{ backgroundColor: "var(--danger)", color: "#fff" }}
+      >
+        {t("delete.button")}
+      </button>
+      {asking && account && (
+        <ConfirmDialog
+          title={t("delete.confirmTitle")}
+          message={t("delete.confirmBody", { email: account.email })}
+          confirmLabel={t("delete.confirm")}
           cancelLabel={t("nav.cancel")}
           busy={busy}
           onConfirm={run}

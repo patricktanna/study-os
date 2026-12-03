@@ -52,6 +52,8 @@ if [ -n "$SERVER" ]; then
 fi
 
 (cd android && ./gradlew --quiet testDebugUnitTest assembleDebug ${LOCAL[@]+"${LOCAL[@]}"})
+# The privacy settings in what the phone really gets (MetricsOptOut, no backup): check-android-manifest.mjs.
+node scripts/check-android-manifest.mjs "$(find android/app/build/intermediates/merged_manifest/debug -name AndroidManifest.xml | head -1)" debug
 mkdir -p build/android
 cp android/app/build/outputs/apk/debug/app-debug.apk build/android/termtrail-debug.apk
 echo "APK: native/build/android/termtrail-debug.apk"

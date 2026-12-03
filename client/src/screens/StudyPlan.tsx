@@ -6,7 +6,7 @@ import {
   type PlanSettings, type PlanCourse, type StudyPlanData, type StudyTask, type CourseStatus,
 } from "../api.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
-import { withBase } from "../base.ts";
+import { ServerFileLink } from "../components/ServerFile.tsx";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { formatDate } from "../format.ts";
@@ -477,14 +477,16 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
       </div>
 
       <div className="flex gap-2">
-        <a
-          href={withBase("/api/studyplan/ics")}
-          download="studyos-plan.ics"
-          className="flex-1 inline-flex items-center justify-center text-sm font-medium border rounded-xl min-h-11"
+        {/* In the Android app this saves through a one-time address, never her session (ServerFile.tsx). */}
+        <ServerFileLink
+          kind="studyplan.ics"
+          href="/api/studyplan/ics"
+          fileName="studyos-plan.ics"
+          label={t("sp.exportICS")}
+          appLabel={t("sp.saveICS")}
+          className="w-full flex-1 inline-flex items-center justify-center text-sm font-medium border rounded-xl min-h-11"
           style={{ color: "var(--accent-text)", borderColor: "var(--accent-light)" }}
-        >
-          {t("sp.exportICS")}
-        </a>
+        />
       </div>
     </div>
   );

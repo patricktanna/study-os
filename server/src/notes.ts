@@ -21,12 +21,15 @@ import {
   courseSummaryModelCall,
   isAiConfigured,
   AiNotConfiguredError,
-  AiSubscriptionRequired,
-  checkAiSubscription,
-  hasAiSubscription,
-  AiError,
+  AiConsentRequired,
+  aiAllowed,
+  assertAiAllowed,
+  sendAiError,
   type ImageInput,
 } from "./ai.js";
+import { hasAiConsent } from "./aiConsent.js";
+import { notePhoto, stripImageMetadata } from "./storedImages.js";
+import { namesInImageList, removeUnusedUploads, UPLOAD_PREFIX } from "./uploadFiles.js";
 
 // Keep uploads in memory so we can resize before writing to disk.
 /** Photos one note may carry (a run of lecture slides is often more than five), plus a handwritten page. */
@@ -47,7 +50,7 @@ const noteImages: import("express").RequestHandler = (req, res, next) =>
     next(err);
   });
 
-// Anthropic recommends the long edge be <= 1568px.
+// Photos sent to AI are at most this long on their long edge (smaller requests, same reading).
 const MAX_EDGE = 1568;
 
 const noteField = z.string().max(3_000_000).nullable();
@@ -101,6 +104,31 @@ export function searchNotes(db: DB, userId: string, query: string): NoteHit[] {
     const snippet = (start > 0 ? "…" : "") + flat.slice(start, start + 140) + (flat.length > start + 140 ? "…" : "");
     return { ...note, snippet };
   });
+}
+
+/** A photo sharp cannot open: the note is not saved and nothing of it stays (415 PHOTO_UNREADABLE). */
+class PhotoUnreadable extends Error {}
+
+/**
+ * Delete one of her notes (owner 2026-12-02, decision 4(e)), in ONE transaction, with what was
+ * made from it alone: the quiz questions whose note it is, her answers and flashcards on them
+ * (their review history goes with the flashcards) and its drawn-page readings (by foreign key).
+ * A course quiz drawn from several notes has no note of its own (quiz.ts) and stays; those made
+ * before that rule (stored with their first note's id) were unlinked by migration 064. Returns the
+ * note's lecture and its photo files (for removal), or null when it is not hers.
+ */
+export function deleteNote(db: DB, userId: string, noteId: number): { lectureId: number | null; files: string[] } | null {
+  const row = db.prepare("SELECT lecture_id, image_paths FROM notes WHERE id = ? AND user_id = ?").get(noteId, userId) as
+    { lecture_id: number | null; image_paths: string | null } | undefined;
+  if (!row) return null;
+  const fromNote = "SELECT id FROM questions WHERE note_id = @note";
+  db.transaction(() => {
+    db.prepare(`DELETE FROM attempts WHERE question_id IN (${fromNote})`).run({ note: noteId });
+    db.prepare(`DELETE FROM flashcards WHERE question_id IN (${fromNote})`).run({ note: noteId });
+    db.prepare("DELETE FROM questions WHERE note_id = ?").run(noteId);
+    db.prepare("DELETE FROM notes WHERE id = ? AND user_id = ?").run(noteId, userId);
+  })();
+  return { lectureId: row.lecture_id, files: namesInImageList(row.image_paths).map((n) => UPLOAD_PREFIX + n) };
 }
 
 export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, startLecturePages?: (user: string, id: number) => void): Router {
@@ -242,8 +270,8 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       const userId = req.user!.id;
       const note = noteDetail(req.params.id, userId);
       if (!note) return res.status(404).json({ error: "ไม่พบโน้ตนี้" });
-      checkAiSubscription(db, userId);
       if (!isAiConfigured()) throw new AiNotConfiguredError();
+      assertAiAllowed(db, userId); // her consent, before any photo of hers is even read
 
       const rawText = note.raw_text ?? "";
       const images: ImageInput[] = [];
@@ -259,7 +287,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
         return res.status(400).json({ error: "โน้ตนี้ไม่มีข้อความหรือรูปให้ AI สรุป" });
       }
 
-      const learning = await generateNoteLearning(noteModelCall(db, { text: rawText, images }));
+      const learning = await generateNoteLearning(noteModelCall({ db, userId }, { text: rawText, images }));
       db.prepare(
         `UPDATE notes SET
           ai_summary_md = CASE WHEN ai_summary_original_md IS NULL THEN ? ELSE ai_summary_md END,
@@ -284,7 +312,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       }
       res.json(noteDetail(note.id, userId));
     } catch (err) {
-      handleAiError(res, err);
+      sendAiError(res, err, "[StudyOS] note AI failed:");
     }
   });
 
@@ -295,10 +323,10 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       if (!courseCode) return res.status(400).json({ error: "ต้องระบุรหัสวิชา" });
 
       const userId = req.user!.id;
-      checkAiSubscription(db, userId);
       if (!isAiConfigured()) {
         return res.status(503).json({ error: "AI ยังไม่ได้ตั้งค่า", code: "AI_NOT_CONFIGURED" });
       }
+      assertAiAllowed(db, userId); // her consent, before her notes are read
       const rows = db
         .prepare(
           `SELECT raw_text, ai_summary_md, title FROM notes
@@ -317,28 +345,20 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       }
       const combined = parts.join("\n\n");
 
-      const result = await generateCourseSummary(courseSummaryModelCall(db, combined));
+      const result = await generateCourseSummary(courseSummaryModelCall({ db, userId }, combined));
       res.json(result);
     } catch (err) {
-      handleAiError(res, err);
+      sendAiError(res, err, "[StudyOS] note AI failed:");
     }
   });
 
-  // Delete a note.
-  /** Remove a deleted photo's file, unless another note still points at it. Never outside the upload folder. */
-  async function removePhotoFile(path: string) {
-    const still = db.prepare("SELECT 1 FROM notes n, json_each(n.image_paths) i WHERE json_valid(n.image_paths) AND i.value = ? LIMIT 1").get(path);
-    if (!still) await unlink(join(env.uploadDir, basename(path))).catch(() => undefined);
-  }
-
+  // Delete a note: with it go its photos, its drawn-page readings and what was made from it alone.
   router.delete("/notes/:id", async (req, res) => {
     const userId = req.user!.id;
-    const row = db.prepare("SELECT lecture_id, image_paths FROM notes WHERE id = ? AND user_id = ?").get(req.params.id, userId) as
-      { lecture_id: number | null; image_paths: string | null } | undefined;
-    if (!row) return res.status(404).json({ error: "ไม่พบโน้ตนี้" });
-    db.prepare("DELETE FROM notes WHERE id = ? AND user_id = ?").run(req.params.id, userId);
-    for (const path of safeParse(row.image_paths, []) as string[]) await removePhotoFile(String(path));
-    onLectureChanged?.(userId, row.lecture_id);
+    const gone = deleteNote(db, userId, Number(req.params.id));
+    if (!gone) return res.status(404).json({ error: "ไม่พบโน้ตนี้" });
+    await removeUnusedUploads(db, gone.files);
+    onLectureChanged?.(userId, gone.lectureId);
     res.json({ ok: true });
   });
 
@@ -366,7 +386,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       db.prepare("UPDATE notes SET image_paths = ?, handwriting_image_index = ? WHERE id = ? AND user_id = ?").run(
         JSON.stringify(paths), hw === null || hw === index ? null : hw > index ? hw - 1 : hw, note.id, user);
     })();
-    await removePhotoFile(path);
+    await removeUnusedUploads(db, [path]); // unless another note or document still uses the file
     onLectureChanged?.(user, note.lecture_id);
     res.json(noteDetail(note.id, user));
   });
@@ -399,6 +419,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       }
 
       let inkExtension: "png" | "jpg" | null = null;
+      let inkPage: Buffer | null = null;
       if (handwritingIndex !== null) {
         try {
           const ink = sharp(files[handwritingIndex].buffer);
@@ -409,6 +430,8 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
           // Decode a thumbnail to reject broken image data before retaining the original bytes.
           await ink.resize(1, 1).raw().toBuffer();
           inkExtension = metadata.format === "png" ? "png" : "jpg";
+          // Kept without its hidden details, every pixel as drawn (storedImages.ts).
+          inkPage = stripImageMetadata(files[handwritingIndex].buffer);
         } catch {
           return res.status(400).json({ error: "ไม่สามารถอ่านรูปหน้าลายมือนี้ได้" });
         }
@@ -418,18 +441,28 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       // The lecture tray uses the combined reader's background job. An independent
       // note created from the general Notes screen retains its own learning material.
       const lectureTray = lectureId !== null && req.body.lecture_tray === "1";
-      const summarizeOnSave = !lectureTray && handwritingIndex === null && isAiConfigured() && hasAiSubscription(db, userId);
+      // AI summarises a new note only with her current yes (aiConsent.ts); otherwise the note is
+      // saved as it is and the answer says AI is off. Lecture-tray photos and pen pages are read by
+      // their own automatic jobs, which check her consent themselves (sketchRoutes.ts).
+      const wouldSummarize = !lectureTray && handwritingIndex === null;
+      let aiOff = wouldSummarize && isAiConfigured() && !hasAiConsent(db, userId);
+      const summarizeOnSave = wouldSummarize && isAiConfigured() && aiAllowed(db, userId);
       await mkdir(env.uploadDir, { recursive: true });
       const imagePaths: string[] = [];
       const aiImages: ImageInput[] = [];
       for (const [index, file] of files.entries()) {
         const penPage = index === handwritingIndex;
-        const page = penPage ? file.buffer : await sharp(file.buffer).rotate().flatten({ background: "#fff" })
-          .resize({ width: 4800, height: 4800, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 91 }).toBuffer();
+        // Stored without where and when it was taken (storedImages.ts). A drawn page keeps every
+        // pixel (its stroke positions are stored apart); a photo is re-made upright as a JPEG.
+        let page: Buffer;
+        if (penPage && inkPage) page = inkPage;
+        else {
+          try { page = await notePhoto(file.buffer); } catch { throw new PhotoUnreadable(); }
+        }
         const filename = `note_${randomUUID()}.${penPage ? inkExtension : "jpg"}`;
         const path = join(env.uploadDir, filename);
         unattached.push(path);
-        await writeFile(path, page);
+        await writeFile(path, page, { mode: 0o600 });
         imagePaths.push(`/api/uploads/${filename}`);
         if (summarizeOnSave) aiImages.push({ media_type: "image/jpeg", data_base64: (await resizeToJpeg(page)).toString("base64") });
       }
@@ -445,11 +478,13 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       if (summarizeOnSave) {
         try {
           learning = await generateNoteLearning(
-            noteModelCall(db, { text: rawText, images: aiImages }),
+            noteModelCall({ db, userId }, { text: rawText, images: aiImages }),
           );
         } catch (err) {
-          // AI failed but note still saves — log and continue.
-          console.error("[StudyOS] AI summary failed, saving note without it:", err);
+          // AI failed but note still saves. She may have said no while it was being saved: then
+          // nothing was sent, and the answer says AI is off. Otherwise log and continue.
+          if (err instanceof AiConsentRequired) aiOff = true;
+          else console.error("[StudyOS] AI summary failed, saving note without it:", err);
           aiSkipped = true;
         }
       } else {
@@ -504,27 +539,18 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
         image_paths: imagePaths,
         handwriting_image_index: handwritingIndex,
         ai_skipped: aiSkipped,
+        ai_off: aiOff,
       });
     } catch (err) {
       await Promise.allSettled(unattached.map(path => unlink(path)));
-      handleAiError(res, err);
+      if (err instanceof PhotoUnreadable) {
+        return res.status(415).json({ error: "เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่ หรือเลือกรูป JPG หรือ PNG", code: "PHOTO_UNREADABLE" });
+      }
+      sendAiError(res, err, "[StudyOS] note create failed:");
     }
   });
 
   return router;
-}
-
-function handleAiError(res: import("express").Response, err: unknown): void {
-  if (err instanceof AiSubscriptionRequired) {
-    res.status(403).json({ error: err.message, code: "SUBSCRIPTION_REQUIRED" });
-  } else if (err instanceof AiNotConfiguredError) {
-    res.status(503).json({ error: err.message, code: "AI_NOT_CONFIGURED" });
-  } else if (err instanceof AiError) {
-    res.status(502).json({ error: err.message, code: "AI_ERROR" });
-  } else {
-    console.error("[StudyOS] note create failed:", err);
-    res.status(500).json({ error: "เกิดข้อผิดพลาดในระบบ ลองใหม่อีกครั้ง" });
-  }
 }
 
 function safeParse<T>(json: string | null, fallback: T): T {

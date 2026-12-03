@@ -32,9 +32,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>อ่านเฉพาะเวลาที่คุณไม่ว่างจากปฏิทินในเครื่อง เพื่อเทียบกับเวลาเรียนและวันสอบ ไม่อ่านชื่อหรือรายละเอียดนัดหมาย และไม่ส่งออกจากเครื่อง · Reads only when you're busy in your calendars, to compare with your classes and exams. Never event names or details, and never sent off this phone.</string>
+	<string>ใช้เวลาเริ่มและเวลาสิ้นสุดของนัดในปฏิทิน เพื่อเทียบกับเวลาเรียนและวันสอบ ไม่ดูชื่อนัด สถานที่ หรือบันทึก และเวลาที่อ่านไม่ออกจากเครื่องนี้ · Uses the start and end times of your calendar events to compare with your classes and exams. Never looks at event titles, places or notes, and the times never leave this phone.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>อ่านเฉพาะเวลาที่คุณไม่ว่างจากปฏิทินในเครื่อง เพื่อเทียบกับเวลาเรียนและวันสอบ ไม่อ่านชื่อหรือรายละเอียดนัดหมาย และไม่ส่งออกจากเครื่อง · Reads only when you're busy in your calendars, to compare with your classes and exams. Never event names or details, and never sent off this phone.</string>
+	<string>ใช้เวลาเริ่มและเวลาสิ้นสุดของนัดในปฏิทิน เพื่อเทียบกับเวลาเรียนและวันสอบ ไม่ดูชื่อนัด สถานที่ หรือบันทึก และเวลาที่อ่านไม่ออกจากเครื่องนี้ · Uses the start and end times of your calendar events to compare with your classes and exams. Never looks at event titles, places or notes, and the times never leave this phone.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>ใช้ไมโครโฟนเมื่อคุณแตะพูดเพื่อเขียนโน้ต · Use the microphone when you tap Speak to dictate a note.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

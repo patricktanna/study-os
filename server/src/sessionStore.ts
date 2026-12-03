@@ -5,7 +5,28 @@
 import session from "express-session";
 import type { DB } from "./db.js";
 
-const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+/** How long the sign-in cookie lasts: set once at sign-in, never renewed (privacy policy section 6). */
+export const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const THIRTY_DAYS = SESSION_MAX_AGE_MS;
+
+/** The session cookie's name (express-session's default, kept so nobody is signed out). */
+export const SESSION_COOKIE = "connect.sid";
+
+/**
+ * The sign-in cookie (privacy policy sections 2 and 9): in production sent only over encrypted
+ * connections (Secure), never readable by scripts in the page (HttpOnly), 30 days, not sent by
+ * other sites' forms (SameSite=Lax), and kept to the app's own path. index.ts uses this;
+ * server/test/signInPromises.test.ts checks it.
+ */
+export function sessionCookie(production: boolean, basePath: string): { secure: boolean; httpOnly: true; maxAge: number; sameSite: "lax"; path: string } {
+  return { secure: production, httpOnly: true, maxAge: SESSION_MAX_AGE_MS, sameSite: "lax", path: basePath || "/" };
+}
+
+/**
+ * SQL for the account a stored session belongs to (passport keeps it at passport.user), or NULL.
+ * A row whose data is not valid JSON gives NULL instead of failing the whole statement.
+ */
+export const SESSION_USER = "(CASE WHEN json_valid(data) THEN json_extract(data, '$.passport.user') END)";
 
 export class SqliteSessionStore extends session.Store {
   constructor(private db: DB) {

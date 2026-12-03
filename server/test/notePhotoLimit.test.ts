@@ -8,7 +8,6 @@ import { join } from "node:path";
 
 process.env.UPLOAD_DIR = mkdtempSync(join(tmpdir(), "note-photos-"));
 delete process.env.DEEPSEEK_API_KEY;
-delete process.env.ANTHROPIC_API_KEY;
 
 const express = (await import("express")).default;
 const sharp = (await import("sharp")).default;
@@ -22,7 +21,7 @@ let base = "";
 beforeAll(async () => {
   const db = openDb(":memory:");
   seedDatabase(db, { reset: false });
-  const id = findOrCreateUser(db, { email: "photos@example.com", name: "P", avatar: "" });
+  const id = findOrCreateUser(db, { email: "photos@example.com" });
   const app = express();
   app.use((req, _res, next) => { (req as unknown as { user: { id: string } }).user = { id }; next(); });
   app.use("/api", createNotesRouter(db));

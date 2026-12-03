@@ -1,12 +1,29 @@
 /**
- * SINGLE gateway for every AI call in StudyOS.
- * All prompts, model selection, JSON validation and token logging live here so
- * we can swap models later by changing only this file.
+ * THE gateway for AI in Termtrail: the only code that can reach DeepSeek with a student's content.
+ *
+ * - DeepSeek only (owner 2026-12-02, decision 7). The Anthropic SDK is only the client library for
+ *   DeepSeek's Anthropic-compatible API (env.ts deepSeekBaseUrl); nothing goes to Anthropic.
+ * - Her consent (owner 2026-12-02, decision 2; aiConsent.ts). `aiText` and `aiChatCompletions` take
+ *   WHO the content belongs to ({ db, userId }) and refuse (AiConsentRequired) unless she has a
+ *   current yes, checked at the moment of sending (and before every retry: the SDK never retries
+ *   by itself): a job queued before she said no never goes.
+ *   Explicit AI routes call `assertAiAllowed` first and answer 403 AI_CONSENT_REQUIRED
+ *   (`sendAiError`); automatic work checks `aiAllowed` and skips quietly.
+ * - Every image leaves without hidden details (EXIF/GPS, XMP, IPTC, comments): `aiImage`.
+ * - No client and no subscription check is exported, so nothing can go round this file
+ *   (server/test/aiGateway.test.ts checks; a new AI route goes into aiConsent.test.ts's CASES).
+ * Shared lecture content the owner prepared (offline scripts) uses `sharedContentAiClient`.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import sharp from "sharp";
 import { z } from "zod";
+import type { Response as ExpressResponse } from "express";
 import { env } from "./env.js";
 import type { DB } from "./db.js";
+import { AiConsentRequired, AI_CONSENT_REQUIRED, hasAiConsent, requireAiConsent } from "./aiConsent.js";
+import { hasHiddenDetails, imageFormat, type ImageFormat } from "./storedImages.js";
+
+export { AiConsentRequired, AI_CONSENT_REQUIRED };
 
 /** The strict coaching rules sent with every AI request. */
 export const SYSTEM_PROMPT = [
@@ -20,23 +37,9 @@ export const SYSTEM_PROMPT = [
 
 export const AI_DISCLAIMER = "AI อาจผิดได้ — ยึดตำรารามฯ เป็นหลัก";
 
-export function getModel(): string {
-  return env.aiModel;
-}
-
+/** A key, and an address env.ts accepts (in production: DeepSeek itself or this machine). */
 export function isAiConfigured(): boolean {
-  return env.aiApiKey.trim().length > 0;
-}
-
-/** The one AI client: DeepSeek (Anthropic-compatible API) or Anthropic, per env.ts. */
-export function aiClient(): Anthropic {
-  return new Anthropic({
-    apiKey: env.aiApiKey,
-    ...(env.aiBaseUrl && { baseURL: env.aiBaseUrl }),
-    ...(env.aiProvider === "anthropic" && env.anthropicWorkspaceId && {
-      defaultHeaders: { "anthropic-workspace-id": env.anthropicWorkspaceId },
-    }),
-  });
+  return env.aiApiKey.length > 0 && !!env.aiBaseUrl;
 }
 
 /**
@@ -44,7 +47,7 @@ export function aiClient(): Anthropic {
  * Give it room so the answer itself is never cut off (only tokens used are billed).
  */
 export function aiMaxTokens(answerTokens: number): number {
-  return env.aiProvider === "deepseek" ? answerTokens + 8000 : answerTokens;
+  return answerTokens + 8000;
 }
 
 /**
@@ -69,7 +72,16 @@ export class AiSubscriptionRequired extends Error {
   }
 }
 
-export function hasAiSubscription(db: DB, userId: string): boolean {
+/** Thrown when the model keeps returning something we cannot use. */
+export class AiError extends Error {
+  constructor(message = "AI ประมวลผลไม่สำเร็จ ลองใหม่อีกครั้ง") {
+    super(message);
+    this.name = "AiError";
+  }
+}
+
+// Private: every gate goes through aiAllowed / assertAiAllowed, which check her consent first.
+function hasAiSubscription(db: DB, userId: string): boolean {
   if (AI_IS_FREE) return true;
   const user = db.prepare("SELECT plan FROM users WHERE id = ?").get(userId) as { plan: string } | undefined;
   if (user?.plan === "premium") return true;
@@ -79,15 +91,30 @@ export function hasAiSubscription(db: DB, userId: string): boolean {
   return !!sub;
 }
 
-export function checkAiSubscription(db: DB, userId: string): void {
+/** May AI work with her content now? Her current yes, then (if AI is ever paid) her plan. For automatic work: skip when false. */
+export function aiAllowed(db: DB, userId: string): boolean {
+  return hasAiConsent(db, userId) && hasAiSubscription(db, userId);
+}
+
+/** For an AI action she asked for: throws AiConsentRequired (→ 403 AI_CONSENT_REQUIRED) or AiSubscriptionRequired. */
+export function assertAiAllowed(db: DB, userId: string): void {
+  requireAiConsent(db, userId);
   if (!hasAiSubscription(db, userId)) throw new AiSubscriptionRequired();
 }
 
-/** Thrown when the model keeps returning something we cannot use. */
-export class AiError extends Error {
-  constructor(message = "AI ประมวลผลไม่สำเร็จ ลองใหม่อีกครั้ง") {
-    super(message);
-    this.name = "AiError";
+/** One answer for every AI failure, used by every AI route. */
+export function sendAiError(res: ExpressResponse, err: unknown, label: string): void {
+  if (err instanceof AiConsentRequired) {
+    res.status(403).json(AI_CONSENT_REQUIRED);
+  } else if (err instanceof AiSubscriptionRequired) {
+    res.status(403).json({ error: err.message, code: "SUBSCRIPTION_REQUIRED" });
+  } else if (err instanceof AiNotConfiguredError) {
+    res.status(503).json({ error: err.message, code: "AI_NOT_CONFIGURED" });
+  } else if (err instanceof AiError) {
+    res.status(502).json({ error: err.message, code: "AI_ERROR" });
+  } else {
+    console.error(label, err);
+    res.status(500).json({ error: "เกิดข้อผิดพลาดในระบบ ลองใหม่อีกครั้ง" });
   }
 }
 
@@ -95,11 +122,13 @@ export class AiError extends Error {
 type Usage = { input_tokens: number; output_tokens: number };
 type Content = Anthropic.MessageParam["content"];
 export type ImageInput = { media_type: string; data_base64: string };
+/** Whose content a request carries: her consent is checked against this. */
+export type AiUser = { db: DB; userId: string };
 
 /** A single model call; may take a stricter retry instruction. */
 export type ModelCall = (extraInstruction?: string) => Promise<{ text: string; usage: Usage }>;
 
-/** Record token usage so we can show monthly AI cost on a settings page. */
+/** Record token usage (the owner's AI cost). Never with a user_id: the record is not linked to her. */
 export function logUsage(db: DB, purpose: string, usage: Usage): void {
   db.prepare(
     `INSERT INTO ai_usage (created_at, model, purpose, input_tokens, output_tokens)
@@ -107,24 +136,189 @@ export function logUsage(db: DB, purpose: string, usage: Usage): void {
   ).run(new Date().toISOString(), env.aiModel, purpose, usage.input_tokens, usage.output_tokens);
 }
 
-/** Run one Anthropic message call, log usage, and return the text block. */
-export async function callAnthropic(
-  db: DB,
+/**
+ * The DeepSeek client. `fetch` is passed explicitly (every request goes through the global fetch,
+ * which tests replace), and `authToken: null` so an Anthropic token set in the environment is
+ * never sent to DeepSeek. The SDK also reads two more ANTHROPIC_* variables, both shut out here:
+ * ANTHROPIC_LOG (at "debug" it logs every request BODY, her note and photos included) is overridden
+ * by `logLevel: "off"` and a logger that drops everything; ANTHROPIC_CUSTOM_HEADERS (extra headers
+ * on every request) is dropped by `sendOnlyKnownHeaders`. `maxRetries: 0`: the SDK never resends
+ * by itself, because its retries would send her content again without asking whether she still
+ * says yes; aiText retries on its own, checking her consent before every attempt.
+ */
+const SILENT = { debug() {}, info() {}, warn() {}, error() {} };
+const SDK_HEADERS = new Set(["accept", "content-type", "content-length", "x-api-key", "anthropic-version", "user-agent"]);
+function sendOnlyKnownHeaders(init: RequestInit | undefined): RequestInit | undefined {
+  if (!init?.headers) return init;
+  const headers = new Headers();
+  new Headers(init.headers).forEach((value, name) => { if (SDK_HEADERS.has(name.toLowerCase())) headers.set(name, value); });
+  return { ...init, headers };
+}
+function deepSeek(): Anthropic {
+  if (!isAiConfigured()) throw new AiNotConfiguredError();
+  return new Anthropic({
+    apiKey: env.aiApiKey,
+    authToken: null,
+    baseURL: env.aiBaseUrl!,
+    maxRetries: 0,
+    logLevel: "off",
+    logger: SILENT,
+    defaultHeaders: {},
+    fetch: (input, init) => globalThis.fetch(input, sendOnlyKnownHeaders(init)),
+  });
+}
+
+/** At most this many extra attempts after a busy or failed answer, each waiting at most RETRY_WAIT_MAX_MS. */
+export const AI_RETRIES = 2;
+const RETRY_WAIT_MAX_MS = 10_000;
+
+/** How long to wait before trying again, or null when the failure is not worth a second attempt. */
+function retryWait(err: unknown, attempt: number): number | null {
+  if (err instanceof Anthropic.APIUserAbortError) return null;
+  const fallback = Math.min(RETRY_WAIT_MAX_MS, 500 * 2 ** attempt);
+  if (err instanceof Anthropic.APIConnectionError) return fallback;
+  if (!(err instanceof Anthropic.APIError) || err.status === undefined) return null;
+  if (![408, 409, 429].includes(err.status) && err.status < 500) return null;
+  const header = (name: string) => err.headers?.get?.(name) ?? null;
+  const ms = Number(header("retry-after-ms"));
+  if (header("retry-after-ms") !== null && Number.isFinite(ms) && ms >= 0) return Math.min(RETRY_WAIT_MAX_MS, ms);
+  const s = Number(header("retry-after"));
+  if (header("retry-after") !== null && Number.isFinite(s) && s >= 0) return Math.min(RETRY_WAIT_MAX_MS, s * 1000);
+  return fallback;
+}
+
+// ---------- images: nothing hidden goes out ----------
+// What counts as "hidden" (where and when it was taken, the camera, comments, anything after the
+// image) is decided in ONE place, storedImages.ts, for what is stored and for what is sent here.
+type ImageKind = ImageFormat | "other";
+const imageKind = (buf: Buffer): ImageKind => imageFormat(buf) ?? "other";
+
+/**
+ * The image as it may leave the server: the same bytes when it carries nothing but pixels (photos
+ * the app already re-made go out unchanged), otherwise turned upright and re-made without any
+ * metadata. Never sends what it could not check: an unreadable image throws.
+ */
+async function cleanImage(buf: Buffer): Promise<{ data: Buffer; mediaType: string }> {
+  let data = buf;
+  if (hasHiddenDetails(buf)) {
+    const kind = imageKind(buf);
+    try {
+      const pipeline = sharp(buf).rotate();
+      data = kind === "jpeg" || kind === "png" || kind === "webp" ? await pipeline.toBuffer() : await pipeline.jpeg({ quality: 90 }).toBuffer();
+    } catch {
+      throw new AiError("อ่านรูปนี้ไม่ได้");
+    }
+    if (hasHiddenDetails(data)) throw new AiError("อ่านรูปนี้ไม่ได้");
+  }
+  const kind = imageKind(data);
+  return { data, mediaType: kind === "other" ? "image/jpeg" : `image/${kind}` };
+}
+
+/** An image with its hidden details (EXIF/GPS, XMP, IPTC, comments) removed; unchanged if it had none. */
+export async function aiImage(buf: Buffer): Promise<Buffer> {
+  return (await cleanImage(buf)).data;
+}
+
+async function cleanContent(content: Content): Promise<Content> {
+  if (typeof content === "string") return content;
+  const out: Exclude<Content, string> = [];
+  for (const block of content) {
+    if (block.type === "image" && block.source.type === "base64") {
+      const img = await cleanImage(Buffer.from(block.source.data, "base64"));
+      out.push({ type: "image", source: { type: "base64", media_type: img.mediaType as "image/jpeg", data: img.data.toString("base64") } });
+    } else if (block.type === "image") {
+      throw new AiError("รูปต้องส่งจากเซิร์ฟเวอร์เท่านั้น"); // never a link for DeepSeek to fetch
+    } else {
+      out.push(block);
+    }
+  }
+  return out;
+}
+
+/**
+ * Send her content to DeepSeek (Anthropic-style messages) and return the text answer. Refuses
+ * without her current yes, checked again right before the request leaves.
+ */
+export async function aiText(
+  who: AiUser,
   purpose: string,
   content: Content,
   maxTokens: number,
+  system: string = SYSTEM_PROMPT,
 ): Promise<{ text: string; usage: Usage }> {
-  const stream = aiClient().messages.stream({
-    model: env.aiModel,
-    max_tokens: aiMaxTokens(maxTokens),
-    system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content }],
-  });
-  const res = await stream.finalMessage();
+  requireAiConsent(who.db, who.userId);
+  if (!isAiConfigured()) throw new AiNotConfiguredError();
+  const clean = await cleanContent(content);
+  const client = deepSeek();
+  let res: Anthropic.Message;
+  for (let attempt = 0; ; attempt++) {
+    requireAiConsent(who.db, who.userId); // still a yes at the moment it goes, every attempt
+    try {
+      res = await client.messages.stream({
+        model: env.aiModel,
+        max_tokens: aiMaxTokens(maxTokens),
+        system,
+        messages: [{ role: "user", content: clean }],
+      }).finalMessage();
+      break;
+    } catch (err) {
+      const wait = attempt < AI_RETRIES ? retryWait(err, attempt) : null;
+      if (wait === null) throw err;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
   const usage = { input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens };
-  logUsage(db, purpose, usage);
-  const textBlock = res.content.find((b) => b.type === "text");
-  return { text: textBlock && textBlock.type === "text" ? textBlock.text : "", usage };
+  logUsage(who.db, purpose, usage);
+  const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+  return { text, usage };
+}
+
+/**
+ * DeepSeek's Chat Completions endpoint (JSON mode and reasoning effort, used to read drawn pages:
+ * sketchModel.ts parses the stream). Same consent rule as aiText; images are cleaned the same way.
+ */
+export async function aiChatCompletions(
+  who: AiUser,
+  purpose: string,
+  request: { system: string; prompt: string; images?: Buffer[]; effort: "high" | "max"; maxTokens: number; signal?: AbortSignal },
+): Promise<Response> {
+  void purpose; // usage is logged by the caller from the stream
+  requireAiConsent(who.db, who.userId);
+  if (!isAiConfigured()) throw new AiNotConfiguredError();
+  const images = await Promise.all((request.images ?? []).map(cleanImage));
+  requireAiConsent(who.db, who.userId); // still a yes at the moment it goes
+  const url = env.aiBaseUrl!.replace(/\/anthropic\/?$/, "").replace(/\/$/, "") + "/chat/completions";
+  return globalThis.fetch(url, {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.aiApiKey}`, "content-type": "application/json" },
+    signal: request.signal,
+    body: JSON.stringify({
+      model: env.aiModel,
+      reasoning_effort: request.effort,
+      stream: true,
+      stream_options: { include_usage: true },
+      max_tokens: aiMaxTokens(request.maxTokens),
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: request.system },
+        {
+          role: "user",
+          content: [
+            ...images.map((img) => ({ type: "image_url", image_url: { url: `data:${img.mediaType};base64,${img.data.toString("base64")}` } })),
+            { type: "text", text: request.prompt },
+          ],
+        },
+      ],
+    }),
+  });
+}
+
+/**
+ * The DeepSeek client for OFFLINE SCRIPTS ONLY, on shared lecture content the owner prepared
+ * (scripts/lecture-quiz-review.mjs). Never for a student's data: that goes through aiText.
+ */
+export function sharedContentAiClient(): Anthropic {
+  return deepSeek();
 }
 
 /** Extract a JSON object from a model response (strips ``` fences / prose). */
@@ -193,7 +387,7 @@ const NOTE_JSON_INSTRUCTION = `จากเนื้อหาโน้ตด้�
 }
 ใช้เฉพาะเนื้อหาในโน้ต ถ้ามีข้อมูลนอกโน้ตให้ใส่ป้าย [นอกโน้ต — ตรวจกับตำราก่อน]`;
 
-export function noteModelCall(db: DB, input: { text?: string; images?: ImageInput[] }): ModelCall {
+export function noteModelCall(who: AiUser, input: { text?: string; images?: ImageInput[] }): ModelCall {
   return async (extra?: string) => {
     const content: Content = [];
     for (const img of input.images ?? []) {
@@ -209,7 +403,7 @@ export function noteModelCall(db: DB, input: { text?: string; images?: ImageInpu
       type: "text",
       text: `${NOTE_JSON_INSTRUCTION}\n\n${noteText}${extra ? `\n\n${extra}` : ""}`,
     });
-    return callAnthropic(db, "note_learning", content, 2000);
+    return aiText(who, "note_learning", content, 2000);
   };
 }
 
@@ -236,7 +430,7 @@ const COURSE_SUMMARY_INSTRUCTION = `จากโน้ตทั้งหมด�
 }
 ใช้เฉพาะเนื้อหาในโน้ต ถ้ามีข้อมูลนอกโน้ตให้ใส่ป้าย [นอกโน้ต — ตรวจกับตำราก่อน]`;
 
-export function courseSummaryModelCall(db: DB, notesText: string): ModelCall {
+export function courseSummaryModelCall(who: AiUser, notesText: string): ModelCall {
   return async (extra?: string) => {
     const content: Content = [
       {
@@ -244,7 +438,7 @@ export function courseSummaryModelCall(db: DB, notesText: string): ModelCall {
         text: `${COURSE_SUMMARY_INSTRUCTION}\n\n${notesText}${extra ? `\n\n${extra}` : ""}`,
       },
     ];
-    return callAnthropic(db, "course_summary", content, 4000);
+    return aiText(who, "course_summary", content, 4000);
   };
 }
 
@@ -271,7 +465,7 @@ export function generateQuestions(call: ModelCall) {
   return generateValidated(call, QuestionsSchema);
 }
 
-export function quizModelCall(db: DB, input: { sourceText: string; count: number }): ModelCall {
+export function quizModelCall(who: AiUser, input: { sourceText: string; count: number }): ModelCall {
   const instruction = `สร้างชุดคำถามทบทวน ${input.count} ข้อ จากเนื้อหาด้านล่าง
 ผสมแบบอัตนัยสั้น (type "short") และปรนัย 4 ตัวเลือก (type "mcq")
 ตอบกลับเป็น JSON เท่านั้น:
@@ -284,7 +478,7 @@ export function quizModelCall(db: DB, input: { sourceText: string; count: number
     const content: Content = [
       { type: "text", text: `${instruction}\n\nเนื้อหา:\n${input.sourceText}${extra ? `\n\n${extra}` : ""}` },
     ];
-    return callAnthropic(db, "quiz_gen", content, 3000);
+    return aiText(who, "quiz_gen", content, 3000);
   };
 }
 
@@ -306,7 +500,7 @@ export function gradeAnswer(call: ModelCall): Promise<Grade> {
 }
 
 export function gradeModelCall(
-  db: DB,
+  who: AiUser,
   input: { question: string; modelAnswer: string; myAnswer: string; topic?: string },
 ): ModelCall {
   const instruction = `ตรวจคำตอบของนักศึกษาแล้วให้คะแนน 0, 1 หรือ 2
@@ -324,6 +518,6 @@ export function gradeModelCall(
 คำตอบของนักศึกษา: ${input.myAnswer || "(ไม่ได้ตอบ)"}${extra ? `\n\n${extra}` : ""}`,
       },
     ];
-    return callAnthropic(db, "grade", content, 600);
+    return aiText(who, "grade", content, 600);
   };
 }

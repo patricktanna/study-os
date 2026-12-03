@@ -9,8 +9,10 @@
  *
  * Her position is read only when the sheet opens. It goes from her browser to Google, inside the
  * map's address, to draw the route. It is never sent to this app's server and never stored.
+ * Before she taps, a line under the button says so (owner 2026-12-02, decision 4(i)); without a
+ * key it says the link opens Google Maps, which may use her location by its own permission.
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n.tsx";
 import { getJSON } from "../api.ts";
@@ -29,8 +31,10 @@ export function mapsEmbedKey(): Promise<string | null> {
 
 export function DirectionsButton({ to, label, className, style, children }: { to: Place; /** What the directions lead to, for screen readers and the sheet's title: "KTB 301". */ label: string; className?: string; style?: CSSProperties; children: ReactNode }) {
   const { t } = useT();
-  const [key, setKey] = useState<string | null>(null);
+  // undefined: not known yet (the button is a plain link until then, and says nothing yet).
+  const [key, setKey] = useState<string | null | undefined>(undefined);
   const [open, setOpen] = useState(false);
+  const noteId = useId();
   useEffect(() => { let alive = true; mapsEmbedKey().then((k) => { if (alive) setKey(k); }); return () => { alive = false; }; }, []);
   return (
     <>
@@ -39,6 +43,7 @@ export function DirectionsButton({ to, label, className, style, children }: { to
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t("map.directionsTo", { room: label })}
+        aria-describedby={key !== undefined ? noteId : undefined}
         title={t("map.directionsTo", { room: label })}
         aria-haspopup={key ? "dialog" : undefined}
         onClick={(e) => {
@@ -52,6 +57,12 @@ export function DirectionsButton({ to, label, className, style, children }: { to
       >
         {children}
       </a>
+      {/* Said BEFORE the tap: with a key, the tap reads her position and sends it to Google Maps. */}
+      {key !== undefined && (
+        <p id={noteId} className="mt-1.5 text-xs" style={{ color: "var(--text-tertiary)" }}>
+          {t(key ? "map.sendsPosition" : "map.opensGoogle")}
+        </p>
+      )}
       {open && key && <DirectionsSheet mapsKey={key} to={to} label={label} onClose={() => setOpen(false)} />}
     </>
   );

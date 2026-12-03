@@ -1,13 +1,52 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { APP_NAME } from "./src/brand.ts";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { APP_NAME, appName } from "./src/brand.ts";
+import { legalPageFiles, noscriptLinks } from "./src/legal/legalHtml.ts";
+import { POLICY_SHA256, POLICY_STATUS, POLICY_VERSION } from "./src/legal/policy.ts";
+import { RUNTIME_CACHE } from "./src/offlineCopy.ts";
 
 // Where the built app will be served: "/" (the default) or a sub-path. Build with
 // BASE_PATH=/termtrail to serve it at https://example.com/termtrail; the server reads
 // the same variable (server/src/env.ts).
 const base = `/${(process.env.BASE_PATH ?? "").replace(/^\/+|\/+$/g, "")}/`.replace("//", "/");
+
+/**
+ * The public legal pages (owner 2026-12-02, decisions 1, 4(h), 13, 14), made from the same text the
+ * app shows (src/legal/*.md, read only through src/legal/legalDoc.ts, so an unfinished text fails
+ * the build): dist/privacy/index.html, privacy/en/, delete-account/ and delete-account/en/. Plain
+ * HTML with no script and nothing from another site; the server's express.static serves them (and
+ * sends /privacy on to /privacy/), the offline worker keeps a copy. index.html gets the same links
+ * in a <noscript> for visitors and checkers without JavaScript. `npm run dev` serves them too.
+ */
+function legalPages(): Plugin {
+  const read = (name: string) => readFileSync(fileURLToPath(new URL(`./src/legal/${name}`, import.meta.url)), "utf8");
+  const root = base.replace(/\/$/, ""); // "" or "/termtrail"
+  const pages = () => legalPageFiles({ base: root, read, appName });
+  return {
+    name: "legal-pages",
+    transformIndexHtml: (html: string) => html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscriptLinks({ base: root, read, appName })}`),
+    generateBundle() {
+      if (POLICY_STATUS !== "final") this.warn("the privacy policy is INTERIM (src/legal/policy.ts POLICY_STATUS): do not publish this build (deploy/update.sh refuses it)");
+      for (const page of pages()) this.emitFile({ type: "asset", fileName: page.fileName, source: page.html });
+      // Which notice this build shows: a production server asks for (and records) the notice only
+      // when it is exactly its own (server/src/privacyNotice.ts noticeState, BUILD_POLICY_FILE).
+      this.emitFile({ type: "asset", fileName: "build-policy.json", source: JSON.stringify({ version: POLICY_VERSION, sha256: POLICY_SHA256, status: POLICY_STATUS }) });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = (req.url ?? "").split("?")[0]!;
+        const page = pages().find((p) => `${root}/${p.fileName}` === `${path}index.html`);
+        if (page) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.end(page.html); return; }
+        if (pages().some((p) => `${root}/${p.fileName}` === `${path}/index.html`)) { res.statusCode = 301; res.setHeader("Location", `${path}/`); res.end(); return; }
+        next();
+      });
+    },
+  };
+}
 
 // Client dev server runs on 5180 and proxies /api to the backend on 3100,
 // so both can run together with one `npm run dev`.
@@ -16,6 +55,8 @@ export default defineConfig({
   plugins: [
     // The page title and home-screen title take the product's name from src/brand.ts.
     { name: "app-name", transformIndexHtml: (html: string) => html.replaceAll("%APP_NAME%", APP_NAME) },
+    // Before the PWA plugin, so its precache list includes the legal pages.
+    legalPages(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -64,8 +105,16 @@ export default defineConfig({
         // Those must reach the server. Without this line the worker answered them with the
         // app, and the Google button only reloaded the login page.
         // (and the calendar feed, /cal/<token>.ics, which a browser may open to subscribe)
-        navigateFallbackDenylist: [/\/api\//, /\/cal\//],
-        // Show last-known data offline for the Today and Review screens.
+        // (and the legal pages: /privacy/ and /delete-account/ are their own pages, answered from the
+        // precache; /privacy without the slash must reach the server, which sends it on to /privacy/.
+        // Never the app in their place: Google, Apple and a signed-out visitor must see the page.)
+        // (and the font licences shipped with the app, /licenses/fonts/*.txt: src/fonts.ts)
+        navigateFallbackDenylist: [/\/api\//, /\/cal\//, /\/(privacy|delete-account)(\/|$)/, /\/licenses\//],
+        // Her last Today and flashcards due, shown when the network fails OR takes more than 5 s.
+        // Hers only: deleted at sign-out, Reset and Delete account, on a 401, and before her
+        // screens load when another account signs in on the device; an answer marked for another
+        // account is never shown (src/offlineCopy.ts, owner 2026-12-02, decision 4(a)). Any new
+        // cached address must use RUNTIME_CACHE (server/test/offlineCopy.test.ts checks).
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>
@@ -73,7 +122,7 @@ export default defineConfig({
               url.pathname.endsWith("/api/today") || url.pathname.endsWith("/api/flashcards/due"),
             handler: "NetworkFirst",
             options: {
-              cacheName: "studyos-api",
+              cacheName: RUNTIME_CACHE,
               networkTimeoutSeconds: 5,
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
             },

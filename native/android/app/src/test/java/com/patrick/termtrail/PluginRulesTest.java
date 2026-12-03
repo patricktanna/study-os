@@ -5,6 +5,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
 import java.util.TimeZone;
 import org.junit.Test;
 
@@ -67,5 +71,122 @@ public class PluginRulesTest {
         long utcMidnight = AppCalendarPlugin.parseDate("2025-11-16T00:00:00Z");
         assertEquals("2025-11-15T17:00:00Z", AppCalendarPlugin.iso(AppCalendarPlugin.localMidnightOfUtcDate(utcMidnight, bangkok)));
         assertEquals("2025-11-16T00:00:00Z", AppCalendarPlugin.iso(AppCalendarPlugin.localMidnightOfUtcDate(utcMidnight, TimeZone.getTimeZone("UTC"))));
+    }
+
+    /** A one-time token as the server makes them: 43 base64url characters (server/src/downloadLinks.ts). */
+    private static final String T = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+
+    @Test
+    public void downloadsOnlyTheSitesOneTimeAddresses() {
+        assertEquals(43, T.length());
+        assertTrue(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T, HOME));
+        assertTrue(AppDownloadPlugin.isOneTimeDownload("https://TermTrail.com/api/dl/" + T, HOME));
+        assertTrue(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/-_" + T.substring(2), HOME));
+        // Under a sub-path, and a debug build showing a local copy on the phone's own localhost.
+        assertTrue(AppDownloadPlugin.isOneTimeDownload("https://amsima.com/termtrail/api/dl/" + T, "https://amsima.com/termtrail/"));
+        assertTrue(AppDownloadPlugin.isOneTimeDownload("https://amsima.com/termtrail/api/dl/" + T, "https://amsima.com/termtrail"));
+        assertTrue(AppDownloadPlugin.isOneTimeDownload("http://localhost:5461/api/dl/" + T, "http://localhost:5461/"));
+        assertTrue(AppDownloadPlugin.isOneTimeDownload("http://127.0.0.1:5461/api/dl/" + T, "http://127.0.0.1:5461/"));
+
+        // Anything that would carry her session, or reach somewhere else, or is not exactly a token.
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("http://termtrail.com/api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/studyplan/ics", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T + "?x=1", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T + "#x", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T.substring(1), HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T + "x", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T + "/", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T.substring(1) + "=", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://evil.example/api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com.evil.example/api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://evil.example\\@termtrail.com/api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://evil.example@termtrail.com/api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com:8443/api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/x/../api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/%41" + T.substring(1), HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com /api/dl/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://amsima.com/api/dl/" + T, "https://amsima.com/termtrail/"));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("http://localhost:5461/api/dl/" + T, "https://localhost:5461/"));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("http://10.0.2.2:5461/api/dl/" + T, "http://10.0.2.2:5461/"));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("blob:https://termtrail.com/" + T, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("javascript:alert(1)", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("", HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload(null, HOME));
+        assertFalse(AppDownloadPlugin.isOneTimeDownload("https://termtrail.com/api/dl/" + T, null));
+    }
+
+    @Test
+    public void savesOnlyUnderTheServersOwnNames() {
+        assertEquals("studyos-plan.ics", AppDownloadPlugin.safeFileName("studyos-plan.ics"));
+        assertNull(AppDownloadPlugin.safeFileName("../x.ics"));
+        assertNull(AppDownloadPlugin.safeFileName("a/b.ics"));
+        assertNull(AppDownloadPlugin.safeFileName(".ics"));
+        assertNull(AppDownloadPlugin.safeFileName(".hidden.ics"));
+        assertNull(AppDownloadPlugin.safeFileName("a..ics"));
+        assertNull(AppDownloadPlugin.safeFileName("plan.ics.exe"));
+        assertNull(AppDownloadPlugin.safeFileName("plan.apk"));
+        assertNull(AppDownloadPlugin.safeFileName("แผน.ics"));
+        assertNull(AppDownloadPlugin.safeFileName(new String(new char[80]).replace('\0', 'a') + ".ics"));
+        assertNull(AppDownloadPlugin.safeFileName(""));
+        assertNull(AppDownloadPlugin.safeFileName(null));
+        assertEquals("text/calendar", AppDownloadPlugin.typeOf("studyos-plan.ics"));
+    }
+
+    @Test
+    public void cameraCopiesGoOnlyWhenADayOld() throws IOException {
+        File dir = Files.createTempDirectory("camera-copies").toFile();
+        long now = 1_800_000_000_000L, day = CameraCopies.KEEP_MS;
+        File old = touch(dir, "JPEG_20261201_101500_8123456789.jpg", now - day - 60_000);
+        File negative = touch(dir, "JPEG_20261201_101500_-12345.jpg", now - 2 * day);
+        File thaiDigits = touch(dir, "JPEG_\u0e52\u0e55\u0e56\u0e59_\u0e51\u0e50_77.jpg", now - 3 * day);
+        File fresh = touch(dir, "JPEG_20261202_090000_42.jpg", now - day + 60_000);
+        File otherName = touch(dir, "note.jpg", now - 5 * day);
+        File otherKind = touch(dir, "JPEG_20261201_101500_1.png", now - 5 * day);
+        File folder = new File(dir, "JPEG_folder.jpg");
+        assertTrue(folder.mkdir());
+        assertTrue(folder.setLastModified(now - 5 * day));
+
+        List<File> stale = CameraCopies.stale(dir.listFiles(), now);
+        assertEquals(3, stale.size());
+        assertTrue(stale.contains(old));
+        assertTrue(stale.contains(negative));
+        assertTrue(stale.contains(thaiDigits));
+        assertTrue(CameraCopies.stale(null, now).isEmpty());
+
+        assertEquals(3, CameraCopies.deleteStale(dir, now));
+        assertFalse(old.exists());
+        assertFalse(negative.exists());
+        assertFalse(thaiDigits.exists());
+        assertTrue(fresh.exists());
+        assertTrue(otherName.exists());
+        assertTrue(otherKind.exists());
+        assertTrue(folder.isDirectory());
+        assertEquals(0, CameraCopies.deleteStale(null, now));
+        assertEquals(0, CameraCopies.deleteStale(new File(dir, "missing"), now));
+    }
+
+    @Test
+    public void allCameraCopiesGoAtSignOutResetAndDelete() throws IOException {
+        File dir = Files.createTempDirectory("camera-copies-all").toFile();
+        long now = 1_800_000_000_000L;
+        File justTaken = touch(dir, "JPEG_20261202_090000_42.jpg", now);
+        File old = touch(dir, "JPEG_20261201_101500_8123456789.jpg", now - 3 * CameraCopies.KEEP_MS);
+        File otherName = touch(dir, "note.jpg", now);
+        File folder = new File(dir, "JPEG_folder.jpg");
+        assertTrue(folder.mkdir());
+        assertEquals(2, CameraCopies.deleteAll(dir));
+        assertFalse(justTaken.exists());
+        assertFalse(old.exists());
+        assertTrue(otherName.exists());
+        assertTrue(folder.isDirectory());
+        assertEquals(0, CameraCopies.deleteAll(null));
+        assertTrue(CameraCopies.all(null).isEmpty());
+    }
+
+    private static File touch(File dir, String name, long modified) throws IOException {
+        File f = new File(dir, name);
+        assertTrue(f.createNewFile());
+        assertTrue(f.setLastModified(modified));
+        return f;
     }
 }

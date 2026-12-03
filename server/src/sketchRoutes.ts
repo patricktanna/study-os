@@ -2,11 +2,12 @@ import { Router } from "express";
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { z } from "zod";
-import { hasAiSubscription, isAiConfigured } from "./ai.js";
+import { aiAllowed, AiConsentRequired, isAiConfigured } from "./ai.js";
+import { AI_CONSENT_REQUIRED, hasAiConsent } from "./aiConsent.js";
 import type { DB } from "./db.js";
 import type { LectureChanged } from "./createdLectureNotes.js";
 import { env } from "./env.js";
-import { sketchModel } from "./sketchModel.js";
+import { PageGone, sketchModelFor, type SketchCall } from "./sketchModel.js";
 import { applySketchAnswers, extractSketch } from "./sketchPage.js";
 import type { Bounds, SketchPage, SketchState } from "./sketchSchema.js";
 
@@ -61,10 +62,16 @@ const Answers = z.object({
   save: z.boolean().default(false),
 });
 
+/**
+ * Reading drawn pages and lecture photos with AI. `model(userId)` gives the reader for that student
+ * (through the gateway, which refuses without her consent). A page she asks to read (POST) or
+ * corrects answers 403 AI_CONSENT_REQUIRED without consent; lecture photos read automatically
+ * (startLecturePages) are simply left unread, and are read when she next opens them after a yes.
+ */
 export function createSketchRouter(
   db: DB,
-  model = sketchModel(db),
-  configured = () => isAiConfigured() && env.aiProvider === "deepseek",
+  model: (userId: string, alive?: () => boolean) => SketchCall = (userId, alive) => sketchModelFor({ db, userId }, { alive }),
+  configured: () => boolean = isAiConfigured,
   onLectureChanged?: LectureChanged,
 ) {
   const router = Router();
@@ -90,11 +97,40 @@ export function createSketchRouter(
       failed: failed.has(key),
     };
   }
-  function launch(key: string, work: () => Promise<void>) {
+  /**
+   * Is this page still there: her note, with the same picture at this place? Checked before every
+   * model call of a reading (a drawn page takes several, each up to 10 minutes) and during each
+   * (sketchModel.ts), so a page she deletes is not sent again.
+   */
+  function pageAlive(user: string, noteId: number, index: number, file: string): () => boolean {
+    return () => {
+      const row = db.prepare("SELECT image_paths FROM notes WHERE id=? AND user_id=?").get(noteId, user) as { image_paths: string | null } | undefined;
+      if (!row) return false;
+      try {
+        const paths = JSON.parse(row.image_paths ?? "[]") as unknown;
+        return Array.isArray(paths) && typeof paths[index] === "string" && basename(paths[index] as string) === basename(file);
+      } catch {
+        return false;
+      }
+    };
+  }
+  /** The reader for her page, which stops once the page is gone (whatever model is used). */
+  function readerFor(user: string, alive: () => boolean): SketchCall {
+    const call = model(user, alive);
+    return async (...args) => {
+      if (!alive()) throw new PageGone();
+      return call(...args);
+    };
+  }
+  function launch(key: string, work: () => Promise<void>, alive: () => boolean = () => true) {
     failed.delete(key);
     pending.add(key);
     void work()
-      .catch(() => {
+      .catch((error) => {
+        // She said no while it was being read: nothing more was sent, and the page is simply unread.
+        if (error instanceof AiConsentRequired) return;
+        // She deleted the page (or its note) meanwhile: the reading stopped; nothing to retry.
+        if (error instanceof PageGone || !alive()) return;
         // Never log image data or model output. The original page and previous reading remain available.
         failed.add(key);
         if (failed.size > 2000) failed.delete(failed.values().next().value!);
@@ -106,10 +142,11 @@ export function createSketchRouter(
       { user_id: string; lecture_id: number | null } | undefined;
     if (note) onLectureChanged?.(note.user_id, note.lecture_id);
   }
-  function readPage(noteId: number, index: number, key: string, file: string, row?: Row) {
+  function readPage(user: string, noteId: number, index: number, key: string, file: string, row?: Row) {
+    const alive = pageAlive(user, noteId, index, file);
     launch(key, async () => {
       const page = await extractSketch(
-        model,
+        readerFor(user, alive),
         await readFile(file),
         JSON.parse(row?.stroke_bounds ?? "[]") as Bounds[],
       );
@@ -118,16 +155,17 @@ export function createSketchRouter(
         ON CONFLICT(note_id,image_index) DO UPDATE SET document_json=excluded.document_json,revision=1 WHERE sketch_pages.revision=0`,
       ).run(noteId, index, JSON.stringify(page));
       if (row?.auto_read && !page.checks.length) noteChanged(noteId);
-    });
+    }, alive);
   }
   function startLecturePages(user: string, noteId: number) {
     const note = db.prepare("SELECT image_paths FROM notes WHERE id=? AND user_id=? AND lecture_id IS NOT NULL").get(noteId, user) as
       { image_paths: string } | undefined;
-    if (!note || !configured() || !hasAiSubscription(db, user)) return;
+    // Automatic: without her consent the photos stay unread (no error, nothing sent).
+    if (!note || !configured() || !aiAllowed(db, user)) return;
     for (const [index, path] of (JSON.parse(note.image_paths) as string[]).entries()) {
       const key = `${noteId}/${index}`, row = getRow(noteId, index);
       if (row?.auto_read && !row.document_json && !pending.has(key) && !failed.has(key)) {
-        readPage(noteId, index, key, join(env.uploadDir, basename(path)), row);
+        readPage(user, noteId, index, key, join(env.uploadDir, basename(path)), row);
       }
     }
   }
@@ -170,9 +208,10 @@ export function createSketchRouter(
     const { noteId, index, key, file } = res.locals.sketch;
     const row = getRow(noteId, index);
     if (pending.has(key) || row?.document_json) return res.json(status(noteId, index, key));
-    if (!hasAiSubscription(db, req.user!.id)) return res.sendStatus(403);
     if (!configured()) return res.status(503).json({ error: "AI ยังไม่พร้อมใช้งานตอนนี้ ลองใหม่ภายหลัง" });
-    readPage(noteId, index, key, file, row);
+    if (!hasAiConsent(db, req.user!.id)) return res.status(403).json(AI_CONSENT_REQUIRED);
+    if (!aiAllowed(db, req.user!.id)) return res.sendStatus(403);
+    readPage(req.user!.id, noteId, index, key, file, row);
     res.status(202).json(status(noteId, index, key));
   });
   router.post(base + "/answers", (req, res) => {
@@ -189,17 +228,21 @@ export function createSketchRouter(
       answers.some((a) => !a.yes && !a.correction)
     )
       return res.sendStatus(400);
+    // A correction is applied by AI (her consent first); yes-only answers need no AI.
     if (correction || answers.some((a) => !a.yes)) {
-      if (!hasAiSubscription(db, req.user!.id)) return res.sendStatus(403);
       if (!configured()) return res.sendStatus(503);
+      if (!hasAiConsent(db, req.user!.id)) return res.status(403).json(AI_CONSENT_REQUIRED);
+      if (!aiAllowed(db, req.user!.id)) return res.sendStatus(403);
     }
+    const user = req.user!.id;
+    const alive = pageAlive(user, noteId, index, res.locals.sketch.file);
     launch(key, async () => {
-      const updated = await applySketchAnswers(model, page, answers, correction);
+      const updated = await applySketchAnswers(readerFor(user, alive), page, answers, correction);
       db.prepare(
         "UPDATE sketch_pages SET document_json=?,revision=revision+1,verified=? WHERE note_id=? AND image_index=? AND revision=?",
       ).run(JSON.stringify(updated), Number(body.data.save), noteId, index, row.revision);
       noteChanged(noteId);
-    });
+    }, alive);
     res.status(202).json(status(noteId, index, key));
   });
   router.post(base + "/verify", (req, res) => {

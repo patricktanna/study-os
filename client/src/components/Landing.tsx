@@ -19,6 +19,8 @@ import { TrailFriend } from "./TrailFriend.tsx";
 import { NongTerm, SpeechBubble } from "./NongTerm.tsx";
 import type { NongTermPose } from "../landing/nongTerm.ts";
 import type { FriendId } from "../landing/trailFriends.js";
+import { legalPath } from "../legal/legalDoc.ts";
+import { CONTACT_EMAIL } from "../legal/policy.ts";
 
 /**
  * The features with a screenshot, in the order they are shown. The planning comes first (owner
@@ -135,7 +137,7 @@ function Milestone({ icon, friend, nth, centred = false }: { icon: string; frien
 const SOLID = { backgroundColor: "#1a1934", borderColor: "rgba(255,255,255,0.09)" };
 
 export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn: () => void; /** false before the beta: the trailhead button only signs in. */ signupsOpen?: boolean }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const native = inNativeApp();
   return (
     <div id="features" style={{ background: "linear-gradient(180deg, #24243e 0%, #14132a 30%, #0b0b18 100%)", color: "#fff" }}>
@@ -231,8 +233,16 @@ export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn
         </button>
       </section>
 
+      {/* Who makes it, that the university does not, and the privacy and delete-account pages (owner
+          2026-12-02, decisions 4(h), 15). Also in the apps: Google requires the links there too. */}
       <footer className="relative z-[2] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center text-xs" style={{ color: "rgba(255,255,255,0.62)" }}>
-        {t("land.footer")}
+        <p>{t("land.footer")}</p>
+        <p className="mt-1 text-balance">{t("legal.independent")}</p>
+        <nav aria-label={t("legal.links")} className="mt-2 flex flex-wrap justify-center gap-x-4">
+          <a href={withBase(legalPath("privacy", lang))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.privacy")}</a>
+          <a href={withBase(legalPath("delete-account", lang))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.deletePage")}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{CONTACT_EMAIL}</a>
+        </nav>
       </footer>
     </div>
   );

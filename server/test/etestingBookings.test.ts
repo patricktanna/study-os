@@ -31,7 +31,7 @@ beforeAll(async () => {
 afterAll(() => server?.close());
 
 const student = (email: string, registered: string[]) => {
-  const id = findOrCreateUser(db, { email, name: email, avatar: "" });
+  const id = findOrCreateUser(db, { email });
   db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'bus-mkt', onboarded = 1 WHERE user_id = ?").run(id);
   for (const c of registered) db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', ?)").run(id, c);
   return id;
@@ -127,7 +127,7 @@ describe("recording a booking", () => {
     as = student("b9@test", ["MKT2101"]);
     const jan = ((await (await fetch(`${base}/api/calendar?month=2027-01`)).json()) as { events: Record<string, { type: string }[]> }).events;
     expect(Object.values(jan).flat().filter((e) => e.type === "etbooked")).toEqual([]);
-    const other = findOrCreateUser(db, { email: "b10@test", name: "x", avatar: "" });
+    const other = findOrCreateUser(db, { email: "b10@test" });
     db.prepare("UPDATE user_profiles SET university_id = 'cu' WHERE user_id = ?").run(other);
     as = other;
     const jan2 = ((await (await fetch(`${base}/api/calendar?month=2027-01`)).json()) as { events: Record<string, { type: string }[]> }).events;

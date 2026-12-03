@@ -67,7 +67,10 @@ export interface Handoffs {
   readonly size: number;
 }
 
-export function createHandoffs(ttlMs = 2 * 60 * 1000, max = 2000): Handoffs {
+/** How long a one-time sign-in code works (privacy policy section 6: "within 2 minutes"). */
+export const HANDOFF_TTL_MS = 2 * 60 * 1000;
+
+export function createHandoffs(ttlMs = HANDOFF_TTL_MS, max = 2000): Handoffs {
   const open = new Map<string, { userId: string; challenge: string; expires: number }>();
   const key = (code: string) => sha256(code).toString("hex");
   const sweep = (now: number) => {

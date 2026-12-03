@@ -9,7 +9,6 @@ import { join, basename } from "node:path";
 const uploads = mkdtempSync(join(tmpdir(), "note-photo-delete-"));
 process.env.UPLOAD_DIR = uploads;
 delete process.env.DEEPSEEK_API_KEY;
-delete process.env.ANTHROPIC_API_KEY;
 
 const express = (await import("express")).default;
 const sharp = (await import("sharp")).default;
@@ -22,7 +21,7 @@ let server: Server, base = "", db: ReturnType<typeof openDb>, user = "";
 beforeAll(async () => {
   db = openDb(":memory:");
   seedDatabase(db, { reset: false });
-  user = findOrCreateUser(db, { email: "del@example.com", name: "D", avatar: "" });
+  user = findOrCreateUser(db, { email: "del@example.com" });
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => { (req as unknown as { user: { id: string } }).user = { id: user }; next(); });

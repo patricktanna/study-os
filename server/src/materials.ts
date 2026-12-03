@@ -1,51 +1,159 @@
 /**
  * Phase 1: Material upload, text extraction, page preview, chapter management.
- * Handles PDF, images (JPG/PNG/HEIC), and plain text uploads per course.
+ * Handles PDF, images (JPG/PNG/WEBP/HEIC) and plain text uploads per course. Pictures are stored
+ * without their hidden details (storedImages.ts); a refused upload leaves no file; deleting a
+ * document deletes its files and what was made from it alone (owner 2026-12-02, decisions 4(b), 4(c)).
  */
-import { Router } from "express";
+import { Router, type Request } from "express";
 import multer from "multer";
-import sharp from "sharp";
-import { writeFile, mkdir, readFile } from "node:fs/promises";
-import { join, extname } from "node:path";
+import { randomUUID } from "node:crypto";
+import { writeFile, mkdir, readFile, rename, stat, unlink } from "node:fs/promises";
+import { join, extname, basename } from "node:path";
 import type { DB } from "./db.js";
 import { env } from "./env.js";
 import {
   extractPdfText,
   renderPdfPage,
-  ocrWithClaude,
+  ocrPage,
   isThaiTextGarbled,
   getPdfPageCount,
 } from "./pdf.js";
 import {
   isAiConfigured,
   AiNotConfiguredError,
-  AiSubscriptionRequired,
-  checkAiSubscription,
-  hasAiSubscription,
-  AiError,
-  aiClient,
-  aiMaxTokens,
+  aiAllowed,
+  assertAiAllowed,
+  aiText,
+  sendAiError,
+  AiConsentRequired,
 } from "./ai.js";
+import { AI_CONSENT_REQUIRED, hasAiConsent } from "./aiConsent.js";
+import { documentPicture, stripImageMetadata } from "./storedImages.js";
+import { removeMaterialPageImages, removeUnusedUploads, uploadsOfMaterial } from "./uploadFiles.js";
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
 const MAX_PAGES = 500;
 
+// The upload lands under a name of ours (never the name or extension she gave it) and is only
+// kept once it has been checked; see storeMaterial.
 const upload = multer({
   storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, env.uploadDir),
-    filename: (_req, file, cb) => {
-      const ext = extname(file.originalname).toLowerCase();
-      cb(null, `mat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`);
+    destination: (_req, _file, cb) => {
+      mkdir(env.uploadDir, { recursive: true }).then(() => cb(null, env.uploadDir), (err) => cb(err, env.uploadDir));
     },
+    filename: (_req, _file, cb) => cb(null, `incoming_${randomUUID()}.part`),
   }),
   limits: { fileSize: MAX_FILE_SIZE, files: 1 },
 });
 
-function detectFileType(filename: string): "pdf" | "image" | "text" {
-  const ext = extname(filename).toLowerCase();
-  if (ext === ".pdf") return "pdf";
-  if ([".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp"].includes(ext)) return "image";
-  return "text";
+/** The kinds of file a document may be, by the end of its name (anything else is refused). */
+const UPLOAD_TYPES: Record<string, "pdf" | "image" | "text"> = {
+  ".pdf": "pdf", ".jpg": "image", ".jpeg": "image", ".png": "image", ".webp": "image", ".heic": "image", ".heif": "image", ".txt": "text",
+};
+
+/** Plain text, as a text file must be: UTF-8 with no zero bytes (a picture renamed .txt is refused). */
+function isPlainText(buf: Buffer): boolean {
+  if (buf.includes(0)) return false;
+  try { new TextDecoder("utf-8", { fatal: true }).decode(buf); return true; } catch { return false; }
+}
+
+type Outcome = { status: number; body: Record<string, unknown>; keep?: string };
+
+/**
+ * Check an uploaded document and decide what is kept. Every file this request wrote is listed in
+ * `written`; the route deletes all of them except `keep` before it answers, so a refused or failed
+ * upload leaves nothing behind, and a picture's original (a HEIC included) goes once its clean
+ * copy is saved.
+ */
+async function storeMaterial(db: DB, req: Request, written: string[]): Promise<Outcome> {
+  const refuse = (status: number, body: Record<string, unknown>): Outcome => ({ status, body });
+  const userId = req.user!.id;
+  const courseCode = req.body?.course_code as string;
+  const materialKind = (req.body?.material_kind as string) || "textbook";
+  const file = req.file;
+  if (!courseCode) return refuse(400, { error: "ต้องระบุรหัสวิชา" });
+  if (!file) return refuse(400, { error: "ต้องแนบไฟล์" });
+  if (!db.prepare("SELECT code FROM courses WHERE code = ?").get(courseCode)) return refuse(404, { error: "ไม่พบวิชานี้" });
+  if (!["textbook", "past_exam", "notes", "other"].includes(materialKind)) return refuse(400, { error: "ประเภทเอกสารไม่ถูกต้อง" });
+  const fileType = UPLOAD_TYPES[extname(file.originalname).toLowerCase()];
+  if (!fileType) return refuse(415, { error: "อัปโหลดได้เฉพาะไฟล์ PDF, JPG, PNG, WEBP, HEIC หรือ TXT", code: "UPLOAD_TYPE" });
+
+  const buf = await readFile(file.path);
+  let totalPages: number | null = null;
+  let keep: string;
+  if (fileType === "image") {
+    // Stored without where and when it was taken (storedImages.ts); unreadable pictures are refused.
+    let picture: Awaited<ReturnType<typeof documentPicture>>;
+    try { picture = await documentPicture(buf); } catch {
+      return refuse(415, { error: "เปิดรูปนี้ไม่ได้ ลองบันทึกเป็น JPG หรือ PNG แล้วอัปโหลดใหม่", code: "IMAGE_UNREADABLE" });
+    }
+    keep = join(env.uploadDir, `mat_${randomUUID()}.${picture.ext}`);
+    written.push(keep);
+    await writeFile(keep, picture.data, { mode: 0o600 });
+    totalPages = 1;
+  } else {
+    if (fileType === "pdf") {
+      try { totalPages = await getPdfPageCount(buf); } catch {
+        return refuse(400, { error: "เปิดไฟล์ PDF นี้ไม่ได้", code: "PDF_UNREADABLE" });
+      }
+      if (totalPages > MAX_PAGES) {
+        return refuse(400, { error: `PDF มี ${totalPages} หน้า เกินขีดจำกัด ${MAX_PAGES} หน้า`, code: "PDF_TOO_LONG", pages: totalPages, max: MAX_PAGES });
+      }
+    } else if (!isPlainText(buf)) {
+      return refuse(415, { error: "อ่านไฟล์ข้อความนี้ไม่ได้ บันทึกเป็นข้อความธรรมดา (UTF-8) แล้วอัปโหลดใหม่", code: "TEXT_UNREADABLE" });
+    }
+    keep = join(env.uploadDir, `mat_${randomUUID()}.${fileType === "pdf" ? "pdf" : "txt"}`);
+    written.push(keep);
+    await rename(file.path, keep);
+  }
+
+  const size = (await stat(keep)).size;
+  const info = db.prepare(
+    `INSERT INTO materials (user_id, course_code, filename, file_type, material_kind, file_path, file_size, total_pages, upload_status, created_at)
+     VALUES (@user_id, @course_code, @filename, @file_type, @material_kind, @file_path, @file_size, @total_pages, @upload_status, @created_at)`,
+  ).run({
+    user_id: userId,
+    course_code: courseCode,
+    filename: file.originalname,
+    file_type: fileType,
+    material_kind: materialKind,
+    file_path: `/api/uploads/${basename(keep)}`,
+    file_size: size,
+    total_pages: totalPages,
+    upload_status: "pending",
+    created_at: new Date().toISOString(),
+  });
+  return {
+    status: 201,
+    keep,
+    body: { id: Number(info.lastInsertRowid), filename: file.originalname, fileType, totalPages, status: "pending" },
+  };
+}
+
+/**
+ * Delete one of her documents with everything made from it ALONE: its page texts and chunks, the
+ * exam questions read from it, and quiz questions drawn only from it (with her answers and
+ * flashcards on them; review history goes with the flashcards). Questions drawn from several
+ * documents, and her chapters (they belong to the course), stay. One transaction. Returns the
+ * document's files for removal, or null when it is not hers.
+ */
+export function deleteMaterial(db: DB, userId: string, id: number): string[] | null {
+  if (!db.prepare("SELECT 1 FROM materials WHERE id = ? AND user_id = ?").get(id, userId)) return null;
+  const files = uploadsOfMaterial(db, id);
+  const fromThisDocumentOnly = `SELECT id FROM questions WHERE user_id = @user AND CASE WHEN json_valid(source_ref) THEN
+      (source = 'past_exam' AND json_extract(source_ref, '$.material_id') = @id)
+      OR (json_array_length(source_ref, '$.material_ids') = 1 AND json_extract(source_ref, '$.material_ids[0]') = @id)
+    ELSE 0 END`;
+  db.transaction(() => {
+    const args = { user: userId, id };
+    db.prepare(`DELETE FROM attempts WHERE question_id IN (${fromThisDocumentOnly})`).run(args);
+    db.prepare(`DELETE FROM flashcards WHERE question_id IN (${fromThisDocumentOnly})`).run(args);
+    db.prepare(`DELETE FROM questions WHERE id IN (${fromThisDocumentOnly})`).run(args);
+    db.prepare("DELETE FROM material_pages WHERE material_id = ?").run(id);
+    db.prepare("DELETE FROM material_chunks WHERE material_id = ?").run(id);
+    db.prepare("DELETE FROM materials WHERE id = ? AND user_id = ?").run(id, userId);
+  })();
+  return files;
 }
 
 export function createMaterialsRouter(db: DB): Router {
@@ -80,77 +188,27 @@ export function createMaterialsRouter(db: DB): Router {
   });
 
   // --- Upload a material ---
-  router.post("/materials/upload", upload.single("file"), async (req, res) => {
+  router.post("/materials/upload", (req, res, next) => {
+    upload.single("file")(req, res, (err?: unknown) => {
+      if (!err) return next();
+      // multer removes what it wrote before reporting a limit.
+      const code = err instanceof multer.MulterError ? err.code : "";
+      if (code === "LIMIT_FILE_SIZE") return res.status(413).json({ error: "ไฟล์ใหญ่เกิน 100 MB", code: "FILE_TOO_LARGE" });
+      if (code) return res.status(400).json({ error: "แนบได้ครั้งละ 1 ไฟล์", code: "ONE_FILE" });
+      next(err);
+    });
+  }, async (req, res) => {
+    const written = req.file ? [req.file.path] : [];
+    let outcome: Outcome;
     try {
-      await mkdir(env.uploadDir, { recursive: true });
-      const userId = req.user!.id;
-      const courseCode = req.body.course_code as string;
-      const materialKind = (req.body.material_kind as string) || "textbook";
-      const file = req.file;
-
-      if (!courseCode) return res.status(400).json({ error: "ต้องระบุรหัสวิชา" });
-      if (!file) return res.status(400).json({ error: "ต้องแนบไฟล์" });
-
-      const course = db.prepare("SELECT code FROM courses WHERE code = ?").get(courseCode);
-      if (!course) return res.status(404).json({ error: "ไม่พบวิชานี้" });
-
-      if (!["textbook", "past_exam", "notes", "other"].includes(materialKind)) {
-        return res.status(400).json({ error: "ประเภทเอกสารไม่ถูกต้อง" });
-      }
-
-      const fileType = detectFileType(file.originalname);
-      let filePath = `/api/uploads/${file.filename}`;
-
-      // Convert HEIC to JPEG
-      if ([".heic", ".heif"].includes(extname(file.originalname).toLowerCase())) {
-        const jpegBuf = await sharp(file.path).jpeg({ quality: 85 }).toBuffer();
-        const jpegName = file.filename.replace(/\.\w+$/, ".jpg");
-        await writeFile(join(env.uploadDir, jpegName), jpegBuf);
-        filePath = `/api/uploads/${jpegName}`;
-      }
-
-      let totalPages: number | null = null;
-      if (fileType === "pdf") {
-        const buf = await readFile(file.path);
-        totalPages = await getPdfPageCount(buf);
-        if (totalPages > MAX_PAGES) {
-          return res.status(400).json({
-            error: `PDF มี ${totalPages} หน้า เกินขีดจำกัด ${MAX_PAGES} หน้า`,
-          });
-        }
-      } else if (fileType === "image") {
-        totalPages = 1;
-      }
-
-      const info = db
-        .prepare(
-          `INSERT INTO materials (user_id, course_code, filename, file_type, material_kind, file_path, file_size, total_pages, upload_status, created_at)
-           VALUES (@user_id, @course_code, @filename, @file_type, @material_kind, @file_path, @file_size, @total_pages, @upload_status, @created_at)`,
-        )
-        .run({
-          user_id: userId,
-          course_code: courseCode,
-          filename: file.originalname,
-          file_type: fileType,
-          material_kind: materialKind,
-          file_path: filePath,
-          file_size: file.size,
-          total_pages: totalPages,
-          upload_status: "pending",
-          created_at: new Date().toISOString(),
-        });
-
-      res.status(201).json({
-        id: Number(info.lastInsertRowid),
-        filename: file.originalname,
-        fileType,
-        totalPages,
-        status: "pending",
-      });
+      outcome = await storeMaterial(db, req, written);
     } catch (err) {
       console.error("[StudyOS] material upload failed:", err);
-      res.status(500).json({ error: "อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง" });
+      outcome = { status: 500, body: { error: "อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง" } };
     }
+    // A refused or failed upload leaves nothing behind; a picture's original goes once its clean copy is saved.
+    await Promise.allSettled(written.filter((p) => p !== outcome.keep).map((p) => unlink(p)));
+    res.status(outcome.status).json(outcome.body);
   });
 
   // --- Process a material (extract text per page) ---
@@ -162,6 +220,11 @@ export function createMaterialsRouter(db: DB): Router {
       if (!mat) return res.status(404).json({ error: "ไม่พบเอกสารนี้" });
       if (mat.upload_status === "processing") {
         return res.status(409).json({ error: "กำลังดำเนินการอยู่" });
+      }
+      // A picture can only be read by AI: ask for her consent first. (A PDF's own text and a text
+      // file are read here with no AI; its scanned pages are read only with her consent.)
+      if (mat.file_type === "image" && isAiConfigured() && !hasAiConsent(db, userId)) {
+        return res.status(403).json(AI_CONSENT_REQUIRED);
       }
 
       db.prepare("UPDATE materials SET upload_status = 'processing', pages_done = 0 WHERE id = ?").run(id);
@@ -229,15 +292,13 @@ export function createMaterialsRouter(db: DB): Router {
     res.json({ ok: true });
   });
 
-  // --- Delete a material ---
-  router.delete("/materials/:id", (req, res) => {
-    const userId = req.user!.id;
+  // --- Delete a material: its file, page images and what was made from it alone (deleteMaterial) ---
+  router.delete("/materials/:id", async (req, res) => {
     const id = Number(req.params.id);
-    const mat = db.prepare("SELECT id FROM materials WHERE id = ? AND user_id = ?").get(id, userId);
-    if (!mat) return res.status(404).json({ error: "ไม่พบเอกสาร" });
-    db.prepare("DELETE FROM material_pages WHERE material_id = ?").run(id);
-    db.prepare("DELETE FROM material_chunks WHERE material_id = ?").run(id);
-    db.prepare("DELETE FROM materials WHERE id = ?").run(id);
+    const files = deleteMaterial(db, req.user!.id, id);
+    if (!files) return res.status(404).json({ error: "ไม่พบเอกสาร" });
+    await removeUnusedUploads(db, files);
+    removeMaterialPageImages(env.uploadDir, id); // including any a reading that stopped half way left
     res.json({ ok: true });
   });
 
@@ -256,8 +317,8 @@ export function createMaterialsRouter(db: DB): Router {
   router.post("/chapters/suggest", async (req, res) => {
     try {
       const userId = req.user!.id;
-      checkAiSubscription(db, userId);
       if (!isAiConfigured()) throw new AiNotConfiguredError();
+      assertAiAllowed(db, userId); // her consent, before her document is read
       const materialId = Number(req.body.material_id);
       const mat = db.prepare("SELECT * FROM materials WHERE id = ? AND user_id = ?").get(materialId, userId) as any;
       if (!mat) return res.status(404).json({ error: "ไม่พบเอกสาร" });
@@ -278,35 +339,16 @@ export function createMaterialsRouter(db: DB): Router {
         return res.status(400).json({ error: "ยังไม่มีข้อความในเอกสาร ดึงข้อความก่อน" });
       }
 
-      const client = aiClient();
-
-      const result = await client.messages.create({
-        model: env.aiModel,
-        max_tokens: aiMaxTokens(2000),
-        system: "You extract chapter/topic structure from Thai textbook content. Return JSON only.",
-        messages: [
-          {
-            role: "user",
-            content: `จากสารบัญหรือเนื้อหาด้านล่าง ให้แบ่งบท/หัวข้อ พร้อมระบุหน้าเริ่มต้น (ถ้ารู้)
+      const { text: raw } = await aiText(
+        { db, userId },
+        "chapter_suggest",
+        `จากสารบัญหรือเนื้อหาด้านล่าง ให้แบ่งบท/หัวข้อ พร้อมระบุหน้าเริ่มต้น (ถ้ารู้)
 ตอบเป็น JSON: {"chapters": [{"name": "ชื่อบท", "start_page": 1}]}
 
 ${textSample}`,
-          },
-        ],
-      });
-
-      db.prepare(
-        "INSERT INTO ai_usage (created_at, model, purpose, input_tokens, output_tokens) VALUES (?, ?, ?, ?, ?)",
-      ).run(
-        new Date().toISOString(),
-        env.aiModel,
-        "chapter_suggest",
-        result.usage.input_tokens,
-        result.usage.output_tokens,
+        2000,
+        "You extract chapter/topic structure from Thai textbook content. Return JSON only.",
       );
-
-      const textBlock = result.content.find((b) => b.type === "text");
-      const raw = textBlock && textBlock.type === "text" ? textBlock.text : "";
       let chapters: Array<{ name: string; start_page?: number }> = [];
       try {
         const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -319,7 +361,7 @@ ${textSample}`,
 
       res.json({ suggested: chapters });
     } catch (err) {
-      handleAiError(res, err);
+      sendAiError(res, err, "[StudyOS] materials error:");
     }
   });
 
@@ -354,12 +396,19 @@ ${textSample}`,
     res.json({ ok: true });
   });
 
-  // --- Delete a chapter ---
+  // --- Delete a chapter (hers only). Questions and study tasks on it stay, without the chapter. ---
   router.delete("/chapters/:id", (req, res) => {
     const userId = req.user!.id;
     const id = Number(req.params.id);
-    db.prepare("DELETE FROM material_chunks WHERE chapter_id = ?").run(id);
-    db.prepare("DELETE FROM chapters WHERE id = ? AND user_id = ?").run(id, userId);
+    if (!db.prepare("SELECT 1 FROM chapters WHERE id = ? AND user_id = ?").get(id, userId)) {
+      return res.status(404).json({ error: "ไม่พบบทนี้" });
+    }
+    db.transaction(() => {
+      db.prepare("UPDATE questions SET chapter_id = NULL WHERE chapter_id = ?").run(id);
+      db.prepare("UPDATE study_tasks SET chapter_id = NULL WHERE chapter_id = ?").run(id);
+      db.prepare("DELETE FROM material_chunks WHERE chapter_id = ?").run(id);
+      db.prepare("DELETE FROM chapters WHERE id = ? AND user_id = ?").run(id, userId);
+    })();
     res.json({ ok: true });
   });
 
@@ -377,8 +426,14 @@ ${textSample}`,
       return res.status(400).json({ error: "ต้องระบุเอกสารและการแบ่งหน้า" });
     }
 
-    const mat = db.prepare("SELECT id FROM materials WHERE id = ? AND user_id = ?").get(materialId, userId);
+    const mat = db.prepare("SELECT id, course_code FROM materials WHERE id = ? AND user_id = ?").get(materialId, userId) as
+      { id: number; course_code: string } | undefined;
     if (!mat) return res.status(404).json({ error: "ไม่พบเอกสาร" });
+    // Only her own chapters of this document's course.
+    const ownChapter = db.prepare("SELECT 1 FROM chapters WHERE id = ? AND user_id = ? AND course_code = ?");
+    if (!assignments.every((a) => ownChapter.get(Number(a?.chapter_id), userId, mat.course_code))) {
+      return res.status(404).json({ error: "ไม่พบบทนี้" });
+    }
 
     db.prepare("DELETE FROM material_chunks WHERE material_id = ?").run(materialId);
 
@@ -408,8 +463,8 @@ ${textSample}`,
   router.post("/materials/:id/parse-exam", async (req, res) => {
     try {
       const userId = req.user!.id;
-      checkAiSubscription(db, userId);
       if (!isAiConfigured()) throw new AiNotConfiguredError();
+      assertAiAllowed(db, userId); // her consent, before her exam paper is read
       const id = Number(req.params.id);
       const mat = db.prepare("SELECT * FROM materials WHERE id = ? AND user_id = ?").get(id, userId) as any;
       if (!mat) return res.status(404).json({ error: "ไม่พบเอกสาร" });
@@ -423,16 +478,10 @@ ${textSample}`,
         return res.status(400).json({ error: "ยังไม่มีข้อความ ดึงข้อความจากเอกสารก่อน" });
       }
 
-      const client = aiClient();
-
-      const result = await client.messages.create({
-        model: env.aiModel,
-        max_tokens: aiMaxTokens(8000),
-        system: "You extract exam questions from Thai university past exam papers. Return JSON only.",
-        messages: [
-          {
-            role: "user",
-            content: `จากข้อสอบเก่าด้านล่าง แยกทุกข้อออกมาเป็น JSON:
+      const { text: raw } = await aiText(
+        { db, userId },
+        "parse_exam",
+        `จากข้อสอบเก่าด้านล่าง แยกทุกข้อออกมาเป็น JSON:
 {"questions": [
   {"question": "คำถาม", "type": "mcq", "choices": ["ก.","ข.","ค.","ง."], "correct_answer": "ก.", "topic": "หัวข้อ"}
 ]}
@@ -442,22 +491,9 @@ ${textSample}`,
 
 ข้อสอบ:
 ${fullText.slice(0, 15000)}`,
-          },
-        ],
-      });
-
-      db.prepare(
-        "INSERT INTO ai_usage (created_at, model, purpose, input_tokens, output_tokens) VALUES (?, ?, ?, ?, ?)",
-      ).run(
-        new Date().toISOString(),
-        env.aiModel,
-        "parse_exam",
-        result.usage.input_tokens,
-        result.usage.output_tokens,
+        8000,
+        "You extract exam questions from Thai university past exam papers. Return JSON only.",
       );
-
-      const textBlock = result.content.find((b) => b.type === "text");
-      const raw = textBlock && textBlock.type === "text" ? textBlock.text : "";
       let questions: Array<{
         question: string;
         type: string;
@@ -498,7 +534,7 @@ ${fullText.slice(0, 15000)}`,
 
       res.json({ parsed: saved.length, questions: saved });
     } catch (err) {
-      handleAiError(res, err);
+      sendAiError(res, err, "[StudyOS] materials error:");
     }
   });
 
@@ -533,7 +569,10 @@ ${fullText.slice(0, 15000)}`,
 async function processInBackground(db: DB, materialId: number, mat: any): Promise<void> {
   const filePath = mat.file_path.replace("/api/uploads/", "");
   const fullPath = join(env.uploadDir, filePath);
-  const canUseAi = isAiConfigured() && hasAiSubscription(db, mat.user_id);
+  // AI reads pictures and scanned pages only with her consent (aiAllowed); the gateway checks it
+  // again for every page, so a "no" given while a long document is being read stops the rest.
+  const canUseAi = isAiConfigured() && aiAllowed(db, mat.user_id);
+  const who = { db, userId: mat.user_id as string };
 
   if (mat.file_type === "image") {
     // Single image: OCR it
@@ -543,11 +582,17 @@ async function processInBackground(db: DB, materialId: number, mat: any): Promis
     let confidence = 0.5;
 
     if (canUseAi) {
-      const ocr = await ocrWithClaude(db, buf);
-      text = ocr.text;
-      confidence = ocr.confidence;
+      try {
+        const ocr = await ocrPage(who, buf);
+        text = ocr.text;
+        confidence = ocr.confidence;
+      } catch (err) {
+        // She said no while it was being read: nothing was sent, the picture is kept with no text.
+        if (!(err instanceof AiConsentRequired)) throw err;
+      }
     }
 
+    if (!db.prepare("SELECT 1 FROM materials WHERE id = ?").get(materialId)) return; // deleted while it was read
     db.prepare(
       `INSERT INTO material_pages (material_id, page_num, extracted_text, extraction_method, confidence, created_at)
        VALUES (?, 1, ?, ?, ?, ?)`,
@@ -577,50 +622,54 @@ async function processInBackground(db: DB, materialId: number, mat: any): Promis
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
   );
   const updateProgress = db.prepare("UPDATE materials SET pages_done = ? WHERE id = ?");
+  const stillHere = db.prepare("SELECT 1 FROM materials WHERE id = ? AND file_path = ?");
   const now = () => new Date().toISOString();
 
   for (const page of pdfPages) {
+    // She deleted the document while it was being read: stop, and write no more page images.
+    if (!stillHere.get(materialId, mat.file_path)) return;
     let text = page.text;
     let method: "pdf_text" | "ai_ocr" = "pdf_text";
     let confidence = 1.0;
     let imagePath: string | null = null;
 
     if (isThaiTextGarbled(text)) {
-      // Try OCR with Claude vision
-      if (canUseAi) {
+      // A scanned or garbled page: read it with AI, with her consent (asked again for each page)
+      if (canUseAi && aiAllowed(db, mat.user_id)) {
         try {
-          const imgBuf = await renderPdfPage(buf, page.pageNum);
+          // Every stored picture goes through storedImages.ts (a rendered page carries nothing, but the rule holds).
+          const imgBuf = stripImageMetadata(await renderPdfPage(buf, page.pageNum));
+          if (!stillHere.get(materialId, mat.file_path)) return;
           const imgName = `mat_${materialId}_p${page.pageNum}.jpg`;
-          await writeFile(join(env.uploadDir, imgName), imgBuf);
+          await writeFile(join(env.uploadDir, imgName), imgBuf, { mode: 0o600 });
           imagePath = `/api/uploads/${imgName}`;
 
-          const ocr = await ocrWithClaude(db, imgBuf);
+          // Checked again right before the page leaves: deleted while the image was written, it is not sent.
+          if (!stillHere.get(materialId, mat.file_path)) {
+            await unlink(join(env.uploadDir, imgName)).catch(() => undefined);
+            return;
+          }
+          const ocr = await ocrPage(who, imgBuf);
           text = ocr.text;
           method = "ai_ocr";
           confidence = ocr.confidence;
         } catch (err) {
-          console.error(`[StudyOS] OCR failed for page ${page.pageNum}:`, err);
+          console.error(`[StudyOS] OCR failed for page ${page.pageNum}:`, (err as Error)?.name ?? "error");
           // Keep the garbled text rather than nothing
         }
       }
     }
 
-    insertPage.run(materialId, page.pageNum, text, method, confidence, imagePath, now());
+    try {
+      insertPage.run(materialId, page.pageNum, text, method, confidence, imagePath, now());
+    } catch (err) {
+      // Deleted meanwhile (the page's row cannot point at it): its image goes too.
+      if (imagePath) await unlink(join(env.uploadDir, basename(imagePath))).catch(() => undefined);
+      if (!stillHere.get(materialId, mat.file_path)) return;
+      throw err;
+    }
     updateProgress.run(page.pageNum, materialId);
   }
 
   db.prepare("UPDATE materials SET upload_status = 'done', pages_done = total_pages WHERE id = ?").run(materialId);
-}
-
-function handleAiError(res: import("express").Response, err: unknown): void {
-  if (err instanceof AiSubscriptionRequired) {
-    res.status(403).json({ error: (err as Error).message, code: "SUBSCRIPTION_REQUIRED" });
-  } else if (err instanceof AiNotConfiguredError) {
-    res.status(503).json({ error: (err as Error).message, code: "AI_NOT_CONFIGURED" });
-  } else if (err instanceof AiError) {
-    res.status(502).json({ error: (err as Error).message, code: "AI_ERROR" });
-  } else {
-    console.error("[StudyOS] materials error:", err);
-    res.status(500).json({ error: "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง" });
-  }
 }

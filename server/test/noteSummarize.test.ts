@@ -37,6 +37,13 @@ const { openDb } = await import("../src/db.js");
 const { seedDatabase } = await import("../src/seed.js");
 const { findOrCreateUser } = await import("../src/auth.js");
 const { createNotesRouter } = await import("../src/notes.js");
+const { setAiConsent, AI_CONSENT_VERSION } = await import("../src/aiConsent.js");
+/** A student who has said yes to the AI notice (aiConsent.ts). */
+const consenting = (email: string) => {
+  const id = findOrCreateUser(db, { email });
+  setAiConsent(db, id, true, AI_CONSENT_VERSION);
+  return id;
+};
 
 let db: ReturnType<typeof openDb>;
 let server: Server;
@@ -68,7 +75,7 @@ describe("handwritten note originals", () => {
   type Saved = { id: number; image_paths: string[] };
 
   it("saves a drawn page exactly as uploaded beside another photo, deferring recognition until requested", async () => {
-    as = findOrCreateUser(db, { email: "ink@example.com", name: "Ink", avatar: "" });
+    as = consenting("ink@example.com");
     const ink = await sharp({ create: { width: 5000, height: 30, channels: 3, background: "#854120" } }).png().toBuffer();
     const form = new FormData();
     form.append("images", new Blob([new Uint8Array(ink)]), "other.png");
@@ -120,7 +127,7 @@ describe("handwritten note originals", () => {
   it("recovers only known pen pages during migration", () => {
     const path = join(uploadDir, "old-ink.sqlite");
     const old = openDb(path);
-    const user = findOrCreateUser(old, { email: "oldink@example.com", name: "Ink", avatar: "" });
+    const user = findOrCreateUser(old, { email: "oldink@example.com" });
     const save = old.prepare("INSERT INTO notes(user_id,created_at,image_paths) VALUES (?,'today','[\"/one.jpg\",\"/two.jpg\"]')");
     const pen = Number(save.run(user).lastInsertRowid);
     const photo = Number(save.run(user).lastInsertRowid);
@@ -138,7 +145,7 @@ describe("handwritten note originals", () => {
 
 describe("summarising a saved note with AI", () => {
   it("fills the note's AI fields from its own text and photos and returns the note", async () => {
-    as = findOrCreateUser(db, { email: "a@example.com", name: "A", avatar: "" });
+    as = consenting("a@example.com");
     writeFileSync(join(uploadDir, "note_1.jpg"), await sharp({ create: { width: 4, height: 4, channels: 3, background: "white" } }).jpeg().toBuffer());
     const id = addNote(as, "Future Uses", ["/api/uploads/note_1.jpg"]);
     seen.length = 0;
@@ -162,7 +169,7 @@ describe("summarising a saved note with AI", () => {
   });
 
   it("refuses another student's note", async () => {
-    const other = findOrCreateUser(db, { email: "b@example.com", name: "B", avatar: "" });
+    const other = findOrCreateUser(db, { email: "b@example.com" });
     const id = addNote(other, "theirs");
     expect((await summarize(id)).status).toBe(404);
     expect((db.prepare("SELECT ai_summary_md FROM notes WHERE id = ?").get(id) as { ai_summary_md: string | null }).ai_summary_md).toBeNull();
@@ -172,6 +179,32 @@ describe("summarising a saved note with AI", () => {
     const id = addNote(as, "  ", ["/api/uploads/gone.jpg"]);
     expect((await summarize(id)).status).toBe(400);
   });
+
+  it("sends nothing of a student who has not said yes to AI, and asks her instead", async () => {
+    as = findOrCreateUser(db, { email: "no-ai@example.com" });
+    writeFileSync(join(uploadDir, "no-ai.jpg"), await sharp({ create: { width: 4, height: 4, channels: 3, background: "white" } }).jpeg().toBuffer());
+    const id = addNote(as, "private text", ["/api/uploads/no-ai.jpg"]);
+    seen.length = 0;
+    const r = await summarize(id);
+    expect(r.status).toBe(403);
+    expect(await r.json()).toMatchObject({ code: "AI_CONSENT_REQUIRED" });
+    const course = await fetch(`${base}/api/notes/summarize-course`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ course_code: "RAM1111" }) });
+    expect(course.status).toBe(403);
+    // A new note is saved as it is, says AI is off, and nothing is sent.
+    const form = new FormData();
+    form.append("raw_text", "typed without AI");
+    const created = await fetch(base + "/api/notes", { method: "POST", body: form });
+    expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({ ai_skipped: true, ai_off: true, summary_md: "" });
+    expect(seen).toEqual([]);
+    // After a no, still nothing; after a yes to an OLDER notice, still nothing.
+    setAiConsent(db, as, false, AI_CONSENT_VERSION);
+    expect((await summarize(id)).status).toBe(403);
+    db.prepare("UPDATE ai_consent SET allowed = 1, granted_at = decided_at, withdrawn_at = NULL, version = ? WHERE user_id = ?").run(AI_CONSENT_VERSION + 1, as);
+    expect((await summarize(id)).status).toBe(403);
+    expect(seen).toEqual([]);
+    expect((db.prepare("SELECT ai_summary_md FROM notes WHERE id = ?").get(id) as { ai_summary_md: string | null }).ai_summary_md).toBeNull();
+  });
 });
 
 describe("editing a saved note's AI summary", () => {
@@ -179,7 +212,7 @@ describe("editing a saved note's AI summary", () => {
     method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ previous_md: previous, summary_md: summary }),
   });
   it("uses the personal copy in detail and search, and restores the exact model text", async () => {
-    as = findOrCreateUser(db, { email: "editor@example.com", name: "Editor", avatar: "" });
+    as = findOrCreateUser(db, { email: "editor@example.com" });
     const id = addNote(as, "my original note");
     db.prepare("UPDATE notes SET ai_summary_md = 'AI **original**' WHERE id=?").run(id);
     expect(await (await edit(id, "AI **original**", "my correction")).json()).toMatchObject({
@@ -189,7 +222,7 @@ describe("editing a saved note's AI summary", () => {
     expect((await edit(id, "AI **original**", "stale edit")).status).toBe(409);
     expect((await edit(id, "my correction", "  ")).status).toBe(400);
     const me = as;
-    as = findOrCreateUser(db, { email: "another-editor@example.com", name: "Other", avatar: "" });
+    as = findOrCreateUser(db, { email: "another-editor@example.com" });
     expect((await edit(id, "my correction", null)).status).toBe(404);
     as = me;
     expect(await (await edit(id, "my correction", null)).json()).toMatchObject({
@@ -197,7 +230,7 @@ describe("editing a saved note's AI summary", () => {
     });
   });
   it("preserves an edit when the model regenerates a photo summary", async () => {
-    as = findOrCreateUser(db, { email: "editor@example.com", name: "Editor", avatar: "" });
+    as = consenting("editor@example.com");
     const photo = await sharp({ create: { width: 4, height: 4, channels: 3, background: "white" } }).jpeg().toBuffer();
     writeFileSync(join(uploadDir, "edit-photo.jpg"), photo);
     const id = addNote(as, null, ["/api/uploads/edit-photo.jpg"]);
@@ -214,19 +247,19 @@ describe("editing lecture note entries", () => {
   });
 
   it("updates the original entry once and rejects stale or cross-account edits", async () => {
-    as = findOrCreateUser(db, { email: "lecture-editor@example.com", name: "Editor", avatar: "" });
+    as = findOrCreateUser(db, { email: "lecture-editor@example.com" });
     const id = addNote(as, "first draft");
     const change = { title: "A", raw_text: "revised", previous_title: "t", previous_raw_text: "first draft", previous_text: "first draft" };
     expect(await (await put(id, change)).json()).toMatchObject({ id, title: "A", raw_text: "revised" });
     expect((await put(id, change)).status).toBe(200);
     expect((await put(id, { ...change, raw_text: "another edit" })).status).toBe(409);
     expect((await put(id, { ...change, raw_text: null })).status).toBe(400);
-    as = findOrCreateUser(db, { email: "other-lecture-editor@example.com", name: "Other", avatar: "" });
+    as = findOrCreateUser(db, { email: "other-lecture-editor@example.com" });
     expect((await put(id, change)).status).toBe(404);
   });
 
   it("replaces the reviewed words once while preserving the saved drawing and its original reading", async () => {
-    as = findOrCreateUser(db, { email: "lecture-sketch-editor@example.com", name: "Editor", avatar: "" });
+    as = findOrCreateUser(db, { email: "lecture-sketch-editor@example.com" });
     const src = "/api/uploads/handwriting.png";
     const id = addNote(as, null, [src]);
     const document = JSON.stringify({ reading: { notes: { blocks: [{ type: "text", runs: [

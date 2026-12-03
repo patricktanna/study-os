@@ -145,7 +145,7 @@ export function PersonalLectureNotes({ result, combinedPath, summaryMarkdown, on
       <Icon name="plus" size={18}/>{t("notes.addShort")}
     </button>
     {photos.length > 0 && <LectureNoteGallery photos={photos} onSourcesChanged={onChanged}/>}
-    {deleting && <ConfirmDialog title={t("notes.deleteTitle")} message={t("confirm.cannotUndo")}
+    {deleting && <ConfirmDialog title={t("notes.deleteTitle")} message={t("notes.deleteMessage")}
       confirmLabel={t("confirm.delete")} cancelLabel={t("nav.cancel")} busy={busy}
       onCancel={() => { if (!busy) setDeleting(null); }} onConfirm={() => void remove()}/>}
   </section>;

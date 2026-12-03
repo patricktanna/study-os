@@ -13,21 +13,16 @@ export { addDaysISO };
 import {
   isAiConfigured,
   AiNotConfiguredError,
-  AiSubscriptionRequired,
-  checkAiSubscription,
-  AiError,
+  assertAiAllowed,
+  sendAiError,
   generateQuestions,
   generateValidated,
   quizModelCall,
   gradeAnswer,
   gradeModelCall,
-  logUsage,
-  SYSTEM_PROMPT,
-  aiClient,
-  aiMaxTokens,
+  aiText,
 } from "./ai.js";
 import { z } from "zod";
-import { env } from "./env.js";
 
 const QUESTION_COUNT = 10;
 
@@ -67,7 +62,12 @@ function noteSourceText(db: DB, noteId: number, userId: string): string | null {
   return text.trim() || null;
 }
 
-/** Assemble study text for a whole course (all its notes). */
+/**
+ * Assemble study text for a whole course (all its notes). `noteId` is the note the questions come
+ * from when the course has exactly ONE note; drawn from several, they belong to no single note, so
+ * deleting one of them leaves the quiz (notes.ts deleteNote: what was made from a note ALONE goes
+ * with it; owner 2026-12-02, decision 4(e)).
+ */
 function courseSourceText(db: DB, courseCode: string, userId: string): { text: string | null; noteId: number | null } {
   const rows = db
     .prepare(
@@ -79,7 +79,7 @@ function courseSourceText(db: DB, courseCode: string, userId: string): { text: s
     .map((r) => [r.raw_text, r.ai_summary_md].filter(Boolean).join("\n"))
     .filter(Boolean)
     .join("\n\n");
-  return { text: text.trim() || null, noteId: rows[0].id };
+  return { text: text.trim() || null, noteId: rows.length === 1 ? rows[0].id : null };
 }
 
 export function createQuizRouter(db: DB): Router {
@@ -90,8 +90,8 @@ export function createQuizRouter(db: DB): Router {
   router.post("/quiz/generate", async (req, res) => {
     try {
       const userId = req.user!.id;
-      checkAiSubscription(db, userId);
       if (!isAiConfigured()) throw new AiNotConfiguredError();
+      assertAiAllowed(db, userId); // her consent, before any of her text is gathered
 
       const source = req.body.source as "note" | "course";
       let sourceText: string | null = null;
@@ -121,7 +121,7 @@ export function createQuizRouter(db: DB): Router {
       }
 
       const generated = await generateQuestions(
-        quizModelCall(db, { sourceText, count: QUESTION_COUNT }),
+        quizModelCall({ db, userId }, { sourceText, count: QUESTION_COUNT }),
       );
 
       const insert = db.prepare(
@@ -150,7 +150,7 @@ export function createQuizRouter(db: DB): Router {
 
       res.status(201).json({ questions: saved });
     } catch (err) {
-      handleAiError(res, err);
+      sendAiError(res, err, "[StudyOS] quiz failed:");
     }
   });
 
@@ -158,8 +158,8 @@ export function createQuizRouter(db: DB): Router {
   router.post("/quiz/generate-from-material", async (req, res) => {
     try {
       const userId = req.user!.id;
-      checkAiSubscription(db, userId);
       if (!isAiConfigured()) throw new AiNotConfiguredError();
+      assertAiAllowed(db, userId); // her consent, before any of her documents or notes are read
 
       const courseCode = req.body.course_code as string;
       const chapterId = req.body.chapter_id ? Number(req.body.chapter_id) : null;
@@ -194,12 +194,14 @@ export function createQuizRouter(db: DB): Router {
       }
 
       // Fallback to notes if no material content
+      let noteId: number | null = null;
       if (!sourceText.trim()) {
         const cs = courseSourceText(db, courseCode, userId);
         if (!cs.text) {
           return res.status(400).json({ error: "ยังไม่มีเนื้อหาให้ออกข้อสอบ อัปโหลดเอกสารหรือเพิ่มโน้ตก่อน" });
         }
         sourceText = cs.text;
+        noteId = cs.noteId; // made from her one note: it goes with that note
       }
 
       const typeInstruction = questionType === "mcq"
@@ -235,31 +237,22 @@ ${diffInstruction}
         })).min(1),
       });
 
-      const call: import("./ai.js").ModelCall = async (extra?: string) => {
-        const client = aiClient();
-        const result = await client.messages.create({
-          model: env.aiModel,
-          max_tokens: aiMaxTokens(6000),
-          system: SYSTEM_PROMPT,
-          messages: [{ role: "user", content: `${instruction}\n\nเนื้อหา:\n${sourceText.slice(0, 30000)}${extra ? `\n\n${extra}` : ""}` }],
-        });
-        const usage = { input_tokens: result.usage.input_tokens, output_tokens: result.usage.output_tokens };
-        logUsage(db, "quiz_gen_material", usage);
-        const tb = result.content.find(b => b.type === "text");
-        return { text: tb && tb.type === "text" ? tb.text : "", usage };
-      };
+      const call: import("./ai.js").ModelCall = (extra?: string) =>
+        aiText({ db, userId }, "quiz_gen_material",
+          `${instruction}\n\nเนื้อหา:\n${sourceText.slice(0, 30000)}${extra ? `\n\n${extra}` : ""}`, 6000);
 
       const generated = await generateValidated(call, EnhancedQuestionsSchema);
 
       const insert = db.prepare(
-        `INSERT INTO questions (user_id, course_code, topic, question, model_answer, type, choices_json, source, difficulty, explanation_th, chapter_id, source_ref)
-         VALUES (@user_id, @course_code, @topic, @question, @model_answer, @type, @choices_json, 'ai_generated', @difficulty, @explanation_th, @chapter_id, @source_ref)`,
+        `INSERT INTO questions (user_id, note_id, course_code, topic, question, model_answer, type, choices_json, source, difficulty, explanation_th, chapter_id, source_ref)
+         VALUES (@user_id, @note_id, @course_code, @topic, @question, @model_answer, @type, @choices_json, 'ai_generated', @difficulty, @explanation_th, @chapter_id, @source_ref)`,
       );
 
       const saved = generated.questions.map(q => {
         const ref = { ...sourceRef, source_page: q.source_page };
         const info = insert.run({
           user_id: userId,
+          note_id: noteId,
           course_code: courseCode,
           topic: q.topic || null,
           question: q.question,
@@ -283,7 +276,7 @@ ${diffInstruction}
 
       res.status(201).json({ questions: saved });
     } catch (err) {
-      handleAiError(res, err);
+      sendAiError(res, err, "[StudyOS] quiz failed:");
     }
   });
 
@@ -309,10 +302,12 @@ ${diffInstruction}
         score = g.score;
         feedback = g.feedback;
       } else {
-        checkAiSubscription(db, req.user!.id);
+        // A written answer is marked by AI: her consent first. (A multiple-choice answer is marked
+        // here on the server with no AI and needs none.) A refusal records no attempt.
         if (!isAiConfigured()) throw new AiNotConfiguredError();
+        assertAiAllowed(db, userId);
         const g = await gradeAnswer(
-          gradeModelCall(db, {
+          gradeModelCall({ db, userId }, {
             question: q.question,
             modelAnswer: q.model_answer,
             myAnswer,
@@ -340,22 +335,9 @@ ${diffInstruction}
         sourceRef: q.source_ref ? JSON.parse(q.source_ref) : null,
       });
     } catch (err) {
-      handleAiError(res, err);
+      sendAiError(res, err, "[StudyOS] quiz failed:");
     }
   });
 
   return router;
-}
-
-function handleAiError(res: import("express").Response, err: unknown): void {
-  if (err instanceof AiSubscriptionRequired) {
-    res.status(403).json({ error: err.message, code: "SUBSCRIPTION_REQUIRED" });
-  } else if (err instanceof AiNotConfiguredError) {
-    res.status(503).json({ error: err.message, code: "AI_NOT_CONFIGURED" });
-  } else if (err instanceof AiError) {
-    res.status(502).json({ error: err.message, code: "AI_ERROR" });
-  } else {
-    console.error("[StudyOS] quiz failed:", err);
-    res.status(500).json({ error: "เกิดข้อผิดพลาดในระบบ ลองใหม่อีกครั้ง" });
-  }
 }

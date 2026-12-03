@@ -4,6 +4,7 @@ import { getJSON, putJSON } from "../api.ts";
 import Icon from "../components/Icon.tsx";
 import { listUniversities } from "../data/universityList.ts";
 import { useUniversity } from "../components/UniversityPicker.tsx";
+import { PolicyLink } from "../components/LegalDoc.tsx";
 
 // Only this university has a course catalogue (faculties, programs, schedules).
 const CATALOG_UNIVERSITY = "ru";
@@ -221,6 +222,12 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             {t("onboard.start")}
           </button>
         </form>
+        {/* The privacy policy, in a sheet (owner 2026-12-02, decision 4(h)). */}
+        <p className="text-center mt-6">
+          <PolicyLink doc="privacy" className="inline-flex items-center min-h-11 px-3 text-sm underline underline-offset-2" style={{ color: "var(--text-secondary)" }}>
+            {t("legal.privacy")}
+          </PolicyLink>
+        </p>
       </div>
     </div>
   );

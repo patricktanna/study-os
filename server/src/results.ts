@@ -106,3 +106,14 @@ export function clearResults(db: DB, userId: string): void {
   db.prepare("DELETE FROM enrollments WHERE user_id = ?").run(userId);
   db.prepare("DELETE FROM passed_courses WHERE user_id = ?").run(userId);
 }
+
+/**
+ * Her results exactly as stored, both tables and every column, for a full copy of her data
+ * (accountExport.ts; privacy policy section 7). Read here because only this file reads them.
+ */
+export function resultRecords(db: DB, userId: string): { enrollments: Record<string, unknown>[]; passed_courses: Record<string, unknown>[] } {
+  return {
+    enrollments: db.prepare("SELECT * FROM enrollments WHERE user_id = ? ORDER BY term_id, course_code").all(userId) as Record<string, unknown>[],
+    passed_courses: db.prepare("SELECT * FROM passed_courses WHERE user_id = ? ORDER BY course_code").all(userId) as Record<string, unknown>[],
+  };
+}

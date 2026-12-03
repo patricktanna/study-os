@@ -126,7 +126,7 @@ describe("the timetable and exams built from it", () => {
 
 describe("what a student sees", () => {
   it("shows a student the classes and exams of the courses they chose, all from the record", () => {
-    const user = findOrCreateUser(db, { email: "acc-student@studyos.test", name: "A", avatar: "" });
+    const user = findOrCreateUser(db, { email: "acc-student@studyos.test" });
     db.prepare("UPDATE user_profiles SET program_id = 'bus-acc', university_id = 'ru', onboarded = 1 WHERE user_id = ?").run(user);
     expect(weekClasses(db, "2/69", user)).toEqual([]);
     expect(termExams(db, "2/69", user)).toEqual([]);
@@ -138,7 +138,7 @@ describe("what a student sees", () => {
   });
 
   it("lists the exams the faculty arranges, so they do not look exam-free", () => {
-    const user = findOrCreateUser(db, { email: "acc-student@studyos.test", name: "A", avatar: "" });
+    const user = findOrCreateUser(db, { email: "acc-student@studyos.test" });
     // a chosen course with a dated exam is not on this list
     db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', 'ACC4200')").run(user);
     expect(facultyArrangedExams(db, "2/69", user)).toEqual([]);

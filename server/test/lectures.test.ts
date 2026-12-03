@@ -105,7 +105,7 @@ describe("Phase 31 — importing lecture transcripts", () => {
   beforeAll(() => {
     db = openDb(":memory:");
     seedDatabase(db, { reset: false });
-    db.prepare("INSERT INTO users (id, email, name, created_at, last_login_at) VALUES (?, 'b@x.test', 'B', datetime('now'), datetime('now'))").run(B);
+    db.prepare("INSERT INTO users (id, email, created_at, last_login_at) VALUES (?, 'b@x.test', datetime('now'), datetime('now'))").run(B);
     db.prepare("INSERT INTO user_profiles (user_id, university_id, program_id, onboarded) VALUES (?, 'ru', 'bus-acc', 1)").run(B);
     db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'bus-mkt' WHERE user_id = ?").run(A);
   });

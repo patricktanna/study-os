@@ -24,6 +24,9 @@ import { nativePlatform } from "../native.ts";
  * Busy times from her own calendars (busyTimes.ts): on this device only, start and end times only.
  * In the iPhone or Android app: the phone's calendars (each app names its own settings). In a
  * browser: Google Calendar.
+ *
+ * What is read is said exactly, per source, BEFORE the button that asks for it (owner 2026-12-02,
+ * decision 4(k)); server/test/busyTimesWording.test.ts ties the words to what each plugin reads.
  */
 function BusySettings() {
   const { t } = useT();
@@ -34,6 +37,8 @@ function BusySettings() {
   useEffect(() => { availableSource().then((s) => { setAvailable(s); if (s === "google") void prepareGoogle(); }); }, []);
   useEffect(() => { const on = () => setChosen(chosenSource()); window.addEventListener(CHANGED, on); return () => window.removeEventListener(CHANGED, on); }, []);
   if (available === undefined) return null;
+  const shown = chosen ?? available;
+  const readsKey = shown === "phone" ? (android ? "busy.readsAndroid" : "busy.readsIphone") : shown === "google" ? "busy.readsGoogle" : null;
   const button = "inline-flex items-center justify-center gap-1.5 rounded-xl min-h-11 px-4 text-sm font-semibold";
   async function turnOn(source: BusySource) {
     setState("busy");
@@ -43,6 +48,8 @@ function BusySettings() {
     <div className="space-y-2 pt-3 border-t" style={{ borderColor: "var(--border-light)" }}>
       <h3 className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>{t("busy.title")}</h3>
       <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("busy.what")}</p>
+      {readsKey && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t(readsKey)}</p>}
+      {readsKey && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("busy.privacy")}</p>}
       {!available ? (
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("busy.unavailable")}</p>
       ) : chosen ? (
@@ -50,6 +57,7 @@ function BusySettings() {
           <p className="text-sm font-medium" style={{ color: "var(--success)" }}>{t(chosen === "phone" ? (android ? "busy.onAndroid" : "busy.onIphone") : "busy.onGoogle")}</p>
           <button onClick={() => disconnect()} className="tap-area text-sm" style={{ color: "var(--text-tertiary)" }}>{t("busy.turnOff")}</button>
           {chosen === "phone" && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t(android ? "busy.androidRevoke" : "busy.iphoneRevoke")}</p>}
+          {chosen === "google" && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("busy.googleRevoke")}</p>}
         </>
       ) : (
         <button onClick={() => turnOn(available)} disabled={state === "busy"} className={button} style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
@@ -58,7 +66,6 @@ function BusySettings() {
       )}
       {state === "denied" && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t(available === "phone" ? (android ? "busy.deniedAndroid" : "busy.deniedIphone") : "busy.failed")}</p>}
       {state === "failed" && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t("busy.failed")}</p>}
-      <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("busy.privacy")}</p>
     </div>
   );
 }

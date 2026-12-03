@@ -14,6 +14,12 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
 
+        <!-- Android's web view sends Google no usage or diagnostic data from this app, whatever the
+             phone's own setting (developer.android.com, "Manage WebView objects"; owner 2026-12-02,
+             decision 4(g)). Safe Browsing stays on, Android's default: it checks the addresses the
+             app opens against Google's list of harmful sites. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"

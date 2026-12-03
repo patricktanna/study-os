@@ -14,6 +14,7 @@ const home = () => (self.registration && self.registration.scope) || self.locati
  * Nothing leaves the device here: the files go to the server only when the
  * student saves the note or uploads the document, like any other.
  */
+// The same name as SHARE_CACHE in client/src/offlineCopy.ts, which deletes it at sign-out (server/test/offlineCopy.test.ts checks).
 const SHARE_CACHE = "studyos-share";
 const MAX_FILES = 10;
 

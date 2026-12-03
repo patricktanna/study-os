@@ -16,8 +16,8 @@ describe("sign-ups closed", () => {
 
   it("lets an existing account sign in, whatever capitals the address arrives in", () => {
     const db = openDb(":memory:");
-    const id = findOrCreateUser(db, { email: "student@example.com", name: "S", avatar: "" });
-    expect(accountForSignIn(db, { email: "Student@Example.com", name: "S", avatar: "", googleId: "g-1" }, false)).toBe(id);
+    const id = findOrCreateUser(db, { email: "student@example.com" });
+    expect(accountForSignIn(db, { email: "Student@Example.com", googleId: "g-1" }, false)).toBe(id);
     // and links the Google identity, as an ordinary sign-in does
     expect((db.prepare("SELECT google_id FROM users WHERE id = ?").get(id) as { google_id: string }).google_id).toBe("g-1");
   });
@@ -26,15 +26,15 @@ describe("sign-ups closed", () => {
     const db = openDb(":memory:");
     const count = () => (db.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
     const before = count();
-    expect(accountForSignIn(db, { email: "stranger@example.com", name: "X", avatar: "" }, false)).toBeNull();
+    expect(accountForSignIn(db, { email: "stranger@example.com" }, false)).toBeNull();
     expect(count()).toBe(before);
     expect(db.prepare("SELECT 1 FROM user_profiles up JOIN users u ON u.id = up.user_id WHERE u.email = ?").get("stranger@example.com")).toBeUndefined();
   });
 
   it("makes the account as before while sign-ups are open", () => {
     const db = openDb(":memory:");
-    const id = accountForSignIn(db, { email: "new@example.com", name: "N", avatar: "" }, true);
+    const id = accountForSignIn(db, { email: "new@example.com" }, true);
     expect(id).toBeTruthy();
-    expect(accountForSignIn(db, { email: "new@example.com", name: "N", avatar: "" }, false)).toBe(id);
+    expect(accountForSignIn(db, { email: "new@example.com" }, false)).toBe(id);
   });
 });

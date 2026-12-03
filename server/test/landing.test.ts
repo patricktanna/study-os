@@ -28,3 +28,17 @@ describe("the front page's screenshots", () => {
     for (const shot of shown) expect(files.has(shot), shot).toBe(true);
   });
 });
+
+describe("the sign-in form's fields", () => {
+  it("each have a label for screen readers, from i18n.tsx, never a typed-in placeholder", () => {
+    const login = read("client/src/screens/Login.tsx");
+    const inputs = [...login.matchAll(/<input\b[\s\S]*?\/>/g)].map((m) => m[0]);
+    expect(inputs.length).toBeGreaterThanOrEqual(2); // email, access code (no name: owner 2026-12-02)
+    for (const input of inputs) {
+      expect(input, input).toMatch(/aria-label=\{t\("[a-z_.]+"\)\}/);
+      expect(input, input).not.toMatch(/placeholder="/);
+    }
+    const strings = read("client/src/i18n.tsx");
+    expect(strings.match(/"auth\.email":/g)?.length).toBe(2); // Thai and English
+  });
+});

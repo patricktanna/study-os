@@ -84,6 +84,8 @@ export async function googleSignInInApp(
   const returned = new URL(back).searchParams;
   // Sign-ups closed and this Google account has no account here (server/src/auth.ts).
   if (returned.get("error") === "signups_closed") throw Object.assign(new Error("sign-ups are closed"), { code: "SIGNUPS_CLOSED" });
+  // Not on the trial's invite list: nothing was made (server/src/auth.ts signIn).
+  if (returned.get("error") === "not_invited") throw Object.assign(new Error("not invited"), { code: "NOT_INVITED" });
   const code = returned.get("code");
   if (!code) throw new Error("the sign-in did not finish");
   await redeem(code, verifier);

@@ -99,7 +99,7 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
 
 ### ⚠️ ต้องใส่ API key ก่อนใช้จริง
 1. คัดลอก `.env.example` เป็น `.env`
-2. ใส่ค่า `ANTHROPIC_API_KEY=...` (ขอจาก console.anthropic.com)
+2. ใส่ค่า `DEEPSEEK_API_KEY=...` (ขอจากบัญชี DeepSeek; AI ใช้ DeepSeek อย่างเดียว)
 3. รันใหม่ `npm run dev` แล้วลองเพิ่มโน้ต — ถ้ายังไม่ใส่ key จะขึ้นข้อความไทยเตือน
 
 ## เฟส 4 ทำอะไรไปแล้ว (Quiz Me + Grading)
@@ -176,8 +176,9 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
   เปิดออฟไลน์ได้ · หน้า "วันนี้" กับ "ทวน" จำข้อมูลล่าสุดไว้ดูตอนไม่มีเน็ต
 - **โหมด production**: เซิร์ฟเวอร์เสิร์ฟหน้าเว็บที่ build แล้วเอง (ไฟล์เดียวจบ)
 - **สำรองข้อมูลรายวัน**: คัดลอกฐานข้อมูลไป `/data/backups/` ทุกวัน เก็บ 14 ไฟล์ล่าสุด
-- **Deploy**: `Dockerfile` + `fly.toml` (Fly.io สิงคโปร์ + volume `/data`) +
-  คู่มือ `docs/DEPLOY.md` (ไทย ทีละขั้น) · ครั้งแรกใส่ข้อมูลหลักสูตรให้อัตโนมัติ
+- **Deploy**: ตอนแรกใช้ Fly.io สิงคโปร์ ตั้งแต่ 2026-12-03 ทำงานที่ Mac mini ของเจ้าของในประเทศไทย
+  ที่เดียว (`fly.toml` ถูกลบ เพราะนโยบายความเป็นส่วนตัวบอกว่าเซิร์ฟเวอร์อยู่ในประเทศไทย) คู่มือ
+  `docs/DEPLOY.md` และ `docs/DEPLOY_SUBPATH.md` · ครั้งแรกใส่ข้อมูลหลักสูตรให้อัตโนมัติ
 
 ## ปรับปรุงเพิ่มเติม (หลังครบ 9 เฟส)
 - **โน้ตเขียนด้วยปากกาได้**: ในหน้าเพิ่มโน้ตมีปุ่มสลับ "พิมพ์ / เขียนด้วยปากกา"
@@ -200,7 +201,7 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
 
 ## Phase 15 — Multi-User (หลายคนใช้ได้)
 เดิม StudyOS ใช้คนเดียว ตอนนี้เพิ่มระบบผู้ใช้:
-- **ตาราง `users`**: เก็บ id, email, ชื่อ, avatar, plan (free/premium)
+- **ตาราง `users`**: เก็บ id, email, รหัสบัญชี Google, plan (free/premium) (เดิมเก็บชื่อและ avatar ด้วย ตั้งแต่ 2026-12-02 ไม่เก็บแล้ว ดูหัวข้อ "เก็บจาก Google แค่อีเมลและรหัสบัญชี" ท้ายไฟล์)
 - **login**: Google OAuth (passport) หรือ dev-login (ตอนพัฒนา ไม่ต้อง Google)
 - **แยกข้อมูลรายคน**: ทุกตารางที่เป็นของผู้ใช้ (notes, questions, flashcards, materials, chapters, study_plans ฯลฯ) เพิ่มคอลัมน์ `user_id` — query ทุกอันกรอง `AND user_id = ?`
 - **settings 2 ชั้น**: `settings` (ค่ากลาง ทุกคนเห็นเหมือนกัน) + `user_settings` (ค่าส่วนตัว ผู้ใช้แต่ละคนตั้งเอง)
@@ -227,6 +228,7 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
   - `checkAiSubscription()` — ถ้ายังไม่สมัคร จะส่งรหัส `SUBSCRIPTION_REQUIRED` (403) กลับไป → ใช้กับปุ่ม AI ที่ผู้ใช้กดเอง (สร้างข้อสอบ, ตรวจคำตอบ, สรุปทั้งวิชา, แนะนำบท, อ่านข้อสอบเก่า)
   - `hasAiSubscription()` — แค่ถามว่าใช่/ไม่ใช่ → ใช้กับงาน AI เบื้องหลัง (สรุปโน้ตตอนบันทึก, OCR ตอนอัปโหลดเอกสาร) ถ้าไม่ได้สมัคร ก็ยังบันทึกได้ แค่ข้าม AI
   - ตรวจ "จ่ายเงินแล้วไหม" **ก่อน** "มี API key ไหม" เพื่อให้คนที่ยังไม่สมัครเห็นหน้าสมัครเสมอ
+  - (2026-12-02: สองตัวนี้เป็นของภายใน `ai.ts` แล้ว ด่านที่ใช้จริงคือ `assertAiAllowed()` / `aiAllowed()` ซึ่งเช็ก "เธอยอมให้ใช้ AI หรือยัง" ก่อน ดูหัวข้อ "AI ต้องได้รับความยินยอม" ท้ายไฟล์)
 - **ฝั่งหน้าจอ**: `client/src/components/SubscriptionGate.tsx` — `SubscriptionProvider` + `useSubscription()` + `PaywallModal` (หน้าต่างสมัคร ฿99) + `handleSubscriptionError()`
 - **หน้าล็อกอิน** ใหม่: พื้นหลังไล่สี + วงแสงลอย + การ์ดกระจก, ปุ่ม Google ปุ่มเดียว, ล็อกอิน Dev ซ่อนไว้
 - ⚠️ ปุ่ม "สมัครสมาชิก" ตอนนี้ **ยังไม่มีระบบรับเงินจริง** (กดแล้วเปิดใช้ทันที 30 วัน) — ต้องต่อระบบชำระเงินก่อนเปิดให้คนอื่นใช้
@@ -270,7 +272,7 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
 
 ## Phase 27 — Tuned school colours and font choice
 - School swatches now have four sources: `official`, `converted`, `website` (the shade the university's own site uses, see `docs/research/colour-tuning.md`) and `approximate`.
-- Fonts: `FONTS` in `client/src/theme.ts` lists eight typefaces designed for Thai, five sans-serif and three serif. The default is IBM Plex Sans Thai Looped for both languages (its Latin letters are IBM Plex Sans): a looped face, because loops make long Thai text easier to read; it is the font loaded in `index.html` and named in `--font-sans`. `applyFont()` overrides `--font-sans` on `<html>` and adds a Google Fonts stylesheet for the chosen family; Only the default is in `index.html`. `loadFontPreviews()` fetches only the letters the picker shows (Google's `text=` subset), so every option is drawn in its own typeface without downloading six full fonts. Offline, the stack falls back to the device's Thai fonts.
+- Fonts: `FONTS` in `client/src/theme.ts` lists eight typefaces designed for Thai, five sans-serif and three serif. The default is IBM Plex Sans Thai Looped for both languages (its Latin letters are IBM Plex Sans): a looped face, because loops make long Thai text easier to read; it is bundled with the app (`main.tsx` imports its five weights from its Fontsource package) and named in `--font-sans`. Since 2026-12-02 (decision 4(l)) every font ships with the app and nothing is fetched from Google: `client/src/fonts.ts` lists, for each other choice, its five weights (`FONT_FILES`) and the one weight the picker draws (`PREVIEW_FILES`), as dynamic imports of the OFL Fontsource packages; `applyFont()` loads the chosen family's files and overrides `--font-sans`; `loadFontPreviews()` loads weight 500 of every family. Each weight's CSS is split by script (unicode-range), so a page downloads only the Thai and Latin files it draws. The licences ship in `client/public/licenses/fonts/`. `index.html` carries a Content-Security-Policy meta tag (`font-src 'self' data:`, `style-src 'self' 'unsafe-inline' https://accounts.google.com`), so even a third-party script cannot make the page fetch a web font. Offline, before a font was ever used, the stack falls back to the device's Thai fonts.
 
 ## Phase 28 — Course name repair
 - Migration 017 took course names from a PDF whose Thai font encodes tone marks and similar signs as private-use codes (U+F700 to U+F71A). No font draws those, so 133 names showed boxes or looked misspelled.
@@ -396,7 +398,7 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
 - **Sender.** `startPushScheduler` runs `sendDuePushes` every 30 seconds. `dueItems` = today's occurrences (Bangkok time) with a time in the last 15 minutes, not ticked. Each announced occurrence is recorded in `reminder_pushes`, so restarts and later rounds never repeat it. One push per device per round, however many items are due. A 404 or 410 from the push service deletes the subscription; other failures leave it.
 - **Service worker.** `client/public/push-sw.js` (loaded with `workbox.importScripts`): shows each pending item with the tag `studyos-<id>-<date>` — the same tag the in-app alert uses, so an open app and a push never show an item twice. It always shows something (browsers require it): a plain "something is due" when offline, and on a 401 it unsubscribes the device and says to sign in. Tapping a notification focuses or opens the app.
 - **Client.** `client/src/push.ts` (`pushState`, `enablePush`, `disablePush`, `syncPush`, `sendTestPush`); controls live in the notifications card on the Reminders screen. `syncPush` runs when the app opens, so the subscription follows the signed-in account, language and time format.
-- **Limits.** The server must be running at the due time (`fly.toml` keeps one machine up). On iPhone and iPad it works only after StudyOS is added to the Home Screen (iOS 16.4 or later). The dev server has no service worker, so this cannot be turned on there.
+- **Limits.** The server must be running at the due time (the Mac mini runs it all the time; `fly.toml` did, until it was removed on 2026-12-03). On iPhone and iPad it works only after StudyOS is added to the Home Screen (iOS 16.4 or later). The dev server has no service worker, so this cannot be turned on there.
 - **Tests.** `server/test/push.test.ts`: the token verifies against the public key; the address allow-list; which items are due; one signed empty push per device, once; dead devices dropped; the service worker's behaviour in a sandbox.
 - **End-to-end check.** `scripts/push-e2e.mjs` drives a real Chrome (throwaway profile) against the built app and Google's push service. Run on 2026-11-14, all seven checks passed: subscribed via the app's button (`fcm.googleapis.com`), the test notification arrived, a reminder made due was shown 18 seconds after the app's tab was closed with the body "5:04 PM · Bring ID card", it was not announced again on later rounds, and turning it off unsubscribed. A first subscription in a fresh browser took about 30 seconds, so the button shows "turning on…" meanwhile.
 
@@ -528,7 +530,9 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
 - **What it is.** `native/android` is the Capacitor Android project beside `native/ios`: the same `capacitor.config.json` (application id `com.patrick.termtrail`, `server.url`), the same `native/www` "cannot connect" page, one `MainActivity` plus three plugins in Java (`native/android/app/src/main/java/com/patrick/termtrail/`). Built with JDK 21 and SDK 36 (target 36, minimum 24). Full notes, decisions and publishing: `docs/ANDROID_APP.md`.
 - **Telling the two apps apart.** `nativePlatform()` in `client/src/native.ts` answers `"ios"`, `"android"` or null (Capacitor's `getPlatform()`; an app that does not say is the iPhone app); `inNativeApp()` is `nativePlatform() !== null`. It reads `globalThis`, so `server/test/nativePlatform.test.ts` can run it. Used only where the apps differ: the busy-times wording and permission path (`CalendarLinks.tsx`), the feed's "Add to iPhone Calendar" button (hidden on Android: nothing answers `webcal://` there), the advice for notifications when closed (`rem.push.native-android`: Chrome instead of Safari). A plugin's presence still decides a feature (`AppSignIn`, `AppCalendar`, `AppDictation`, `AppInk`), as before.
 - **Plugins.** `AppSignInPlugin` (Google sign-in in a Custom Tab, `androidx.browser`): the same `start({ url }) → { url }` contract and the same two limits as `AppSignIn.swift`; the own-site check parses with `java.net.URI` (strict) and refuses `@` and `\`, because `android.net.Uri` reads `https://evil\@termtrail.com/` as termtrail.com; the return is an intent filter for `<applicationId>://signin` on the `singleTask` activity (`handleOnNewIntent`), accepted only while a sign-in is waiting; returning to the app without it (`handleOnResume` after `handleOnPause`) is CANCELLED. The server needs nothing new: `IOS_APP_SCHEME`'s default is both apps' identifier. `AppCalendarPlugin`: `CalendarContract.Instances` with `READ_CALENDAR`; skips Google's Birthdays and a calendar whose name starts with the app's name (Android has no event URL to recognise her own feed by); leaves out free, cancelled and declined events; all-day events are stored as UTC midnights and are moved to the phone's own days. `AppDictationPlugin`: Android's `SpeechRecognizer` (one utterance, partial results, `RECORD_AUDIO`), registered only when `SpeechRecognizer.isRecognitionAvailable`, so the Speak button hides itself elsewhere. No `AppInk`: the web pad.
-- **What `MainActivity` adds to Capacitor.** The splash (`core-splashscreen`, the launcher drawing on the indigo tile); Back = the web view's history, else `moveTaskToBack`; a `DownloadListener` that saves a file from the app's own site through `DownloadManager` with the web view's cookies (a `blob:` file gets a toast); a default-network callback that calls `WebView.setNetworkAvailable` (Android's web view does not track the connection itself: without it `navigator.onLine` stays true offline, the offline page never retries by itself and the web app never shows it is offline). Plain http only in a debug build made with `--server http://…` (`usesCleartextTraffic` manifest placeholder from `-PlocalServer`).
+- **What `MainActivity` adds to Capacitor.** The splash (`core-splashscreen`, the launcher drawing on the indigo tile); Back = the web view's history, else `moveTaskToBack`; a `DownloadListener` that refuses every download with a toast (since 2026-12-02, decision 4(m): the site's own files are saved by the `AppDownload` plugin from a one-time address with no cookie, below); third-party cookies turned off again right after `super.onCreate` (Capacitor's `CapacitorCordovaCookieManager` turns them on while building the bridge; decision 4(g)); the camera's copies of note photos in the app's Pictures folder deleted at a fresh start once a day old (`CameraCopies`); a default-network callback that calls `WebView.setNetworkAvailable` (Android's web view does not track the connection itself: without it `navigator.onLine` stays true offline, the offline page never retries by itself and the web app never shows it is offline). Plain http only in a debug build made with `--server http://…` (`usesCleartextTraffic` manifest placeholder from `-PlocalServer`).
+- **Saving the site's files without her session (decision 4(m)).** `server/src/downloadLinks.ts`: `POST /api/downloads { kind }` (signed in, behind the notice gate) answers `{ path: "/api/dl/<token>", name }`; `GET /api/dl/:token` is public (before sign-in, like `/cal/`), spends the token on the first GET whatever the answer (HEAD only peeks), expires it after two minutes, re-checks that the account exists and builds the file from her data at that moment (so Reset and Delete need no hook), and answers with no cookie, no ETag, `no-store` and `no-referrer`. Tokens are 32 random bytes kept in memory as SHA-256 (at most 5 per account, 2,000 in all), never logged. `DOWNLOADS` lists every kind (today only `studyplan.ics`, built by `studyPlanIcs`, the same bytes as `GET /api/studyplan/ics`). Client: `client/src/appDownload.ts` (`downloadMode`: link / app / update; `saveInApp` refuses anything but `/api/dl/<43 characters>`) and `ServerFileLink` in `components/ServerFile.tsx`, the only place that links to a server file for download. Android: `AppDownloadPlugin.save({ url, name })` accepts only `<server.url>api/dl/<token>` (`java.net.URI`; plain http only for a debug build on the phone's own localhost) and a plain `.ics` name, and enqueues a `DownloadManager.Request` with no header at all. The web view must never fetch a one-time address (it requests a download's address before the listener runs, which would spend it).
+- **Web view metrics.** `android.webkit.WebView.MetricsOptOut` in the manifest; `native/scripts/check-android-manifest.mjs` fails a build whose merged manifest lacks it, allows backup, or (release) allows plain http. Safe Browsing stays on (Android's default).
 - **Differences from the iOS web view.** Android runs the site's service worker, so after one visit the app opens offline with the cached app (the "cannot connect" page shows only when nothing is cached or the site answers with an error); the web view has no Notification or Push API either. Capacitor serves only the error page itself from inside the app, not files beside it, so its icon is a data URI written into the page by `make-icons.mjs`. Edge to edge: Capacitor's `SystemBars` lets the page draw under the bars with `env(safe-area-inset-*)` on WebView 140+, and pads the view on older ones.
 - **Icons.** `make-icons.mjs` writes `drawable/ic_launcher_foreground.xml` (the full mark) and `ic_launcher_monochrome.xml` (the solid one) as vector drawables converted from the SVG paths (groups' `rotate()` become `android:rotation` with a pivot), the PNG icons for Android 7, and `native/android/store/play-icon-512.png`; `brand.test.ts` checks the paths and the name in `values/strings.xml` (kept by `rename-app.mjs`).
 - **Builds.** `native/scripts/android-debug.sh` (unit tests in `PluginRulesTest.java`, debug APK; `--run` makes and boots the emulator "Termtrail" and installs; `--server <url>` shows a local copy, with `adb reverse` for localhost). `android-release.sh` signs an AAB with the owner's upload key from outside the repository (keychain item `termtrail-android-upload`, or asked for), versionCode = UTC `yyDDDHHmm`; it uploads nothing.
@@ -557,7 +561,7 @@ AI ช่วยเรา "ฝึก" ไม่ใช่ "ทำแทน" — �
 
 ## Phase 69 — Summer terms, the real credit limits, a goal that always shows its effect
 - **One answer.** `trailPayload(db, user)` builds everything the trail screen shows (goal, plan, this term, `otherSummers`, `lastSummer`, categories). GET /api/trail sends it; PUT /api/trail/goal saves and sends it too (`{ ok: true, ...payload }`). The screen keeps `pendingGoal` (the change shown on the controls at once), `saving` (dims the verdict and plan, "Re-planning…", `aria-busy`) and `goalFailed` (said in the goal card), and sets its data from the PUT's answer. Requests for the plan are numbered (`latest`); only the newest answer is applied, `inflight` holds the newest and a save awaits it (`settled()`) before unlocking; `load(true)` reports a failure inside the card instead of the full-screen error. A failed PUT re-reads the plan (it may have been saved). `busy` (a goal save or a tick) disables the goal controls, the ticks, Edit courses and the passed list.
-- **No stored answers.** `index.ts` sets `Cache-Control: no-store` on everything under /api before auth; `getJSON` fetches with `cache: "no-store"`. The worker's NetworkFirst copy of /api/today (offline only) is unaffected.
+- **No stored answers.** `index.ts` sets `Cache-Control: no-store` on everything under /api before auth; `getJSON` fetches with `cache: "no-store"`. The worker's NetworkFirst copy of /api/today and /api/flashcards/due is unaffected: it is shown when the network fails OR takes more than 5 seconds, and is hers only (see "สำเนาออฟไลน์" below).
 - **Limits.** `CREDIT_LIMITS = { regular: 22, summer: 9, regularMin: 9 }` (regulation B.E. 2560, cl. 13.4). The goal schema takes 9–22, a multiple of 3 or exactly 22; `trailGoal` reads a stored ceiling of 22 or more as 22 and anything else as the multiple of 3 below it, at least 9; a stored target not after the current term reads as the default. The pacing loop (9, 12 … 21) falls back to the full limit, so 22 is reachable.
 - **Summers switched the other way.** `otherSummers(input)` reruns `buildTrail` with `summers` flipped (and, when the plan starts next term, `firstTerm` re-worked: the summer straight after this term when summers are on) and returns its `achievable` and `earliestTerm`.
 - **Past summers.** `term_offerings` rows for S/67 and S/68 (migration 039, `scripts/import-ru-past-term.mjs`). Every reader of `term_offerings` filters by term, so they never reach a timetable. `lastSummer(db, codes, now)` picks each course's latest summer not after now and groups its sessions back into printed lines (`days` 1–7, start, end, room, kind; `text` when no day was printed), with the exam date and period or the registrar's note.
@@ -724,5 +728,223 @@ The head-to-head review in the private `mock-exam-comparison` folder identifies 
 - ครัว (`server/src/accountReset.ts`, `POST /api/account/reset`) ลบของเธอทุกอย่างในครั้งเดียว (ถ้าพังกลางทาง ไม่มีอะไรถูกลบ): วิชาที่เลือก แผน ผลการเรียน (ผ่าน `results.ts` ที่เดียวตามกฎ) โน้ตและรูป แบบทดสอบ ข้อสอบจำลอง แฟลชการ์ด การเตือน การจองสอบ e-Testing ลิงก์ปฏิทิน (ปิดแบบเดียวกับปุ่ม "ปิดลิงก์ปฏิทิน") อุปกรณ์ที่รับแจ้งเตือน การตั้งค่า แล้วให้โปรไฟล์ใหม่ที่ยังไม่ได้ตั้งค่า แอปจึงพาไปหน้าเลือกสาขาอีกครั้ง
 - สิ่งที่ไม่ลบ: บัญชีที่ใช้เข้าสู่ระบบ (แถว `users` และการเชื่อม Google) กับ session จึงยังเข้าสู่ระบบอยู่; ประวัติการจ่ายเงิน (`subscriptions`) และบันทึกค่าใช้ AI ของเจ้าของ (`ai_usage`); ข้อมูลที่ทุกคนใช้ร่วมกัน (รายวิชา ตารางของมหาวิทยาลัย บทเรียนที่แชร์ ข้อสอบจำลอง)
 - รูปที่เธออัปโหลดถูกลบจากโฟลเดอร์อัปโหลดด้วยชื่อไฟล์เท่านั้น (ไม่มีทางหลุดไปลบที่อื่น) และไม่ลบถ้าโน้ตอื่นยังใช้รูปนั้นอยู่
-- หน้าร้าน (`client/src/accountReset.ts`) ล้างของเธอที่เก็บไว้ในเครื่องนี้ด้วย: โน้ตที่ยังเขียนไม่เสร็จ แบบทดสอบที่ทำค้าง การเตือนที่กำลังเขียน เวลาไม่ว่างจากปฏิทิน การรับแจ้งเตือนของเบราว์เซอร์ แล้วโหลดแอปใหม่ ธีม สี ตัวอักษร รูปแบบเวลา และภาษาเป็นของเครื่อง จึงไม่เปลี่ยน
+- หน้าร้าน (`client/src/accountReset.ts` เรียก `forgetThisDevice` ใน `client/src/deviceData.ts`) ล้างของเธอที่เก็บไว้ในเครื่องนี้ด้วย: โน้ตที่ยังเขียนไม่เสร็จ แบบทดสอบที่ทำค้าง การเตือนที่กำลังเขียน เวลาไม่ว่างจากปฏิทิน การรับแจ้งเตือนของเบราว์เซอร์ แล้วโหลดแอปใหม่ ธีม สี ตัวอักษร รูปแบบเวลา และภาษาเป็นของเครื่อง จึงไม่เปลี่ยน
 - กันลืม: เทสต์ `server/test/accountReset.test.ts` อ่านรายชื่อตารางจากฐานข้อมูลเอง ถ้าวันหน้ามีตารางใหม่ที่มี `user_id` แต่ไม่ได้ลบตอนรีเซ็ต เทสต์จะไม่ผ่าน
+
+## ลบบัญชี, รายชื่อผู้ได้รับเชิญ และระยะเวลาที่เก็บข้อมูล (2026-12-02)
+
+เจ้าของแอปอยากให้ทุกคำสัญญาในนโยบายความเป็นส่วนตัว "จริง" ในโค้ด และมีเทสต์คอยเช็ก
+
+**ลบบัญชี** (การ์ดสีแดงในหน้าตั้งค่า ใต้ "รีเซ็ตบัญชี")
+- กดแล้วแอปถามก่อน (`ConfirmDialog`) โดยแสดงอีเมลของบัญชีนั้น และบอกว่าย้อนกลับไม่ได้ กด "ยกเลิก" แล้วไม่มีอะไรถูกลบ
+- ครัว (`server/src/accountDelete.ts`, `POST /api/account/delete` พร้อม `{ confirm: true }` แบบ JSON เท่านั้น) ใช้ฟังก์ชันเดียว `deleteAccount(db, userId)` ลบในครั้งเดียว (ถ้าพังกลางทาง ไม่มีอะไรถูกลบ): ทุกอย่างที่ "รีเซ็ตบัญชี" ลบ, ประวัติการจ่ายเงิน, แถวของเธอในทุกตารางที่มี `user_id` (อ่านรายชื่อตารางจากฐานข้อมูลเอง ตารางใหม่จึงไม่หลุด), session ของเธอในทุกเครื่อง แล้วจึงลบบัญชีเอง (ชื่อ อีเมล รูป รหัส Google) จากนั้นลบไฟล์ที่เธออัปโหลด แล้วล้างไฟล์ -wal ของฐานข้อมูล
+- ฐานข้อมูลเปิด `secure_delete` (`server/src/db.ts`): แถวที่ถูกลบถูกเขียนทับด้วยศูนย์ เทสต์อ่าน "ไบต์" ของไฟล์ฐานข้อมูลแล้วต้องไม่เจออะไรของเธอเหลือ
+- สิ่งที่ยังอยู่ชั่วคราว: บันทึกค่าใช้จ่าย AI (ตัดการเชื่อมกับเธอแล้ว ลบเมื่อครบ 90 วัน), ลิงก์ปฏิทินเดิมในรูปที่แปลงแล้ว (SHA-256 ไม่ผูกกับใคร ลบเมื่อครบ 180 วัน เพื่อให้ปฏิทินที่ยังติดตามอยู่ว่างเปล่า), ข้อมูลสำรองรายวัน (ลบเมื่อครบ 14 วัน)
+- หน้าร้าน (`client/src/accountDelete.ts`) ให้ครัวลบก่อน ถ้าสำเร็จจึงล้างของในเครื่องนี้ (`forgetThisDevice` ใน `client/src/deviceData.ts`: แบบร่าง เวลาไม่ว่าง การรับแจ้งเตือนของเบราว์เซอร์ สำเนาออฟไลน์ของหน้า "วันนี้" และแฟลชการ์ด) แล้วเปิดหน้าแรกที่บอกว่า "ลบบัญชีของคุณแล้ว"
+- ขอลบทางอีเมล: เจ้าของรัน `server/src/deleteAccountCli.ts` บนเครื่องที่โฮสต์ (ดู `docs/DEPLOY_SUBPATH.md`) เครื่องมือจะแสดงบัญชีทุกบัญชีที่ใช้อีเมลนั้น (แค่จำนวน ไม่แสดงเนื้อหา) ให้พิมพ์อีเมลซ้ำ แล้วใช้ `deleteAccount` ตัวเดียวกัน
+
+**รายชื่อผู้ได้รับเชิญ** (`ALLOWED_EMAILS`)
+- ทุกทางเข้าสู่ระบบ (Google ในเบราว์เซอร์, Google จากแอป iPhone/Android, dev login) ผ่านฟังก์ชันเดียว `signIn` ใน `server/src/auth.ts` ซึ่งเช็กรายชื่อก่อนอ่านหรือเขียนอะไรทั้งนั้น อีเมลที่ไม่อยู่ในรายชื่อจึงไม่สร้างบัญชีและไม่แตะบัญชีเดิม (แม้แต่เวลาเข้าสู่ระบบล่าสุด) หน้าเข้าสู่ระบบบอกว่า "บัญชีนี้ยังไม่ได้รับเชิญ"
+- โค้ดใช้ครั้งเดียวของแอป ถ้าบัญชีถูกลบไปแล้วระหว่างนั้น จะใช้ไม่ได้
+- บันทึกการเข้าสู่ระบบไม่มีรหัสบัญชี และการถาม "ฉันคือใคร" (`/api/auth/me`) ไม่ถูกบันทึกอีกต่อไป
+
+**ระยะเวลาที่เก็บ** (`server/src/retention.ts` ทำงานทุกชั่วโมงบนเซิร์ฟเวอร์จริง)
+- บัญชีที่ไม่มีใครเข้าสู่ระบบมา 2 ปี (และไม่มี session ที่ยังใช้ได้) ถูกลบด้วย `deleteAccount` ตัวเดียวกัน ถ้าไม่มีใครเข้าสู่ระบบเลยเกิน 45 วัน งานนี้จะหยุดไว้ก่อน เพราะนาฬิกาเครื่องอาจผิด (กันการลบทุกบัญชีโดยไม่ตั้งใจ)
+- บันทึกค่าใช้จ่าย AI ลบเมื่อครบ 90 วัน, ลิงก์ปฏิทินที่ยกเลิกแล้วลบเมื่อครบ 180 วัน
+- ข้อมูลสำรอง (`server/src/backup.ts`): ทุกไฟล์ในโฟลเดอร์ backups ลบเมื่อครบ 14 วัน ไม่ว่าชื่ออะไร และเก็บสำเนารายวันไว้ไม่เกิน 14 ชุด ไม่ลบฐานข้อมูลจริงเด็ดขาด สำเนารายวันทำด้วย `VACUUM INTO` (ตั้งแต่ 2026-12-03 เดิมใช้ `db.backup()` ที่คัดลอกทุกหน้ารวมพื้นที่ว่าง) จึงมีแค่แถวที่ยังอยู่ ไม่มีเศษของสิ่งที่ลบหรือล้างไปแล้ว เขียนเป็นชื่อชั่วคราว `.partial` ก่อน แล้วจึงเปลี่ยนชื่อ
+- บันทึกของเซิร์ฟเวอร์ (`server/src/logRetention.ts`, ต้องตั้ง `LOG_DIR`): ทุกชั่วโมงย้ายเนื้อหาไปไฟล์ที่มีวันที่ในชื่อ แล้วลบไฟล์ที่อายุครบ 89 วัน จึงไม่มีบรรทัดไหนอยู่เกิน 90 วัน
+
+## AI ต้องได้รับความยินยอม และใช้ DeepSeek อย่างเดียว (2026-12-02)
+
+เจ้าของแอปตัดสินใจ: ก่อนส่งอะไรของนักศึกษาไปให้ AI ครั้งแรก ต้องบอกเธอก่อนและให้เธอเลือก "ใช้" หรือ "ไม่ใช้" และ "เซิร์ฟเวอร์" ต้องเป็นคนบังคับ ไม่ใช่แค่หน้าจอ
+
+**ประตูเดียวออกไปหา AI** (`server/src/ai.ts`)
+- ทุกคำขอที่มีเนื้อหาของนักศึกษา (สรุปโน้ต อ่านรูปและเอกสาร อ่านลายมือ วางโน้ตข้างสรุป สร้างข้อสอบ ตรวจคำตอบ แนะนำบท อ่านข้อสอบเก่า) ต้องผ่าน `aiText` หรือ `aiChatCompletions` ซึ่งต้องบอกว่า "ของใคร" (`{ db, userId }`) แล้วเช็กความยินยอม "ตอนกำลังจะส่ง" ถ้ายังไม่ได้ยินยอม ไม่ส่งอะไรเลย (งานที่ต่อคิวไว้ก่อนเธอกดปิดก็ไม่ถูกส่ง)
+- ไม่มีไฟล์อื่นสร้าง client ของ AI หรือเรียกเครือข่ายเองได้ (เทสต์ `aiGateway.test.ts` เช็ก) ไม่มีฟังก์ชันที่ข้ามการเช็กความยินยอมถูก export ออกไป
+- รูปทุกรูปที่ส่งไปถูกล้างข้อมูลแฝงก่อน (ตำแหน่ง GPS วันเวลา กล้อง ความเห็นในไฟล์) ด้วย `aiImage` ซึ่งอ่านจาก "ไบต์" ของไฟล์เองด้วย เพราะ sharp ไม่บอกทุกอย่าง (เช่น comment ใน JPEG) รูปที่ไม่มีอะไรแฝงส่งไปเหมือนเดิมทุกไบต์ รูปที่อ่านไม่ออกจะไม่ถูกส่ง
+- AI ไปที่ DeepSeek เท่านั้น ไม่มี Anthropic สำรองแล้ว (`env.ts`): บนเซิร์ฟเวอร์จริง `DEEPSEEK_BASE_URL` ต้องเป็น `https://api.deepseek.com` เท่านั้น (ที่อยู่ในเครื่องนี้ใช้ได้เฉพาะเมื่อตั้ง `AI_LOCAL_STANDIN=1` ด้วย และเซิร์ฟเวอร์เตือนทุกครั้งที่เริ่ม) ไม่อย่างนั้น AI ปิดและเซิร์ฟเวอร์แจ้งตอนเริ่ม; ไลบรารีไม่ส่งซ้ำเอง (`maxRetries: 0`) aiText ลองใหม่เองโดยเช็กความยินยอมก่อนทุกครั้ง และไม่อ่าน `ANTHROPIC_LOG` / `ANTHROPIC_CUSTOM_HEADERS` ไลบรารี `@anthropic-ai/sdk` ยังใช้อยู่ แต่เป็นแค่ตัวคุยกับ API ของ DeepSeek ที่หน้าตาเหมือนของ Anthropic
+
+**คำตอบของเธอ** (`server/src/aiConsent.ts`, ตาราง `ai_consent` migration 062)
+- เก็บว่าใช่หรือไม่ เวอร์ชันของข้อความที่เธออ่าน เวลาที่ตอบ เวลาที่กดใช้ และเวลาที่กดปิด ไม่เก็บ IP หรือเครื่อง
+- ถ้าข้อความประกาศเปลี่ยน (`AI_CONSENT_VERSION` ขึ้น) คนที่เคยตอบ "ใช้" กับข้อความเก่าจะถูกถามใหม่ ระหว่างนั้น AI ปิด
+- รีเซ็ตบัญชีลบคำตอบ (ถูกถามใหม่เหมือนบัญชีใหม่) ลบบัญชีก็ลบไปด้วย
+- บัญชีเดิมทุกบัญชีเริ่มที่ "ยังไม่ได้ถาม" AI จึงปิดสำหรับทุกคนจนกว่าแต่ละคนจะกด "ใช้ AI"
+
+**สามชั้น**
+1. ประตู (`ai.ts`): ไม่ยินยอม = ไม่ส่ง
+2. เส้นทาง: ปุ่ม AI ที่เธอกดเอง ตอบ 403 `AI_CONSENT_REQUIRED`; งาน AI ที่ทำเอง (สรุปตอนบันทึก อ่านรูปในโน้ตบรรยาย อ่านลายมือ วางโน้ตข้างสรุป อ่านหน้าสแกน) ข้ามไปเงียบ ๆ ลายมือที่รออยู่จะถูกอ่านเมื่อเธอเปิดอีกครั้งหลังกดใช้
+3. เทสต์ (`aiConsent.test.ts`): ใช้เส้นทางจริงทุกเส้นกับ fetch ปลอมที่จดทุกคำขอ นักศึกษาที่ไม่ยินยอม = ไม่มีคำขอออกไปเลยแม้แต่ครั้งเดียว และเพื่อพิสูจน์ว่าเทสต์ไม่ได้ผ่านเพราะไม่มีอะไรเกิด ก็รันซ้ำกับคนที่ยินยอม ทุกเส้นต้องไปถึง DeepSeek
+
+**หน้าจอ** (`client/src/components/AiConsent.tsx`)
+- ประกาศ: ส่งอะไร ไปที่ไหน (DeepSeek บริษัทที่เซิร์ฟเวอร์อยู่นอกประเทศไทย) เพื่ออะไร ไม่บังคับ ปิดได้ที่ ตั้งค่า → AI ช่วยเรียน และถ้าอายุต่ำกว่า 20 ปี ให้พ่อแม่หรือผู้ปกครองอ่านด้วย ปุ่ม "ไม่ใช้ AI" กับ "ใช้ AI" หน้าตาเท่ากัน
+- ถามตอนที่ต้องใช้จริง: ตอนบันทึกโน้ตหรือลายมือครั้งแรก และตอนกดปุ่ม AI (ถ้าเซิร์ฟเวอร์ตอบ 403 แอปจะแสดงประกาศ แล้วลองอีกครั้งถ้าเธอกดใช้)
+- ตั้งค่า → AI ช่วยเรียน: สวิตช์เดียว ปิดได้ในแตะเดียว เปิดต้องอ่านประกาศก่อน
+- คำตอบอยู่ในหน่วยความจำของแอปกับบนเซิร์ฟเวอร์เท่านั้น ไม่เก็บในเครื่อง
+
+**สคริปต์ออฟไลน์**: คำบรรยายที่นักศึกษานำเข้าเอง (`lecture_transcripts`) ห้ามสคริปต์ใดอ่านหรือส่งให้ AI `scripts/lecture-quiz-bank.py` เปิดฐานข้อมูลผ่าน `connect()` ที่ติดตั้งตัวกั้นของ SQLite ไว้ (อ่านตารางนั้นไม่ได้ ยกเว้นคอลัมน์รหัสที่ foreign key ต้องใช้) เทสต์ `privateTranscripts.test.ts` เช็กทั้งโค้ดและตอนรันจริง
+
+
+## นโยบายความเป็นส่วนตัว หน้าลบบัญชี และประกาศที่ต้องอ่านก่อนใช้ (2026-12-02)
+
+เจ้าของแอปตัดสินใจ: มีหน้านโยบายความเป็นส่วนตัวและหน้า "วิธีลบบัญชี" ที่ใครก็เปิดอ่านได้ (ไม่ต้องเข้าสู่ระบบ) เป็นภาษาไทยและอังกฤษ มีลิงก์ไปหาในทุกที่ที่สำคัญ และนักศึกษาต้องเห็น "ประกาศ" ฉบับสั้นตอนเข้าสู่ระบบครั้งแรก และทุกครั้งที่นโยบายเปลี่ยนเวอร์ชัน
+
+**ข้อความอยู่ที่เดียว** (`client/src/legal/`)
+- `privacy.th.md` / `privacy.en.md` (นโยบาย), `delete-account.th.md` / `.en.md` (วิธีลบบัญชี), `notice.th.md` / `.en.md` (ประกาศฉบับสั้น) และ `changes.*.md` (อะไรเปลี่ยน ใช้เฉพาะตอนนโยบายเปลี่ยน) เขียนด้วย Markdown แบบเล็ก ๆ ใช้ `{app}` แทนชื่อแอป และ `{version}` แทนวันที่ของฉบับ
+- มีตัวอ่านตัวเดียว `legalDoc.ts` ซึ่ง "เข้มงวด": ถ้าเจอ `[ช่องว่างให้กรอก]`, `{ชื่อที่ไม่รู้จัก}`, TODO, HTML, หรือลิงก์ที่ไม่ใช่ https / mailto / หน้าของเว็บนี้ จะ error ทันที ทั้งตอนเทสต์และตอน build จึงไม่มีทางที่ข้อความร่างจะหลุดไปถึงนักศึกษา
+- ตอน `npm run build` ปลั๊กอิน `legalPages()` ใน `client/vite.config.ts` สร้างหน้า HTML ธรรมดา 4 หน้า: `/privacy/`, `/privacy/en/`, `/delete-account/`, `/delete-account/en/` ไม่มี JavaScript ไม่โหลดอะไรจากเว็บอื่นเลย (ไม่มีรูป ไม่มีฟอนต์ของ Google ใช้ฟอนต์ของเครื่อง) อ่านได้ทั้งโหมดสว่างและมืด (สีตัวอักษรอย่างน้อย 4.5:1) เซิร์ฟเวอร์เสิร์ฟด้วย `express.static` (พิมพ์ `/privacy` ไม่มี / ท้าย จะถูกส่งต่อไป `/privacy/`) และ service worker เก็บสำเนาไว้ ใน `index.html` มีลิงก์ทั้ง 4 หน้าใน `<noscript>` ด้วย
+- ในแอป ข้อความเดียวกันแสดงใน "แผ่น" ที่เลื่อนขึ้นมาทับหน้าจอ (`components/LegalDoc.tsx`: `LegalSheet`, `PolicyLink`) เพื่อไม่ให้หลุดจากสิ่งที่กำลังทำ
+
+**เวอร์ชัน** (`client/src/legal/policy.ts`)
+- `POLICY_HISTORY`: แต่ละฉบับมีชื่อเป็นวันที่มีผล (ฉบับแรก 2026-12-07), วันที่ประกาศล่วงหน้า และลายนิ้วมือ (sha256) ของข้อความ ถ้าใครแก้ข้อความ เทสต์ไม่ผ่านจนกว่าจะ "ตัดสินใจ": เปลี่ยนความหมาย = ฉบับใหม่ ต้องประกาศในแอปล่วงหน้าอย่างน้อย 7 วัน (`UPCOMING_CHANGE` ทำให้มีแถบแจ้งในแอปจนถึงวันนั้น), แก้คำผิดเฉย ๆ = อัปเดตลายนิ้วมือ
+- `POLICY_STATUS`: ยังเป็น `"interim"` ข้อความฉบับเต็มเขียนแล้ว (2026-12-02) แต่เจ้าของต้องอ่าน และทำตามรายการตรวจใน `docs/PRIVACY_POLICY_DRAFT.md` ก่อน (เช่น เปิด "Always Use HTTPS" และปิด Web Analytics ใน Cloudflare เปิด FileVault) แล้วจึงเปลี่ยนเป็น `"final"` เอง ระหว่างนี้ `deploy/update.sh` ไม่ยอม deploy, ตอน build มีคำเตือน และเซิร์ฟเวอร์จริงเตือนตอนเริ่ม
+- เซิร์ฟเวอร์มีสำเนา `POLICY_VERSION` และ `POLICY_STATUS` ใน `server/src/privacyNotice.ts` เทสต์เช็กว่าตรงกัน
+
+**ประกาศ และการบังคับที่เซิร์ฟเวอร์**
+- ตาราง `privacy_notice_acks` (migration 063): เธออ่านฉบับไหน ภาษาอะไร เมื่อไร (เก็บครั้งแรกเท่านั้น) ไม่เก็บ IP หรือเครื่อง รีเซ็ตบัญชีไม่ลบ (เป็นบันทึกว่าเธอได้รับแจ้งอะไร) ลบบัญชีก็ลบไปด้วย
+- `/api/auth/me` บอก `notice_ok` (อ่านฉบับปัจจุบันแล้วหรือยัง) และ `notice_seen` (ฉบับล่าสุดที่เคยอ่าน)
+- `noticeGate()` อยู่ต่อจาก `requireAuth` ทันทีใน `index.ts`: ถ้ายังไม่ได้อ่านฉบับปัจจุบัน ทุกเส้นทางที่ต้องเข้าสู่ระบบตอบ 403 `PRIVACY_NOTICE_REQUIRED` ยกเว้น `NOTICE_EXEMPT`: อ่าน/รับทราบประกาศ, ลบบัญชี (ออกไปได้เสมอโดยไม่ต้องยอมรับนโยบายใหม่), ปิดการแจ้งเตือน และการเตือนของเธอเองที่ service worker ถามตอนมี push (การเตือนสอบจะได้ไม่หาย) ส่วน `/api/auth/*` (เข้าสู่ระบบ ออกจากระบบ) อยู่ก่อนด่านอยู่แล้ว
+- `POST /api/privacy/notice` รับเฉพาะฉบับปัจจุบัน (หน้าเก่าที่ยังเปิดค้างอยู่ได้ 409 แล้วแอปโหลดใหม่) และรับเฉพาะ JSON
+
+**หน้าจอ**
+- `components/PrivacyNotice.tsx` แสดงก่อนหน้าเลือกสาขาและก่อนทุกหน้า: ประกาศฉบับสั้น บรรทัด "ถ้าอายุต่ำกว่า 20 ปี" ปุ่มอ่านนโยบายฉบับเต็ม ปุ่ม "อ่านแล้ว ไปต่อ" และทางออก: ออกจากระบบ หรือ "ลบบัญชีของฉัน" (ยืนยันแบบเดียวกับในตั้งค่า) ไม่ใช่การขอความยินยอม (เรื่อง AI ถามแยกตอนต้องใช้จริง)
+- ถ้านโยบายเปลี่ยนระหว่างที่แอปเปิดอยู่ (เซิร์ฟเวอร์ตอบ 403 → `api.ts` ส่งสัญญาณ `NOTICE_REQUIRED`) ประกาศจะ "ทับ" แอปไว้ แทนที่จะปิดแอป สิ่งที่ทำค้างจึงไม่หาย
+- ลิงก์: ใต้ปุ่มเข้าสู่ระบบ (พร้อมบอกว่า Google ส่งอะไรให้เราตอนเข้าสู่ระบบ), ท้ายหน้าแรก (บรรทัด "แอปอิสระ" ลิงก์นโยบาย หน้าลบบัญชี และอีเมลติดต่อ), เมนูบัญชี, หน้าเลือกสาขา, ตั้งค่า → ความเป็นส่วนตัว (บอกว่าอ่านฉบับไหนไปเมื่อไร) และในประกาศ AI
+- สคริปต์ที่เข้าสู่ระบบด้วย dev login (`landing-shots.mjs`, `push-e2e.mjs`, `play-shots.mjs`) กดรับทราบประกาศให้ด้วย
+
+**เทสต์**: `legalPages.test.ts` (ข้อความครบ ไม่มีช่องว่างให้กรอก ไทย/อังกฤษตรงกัน ตัวเลขทุกตัวที่สัญญาไว้ตรงกับ `RETENTION` ในโค้ด ชื่อปุ่มในขั้นตอนลบตรงกับปุ่มจริง เวอร์ชันและลายนิ้วมือ หน้าที่ build ไม่โหลดอะไรจากเว็บอื่น ลิงก์อยู่ครบทุกที่), `privacyNotice.test.ts` (เข้าสู่ระบบจริงด้วย dev login แล้วเช็กด่าน: ก่อนอ่านตอบ 403, ลบบัญชีได้, หลังอ่านเปิดหมด, ฉบับเก่าถูกปฏิเสธ), กรณีใหม่ใน `signIn.test.ts` (service worker ไม่ตอบ `/privacy` ด้วยแอป)
+
+## ไฟล์ที่อัปโหลด ข้อมูลแฝงในรูป การลบโน้ต และความสะอาดของฐานข้อมูล (2026-12-02)
+
+เจ้าของแอปตัดสินใจ (ข้อ 4(b)–(e)): สิ่งที่ลบแล้วต้องหายจริง ทั้งไฟล์และในฐานข้อมูล และรูปที่เก็บต้องไม่มีตำแหน่งที่ถ่ายหรือข้อมูลแฝงอื่น
+
+**รูปทุกรูปผ่านไฟล์เดียว** (`server/src/storedImages.ts`)
+- ก่อนเก็บ ลบ "ข้อมูลแฝง" ออก: ตำแหน่ง GPS วันเวลา กล้อง (EXIF) XMP IPTC ความเห็นในไฟล์ และอะไรที่ต่อท้ายรูป (บางโทรศัพท์ซ่อนวิดีโอสั้นหรือรูปที่สองไว้ตรงนั้น) เหลือแค่พิกเซลกับข้อมูลสี
+- รูปในโน้ต: ทำใหม่ด้วย sharp (`notePhoto`) ซึ่งไม่เขียนข้อมูลแฝงเลย
+- หน้าลายมือ และหมึกของเครื่องหมายบนสรุปบรรยาย: ลบข้อมูลแฝงโดย "ไม่แตะพิกเซล" (`stripImageMetadata` ตัดส่วนหัวที่ไม่ใช่ภาพออกทีละไบต์) เพราะตำแหน่งเส้นปากกาเก็บแยกไว้
+- รูปที่อัปโหลดเป็นเอกสาร (`documentPicture`): JPEG/PNG ที่ตั้งตรงอยู่แล้ว ลบข้อมูลแฝงโดยไม่แตะพิกเซล; รูปที่กล้องเก็บแบบตะแคง หมุนให้ตรงแล้วทำใหม่; WEBP และ HEIC/HEIF แปลงเป็น JPEG แล้วลบไฟล์ต้นฉบับ (HEIC จาก iPhone ที่เซิร์ฟเวอร์นี้อ่านไม่ได้ ถูกปฏิเสธพร้อมข้อความ)
+- ผลลัพธ์ทุกรูปถูกตรวจซ้ำด้วย `hasHiddenDetails` ก่อนเขียน ถ้ายังเหลืออะไร ไม่เก็บ ตัวตรวจเดียวกันนี้ใช้ใน `ai.ts` ก่อนส่งรูปให้ AI
+- PDF และไฟล์ข้อความเก็บตามที่อัปโหลด (ข้อมูลของ PDF เองและรูปข้างใน PDF ยังอยู่)
+
+**ทะเบียนไฟล์ที่เดียว** (`server/src/uploadFiles.ts`)
+- `UPLOAD_COLUMNS` คือทุกคอลัมน์ที่ชี้ไปที่ไฟล์ (`notes.image_paths`, `materials.file_path`, `material_pages.image_path`) ทุกการลบ (โน้ต รูปในโน้ต เอกสาร รีเซ็ต ลบบัญชี) ใช้ฟังก์ชันในไฟล์นี้ ลบตามชื่อไฟล์เท่านั้น ในโฟลเดอร์อัปโหลดเท่านั้น และไม่ลบไฟล์ที่ยังมีแถวอื่นใช้อยู่
+- อัปโหลดเอกสาร (`materials.ts`): รับเฉพาะ PDF, JPG, PNG, WEBP, HEIC, TXT (ไฟล์ข้อความต้องเป็นข้อความจริง) ไฟล์ที่ถูกปฏิเสธหรือผิดพลาดถูกลบก่อนตอบ ไฟล์ที่รับไว้ได้ชื่อของเราเอง (`mat_<uuid>`) ไม่ใช่ชื่อที่เธอตั้ง
+- ลบเอกสาร: ลบไฟล์ รูปแต่ละหน้า (รวมรูปที่การอ่านค้างไว้) ข้อความที่อ่านได้ และข้อสอบกับคำถามควิซที่ทำจากเอกสารนี้อย่างเดียว บทของวิชายังอยู่ การอ่านเอกสารที่กำลังทำอยู่หยุดเมื่อเอกสารถูกลบ
+- ลบบทเรียน (chapter): ลบได้เฉพาะของตัวเอง คำถามและงานในแผนอ่านที่อยู่ในบทนั้นยังอยู่ แค่ไม่มีบท
+- กวาดไฟล์ (`runUploadSweep`, ทุกชั่วโมงใน `retention.ts`): ลบไฟล์ที่ไม่มีแถวไหนใช้และไม่มีใครแตะมาแล้ว 1 วัน วันแรกหลังอัปเดตแค่นับ ไม่ลบ ไม่ลบอะไรเลยถ้าฐานข้อมูลกับโฟลเดอร์ดูไม่เข้าคู่กัน `UPLOAD_SWEEP=off` ปิดไว้ตอนกู้ฐานข้อมูลเก่า
+
+**ลบโน้ต** (`notes.ts` `deleteNote`): ลบได้แม้มีควิซที่ทำจากโน้ตนั้น (เดิมล้มเพราะ foreign key) ลบรูป การอ่านลายมือ และคำถามควิซที่ทำจากโน้ตนี้อย่างเดียว พร้อมคำตอบ บัตรทบทวน และประวัติทบทวน ในธุรกรรมเดียว ควิซทั้งวิชาที่ทำจากหลายโน้ตไม่ผูกกับโน้ตไหน (`quiz.ts`) จึงยังอยู่
+
+**ฐานข้อมูล**
+- `secure_delete` เปิดใน `openDb`: แถวที่ลบถูกเขียนทับด้วยศูนย์
+- ครั้งเดียวตอนเริ่มเซิร์ฟเวอร์ครั้งแรกหลังอัปเดต (`dbMaintenance.ts` `vacuumOnce`, ก่อนตอบใคร): เช็กที่ว่าง (สามเท่าของฐานข้อมูลรวม `-wal` บวก 200 MB) ทำสำเนา `backups/before-vacuum-<เวลา>.db` (ด้วย VACUUM INTO แล้วตรวจสำเนา) แล้ว VACUUM สร้างไฟล์ใหม่ เพื่อให้แถวที่ลบก่อนเปิด secure_delete หายจากไฟล์ด้วย สำเนาถูกลบเมื่อครบ 14 วันเหมือนทุกไฟล์ใน backups/ บันทึกว่าทำแล้วในตาราง `settings` ถ้าตอนเปิดทำไม่ได้ (ที่ไม่พอ หรือล้มเหลว) งานรายชั่วโมงลองใหม่ (`retention.ts` `runHourly`) และครั้งที่ล้มเหลวไม่ทิ้งสำเนาไว้
+- รูปที่เก็บไว้ก่อนอัปเดต ถูกล้างข้อมูลแฝงครั้งเดียว (`cleanStoredImagesOnce`) ชื่อไฟล์เดิม แถวยังชี้ถูกที่
+
+**เทสต์**: `storedImages.test.ts`, `uploadFiles.test.ts`, `noteDelete.test.ts`, `dbHygiene.test.ts` (มีตัวควบคุมที่แสดงว่าถ้าไม่แก้ ข้อมูลยังอยู่จริง), `storageWiring.test.ts` (ไฟล์ใหม่ที่เขียนไฟล์หรือแตะโฟลเดอร์อัปโหลดต้องเพิ่มชื่อในเทสต์โดยตั้งใจ) และกรณีใหม่ใน `lectureAnnotations.test.ts`
+
+## สำเนาออฟไลน์ ฟอนต์ ตำแหน่งในแผนที่ ข้อความเรื่องปฏิทิน (2026-12-02)
+
+เจ้าของแอปตัดสินใจ (ข้อ 4(a), (i), (j), (k), (l)): ของที่แอปเก็บไว้ในเครื่องต้องเป็นของเจ้าของบัญชีเท่านั้น ไม่มีอะไรไปขอ Google ตอนโหลดฟอนต์ และทุกอย่างที่แอปอ่านหรือส่ง ต้องบอกก่อน
+
+**สำเนาออฟไลน์** (`client/src/offlineCopy.ts`)
+- service worker เก็บหน้า "วันนี้" และแฟลชการ์ดที่ถึงกำหนดไว้ในแคช `studyos-api` (`RUNTIME_CACHE`) แล้วแสดงเมื่อเน็ตหลุด หรือเมื่อรอเกิน 5 วินาที แคชจำตามที่อยู่อย่างเดียว ไม่รู้ว่าเป็นของใคร
+- ลบทิ้งเมื่อ: ออกจากระบบ (`client/src/signOut.ts`) รีเซ็ตหรือลบบัญชี (`forgetThisDevice`) เซิร์ฟเวอร์ตอบ 401 และ "ก่อนหน้าจอของเธอโหลด" เมื่อคนที่เข้าสู่ระบบไม่ใช่บัญชีล่าสุดของเครื่องนี้ (`setOfflineOwner` ใน `refreshUser` ของ `App.tsx`; เครื่องจำเจ้าของไว้ที่ `studyos.offlineOwner`) ถ้า "ฉันคือใคร" ตอบว่าไม่มีใคร (เช่นลบบัญชีจากเครื่องอื่น) ก็ลบเหมือนกัน
+- ลบทุกแคช ยกเว้นไฟล์ของแอปเอง (precache ของ Workbox ซึ่งเหมือนกันทุกคน) แคชที่เพิ่มทีหลังจึงโดนลบด้วย ถ้า Cache Storage ค้าง จะเลิกรอใน 2 วินาที
+- ชั้นที่สอง: ทุกคำตอบของ /api ที่เข้าสู่ระบบแล้วมีหัว `X-Account` (`server/src/accountHeader.ts`) ซึ่งติดไปกับสำเนาในแคชด้วย `api.ts` ไม่ยอมแสดงคำตอบที่เป็นของบัญชีอื่น ลบสำเนา แล้วกลับไปหน้าเข้าสู่ระบบ
+- กลับกัน: ทุกคำขอจาก `api.ts` บอกว่าหน้านี้เป็นของบัญชีไหน (`X-Expect-Account`) ถ้าไม่ตรงกับบัญชีที่เข้าสู่ระบบในเบราว์เซอร์ตอนนี้ (แท็บที่เปิดค้างไว้ขณะอีกคนเข้าสู่ระบบในแท็บอื่น) เซิร์ฟเวอร์ตอบ 409 `OTHER_ACCOUNT` ก่อนเส้นทางใดจะทำงาน จึงไม่มีอะไรถูกบันทึกเข้าบัญชีของอีกคน (ยกเว้น `/auth/*` และคำขอที่ไม่มีหัวนี้ เช่น รูป)
+- ถ้าอีกคนเข้าสู่ระบบในหน้าเดิมโดยไม่ได้โหลดใหม่ (หลัง 401 แล้วเข้าด้วยแอปหรือ dev login) หน้าจะโหลดใหม่ทั้งหน้า ไม่ให้อะไรที่ค้างในหน่วยความจำของคนก่อนโผล่มา
+- ออกจากระบบตอนไม่มีเน็ต: แอปไม่แกล้งทำว่าออกแล้ว (เซิร์ฟเวอร์ยังจำเซสชันอยู่) บอกว่า "ออกจากระบบไม่สำเร็จ ต่ออินเทอร์เน็ตแล้วลองใหม่"
+- ข้อสอบจำลองแบบเก่าไม่เขียนคำตอบลงเครื่องอีกแล้ว (เดิมเขียนแต่ไม่เคยอ่าน และไม่ผูกกับบัญชี) ของเก่าที่ค้างถูกลบ
+
+**ฟอนต์** (`client/src/fonts.ts`): ทั้ง 8 แบบมากับแอป (แพ็กเกจ Fontsource สัญญาอนุญาต OFL, สัญญาอยู่ที่ `client/public/licenses/fonts/`) ไม่มีการขอไปที่ fonts.googleapis.com หรือ fonts.gstatic.com `index.html` มี Content-Security-Policy ที่ไม่ยอมโหลดฟอนต์จากเว็บอื่น
+
+**แผนที่**: ใต้ปุ่ม "เส้นทางเดินไปตึกนี้" มีบรรทัดบอกก่อนแตะว่าตำแหน่งจะถูกส่งให้ Google Maps (หรือ ถ้าไม่มีแผนที่ในแอป ว่าปุ่มเปิด Google Maps ซึ่งอาจใช้ตำแหน่งตามสิทธิ์ที่ให้ไว้) ตำแหน่งถูกอ่านหลังแตะเท่านั้น
+
+**"ฉันคือใคร"** (`/api/auth/me`) ไม่เขียนอะไรลงบันทึกของเซิร์ฟเวอร์
+
+**ปฏิทิน**: ก่อนปุ่มเชื่อมต่อ บอกตรง ๆ ว่าแต่ละแบบอ่านอะไร (`busy.readsIphone`, `busy.readsAndroid`, `busy.readsGoogle`) และว่าเวลาไม่ถูกบันทึกหรือส่งไปเซิร์ฟเวอร์ ข้อความขอสิทธิ์ของ iPhone (`Info.plist`) ก็แก้ให้ตรง (มีผลกับแอป iPhone รุ่นถัดไป)
+
+**เทสต์**: `offlineCopy.test.ts` (ลบเมื่อไร ลบอะไร ไม่แสดงคำตอบของบัญชีอื่น ลำดับตอนออกจากระบบ), `fontsSelfHosted.test.ts` (ไม่มีที่อยู่ฟอนต์ของ Google ในโค้ดและในแอปที่ build แล้ว ทุกตัวเลือกมีไฟล์ของตัวเอง สัญญา OFL), `directionsNotice.test.ts`, `authMeQuiet.test.ts`, `busyTimesWording.test.ts` (ทุกช่องที่ปลั๊กอินปฏิทินอ่าน ต้องมีคำบอกในข้อความ ถ้าปลั๊กอินอ่านเพิ่ม เทสต์ไม่ผ่านจนกว่าข้อความจะบอก)
+
+## แก้ตามผลตรวจความเป็นส่วนตัว (2026-12-02, worktree `privacy` ยังไม่ได้ deploy)
+
+**อัปเดตเว็บ (`deploy/update.sh`)**: เช็กว่านโยบายเป็นฉบับจริง ("final") จากสิ่งที่ fetch มาก่อนเปลี่ยนโค้ดบนเครื่อง, fast-forward แล้วรันสคริปต์ตัวใหม่, build ลง `client/dist.next` (เว็บเดิมยังทำงาน), รันเทสต์, แล้วค่อยสลับเข้าและรีสตาร์ต ถ้าพังตรงไหนก็คืนของเดิมทั้งหมด ครั้งแรกต้องรันตัวใหม่จากที่ fetch มา (`docs/DEPLOY_SUBPATH.md`) เทสต์ `deployUpdate.test.ts` รันสคริปต์จริงกับ git ชั่วคราว
+
+**เซิร์ฟเวอร์ไม่ขอประกาศที่ยังไม่จริง**: `noticeState` ใน `privacyNotice.ts` บนเซิร์ฟเวอร์จริงจะถามและบันทึกการรับทราบก็ต่อเมื่อข้อความเป็น "final" และแอปที่ส่งให้ (`client/dist/build-policy.json`) build จากข้อความเดียวกัน ไม่อย่างนั้นไม่ถามใคร ไม่บันทึก (POST ตอบ 503 `NOTICE_NOT_PUBLISHED`) การรับทราบเก็บลายนิ้วมือ (sha256) ของข้อความที่เห็นด้วย เปลี่ยนคำแม้แต่ตัวเดียวก็ถามใหม่ หน้าเก่าที่ข้อความไม่ตรงกับเซิร์ฟเวอร์จะโหลดใหม่ก่อนแสดง (ครั้งเดียวต่อฉบับ) ไฟล์ใน `/assets/` ที่ไม่มีแล้วตอบ 404 การถอน AI ทำได้จากหน้าประกาศโดยไม่ต้องรับทราบก่อน
+
+**AI**: ไลบรารีไม่ส่งซ้ำเอง (`maxRetries: 0`) aiText ลองใหม่เองโดยเช็กความยินยอมก่อนทุกครั้ง ไม่อ่าน `ANTHROPIC_LOG` / `ANTHROPIC_CUSTOM_HEADERS` บนเซิร์ฟเวอร์จริงรับเฉพาะ `https://api.deepseek.com` (ที่อยู่ในเครื่องต้องมี `AI_LOCAL_STANDIN=1`) ประวัติคำตอบทุกครั้งเก็บใน `ai_consent_events` (เก็บไว้ตอน Reset) `ai_usage` ทุกแถวไม่ผูกกับใครแล้ว (migration 064) การอ่านหน้าวาดหยุดทันทีเมื่อโน้ตถูกลบ ฝั่งแอป: อ่านสถานะ AI ใหม่เมื่อโหลดไม่ได้/กลับมาที่หน้าต่าง/ออนไลน์ ไม่ถามซ้ำทุกคำตอบหลังเธอตอบ "ไม่" และไม่ถามบนเซิร์ฟเวอร์ที่ไม่มี AI
+
+**ลบแล้วต้องหายจริง**: สำเนาโน้ตรวม (`automatic_lecture_notes`, `created_lecture_notes`) ที่ไม่ตรงกับโน้ตปัจจุบันถูกล้างทันที; บันทึก log ตั้งชื่อตามวันของบรรทัดเก่าที่สุด; ล้างข้อมูลแฝงในรูปเก่าต้องครบก่อนจึงจะนับว่าเสร็จ (ลองซ้ำ 5 ครั้งแล้วลบไฟล์ที่อ่านไม่ได้); ไฟล์อัปโหลดที่ถูกอ้างถึงในคอลัมน์อื่นไม่ถูกกวาดทิ้ง (`uploadNamesElsewhere`); บันทึกการลบ (`deletionJournal.ts`, ไฟล์ข้างฐานข้อมูล, เก็บ 15 วัน) ทำให้การกู้ backup ไม่ดึงบัญชีที่ลบไปแล้วหรือ AI ที่ปิดไปแล้วกลับมา; Reset เพิ่ม `users.data_epoch` สำเนาออฟไลน์บนเครื่องอื่นของเธอจึงถูกลบ; แอป Android ลบรูปจากกล้องทุกรูปตอนออกจากระบบ/Reset/ลบบัญชี (`AppDeviceData`); รายชื่อใน env ที่ยังมีบัญชีที่ลบแล้วถูกเตือนจนกว่าจะเอาออก
+
+## นโยบายความเป็นส่วนตัวต้องจริงในโค้ด (2026-12-03, worktree `privacy` ยังไม่ได้ deploy)
+
+ตรวจนโยบายทีละประโยคเทียบกับโค้ด ประโยคไหนที่โค้ดยังไม่ทำ แก้โค้ด ประโยคไหนที่พูดเกินจริง แก้ข้อความ
+(ไทยและอังกฤษพร้อมกัน แล้วอัปเดตลายนิ้วมือ `POLICY_SHA256` ทั้งสองฝั่ง)
+
+- **การเชื่อมต่อ (`server/src/transport.ts`)**: production ฟังเฉพาะ `127.0.0.1` (ไม่ตั้ง `HOST` ก็ใช้ค่านี้
+  ตั้งเป็นอย่างอื่นเซิร์ฟเวอร์ไม่ยอมเปิด) ทุกคำตอบมี `Strict-Transport-Security` และคำขอที่มาทาง http
+  (`X-Forwarded-Proto: http`) ถูกส่งต่อไปที่ https ของ `APP_URL` เสมอ (ไม่ใช่ Host ที่ผู้ใช้ส่งมา)
+  คำขอจากเครื่องตัวเอง (health check) ไม่ถูกแตะ `fly.toml` ถูกลบ
+- **คุกกี้เข้าสู่ระบบ**: ค่าทั้งหมดอยู่ใน `sessionCookie()` (`sessionStore.ts`) ให้เทสต์ตรวจได้
+- **ความยินยอมเรื่อง AI ฉบับ 2**: ข้อความบอกหมึกบนคำบรรยาย บอกสิ่งที่ถูกส่งโดยไม่ต้องกดปุ่ม AI
+  (สรุปโน้ตใหม่ หมึก รูป โน้ตในคำบรรยาย และปุ่ม "ดึงข้อความ") บอกว่า DeepSeek เป็นบริษัทในประเทศจีน
+  และต้องเลือกอายุก่อนกด "ใช้ AI" (20 ปีขึ้นไป หรือต่ำกว่า 20 ปีโดยพ่อแม่หรือผู้ปกครองตกลงแล้ว)
+  เก็บในคอลัมน์ `age` ของ `ai_consent` และ `ai_consent_events` (migration 065) เซิร์ฟเวอร์ตอบ 400
+  `AI_AGE_REQUIRED` ถ้าตอบตกลงโดยไม่มีคำตอบเรื่องอายุ `aiGateway.test.ts` อ่านทุก purpose ที่โค้ดส่งให้ AI
+  และล้มถ้ามี purpose ใหม่ที่ข้อความยังไม่ได้บอก
+- **สำเนาข้อมูล (`accountExport.ts`, `exportAccountCli.ts`)**: เครื่องมือของเจ้าของสำหรับคำขอทางอีเมล
+  หาแถวของเธอแบบเดียวกับการลบบัญชี (ทุกตารางที่มี `user_id` อ่านจากฐานข้อมูลเอง แล้วตาม foreign key
+  ไปยังแถวลูก กุญแจหลายคอลัมน์ต้องตรงทุกคอลัมน์) ผลการเรียนผ่าน `resultRecords()` ใน `results.ts`
+  และคัดลอกไฟล์ของเธอ เขียนลงโฟลเดอร์ใหม่ที่เจ้าของอ่านได้คนเดียว ไม่มี session id
+  `accountExport.test.ts` เทียบกับสิ่งที่การลบบัญชีลบ ทีละตาราง
+- **การเก็บรักษา**: บรรทัดในบันทึกการลบ (`deletions.journal`) ที่เกิน 15 วันถูกลบทุกชั่วโมง ไม่ใช่แค่ตอนเปิด
+  เซิร์ฟเวอร์ บันทึกการส่งแจ้งเตือนใช้นาฬิกาเดียวกับตัวลบ 7 วัน (`pruneSentPushes`) และตาราง
+  `custom_events` (สำเนาเก่าจาก migration 028 ที่การลบนัดในแอปไม่เคยลบ) ถูกลบทิ้ง (migration 065)
+- **รายชื่อใน env ที่ยังมีบัญชีที่ถูกลบ**: เก็บ hash แบบมีกุญแจ (HMAC ด้วย `SESSION_SECRET` ที่ไม่อยู่ใน
+  ฐานข้อมูล) แทน SHA-256 ธรรมดาที่เดาอีเมลกลับได้
+- **คำเตือนตอนเปิดเซิร์ฟเวอร์**: ถ้ามีชุดคำถามที่สร้างจากคำบรรยายส่วนตัวของนักศึกษา
+  (`privateTranscriptBankWarning` ใน `lectureQuizzes.ts`)
+- **ผู้ติดต่อของ Web Push**: ค่าเริ่มต้น `mailto:hello@termtrail.com` (เดิม `admin@example.com`)
+- **เทสต์ใหม่**: `transport`, `signInPromises` (อีเมลที่ Google ไม่ยืนยัน, scope, คุกกี้, ออกจากระบบแล้วลบ
+  session, บันทึกแจ้งเตือน 7 วัน), `accountExport`, `noTracking` (ไม่มีไลบรารีติดตามหรือรายงานข้อผิดพลาด),
+  `permissionsOnUse` (ขอสิทธิ์เมื่อใช้ความสามารถเท่านั้น, iPhone แปลงเสียงในเครื่องเมื่อทำได้) และ
+  `legalPages` ที่เทียบตัวเลขทุกตัวในข้อความกับค่าคงที่ในโค้ด
+- **ที่ไม่ได้ทำ (เหตุผลอยู่ใน `CLAUDE.md`)**: CSP `script-src` (แอป Android ฉีดสคริปต์ของ Capacitor
+  แบบ inline อาจเสีย ต้องลองบนเครื่องจริงก่อน), ลบบัญชีที่ไม่เคยรับทราบประกาศ (ขัดกับการตัดสินใจข้อ 3
+  ของเจ้าของ), ที่อยู่ทางไปรษณีย์ และฐานกฎหมายของสิทธิ์ในโทรศัพท์ (รอทนาย)
+
+## เก็บจาก Google แค่อีเมลและรหัสบัญชี (เจ้าของตัดสินใจ 2026-12-02, worktree `privacy` ยังไม่ได้ deploy)
+
+จาก Google เราเก็บแค่อีเมลและรหัสบัญชี Google ของนักศึกษาแต่ละคน ไม่เก็บชื่อและรูปโปรไฟล์อีกต่อไป
+
+- **ขอจาก Google แค่ scope `email`** (`GOOGLE_SCOPES` ใน `server/src/auth.ts`) ทุกทาง: เบราว์เซอร์
+  และแผ่นเข้าสู่ระบบของแอป iPhone/Android (`state=app.*`) และเป็นค่าเริ่มต้นของ strategy ด้วย
+  แค่นี้พอ: passport-google-oauth20 อ่านคำตอบ userinfo ของ Google (`lib/profile/openid.js`)
+  `sub` (รหัสบัญชี มีทุก scope) เป็น `profile.id` ส่วน `email` กับ `email_verified` มากับ scope `email`
+- **ไม่เขียนชื่อหรือรูป**: `findOrCreateUser(db, { email, googleId })` (type `SignInProfile`) ไม่แตะ
+  `users.name` และ `users.avatar_url` ทั้งตอนสร้างบัญชีและทุกครั้งที่เข้าสู่ระบบ dev login ไม่มีช่องชื่อแล้ว
+  และไม่สนชื่อที่ส่งมา `loadAuthUser` (ที่ `/api/auth/me` ตอบ) ไม่มีสองคีย์นี้ สำเนาข้อมูล
+  (`accountExport.ts`) ตัดสองคอลัมน์นี้ออก session เก็บแค่ `{ passport: { user: id } }` เหมือนเดิม
+- **migration 066**: ล้างค่าที่เก็บไว้ทั้งหมดเป็น NULL สร้าง trigger ที่ล้างทุกครั้งที่มีอะไรเขียนชื่อหรือรูป
+  (กันโค้ดรุ่นเก่าที่ `update.sh` ย้อนกลับไปใช้ โค้ดนั้นไม่มี `secure_delete` trigger จึงลบเครื่องหมายของ
+  VACUUM ด้วย ให้การเปิดรุ่นใหม่ครั้งถัดไปสร้างไฟล์ใหม่อีกรอบ) และลบเครื่องหมายของงาน VACUUM ครั้งเดียว ทำให้ VACUUM
+  ทำงานหลัง migration ในการเปิดเซิร์ฟเวอร์ครั้งเดียวกันเสมอ ลำดับตอนเปิด: `openDb` เปิด `secure_delete`
+  ก่อน แล้วรัน migration แล้วจึง `vacuumOnce` แล้วจึง listen (`secure_delete` เขียนทับค่าปัจจุบัน
+  แต่สำเนาเก่าที่การเข้าสู่ระบบครั้งก่อน ๆ ทิ้งไว้ในพื้นที่ว่างของไฟล์จะหายก็ต่อเมื่อ VACUUM)
+  เลือก "ล้าง" แทน "ลบคอลัมน์" เพราะ `update.sh` ย้อนกลับแค่โค้ด ไม่ย้อนฐานข้อมูล และโค้ดรุ่นก่อน
+  อ่านสองคอลัมน์นี้ทุกคำขอ ถ้าลบคอลัมน์ ทุกหน้าที่ต้องเข้าสู่ระบบจะพังหลังการย้อนกลับ
+  migration 013 ไม่ใส่ชื่อให้บัญชี legacy อีกแล้ว migration ที่จะลบคอลัมน์ทีหลังต้อง `DROP TRIGGER` ทั้งสองตัวก่อน
+  ไม่อย่างนั้น `ALTER TABLE users DROP COLUMN` ล้ม และเซิร์ฟเวอร์เปิดไม่ขึ้น
+- **ฝั่งแอป**: ปุ่มบัญชีแสดงตัวอักษรแรกของอีเมล (ตัวใหญ่) ป้ายสำหรับโปรแกรมอ่านหน้าจอและเมนูใช้อีเมล
+  (`client/src/accountInitial.ts`, `components/Account.tsx` `AccountLetter`) ไม่มี `<img>` ที่โหลดรูปจาก
+  Google type `User`/`Account` ไม่มี `name`/`avatar_url` แล้ว คำตอบเก่าที่ยังมีสองคีย์นี้ก็แสดงเหมือนกัน
+  เพราะอ่านแค่ `email`
+- **ข้อความ**: นโยบาย ประกาศ หน้าลบบัญชี (ไทยและอังกฤษ) ข้อความหน้าแรก `land.signinData`
+  `PLAY_CONSOLE.md` (Name: ไม่เก็บ, ลบแถวรูปโปรไฟล์) และบันทึกของเจ้าของ ลายนิ้วมือใหม่ `e58baba9…`
+- **เทสต์ใหม่**: `noNameOrPhoto` (scope ทุกทาง, เข้าสู่ระบบด้วยคำตอบที่มีชื่อและรูปแล้วไม่มีอะไรถูกเก็บ
+  ทั้งในแถว session และทั้งไฟล์ฐานข้อมูล, `/api/auth/me` ไม่มีคีย์, migration 066 กับ trigger,
+  ไม่เหลือไบต์ของชื่อหรือรูปในไฟล์ WAL และสำเนาก่อน VACUUM ทั้งตอนเปิดครั้งแรกและหลังการย้อนกลับไปโค้ดเก่า,
+  ลำดับตอนเปิด, migration หลัง 066 ห้ามเขียนชื่อหรือรูป, ลำดับการลบคอลัมน์, ไม่มีไฟล์ฝั่งแอปที่โหลดรูปจาก
+  googleusercontent) และ `noNameOrPhotoDevLogin` ข้อความนโยบายข้อ 2 บอกสิ่งที่เราเก็บ ไม่ใช่สิ่งที่ Google ส่ง
+  (คำตอบของ Google กับ scope `email` อาจมีลิงก์รูปด้วย ยังไม่ได้ตรวจกับ Google จริง) ข้อ 6 บอกว่า
+  "สิ่งที่ถูกลบไปแล้ว ไม่ว่าคุณหรือเราเป็นคนลบ" อยู่ในข้อมูลสำรองได้ไม่เกิน 14 วัน
+- **ขั้นตอนของเจ้าของ**: Google Auth Platform → Data Access เอา `userinfo.profile` ออก

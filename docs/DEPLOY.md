@@ -1,114 +1,43 @@
-# วิธี Deploy StudyOS ขึ้น Fly.io (ทีละขั้น)
+# Termtrail ทำงานที่ไหน และอัปเดตอย่างไร
 
-> เป้าหมาย: เอาแอปขึ้นเซิร์ฟเวอร์ที่สิงคโปร์ แล้วเปิดบนมือถือ + ติดตั้งลงหน้าจอได้
-> ทำครั้งแรกครั้งเดียว หลังจากนั้นแค่ `fly deploy` เวลาแก้โค้ด
+> **Termtrail ทำงานที่เครื่องเดียว: Mac mini ของเจ้าของ ในประเทศไทย** เข้าถึงจากอินเทอร์เน็ตผ่าน
+> Cloudflare Tunnel ที่ https://termtrail.com เท่านั้น
+>
+> นโยบายความเป็นส่วนตัวบอกนักศึกษาว่า "เซิร์ฟเวอร์ของ Termtrail อยู่ในประเทศไทย" และ "รับการเชื่อมต่อผ่าน
+> ช่องทางของ Cloudflare เท่านั้น" ห้าม deploy ที่อื่น (เช่น Fly.io สิงคโปร์ที่เคยใช้) ถ้าจะย้ายเครื่อง
+> ต้องแก้นโยบายก่อน และประกาศในแอปล่วงหน้าอย่างน้อย 7 วัน (`client/src/legal/policy.ts`)
 
-## 0) เตรียมของ
-- สมัคร Fly.io: https://fly.io/app/sign-up (มีบัตรเครดิตไว้ยืนยันตัวตน แต่มีแพ็กเกจฟรีเล็ก ๆ)
-- มี API key ของ Anthropic (สำหรับฟีเจอร์ AI)
+ไฟล์ `fly.toml` ถูกลบแล้ว (2026-12-03) และเซิร์ฟเวอร์เองก็กันไว้: ในโหมด production มันฟังเฉพาะ
+`127.0.0.1` ของเครื่องตัวเอง ถ้าตั้ง `HOST` เป็นอย่างอื่นจะไม่ยอมเปิด (`server/src/transport.ts`)
+ดังนั้น `Dockerfile` ใช้ได้แค่ลองรันแบบ production บนเครื่องตัวเองเท่านั้น เปิดให้คนนอกเข้าไม่ได้
 
-## 1) ติดตั้ง flyctl (เครื่องมือของ Fly)
-บน macOS:
-```bash
-brew install flyctl
-```
-แล้วล็อกอิน:
-```bash
-fly auth login
-```
+## ทุกอย่างอยู่ใน `docs/DEPLOY_SUBPATH.md`
 
-## 2) สร้างแอปบน Fly (ยังไม่ deploy)
-อยู่ในโฟลเดอร์ `study-os` แล้วรัน:
-```bash
-fly launch --no-deploy --copy-config --name studyos-pploy --region sin
-```
-- `--copy-config` = ใช้ไฟล์ `fly.toml` ที่มีอยู่แล้ว
-- เปลี่ยน `studyos-pploy` เป็นชื่อที่ไม่ซ้ำใคร (ตัวเล็ก/ตัวเลข/ขีด)
-- ถ้ามันถามว่าจะสร้าง Postgres/Redis ไหม ให้ตอบ **No** ทั้งหมด
+ไฟล์นั้นคือคู่มือจริงของเครื่อง Mac mini: ค่าที่ตั้งใน `~/termtrail/termtrail.env`, ที่อยู่ของโค้ด ข้อมูล
+และ log, กฎของ tunnel, การอัปเดต, การลบบัญชีที่ขอทางอีเมล, การทำสำเนาข้อมูลให้นักศึกษา และ
+**รายการที่ต้องทำก่อน deploy ครั้งแรกของงานความเป็นส่วนตัว**
 
-> ถ้าเปลี่ยนชื่อแอป อย่าลืมแก้บรรทัด `app = "..."` ใน `fly.toml` ให้ตรงกัน
+## สรุปคำสั่งที่ใช้บ่อย (บน Mac mini)
 
-## 3) สร้าง volume เก็บข้อมูล (ฐานข้อมูล + รูป + สำรอง)
-```bash
-fly volumes create studyos_data --region sin --size 1
-```
-(1 GB พอเหลือ ๆ สำหรับใช้ส่วนตัว)
-
-## 4) ตั้งค่าลับ (secrets) — ห้ามใส่ในไฟล์ที่ push ขึ้น git
-```bash
-fly secrets set \
-  APP_PASSWORD='ตั้งรหัสผ่านเข้าแอปของคุณ' \
-  SESSION_SECRET='สุ่มข้อความยาว ๆ มั่ว ๆ ไว้เซ็นคุกกี้' \
-  ANTHROPIC_API_KEY='sk-ant-xxxxxxxx'
-```
-เคล็ดลับสุ่ม SESSION_SECRET:
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-### การเข้าสู่ระบบบนเว็บจริง (ต้องตั้ง ไม่งั้นเข้าไม่ได้)
-บนเว็บจริง แอปให้เข้าสู่ระบบด้วย Google เท่านั้น ต้องตั้งค่า 3 อย่างนี้ (ได้มาจาก Google Cloud Console → Credentials → OAuth client):
-```bash
-fly secrets set \
-  GOOGLE_CLIENT_ID='xxxxx.apps.googleusercontent.com' \
-  GOOGLE_CLIENT_SECRET='xxxxx' \
-  APP_URL='https://ชื่อแอปของคุณ.fly.dev'
-```
-ใน Google Cloud Console ให้ใส่ Authorized redirect URI เป็น `https://ชื่อแอปของคุณ.fly.dev/api/auth/google/callback`
-
-**"เข้าสู่ระบบแบบ Dev" ถูกปิดบนเว็บจริง** เพราะมันให้ใครก็ได้เข้าเป็นอีเมลไหนก็ได้โดยไม่ต้องใส่รหัส
-ถ้าอยากเปิดไว้ทดลองกันเองก่อนตั้งค่า Google (ห้ามใช้กับนักศึกษาจริง):
-```bash
-fly secrets set ALLOW_DEV_LOGIN=true
-```
-พอตั้งค่า Google แล้ว ปุ่ม Dev จะหายไปเองแม้เปิดสวิตช์นี้ไว้
-
-### แจ้งเตือนตอนปิดแอป (ไม่บังคับ แต่ควรตั้ง)
-แอปส่งการแจ้งเตือนไปที่มือถือได้แม้ปิดแอปอยู่ เซิร์ฟเวอร์สร้างกุญแจเองตอนเปิดครั้งแรกและเก็บไว้ในฐานข้อมูล ไม่ต้องตั้งอะไรเพิ่ม
-แต่ควรบอกที่อยู่ติดต่อจริงของผู้ดูแลไว้ (ผู้ให้บริการแจ้งเตือนใช้ติดต่อถ้ามีปัญหา):
-```bash
-fly secrets set VAPID_SUBJECT='mailto:อีเมลผู้ดูแลจริง'
-```
-ข้อควรรู้: เครื่องต้องเปิดตลอด (ไฟล์ `fly.toml` ตั้ง `auto_stop_machines = 'off'` ไว้แล้ว) เพราะเซิร์ฟเวอร์เป็นคนคอยดูเวลา
-และห้ามลบฐานข้อมูลหรือเปลี่ยนกุญแจ ไม่งั้นทุกเครื่องที่เปิดแจ้งเตือนไว้จะต้องเปิดใหม่
-
-## 5) Deploy!
-```bash
-fly deploy
-```
-รอสักครู่ ระบบจะ build (Docker) แล้วรันให้ ครั้งแรกฐานข้อมูลจะ **ใส่ข้อมูลหลักสูตรให้อัตโนมัติ**
-
-## 6) เปิดใช้งาน
-```bash
-fly open
-```
-จะเปิดเว็บที่ `https://<ชื่อแอป>.fly.dev` → ใส่รหัสผ่าน (ตาม APP_PASSWORD) → เข้าใช้ได้เลย
-
-### ติดตั้งลงหน้าจอ iPhone
-เปิดเว็บใน Safari → กดปุ่มแชร์ → **"เพิ่มลงหน้าจอโฮม"** → จะได้ไอคอน StudyOS เหมือนแอปจริง
-
-## เวลาแก้โค้ดแล้วอยากอัปเดต
-```bash
-fly deploy
-```
-
-## คำสั่งที่ใช้บ่อย
 | อยากทำอะไร | คำสั่ง |
 |---|---|
-| ดู log | `fly logs` |
-| เข้าไปในเครื่อง | `fly ssh console` |
-| สั่ง seed ใหม่ (ปกติไม่ต้อง) | `fly ssh console -C "npm run seed"` |
-| ดูสถานะ | `fly status` |
-| ดูรายการ secret | `fly secrets list` |
+| อัปเดตเป็นโค้ดล่าสุด | `bash ~/termtrail/app/deploy/update.sh` |
+| เปลี่ยนค่าหนึ่งค่า (ไม่โชว์ค่าบนจอ) | `bash ~/termtrail/app/deploy/set-env.sh <ชื่อ>` |
+| ดูว่าตั้งค่าอะไรไว้บ้าง (ชื่ออย่างเดียว ห้ามโชว์ค่า) | `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env` |
+| เริ่มเซิร์ฟเวอร์ใหม่ | `launchctl kickstart -k gui/$(id -u)/com.amsima.termtrail` |
+| ดู log | `~/termtrail/logs/termtrail.out.log` และ `termtrail.err.log` |
+| ลบบัญชีที่ขอทางอีเมล | ดู "Deleting an account asked for by email" ใน `DEPLOY_SUBPATH.md` |
+| ทำสำเนาข้อมูลให้นักศึกษา | ดู "A copy of her data asked for by email" ใน `DEPLOY_SUBPATH.md` |
 
-## เรื่องสำรองข้อมูล (backup)
-เซิร์ฟเวอร์จะ **สำรองฐานข้อมูลอัตโนมัติทุกวัน** ไว้ที่ `/data/backups/` (เก็บ 14 ไฟล์ล่าสุด)
-ถ้าอยากดึงไฟล์สำรองลงเครื่อง:
-```bash
-fly ssh sftp get /data/backups/studyos-YYYY-MM-DD.db ./backup.db
-```
+## สิ่งที่ต้องมีในไฟล์ตั้งค่า (ชื่อ ไม่ใช่ค่า)
 
-## แก้ปัญหาที่เจอบ่อย
-- **เข้าเว็บแล้วขึ้น error 502/หมุน ๆ**: รอ 1–2 นาทีให้เครื่องบูตเสร็จ แล้วลองใหม่ (`fly logs` ดูสาเหตุ)
-- **ลืมรหัสผ่าน**: ตั้งใหม่ด้วย `fly secrets set APP_PASSWORD='รหัสใหม่'` แล้ว `fly deploy`
-- **AI ใช้ไม่ได้**: เช็กว่า `fly secrets list` มี `ANTHROPIC_API_KEY` แล้ว
+`NODE_ENV=production`, `HOST=127.0.0.1` (หรือไม่ใส่ก็ได้ เพราะ production ใช้ 127.0.0.1 เอง), `PORT`,
+`APP_URL=https://termtrail.com`, `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+`DB_PATH`, `UPLOAD_DIR`, `LOG_DIR`, `DEEPSEEK_API_KEY`, `VAPID_SUBJECT=mailto:hello@termtrail.com`
+ดูความหมายของแต่ละตัวใน `.env.example`
+
+## สำรองข้อมูล
+
+เซิร์ฟเวอร์สำรองฐานข้อมูลเองทุกวันไว้ที่ `~/termtrail-data/backups/` และลบทุกไฟล์ในโฟลเดอร์นั้นที่อายุครบ
+14 วัน (ไม่ว่าชื่ออะไร) ห้ามเก็บสำเนาไว้ที่อื่น (Time Machine, เครื่องอื่น) เพราะนโยบายสัญญาว่าข้อมูลสำรอง
+ถูกลบภายใน 14 วัน

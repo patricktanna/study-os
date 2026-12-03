@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { LanguageProvider, LanguageToggle, useT } from "./i18n.tsx";
-import { getJSON, postJSON, SIGNED_OUT } from "./api.ts";
+import { getJSON, postJSON, reloadIfOtherPolicy, NOTICE_REQUIRED, SIGNED_OUT } from "./api.ts";
 import { setDraftOwner } from "./noteDraft.ts";
 import { setBusyOwner } from "./busyTimes.ts";
+import { forgetOfflineCopy, setOfflineOwner } from "./offlineCopy.ts";
+import { withBase } from "./base.ts";
 import { ConfirmDialog, LayoutContext, ThemeProvider, ThemeToggle, useOnline, type Layout } from "./components/ui.tsx";
 import { unsavedReason } from "./unsaved.ts";
 import { syncPush } from "./push.ts";
 import { addSharedToDraft, offerUpload, requestNoteForm, sortShared, takeShared, takeSharedFiles } from "./shareIntake.ts";
 import { SubscriptionProvider } from "./components/SubscriptionGate.tsx";
+import { AiConsentProvider } from "./components/AiConsent.tsx";
 import Icon from "./components/Icon.tsx";
 import Logo from "./components/Logo.tsx";
 import Login from "./screens/Login.tsx";
 import Onboarding from "./screens/Onboarding.tsx";
+import PrivacyNotice from "./components/PrivacyNotice.tsx";
+import PolicyBanner from "./components/PolicyBanner.tsx";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import Settings from "./screens/Settings.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
@@ -235,7 +240,7 @@ function Shell() {
       <Icon name="settings" size={20} />
     </button>
   );
-  // Who is signed in, and signing out: her picture, at the far right (Account.tsx).
+  // Who is signed in, and signing out: the first letter of her email, at the far right (Account.tsx).
   const accountMenu = (up = false) => <AccountMenu onSettings={() => open("settings")} up={up} />;
 
   return (
@@ -341,7 +346,7 @@ function Shell() {
           </header>
         )}
 
-        {/* Sidebar and rail: a slim top bar like the phone's, with language, theme and her picture
+        {/* Sidebar and rail: a slim top bar like the phone's, with language, theme and her account button
             (the account menu) at the far right. */}
         {layout !== "phone" && (
           <header
@@ -367,6 +372,9 @@ function Shell() {
             {t("status.offlineBanner")}
           </div>
         )}
+
+        {/* A privacy policy change announced ahead of its date (components/PolicyBanner.tsx). */}
+        <PolicyBanner />
 
         {/* Screen content. Wide screens get more room; reading and form screens keep a reading width. */}
         <main
@@ -511,7 +519,25 @@ function Shell() {
   );
 }
 
-type User = { id: string; email: string; name: string; avatar_url: string; plan: string; onboarded: number; university_id: string | null };
+type User = {
+  // No name or picture (owner 2026-12-02): the account button uses the email (accountInitial.ts).
+  id: string; email: string; plan: string; onboarded: number; university_id: string | null;
+  /**
+   * 1 once she has acknowledged the current privacy notice, or when the server does not ask for it
+   * (server/src/privacyNotice.ts). Missing from a server older than the notice: never shown then.
+   */
+  notice_ok?: number;
+  /** The newest version she acknowledged before, or null. */
+  notice_seen: string | null;
+  /** The notice in force on the server (version and text): a page built for another reloads first. */
+  notice_version?: string;
+  notice_sha256?: string;
+  /** The generation of her data (raised by Reset account), for the offline copy (offlineCopy.ts). */
+  data_epoch?: number;
+};
+
+/** Must the notice be shown? Only when the server says so (an older server has no notice at all). */
+const noticeDue = (u: User) => u.notice_ok === 0;
 
 /**
  * The on-screen keyboard. Where the keyboard covers the page instead of
@@ -545,14 +571,33 @@ function useKeyboardInset() {
 function AuthGate() {
   useKeyboardInset();
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  // Whose app is on screen: once it is, a new notice (the policy changed meanwhile) covers it
+  // instead of replacing it, so nothing she was doing is lost.
+  const shellFor = useRef<string | null>(null);
+  // The account this page has shown (kept through a sign-out without a reload, see below).
+  const pageFor = useRef<string | null>(null);
 
   const refreshUser = () =>
-    getJSON<User | null>("/api/auth/me").then((u) => {
+    getJSON<User | null>("/api/auth/me").then(async (u) => {
+      // Someone else signed in on this page without it loading again (the session ended, then the
+      // in-app or dev sign-in): start the page again, so nothing the last account's screens held
+      // in memory is shown to her (owner 2026-12-02, decision 4(a)).
+      if (u && pageFor.current && pageFor.current !== u.id) {
+        await forgetOfflineCopy();
+        window.location.replace(withBase("/"));
+        return;
+      }
       // Keep this browser's login theme in step with the account's university.
       if (u?.university_id) {
         try { localStorage.setItem("studyos.university", u.university_id); } catch { /* ok */ }
       }
-      if (u) { setDraftOwner(u.id); setBusyOwner(u.id); } // note drafts and calendar busy times are per student
+      if (u) { setDraftOwner(u.id); setBusyOwner(u.id); pageFor.current = u.id; } // note drafts and calendar busy times are per student
+      // The offline copy of Today and the flashcards is only ever hers: when the device's last
+      // account was someone else (or nobody is signed in), it is deleted BEFORE her screens load.
+      await setOfflineOwner(u?.id ?? null, u?.data_epoch ?? 0);
+      // The notice is due and the server's policy is not the one this page was built with: load the
+      // page again first, so she reads the current text (this page's may no longer exist).
+      if (u && noticeDue(u) && reloadIfOtherPolicy(u.notice_version, u.notice_sha256)) return;
       setUser(u ?? null);
     });
 
@@ -563,18 +608,34 @@ function AuthGate() {
       // 403 from "who am I" = signed in with an account not invited to the trial (server/src/allowlist.ts).
       if (String((e as Error)?.message ?? "").startsWith("403 ")) {
         try { sessionStorage.setItem("studyos.notInvited", "1"); } catch { /* ok */ }
+        void setOfflineOwner(null);
       }
       setUser(null);
     });
-    // The session ended (expired, or signed out elsewhere): go back to login.
-    // Unsaved note drafts are kept in the browser and offered again after sign-in.
-    const onSignedOut = () => setUser(null);
+    // The session ended (expired, signed out or deleted elsewhere, or an answer for another
+    // account): delete the offline copy and go back to login.
+    // Unsaved note drafts are kept in the browser, under her account, and offered again after sign-in.
+    const onSignedOut = () => { void forgetOfflineCopy(); setUser(null); };
     window.addEventListener(SIGNED_OUT, onSignedOut);
-    return () => window.removeEventListener(SIGNED_OUT, onSignedOut);
+    // The server wants the current privacy notice read first (the policy changed): ask again who she
+    // is, which says so, and the notice is shown.
+    const onNotice = () => { refreshUser().catch(() => undefined); };
+    window.addEventListener(NOTICE_REQUIRED, onNotice);
+    return () => {
+      window.removeEventListener(SIGNED_OUT, onSignedOut);
+      window.removeEventListener(NOTICE_REQUIRED, onNotice);
+    };
   }, []);
 
   if (user === undefined) return <div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />;
-  if (!user) return <Login onAuthed={refreshUser} />;
+  if (!user) {
+    shellFor.current = null;
+    return <Login onAuthed={refreshUser} />;
+  }
+  // The privacy notice comes first: before onboarding, before anything else (the server refuses
+  // every signed-in route until it is acknowledged, server/src/privacyNotice.ts).
+  const shellShown = shellFor.current === user.id;
+  if (noticeDue(user) && !shellShown) return <PrivacyNotice user={user} seen={user.notice_seen} onDone={refreshUser} />;
   if (!user.onboarded)
     return (
       <Onboarding
@@ -585,11 +646,16 @@ function AuthGate() {
         }}
       />
     );
+  shellFor.current = user.id;
   return (
     <AccountContext.Provider value={user}>
       <SubscriptionProvider>
-        <Shell />
+        {/* Her answer to the AI notice, per account (another account gets its own; aiConsent.ts). */}
+        <AiConsentProvider key={user.id}>
+          <Shell />
+        </AiConsentProvider>
       </SubscriptionProvider>
+      {noticeDue(user) && <PrivacyNotice layer user={user} seen={user.notice_seen} onDone={refreshUser} />}
     </AccountContext.Provider>
   );
 }

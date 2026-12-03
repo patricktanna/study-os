@@ -42,12 +42,14 @@ CREATE TABLE IF NOT EXISTS notification_settings (
 
 -- ===================== LEGACY USER =====================
 -- All existing data belongs to this user.
+-- No name (owner 2026-12-02: no names are kept; migration 066 clears the one databases made
+-- before this line changed still have).
 
 INSERT INTO users (id, email, name, referral_code, created_at, last_login_at)
 VALUES (
   'legacy-user-0001',
   'legacy@studyos.local',
-  'น้ำพลอย (legacy)',
+  NULL,
   'legacy01',
   datetime('now'),
   datetime('now')

@@ -7,16 +7,18 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import session from "express-session";
-import { SqliteSessionStore } from "./sessionStore.js";
+import { SqliteSessionStore, SESSION_COOKIE, sessionCookie } from "./sessionStore.js";
 import passport from "passport";
 import { join } from "node:path";
-import { env, isProd, signInMethods } from "./env.js";
+import { env, isProd, signInMethods, aiLocalStandin } from "./env.js";
 import { openDb } from "./db.js";
 import { seedDatabase, needsSeed } from "./seed.js";
 import { setupAuth, requireAuth } from "./auth.js";
 import { onlyInvited } from "./allowlist.js";
+import { markAccount } from "./accountHeader.js";
 import { scheduleDailyBackups } from "./backup.js";
 import { AI_IS_FREE } from "./ai.js";
+import { createAiConsentRouter } from "./aiConsent.js";
 import { createApiRouter } from "./api.js";
 import { createAutomaticLectureNotes, createLectureNotesRouter } from "./createdLectureNotes.js";
 import { createSketchRouter } from "./sketchRoutes.js";
@@ -24,13 +26,14 @@ import { createUploadsRouter } from "./uploads.js";
 import { createNotesRouter } from "./notes.js";
 import { createQuizRouter } from "./quiz.js";
 import { createCourseMockRouter, expireCourseMocks } from "./courseMocks.js";
-import { createLectureQuizRouter } from "./lectureQuizzes.js";
+import { createLectureQuizRouter, privateTranscriptBankWarning } from "./lectureQuizzes.js";
 import { createFlashcardsRouter } from "./flashcards.js";
 import { createAnalyticsRouter } from "./analytics.js";
 import { createPlannerRouter } from "./planner.js";
 import { createMockRouter } from "./mock.js";
 import { createMaterialsRouter } from "./materials.js";
 import { createStudyPlanRouter } from "./studyplan.js";
+import { createDownloadLinks, createDownloadRouter, serveDownload } from "./downloadLinks.js";
 import { createAnnotationReader, createLectureAnnotationsRouter } from "./lectureAnnotations.js";
 import { createLecturesRouter } from "./lectures.js";
 import { createRemindersRouter } from "./reminders.js";
@@ -39,42 +42,70 @@ import { createMyExamsRouter } from "./myExams.js";
 import { createEtestingRouter } from "./etestingBookings.js";
 import { createCalendarFeedRouter, serveFeed } from "./calendarFeed.js";
 import { createAccountResetRouter } from "./accountReset.js";
+import { createAccountDeleteRouter, deleteAccount, envListWarning } from "./accountDelete.js";
+import { journalFile, replayJournal, setJournalPath } from "./deletionJournal.js";
+import { createPrivacyNoticeRouter, noticeGate, noticeState, setNoticeState } from "./privacyNotice.js";
+import { scheduleRetention } from "./retention.js";
+import { vacuumOnce } from "./dbMaintenance.js";
+import { imageCleanWarning } from "./storedImages.js";
 import { createPushRouter, loadVapidKeys, startPushScheduler } from "./push.js";
 import { parseOldAddresses, movedMiddleware } from "./moved.js";
+import { httpsOnly } from "./transport.js";
 
 const app = express();
 const db = openDb(env.dbPath);
+// Is the privacy notice asked for here? In production only with the FINAL text, and only when the
+// app being served shows exactly that text (privacyNotice.ts noticeState): never an interim text
+// recorded as acknowledged, never every student locked behind a notice their app cannot show.
+const notice = noticeState({ production: isProd, clientDist: env.clientDist });
+setNoticeState(notice);
 
 if (needsSeed(db)) {
   seedDatabase(db, { reset: false });
   console.log("[StudyOS] new database — seeded curriculum data.");
 }
+// Once, before anyone is answered: rebuild the database file so rows deleted before secure_delete
+// was on leave it too, with a checked copy in backups/ first (dbMaintenance.ts, decision 4(d)).
+vacuumOnce(db, env.dbPath);
+// Deletions and AI withdrawals are also written beside the database; an older copy of it (a restored
+// backup) has them done again here, before anyone is answered (deletionJournal.ts).
+if (env.dbPath !== ":memory:") {
+  const journal = journalFile(env.dbPath);
+  setJournalPath(journal);
+  const replayed = await replayJournal(db, journal, (id) => deleteAccount(db, id, { journal: false }));
+  if (replayed.accounts || replayed.aiOff) {
+    console.warn(`[StudyOS] restored data: deleted again ${replayed.accounts} account(s) deleted since that copy, AI turned off again for ${replayed.aiOff} (deletionJournal.ts)`);
+  }
+}
 
-// In production the app sits behind the host's HTTPS proxy (Fly). Without this,
-// Express sees every request as plain HTTP, refuses to send the "secure" session
-// cookie, and nobody can stay signed in.
+// In production the app sits behind Cloudflare's tunnel, which says how the visitor connected
+// (X-Forwarded-Proto). Without this, Express sees every request as plain HTTP, refuses to send the
+// "secure" session cookie, and nobody can stay signed in.
 if (isProd) app.set("trust proxy", 1);
+// Every connection is encrypted (privacy policy section 9): HSTS on every answer, and a request that
+// reached Cloudflare over plain http is sent on to https (transport.ts). Before everything else.
+const encryptedOnly = httpsOnly({ production: isProd, appUrl: env.appUrl });
+app.use(encryptedOnly);
 
 app.use(express.json({ limit: "50mb" }));
 app.use(cookieParser(env.sessionSecret));
 app.use(
   session({
     store: new SqliteSessionStore(db),
+    name: SESSION_COOKIE, // the default name, said out loud: Delete account clears this cookie
     secret: env.sessionSecret,
     resave: false,
     saveUninitialized: false,
-    cookie: {
-      secure: isProd,
-      httpOnly: true,
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      sameSite: "lax",
-      // Under a sub-path, keep the cookie to this app: other apps may share the site.
-      path: env.basePath || "/",
-    },
+    // Secure in production, HttpOnly, 30 days, SameSite=Lax; under a sub-path, kept to this app
+    // (other apps may share the site). sessionStore.ts sessionCookie; signInPromises.test.ts.
+    cookie: sessionCookie(isProd, env.basePath),
   }),
 );
 app.use(passport.initialize());
 app.use(passport.session());
+// Every signed-in answer says whose it is, so an offline copy kept for another account on the same
+// device is never shown (accountHeader.ts, client/src/offlineCopy.ts).
+app.use("/api", markAccount);
 // Invite-only trial: accounts not in ALLOWED_EMAILS are signed out (allowlist.ts).
 app.use("/api", onlyInvited());
 
@@ -89,6 +120,11 @@ app.get("/cal/:token.ics", serveFeed(db));
 // a screen that saves and then asks again (the trail after a change to its goal) gets the new answer.
 // (Uploaded note photos and documents never change once stored, so they may be kept.)
 app.use("/api", (req, res, next) => { if (!req.path.startsWith("/uploads/")) res.set("Cache-Control", "no-store"); next(); });
+// A file saved in the Android app (the study plan's calendar file) is fetched by Android's download
+// manager, another app, with no session: from a one-time address the page asked for, which is the
+// key (downloadLinks.ts, owner 2026-12-02, decision 4(m)). Public, like the calendar feed.
+const downloadLinks = createDownloadLinks();
+app.get("/api/dl/:token", serveDownload(db, downloadLinks));
 // A fresh entry point for shared lecture links. Even earlier offline workers send
 // /api/ navigations to the server. This only serves the public app shell; study
 // content is loaded through the same authenticated lecture routes as usual.
@@ -99,6 +135,11 @@ app.use("/api", setupAuth(db));
 
 // --- everything else under /api needs auth ---
 app.use("/api", requireAuth);
+// ...and her acknowledgement of the current privacy notice (privacyNotice.ts): until then every
+// route below answers 403 PRIVACY_NOTICE_REQUIRED, except reading and acknowledging the notice,
+// deleting her account and her notifications (NOTICE_EXEMPT). Keep it directly after requireAuth.
+app.use("/api", noticeGate());
+app.use("/api", createPrivacyNoticeRouter(db));
 
 app.use("/api/uploads", createUploadsRouter(db, env.uploadDir));
 
@@ -238,6 +279,8 @@ app.use("/api", createPlannerRouter(db));
 app.use("/api", createMockRouter(db));
 app.use("/api", createMaterialsRouter(db));
 app.use("/api", createStudyPlanRouter(db));
+// Signed in: a one-time address for one of her files, for the Android app (downloadLinks.ts).
+app.use("/api", createDownloadRouter(db, downloadLinks));
 const readAnnotation = createAnnotationReader(db);
 app.use("/api", createLecturesRouter(db, readAnnotation, combinedNotes.changed, sketches.lectureReading));
 app.use("/api", createLectureAnnotationsRouter(db, undefined, readAnnotation, combinedNotes.changed));
@@ -248,6 +291,11 @@ app.use("/api", createCalendarFeedRouter(db));
 app.use("/api", createMyExamsRouter(db));
 // Settings → Reset account: everything she made or chose, gone; her sign-in stays (accountReset.ts).
 app.use("/api", createAccountResetRouter(db));
+// Settings → Delete account: the account and everything of hers, gone; signed out everywhere (accountDelete.ts).
+app.use("/api", createAccountDeleteRouter(db));
+// Settings → AI study help, and the AI notice: her yes or no (aiConsent.ts). Without a current yes
+// nothing of hers is sent to DeepSeek (ai.ts checks it at the moment of sending).
+app.use("/api", createAiConsentRouter(db));
 
 // Notifications when the app is closed: routes for devices, and the half-minute check for due items.
 const vapidKeys = loadVapidKeys(db);
@@ -300,7 +348,9 @@ if (isProd) {
   });
   app.use(express.static(env.clientDist));
   app.use((req, res) => {
-    if (req.method === "GET" && !req.path.startsWith("/api")) {
+    // A file of the build that is not here (an old page asking for a part of its own, older build)
+    // is "not found", never the app's page: the page then knows to load again (PrivacyNotice.tsx).
+    if (req.method === "GET" && !req.path.startsWith("/api") && !req.path.startsWith("/assets/")) {
       res.sendFile(join(env.clientDist, "index.html"));
     } else {
       res.status(404).json({ error: "not found" });
@@ -317,6 +367,7 @@ const wrapped = !!env.basePath || oldAddresses.length > 0;
 const site = wrapped ? express() : app;
 if (wrapped) {
   if (isProd) site.set("trust proxy", 1);
+  site.use(encryptedOnly);
   if (oldAddresses.length > 0) site.use(movedMiddleware(oldAddresses, env.appUrl));
   site.use(env.basePath || "/", app);
 }
@@ -331,9 +382,32 @@ const onListening = () => {
     } else if (!methods.google) {
       console.warn("[StudyOS] WARNING: no way to sign in is configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (see docs/DEPLOY.md).");
     }
+    if (env.aiApiKey && !env.aiBaseUrl) {
+      console.error("[StudyOS] AI is OFF: DEEPSEEK_BASE_URL is not DeepSeek's own address (https://api.deepseek.com). Remove it or fix it (env.ts deepSeekBaseUrl).");
+    } else if (env.aiBaseUrl && aiLocalStandin && !/^https:\/\/api\.deepseek\.com(\/|$)/.test(env.aiBaseUrl)) {
+      console.error("[StudyOS] WARNING: AI_LOCAL_STANDIN=1: students' AI requests go to a LOCAL address, not DeepSeek. Whatever listens there receives their notes. Remove AI_LOCAL_STANDIN and DEEPSEEK_BASE_URL before real students use this.");
+    }
+    if (!notice.live) {
+      console.error(`[StudyOS] WARNING: the privacy notice is OFF: ${notice.reason}. Students are not asked to read it and no acknowledgement is recorded.`);
+    }
+    if (!env.logDir) {
+      console.warn("[StudyOS] WARNING: LOG_DIR is not set: server logs are not deleted after 90 days (docs/DEPLOY_SUBPATH.md).");
+    }
+    const lists = envListWarning(db);
+    if (lists) console.warn(`[StudyOS] WARNING: ${lists}`);
+    const pictures = imageCleanWarning(db);
+    if (pictures) console.warn(`[StudyOS] WARNING: ${pictures}`);
+    const privateBanks = privateTranscriptBankWarning(db);
+    if (privateBanks) console.warn(`[StudyOS] WARNING: ${privateBanks}`);
+    if (process.env.UPLOAD_SWEEP === "off") {
+      console.warn("[StudyOS] WARNING: UPLOAD_SWEEP=off: uploaded files no note or document uses are NOT being deleted. Remove it once the restore is done (docs/DEPLOY_SUBPATH.md).");
+    }
   }
 };
 if (env.host) site.listen(env.port, env.host, onListening);
 else site.listen(env.port, onListening);
 
 if (isProd) scheduleDailyBackups(db, env.dbPath);
+// How long things are kept (retention.ts): unused accounts, AI cost records, revoked calendar
+// addresses, backups, logs and upload files no row uses (uploadFiles.ts), checked every hour.
+if (isProd) scheduleRetention(db, { dbPath: env.dbPath, uploadDir: env.uploadDir, logDir: env.logDir });

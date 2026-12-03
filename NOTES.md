@@ -12,7 +12,7 @@
 - Mock Exam Mode, PWA+Deploy
 
 ### Phase 10 — Document Upload + Quiz from Real Content
-- อัปโหลด PDF → ดึงข้อความ + OCR fallback (Claude vision)
+- อัปโหลด PDF → ดึงข้อความ + OCR fallback (DeepSeek อ่านภาพ เฉพาะเมื่อนักศึกษายินยอมใช้ AI)
 - จัดบทเนื้อหา (chapters) + AI แนะนำบท
 - ควิซจากเนื้อหาจริง เลือกบท/ความยาก/รูปแบบ
 - แยกข้อสอบเก่า (past exam parsing)

@@ -72,7 +72,7 @@ try {
   // 1. Sign in with a test account and let the service worker take control.
   let tab = await openTab(ORIGIN + "/");
   await sleep(2500);
-  await run(tab, `await fetch('/api/auth/dev-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'push-e2e@studyos.test',name:'Push E2E'})}); localStorage.setItem('studyos.lang','en'); localStorage.setItem('studyos.clock','12'); location.reload();`).catch(() => {});
+  await run(tab, `await fetch('/api/auth/dev-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'push-e2e@studyos.test'})}); const v=(await (await fetch('/api/privacy/notice')).json()).version; await fetch('/api/privacy/notice',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({version:v,lang:'en'})}); localStorage.setItem('studyos.lang','en'); localStorage.setItem('studyos.clock','12'); location.reload();`).catch(() => {});
   await sleep(3000);
   const state = await run(tab, `const reg = await navigator.serviceWorker.ready; for (let i=0;i<30 && !navigator.serviceWorker.controller;i++) await new Promise(r=>setTimeout(r,300)); const me = await (await fetch('/api/auth/me')).json(); return { sw: reg.active.state, controlled: !!navigator.serviceWorker.controller, me: me && me.email, onboarded: me && me.onboarded, permission: Notification.permission };`);
   log("state:", JSON.stringify(state));

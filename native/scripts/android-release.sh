@@ -52,6 +52,8 @@ VERSION="$(sed -n 's/^ *versionName "\(.*\)"$/\1/p' android/app/build.gradle)"
   TERMTRAIL_UPLOAD_STORE_PASSWORD="$PASSWORD" TERMTRAIL_UPLOAD_KEY_PASSWORD="$PASSWORD" \
   ./gradlew --quiet --no-daemon testReleaseUnitTest bundleRelease -PversionCode="$CODE")
 unset PASSWORD
+# The privacy settings in what the phone really gets (MetricsOptOut, no backup, no plain http).
+node scripts/check-android-manifest.mjs "$(find android/app/build/intermediates/merged_manifest/release -name AndroidManifest.xml | head -1)" release
 
 AAB="build/android/termtrail-$VERSION-$CODE.aab"
 mkdir -p build/android

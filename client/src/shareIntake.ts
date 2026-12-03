@@ -10,9 +10,9 @@
  * - A document (PDF, text file) opens the Library upload form with it chosen.
  */
 import { loadNoteDraft, saveNoteDraft } from "./noteDraft.ts";
+import { SHARE_CACHE } from "./offlineCopy.ts";
 
 export type Shared = { title: string; text: string; url: string; files: number };
-const SHARE_CACHE = "studyos-share";
 const KEY = "studyos.pendingShare";
 
 /** Read what was shared from the address bar, then clean the address bar at once. */

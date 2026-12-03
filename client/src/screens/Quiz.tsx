@@ -15,6 +15,7 @@ import { draftOwner } from "../noteDraft.ts";
 import { setUnsaved } from "../unsaved.ts";
 import Icon from "../components/Icon.tsx";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
+import { useAiConsent } from "../components/AiConsent.tsx";
 import LectureQuizzes from "../components/LectureQuizzes.tsx";
 
 type Phase = "setup" | "loading" | "quiz" | "done";
@@ -127,6 +128,7 @@ function Setup({
 }) {
   const { t } = useT();
   const { showPaywall } = useSubscription();
+  const ai = useAiConsent();
   const [notes, setNotes] = useState<NoteListItem[] | null>(null);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [mode, setMode] = useState<"note" | "course" | "material">("note");
@@ -183,8 +185,9 @@ function Setup({
         };
         if (chapterId) body.chapter_id = Number(chapterId);
         if (difficulty !== "0") body.difficulty = Number(difficulty);
-        const r = await postJSON<{ questions: QuizQuestion[] }>("/api/quiz/generate-from-material", body);
-        onStart(r.questions);
+        // Without her yes to AI the server refuses: she is shown the AI notice first.
+        const r = await ai.runAi(() => postJSON<{ questions: QuizQuestion[] }>("/api/quiz/generate-from-material", body));
+        if (r) onStart(r.questions); else onError();
       } else {
         const body =
           mode === "note"
@@ -192,8 +195,8 @@ function Setup({
             : { source: "course", course_code: courseCode };
         if (mode === "note" && !noteId) { onError(); return; }
         if (mode === "course" && !courseCode) { onError(); return; }
-        const r = await postJSON<{ questions: QuizQuestion[] }>("/api/quiz/generate", body);
-        onStart(r.questions);
+        const r = await ai.runAi(() => postJSON<{ questions: QuizQuestion[] }>("/api/quiz/generate", body));
+        if (r) onStart(r.questions); else onError();
       }
     } catch (e) {
       const err = e as ApiError;
@@ -355,7 +358,10 @@ function Runner({
 }) {
   const { t } = useT();
   const { showPaywall } = useSubscription();
+  const ai = useAiConsent();
   const [idx, setIdx] = useState(resumed ? Math.min(resumed.idx, questions.length - 1) : 0);
+  /** A written answer she chose not to have marked by AI (she said no to AI): she may go on. */
+  const [unmarked, setUnmarked] = useState(false);
   const [answer, setAnswer] = useState(resumed?.answer ?? "");
   const [result, setResult] = useState<AnswerResult | null>(resumed?.result ?? null);
   const [busy, setBusy] = useState(false);
@@ -376,10 +382,13 @@ function Runner({
     setBusy(true);
     setError(null);
     try {
-      const r = await postJSON<AnswerResult>("/api/quiz/answer", {
+      // A written answer is marked by AI: without her yes she is asked once; after a no she is not
+      // asked again for each answer (it says "not marked", with its own "Turn on AI").
+      const r = await ai.runAi(() => postJSON<AnswerResult>("/api/quiz/answer", {
         question_id: q.id,
         my_answer: answer,
-      });
+      }), { passive: true });
+      if (!r) { setUnmarked(true); return; }
       setResult(r);
       setResults((prev) => [...prev, r]);
     } catch (e) {
@@ -399,6 +408,7 @@ function Runner({
       setAnswer("");
       setResult(null);
       setError(null);
+      setUnmarked(false);
     }
   }
 
@@ -452,6 +462,7 @@ function Runner({
         )}
 
         {error && <ErrorBox>{error}</ErrorBox>}
+        {unmarked && !answered && <p role="status" className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ai.off.shortAnswer")}</p>}
 
         {answered && result && (
           <div className="space-y-2 pt-1">
@@ -482,7 +493,24 @@ function Runner({
           </div>
         )}
 
-        {!answered ? (
+        {unmarked && !answered ? (
+          <div className="flex gap-2">
+            <button
+              onClick={() => { setUnmarked(false); void submit(); }}
+              className="flex-1 font-medium rounded-lg py-2 min-h-11 border"
+              style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}
+            >
+              {t("ai.off.turnOn")}
+            </button>
+            <button
+              onClick={next}
+              className="flex-1 font-medium rounded-lg py-2 min-h-11"
+              style={{ backgroundColor: "var(--text-primary)", color: "var(--text-inverse)" }}
+            >
+              {idx + 1 >= questions.length ? t("quiz.finish") : t("quiz.next")}
+            </button>
+          </div>
+        ) : !answered ? (
           <button
             onClick={submit}
             disabled={!canSubmit}

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { nativePlatform, inNativeApp } from "../../client/src/native.js";
+import { nativePlatform, inNativeApp, googleSignInInApp } from "../../client/src/native.js";
 
 // client/src/native.ts: which app the page is in. Both apps put `Capacitor` on the page; a browser
 // has none (or, with a Capacitor web build, one that says it is not native).
@@ -34,5 +34,22 @@ describe("which app the page is in", () => {
     withCapacitor({ isNativePlatform: () => { throw new Error("gone"); } });
     expect(nativePlatform()).toBeNull();
     expect(inNativeApp()).toBe(false);
+  });
+});
+
+describe("an app sign-in the server refused", () => {
+  afterEach(() => { delete g.Capacitor; });
+  const back = (url: string) => withCapacitor({ isNativePlatform: () => true, getPlatform: () => "android", Plugins: { AppSignIn: { start: async () => ({ url }) } } });
+  const attempt = async () => {
+    let redeemed = false;
+    const err = await googleSignInInApp((c) => `https://termtrail.com/api/auth/google?app=${c}`, async () => { redeemed = true; }).catch((e: unknown) => e);
+    return { code: (err as { code?: string } | null)?.code, redeemed };
+  };
+
+  it("says why: not on the invite list, or sign-ups closed, and redeems nothing", async () => {
+    back("com.patrick.termtrail://signin?error=not_invited");
+    expect(await attempt()).toEqual({ code: "NOT_INVITED", redeemed: false });
+    back("com.patrick.termtrail://signin?error=signups_closed");
+    expect(await attempt()).toEqual({ code: "SIGNUPS_CLOSED", redeemed: false });
   });
 });

@@ -1,4 +1,7 @@
-"""Offline authoring/import regression tests with synthetic, non-course material."""
+"""Offline authoring/import regression tests with synthetic, non-course material.
+
+Also proves a student's own imported transcript is never read or used (owner 2026-12-02,
+decision 8). Run: python3 -I scripts/test_lecture_quiz_bank.py (server/test/privateTranscripts.test.ts runs it too)."""
 
 import copy
 import hashlib
@@ -10,6 +13,7 @@ import unittest
 from pathlib import Path
 
 SOURCE = Path(__file__).with_name("lecture-quiz-bank.py")
+MARKER = "PRIVATE-TRANSCRIPT-MARKER"
 SPEC = importlib.util.spec_from_file_location("lecture_quiz_bank", SOURCE)
 quiz = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(quiz)
@@ -46,41 +50,47 @@ class QuizBankTest(unittest.TestCase):
                 "INSERT INTO shared_lecture_transcripts VALUES (3,'TEST',1,'fixture:shared',?)",
                 (json.dumps(self.cues),),
             )
+            # A student's own imported transcript, which must never be read.
+            private = [{"text": MARKER + " ข้อความส่วนตัวของนักศึกษา", "startMs": 1000, "endMs": 9000}]
             conn.execute(
                 "INSERT INTO lecture_transcripts VALUES (8,'student','TEST',2,'fixture:private',?)",
-                (json.dumps(self.cues),),
+                (json.dumps(private),),
             )
         self.sources = quiz.read_sources(database=self.db)
         self.banks = []
         for source in self.sources:
-            questions = []
-            for slot in range(1, 26):
-                # Unique synthetic texts keep these fixtures independent of real course material.
-                uid = hashlib.sha256(f"{quiz.name(source)}-{slot}".encode()).hexdigest()
-                questions.append(
-                    quiz.make_question(
-                        {
-                            "stem": f"ตรวจรายการตัวอย่าง {uid} แล้วจำนวนวัตถุเป็นอย่างไร",
-                            "concept": "การนับ",
-                            "correct": "เท่ากับจำนวนเดิม",
-                            "distractors": ["เหลือหนึ่งชิ้น", "เพิ่มหนึ่งชิ้น", "ลดลงหนึ่งชิ้น"],
-                            "explanation": "การย้ายภาชนะไม่ได้เพิ่มหรือลดจำนวนวัตถุ",
-                            "cue": 0,
-                            "quote": "จำนวนรวมจะเท่าเดิม",
-                        },
-                        source,
-                        slot,
-                    )
-                )
-            bank = {k: v for k, v in source.items() if k != "cues"}
-            bank.update(
-                model=quiz.MODEL,
-                prompt_version=quiz.VERSION,
-                calls=[{"model": quiz.MODEL, "response_id": "fixture"}],
-                questions=questions,
-            )
+            bank = self.make_bank(source)
             self.banks.append(bank)
             self.save(source, bank)
+
+    def make_bank(self, source):
+        questions = []
+        for slot in range(1, 26):
+            # Unique synthetic texts keep these fixtures independent of real course material.
+            uid = hashlib.sha256(f"{quiz.name(source)}-{slot}".encode()).hexdigest()
+            questions.append(
+                quiz.make_question(
+                    {
+                        "stem": f"ตรวจรายการตัวอย่าง {uid} แล้วจำนวนวัตถุเป็นอย่างไร",
+                        "concept": "การนับ",
+                        "correct": "เท่ากับจำนวนเดิม",
+                        "distractors": ["เหลือหนึ่งชิ้น", "เพิ่มหนึ่งชิ้น", "ลดลงหนึ่งชิ้น"],
+                        "explanation": "การย้ายภาชนะไม่ได้เพิ่มหรือลดจำนวนวัตถุ",
+                        "cue": 0,
+                        "quote": "จำนวนรวมจะเท่าเดิม",
+                    },
+                    source,
+                    slot,
+                )
+            )
+        bank = {k: v for k, v in source.items() if k != "cues"}
+        bank.update(
+            model=quiz.MODEL,
+            prompt_version=quiz.VERSION,
+            calls=[{"model": quiz.MODEL, "response_id": "fixture"}],
+            questions=questions,
+        )
+        return bank
 
     def save(self, source, bank):
         quiz.write_json(self.folder / (quiz.name(source) + ".json"), bank)
@@ -117,16 +127,16 @@ class QuizBankTest(unittest.TestCase):
             change["questions"][0][field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 quiz.validate(change, source)
-        with self.assertRaisesRegex(ValueError, "owner mismatch"):
-            quiz.validate({**self.banks[1], "user_id": "other"}, self.sources[1])
+        with self.assertRaisesRegex(ValueError, "never used"):
+            quiz.validate({**bank, "user_id": "student"}, source)
 
     def test_dry_run_and_repeated_import_preserve_results(self):
-        self.assertEqual(self.install(True), (2, 0))
+        self.assertEqual(self.install(True), (1, 0))
         with sqlite3.connect(self.db) as conn:
             self.assertEqual(
                 conn.execute("SELECT count(*) FROM lecture_quiz_banks").fetchone()[0], 0
             )
-        self.assertEqual(self.install(), (2, 0))
+        self.assertEqual(self.install(), (1, 0))
         with sqlite3.connect(self.db) as conn:
             qid = conn.execute("SELECT min(id) FROM lecture_quiz_questions").fetchone()[
                 0
@@ -137,7 +147,7 @@ class QuizBankTest(unittest.TestCase):
             conn.execute(
                 "INSERT INTO lecture_quiz_items VALUES (1,?,0,'[0,1,2,3]',0)", (qid,)
             )
-        self.assertEqual(self.install(), (0, 2))
+        self.assertEqual(self.install(), (0, 1))
         self.banks[0]["questions"][0]["explanation"] += " จากเงื่อนไขที่กำหนดไว้"
         self.save(self.sources[0], self.banks[0])
         with self.assertRaisesRegex(ValueError, "student attempts"):
@@ -165,9 +175,9 @@ class QuizBankTest(unittest.TestCase):
             qid = old_ids[0][0]
             db.execute("INSERT INTO lecture_quiz_attempts(id,user_id,course_code,session_no,slot,initial) VALUES(1,'student','TEST',1,1,1)")
             db.execute("INSERT INTO lecture_quiz_items VALUES(1,?,0,'[0,1,2,3]',NULL)", (qid,))
-        self.assertEqual(revise(True), (1, 1))
-        self.assertEqual(revise(), (1, 1))
-        self.assertEqual(revise(), (0, 2))
+        self.assertEqual(revise(True), (1, 0))
+        self.assertEqual(revise(), (1, 0))
+        self.assertEqual(revise(), (0, 1))
         with sqlite3.connect(self.db) as db:
             self.assertEqual(db.execute("SELECT id FROM lecture_quiz_questions ORDER BY id").fetchall(), old_ids)
             self.assertEqual(db.execute("SELECT stimulus FROM lecture_quiz_item_snapshots WHERE question_id=?", (qid,)).fetchone(), (None,))
@@ -177,7 +187,7 @@ class QuizBankTest(unittest.TestCase):
 
     def test_concurrent_source_change_rolls_back_batch(self):
         with sqlite3.connect(self.db) as conn:
-            conn.execute("UPDATE lecture_transcripts SET cues='[]' WHERE id=8")
+            conn.execute("UPDATE shared_lecture_transcripts SET cues='[]' WHERE id=3")
         with self.assertRaisesRegex(ValueError, "Transcript changed"):
             self.install()
         with sqlite3.connect(self.db) as conn:
@@ -187,12 +197,7 @@ class QuizBankTest(unittest.TestCase):
 
     def test_detects_number_substitution_across_lectures(self):
         source = {**self.sources[0], "source_url": "fixture:second", "session_no": 3}
-        partner = {
-            **self.banks[0],
-            "session_no": 3,
-            "source_url": "fixture:second",
-            "questions": copy.deepcopy(self.banks[1]["questions"]),
-        }
+        partner = self.make_bank(source)
         stem = "หากร้านหนึ่งได้รับเงิน 2400 บาท จากนั้นยังเหลือลูกหนี้อย่างไร"
         self.banks[0]["questions"][0]["stem"] = stem
         partner["questions"][0]["stem"] = stem.replace("2400", "5800")
@@ -200,6 +205,78 @@ class QuizBankTest(unittest.TestCase):
         self.save(source, partner)
         with self.assertRaisesRegex(ValueError, "Repeated question"):
             quiz.checked_banks(self.folder, [self.sources[0], source])
+
+    # --- A student's own imported transcript is never read, generated from or installed. ---
+
+    def test_only_shared_transcripts_are_sources(self):
+        self.assertEqual([s["source_url"] for s in self.sources], ["fixture:shared"])
+        self.assertNotIn(MARKER, json.dumps(self.sources, ensure_ascii=False))
+        for source in self.sources:
+            self.assertFalse(set(source) & set(quiz.PRIVATE_KEYS))
+
+    def test_the_connection_cannot_read_a_student_transcript(self):
+        for mode in ("ro", "rw"):
+            db = quiz.connect(self.db, mode)
+            try:
+                for sql in (
+                    "SELECT cues FROM lecture_transcripts",
+                    "SELECT * FROM lecture_transcripts",
+                    "SELECT count(*) FROM lecture_transcripts",
+                    "SELECT user_id FROM lecture_transcripts WHERE id=8",
+                    "SELECT (SELECT cues FROM lecture_transcripts LIMIT 1)",
+                    "UPDATE lecture_transcripts SET cues='[]'",
+                    "DELETE FROM lecture_transcripts",
+                    "ATTACH DATABASE ':memory:' AS other",
+                ):
+                    with self.subTest(mode=mode, sql=sql), self.assertRaises(sqlite3.DatabaseError):
+                        db.execute(sql).fetchall()
+                with self.assertRaises(sqlite3.DatabaseError):
+                    db.execute("CREATE TEMP VIEW peek AS SELECT cues FROM lecture_transcripts")
+                    db.execute("SELECT * FROM peek").fetchall()
+            finally:
+                db.close()
+        # open_readonly is built on the same connection.
+        db = quiz.open_readonly(self.db)
+        try:
+            with self.assertRaises(sqlite3.DatabaseError):
+                db.execute("SELECT cues FROM lecture_transcripts").fetchall()
+        finally:
+            db.close()
+
+    def test_an_import_still_works_with_foreign_keys(self):
+        self.assertEqual(self.install(), (1, 0))
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
+            self.assertEqual(
+                conn.execute("SELECT count(*) FROM lecture_quiz_banks WHERE private_transcript_id IS NOT NULL").fetchone()[0], 0
+            )
+
+    def test_a_bank_or_source_from_a_student_transcript_is_refused(self):
+        source = {**self.sources[0], "private_transcript_id": 8, "user_id": "student"}
+        bank = {**self.banks[0], "private_transcript_id": 8, "user_id": "student"}
+        for b, s in ((bank, self.sources[0]), (self.banks[0], source)):
+            with self.assertRaisesRegex(ValueError, "never used"):
+                quiz.validate(b, s)
+        with self.assertRaisesRegex(ValueError, "never used"):
+            quiz.import_banks(self.db, self.folder, [source], False)
+        with sqlite3.connect(self.db) as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM lecture_quiz_banks").fetchone()[0], 0)
+
+    def test_no_model_call_for_a_student_transcript(self):
+        source = {**self.sources[0], "private_transcript_id": 8, "user_id": "student"}
+        original = quiz.call_model
+
+        def never(*_args, **_kwargs):
+            raise AssertionError("a student's transcript reached the model")
+
+        quiz.call_model = never
+        try:
+            for action in ("generate", "polish"):
+                with self.subTest(action=action), self.assertRaisesRegex(ValueError, "never used"):
+                    quiz.process_source(action, source, self.folder / "out", {})
+        finally:
+            quiz.call_model = original
+        self.assertFalse((self.folder / "out").exists())
 
 
 if __name__ == "__main__":

@@ -1,4 +1,7 @@
 import { withBase } from "./base.ts";
+import { ACCOUNT_HEADER, DATA_HEADER, EXPECT_HEADER, dataGeneration, dropOfflineCopy, forgetOfflineCopy, isAnotherAccounts, signedInAccount } from "./offlineCopy.ts";
+import { errorText } from "./errorText.ts";
+import { POLICY_SHA256, POLICY_VERSION } from "./legal/policy.ts";
 /** Client-side fetch helpers + shared types for the Phase 2 screens. */
 
 /** A study task of today, from her active plan. */
@@ -135,21 +138,82 @@ export type CalendarData = {
 
 /** Fired when the server says the student is no longer signed in. */
 export const SIGNED_OUT = "studyos:signed-out";
+/** Fired when the server says the current privacy notice must be read first (server/src/privacyNotice.ts). */
+export const NOTICE_REQUIRED = "studyos:notice-required";
 
 /**
  * Every request goes through here, so two things are handled in one place:
  * - no connection: fail with a clear OFFLINE error instead of a raw exception;
- * - the session has ended (401): tell the app, which returns to the login page.
+ * - the session has ended (401): tell the app, which returns to the login page;
+ * - an answer that belongs to another account (the X-Account header, server/src/accountHeader.ts),
+ *   such as an offline copy kept on a shared device: never shown; the copies are deleted and the
+ *   app returns to the login page (offlineCopy.ts, owner 2026-12-02, decision 4(a)). Each request
+ *   also says which account this page is signed in as (X-Expect-Account), so a page left open for
+ *   someone else can never save into the account now signed in on the browser (the server answers
+ *   409 OTHER_ACCOUNT instead);
+ * - an answer from before a Reset of her data (X-Account-Data): an offline copy, never shown; and
+ *   when her data was reset on another device since this page loaded, the page starts again;
+ * - the privacy notice must be acknowledged first (403 PRIVACY_NOTICE_REQUIRED): tell the app; and
+ *   when the server's policy is not the one this page was built with, load the page again first, so
+ *   the notice always comes from the current build (an old page's notice text may no longer exist).
  */
 async function send(url: string, init?: RequestInit): Promise<Response> {
   let r: Response;
+  const account = signedInAccount();
+  const headers = new Headers(init?.headers);
+  if (account) headers.set(EXPECT_HEADER, account);
   try {
-    r = await fetch(withBase(url), init);
+    r = await fetch(withBase(url), { ...init, headers });
   } catch {
-    throw { error: "ออฟไลน์อยู่ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่เมื่อมีอินเทอร์เน็ต", code: "OFFLINE" } as ApiError;
+    throw { error: errorText("status.offline"), code: "OFFLINE" } as ApiError;
   }
   if (r.status === 401 && !url.startsWith("/api/auth/")) window.dispatchEvent(new Event(SIGNED_OUT));
+  if (isAnotherAccounts(r.headers.get(ACCOUNT_HEADER))) {
+    void forgetOfflineCopy();
+    window.dispatchEvent(new Event(SIGNED_OUT));
+    throw { error: errorText("auth.otherAccount"), code: "OTHER_ACCOUNT" } as ApiError;
+  }
+  const generation = dataGeneration(r.headers.get(ACCOUNT_HEADER), r.headers.get(DATA_HEADER));
+  if (generation === "older") {
+    // A copy the offline worker kept from before a Reset: the network did not answer.
+    void dropOfflineCopy();
+    throw { error: errorText("status.offline"), code: "OFFLINE" } as ApiError;
+  }
+  if (generation === "newer") {
+    // Her data was reset on another device: start this page again, from what is there now.
+    await dropOfflineCopy();
+    window.location.replace(withBase("/"));
+    throw { error: errorText("status.offline"), code: "RELOADING" } as ApiError;
+  }
+  // The policy changed while the app was open (or this page is older than the change): the app shows
+  // the notice over what she is doing (App.tsx), and the request fails as usual.
+  if (r.status === 403) {
+    const code = await r.clone().json().then((b: { code?: string } | null) => b?.code, () => undefined);
+    if (code === "PRIVACY_NOTICE_REQUIRED") {
+      const body = (await r.clone().json().catch(() => null)) as { version?: unknown; sha256?: unknown } | null;
+      if (!reloadIfOtherPolicy(body?.version, body?.sha256)) window.dispatchEvent(new Event(NOTICE_REQUIRED));
+    }
+  }
   return r;
+}
+
+/**
+ * The server's policy (version and text) is not the one this page was built with: load the page again,
+ * and the new build shows the current notice (an old page's notice text may no longer exist on the
+ * server). Once per server policy, so a page that cannot get the new build (an offline worker still
+ * on the old one) never loops. True when it reloads.
+ */
+const RELOADED_FOR = "studyos.reloadedForPolicy";
+export function reloadIfOtherPolicy(version: unknown, sha256: unknown): boolean {
+  if (typeof version !== "string" || typeof sha256 !== "string") return false;
+  if (version === POLICY_VERSION && sha256 === POLICY_SHA256) return false;
+  const server = `${version}:${sha256}`;
+  let already: string | null = null;
+  try { already = sessionStorage.getItem(RELOADED_FOR); } catch { /* storage blocked */ }
+  if (already === server) return false;
+  try { sessionStorage.setItem(RELOADED_FOR, server); } catch { return false; /* could not remember: never risk a loop */ }
+  window.location.reload();
+  return true;
 }
 
 export async function getJSON<T>(url: string): Promise<T> {
@@ -173,6 +237,8 @@ export type NoteLearning = {
   image_paths?: string[];
   handwriting_image_index?: number | null;
   ai_skipped?: boolean;
+  /** Saved without an AI summary because she has not said yes to AI (aiConsent.ts). */
+  ai_off?: boolean;
 };
 
 export type NoteListItem = {

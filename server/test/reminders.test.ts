@@ -48,7 +48,7 @@ describe("Phase 32 — the Today list and the calendar", () => {
   beforeAll(() => {
     db = openDb(":memory:");
     seedDatabase(db, { reset: false });
-    db.prepare("INSERT INTO users (id, email, name, created_at, last_login_at) VALUES (?, 'b@x.test', 'B', datetime('now'), datetime('now'))").run(B);
+    db.prepare("INSERT INTO users (id, email, created_at, last_login_at) VALUES (?, 'b@x.test', datetime('now'), datetime('now'))").run(B);
   });
 
   it("shows today's items in time order, with overdue to-dos first and done ones last", () => {

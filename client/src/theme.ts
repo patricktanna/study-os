@@ -13,6 +13,7 @@
  * for that as they are.
  */
 import { UNIVERSITIES } from "./data/universities.ts";
+import { FONT_FILES, PREVIEW_FILES, type OtherFont } from "./fonts.ts";
 
 export type Mode = "light" | "dark";
 export type Colour = string;
@@ -180,10 +181,12 @@ export function applyColour(colour: Colour, mode: Mode): void {
 
 /* ── Fonts ─────────────────────────────────────────────────────────────────
  * All choices are typefaces designed for Thai (they also cover Latin).
- * The default (IBM Plex Sans Thai Looped, whose Latin letters are IBM Plex
- * Sans) ships with the page in index.html; the others load from Google Fonts
- * only when chosen. If a font cannot load (offline), the stack falls back to
- * the device's own Thai fonts.
+ * Every one ships with the app (owner 2026-12-02, decision 4(l)): nothing is
+ * fetched from another site (fonts.ts). The default (IBM Plex Sans Thai
+ * Looped, whose Latin letters are IBM Plex Sans) is in the main CSS
+ * (main.tsx); the others load only when chosen. If a font cannot load
+ * (offline, before it was ever used), the stack falls back to the device's
+ * own Thai fonts.
  */
 export const FONT_SAMPLE = "สวัสดี Aa";
 
@@ -214,36 +217,22 @@ export function fontStack(id: string): string {
   return `"${font.family}", ${FALLBACK[font.kind]}`;
 }
 
-function loadStylesheet(id: string, href: string): void {
-  if (document.getElementById(id)) return;
-  const link = document.createElement("link");
-  link.id = id;
-  link.rel = "stylesheet";
-  link.href = href;
-  document.head.appendChild(link);
-}
-
-const GOOGLE = "https://fonts.googleapis.com/css2?display=swap";
-const param = (family: string) => `&family=${family.replace(/ /g, "+")}`;
+const notDefault = (id: FontId): id is OtherFont => id !== DEFAULT_FONT;
 
 /** Use a font for the whole app (loads it first if it is not the default). */
 export function applyFont(id: string): void {
   const font = FONTS.find((f) => f.id === id) ?? FONTS[0];
-  if (font.id !== DEFAULT_FONT) {
-    loadStylesheet(`font-${font.id}`, `${GOOGLE}${param(font.family)}:wght@300;400;500;600;700`);
-  }
+  if (notDefault(font.id)) void FONT_FILES[font.id]().catch(() => undefined); // the fallback stack shows meanwhile
   if (font.id === DEFAULT_FONT) document.documentElement.style.removeProperty("--font-sans");
   else document.documentElement.style.setProperty("--font-sans", fontStack(font.id));
 }
 
 /**
- * Load just the few letters the font picker shows, for every font, so each
- * option can be drawn in its own typeface without downloading whole fonts.
+ * Load one weight of every font, so the font picker can draw each option in its own typeface.
+ * The browser downloads only the letters' scripts it draws (Thai and Latin), from this app.
  */
 export function loadFontPreviews(): void {
-  const letters = [...new Set(FONT_SAMPLE + FONTS.map((f) => f.family).join(""))].join("");
-  const families = FONTS.filter((f) => f.id !== DEFAULT_FONT).map((f) => param(f.family) + ":wght@500").join("");
-  loadStylesheet("font-previews", `${GOOGLE}${families}&text=${encodeURIComponent(letters)}`);
+  for (const load of Object.values(PREVIEW_FILES)) void load().catch(() => undefined);
 }
 
 /** Preserve the written colour, adjusting its brightness only when it would disappear on the page. */

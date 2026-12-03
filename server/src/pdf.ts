@@ -1,18 +1,10 @@
 /**
  * PDF text extraction + OCR helper.
- * Uses pdfjs-dist for native text, falls back to Claude vision for scanned pages.
+ * Uses pdfjs-dist for native text; a scanned page or a picture is read by DeepSeek through the
+ * gateway (ai.ts aiText), only with the student's consent.
  */
 import { createCanvas } from "canvas";
-import { readFile } from "node:fs/promises";
-import type { DB } from "./db.js";
-import {
-  isAiConfigured,
-  AiNotConfiguredError,
-  type ImageInput,
-  aiClient,
-  aiMaxTokens,
-} from "./ai.js";
-import { env } from "./env.js";
+import { aiText, type AiUser } from "./ai.js";
 
 // pdfjs-dist legacy build for Node.js (no DOM required for text extraction).
 let pdfjsLib: typeof import("pdfjs-dist");
@@ -96,45 +88,21 @@ export async function renderPdfPage(
   return Buffer.from(jpegBuffer);
 }
 
-/** OCR a single page image using Claude vision. */
-export async function ocrWithClaude(
-  db: DB,
-  imageBuffer: Buffer,
-  mediaType = "image/jpeg",
-): Promise<{ text: string; confidence: number }> {
-  if (!isAiConfigured()) throw new AiNotConfiguredError();
-
-  const client = aiClient();
-
-  const res = await client.messages.create({
-    model: env.aiModel,
-    max_tokens: aiMaxTokens(4000),
-    system: "You are an OCR assistant. Extract ALL text from the image exactly as it appears. Preserve the original language (Thai/English). Output ONLY the extracted text, nothing else.",
-    messages: [
-      {
-        role: "user",
-        content: [
-          {
-            type: "image",
-            source: {
-              type: "base64",
-              media_type: mediaType as "image/jpeg",
-              data: imageBuffer.toString("base64"),
-            },
-          },
-          { type: "text", text: "Extract all text from this page image. Output the text only." },
-        ],
-      },
+/**
+ * Read the text in a page image with DeepSeek, for the student `who` (refused without her consent;
+ * the image leaves without its hidden details: ai.ts aiImage).
+ */
+export async function ocrPage(who: AiUser, imageBuffer: Buffer): Promise<{ text: string; confidence: number }> {
+  const { text } = await aiText(
+    who,
+    "ocr",
+    [
+      { type: "image", source: { type: "base64", media_type: "image/jpeg", data: imageBuffer.toString("base64") } },
+      { type: "text", text: "Extract all text from this page image. Output the text only." },
     ],
-  });
-
-  const usage = { input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens };
-  db.prepare(
-    "INSERT INTO ai_usage (created_at, model, purpose, input_tokens, output_tokens) VALUES (?, ?, ?, ?, ?)",
-  ).run(new Date().toISOString(), env.aiModel, "ocr", usage.input_tokens, usage.output_tokens);
-
-  const textBlock = res.content.find((b) => b.type === "text");
-  const text = textBlock && textBlock.type === "text" ? textBlock.text : "";
+    4000,
+    "You are an OCR assistant. Extract ALL text from the image exactly as it appears. Preserve the original language (Thai/English). Output ONLY the extracted text, nothing else.",
+  );
   const confidence = text.trim().length > 10 ? 0.85 : 0.5;
   return { text, confidence };
 }

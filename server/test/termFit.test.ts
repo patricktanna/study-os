@@ -143,7 +143,7 @@ describe("term 2/2569 from the registrar's own record", () => {
     expect(e.ANT1013).toMatchObject({ etesting: true, etesting_essay: true });
   });
   it("gives the trail's This term courses their class times (page 1: ACC1101, Thursday 08:30-11:00)", () => {
-    const u = findOrCreateUser(db, { email: "classes@test", name: "c", avatar: "" });
+    const u = findOrCreateUser(db, { email: "classes@test" });
     db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'bus-acc', onboarded = 1 WHERE user_id = ?").run(u);
     db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', 'ACC1101')").run(u);
     const acc = thisTermCourses(db, u).courses.find((c) => c.code === "ACC1101")!;

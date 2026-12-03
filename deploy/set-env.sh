@@ -23,8 +23,12 @@ mv "$TMP" "$ENV_FILE"
 
 BASE_PATH="$(grep -E '^BASE_PATH=' "$ENV_FILE" | cut -d= -f2-)"
 PORT="$(grep -E '^PORT=' "$ENV_FILE" | cut -d= -f2-)"
+# The restart runs what is on disk. deploy/update.sh only ever leaves a checkout and a build that belong
+# together, and the server itself never asks for a privacy notice its app cannot show
+# (server/src/privacyNotice.ts noticeState), so a restart here cannot lock students out.
 launchctl kickstart -k "gui/$(id -u)/com.amsima.termtrail"
-for i in $(seq 1 20); do
+# Up to 3 minutes: a first start after the December 2026 update rebuilds the database once (dbMaintenance.ts).
+for i in $(seq 1 180); do
   if curl -fsS "http://127.0.0.1:${PORT}${BASE_PATH}/api/health" >/dev/null 2>&1; then echo "$NAME is set, and the service is running again"; exit 0; fi
   sleep 1
 done

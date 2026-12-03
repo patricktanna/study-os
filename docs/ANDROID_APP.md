@@ -15,8 +15,10 @@ differ.
 | `native/www/index.html` | Shared with iOS: the "cannot connect" page, the only page inside the app. Copied into the Android project by `npm run sync:android` in `native/`. |
 | `native/android/` | The Android Studio / Gradle project (committed). |
 | `native/android/app/src/main/AndroidManifest.xml` | Permissions, the sign-in return address, no backup. |
-| `native/android/app/src/main/java/com/patrick/termtrail/` | `MainActivity` and the three plugins: `AppSignInPlugin`, `AppCalendarPlugin`, `AppDictationPlugin`. |
+| `native/android/app/src/main/java/com/patrick/termtrail/` | `MainActivity`, the four plugins (`AppSignInPlugin`, `AppCalendarPlugin`, `AppDictationPlugin`, `AppDownloadPlugin`) and `CameraCopies`. |
 | `native/android/app/src/test/…/PluginRulesTest.java` | Unit tests for the plugins' rules (run by both scripts). |
+| `native/android/app/src/androidTest/…/WebViewPrivacyTest.java` | On an emulator: the built app's web view refuses third-party cookies and mixed content, and its merged manifest opts out of web view metrics. Run before each Play release (below). |
+| `native/scripts/check-android-manifest.mjs` | Run by both scripts after every build: fails the build if the merged manifest lacks `MetricsOptOut`, allows backup, or (release) allows plain http. |
 | `native/android/app/src/main/res/` | Name (`values/strings.xml`), icon, splash, Thai toasts (`values-th`). |
 | `native/android/store/play-icon-512.png` | The icon Google Play asks for in the listing (not in the app). |
 | `native/scripts/android-debug.sh` | Build a debug APK; `--run` opens it in the emulator; `--server` points it at a local copy. |
@@ -50,10 +52,34 @@ Everything the web app does in Chrome on a phone, it does here, with these diffe
   "offline" notices. The "cannot connect" page shows when nothing is cached yet (a first start
   offline) or the site answers with an error, and goes back to the site by itself when the
   connection returns (`MainActivity` tells the web view; Android's does not notice by itself).
-- **Saving files.** A file from the site (the study plan's calendar file) is saved into Downloads by
-  Android's download manager, signed in. A file the page makes itself (a note saved as a text file)
-  cannot be saved from the app yet: a message says to use Chrome. **Printing** a note does nothing
-  in the app (web views cannot print).
+- **Saving files** (owner 2026-12-02, decision 4(m)). Android's web view cannot save a file itself:
+  Android's download manager, a separate app, does. It is never given her sign-in. The page asks the
+  server for a **one-time address** (`POST /api/downloads`: one file of hers, once, for two minutes,
+  kept in memory as a hash; `server/src/downloadLinks.ts`) and hands only that address to the app's
+  `AppDownload` plugin (`AppDownloadPlugin.java`), which gives it to the download manager with no
+  cookie and no other header. The plugin accepts only `<server.url>api/dl/<43-character token>`
+  (checked with `java.net.URI`, like AppSignIn) and a plain `.ics` file name. The file goes to
+  Downloads (Android 10 and later) or the app's own folder (before), and the page says which. The
+  web view's own download listener refuses EVERY download with a message: it requests an address
+  itself before the listener runs, so it would spend a one-time address, and the old way handed the
+  download manager the session cookie. In a browser and the iPhone app the file stays an ordinary
+  link (`ServerFileLink` in `client/src/components/ServerFile.tsx` chooses); an Android app from
+  before `AppDownload` gets no link, only "update the app, or use Chrome". A file the page makes
+  itself (a note saved as a text file) cannot be saved from the app yet: a message says to use
+  Chrome. **Printing** a note does nothing in the app (web views cannot print).
+- **The web view's privacy settings** (decision 4(g)). `android.webkit.WebView.MetricsOptOut` is set
+  in the manifest, so Android's web view sends Google no usage or diagnostic data from this app,
+  whatever the phone's own setting. **Third-party cookies are off**: Capacitor's Cordova layer turns
+  them on while it builds the bridge (`CapacitorCordovaCookieManager`), and `MainActivity` turns
+  them off again right after. Nothing needs them: Google sign-in runs in a Custom Tab, busy times
+  come from the phone, and Google's map in the walking-directions sheet works with its key alone (not
+  yet seen with the owner's key in a build made after this change). Google Safe Browsing stays on,
+  Android's default: the web view checks the addresses the app opens with Google. These cover the
+  app's web view only; the Custom Tab used for Google sign-in follows Chrome's own settings.
+- **Camera copies.** A photo she takes for a note is written by the camera app into the app's own
+  Pictures folder (Capacitor's file chooser) and may carry where it was taken. `CameraCopies`
+  deletes those copies once they are a day old, each time the app starts fresh (never on resume,
+  when a photo she attached may still be in use by the page).
 - **Back** goes back in the web app's own history when there is any (the web app keeps little), and
   otherwise puts the app in the background, so a half-written note is still there.
 - **The screen edges.** On phones whose Android System WebView is version 140 or later (kept up to
@@ -189,6 +215,18 @@ Create new release → upload the `.aab` → release notes → roll out. Testers
 Google accounts (up to 100), each of whom opens the opt-in link once and then installs Termtrail
 from the Play Store. Internal test releases usually reach testers within minutes.
 
+Before each upload, check the web view's privacy settings in the app as built, on the emulator,
+with a build pointed at a local copy (never the live site): start a local copy, then
+
+```bash
+bash native/scripts/android-debug.sh --run --server http://localhost:5280/
+(cd native/android && ./gradlew :app:connectedDebugAndroidTest -PlocalServer)
+```
+
+(`WebViewPrivacyTest`: third-party cookies off, no mixed content, `MetricsOptOut` in the merged
+manifest.) The release script itself refuses a bundle whose merged manifest lacks `MetricsOptOut`,
+allows backup or allows plain http (`check-android-manifest.mjs`).
+
 The first upload also asks for the store listing basics and some declarations before a release can
 go out, even to internal testers (Play Console lists what is missing): app access, ads, content
 rating, target audience, data safety, a privacy policy address.
@@ -245,3 +283,40 @@ native/scripts/android-debug.sh --run`, tap through Chrome's first screen in the
 then sign in with a test user (and an existing Termtrail account while sign-ups are closed). Also
 not checked: a real phone, real speech, a stylus on the web pad, a WebView 140+ (edge-to-edge
 drawing), Android 7–9.
+
+## Privacy settings and downloads (2026-12-02, decisions 4(g) and 4(m)): what has been checked
+
+- **Checked on this Mac, without a phone or emulator:** the JUnit rules (6 tests, including every
+  address and file name `AppDownload` accepts or refuses, and which camera copies go); a debug
+  build; its merged manifest and the APK itself carry `MetricsOptOut = true` and no backup
+  (`aapt2 dump xmltree`); the server's one-time addresses and the page's choice of link, app or
+  "update" (`server/test/downloadLinks.test.ts`, `appDownload.test.ts`); the source rules
+  (`androidWebView.test.ts`: no Java code reads cookies or sets a Cookie header, only AppDownload
+  uses the download manager and it adds no header, the listener refuses all, third-party cookies
+  off right after the bridge is built, the manifest check runs in both scripts, no Swift code hands
+  out cookies).
+- **The page in the headless browser** on a local copy, with a stand-in for the Android plugin:
+  the save button (44 px, English and Thai), one `POST /api/downloads`, the plugin given exactly
+  `http://localhost:<port>/api/dl/<token>` and `studyos-plan.ics`, the page never fetching the
+  address itself, the address then answering the plan once with no cookie (the same bytes as the
+  browser's file) and 404 after; a refusal shows "Couldn't save the file"; without the plugin, no
+  link and the "update the app" line; in a browser, the old link unchanged.
+- **Checked on the emulator "Termtrail" (2026-12-03),** a debug build pointed at a local copy of
+  the privacy branch (dev login, fresh database, AI pointed at a closed local port):
+  `WebViewPrivacyTest` 2 of 2 pass (`./gradlew :app:connectedDebugAndroidTest -PlocalServer`; the
+  plain `connectedDebugAndroidTest` also runs Capacitor's Cordova module, whose test build fails
+  on duplicate Kotlin classes, so name the app module). By hand: the privacy page opens in the
+  app with its back link; the privacy notice comes before onboarding; the account button shows
+  the email's letter; the AI notice keeps "Use AI" disabled until an age answer is picked, and the
+  stored consent carries it; "Save calendar file (.ics)" saved a 39-event file in Downloads
+  through the one-time address; Delete account showed her email, then left no account, consent
+  row or session, an empty camera folder and no offline copy, and the front page said the account
+  was deleted.
+- **Not checked:** the toast for a note's text file, the camera-copy clean-up of a real camera
+  photo. Google's walking-directions map with third-party cookies off needs the owner's map key:
+  open the directions sheet once in a build made after this change. A phone.
+- **Old builds:** an Android build from before this change still hands the session cookie to the
+  download manager when the study plan's file is saved from a page cached before this change; with
+  the new page it shows "update the app" instead. This document records installs on the emulator
+  only; the owner should confirm no tester's phone has an older build.
+

@@ -4,6 +4,7 @@ import { useT } from "../i18n.tsx";
 import { withBase } from "../base.ts";
 import { Loading } from "./ui.tsx";
 import { OriginalPageThumbnail } from "./OriginalPageThumbnail.tsx";
+import { useAiConsent } from "./AiConsent.tsx";
 import type { Answer, SketchState } from "../../../server/src/sketchSchema.js";
 import "./sketchNotes.css";
 
@@ -13,6 +14,7 @@ export function SketchNotePage({ noteId, index, src, handwritten, showOriginal =
   noteId: number; index: number; src: string; handwritten: boolean; showOriginal?: boolean; onSourcesChanged?: () => void;
 }) {
   const { lang } = useT();
+  const ai = useAiConsent();
   const tr = (en: string, th: string) => (lang === "th" ? th : en);
   const base = `/api/notes/${noteId}/sketch/${index}`;
   const [state, setState] = useState<SketchState | null>(null);
@@ -56,7 +58,10 @@ export function SketchNotePage({ noteId, index, src, handwritten, showOriginal =
     setPosting(true);
     setError("");
     try {
-      const s = await postJSON<SketchState>(base + action, body);
+      // Reading a page or applying a correction is AI: without her yes she is shown the AI notice
+      // first; after a no nothing happens.
+      const s = await ai.runAi(() => postJSON<SketchState>(base + action, body));
+      if (!s) return;
       setState(s);
       setReload((x) => x + 1);
       if (s.busy) onSourcesChanged?.();

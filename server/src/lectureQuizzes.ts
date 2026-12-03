@@ -366,6 +366,20 @@ function saveAnswers(db: DB, user: string, id: number, answers: z.infer<typeof a
   return { status: 200, data: present(attempt, items, banks, { includeAnswers: wholeQuiz, exhibits }) };
 }
 
+/**
+ * Quiz banks made from a student's OWN imported transcript (`private_transcript_id`) could only be
+ * made by sending that transcript to DeepSeek (scripts/lecture-quiz-bank.py before 2026-12-02,
+ * decision 8). The privacy policy says imported transcripts are never sent to AI, so production
+ * warns at every start while any is in the database: the owner deletes them, or the policy says
+ * what happened, with a date (docs/DEPLOY_SUBPATH.md). Counts only.
+ */
+export function privateTranscriptBankWarning(db: DB): string | null {
+  const n = db.prepare("SELECT COUNT(*) FROM lecture_quiz_banks WHERE private_transcript_id IS NOT NULL").pluck().get() as number;
+  return n
+    ? `${n} lecture quiz bank(s) in the database were made from students' own imported transcripts, which the privacy policy says are never sent to AI: see docs/DEPLOY_SUBPATH.md ("Quiz banks made from a student's own transcript").`
+    : null;
+}
+
 export function createLectureQuizRouter(db: DB): Router {
   // Catalog totals and past answers use the same question identity as the randomized draws.
   db.function("lecture_quiz_stem", { deterministic: true }, stemKey);
