@@ -71,7 +71,8 @@ describe the code on the `privacy` branch as it is now.
 - The AI notice is version 2 (`AI_CONSENT_VERSION`, `AI_NOTICE_VERSION`, `AI_NOTICE_FINGERPRINT`):
   everyone, including students who already said yes to version 1, is asked again, and must say
   whether she is 20 or older or under 20 with a parent's or guardian's agreement before "Use AI".
-- **`POLICY_STATUS` is still `"interim"`, on purpose.** While it is, `deploy/update.sh` refuses to
+- **`POLICY_STATUS` is `"final"` since 2026-12-03** (owner: "Yes, make it final (Recommended)", with the
+  deploy of the merged privacy and store branches). Before that it was `"interim"`, on purpose: while it was, `deploy/update.sh` refuses to
   deploy and a production server never asks for or records the notice. Setting it to `"final"` is
   your approval of the wording. Do it only after the checklist below, in BOTH
   `client/src/legal/policy.ts` and `server/src/privacyNotice.ts` (the test keeps them equal), then

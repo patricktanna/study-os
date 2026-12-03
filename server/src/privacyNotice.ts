@@ -38,7 +38,7 @@ export const POLICY_SHA256 = "5023d069748dbac16e52c44ce909639e3fa00085b3e0e795b9
  * "interim" the wording is not the owner's approved text, and a production server neither asks for
  * nor records an acknowledgement (noticeState).
  */
-export const POLICY_STATUS: "interim" | "final" = "interim"; // @policy-status
+export const POLICY_STATUS: "interim" | "final" = "final"; // @policy-status
 
 /** Written by the build beside the app (client/vite.config.ts): the notice that build shows. */
 export const BUILD_POLICY_FILE = "build-policy.json";
