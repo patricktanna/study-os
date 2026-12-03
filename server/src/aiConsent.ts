@@ -149,9 +149,14 @@ export function createAiConsentRouter(db: DB, available: () => boolean = () => !
     if (body.data.allow && !body.data.age) {
       return res.status(400).json({ code: "AI_AGE_REQUIRED", error: "เลือกอายุของคุณก่อนใช้ AI" });
     }
-    setAiConsent(db, req.user!.id, body.data.allow, body.data.version, new Date(), body.data.age ?? null);
     // A "no" is done again at start if an older copy of the database comes back (deletionJournal.ts).
-    if (!body.data.allow) recordAiWithdrawal(req.user!.id);
+    // The line carries the time of the yes it ends, as Reset's does: a yes stored while the clock was
+    // ahead is dated after the line, and would otherwise come back with that copy.
+    const now = new Date();
+    const endedYes = body.data.allow ? undefined
+      : db.prepare("SELECT granted_at FROM ai_consent WHERE user_id = ? AND allowed = 1").get(req.user!.id) as { granted_at: string | null } | undefined;
+    setAiConsent(db, req.user!.id, body.data.allow, body.data.version, now, body.data.age ?? null);
+    if (!body.data.allow) recordAiWithdrawal(req.user!.id, now, endedYes?.granted_at);
     res.json({ ...aiConsent(db, req.user!.id), available: available() });
   });
   return router;

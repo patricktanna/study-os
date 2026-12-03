@@ -39,7 +39,7 @@ export type PolicyVersion = {
  * it and the checklist in docs/PRIVACY_POLICY_DRAFT.md. The first version a student acknowledges
  * must be the published one.
  */
-export const POLICY_STATUS: "interim" | "final" = "interim";
+export const POLICY_STATUS: "interim" | "final" = "final";
 
 export const POLICY_HISTORY: readonly PolicyVersion[] = [
   { version: "2026-12-07", announced: null, sha256: "5023d069748dbac16e52c44ce909639e3fa00085b3e0e795b9c57124f619dc62" },
