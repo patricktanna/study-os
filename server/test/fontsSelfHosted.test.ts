@@ -43,8 +43,10 @@ describe("no page of the app asks Google for fonts", () => {
       ...walk(join(root, "client/public")),
       ...walk(join(root, "native/www")),
       ...walk(join(root, "server/src")),
-      // The built app, when there is one (deploy/update.sh builds before it tests).
-      ...walk(join(root, "client/dist")),
+      // The built app, when there is one. deploy/update.sh builds into client/dist.next and tests
+      // BEFORE swapping it in, so during a deploy that is the build about to ship (client/dist is still
+      // the live, older one; the first deploy of 2026-12-03 failed here on the old build's font links).
+      ...walk(join(root, existsSync(join(root, "client/dist.next")) ? "client/dist.next" : "client/dist")),
     ].filter((f) => TEXT.test(f));
     expect(files.length).toBeGreaterThan(50);
     const offenders = files.filter((f) => GOOGLE_FONTS.test(readFileSync(f, "utf8"))).map((f) => f.slice(root.length));
