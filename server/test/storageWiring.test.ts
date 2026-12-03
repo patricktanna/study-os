@@ -61,9 +61,10 @@ describe("only these files write files, and every picture goes through storedIma
 
   it("only these files reach into the upload folder", () => {
     const users = files().filter((f) => /\buploadDir\b/.test(code(f)));
+    // noticeFollowUp.ts, like retention.ts, only hands the folder to deleteAccount.
     expect(users).toEqual([
       "accountDelete.ts", "accountReset.ts", "deleteAccountCli.ts", "env.ts", "exportAccountCli.ts", "index.ts", "materials.ts",
-      "notes.ts", "retention.ts", "sketchRoutes.ts", "uploadFiles.ts",
+      "notes.ts", "noticeFollowUp.ts", "retention.ts", "sketchRoutes.ts", "uploadFiles.ts",
     ]);
   });
 

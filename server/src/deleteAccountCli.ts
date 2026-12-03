@@ -20,6 +20,7 @@ import { env } from "./env.js";
 import { pendingMigrations, type DB } from "./db.js";
 import { deleteAccount, listsNamingDeleted } from "./accountDelete.js";
 import { allowedEmails } from "./allowlist.js";
+import { journalFile, setJournalPath } from "./deletionJournal.js";
 
 const day = (iso: string | null) => (iso ? String(iso).slice(0, 10) : "never");
 
@@ -93,6 +94,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const db = new Database(env.dbPath, { fileMustExist: true });
   db.pragma("foreign_keys = ON");
   db.pragma("secure_delete = ON");
+  // Journalled like every deletion (deletionJournal.ts): a restored backup must not bring her back.
+  setJournalPath(journalFile(env.dbPath));
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   (process.argv[2] === "--lists"
     ? Promise.resolve(runListCheck(db, (l) => console.log(l)))

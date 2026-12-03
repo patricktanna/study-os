@@ -12,6 +12,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { createHandoffs, isChallenge, appState, challengeFromState, appReturnUrl } from "./appSignIn.js";
 import { allowedEmails, isInvited } from "./allowlist.js";
 import { POLICY_SHA256, POLICY_VERSION, noticeLive } from "./privacyNotice.js";
+import { noteGoogleSignInError, noteGoogleSignInWorked } from "./signInHealth.js";
+import type { GoogleSignIn } from "./siteProbe.js";
 
 /**
  * What Google is asked for at sign-in, on EVERY path (a browser, and the iPhone and Android apps'
@@ -24,6 +26,15 @@ import { POLICY_SHA256, POLICY_VERSION, noticeLive } from "./privacyNotice.js";
  * server/test/noNameOrPhoto.test.ts fails if anything is added.
  */
 export const GOOGLE_SCOPES: readonly string[] = Object.freeze(["email"]);
+
+/**
+ * What this server's Google sign-in uses: the strategy below, and the privacy-notice job's check that
+ * Google still accepts it (siteProbe.ts, which asks Google about exactly these). The secret goes
+ * nowhere else.
+ */
+export function googleSignInSettings(e: { googleClientId: string; googleClientSecret: string; appUrl: string } = env): GoogleSignIn {
+  return { clientId: e.googleClientId, clientSecret: e.googleClientSecret, callbackUrl: `${e.appUrl}/api/auth/google/callback`, scope: GOOGLE_SCOPES };
+}
 
 /**
  * What a sign-in brings and what is kept of it: her email address and, from Google, her Google
@@ -172,13 +183,14 @@ export function setupAuth(
   // Read once at start-up, like onlyInvited's list. Tests pass their own and may change it.
   rules: SignInRules = { signupsClosed: env.signupsClosed, invited: allowedEmails() },
 ): Router {
-  if (env.googleClientId) {
+  const google = googleSignInSettings();
+  if (google.clientId) {
     passport.use(
       new GoogleStrategy(
         {
-          clientID: env.googleClientId,
-          clientSecret: env.googleClientSecret,
-          callbackURL: `${env.appUrl}/api/auth/google/callback`,
+          clientID: google.clientId,
+          clientSecret: google.clientSecret,
+          callbackURL: google.callbackUrl,
           // Also the default for any authenticate() call that names no scope.
           scope: [...GOOGLE_SCOPES],
         },
@@ -282,6 +294,9 @@ export function setupAuth(
     router.get("/auth/google/callback", (req: Request, res: Response, next: NextFunction) => {
       const challenge = challengeFromState(req.query.state);
       passport.authenticate("google", (err: unknown, user: Express.User | false, info?: { message?: string }) => {
+        // Google refusing this site's own settings (a wrong secret) holds the privacy-notice job (signInHealth.ts).
+        if (err) noteGoogleSignInError(db, err);
+        else if (user) noteGoogleSignInWorked(db);
         const refusal = !err && !user && (info?.message === "SIGNUPS_CLOSED" || info?.message === "NOT_INVITED") ? info.message : undefined;
         // No account id in the log (decision 4(j)): which step, and how it ended.
         signInLog(req, `${challenge ? "app" : "web"}: back from Google, ${err ? "error" : user ? "signed in" : refusal === "SIGNUPS_CLOSED" ? "refused (sign-ups closed, no account)" : refusal === "NOT_INVITED" ? "refused (not invited, nothing made)" : "refused"}`);

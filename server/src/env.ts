@@ -118,6 +118,18 @@ export const env = {
    * Maps Embed API and to this site's address.
    */
   googleMapsEmbedKey: process.env.GOOGLE_MAPS_EMBED_KEY ?? "",
+  /**
+   * The one email the server sends: to an account whose owner has not read the privacy notice by day
+   * 60 (noticeFollowUp.ts), through Cloudflare Email Service (mail.ts). CLOUDFLARE_ACCOUNT_ID is the
+   * owner's Cloudflare account ID; CLOUDFLARE_EMAIL_TOKEN an API token with "Email Sending: Edit" only
+   * (a secret: set with deploy/set-env.sh, never printed). Either unset: no email is sent, and so no
+   * account is deleted for an unread notice. MAIL_FROM: the sender, on termtrail.com.
+   */
+  mailAccountId: (process.env.CLOUDFLARE_ACCOUNT_ID ?? "").trim(),
+  mailToken: (process.env.CLOUDFLARE_EMAIL_TOKEN ?? "").trim(),
+  mailFrom: (process.env.MAIL_FROM || "hello@termtrail.com").trim(),
+  /** NOTICE_FOLLOW_UP=off: no email and no deletion for an unread privacy notice (noticeFollowUp.ts). */
+  noticeFollowUpOff: process.env.NOTICE_FOLLOW_UP === "off",
 } as const;
 
 export const isProd = env.nodeEnv === "production";

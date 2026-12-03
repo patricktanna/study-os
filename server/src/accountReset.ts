@@ -19,6 +19,7 @@ import { env } from "./env.js";
 import { clearResults } from "./results.js";
 import { turnOffCalendarFeed } from "./calendarFeed.js";
 import { addStartingRows } from "./auth.js";
+import { recordAiWithdrawal } from "./deletionJournal.js";
 import { isUploadUsed, removeMaterialPageImages, removeUploads, uploadName, uploadsOfUser } from "./uploadFiles.js";
 
 /** Tables with a `user_id` that a reset keeps, and why. */
@@ -27,6 +28,7 @@ export const KEPT_ON_RESET: Record<string, string> = {
   ai_usage: "the owner's record of AI cost, not something she made",
   privacy_notice_acks: "her acknowledgement of the privacy notice (version, language, time): the record of what she was told, kept while the account exists (privacyNotice.ts)",
   ai_consent_events: "every yes and no she gave to the AI notice: the record of the consent behind content already sent to AI, kept while the account exists (aiConsent.ts)",
+  notice_follow_ups: "whether the account was emailed about the privacy notice and the date that email gave: about the account, not something she made, and a reset must not restart the 90 days (noticeFollowUp.ts)",
 };
 
 /**
@@ -71,7 +73,8 @@ export const STEPS: readonly string[] = [
   // Her plan and her choices: the courses on her trail, settings, profile (onboarding), notifications.
   "DELETE FROM plan_items WHERE user_id = ?",
   "DELETE FROM user_settings WHERE user_id = ?",
-  // Her answer to the AI notice (aiConsent.ts): like a new account, she is asked again.
+  // Her answer to the AI notice (aiConsent.ts): like a new account, she is asked again. A yes ends
+  // here, and resetAccount journals that like a no, so an older backup does not bring it back.
   "DELETE FROM ai_consent WHERE user_id = ?",
   "DELETE FROM user_profiles WHERE user_id = ?",
   "DELETE FROM notification_settings WHERE user_id = ?",
@@ -82,25 +85,36 @@ export const STEPS: readonly string[] = [
  * feed (turned off and its address revoked). Call it inside a transaction. Shared by Reset and
  * Delete account.
  */
-export function clearWhatSheMade(db: DB, userId: string): void {
+export function clearWhatSheMade(db: DB, userId: string, opts: { journal?: boolean } = {}): void {
   for (const sql of STEPS) db.prepare(sql).run(...Array((sql.match(/\?/g) ?? []).length).fill(userId));
   clearResults(db, userId);
-  turnOffCalendarFeed(db, userId);
+  turnOffCalendarFeed(db, userId, opts);
 }
 
 /**
  * Delete everything she made or chose, in one transaction, and give her the starting rows of a
  * new account. Returns the uploaded files that were hers and are no longer used by anyone.
+ *
+ * A yes to AI ends with the Reset (she is asked again). Once the Reset is in the database, that is
+ * journalled like a no (deletionJournal.ts "ai-off"), so restoring a backup made before the Reset
+ * keeps AI off; a yes she gives after it stands (owner 2026-12-03: "Fix code: AI stays off"). A
+ * Reset that fails writes no such line (one would turn her AI off at the next start). A crash
+ * between the two loses the line: the same window as a no (aiConsent.ts) and a deletion. Her
+ * calendar link's line is written inside the transaction (calendarFeed.ts): a Reset that then fails
+ * turns that link off at the next start, which is what she asked for.
  */
-export function resetAccount(db: DB, userId: string): string[] {
+export function resetAccount(db: DB, userId: string, now = new Date()): string[] {
   const files = uploadsOfUser(db, userId);
-  db.transaction(() => {
+  const endedYes = db.transaction(() => {
+    const yes = db.prepare("SELECT granted_at FROM ai_consent WHERE user_id = ? AND allowed = 1").get(userId) as { granted_at: string | null } | undefined;
     clearWhatSheMade(db, userId);
     addStartingRows(db, userId);
     // A new generation of her data: offline copies made before the Reset, on any of her devices,
     // are deleted and never shown (accountHeader.ts, client/src/offlineCopy.ts).
     db.prepare("UPDATE users SET data_epoch = data_epoch + 1 WHERE id = ?").run(userId);
+    return yes;
   })();
+  if (endedYes) recordAiWithdrawal(userId, now, endedYes.granted_at);
   return files.filter((p) => { const n = uploadName(p); return !!n && !isUploadUsed(db, n); });
 }
 

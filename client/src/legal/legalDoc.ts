@@ -140,3 +140,22 @@ export function legalDocOfPath(href: string): PublicDocId | null {
   const m = /^\/(privacy|delete-account)(?:\/en)?\/?(?:#.*)?$/.exec(href);
   return m ? (m[1] as PublicDocId) : null;
 }
+
+/**
+ * Other pages of this site that also have an English version at `<page>en/`: the help pages
+ * (/support/ and /support/en/, from the store branch). Both languages of a legal text must link the
+ * same address (legalPages.test.ts), so they link the Thai one; sitePathIn sends an English reader
+ * to the English one, in the app's sheet and on the public pages alike.
+ */
+const PAGES_WITH_ENGLISH: readonly string[] = ["/support/"];
+
+/**
+ * Where a same-site link (not one of the legal documents) goes for a reader of `lang`. The closing
+ * slash is optional, as the legal texts write their other same-site links (`/privacy`): `/support`
+ * gives `/support/en/` too, never the server's redirect to the Thai page.
+ */
+export function sitePathIn(href: string, lang: LegalLang): string {
+  const m = /^\/([a-z-]+)(?:\/en)?\/?(#.*)?$/.exec(href);
+  if (!m || !PAGES_WITH_ENGLISH.includes(`/${m[1]}/`)) return href;
+  return `/${m[1]}/${lang === "en" ? "en/" : ""}${m[2] ?? ""}`;
+}

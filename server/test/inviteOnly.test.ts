@@ -145,3 +145,36 @@ describe("the app's one-time sign-in code", () => {
     expect(r.status).toBe(200);
   });
 });
+
+const { googleSignInRefused, noteGoogleSignInWorked } = await import("../src/signInHealth.js");
+
+describe("Google refusing this site's sign-ins (signInHealth.ts), through the real callback", () => {
+  const strategy = () => (passport as unknown as { _strategy(name: string): { _oauth2: { getOAuthAccessToken: unknown } } })._strategy("google");
+
+  it("an error typed into the return address (anyone can) is not noted", async () => {
+    noteGoogleSignInWorked(db);
+    for (const error of ["invalid_client", "unauthorized_client"]) {
+      const r = await fetch(`${base}/api/auth/google/callback?error=${error}&error_description=x`, { redirect: "manual" });
+      expect(r.headers.get("location")).toBe("/?signin=failed");
+    }
+    expect(googleSignInRefused(db)).toBeNull();
+  });
+
+  it("Google's own answer at the code exchange (a wrong secret) is noted, and the next sign-in that works clears it", async () => {
+    const google = strategy();
+    const real = google._oauth2.getOAuthAccessToken;
+    // What node-oauth hands passport when Google answers 401 at the token address.
+    google._oauth2.getOAuthAccessToken = (_code: string, _params: unknown, cb: (e: { statusCode: number; data: string }) => void) =>
+      cb({ statusCode: 401, data: '{"error":"invalid_client","error_description":"Unauthorized"}' });
+    try {
+      const r = await backFromGoogle();
+      expect(r.headers.get("location")).toBe("/?signin=failed");
+      expect(googleSignInRefused(db)).toMatchObject({ code: "invalid_client" });
+    } finally {
+      google._oauth2.getOAuthAccessToken = real;
+    }
+    profile = googleProfile("invited@example.com", "Invited");
+    await backFromGoogle();
+    expect(googleSignInRefused(db)).toBeNull();
+  });
+});

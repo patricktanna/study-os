@@ -37,15 +37,31 @@ describe("nothing reaches AI except through ai.ts", () => {
     const forbidden = [/new Anthropic\b/, /\.messages\.(create|stream)\(/, /chat\/completions/, /\bBearer\b/, /sharedContentAiClient/];
     for (const f of srcFiles().filter((f) => f !== "ai.ts")) {
       const text = read(`server/src/${f}`);
-      for (const re of forbidden) expect(re.test(text), `${f}: ${re}`).toBe(false);
+      // mail.ts holds Cloudflare's token header, for its one address (the next test).
+      for (const re of forbidden) if (!(f === "mail.ts" && String(re) === String(/\bBearer\b/))) expect(re.test(text), `${f}: ${re}`).toBe(false);
       // DeepSeek's address is named only where it is checked (env.ts) and in the start-up warning.
       if (!["env.ts", "index.ts"].includes(f)) expect(text.includes("api.deepseek.com"), f).toBe(false);
     }
   });
 
-  it("only ai.ts (and push.ts, for notifications) uses the network", () => {
+  it("only ai.ts (and push.ts, for notifications, mail.ts, for the one email, and siteProbe.ts, the site's own address and Google's sign-in) uses the network", () => {
     const users = srcFiles().filter((f) => /\bfetch\b/.test(read(`server/src/${f}`).replace(/^\s*(\*|\/\/).*$/gm, ""))).sort();
-    expect(users).toEqual(["ai.ts", "push.ts"]);
+    expect(users).toEqual(["ai.ts", "mail.ts", "push.ts", "siteProbe.ts"]);
+    // siteProbe.ts asks the site's own address (APP_URL, passed in) for three paths, and Google's two
+    // sign-in addresses about this server's own client; it names no other host.
+    const probe = read("server/src/siteProbe.ts").replace(/^\s*(\*|\/\/).*$/gm, "");
+    expect(probe.match(/https?:\/\/[^\s"'`]+/g)).toEqual(["https://accounts.google.com/o/oauth2/v2/auth", "https://oauth2.googleapis.com/token"]);
+    expect([...probe.matchAll(/await ask\(([^,)]*)/g)].map((m) => m[1])).toEqual(["start.href", "GOOGLE_TOKEN"]);
+    expect(probe).toMatch(/const start = new URL\(GOOGLE_AUTH\);/);
+    expect([...probe.matchAll(/await get\(([^)]*)\)/g)].map((m) => m[1])).toEqual(["`${base}${path}`", "`${site.origin}/cdn-cgi/trace`"]);
+    expect([...probe.matchAll(/await json\(([^)]*)\)/g)].map((m) => m[1])).toEqual(['"/api/health"', '"/api/auth/config"']);
+    expect(probe).toMatch(/const base = `\$\{site\.origin\}\$\{site\.pathname\.replace\(\/\\\/\+\$\/, ""\)\}`;/);
+    expect(probe).toMatch(/const get = \(url: string\) => fetchImpl\(url, \{/);
+    expect(probe).toMatch(/site = new URL\(appUrl\)/);
+    // mail.ts talks to Cloudflare's email-sending address and nowhere else.
+    const mail = read("server/src/mail.ts").replace(/^\s*(\*|\/\/).*$/gm, "");
+    expect(mail.match(/https?:\/\/[^\s"'`]+/g)).toEqual(["https://api.cloudflare.com/client/v4/accounts/"]);
+    expect(mail).toMatch(/`\$\{API\}\$\{opts\.accountId\.toLowerCase\(\)\}\/email\/sending\/send`/);
     for (const f of srcFiles()) {
       expect(/from "node:(https?|net|tls|http2)"|from "(undici|axios|node-fetch|got)"/.test(read(`server/src/${f}`)), f).toBe(false);
     }

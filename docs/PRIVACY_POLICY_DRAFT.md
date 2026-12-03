@@ -24,7 +24,12 @@ describe the code on the `privacy` branch as it is now.
 
 - The final wording is written, in Thai and English, and the fingerprint is updated
   (`POLICY_HISTORY` in `client/src/legal/policy.ts` and `POLICY_SHA256` in
-  `server/src/privacyNotice.ts`: `e58baba966ad4ae8bc3ee6210b5ca5f1b1e8e35d6445f0002adf324c32a9b50b`).
+  `server/src/privacyNotice.ts`: `dbe929e895a9f78acf531896b93448ea1dc3f12fe93142f6ffddfeffe649d331`, since
+  section 6's unread-notice bullet gained, on 2026-12-03 at the owner's word ("Yes, add it"), the
+  sentence that an account restored from a backup that cannot show whether she read the notice after
+  the email is not deleted by that rule, the 2-year rule still applying; before that the same day the
+  journal note (the deletions journal: its encrypted copy on the second computer, and calendar links
+  turned off or replaced) was changed, after the unread-notice rule itself was added).
   Effective date: 7 December 2026 (`POLICY_VERSION`).
 - 2026-12-03: a review compared every sentence with the code. Where the code fell short it was
   changed (HTTPS and the tunnel enforced by the server, the journal trimmed hourly, keyed hashes for
@@ -161,8 +166,22 @@ change the policy.
    `privacy` deploy, decision of 2026-12-02). Ask: is a one-time email telling them where the
    policy is enough, should accounts that never acknowledge a final notice be deleted sooner (for
    example 90 days after the policy goes live), and does content any of them sent to AI before the
-   notice existed need more than this? (Not built: it would delete accounts the owner decided to
-   keep, decision 3.)
+   notice existed need more than this? **Decided by the owner on 2026-12-03:** "we can delete if
+   they don't return after 90 days and send them an email notice to them on day 60". Built
+   (`server/src/noticeFollowUp.ts`): an account with no acknowledgement of any notice version gets
+   ONE email on day 60 (day 0 = when the server first asks for the notice, not before 7 December
+   2026, or the day the account was made if later) and is deleted after the date it gives (day 90,
+   and never less than 30 days after the email). Nothing is deleted without an email Cloudflare
+   says was delivered (queued, bounced or unclear: kept, and never emailed again); accounts not on
+   the invite list are left alone, and so, once Sign in with Apple ships, is an account with a Hide
+   My Email address (never emailed, never deleted by this rule: owner 2026-12-03, "Skip them"). After a restore the job is held until the owner runs `resume`,
+   which keeps every account the copy shows was emailed, and `kept <address>` keeps one emailed
+   after the copy was made: neither is emailed again or deleted by this rule (the 2-year rule still
+   applies), because the copy cannot show whether she read the notice after the email (policy
+   section 6, added at the owner's word 2026-12-03). Policy section 6, the notice
+   and section 5 (Cloudflare sends the email) say so. Still for the lawyer: is one email to the
+   sign-in address enough notice before deleting, is "has not pressed I've read this" the right
+   test, and does content any of them sent to AI before the notice existed need more?
 
 ## Evidence: each promise, the code that keeps it, the test that checks it
 
@@ -203,6 +222,7 @@ Paths from the repository root. "No test" means the promise rests on the code (o
 | §5 | Speech: Android recognizer, Apple on device when possible; only text comes back | `AppDictationPlugin.java`, `AppDictation.swift` | `permissionsOnUse.test.ts` (on-device setting) |
 | §5 | Fonts from our own server (no Google Fonts) | `client/src/fonts.ts`, `client/index.html` (CSP) | `fontsSelfHosted.test.ts` |
 | §6 | Unused accounts deleted after 2 years (`deleteAccount`) | `server/src/retention.ts` | `retention.test.ts` |
+| §6, §2, §5, notice | An account whose owner never read the notice: one email on day 60 (through Cloudflare), deleted after the date it gives (day 90, at least 30 days after the email); no deletion without an email Cloudflare says was delivered, while the notice is not live, with a suspect or backward clock, or for accounts not on the invite list; never a second email; time she could not act (the server down, the notice not live, off the invite list) moves her date later; sending pauses after unclear answers; the record of the email goes when the notice is read (`ackNotice`); a Hide My Email address (`isRelayAddress` in mail.ts) is never emailed (marked undeliverable on its day, `sendsTo`): delivery there could never be confirmed, so that account is never deleted by this rule (owner 2026-12-03, Q1 "Never delete these", then "Skip them"; §6 says so since the store wording was applied, 2026-12-03; the notice's "How long" line has no exception yet: the owner decides); after a restore from a backup that cannot show whether she read the notice after the email, the account is kept from this rule (the 2-year rule still applies): the job is held until `resume`, which keeps every account the copy shows was emailed, and `kept <address>` keeps one emailed after the copy was made (status `kept`, journalled) | `server/src/noticeFollowUp.ts` (`resumeFollowUp`, `keepEmailed`), `server/src/noticeFollowUpCli.ts`, `server/src/mail.ts`, `server/src/retention.ts`, migration 067 | `noticeFollowUp.test.ts`, `legalPages.test.ts` (numbers) |
 | §6 | Backups: every file in `backups/` gone at 14 days, newest 14 dailies | `pruneBackups` in `server/src/backup.ts` | `backup.test.ts` |
 | §6 | Logs 90 days | `server/src/logRetention.ts` (`LOG_DIR`) | `logRetention.test.ts` |
 | §6 | AI cost records 90 days; revoked calendar hashes 180 days | `server/src/retention.ts`, `pruneRevokedFeeds` in `server/src/calendarFeed.ts` | `retention.test.ts`, `legalPages.test.ts` (numbers) |
@@ -211,7 +231,7 @@ Paths from the repository root. "No test" means the promise rests on the code (o
 | §6 | Sessions: deleted at sign-out, else 30 days after the last visit | `server/src/sessionStore.ts` | `sessionStore.test.ts` |
 | §6 | Sign-in codes 2 minutes, once | `server/src/appSignIn.ts` | `appSignIn.test.ts` |
 | §6 | Uploads deleted with their note or document; unused files a day later | `server/src/notes.ts` (`deleteNote`), `server/src/materials.ts` (`deleteMaterial`), `server/src/uploadFiles.ts` | `noteDelete.test.ts`, `uploadFiles.test.ts`, `notePhotoDelete.test.ts` |
-| §6, delete page | One-way scrambled account ID kept 15 days to redo deletions and AI "no" after a restore; trimmed every hour | `server/src/deletionJournal.ts`, `server/src/retention.ts` | `deletionJournal.test.ts`, `retention.test.ts` |
+| §6, delete page | One-way scrambled account ID kept 15 days to redo deletions and AI "no" after a restore (a Reset after a yes is journalled as a "no": a restore keeps AI off, owner 2026-12-03); trimmed every hour | `server/src/deletionJournal.ts`, `server/src/retention.ts` | `deletionJournal.test.ts`, `retention.test.ts` |
 | delete page | An env list still naming a deleted account: a hash keyed by `SESSION_SECRET` (not in the database) until removed | `server/src/accountDelete.ts` | `deletionJournal.test.ts` |
 | §7 | A full copy as JSON with her files, on request | `server/src/accountExport.ts`, `server/src/exportAccountCli.ts` | `accountExport.test.ts` |
 | §7, delete page | Delete account in Settings: everything of hers, every session, her files; the front page then says so | `server/src/accountDelete.ts`, `client/src/accountDelete.ts`, `client/src/screens/Settings.tsx` | `accountDelete.test.ts`, `legalPages.test.ts` (button names) |
