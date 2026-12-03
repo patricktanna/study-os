@@ -258,14 +258,25 @@ describe("the login page inside the apps", () => {
 
   it("hides the front page: trail, Termie, App Store button, screenshots, the rest of the page, the picker, orbs and grid", () => {
     const markers = [
-      "<TrailPath", "<TermieCallout", "<AppStoreButton", "<PhoneShot", "<LandingMore", "<UniversityPicker",
-      'className="termie-cue', "radial-gradient(circle, ${primary}", 'backgroundSize: "60px 60px"',
+      "<TrailPath", "<TermieCallout", "<PhoneShot", "<LandingMore", "<UniversityPicker",
+      "ref={cue}", "radial-gradient(circle, ${primary}", 'backgroundSize: "60px 60px"',
     ];
     for (const marker of markers) {
       const found = around(marker);
       expect(found.length, marker).toBeGreaterThan(0);
       for (const block of found) expect(block, marker).toContain("!inApp");
     }
+    // The theme picker and the App Store badge share one row (so Termie fits above a phone browser's
+    // bars), and the row is hidden as a whole: the badge's only use is inside it.
+    const row = lines.findIndex((l) => l.includes("gap-3 md:block"));
+    expect(row).toBeGreaterThan(-1);
+    expect(lines[row]).toContain("{!inApp && <div");
+    const rowEnd = lines.findIndex((l, i) => i > row && l.trim() === "</div>}");
+    const badges = lines.flatMap((l, i) => (l.includes("<AppStoreButton") ? [i] : []));
+    expect(badges).toHaveLength(1);
+    expect(badges[0]).toBeGreaterThan(row);
+    expect(badges[0]).toBeLessThan(rowEnd);
+    expect(lines.slice(row, rowEnd + 1).join("\n")).toContain('t("uni.choose")');
   });
 
   it("keeps the dark sky behind the white card in the apps too", () => {

@@ -6,7 +6,7 @@
  * web font (the system's own Thai and Latin fonts), so reading the policy tells nobody else.
  * Pure: imports only the other legal modules.
  */
-import { docTitle, legalDocOfPath, legalPath, parseLegal, type Block, type Inline, type LegalLang, type PublicDocId } from "./legalDoc.ts";
+import { docTitle, legalDocOfPath, legalPath, parseLegal, sitePathIn, type Block, type Inline, type LegalLang, type PublicDocId } from "./legalDoc.ts";
 import { formatPolicyDate, POLICY_VERSION } from "./policy.ts";
 
 /** The pages' own colours (they do not follow the app's theme). Each text colour is at least 4.5:1 on its background (legalPages.test.ts). */
@@ -26,7 +26,7 @@ function esc(s: string): string {
 function hrefOf(href: string, base: string, lang: LegalLang): string {
   const doc = legalDocOfPath(href);
   if (doc) return `${base}${legalPath(doc, lang)}`;
-  if (href.startsWith("/")) return `${base}${href}`;
+  if (href.startsWith("/")) return `${base}${sitePathIn(href, lang)}`;
   return href; // https: or mailto:
 }
 

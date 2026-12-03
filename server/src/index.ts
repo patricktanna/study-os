@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { env, isProd, signInMethods, aiLocalStandin } from "./env.js";
 import { openDb } from "./db.js";
 import { seedDatabase, needsSeed } from "./seed.js";
-import { setupAuth, requireAuth } from "./auth.js";
+import { setupAuth, requireAuth, googleSignInSettings } from "./auth.js";
 import { onlyInvited } from "./allowlist.js";
 import { markAccount } from "./accountHeader.js";
 import { scheduleDailyBackups } from "./backup.js";
@@ -48,6 +48,7 @@ import { createAccountDeleteRouter, deleteAccount, envListWarning } from "./acco
 import { journalFile, replayJournal, setJournalPath } from "./deletionJournal.js";
 import { createPrivacyNoticeRouter, noticeGate, noticeState, setNoticeState } from "./privacyNotice.js";
 import { scheduleRetention } from "./retention.js";
+import { mailerFromEnv, type Mailer } from "./mail.js";
 import { vacuumOnce } from "./dbMaintenance.js";
 import { imageCleanWarning } from "./storedImages.js";
 import { createPushRouter, loadVapidKeys, startPushScheduler } from "./push.js";
@@ -61,24 +62,37 @@ const db = openDb(env.dbPath);
 // recorded as acknowledged, never every student locked behind a notice their app cannot show.
 const notice = noticeState({ production: isProd, clientDist: env.clientDist });
 setNoticeState(notice);
+// The privacy-notice email (mail.ts, noticeFollowUp.ts): none without the owner's Cloudflare settings.
+let mailer: Mailer | null = null;
+let mailProblem = "";
+try {
+  mailer = mailerFromEnv({ accountId: env.mailAccountId, token: env.mailToken, from: env.mailFrom });
+} catch (err) {
+  mailProblem = (err as Error).message; // never the token: the messages name the setting only
+}
 
 if (needsSeed(db)) {
   seedDatabase(db, { reset: false });
   console.log("[StudyOS] new database — seeded curriculum data.");
 }
-// Once, before anyone is answered: rebuild the database file so rows deleted before secure_delete
-// was on leave it too, with a checked copy in backups/ first (dbMaintenance.ts, decision 4(d)).
-vacuumOnce(db, env.dbPath);
-// Deletions and AI withdrawals are also written beside the database; an older copy of it (a restored
-// backup) has them done again here, before anyone is answered (deletionJournal.ts).
+// Deletions, AI withdrawals, reading the privacy notice and the notice email are also written beside
+// the database; an older copy of it (a restored backup) has them done again here, before anyone is
+// answered and before anything below copies the database (deletionJournal.ts). A copy the journal
+// cannot fully put right holds the privacy-notice job until the owner checks (noticeFollowUpCli.ts resume).
 if (env.dbPath !== ":memory:") {
   const journal = journalFile(env.dbPath);
   setJournalPath(journal);
   const replayed = await replayJournal(db, journal, (id) => deleteAccount(db, id, { journal: false }));
-  if (replayed.accounts || replayed.aiOff) {
-    console.warn(`[StudyOS] restored data: deleted again ${replayed.accounts} account(s) deleted since that copy, AI turned off again for ${replayed.aiOff} (deletionJournal.ts)`);
+  if (replayed.accounts || replayed.aiOff || replayed.noticeAcks || replayed.noticeMails || replayed.feedsOff) {
+    console.warn(`[StudyOS] restored data: deleted again ${replayed.accounts} account(s) deleted since that copy, AI turned off again for ${replayed.aiOff}, notice reads put back ${replayed.noticeAcks}, notice emails put back ${replayed.noticeMails}, calendar links turned off again ${replayed.feedsOff} (deletionJournal.ts)`);
+  }
+  if (replayed.held) {
+    console.warn(`[StudyOS] WARNING: ${replayed.held}. The privacy-notice emails and deletions are HELD until you check and run noticeFollowUpCli.ts resume, which then keeps every account this copy shows was emailed; before it, run noticeFollowUpCli.ts kept <address> for each address Cloudflare's Email Sending activity shows the notice email was sent to after the copy was made, or that student gets it again (or, if you restored no older database, resume --nothing-restored, which keeps nobody; docs/DEPLOY_SUBPATH.md "Restoring an older database").`);
   }
 }
+// Once, before anyone is answered: rebuild the database file so rows deleted before secure_delete
+// was on leave it too, with a checked copy in backups/ first (dbMaintenance.ts, decision 4(d)).
+vacuumOnce(db, env.dbPath);
 
 // In production the app sits behind Cloudflare's tunnel, which says how the visitor connected
 // (X-Forwarded-Proto). Without this, Express sees every request as plain HTTP, refuses to send the
@@ -387,6 +401,13 @@ const onListening = () => {
     if (!env.logDir) {
       console.warn("[StudyOS] WARNING: LOG_DIR is not set: server logs are not deleted after 90 days (docs/DEPLOY_SUBPATH.md).");
     }
+    if (env.noticeFollowUpOff) {
+      console.warn("[StudyOS] WARNING: NOTICE_FOLLOW_UP=off: accounts that never read the privacy notice are neither emailed nor deleted, as the privacy policy says they are.");
+    } else if (mailProblem) {
+      console.error(`[StudyOS] WARNING: mail is not set up right (${mailProblem}): no privacy-notice email is sent, so no account is deleted for an unread notice (docs/DEPLOY_SUBPATH.md).`);
+    } else if (!mailer) {
+      console.warn("[StudyOS] WARNING: no mail is set up (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_EMAIL_TOKEN): accounts that never read the privacy notice are not emailed on day 60, so none of them is deleted (docs/DEPLOY_SUBPATH.md).");
+    }
     const lists = envListWarning(db);
     if (lists) console.warn(`[StudyOS] WARNING: ${lists}`);
     const pictures = imageCleanWarning(db);
@@ -404,4 +425,5 @@ else site.listen(env.port, onListening);
 if (isProd) scheduleDailyBackups(db, env.dbPath);
 // How long things are kept (retention.ts): unused accounts, AI cost records, revoked calendar
 // addresses, backups, logs and upload files no row uses (uploadFiles.ts), checked every hour.
-if (isProd) scheduleRetention(db, { dbPath: env.dbPath, uploadDir: env.uploadDir, logDir: env.logDir });
+// Also the privacy-notice email and deletion (noticeFollowUp.ts).
+if (isProd) scheduleRetention(db, { dbPath: env.dbPath, uploadDir: env.uploadDir, logDir: env.logDir, mailer, mailProblem, appUrl: env.appUrl, google: googleSignInSettings(), noticeFollowUpOff: env.noticeFollowUpOff });

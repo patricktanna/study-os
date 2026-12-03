@@ -120,13 +120,13 @@ export function tablesWithUserId(db: DB): string[] {
  * nothing) when there is no such account. Returns her uploaded files that no other row uses,
  * for removeUploads.
  */
-export function deleteAccountRows(db: DB, userId: string): string[] {
+export function deleteAccountRows(db: DB, userId: string, opts: { journal?: boolean } = {}): string[] {
   const files = uploadsOfUser(db, userId);
   db.transaction(() => {
     if (!db.prepare("SELECT 1 FROM users WHERE id = ?").get(userId)) throw new Error("no such account");
     // Everything Reset deletes, in the order the foreign keys need (children first), her results
     // and her calendar feed (its address revoked, so subscribed calendars empty themselves).
-    clearWhatSheMade(db, userId);
+    clearWhatSheMade(db, userId, opts);
     // What Reset keeps: a payment record, and the owner's AI cost log, which stays unlinked.
     db.prepare("DELETE FROM subscriptions WHERE user_id = ?").run(userId);
     db.prepare("UPDATE ai_usage SET user_id = NULL WHERE user_id = ?").run(userId);
@@ -157,8 +157,9 @@ export async function deleteAccount(
 ): Promise<{ files: number }> {
   const materials = materialIdsOf(db, userId);
   const email = (db.prepare("SELECT email FROM users WHERE id = ?").pluck().get(userId) as string | undefined) ?? "";
-  const files = deleteAccountRows(db, userId);
+  const files = deleteAccountRows(db, userId, { journal: opts.journal });
   // Done again at start if an older copy of the database brings it back (deletionJournal.ts).
+  // `journal: false` (that start itself): nothing is written, her calendar address included.
   if (opts.journal !== false) recordDeletion(userId);
   // Her email or id may still be in a list in the server's settings: flagged, and the server warns.
   const lists = flagListsNaming(db, { id: userId, email });

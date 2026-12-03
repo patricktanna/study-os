@@ -22,11 +22,12 @@ type Block = { t: "h1" | "h2" | "h3"; id: string; inl: Inline[] } | { t: "p"; in
 type Lang = "th" | "en";
 type Doc = "privacy" | "delete-account";
 
-const { parseLegal, docTitle, legalPath, legalDocOfPath } = (await import(url("client/src/legal/legalDoc.ts").href)) as {
+const { parseLegal, docTitle, legalPath, legalDocOfPath, sitePathIn } = (await import(url("client/src/legal/legalDoc.ts").href)) as {
   parseLegal: (source: string, vars: { app: string; version: string }) => Block[];
   docTitle: (blocks: Block[]) => string;
   legalPath: (doc: Doc, lang: Lang) => string;
   legalDocOfPath: (href: string) => Doc | null;
+  sitePathIn: (href: string, lang: Lang) => string;
 };
 const policy = (await import(url("client/src/legal/policy.ts").href)) as {
   POLICY_STATUS: "interim" | "final";
@@ -49,6 +50,7 @@ const { renderLegalPage, legalPageFiles, noscriptLinks, PAGE_COLOURS } = (await 
 const { appName } = (await import(url("client/src/brand.ts").href)) as { appName: (l: Lang) => string };
 const { POLICY_VERSION: SERVER_POLICY_VERSION, POLICY_STATUS: SERVER_POLICY_STATUS, POLICY_SHA256: SERVER_POLICY_SHA256 } = await import("../src/privacyNotice.js");
 const { RETENTION } = await import("../src/retention.js");
+const { FOLLOW_UP } = await import("../src/noticeFollowUp.js");
 
 const LANGS: Lang[] = ["th", "en"];
 const DOCS = ["privacy", "delete-account", "notice"] as const;
@@ -185,16 +187,24 @@ describe("every number the texts state is the constant the code keeps to (privac
       { what: "sign-in cookie", en: /the cookie lasts (\d+) days/, th: /คุกกี้ใช้ได้ (\d+) วัน/, is: (n) => n * DAY === SESSION_MAX_AGE_MS },
       { what: "one-time codes and download addresses", en: /work once, within (\d+) minutes/, th: /ใช้ได้ครั้งเดียวภายใน (\d+) นาที/, is: (n) => n * MIN === HANDOFF_TTL_MS && n * MIN === DOWNLOAD_TTL_MS },
       { what: "records of sent notifications", en: /notifications were sent \(website only\): deleted after (\d+) days/, th: /ส่งการแจ้งเตือนอะไรไปแล้ว \(เฉพาะบนเว็บ\): ถูกลบเมื่อครบ (\d+) วัน/, is: (n) => n === PUSH_RECORD_DAYS },
-      { what: "the deletions journal", en: /kept beside the database for (\d+) days/, th: /ไว้ข้างฐานข้อมูล (\d+) วัน/, is: (n) => n === JOURNAL_DAYS },
+      { what: "the deletions journal", en: /beside the database for (\d+) days/, th: /ไว้ข้างฐานข้อมูล (\d+) วัน/, is: (n) => n === JOURNAL_DAYS },
       { what: "the pause of the 2-year deletion", en: /signs in to \{app\} for (\d+) days, this waits/, th: /เข้าสู่ระบบ \{app\} เลย (\d+) วัน การลบนี้จะรอ/, is: (n) => n === CLOCK_GUARD_DAYS },
       // The sweep deletes a file unused for a day, and runs every hour.
       { what: "upload files nothing uses", en: /nothing uses any more is deleted within (\d+) days/, th: /ไม่มีอะไรใช้แล้วจะถูกลบภายใน (\d+) วัน/, is: (n) => n * DAY >= SWEEP_MIN_AGE_MS + 60 * MIN },
       { what: "revoked calendar links", en: /is kept for (\d+) days so the old link/, th: /ไม่ผูกกับใคร ไว้ (\d+) วัน/, is: (n) => n === RETENTION.revokedFeedDays },
-      { what: "backups", en: /Every backup is deleted after (\d+) days/, th: /ข้อมูลสำรองทุกชุดถูกลบเมื่อครบ (\d+) วัน/, is: (n) => n === RETENTION.backupDays },
+      { what: "backups", en: /Every backup and every copy is deleted after (\d+) days/, th: /ข้อมูลสำรองและสำเนาทุกชุดถูกลบเมื่อครบ (\d+) วัน/, is: (n) => n === RETENTION.backupDays },
       { what: "server logs", en: /Server logs: deleted after (\d+) days/, th: /บันทึกการทำงานของเซิร์ฟเวอร์: ถูกลบเมื่อครบ (\d+) วัน/, is: (n) => n === RETENTION.logDays },
       { what: "AI cost records", en: /AI cost records: deleted after (\d+) days/, th: /บันทึกค่าใช้จ่าย AI: ถูกลบเมื่อครบ (\d+) วัน/, is: (n) => n === RETENTION.aiUsageDays },
       { what: "unused accounts", en: /signed in to for (\d+) years is deleted/, th: /เข้าสู่ระบบเลย (\d+) ปีจะถูกลบ/, is: (n) => n === RETENTION.unusedAccountYears },
+      // An unread privacy notice (noticeFollowUp.ts): the one email, the date it gives, the least warning.
+      { what: "unread notice: the email", en: /On day (\d+) we send one email to the account's email address/, th: /เมื่อครบ (\d+) วัน เราส่งอีเมลหนึ่งฉบับ/, is: (n) => n === FOLLOW_UP.emailDay && n === RETENTION.unreadNoticeEmailDay },
+      { what: "unread notice: the date", en: /read the notice by: day (\d+),/, th: /ซึ่งคือเมื่อครบ (\d+) วัน/, is: (n) => n === FOLLOW_UP.deleteDay && n === RETENTION.unreadNoticeDeleteDay },
+      { what: "unread notice: the least warning", en: /never less than (\d+) days after the email/, th: /ไม่น้อยกว่า (\d+) วันหลังส่งอีเมล/, is: (n) => n === FOLLOW_UP.warningDays },
     ];
+    // Day 0 is never before FOLLOW_UP.from, and the policy names that day.
+    expect(FOLLOW_UP.from).toBe("2026-12-07");
+    expect(legal("privacy", "en")).toContain("(not before 7 December 2026)");
+    expect(legal("privacy", "th")).toContain("(ไม่ก่อนวันที่ 7 ธันวาคม 2569)");
     for (const r of rules) {
       for (const lang of LANGS) {
         const n = stated(legal("privacy", lang), lang === "en" ? r.en : r.th, `${lang} ${r.what}`);
@@ -212,6 +222,10 @@ describe("every number the texts state is the constant the code keeps to (privac
     expect(stated(legal("delete-account", "th"), /ไว้ไม่เกิน (\d+) วัน/, "th revoked")).toBe(RETENTION.revokedFeedDays);
     expect(stated(legal("notice", "en"), /signs in for (\d+) days, this waits/, "en notice pause")).toBe(CLOCK_GUARD_DAYS);
     expect(stated(legal("notice", "th"), /เข้าสู่ระบบเลย (\d+) วัน การลบนี้จะรอ/, "th notice pause")).toBe(CLOCK_GUARD_DAYS);
+    expect(stated(legal("notice", "en"), /the account is deleted after (\d+) days, with an email/, "en notice unread")).toBe(FOLLOW_UP.deleteDay);
+    expect(stated(legal("notice", "en"), /with an email on day (\d+) first/, "en notice email")).toBe(FOLLOW_UP.emailDay);
+    expect(stated(legal("notice", "th"), /ไม่เคยกดผ่านประกาศนี้จะถูกลบเมื่อครบ (\d+) วัน/, "th notice unread")).toBe(FOLLOW_UP.deleteDay);
+    expect(stated(legal("notice", "th"), /ส่งอีเมลแจ้งก่อนเมื่อครบ (\d+) วัน/, "th notice email")).toBe(FOLLOW_UP.emailDay);
   });
 });
 
@@ -302,6 +316,21 @@ describe("the public pages", () => {
     expect(legalDocOfPath("/privacy")).toBe("privacy");
     expect(legalDocOfPath("/delete-account/en/")).toBe("delete-account");
     expect(legalDocOfPath("/privacy-tips")).toBeNull();
+  });
+
+  it("send an English reader to the English help page (a legal text links the Thai /support/ in both languages)", () => {
+    expect(sitePathIn("/support/", "en")).toBe("/support/en/");
+    expect(sitePathIn("/support/en/", "th")).toBe("/support/");
+    expect(sitePathIn("/support/#report", "en")).toBe("/support/en/#report");
+    // Written without the closing slash, as the legal texts write /privacy: still the English page.
+    expect(sitePathIn("/support", "en")).toBe("/support/en/");
+    expect(sitePathIn("/support#report", "en")).toBe("/support/en/#report");
+    expect(sitePathIn("/support/en", "th")).toBe("/support/");
+    for (const other of ["/", "/supportive/", "/supportive", "/privacy", "/support/faq/", "/support/en/faq", "/api/up"]) expect(sitePathIn(other, "en"), other).toBe(other);
+    const source = "# T\n\n[Help](/support/) and [home](/).";
+    expect(renderLegalPage({ doc: "privacy", lang: "en", base: "/b", appName: "App", source })).toContain('<a href="/b/support/en/">Help</a> and <a href="/b/">home</a>');
+    expect(renderLegalPage({ doc: "privacy", lang: "th", base: "/b", appName: "App", source })).toContain('<a href="/b/support/">Help</a>');
+    expect(renderLegalPage({ doc: "privacy", lang: "en", base: "/b", appName: "App", source: "# T\n\n[Help](/support)." })).toContain('<a href="/b/support/en/">Help</a>');
   });
 
   it("each has its language, its title, a way home and the other language", () => {

@@ -38,6 +38,28 @@ UPLOAD_DIR=/Users/<you>/termtrail-data/uploads
 # DEEPSEEK_API_KEY=...   (DeepSeek only; without it the AI features say they are not set up; everything else works)
 ```
 
+Keep a copy of this file's other lines in 1Password, beside the NAS backup passphrase, and update
+it whenever you change one (`set-env.sh` included): after a dead disk nothing else has them (the
+NAS copies hold the database and the journal only). Leave out the four lists (`ALLOWED_EMAILS`,
+`ADMIN_EMAILS`, `SHARED_LECTURE_USERS`, `OWN_COURSES_ONLY_USERS`): they name people, and 1Password
+keeps an item's earlier versions, so an address taken off a list, or a deleted account, would stay
+there. They are short and you know who is on them: after a restore, put each back as it was when
+the mini stopped, BEFORE the first start; the two lists of account ids once the restored database is
+in place (restore step 2 in "Storage clean-up"), each id from it:
+`sqlite3 "file:$HOME/termtrail-data/studyos.db?immutable=1" "SELECT id, email FROM users WHERE lower(email) = lower('<address>')"`
+(list every id it shows: accounts whose addresses differ only in capitals are one person's; the
+`immutable` form because a copy made before the privacy update is in WAL mode with no `-shm` beside
+it, and `-readonly` cannot open that: `unable to open database file (14)`; it reads later copies
+too). Above
+all `ALLOWED_EMAILS`: while sign-ups are by invitation, an empty list lets every account sign in and
+a wrong one the wrong accounts, and the privacy-notice job counts accounts it should leave alone
+("The invite list" below); once sign-ups have opened (checklist item 17) it stays OUT, or every
+account not on it is signed out and refused, and the notice job leaves it alone. Secrets can be made
+again at Google, Cloudflare and DeepSeek. A new `SESSION_SECRET` signs everyone out, and the restored
+database's reminders that a list still names a deleted account can no longer be checked: the server
+drops them and says so once, so look through the four lists by hand ("Lists in the env file that
+still name a deleted account" below).
+
 `BASE_PATH` is read twice: by the build (`BASE_PATH=/termtrail npm run build`, so every address in the page starts with it) and by the server (which mounts the whole app there). They must match.
 
 ## Where things are on the Mac
@@ -146,6 +168,142 @@ first run one minute after it starts). Each run writes one line with counts only
 - **Uploaded files no note or document uses any more** are deleted once nothing has touched them
   for a day. The first day after this update only COUNTS them (`upload files N (first-look)` in the
   log line); deleting starts the day after (`(swept)`). See "Storage clean-up" below.
+- **Accounts whose owner never read the privacy notice**: one email on day 60, deleted after the
+  date it gives (day 90 at the earliest). See "The privacy-notice email" below.
+
+## The privacy-notice email (2026-12-03)
+
+Owner 2026-12-03: "we can delete if they don't return after 90 days and send them an email notice
+to them on day 60". An account whose owner has never pressed "I've read this, continue" on the
+privacy notice gets ONE email on day 60 and is deleted after the date that email gives (day 90, and
+never less than 30 days after the email). `server/src/noticeFollowUp.ts`, run by the hourly jobs.
+
+- **Day 0** is when this server first asks for the notice (the first hourly run after a deploy with
+  `POLICY_STATUS = "final"`; never before 7 December 2026), or the day the account was made, if
+  later. With the deploy on 7 December, the first emails fall due on 5 February 2027 and the first
+  deletions come after 7 March 2027.
+- **Nothing is deleted without an email Cloudflare says was DELIVERED.** No mail settings: no email
+  and no deletion (the server warns at start and when emails fall due). Queued (Cloudflare took it
+  but it has not arrived; it could still bounce), a bounce, a suppressed address, or an answer that
+  leaves it unclear whether it went (no answer in time, a Cloudflare error): that account is never
+  emailed again and never deleted by this rule (the 2-year rule still applies). Only a clear
+  "nothing was sent" (a rate limit, no connection, a refusal) is tried again, a day later and after
+  the accounts not tried yet, so one bad address never holds up the rest. A Hide My Email address
+  (`@privaterelay.appleid.com` or `@private.icloud.com`, from Sign in with Apple once the store
+  branch is in) is never emailed: Cloudflare's "delivered" there would mean only that Apple's relay
+  took it, so that account is never deleted by this rule (owner 2026-12-03, "Never delete these"),
+  and the email's deletion date would not be true for it ("Skip them"). Like an address that is not
+  plain, it is marked undeliverable on its day; it goes only by the 2-year rule, or by Apple's own
+  deletion of a relay-only account. (iCloud+ Hide My Email addresses made outside Sign in with Apple
+  end in `@icloud.com` like any iCloud address: they cannot be told apart and are emailed as usual.)
+- **The clock.** Nothing happens while nobody has signed in for 45 days, while the clock reads
+  earlier than day 0 or than the last run (day 0 is never moved earlier), or while this Mac's clock
+  is more than 10 minutes from Cloudflare's or cannot be checked against it (below); the log warns
+  with the reason ("looks wrong" for a real difference, "could not be checked" when Cloudflare's
+  time could not be read: the clock may be fine). Because a clock up to 10 minutes ahead passes,
+  every deletion waits 10 minutes past the end of the day the email gave, and the 30 days count
+  from 10 minutes after the email. If day 0 was ever written while the clock ran far ahead, the job
+  waits until real time passes it: `status` shows day 0.
+- **The site must answer from outside.** Before each run, and every 5 minutes between them, the
+  server asks `https://termtrail.com/api/health` the way a phone does (through Cloudflare and the
+  tunnel; 15 seconds, no redirects followed): the answer must be this app's own (`"app":"StudyOS"`,
+  not a page Cloudflare shows in its place). It then asks `https://termtrail.com/api/auth/config`,
+  which must offer Google sign-in (`GOOGLE_CLIENT_ID` set: an emailed student can sign in no other
+  way), and reads Cloudflare's clock at `https://termtrail.com/cdn-cgi/trace`. Anything else: the
+  run does nothing and records nothing, so that time counts as time students could not act
+  (below), and the log warns with the reason (`the site could not be reached from outside`, `…
+  does not offer Google sign-in`…). `APP_URL` must be the https address students use, or the job
+  never runs. `status` prints whether this check passes.
+- **Google must accept the site's sign-ins.** The site can answer while every Google sign-in fails,
+  and Google then shows its own error page without coming back to the site. So the same check, every
+  5 minutes, also asks Google, with exactly the client ID, secret and return address the sign-in
+  uses: it opens the start of a sign-in the way a student's browser does (Google must answer with its
+  sign-in page, not its error page: a wrong `GOOGLE_CLIENT_ID`, a deleted or disabled client, or
+  `https://termtrail.com/api/auth/google/callback` missing from the client's Authorized redirect
+  URIs), and it trades a made-up code at Google's token address (Google must answer "no such code",
+  which it does only when the ID and secret are right). Anything else, Google not answering
+  included: the run does nothing, that time counts, and the log names it (`Google refuses sign-ins
+  that return to …`, `Google does not accept this site's client …`, `Google refuses this site's
+  client ID and secret …`). It goes on by itself once Google accepts them again. Only those two
+  Google addresses are asked; nothing about any student is sent. Separately, if Google refuses the
+  secret when a student really comes back (`invalid_client`), the server notes it (the time and
+  Google's word only, `server/src/signInHealth.ts`) and the job waits until a Google sign-in works:
+  fix the secret (`deploy/set-env.sh GOOGLE_CLIENT_SECRET`) and sign in once yourself. An error
+  typed into the return address by anyone is ignored.
+- **Time a student could not act after her email is added to her date** (policy section 6). The
+  server checks every 5 minutes that students can reach the site (as above; no email, no deletion)
+  and keeps the time of the last good check or run. One more than 12 minutes after it (the server
+  was down or the site could not be reached from outside, Google refused sign-ins, the notice was
+  not live, `NOTICE_FOLLOW_UP=off`, a hold or a clock pause), and the first one after the server
+  starts whatever the gap, moves the date of every email already sent, where that date is not yet
+  reached, later by the whole gap; an emailed account off the invite list has its date moved later
+  by every gap while it stays off (written to the journal once a day). A line `notice check …:
+  notice dates moved later N` says when a check moved dates because students could not act. Her email still shows the first date; she simply gets longer. An interruption shorter
+  than about 10 minutes between two checks is not seen. Time BEFORE the email is not added: the
+  email itself always gives at least 30 days from when it is sent.
+- **Unclear answers pause sending.** After one, nothing more is sent for a day; after 3 in a row,
+  nothing until you look: the third one's warning says "PAUSED until you resume it", the log warns
+  every hour after that and `status` says "PAUSED". Check Cloudflare's Email Sending, run `test`
+  until it says "delivered", then `… src/noticeFollowUpCli.ts resume`. Deletions of accounts whose
+  email was delivered go on meanwhile. Only Cloudflare's clear answer about an email (delivered,
+  queued, bounced, suppressed) starts the count again; an address the server never sends to (not a
+  plain address, or a Hide My Email one) is marked undeliverable without asking Cloudflare and changes nothing.
+- **The invite list.** An account not on `ALLOWED_EMAILS` cannot sign in, so it is neither emailed
+  nor deleted. On 3 December the list had 3 addresses and 809 of the 812 accounts were not on it.
+  Once sign-ups open and the list is emptied, every account counts; those whose day 60 has
+  already passed get their emails at 40 an hour (about a day for 800), each with at least 30 days
+  from its own email. BEFORE you empty it, publish the Google project (OAuth consent screen: In
+  production): while it is in Testing only its listed test users get through Google, so everyone
+  else would be emailed, could not sign in, and would be deleted.
+- **Two accounts with one address in other capitals** (made before sign-in matched addresses
+  that way): signing in reaches only one of them, so neither is emailed or deleted by this rule.
+  `status` counts them; delete or merge one of each pair by hand.
+- **What it keeps**: `notice_follow_ups` (migration 067): per account emailed or tried, the email's
+  state, when it was tried or sent and when the account may go. No address, no text. It goes the
+  moment she reads the notice.
+
+**Setting it up** (you, in Cloudflare's dashboard; any time before 5 February 2027):
+
+1. **Workers Paid plan** (US$5 a month; it includes 3,000 emails a month, then US$0.35 per 1,000).
+   Cloudflare sends to any address only on it; the free plan sends only to addresses you verified.
+2. **Compute → Email Service → Email Sending → Onboard Domain → termtrail.com.** Cloudflare adds the
+   DNS records itself: MX and SPF on `cf-bounce.termtrail.com`, DKIM on
+   `cf-bounce._domainkey.termtrail.com`, and, because termtrail.com has none, a DMARC record
+   `_dmarc.termtrail.com` = `v=DMARC1; p=reject;`. Email Routing for hello@ keeps working. With
+   `p=reject`, mail that says it is from @termtrail.com but is NOT sent through Cloudflare is
+   refused by Gmail and others: for example, if you ever set Gmail to "Send mail as
+   hello@termtrail.com" through Gmail's own servers. Replying from your own Gmail address is fine.
+3. **Turn OFF "Email preview"** in the sending domain's settings (on by default for domains added
+   after 2 July 2026: Cloudflare would keep each email's text for about 7 days).
+4. **An API token** (My Profile → API Tokens → Create Token → Custom token): the one permission
+   "Email Sending: Edit", on your account only. Copy it once.
+5. **On this Mac**: `bash ~/termtrail/app/deploy/set-env.sh CLOUDFLARE_EMAIL_TOKEN` (paste the
+   token: it is not shown), then `bash ~/termtrail/app/deploy/set-env.sh CLOUDFLARE_ACCOUNT_ID`
+   (the 32-character Account ID on the dashboard's account page). `MAIL_FROM` is
+   `hello@termtrail.com` unless set.
+6. **Check it**: send yourself the real email with an example date:
+   `cd ~/termtrail/app/server && /opt/homebrew/bin/node --env-file=$HOME/termtrail/termtrail.env ../node_modules/tsx/dist/cli.mjs src/noticeFollowUpCli.ts test <your own address>`.
+   It asks you to type the address again and prints Cloudflare's answer: it should say
+   "delivered" (a real email answered "queued" would not lead to a deletion). In Gmail, "Show
+   original" should say SPF, DKIM and DMARC: PASS. `… src/noticeFollowUpCli.ts preview` (or `preview en`)
+   prints the email without sending it.
+
+**Watching it**: the hourly line says `notice emails N (queued Q, undeliverable U, unclear X, due
+but not sent D), notice deletions M` (U includes the addresses never emailed: not plain, or Hide My
+Email) (or `notice follow-up skipped (…)`, with a warning naming the
+reason: the clock wrong or not checked, the site not answering from outside or not offering Google
+sign-in, Google not accepting the site's client, secret or return address, or HELD after a restore); a `WARNING: the privacy-notice emails
+stopped this hour: …` means a rate limit, a wrong token or a Cloudflare problem: the others go on
+next hour. Many
+"queued" or "unclear" means fewer accounts can ever be deleted by this rule: look at Cloudflare's
+Email Sending activity. `… src/noticeFollowUpCli.ts status` prints counts only: how many never read
+it, when their emails fall due (before day 0 is known: the earliest dates, nobody due), how many have
+an address the server never sends to, on which days the delivered ones may be deleted, how many are
+kept because delivery was not confirmed or after a restore, whether the job is HELD after a restore or Google refuses
+sign-ins, whether the mail settings are right ("Mail settings are WRONG: …" names the setting, never
+its value; the hourly warning says the same) and whether the site check (Google included) passes.
+At most 40 emails go out an hour. `NOTICE_FOLLOW_UP=off` stops emails and deletions; when it is on
+again, the dates of emails already sent (not yet reached) move later by the time it was off.
 
 ## Logs (90 days)
 
@@ -211,15 +369,17 @@ mini, with the service running (it only reads the database):
 
 ```bash
 cd ~/termtrail/app/server
-/opt/homebrew/bin/node --env-file=$HOME/termtrail/termtrail.env ../node_modules/tsx/dist/cli.mjs src/exportAccountCli.ts someone@example.com ~/termtrail-export-YYYYMMDD
+/opt/homebrew/bin/node --env-file=$HOME/termtrail/termtrail.env ../node_modules/tsx/dist/cli.mjs src/exportAccountCli.ts someone@example.com ~/termtrail/exports/termtrail-export-YYYYMMDD
 ```
 
 It writes, into a NEW folder only you can read, `termtrail-export.json` (every table with her rows,
 the rows that hang off them, her results, when each of her sign-ins expires but never the session
 ids) and `files/` (her uploaded files). It prints counts only. Send both to her address (zip them
-if the mail service needs one file), then DELETE the folder (`rm -r ~/termtrail-export-YYYYMMDD`):
+if the mail service needs one file), then DELETE the folder (`rm -r ~/termtrail/exports/termtrail-export-YYYYMMDD`):
 the policy says the copy is deleted from our computer once it is sent, and it is outside the 14-day
-backup rule while it exists. A database the server has not updated is refused.
+backup rule while it exists. Keep it inside `~/termtrail`, which no backup of the Mac may keep
+("Copies the server cannot delete"): a folder elsewhere could be backed up before you delete it. A
+database the server has not updated is refused.
 
 ## Quiz banks made from a student's own transcript
 
@@ -244,9 +404,68 @@ is the honest fix if any were made.)
 ## Copies the server cannot delete
 
 The 14-day and 90-day promises cover only what the server manages. Check, before the privacy
-policy goes live, that nothing else keeps copies of `~/termtrail-data` or `~/termtrail/logs`:
+policy goes live, that nothing else keeps copies of `~/termtrail-data` or `~/termtrail`:
 Time Machine or other backups of the Mac mini, copies of the live database on another computer,
 an old Fly.io volume, and cloudflared's own logs (which may hold `/cal/<token>.ics` addresses).
+Keep `~/termtrail-data` and the whole of `~/termtrail` (the logs, `termtrail.env` with its secrets
+and lists, the NAS backup's passphrase and NAS login, and a student's data copy in `exports/`) out of Time Machine and any other backup of
+the mini (for Time Machine, `tmutil addexclusion ~/termtrail-data ~/termtrail`, checked with
+`tmutil isexcluded ~/termtrail-data ~/termtrail`). The whole folder, not `termtrail.env` alone:
+`set-env.sh` replaces that file, and an exclusion set on the file goes with the old one. An
+exclusion only keeps them off the backup disk: Time Machine's local snapshots on this Mac are APFS
+snapshots of the whole disk, exclusions or not (`man tmutil`), one an hour while automatic backups
+are on, each kept 24 hours and the one of the last backup until space is needed. They keep what the
+server deletes past the 14-, 15- and 90-day promises, and a data copy past its `rm -r`. So on the
+Mac that runs Termtrail keep Time Machine's automatic backups OFF (`sudo tmutil disable`, or System
+Settings → General → Time Machine; Terminal needs Full Disk Access, or over SSH, System Settings →
+General → Sharing → Remote Login (i) → Allow full disk access for remote users; or run these lines
+in Terminal on the Mac itself), and delete its local snapshots
+(`tmutil listlocalsnapshotdates /`, then `sudo tmutil deletelocalsnapshots <date>` for each, until
+the list is empty). If this Mac's other work needs Time Machine, put both folders on an APFS volume
+of their own that Time Machine leaves out instead (it snapshots only the volumes it backs up). If
+Time Machine ever backed this Mac up, its backup disk keeps what it copied before the exclusion,
+and on a current (APFS) backup disk one folder cannot be taken out of a backup: delete every backup
+made before the exclusion (`sudo tmutil listbackups`, then
+`sudo tmutil delete -d /Volumes/<backup disk> -t <timestamp>`, with the disk's mount point and a
+timestamp from that list; Full Disk Access as above), or erase the backup disk.
+The nightly encrypted copy on pat-nas is covered once the NAS settings are confirmed: the shared
+folder's own Recycle Bin, Snapshots and Sync & Backup (or cloud backup) tasks must be off for that
+folder, or they keep what the job deletes (`docs/NAS_BACKUP.md`, step 1). `deploy/nas-backup.sh`
+then deletes every copy dated 6 or more days ago, except the last one (owner 2026-12-03, "Yes, keep
+it"): while no newer copy has reached the NAS, the newest stays past 6 days, and each night it does
+the log says `FAILED: kept …`; it goes at 12 days whatever happens, or in the run that sends a newer
+one. It also deletes any copy dated after the day the NAS received it (made while this Mac's clock
+was fast). If the NAS's own times show that this Mac's clock is behind, it deletes nothing for being
+dated in the future (those would be the newest good copies) and logs "this Mac's clock is behind"
+until the clock is fixed. When the shared folder is changed with `nas-backup-setup.sh`, the job goes
+on deleting in the old folder at 6 days (no last copy kept there) until none of its copies is left
+(`~/termtrail/nas-backup/old-shares` lists such folders). A copy dated D can hold data from 00:00 on
+D (the server makes a backup at every start), so this leaves 8 days of margin before the 14 days, 2
+for a last copy kept to 12 days. The encrypted copy of `deletions.journal` on pat-nas
+(`deploy/nas-journal.sh`) holds only the journal's last 7 days, is replaced within minutes of each
+change and at least once a day, and the nightly job deletes any journal copy 72 hours or more old,
+so no note there is older than the policy's 15 days. That holds only while a Mac runs both NAS jobs.
+If the mini stops for good (lost, stolen, given away, or its disk dies), nothing deletes the NAS
+copies until a Mac runs both jobs again. The deadline is whichever comes first: 6 days after the
+OLDEST journal copy (`termtrail-journal-<UTC time>.enc`, or a `.part` of one), or 13 days after the
+date of the OLDEST database copy (`termtrail-YYYY-MM-DD.dmg`; with a last copy kept, the oldest can
+already be 11 days old). Go by the date or time in each file's name, unless its Date Modified in
+Finder (the NAS's own clock) is a day or more before it: the mini's clock was fast then, so go by
+Date Modified. If the mini's last nightly log said `notes in deletions.journal are dated after now`,
+or that log cannot be read (it is in the mini's `~/termtrail/logs`, which no backup keeps), delete
+the journal copies at once, unless a restore will use one (you restore from the NAS and the old
+mini's own `deletions.journal` cannot be read: restore step 3 below); then delete them straight
+after `nas-restore-journal.sh` has read it (the script's last lines say so too), not days
+later at step 6 (the restored server dates
+those notes now once its clock agrees with Cloudflare's). Deleting it before that loses everything
+it would redo. By then, have Termtrail running with both jobs on another Mac,
+or delete the `termtrail-backups` folder on the NAS by hand. Either way, delete by hand the
+`termtrail-backups` in any other shared folder the old mini used (its
+`~/termtrail/nas-backup/old-shares` lists them, if its disk can still be read; otherwise look in
+each shared folder): the new Mac's jobs don't know about them (`docs/NAS_BACKUP.md`, "If the mini
+stops for good"). If the mini is given away or sent for repair, erase it first (System Settings →
+General → Transfer or Reset → Erase All Content and Settings): it holds the database, its backups
+and the NAS login. If it is lost or stolen, change the NAS backup user's password (same section).
 
 ## Storage clean-up (2026-12-02)
 
@@ -281,23 +500,208 @@ What the server now does with uploads and the database file by itself (`server/s
   nothing (and says why in the log line, `skipped: …`) when the database and the upload folder do
   not look like a pair: no folder, files but no row naming any (a wrong or empty database), or
   rows naming files of which none is in the folder (a wrong folder).
-- **Restoring an older database**: its rows do not know about files added since, so the sweep would
-  delete those a day later. Before you restore, add `UPLOAD_SWEEP=off` with
-  `bash ~/termtrail/app/deploy/set-env.sh UPLOAD_SWEEP` (type `off`); the server then warns at
-  every start that the sweep is off. Remove it again once the restore is settled.
-- **What a restore must not bring back**: accounts deleted since the copy was made, and AI turned
-  off since. Every deletion and every "no" to AI is also written to `~/termtrail-data/deletions.journal`
-  (beside `studyos.db`: a SHA-256 of the account id and the time, nothing else; each line kept 15
-  days, longer than any backup), and at every start, before it answers anyone, the server deletes
-  again any of those accounts that is back and turns AI off again where the copy still says yes
-  (`server/src/deletionJournal.ts`; the log says `restored data: deleted again N account(s)…`).
-  Never delete, move or restore that file with the database. Things the journal does not cover:
-  a Reset account done since the copy (her data from before the Reset comes back), and changes to
-  the env file.
+- **Restoring an older database**: first stop the service
+  (`launchctl bootout gui/$(id -u)/com.amsima.termtrail`). Every start writes today's backup again
+  (`backups/studyos-<today>.db`) from the database it finds, so a start before the restore replaces
+  the copy you meant to restore with the database you are replacing. Copy the backup you will
+  restore into a new folder `~/termtrail-data/before-restore/` first if it is today's. Its rows do
+  not know about files added since, so the sweep would delete those a day later: add
+  `UPLOAD_SWEEP=off` to the env file
+  BY HAND while the service is stopped (`printf '\nUPLOAD_SWEEP=off\n' >> ~/termtrail/termtrail.env`, the leading `\n` in case the
+  last line was saved without one; `set-env.sh` ends by restarting the service). Then move `studyos.db`, `studyos.db-wal` and `studyos.db-shm`
+  into `~/termtrail-data/before-restore/`, copy the backup to `studyos.db`, leave `deletions.journal`
+  where it is. Once Sign in with Apple is deployed (the store branch), carry the Apple revocations
+  still waiting in the database being replaced over to the restored one, still BEFORE the start
+  (owner 2026-12-03, Q15; the journal does not cover them, so without this they are lost):
+  `sqlite3 ~/termtrail-data/studyos.db "ATTACH '$HOME/termtrail-data/before-restore/studyos.db' AS cur; INSERT INTO apple_revocations (client, token, queued_at, tries, next_try_at) SELECT client, token, queued_at, tries, next_try_at FROM cur.apple_revocations WHERE token NOT IN (SELECT token FROM apple_revocations);"`
+  (SQLite reads the moved `-wal` and `-shm` with it; a backup from before the store launch has no
+  `apple_revocations` yet: then run it right after the first start, with `-cmd '.timeout 5000'`
+  after `sqlite3`). Then start the service
+  (`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.amsima.termtrail.plist`). The files
+  in `before-restore/` hold everyone's data and the server never deletes them: delete that folder
+  (and empty the Trash) once the restored server runs, within 13 days at the latest.
+  The server warns at every start that the sweep is off: once the restore is settled, take the
+  `UPLOAD_SWEEP=off` line out of `~/termtrail/termtrail.env` again BY HAND (`set-env.sh` cannot
+  remove a line: any value it is given replaces it) and restart
+  (`launchctl kickstart -k gui/$(id -u)/com.amsima.termtrail`).
+- **What a restore must not bring back**: accounts deleted since the copy was made, AI turned off
+  since, a privacy notice read since, a privacy-notice email sent since (which would be sent
+  again), and a calendar link turned off or replaced since (its old address would work again). Every
+  deletion, every "no" to AI, every reading of the notice, every step of that email and every
+  calendar address turned off is also written to `~/termtrail-data/deletions.journal` (beside
+  `studyos.db`: a SHA-256 of the account id and the time; for the notice its version, text
+  fingerprint and language; for the email its state and dates; for a calendar link only the SHA-256
+  of its old address, as `calendar_feeds_revoked` keeps it; never an address or a name; each line
+  kept 15 days by the clock, one day longer than a backup; an encrypted copy of its last 7 days goes
+  to pat-nas within minutes of each change, `deploy/nas-journal.sh`). At every start, before it answers anyone
+  and before the one-time rebuild copies the database, the server does them again for any account
+  that is back: deletes it again, turns AI off again where the copy still says yes, puts back her
+  reading of the notice, puts back the email's latest state (an email that was being sent when the
+  copy was made counts as perhaps sent: never sent again, never a reason to delete; a state the copy
+  already has is never undone), and turns an old calendar address off again (it answers an empty
+  calendar, as when she turned it off) (`server/src/deletionJournal.ts`; the log says
+  `restored data: deleted again N account(s)…, notice reads put back R, notice emails put back E,
+  calendar links turned off again C`). A calendar link she made after the copy was made is not in
+  the copy: it stops working, and she makes a new one in Settings.
+  The database notes every hour when it was last live, and the journal's first line says from when
+  it holds everything (`since <time>`), so the start knows what a copy needs: lines older than 15
+  days are still done again if the copy is older than that (backups are not deleted while the
+  server is stopped), and dropped at the next hourly run. **If the journal cannot put a copy right**
+  (the copy is older than the journal reaches, the journal is missing, or the copy is from before
+  this version), the start warns `… The privacy-notice emails and deletions are HELD until you check
+  and run noticeFollowUpCli.ts resume, which then keeps every account this copy shows was emailed;
+  before it, run noticeFollowUpCli.ts kept <address> …`, and that job
+  sends and deletes nothing (its time counts as time students could not act). The same hold, with a
+  warning that names the clock, comes when the journal's first line is later than the server's time
+  now: the clock is wrong, or was when the journal was last trimmed (if you restored nothing, fix
+  the clock and run `resume --nothing-restored`, which keeps nobody: this database knows who read the
+  notice. If the clock was ahead and is now right, a start may hold again until the first hourly run
+  that finds the clock agreeing with Cloudflare's; run it again then). Every hourly run checks the
+  clock against Cloudflare's, whatever the notice job is doing (off, held or not started included),
+  and neither trims the journal nor notes the database's time while the two disagree, or while
+  nobody has signed in for weeks and the clock cannot be checked (the log says
+  `the deletions journal was left as it is this hour`); when the clock merely cannot be checked
+  (the site cannot be reached from outside), it trims by this clock. Lines written while the clock was
+  ahead carry a time in the future: the first hourly run that finds the clock agreeing with
+  Cloudflare's dates them now (and the journal's first line, if it is in the future too), so they are
+  kept 15 days from then, not from their wrong time; until the clock can be checked they are left as
+  they are, and the hourly log says so (`server/src/deletionJournal.ts`). A withdrawal from AI dated
+  now keeps the time it was written beside it, so a restore still undoes a yes given just before it.
+  What may come back when the start holds: accounts deleted, AI turned off,
+  notices read, notice emails sent and calendar links turned off between the copy and the journal's
+  start. If a newer copy exists, restore that instead. Otherwise redo by hand any deletion you know
+  was asked for in that time, then run `… src/noticeFollowUpCli.ts resume`. It KEEPS every account
+  whose notice email the copy says was delivered: the copy cannot show whether she read the notice
+  after it was made, so this rule never deletes her and never emails her again (the 2-year rule still
+  applies; `status` counts them as kept). The others go on at the next hourly run. An account
+  emailed after the copy was made, in the time the journal does not reach, has no record of it in
+  the copy: BEFORE `resume`, run `… src/noticeFollowUpCli.ts kept <address>` for each address Cloudflare's Email
+  Sending activity shows the notice email was sent to in that time, delivered or still queued (it
+  asks for the address again, prints counts only, and keeps her as `resume` keeps the others,
+  journalled); otherwise she gets the email a second time, with a date no earlier than her first. If
+  an earlier restore had you run `kept` and this copy, or its journal, may be from before that, run it
+  again for every address sent to after that earlier copy was made: a later restore keeps a kept
+  account only if its journal holds the line. A restore the start cannot see as incomplete
+  does not hold by itself: a journal put back from the copy on pat-nas may lack the old mini's last
+  minutes (longer if the NAS could not be reached), and neither the start nor you can tell how much.
+  So after every restore with the NAS journal copy, run `… src/noticeFollowUpCli.ts hold` (a reason
+  after it is optional; it needs a database the server has started on or updated) before
+  `NOTICE_FOLLOW_UP=off` comes out: it holds the job the same way, and the same checks and `resume`
+  follow, for the time after the journal copy was made. (With the old mini's own journal, no hold
+  is needed; with no journal, the start holds by itself.)
+- **If the mini's own backups are gone** (its disk failed, or it was wiped), the newest nightly
+  encrypted copy is on pat-nas. Do the opening of step 1 below (what must happen BEFORE any data
+  reaches this Mac; the same as the first block of `docs/NAS_BACKUP.md` "Getting data back from a
+  copy"), then follow that section from its step 1, in its order (the rest of step 1 and steps 2 to
+  7 below say the same in short). Mind the deadline in "Copies the server cannot delete": until step 6 sets up both jobs on
+  this Mac, nothing deletes the NAS copies (if you can't get there in time, `docs/NAS_BACKUP.md`
+  "Mind the deadline" says what to delete by hand):
+  1. on the Mac that will run Termtrail (the old mini too, once wiped or repaired: none of this
+     carries over), BEFORE any data reaches it: FileVault on and finished
+     (checklist item 1); the date and time set automatically (System Settings → General → Date &
+     Time), since while the site cannot yet be reached from outside the server trims the journal by
+     this clock; and the data kept out of Time Machine and any other backup of this Mac
+     (`mkdir -p ~/termtrail-data ~/termtrail` then `tmutil addexclusion ~/termtrail-data ~/termtrail`;
+     check with `tmutil isexcluded ~/termtrail-data ~/termtrail`: the whole of `~/termtrail`, so the
+     logs, `termtrail.env` and the NAS login are covered), with Time Machine's automatic backups off
+     and its local snapshots deleted (they are of the whole disk, exclusions or not), or the restored database,
+     `before-restore/`, the logs and the settings are kept in its backups for weeks, past every
+     promise ("Copies the server cannot delete").
+     Then connect to the NAS in Finder and use its copies WHERE THEY ARE: don't copy the `.dmg` or the
+     journal's `.enc` to this Mac. Set Termtrail up, `termtrail.env` included (`docs/NAS_BACKUP.md`
+     step 3; `ALLOWED_EMAILS` and `ADMIN_EMAILS` as in "Settings" above; the two id lists wait for
+     step 2), and stop the service so that it stays stopped through a restart:
+     `launchctl bootout gui/$(id -u)/com.amsima.termtrail` (ignore "not loaded"), then
+     `launchctl disable gui/$(id -u)/com.amsima.termtrail`. Setting it up can start it, and it must
+     never start on the restored copy before step 5; `bootout` alone lasts only until the next
+     restart or log-in, when the plist (RunAtLoad, KeepAlive) starts it again. Move any
+     `studyos.db`, `studyos.db-wal` and `studyos.db-shm` into a new folder
+     `~/termtrail-data/before-restore/` (they hold everyone's data and the server never deletes
+     them: step 6). If Termtrail has already started on this Mac, it also made a `deletions.journal`
+     with one `since …` line and nothing else (check with `cat`): move that into `before-restore/`
+     too, or step 3 cannot put the real journal in place. Then open the newest `termtrail-YYYY-MM-DD.dmg` on the NAS and copy the
+     `studyos-YYYY-MM-DD.db` inside it to `~/termtrail-data/studyos.db`;
+  2. add `UPLOAD_SWEEP=off` to the env file BY HAND
+     (`printf '\nUPLOAD_SWEEP=off\n' >> ~/termtrail/termtrail.env`: the leading `\n` keeps it off the
+     end of a last line saved without one), not with `set-env.sh` (it ends with a restart, which
+     fails while step 1 has the service disabled); and, now that the restored database is in place, put `SHARED_LECTURE_USERS`
+     and `OWN_COURSES_ONLY_USERS` back by hand too, as they were, each id found as in "Settings"
+     above (one line each: if setting up left a line for one, edit that line);
+  3. put a journal beside `studyos.db` BEFORE the first start (it is done again only at a start):
+     the old mini's own `deletions.journal` if its disk can still be read (then step 6's
+     `--take-over` is needed: until it runs, neither job replaces or deletes the old mini's journal
+     copy on the NAS, which must go within 6 days of the time in its name); otherwise the encrypted
+     journal copy, read where it is on the NAS:
+     `bash ~/termtrail/app/deploy/nas-restore-journal.sh /Volumes/<shared folder>/termtrail-backups/termtrail-journal-….enc`
+     (`docs/NAS_BACKUP.md` "Getting data back", step 6: it asks for the backup passphrase, checks
+     the copy, and says when it was made; if a copy outside `/Volumes` was used, delete it and
+     empty the Trash). If the old mini's last nightly log said `notes in deletions.journal are dated
+     after now`, or that log cannot be read ("Copies the server cannot delete"), delete every journal
+     copy in `termtrail-backups` on the NAS now (`termtrail-journal-….enc` and any `.part`), the one
+     just read included, as the script's last lines also say;
+  4. add `NOTICE_FOLLOW_UP=off` the same way
+     (`printf '\nNOTICE_FOLLOW_UP=off\n' >> ~/termtrail/termtrail.env`) unless the journal is the old
+     mini's own (step 3), and keep it until step 7;
+  5. only then start the service. If `before-restore/` holds a database being replaced (this Mac's
+     own, from step 1) and Sign in with Apple is deployed, first carry its waiting Apple revocations
+     over, with the command in "Restoring an older database" above (owner 2026-12-03, Q15). Check the
+     off lines first
+     (`grep -xE '(UPLOAD_SWEEP|NOTICE_FOLLOW_UP)=off' ~/termtrail/termtrail.env` shows both, or only
+     the first with the old mini's own journal), then `launchctl enable gui/$(id -u)/com.amsima.termtrail`
+     (step 1 disabled it), then
+     `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.amsima.termtrail.plist`;
+  6. once it runs from the restored copy: eject the image and the shared folder, delete
+     `~/termtrail-data/before-restore/` and empty the Trash (within 13 days at the latest), and set
+     up both NAS jobs on this Mac with the same shared folder (`docs/NAS_BACKUP.md` step 10; if the
+     journal was the old mini's own, or there was none, run
+     `bash ~/termtrail/bin/nas-journal.sh --take-over` once);
+  7. turn things back on (`docs/NAS_BACKUP.md` step 11), or the upload sweep and the notice job stay
+     off for good. If the journal came from the NAS copy, first run
+     `… src/noticeFollowUpCli.ts hold` (the copy may lack the old mini's last minutes; the start
+     cannot see that, so it does not hold by itself, and without a hold `resume` keeps nobody). With
+     the old mini's own journal, skip it; with no journal, the start held by itself. Then redo the
+     deletions you know of, and run `… src/noticeFollowUpCli.ts kept <address>` for each address Cloudflare's
+     Email Sending activity shows the notice email was sent to after the copy was made, delivered or
+     still queued (the
+     copy has no record of those emails, so `resume` cannot keep those students; without it they get
+     the notice email again, with a date no earlier than their first); then take `UPLOAD_SWEEP=off` and `NOTICE_FOLLOW_UP=off` out of
+     `~/termtrail/termtrail.env` BY HAND and restart
+     (`launchctl kickstart -k gui/$(id -u)/com.amsima.termtrail`); then run
+     `… src/noticeFollowUpCli.ts status`, and if it says the job is `HELD`, `… resume` (above: it
+     keeps every account the copy says was emailed). The hold does not lift by itself, even with the
+     off lines gone.
+
+  The nightly copy holds the database only; the journal goes to the NAS on its own, within minutes
+  of each change. With the NAS journal copy, the start does again everything up to when that copy
+  was made; only what happened after it (normally the last few minutes; longer if the NAS could not
+  be reached) is not done again, and the server cannot tell: that is why step 4 keeps the notice
+  job off and step 7 holds it. With no journal at all, whatever happened after the database copy was made (up to
+  about two days: the NAS gets one copy a night, of a daily backup that may already be a day old,
+  and the copy's date says from when: accounts deleted, AI turned off, the notice read, a notice email sent, a calendar
+  link turned off) is not done again, and the start HOLDS the privacy-notice emails and deletions
+  by itself (it says the journal is missing) until you run `resume` (above), which keeps every
+  account the copy says was emailed. Either way, redo by hand any deletion you know was asked for in
+  the time no journal covers (Settings deletions you cannot know), and before `resume` run
+  `kept <address>` (above) for each address Cloudflare shows the notice email was sent to in that
+  time, delivered or still queued; otherwise it gets the notice email a second time, with a date no earlier than its first.
+- **Never delete, move or restore `deletions.journal` with the database.** Things the journal does
+  not cover, which every restore brings back: single notes, documents, reminders and the like that a
+  student deleted after the copy was made; a Reset done since (her data from before the Reset comes
+  back, though AI and her calendar link stay off: a Reset after a yes to AI is journalled like a no,
+  owner 2026-12-03); and changes to the env file. Once the store branch is deployed, also: Apple
+  tokens still waiting to be revoked in the database being replaced (unless carried over as above),
+  Apple unlinks and sign-outs since the copy (a token she ended comes back until her next Apple
+  sign-in or her deletion; ended sessions work again until they expire), and AI reports closed with
+  `done` since (close them again). Tell students that anything they deleted after the copy's date
+  may be back.
 - **To go back to the copy made before the rebuild** (only if something is wrong): stop the service
   (`launchctl bootout gui/$(id -u)/com.amsima.termtrail`), move `studyos.db`, `studyos.db-wal` and
-  `studyos.db-shm` aside, copy `backups/before-vacuum-<time>.db` to `studyos.db`, set
-  `UPLOAD_SWEEP=off` (above), leave `deletions.journal` where it is, start the service again.
+  `studyos.db-shm` into `~/termtrail-data/before-restore/` (delete it once the restored server runs,
+  within 13 days at the latest), copy `backups/before-vacuum-<time>.db` to `studyos.db`, add
+  `UPLOAD_SWEEP=off` by hand (above), leave `deletions.journal` where it is, carry the waiting Apple
+  revocations over once Sign in with Apple is deployed (the command in "Restoring an older
+  database"), start the service again;
+  take the line out again by hand once settled (above).
 - FileVault (decision 16) is what protects the disk blocks the old file used; the rebuild cannot
   reach them.
 
@@ -365,6 +769,9 @@ read: `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env`, never the values.
    - `DEEPSEEK_API_KEY` present; `DEEPSEEK_BASE_URL` absent (or DeepSeek's own
      `https://api.deepseek.com/...`); no `ANTHROPIC_*`, no `AI_LOCAL_STANDIN`, no `UPLOAD_SWEEP`.
    - `SESSION_SECRET`: leave it as it is (it keys the reminders about deleted accounts in the lists).
+   - `CLOUDFLARE_EMAIL_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`: not needed on the day, but before the first
+     privacy-notice emails fall due (5 February 2027): "The privacy-notice email" above. Until then
+     the server warns at every start that no mail is set up.
 5. **The live database, counts only** (read-only):
    - quiz banks from private transcripts: see "Quiz banks made from a student's own transcript";
    - the legacy account: `sqlite3 -readonly ~/termtrail-data/studyos.db "SELECT COUNT(*) FROM users WHERE id = 'legacy-user-0001'"`.
@@ -378,7 +785,21 @@ read: `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env`, never the values.
    `__cf_bm`), or the policy needs a line about it.
 8. **Copies the server cannot delete**: Time Machine or other backups of this Mac, copies of the live
    database on the MacBook (Phase 69 used one), any old Fly.io app or volume (delete it in Fly's
-   dashboard), cloudflared's own logs (not at debug level, or deleted within 90 days).
+   dashboard), cloudflared's own logs (not at debug level, or deleted within 90 days). Keep
+   `~/termtrail-data` and the whole of `~/termtrail` (logs, `termtrail.env`, the NAS backup's
+   passphrase and NAS login, data copies in `exports/`) out of Time Machine and any other backup of
+   this Mac (`tmutil addexclusion ~/termtrail-data ~/termtrail`), with Time Machine's automatic
+   backups off (its local snapshots are of the whole disk, exclusions or not), and delete what Time
+   Machine kept from before ("Copies the server cannot delete"). The nightly encrypted copy on
+   pat-nas is covered once those NAS settings are confirmed: that shared folder's own Recycle Bin,
+   Snapshots and Sync & Backup (or cloud backup) tasks are off (`docs/NAS_BACKUP.md` step 1);
+   `deploy/nas-backup.sh` then deletes every copy dated 6 or more days ago (the newest is kept while
+   no newer one has arrived, `FAILED: kept …` in its log each night, and goes at 12 days whatever
+   happens), any dated after the day the NAS received it (made while this Mac's clock was fast; none
+   while this Mac's clock is behind, which it logs), and any journal copy 72 hours or more old
+   (`deploy/nas-journal.sh` sends only the journal's last 7 days and replaces its copy within
+   minutes), also in a shared folder used before (`~/termtrail/nas-backup/old-shares`) until none of
+   its copies is left.
 9. **The texts**: read `client/src/legal/*.md` (both languages) and the AI notice (`ai.consent.*` in
    `client/src/i18n.tsx`), go through `docs/PRIVACY_POLICY_DRAFT.md` (checklist and lawyer
    questions), then set `POLICY_STATUS = "final"` in BOTH `client/src/legal/policy.ts` and
@@ -446,3 +867,28 @@ read: `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env`, never the values.
     on where and how long it keeps API data and whether it trains on it; whether to email the ~806
     accounts (and testers whose notes, photos, ink and documents went to DeepSeek before any notice
     existed); the under-20 rule; the legal ground for phone permissions; a postal contact address.
+
+## Store launch: two rules decided before it (owner 2026-12-03)
+
+For when the store branch (Sign in with Apple, the App Review sign-in) is merged and deployed. The
+rest of its deploy steps come with it (`POLICY_CHANGES_STORE.md` section 5 in
+`~/Documents/Projects/termtrail-store-launch/build/`, `docs/APPLE_SIGN_IN.md`).
+
+- **The App Review sign-in address (Q17: "One new address").** `REVIEW_LOGIN_EMAIL` is a NEW address
+  used for nothing else: not yours, not a student's, never used with Google or Apple, not in
+  `ADMIN_EMAILS`. Keep it the same for the whole launch. Every account that was ever the review
+  account stays one (it never reads the university's lectures, and is signed out at every start
+  while review login is off), and while review login is on, an account with that address and no
+  Google or Apple link is treated as one. So if it ever changes, delete each earlier review account,
+  once for every earlier address, as "Deleting an account asked for by email" above does it:
+  `cd ~/termtrail/app/server && /opt/homebrew/bin/node --env-file=$HOME/termtrail/termtrail.env ../node_modules/tsx/dist/cli.mjs src/deleteAccountCli.ts <earlier address>`.
+- **Apple's Private Email Relay (Q12: "Register them").** Before the policy version that describes
+  Sign in with Apple is in force: register with Apple (developer.apple.com → Certificates,
+  Identifiers & Profiles → Services → Sign in with Apple for Email Communication) the domain
+  `termtrail.com`, `hello@termtrail.com` (the address the policy gives students) and EVERY address
+  you reply to students from. Make `termtrail.com`'s SPF include each service that really sends as those addresses, with
+  DKIM, and check that Apple shows each passing; then reply once to a relay address and check it
+  arrives (`docs/APPLE_SIGN_IN.md` section 4). Unregistered, Apple's relay refuses the mail, and
+  your replies to a request sent from such an address do not arrive. (The privacy-notice email is
+  never sent to a Hide My Email address, "The privacy-notice email" above, so Cloudflare's sending
+  needs no registration; `noticeFollowUpCli.ts test` refuses a relay address.)

@@ -18,6 +18,7 @@ import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
 import { ETESTING_PERIODS } from "./etestingBookings.js";
 import { EXAM_PERIODS } from "./termSchedule.js";
+import { recordFeedOff } from "./deletionJournal.js";
 import { APP_NAME, APP_NAME_TH } from "./brand.js";
 
 type Lang = "th" | "en";
@@ -189,16 +190,27 @@ export function emptyFeed(): string {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Termtrail//Term feed//TH", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${esc(APP_NAME)}`, "END:VCALENDAR"].join("\r\n") + "\r\n";
 }
 
-/** Her current address answers with an empty calendar from now on (subscribed apps clear their copy). */
-function revokeFeedToken(db: DB, userId: string): void {
+/**
+ * Her current address answers with an empty calendar from now on (subscribed apps clear their copy).
+ * Also written to the deletions journal (its hash only), so a restored older database turns it off
+ * again (deletionJournal.ts). Written inside the caller's transaction: if that fails, the line stays,
+ * and a restore would turn off an address that was not: the safe side.
+ */
+function revokeFeedToken(db: DB, userId: string, journal = true): void {
   const old = (db.prepare("SELECT token FROM calendar_feeds WHERE user_id = ?").get(userId) as { token: string } | undefined)?.token;
-  if (old) db.prepare("INSERT OR REPLACE INTO calendar_feeds_revoked (token_hash, revoked_at) VALUES (?, datetime('now'))").run(hashOf(old));
+  if (!old) return;
+  db.prepare("INSERT OR REPLACE INTO calendar_feeds_revoked (token_hash, revoked_at) VALUES (?, datetime('now'))").run(hashOf(old));
+  if (journal) recordFeedOff(hashOf(old));
 }
 
-/** "Turn off" (and a reset of the account): the address is revoked and she has no feed. */
-export function turnOffCalendarFeed(db: DB, userId: string): void {
+/**
+ * "Turn off" (and Reset and Delete account): the address is revoked and she has no feed.
+ * `journal: false` only when the start redoes a journalled deletion (deletionJournal.ts): the
+ * journal already holds it, and the replay adds no line.
+ */
+export function turnOffCalendarFeed(db: DB, userId: string, opts: { journal?: boolean } = {}): void {
   db.transaction(() => {
-    revokeFeedToken(db, userId);
+    revokeFeedToken(db, userId, opts.journal !== false);
     db.prepare("DELETE FROM calendar_feeds WHERE user_id = ?").run(userId);
   })();
 }

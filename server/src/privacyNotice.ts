@@ -17,6 +17,7 @@ import { Router, type Request, type RequestHandler } from "express";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DB } from "./db.js";
+import { recordNoticeAck } from "./deletionJournal.js";
 
 /**
  * The policy version in force: a copy of POLICY_VERSION in client/src/legal/policy.ts, which the
@@ -30,7 +31,7 @@ export const POLICY_VERSION = "2026-12-07"; // @policy-version
  * is stored WITH it and counts only while it matches: any change to the wording, even under the same
  * version, asks everyone again, so the record never says she read a text she was not shown.
  */
-export const POLICY_SHA256 = "e58baba966ad4ae8bc3ee6210b5ca5f1b1e8e35d6445f0002adf324c32a9b50b"; // @policy-sha256
+export const POLICY_SHA256 = "dbe929e895a9f78acf531896b93448ea1dc3f12fe93142f6ffddfeffe649d331"; // @policy-sha256
 
 /**
  * A copy of POLICY_STATUS in client/src/legal/policy.ts (the same test keeps them equal): while it is
@@ -116,11 +117,18 @@ export function noticeGate(): RequestHandler {
 
 /**
  * Record that she acknowledged `version` of the text with fingerprint `sha256` (in `lang`). The FIRST
- * time is kept; a repeat changes nothing.
+ * time is kept; a repeat changes nothing. Our record of the email about an unread notice goes at the
+ * same moment (noticeFollowUp.ts; privacy policy section 6).
  */
 export function ackNotice(db: DB, userId: string, version: string, lang: "th" | "en", now = new Date(), sha256: string = POLICY_SHA256): void {
-  db.prepare("INSERT OR IGNORE INTO privacy_notice_acks (user_id, version, text_sha256, lang, acked_at) VALUES (?, ?, ?, ?, ?)")
-    .run(userId, version, sha256, lang, now.toISOString());
+  const added = db.transaction(() => {
+    const changes = db.prepare("INSERT OR IGNORE INTO privacy_notice_acks (user_id, version, text_sha256, lang, acked_at) VALUES (?, ?, ?, ?, ?)")
+      .run(userId, version, sha256, lang, now.toISOString()).changes;
+    db.prepare("DELETE FROM notice_follow_ups WHERE user_id = ?").run(userId);
+    return changes;
+  })();
+  // Also beside the database: a restored backup keeps her acknowledgement (deletionJournal.ts).
+  if (added) recordNoticeAck(userId, { version, sha256, lang, at: now });
 }
 
 type Ack = { version: string; lang: "th" | "en"; acked_at: string };

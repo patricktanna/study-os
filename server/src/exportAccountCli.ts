@@ -4,7 +4,7 @@
  * on the Mac that hosts the site, with the server still running:
  *
  *   cd ~/termtrail/app/server
- *   /opt/homebrew/bin/node --env-file=$HOME/termtrail/termtrail.env ../node_modules/tsx/dist/cli.mjs src/exportAccountCli.ts someone@example.com ~/termtrail-export-someone
+ *   /opt/homebrew/bin/node --env-file=$HOME/termtrail/termtrail.env ../node_modules/tsx/dist/cli.mjs src/exportAccountCli.ts someone@example.com ~/termtrail/exports/termtrail-export-someone
  *
  * It finds every account with that address (capitals ignored), and writes into a NEW folder:
  * `termtrail-export.json` (exportAccount, accountExport.ts) and `files/` (her uploaded photos and

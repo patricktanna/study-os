@@ -62,6 +62,8 @@ export function studentData(db: DB, uploads: string) {
     db.prepare("INSERT INTO ai_consent_events (user_id, allowed, version, at, age) VALUES (?, 1, 2, datetime('now'), '20_or_older')").run(u);
     // Her acknowledgement of the privacy notice (privacyNotice.ts): Reset keeps it, Delete removes it.
     db.prepare("INSERT INTO privacy_notice_acks (user_id, version, text_sha256, lang, acked_at) VALUES (?, '2026-12-07', ?, 'th', datetime('now'))").run(u, "a".repeat(64));
+    // The record of the email about the notice (noticeFollowUp.ts): Reset keeps it, Delete removes it.
+    db.prepare("INSERT INTO notice_follow_ups (user_id, status, started_at, sent_at, delete_after) VALUES (?, 'sent', datetime('now'), datetime('now'), datetime('now', '+30 days'))").run(u);
     db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', 'ACC1101')").run(u);
     db.prepare("INSERT INTO enrollments (user_id, course_code, term_id, status, grade) VALUES (?, 'ACC1101', '2/69', 'PASSED', 'A')").run(u);
     db.prepare("INSERT INTO passed_courses (user_id, course_code, grade) VALUES (?, 'RAM1103', 'B')").run(u);

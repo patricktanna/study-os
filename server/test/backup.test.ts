@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, existsSync, readdirSync, mkdirSync, writeFileSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { filesToPrune, backupNow, pruneBackups } from "../src/backup.js";
+import { filesToPrune, backupNow, backupsAhead, pruneBackups } from "../src/backup.js";
 
 describe("Phase 9 — backup pruning", () => {
   it("keeps the newest N and marks the rest for deletion", () => {
@@ -120,6 +120,50 @@ describe("backups are kept 14 days at most (owner 2026-12-02, decision 9)", () =
     for (const f of [inside, `${inside}-wal`, `${inside}-shm`]) { writeFileSync(f, "live"); age(f, 30); }
     pruneBackups(backups, now, inside);
     for (const f of [inside, `${inside}-wal`, `${inside}-shm`]) expect(existsSync(f), f).toBe(true);
+  });
+
+  it("with the clock checked, deletes what was made while it was ahead: a file changed over an hour ahead, a daily copy named after today in Bangkok", () => {
+    const { backups } = setup();
+    const bangkok = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+    const named = (ms: number) => `studyos-${bangkok(ms)}.db`;
+    const ahead = (path: string, ms: number) => { const t = new Date(now + ms); utimesSync(path, t, t); };
+    // Today's copy, and one changed 30 minutes ahead (within the hour two checks can be apart): kept.
+    writeFileSync(join(backups, named(now)), "x");
+    writeFileSync(join(backups, "slightly-ahead.db"), "x");
+    ahead(join(backups, "slightly-ahead.db"), 30 * 60_000);
+    // Changed two hours ahead (any name), and a daily copy named tomorrow: deleted, even though by
+    // the earlier of their two times they look new.
+    writeFileSync(join(backups, "hand-copy.db"), "x");
+    ahead(join(backups, "hand-copy.db"), 2 * 3_600_000);
+    writeFileSync(join(backups, named(now + DAY)), "x");
+    writeFileSync(join(backups, named(now + 400 * DAY)), "x");
+    expect(backupsAhead(backups, now).map((p) => p.slice(backups.length + 1)).sort()).toEqual(["hand-copy.db", named(now + DAY), named(now + 400 * DAY)].sort());
+    // Not checked (a start, or Cloudflare unreachable): this clock may be the one behind, and those
+    // are then the newest copies. They stay.
+    expect(pruneBackups(backups, now)).toEqual([]);
+    const gone = pruneBackups(backups, now, undefined, { clockChecked: true }).map((p) => p.slice(backups.length + 1)).sort();
+    expect(gone).toEqual(["hand-copy.db", named(now + DAY), named(now + 400 * DAY)].sort());
+    expect(readdirSync(backups).sort()).toEqual([named(now), "slightly-ahead.db"].sort());
+  });
+
+  it("a clock 20 days behind at a start deletes nothing (a power cut must not wipe the backups)", () => {
+    const { backups } = setup();
+    for (let d = 0; d < 14; d++) writeFileSync(join(backups, dated(d)), "x");
+    writeFileSync(join(backups, "before-vacuum-x.db"), "x");
+    const behind = now - 20 * DAY;
+    expect(pruneBackups(backups, behind)).toEqual([]);
+    expect(readdirSync(backups)).toHaveLength(15);
+  });
+
+  it("a daily copy named after today does not take one of the 14 places", () => {
+    const { backups } = setup();
+    for (let d = 0; d < 14; d++) writeFileSync(join(backups, dated(d)), "x");
+    const future = `studyos-${new Date(now + 30 * DAY).toISOString().slice(0, 10)}.db`;
+    writeFileSync(join(backups, future), "x");
+    pruneBackups(backups, now);
+    expect(readdirSync(backups).sort()).toEqual([...Array.from({ length: 14 }, (_, d) => dated(d)), future].sort());
+    pruneBackups(backups, now, undefined, { clockChecked: true });
+    expect(readdirSync(backups).sort()).toEqual(Array.from({ length: 14 }, (_, d) => dated(d)).sort());
   });
 
   it("is applied by every backup", async () => {

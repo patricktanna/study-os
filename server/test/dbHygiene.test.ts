@@ -178,7 +178,7 @@ describe("the one-time VACUUM", () => {
       db.close();
       // It is the hourly run production schedules.
       const retention = readFileSync(new URL("../src/retention.ts", import.meta.url), "utf8");
-      expect(retention).toMatch(/try \{ await runHourly\(db, opts\); \}/);
+      expect(retention).toMatch(/try \{ if \(checking\) await checking; await runHourly\(db, jobs\); \}/);
       const hourly = retention.slice(retention.indexOf("export async function runHourly"));
       expect(hourly.slice(0, hourly.indexOf("return runRetention(db, opts);"))).toMatch(/vacuumOnce\(db, opts\.dbPath/);
     } finally {

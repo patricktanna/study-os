@@ -156,8 +156,10 @@ describe("Google is asked for the email scope only", () => {
 
   it("is the only scope auth.ts names, and it reads no name or picture from Google's answer", () => {
     const auth = code(read("server/src/auth.ts"));
-    expect(auth.match(/scope:/g)).toHaveLength(2); // the strategy's default and the /auth/google route
+    // The strategy's default, the /auth/google route, and googleSignInSettings (which siteProbe.ts asks Google about).
+    expect(auth.match(/scope:/g)).toHaveLength(3);
     expect(auth.match(/scope: \[\.\.\.GOOGLE_SCOPES\]/g)).toHaveLength(2);
+    expect(auth.match(/scope: GOOGLE_SCOPES \}/g)).toHaveLength(1);
     expect(auth).not.toMatch(/"profile"|userinfo\.profile|"openid"/);
     expect(auth).not.toMatch(/displayName|\.photos|\.picture|given_?[Nn]ame|family_?[Nn]ame|avatar/);
   });

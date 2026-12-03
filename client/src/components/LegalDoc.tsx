@@ -15,7 +15,7 @@ import { useT } from "../i18n.tsx";
 import { withBase } from "../base.ts";
 import Icon from "./Icon.tsx";
 import { ErrorBox, Loading, isTopDialog } from "./ui.tsx";
-import { docTitle, legalDocOfPath, legalPath, type Block, type Inline, type LegalDocId, type PublicDocId } from "../legal/legalDoc.ts";
+import { docTitle, legalDocOfPath, legalPath, sitePathIn, type Block, type Inline, type LegalDocId, type PublicDocId } from "../legal/legalDoc.ts";
 import { legalBlocks } from "../legal/docs.ts";
 
 /** An ordinary left click (not a new tab, not a download): the app may take it over. */
@@ -42,7 +42,7 @@ function Inlines({ inl, onLegalLink }: { inl: Inline[]; onLegalLink?: (doc: Publ
             </a>
           );
         }
-        if (p.href.startsWith("/")) return <a key={i} href={withBase(p.href)} className={linkClass} style={{ color: "var(--accent-text)" }}>{p.v}</a>;
+        if (p.href.startsWith("/")) return <a key={i} href={withBase(sitePathIn(p.href, lang))} className={linkClass} style={{ color: "var(--accent-text)" }}>{p.v}</a>;
         if (p.href.startsWith("https:")) return <a key={i} href={p.href} target="_blank" rel="noopener noreferrer" className={linkClass} style={{ color: "var(--accent-text)" }}>{p.v}</a>;
         return <a key={i} href={p.href} className={linkClass} style={{ color: "var(--accent-text)" }}>{p.v}</a>; // mailto:
       })}

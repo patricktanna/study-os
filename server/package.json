@@ -13,7 +13,8 @@
     "delete-account": "tsx src/deleteAccountCli.ts",
     "export-account": "tsx src/exportAccountCli.ts",
     "review-login-hash": "tsx src/reviewLoginHashCli.ts",
-    "ai-reports": "tsx src/aiReportsCli.ts"
+    "ai-reports": "tsx src/aiReportsCli.ts",
+    "notice-follow-up": "tsx src/noticeFollowUpCli.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

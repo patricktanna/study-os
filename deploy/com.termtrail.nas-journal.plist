@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Termtrail: the encrypted journal copy on pat-nas (deploy/nas-journal.sh, docs/NAS_BACKUP.md).
+     Replace __HOME__ with the account's home folder and save as
+     ~/Library/LaunchAgents/com.termtrail.nas-journal.plist (docs/NAS_BACKUP.md, "Installing the job").
+     It runs the copy of nas-journal.sh in the app's checkout when there is one, so an update
+     (deploy/update.sh) also updates the job; otherwise the copy in ~/termtrail/bin.
+     Started when the journal changes, every 5 minutes, and at load. A run with nothing new does
+     not touch the NAS. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.termtrail.nas-journal</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>f="$HOME/termtrail/app/deploy/nas-journal.sh"; [ -f "$f" ] || f="$HOME/termtrail/bin/nas-journal.sh"; exec /bin/bash "$f"</string>
+  </array>
+  <key>WatchPaths</key>
+  <array>
+    <string>__HOME__/termtrail-data/deletions.journal</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>300</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>Nice</key>
+  <integer>5</integer>
+  <key>StandardOutPath</key>
+  <string>__HOME__/termtrail/logs/nas-journal.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/termtrail/logs/nas-journal.out.log</string>
+</dict>
+</plist>
