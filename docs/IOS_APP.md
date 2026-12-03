@@ -153,8 +153,8 @@ The shell is for the team's own testers on TestFlight. Apple's review is a diffe
 
 ## Building
 
-Xcode 27 is installed but is not the selected toolchain on the development machine, so commands
-set `DEVELOPER_DIR` (the script does it). To compile without signing, which touches nothing on
+Xcode 27 is the selected toolchain on the development machine since 3 December 2026 (before
+that it was not, so commands set `DEVELOPER_DIR`; the script still does, which is harmless). To compile without signing, which touches nothing on
 the Apple account:
 
 ```bash
@@ -196,9 +196,21 @@ in the wrapper bundle that App Store iPhone apps use on a Mac.
   report.
 - Google sign-in (Phase 65): the server's part with a stand-in for Google, the login page with a
   simulated plugin, the plugin's limit on what it opens; the app compiles and signs with it.
-- **Not checked: what the app shows.** Nobody has looked at its window yet, so sign-in, the
-  links that leave the app, the camera and location prompts, and the "cannot connect" page
-  inside the real app are all untested. Nor has it run on a phone.
+- **Checked in the iPhone 17 simulator (iOS 27.2), 3 December 2026,** a simulator build of the
+  `privacy` branch pointed at a local copy of the site (`http://localhost:5180`, dev sign-in, a
+  made-up student): the privacy policy opens from the login page, in Thai and English, and
+  "← Termtrail" comes back; after signing in, the privacy notice comes first and "อ่านแล้ว ไปต่อ"
+  records it (version, Thai, the text's hash); setup and the course list work; the header shows
+  the account's letter, not a photo, and the database keeps no name or picture; Settings →
+  AI ช่วยเรียน starts off, "ใช้ AI" stays greyed until an age is chosen, then turns AI on with
+  the age recorded, and one tap turns it off again; "ใช้ปฏิทินใน iPhone" shows iOS's calendar
+  prompt with the new start-and-end-times text, and "Don't Allow" gives the message pointing to
+  Settings → Termtrail → ปฏิทิน; Settings → ลบบัญชี names the account, and after confirming the
+  app says "ลบบัญชีของคุณแล้ว" at the login page, with no row, session, or byte of the account's
+  id or email left in the database file or its WAL.
+- **Not checked:** Google sign-in in the system sheet, the links that leave the app, the camera
+  and location prompts, a calendar with "Allow Full Access", and the "cannot connect" page inside
+  the real app. Nor has it run on a phone.
 
 ### Notes and lectures, 16 November 2026
 
