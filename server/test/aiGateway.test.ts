@@ -45,7 +45,7 @@ describe("nothing reaches AI except through ai.ts", () => {
 
   it("only ai.ts (and push.ts, for notifications) uses the network", () => {
     const users = srcFiles().filter((f) => /\bfetch\b/.test(read(`server/src/${f}`).replace(/^\s*(\*|\/\/).*$/gm, ""))).sort();
-    expect(users).toEqual(["ai.ts", "push.ts"]);
+    expect(users).toEqual(["ai.ts", "appleId.ts", "push.ts"]); // appleId.ts talks only to Apple's sign-in servers
     for (const f of srcFiles()) {
       expect(/from "node:(https?|net|tls|http2)"|from "(undici|axios|node-fetch|got)"/.test(read(`server/src/${f}`)), f).toBe(false);
     }

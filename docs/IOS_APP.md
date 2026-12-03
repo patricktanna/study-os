@@ -9,6 +9,11 @@ It is made with Capacitor 8 (the route `LECTURE_TRANSCRIPTS_PLAN.md` chose for t
 browser). Capacitor's native code comes in through Swift Package Manager, so no CocoaPods. The
 Android app (`native/android`, `docs/ANDROID_APP.md`) shares its configuration and offline page.
 
+The store launch fixes (2026-12) are cited below as decisions D1–D30 and contract items 2.x of the
+store launch spec (`termtrail-store-launch/build/STORE_FIX_SPEC.md`, kept outside the repository);
+where the code differs, the code is the truth. The owner's side of Sign in with Apple, the App
+Review sign-in and AI reports: `docs/APPLE_SIGN_IN.md`.
+
 ## What is where
 
 | Path | What it is |
@@ -16,9 +21,13 @@ Android app (`native/android`, `docs/ANDROID_APP.md`) shares its configuration a
 | `native/capacitor.config.json` | The app's identifier, name, and the address it shows (`server.url`). |
 | `native/www/` | The only page inside the app itself: "cannot connect", with a try-again button. Shown when the site cannot be reached. Plain HTML, no build; shared with the Android app. Its icon is written into the page (a data address) by `make-icons.mjs`, because the Android app serves only the page itself. |
 | `native/ios/App/` | The Xcode project (committed). `App/Info.plist` has the permission texts; `App/Assets.xcassets` the icon and launch screen. |
-| `native/scripts/testflight.sh` | Build, sign and upload to TestFlight. |
+| `native/ios/App/App/AppAppleSignIn.swift` | The native Sign in with Apple plugin (below, "Signing in with Apple"). |
+| `native/ios/App/App/App.entitlements` | The app's one entitlement, `com.apple.developer.applesignin` (`Default`), named by both build configurations of the App target (`CODE_SIGN_ENTITLEMENTS`). |
+| `native/scripts/testflight.sh` | Build, sign and upload to TestFlight. `--no-upload` stops after signing; `--app-store` exports with the App Store settings below. |
 | `native/scripts/run-on-mac.sh` | Build a signed Debug copy and open it on an Apple silicon Mac. |
-| `native/scripts/ExportOptions.plist` | Upload settings. Builds are marked **internal testers only**. |
+| `native/scripts/ExportOptions.plist` | The default upload settings. Builds are marked **internal testers only**. |
+| `native/scripts/ExportOptions-AppStore.plist` | Used only with `testflight.sh --app-store`: the same settings without the internal-only mark, so the build can go to external testers and to App Review. |
+| `native/ios/store/APP_STORE.md` | Everything App Store Connect asks for: the Thai and English texts (checked by `server/test/storeListing.test.ts`), the review notes, addresses, App Privacy answers and the owner's checklist. |
 
 Generated, do not edit by hand: the icon and launch images (`node scripts/make-icons.mjs`, from
 the logo), `native/ios/App/App/public/` and `native/ios/App/App/capacitor.config.json`
@@ -64,7 +73,7 @@ Xcode refuses to sign when the account has an updated Program License Agreement 
 
 ## What the first version does and does not do
 
-It shows the trial site (`https://termtrail.com/`), so everything the web app does on an
+It shows the site (`https://termtrail.com/`), so everything the web app does on an
 iPhone in Safari, it does here, with these differences:
 
 - **Links to other sites** (Google Maps directions, the university's lecture pages) leave the app
@@ -73,13 +82,46 @@ iPhone in Safari, it does here, with these differences:
   through iOS, with the texts in `Info.plist`.
 - **No notifications when the app is closed.** A web view has no web push; that needs Apple's push
   service and native code. The Reminders screen says so (`inNativeApp()` in
-  `client/src/native.ts`) and points to the Home Screen web app, which does have them.
+  `client/src/native.ts`, `rem.push.native-app`): reminders still show in the app while it is
+  open. Since the store launch fixes it no longer sends her to the Home Screen web app (D28).
 - **No offline cache.** A web view has no service worker by default, so with no connection the
   app shows its "cannot connect" page instead of the last-seen screens.
-- **Not checked:** downloading a file (the calendar export, a note as a text file) and printing a
-  note. Web views handle neither by themselves.
-- **Google sign-in** goes through the system's sign-in sheet (Phase 65, below). It is the trial
-  site's only way to sign in.
+- **Files and printing.** A web view handles neither by itself, so the controls that would do
+  nothing are not shown in the app (D20): no Print and no "save as text" for a note, and no
+  study-plan calendar file (`.ics`) in the iOS app. The calendar subscription (Settings →
+  Calendars) stays: it is an address the Calendar app subscribes to, not a file (not yet tried
+  inside the app).
+- **Sign-in** is Google through the system's sign-in sheet (Phase 65, below) and Sign in with
+  Apple through Apple's own sheet (below). Inside the apps only, the review account has its own
+  quiet button at the foot of the sign-in card ("The App Review sign-in", below).
+
+### What the apps show differently from a browser (store launch, 2026-12)
+
+So that the app reads as an app and not as a website in a frame (guideline 4.2), and so that no
+text in it calls it unfinished (guideline 2.2), the web app changes a few things when it runs
+inside the iOS or Android app (`inNativeApp()`; D20, D28):
+
+- **A compact sign-in.** No marketing front page: only the dark sky behind the logo, the name,
+  the tagline, the theme and language buttons in the corner, and the sign-in card (Google, Apple,
+  the notes about what each sends, errors, the privacy and support links). No mountain or city,
+  no Termie, no App Store button, no screenshots, no university picker, nothing below the first
+  screen. A browser still gets the full front page.
+- **Hidden:** the lecture-collector bookmark and transcript import (Library), Print and "save as
+  text" for notes, and, in the iOS app only, the study-plan `.ics` download (Android keeps it:
+  its download manager saves the file).
+- **Reworded:** the Reminders card says reminders show as a banner while the app is open
+  (`rem.notify.app`) and never "this browser does not support notifications"; the map's location
+  error points to the phone's Settings (`map.noLocationApp`); an old build's sign-in message says
+  only "please update the app" (`auth.appTooOld`); the closed-app notification line no longer
+  mentions Safari or the Home Screen (`rem.push.native-app`); while new accounts are closed, the
+  note on the sign-in card gives the opening date without the website's own wording
+  (`land.signupsClosedOnApp`).
+- **Rule:** no string of the app's own (`client/src/i18n.tsx`) shown inside the apps says "beta",
+  "trial", "เบต้า", "ทดลอง", "browser", "เบราว์เซอร์", "Safari" or "Home Screen"
+  (`server/test/storeClient.test.ts` checks the keys above). The legal texts are not covered: the
+  privacy policy and the other texts in `client/src/legal/`, which the apps show in a sheet
+  (`LegalSheet`), are the policy owner's, and the current privacy text still says "trial" and
+  "browser" (policy questions Q8 and P7; `docs/OPEN_ITEMS.md`, "Store launch", item 20).
 
 ## Signing in with Google
 
@@ -136,20 +178,125 @@ In a browser, the owner has signed in with his Google account (15 November 2026)
 the app's own path, which is the real sign-in sheet on a phone. For the app, everything after
 Google was tried with a stand-in for Google, and the login page with a simulated plugin.
 
-## Before it can go to App Review
+Google's sign-in screen must be published **"In production"** before either app is submitted
+(owner step 8 of the store launch spec): in Testing only the listed test users can sign in, so
+App Review's own Google account would be refused. The email and free/busy scopes are
+non-sensitive, so Google checks only the branding.
 
-The shell is for the team's own testers on TestFlight. Apple's review is a different bar:
+## Signing in with Apple
 
-1. **Ship the web app inside the app** instead of loading it from the site. Apple rejects apps
-   that are a website in a frame (guideline 4.2), and Capacitor itself says `server.url` is not
-   for production. That means: the client built into `native/www`, the API address made
-   absolute, and sign-in that works across sites (a web view blocks the session cookie from
-   another site, so a token, or Capacitor's native HTTP).
-2. **A production server and real sign-in.** Google sign-in now works in the app, so wherever it
-   is switched on Apple requires Sign in with Apple beside it (guideline 4.8).
-3. **Something native**: notifications through Apple's push service is the obvious first one.
-4. A privacy policy address, the App Privacy answers, screenshots, and a support address.
-5. Remove `testFlightInternalTestingOnly` from `ExportOptions.plist`.
+App Review requires Sign in with Apple wherever Google sign-in is offered (guideline 4.8). The
+server side, the key and everything the owner sets up are in `docs/APPLE_SIGN_IN.md`; this
+section is the app's side. Which way the button signs in is decided on the page
+(`appleMode()` in `client/src/appleSignIn.ts`, D12):
+
+- **Native, in the iPhone app.** When the app has the `AppAppleSignIn` plugin and the server
+  says `apple.native` (`GET /api/auth/config`, contract 2.4), the button calls
+  `Capacitor.Plugins.AppAppleSignIn.start({ nonce })` (`native/ios/App/App/AppAppleSignIn.swift`,
+  registered in `MainViewController.capacitorDidLoad()` beside the other plugins; contract 2.5).
+  The plugin shows Apple's own sheet (AuthenticationServices) asking for the **email scope
+  only**, never the name, and returns Apple's identity token and authorization code; it never
+  reads an email or a name from the credential. The page made a raw nonce and gave the plugin
+  only its SHA-256 (D4); it posts the token, the code and the raw nonce to
+  `POST /api/auth/apple/native`, which checks the token was made for the bundle identifier
+  `com.patrick.termtrail` and for that nonce, exchanges the code with Apple, and signs her in
+  (D5, D8, D14). Closing the sheet is a quiet cancel; a second tap while the sheet is open is
+  ignored (`BUSY`).
+- **The sheet, in an older iPhone build and in the Android app.** A build without the plugin
+  (every build before the store build) uses the same system sign-in sheet as Google (the
+  `AppSignIn` plugin) with `/api/auth/apple?app=<challenge>`; Apple's page posts back to the
+  server, which returns to the app at `com.patrick.termtrail://signin?code=…`, and the page
+  redeems the one-time code at `POST /api/auth/apple/redeem` (contract 2.3, 2.6). This needs
+  `apple.web` on the server. The Android app uses this path in a Custom Tab (`docs/ANDROID_APP.md`).
+- **In a browser,** the same flow through a full-page visit to Apple (`?web=`), back to
+  `/#apple=<code>`.
+
+The button is Apple's white style in every theme (white, black logo and text, the Google
+button's size and shadow), directly under Google's, labelled "Sign in with Apple" /
+"ลงชื่อเข้าด้วย Apple" (D27). The Thai label, and "ซ่อนอีเมลของฉัน" / "แชร์อีเมลของฉัน" for Hide
+My Email / Share My Email, are iOS 27.2's own strings (AuthKitUI, `th.lproj`; review fix 2026-12-03).
+The owner still checks the logo drawing against Apple's Human Interface Guidelines resources
+before submitting.
+
+**The entitlement.** The app carries `com.apple.developer.applesignin` (`App.entitlements`). A
+wildcard profile cannot carry it, so the archive is no longer signed with the team's wildcard
+development profile (see "Building").
+
+Not tried by anyone yet: Apple's real servers, the native sheet on a device, the sheet path on
+Android, App Review. The server side was tested with stand-ins for Apple
+(`server/test/appleId.test.ts`, `server/test/appleSignIn.test.ts`); the plugin's rules by
+`server/test/iosStore.test.ts`.
+
+## The App Review sign-in
+
+App Review needs an account it can sign in to without a Google or Apple account of ours. When
+the server has `REVIEW_LOGIN_EMAIL` and `REVIEW_LOGIN_PASSWORD_HASH` set (`docs/APPLE_SIGN_IN.md`,
+section 9; D16), the sign-in card **inside the apps only** has a quiet text button at its very
+bottom, "App Review sign-in" / "เข้าสู่ระบบสำหรับผู้ตรวจแอป (App Review)", which opens an email and
+password form (`POST /api/auth/review`). A browser never shows the button.
+
+- The address and password are typed only into App Store Connect (App Review Information →
+  Sign-in required) and Play Console (App content → App access). They are never written into the
+  repository, a document or a chat.
+- The review account never reads the shared lecture content, and can never be an address that a
+  real account signed in to with Google or Apple (the server refuses it).
+- A reviewer may delete the account (Settings → Delete account); signing in again with the same
+  details makes a fresh, empty account.
+- After approval the owner keeps it or turns it off; turned off, the review account is signed
+  out when the server starts.
+
+## Going to App Review
+
+The shell was first built for the team's own testers on TestFlight. The list that stood here
+(Phase 64) and where each item stands after the store launch fixes:
+
+1. **Ship the web app inside the app:** NOT done. The app still shows `https://termtrail.com/`
+   (`server.url`). Instead, the app hides or rewords everything that read as a website in a
+   frame (above, "What the apps show differently from a browser"), and its native parts are
+   real: Sign in with Apple, PencilKit handwriting (`AppInk`), on-device dictation
+   (`AppDictation`) and busy times from the phone's calendars (`AppCalendar`). If Apple rejects
+   the app under guideline 4.2, the fallback is this item: the client built into `native/www`,
+   the API address made absolute, and sign-in that works across sites (a web view blocks the
+   session cookie from another site, so a token, or Capacitor's native HTTP). Not built.
+2. **Real sign-in with Sign in with Apple beside Google:** done in code (above); live once the
+   owner sets the Apple variables.
+3. **Something native:** done as listed in 1. Notifications through Apple's push service are
+   still not built.
+4. **Privacy policy address, App Privacy answers, screenshots, support address:** the privacy
+   pages (`/privacy/`, `/privacy/en/`) and the support pages (`/support/`, `/support/en/`) are
+   built; the App Privacy answers are drafted for the owner in `native/ios/store/APP_STORE.md`;
+   screenshots are not made.
+5. **`testFlightInternalTestingOnly`:** kept in `ExportOptions.plist`, so the default upload
+   stays internal-only (D25). `bash native/scripts/testflight.sh --app-store` exports with
+   `ExportOptions-AppStore.plist` instead, which lacks the mark: that build can go to external
+   testers and to App Review. It is a deliberate choice at each run.
+
+### The submission checklist
+
+In this order (owner steps of the store launch spec, section 5):
+
+1. The privacy policy version that describes Sign in with Apple, the review login and AI reports
+   is in force (`POLICY_STATUS` final) before any of the variables below is set.
+2. The store variables are set on the live server and checked: the five `APPLE_*`,
+   `AI_REPORTS=on`, `REVIEW_LOGIN_EMAIL` and `REVIEW_LOGIN_PASSWORD_HASH`
+   (`docs/APPLE_SIGN_IN.md`, sections 5 and 9). `GET /api/auth/config` shows
+   `"apple":{"native":true,"web":true}`, `"review":true` and `"aiReports":true`.
+3. Google's OAuth consent screen is published "In production".
+4. New accounts are open to everyone while the build is in review (`ALLOWED_EMAILS`,
+   `SIGNUPS_CLOSED` and `BETA_OPENS` unset), so App Review's own Apple ID (Hide My Email included)
+   and Google account work. If not, the owner records that he accepts a likely rejection under
+   2.1 and 4.8, and the review notes use the alternate sentence (`APP_STORE.md`).
+5. The entitlement check after merging (see "Signing" under "Building").
+6. `bash native/scripts/testflight.sh --app-store`.
+7. From TestFlight, on an iPhone and an iPad: Sign in with Apple (sharing and hiding the email),
+   Google, the review sign-in, Delete account (the server log then shows
+   `apple revocations: 1 done` within seconds), delete an Apple account and sign in with Apple
+   again at once (still signed in two minutes later), PencilKit, dictation, busy times, the
+   compact sign-in, the hidden and reworded controls, and one "Report this AI result".
+8. Cloudflare lets Apple and App Review through (`docs/APPLE_SIGN_IN.md`, section 13); then, from
+   a network outside Thailand or a VPN, the TestFlight build signs in with the review account and
+   opens Today, Notes and Settings.
+9. App Store Connect: everything in `native/ios/store/APP_STORE.md`, then submit.
 
 ## Building
 
@@ -166,14 +313,36 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ios
 To sign and upload (`--no-upload` stops after signing):
 
 ```bash
-bash native/scripts/testflight.sh
+bash native/scripts/testflight.sh               # internal testers only (ExportOptions.plist)
+bash native/scripts/testflight.sh --app-store   # may go to external testers and App Review
 ```
 
-Signing uses the Apple account that Xcode is signed in to. The archive is signed for
-development with the team's wildcard profile; the export step re-signs it for the App Store
-with the app's own profile. The upload needs the app to exist in App Store Connect first
-(My Apps → + → New App: iOS, name "Termtrail", primary language Thai, bundle identifier
+The default run is the same as before the store launch fixes: the upload is marked for internal
+testers only. `--app-store` is the only way to make a build App Review can take (D25); the script
+says so on one line before the export. The two options can be combined
+(`--no-upload --app-store`).
+
+### Signing
+
+Signing uses the Apple account that Xcode is signed in to. A wildcard profile cannot carry Sign
+in with Apple, so since the app has the `com.apple.developer.applesignin` entitlement, automatic
+signing (`-allowProvisioningUpdates`) makes an **explicit development profile** for
+`com.patrick.termtrail` for the archive, and regenerates the App Store profile with the
+capability for the export. The upload needs the app to exist in App Store Connect first (My Apps
+→ + → New App: iOS, name "Termtrail", primary language Thai, bundle identifier
 `com.patrick.termtrail`, SKU `termtrail-ios`).
+
+Once, after merging the store launch branch, check that the signed app really carries the
+entitlement (the unsigned compile below cannot tell):
+
+```bash
+bash native/scripts/testflight.sh --no-upload
+codesign -d --entitlements - native/build/App-<build>.xcarchive/Products/Applications/App.app
+```
+
+The output must list `com.apple.developer.applesignin`. If it does not, or signing fails, check
+that the App ID `com.patrick.termtrail` has Sign in with Apple enabled at Apple
+(`docs/APPLE_SIGN_IN.md`, section 1) and run the script again.
 
 To run it on an Apple silicon Mac, with no simulator and no phone:
 
@@ -211,6 +380,12 @@ in the wrapper bundle that App Store iPhone apps use on a Mac.
 - **Not checked:** Google sign-in in the system sheet, the links that leave the app, the camera
   and location prompts, a calendar with "Allow Full Access", and the "cannot connect" page inside
   the real app. Nor has it run on a phone.
+- **Store launch fixes (2026-12), not checked by this documentation:** whether the store build
+  compiles with `AppAppleSignIn.swift` and the entitlement is the native lane's check (an
+  unsigned compile cannot catch a profile or entitlement mismatch: that is the codesign check
+  under "Signing"). Nobody has yet tried the native Apple sheet, the sheet path to Apple, the
+  review sign-in, the compact sign-in or a "Report this AI result" in the real app, on a phone or
+  an iPad, against Apple's real servers, or with App Review.
 
 ### Notes and lectures, 16 November 2026
 

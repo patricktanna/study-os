@@ -7,6 +7,11 @@ about the web app changes when the shell is built, and nothing in `native/` is n
 deploy the web app. Pages ask `nativePlatform()` (`client/src/native.ts`) only where the two apps
 differ.
 
+The store launch fixes (2026-12) are cited below as decisions D1–D30 of the store launch spec
+(`termtrail-store-launch/build/STORE_FIX_SPEC.md`, kept outside the repository); where the code
+differs, the code is the truth. Sign in with Apple, the App Review sign-in and AI reports, the
+owner's side: `docs/APPLE_SIGN_IN.md`.
+
 ## What is where
 
 | Path | What it is |
@@ -21,6 +26,7 @@ differ.
 | `native/scripts/check-android-manifest.mjs` | Run by both scripts after every build: fails the build if the merged manifest lacks `MetricsOptOut`, allows backup, or (release) allows plain http. |
 | `native/android/app/src/main/res/` | Name (`values/strings.xml`), icon, splash, Thai toasts (`values-th`). |
 | `native/android/store/play-icon-512.png` | The icon Google Play asks for in the listing (not in the app). |
+| `native/android/store/LISTING.md`, `PLAY_CONSOLE.md` | The Play listing texts, and the answers for Play Console's forms (App access, Data safety, account deletion…). Sign in with Apple, the App Review sign-in and AI reports: `docs/APPLE_SIGN_IN.md`. |
 | `native/scripts/android-debug.sh` | Build a debug APK; `--run` opens it in the emulator; `--server` points it at a local copy. |
 | `native/scripts/android-release.sh` | Build a signed release bundle (AAB) for Google Play. Uploads nothing. |
 
@@ -64,9 +70,11 @@ Everything the web app does in Chrome on a phone, it does here, with these diffe
   itself before the listener runs, so it would spend a one-time address, and the old way handed the
   download manager the session cookie. In a browser and the iPhone app the file stays an ordinary
   link (`ServerFileLink` in `client/src/components/ServerFile.tsx` chooses); an Android app from
-  before `AppDownload` gets no link, only "update the app, or use Chrome". A file the page makes
-  itself (a note saved as a text file) cannot be saved from the app yet: a message says to use
-  Chrome. **Printing** a note does nothing in the app (web views cannot print).
+  before `AppDownload` gets no link, only "update the app, or use Chrome". The study plan's `.ics`
+  file goes this way and is kept in the Android app (in the iPhone app it is not offered: D20). A
+  file the page makes itself (a note saved as a text file) cannot be saved from the app, and
+  **printing** does nothing in a web view, so since the store launch fixes the app shows neither
+  "save as text" nor Print for a note (D20).
 - **The web view's privacy settings** (decision 4(g)). `android.webkit.WebView.MetricsOptOut` is set
   in the manifest, so Android's web view sends Google no usage or diagnostic data from this app,
   whatever the phone's own setting. **Third-party cookies are off**: Capacitor's Cordova layer turns
@@ -87,12 +95,25 @@ Everything the web app does in Chrome on a phone, it does here, with these diffe
   areas as on iPhone. On older ones Android pads the page instead (plain bars above and below).
 - **No notifications when the app is closed** (below). The To-dos screen says so, and that Chrome
   can: open termtrail.com in Chrome and turn them on there.
+- **What the apps show differently from a browser** (store launch, 2026-12; D20, D28): the same
+  as in the iPhone app (`docs/IOS_APP.md`, "What the apps show differently from a browser"): a
+  compact sign-in card instead of the front page; no lecture-collector bookmark or transcript
+  import; no Print or "save as text" for notes; the Reminders card says reminders show as a banner
+  while the app is open (`rem.notify.app`); the map's location error points to the phone's
+  Settings (`map.noLocationApp`); the sign-ups-closed note uses the app's own wording
+  (`land.signupsClosedOnApp`); an old build's sign-in message says only "please update the app"
+  (`auth.appTooOld`). The one difference: the study-plan `.ics` download stays on Android.
+- **The App Review sign-in** (D16): when the server has the review login set, the sign-in card in
+  the app (never in a browser) has a quiet "App Review sign-in" button at its foot, for Google
+  Play's reviewers as for Apple's (`native/android/store/PLAY_CONSOLE.md`, section 2;
+  `docs/APPLE_SIGN_IN.md`, section 9).
 
 ## Each iOS-only feature, decided
 
 | iPhone app | Android app | Decision |
 |---|---|---|
 | Google sign-in in the system sign-in sheet (`AppSignIn.swift`) | `AppSignInPlugin`: a **Custom Tab** (Chrome, or the phone's default browser, with its own cookies) | Ported. Same contract and limits; details below. |
+| Sign in with Apple in Apple's own sheet (`AppAppleSignIn.swift`, store launch) | none: the same `AppSignInPlugin` Custom Tab, opened at Apple's sign-in page | **No Android plugin** (D12). Apple has no system sheet on Android; the Custom Tab path needs no Android code. Details below. |
 | Busy times from the phone's calendars (`AppCalendar.swift`, EventKit) | `AppCalendarPlugin`: Android's **CalendarContract**, read on the phone | Ported. Start and end times only; details below. |
 | Apple's PencilKit for handwriting (`AppInk.swift`) | none | **The web drawing pad** (`HandwritingPad`, with Pen only and palm rejection) is used, as in a browser. There is no system-wide pen canvas on Android to match PencilKit; the web pad already works with a stylus. Revisit only if testers with a stylus find it lacking. |
 | Dictation (`AppDictation.swift`, Apple's speech recognition) | `AppDictationPlugin`: Android's **SpeechRecognizer** | Ported as a native plugin: Android's web view has no working web speech recognition. One utterance per tap, Thai or English with the app's language. Registered only on a phone that has a recognizer (almost every phone with Google's app), so elsewhere the Speak button is hidden. **Privacy difference:** iOS keeps the audio on the phone when it can; Android's recognizer (Google's) may send it to Google to transcribe, as Chrome's dictation does. |
@@ -119,7 +140,30 @@ own session (`server/src/appSignIn.ts`: once, two minutes, bound to the verifier
 - **Cancelling.** Closing the tab (Back or ×) returns to the login page with no message.
 - **The Google project is in Testing**: only the listed test users can sign in, in the app as in a
   browser. Sign-ups are closed on the live site until 7 December 2026 (`SIGNUPS_CLOSED`): a Google
-  account with no Termtrail account gets the same "not open yet" message in the app.
+  account with no Termtrail account gets the same "not open yet" message in the app. Before either
+  app is submitted for review, the Google project must be published "In production" and new
+  accounts open to everyone (owner step 8 of the store launch spec).
+
+### Signing in with Apple
+
+An account made with Apple (perhaps with an address Apple's Hide My Email made) must be reachable
+on every platform, so the Apple button shows in the Android app too when the server has
+`apple.web` on (`GET /api/auth/config`; `docs/APPLE_SIGN_IN.md`). It uses the Google path above
+unchanged: the page calls the same `AppSignIn` plugin with
+`https://termtrail.com/api/auth/apple?app=<challenge>`, the Custom Tab shows Apple's own sign-in
+page, Apple posts the answer back to the server (`/api/auth/apple/callback`), the server's return
+page sends the tab to `com.patrick.termtrail://signin?code=<one-time code>` (a link to tap is on
+the page as well, in case the tab does not follow by itself), and the page redeems the code with its
+verifier at `/api/auth/apple/redeem` (contract 2.3 and 2.6 of the store launch spec). Closing the
+tab, or cancelling at Apple, returns to the login page with no message.
+
+- **No Android code changed.** The plugin's limits are the same: an https address under
+  `server.url` going out, only `<applicationId>://signin` coming back.
+- **On Apple's side** this is the "web" client, the Services ID `com.patrick.termtrail.signin`
+  with the return address `https://termtrail.com/api/auth/apple/callback`, not the iPhone app's
+  bundle identifier.
+- **Not yet tried on a device or the emulator** (owner step 12 of the store launch spec). The
+  server's part was tested with stand-ins for Apple.
 
 ### Busy times
 
@@ -235,14 +279,19 @@ rating, target audience, data safety, a privacy policy address.
 
 - **Google's rules for new personal accounts** (as of 2025; check Play Console): a closed test
   with at least 12 testers for 14 days before production access can be requested.
-- **A privacy policy** at a public address, and honest **Data safety** answers: the app reads
-  location, calendar times and audio on the phone; the site keeps her account and study data.
-- **Sign-in for Google's reviewers** (App access): the Google project must be published, or a
-  reviewer account listed as a test user, and sign-ups open.
+- **A privacy policy** at a public address (`https://termtrail.com/privacy/`, `/privacy/en/`), a
+  support address (`https://termtrail.com/support/`, `/support/en/`), and honest **Data safety**
+  answers: the app reads location, calendar times and audio on the phone; the site keeps her
+  account and study data, AI reports included (`native/android/store/PLAY_CONSOLE.md`, section 11).
+- **Sign-in for Google's reviewers** (App access): the App Review sign-in above, with its email
+  and password typed only into Play Console (App content → App access), plus the path to an AI
+  result and its "Report this AI result" button (`native/android/store/PLAY_CONSOLE.md`, section
+  2). The Google project must still be published, and sign-ups open, for a reviewer who tries
+  their own Google account.
 - **Minimum functionality.** Google Play, like Apple (guideline 4.2), turns away apps that are a
-  website in a frame. The native parts (sign-in, calendar, dictation) help; notifications through
-  FCM and shipping the web app inside the app (`docs/IOS_APP.md`, "Before it can go to App Review")
-  would settle it.
+  website in a frame. The native parts (sign-in, calendar, dictation) and the controls hidden or
+  reworded in the apps help; notifications through FCM and shipping the web app inside the app
+  (`docs/IOS_APP.md`, "Going to App Review") would settle it.
 - Google Play requires new apps and updates to target a recent Android version each year; this
   one targets 36 (Android 16).
 

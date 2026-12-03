@@ -75,6 +75,8 @@ export const STEPS: readonly string[] = [
   "DELETE FROM ai_consent WHERE user_id = ?",
   "DELETE FROM user_profiles WHERE user_id = ?",
   "DELETE FROM notification_settings WHERE user_id = ?",
+  // What she reported as a wrong or harmful AI result (aiReports.ts).
+  "DELETE FROM ai_reports WHERE user_id = ?",
 ];
 
 /**

@@ -233,14 +233,16 @@ export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn
         </button>
       </section>
 
-      {/* Who makes it, that the university does not, and the privacy and delete-account pages (owner
-          2026-12-02, decisions 4(h), 15). Also in the apps: Google requires the links there too. */}
+      {/* Who makes it, that the university does not, the privacy, delete-account and support pages (owner
+          2026-12-02, decisions 4(h), 15). The browser front page only: inside the apps the sign-in card
+          shows only the privacy and support links (STORE_FIX_SPEC D20), and Settings has Delete account. */}
       <footer className="relative z-[2] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center text-xs" style={{ color: "rgba(255,255,255,0.62)" }}>
         <p>{t("land.footer")}</p>
         <p className="mt-1 text-balance">{t("legal.independent")}</p>
         <nav aria-label={t("legal.links")} className="mt-2 flex flex-wrap justify-center gap-x-4">
           <a href={withBase(legalPath("privacy", lang))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.privacy")}</a>
           <a href={withBase(legalPath("delete-account", lang))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.deletePage")}</a>
+          <a href={withBase(lang === "en" ? "/support/en/" : "/support/")} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("support.link")}</a>
           <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{CONTACT_EMAIL}</a>
         </nav>
       </footer>

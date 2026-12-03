@@ -1,5 +1,6 @@
 import type { DB } from "./db.js";
 import { hasCatalog, programFilter } from "./api.js";
+import { isReviewAccountId } from "./storeConfig.js";
 
 export type LectureNoteMode = "separate" | "combined";
 
@@ -11,6 +12,7 @@ export function lectureNoteMode(db: DB, user: string, lectureId: number): Lectur
 
 /** Scope RU's preloaded content to the owner's trial while permission for wider release is pending. */
 export function canReadSharedLectures(userId: string) {
+  if (isReviewAccountId(userId)) return false; // the App Review account never reads RU lecture content
   const selected = process.env.SHARED_LECTURE_USERS;
   if (selected === undefined) return process.env.NODE_ENV !== "production";
   const ids = selected.split(",").map((s) => s.trim());

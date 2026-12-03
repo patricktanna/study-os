@@ -27,31 +27,34 @@ export function parseSketchStrokes(raw: unknown): Bounds[] | null {
 export function sketchPagePassages(db: DB, userId: string, noteId: number) {
   const rows = db
     .prepare(
-      `SELECT p.image_index, p.document_json FROM sketch_pages p JOIN notes n ON n.id=p.note_id
+      `SELECT p.image_index, p.document_json, p.revision, p.verified FROM sketch_pages p JOIN notes n ON n.id=p.note_id
     WHERE n.id=? AND n.user_id=? AND p.text_replaced=0 AND (p.verified=1 OR (p.auto_read=1 AND p.revision=1 AND json_array_length(p.document_json, '$.checks')=0)) ORDER BY p.image_index`,
     )
-    .all(noteId, userId) as { image_index: number; document_json: string }[];
-  const passages: { image_index: number; runs: { text: string; color: string }[] }[] = [];
+    .all(noteId, userId) as { image_index: number; document_json: string; revision: number; verified: number }[];
+  const passages: { image_index: number; runs: { text: string; color: string }[]; ai?: true }[] = [];
   for (const row of rows) {
     const page = JSON.parse(row.document_json) as SketchPage;
+    // Still the AI's first reading: she has not answered, corrected or checked it. Only such a reading
+    // can be reported as the AI's (spec D19); a checked page carries her words.
+    const ai = row.revision === 1 && !row.verified ? { ai: true as const } : {};
     for (const block of page.reading.notes.blocks) {
       if (block.type !== "heading" && block.type !== "text") continue;
       let runs: { text: string; color: string }[] = [];
       for (const run of block.runs) {
         if (run.authored) runs.push({ text: run.text, color: run.ink });
         else {
-          if (runs.some((r) => r.text.trim())) passages.push({ image_index: row.image_index, runs });
+          if (runs.some((r) => r.text.trim())) passages.push({ image_index: row.image_index, runs, ...ai });
           runs = [];
         }
       }
-      if (runs.some((r) => r.text.trim())) passages.push({ image_index: row.image_index, runs });
+      if (runs.some((r) => r.text.trim())) passages.push({ image_index: row.image_index, runs, ...ai });
     }
   }
   return passages;
 }
 
 export function sketchSources(db: DB, userId: string, noteId: number) {
-  return sketchPagePassages(db, userId, noteId).map(({ runs }) => ({ runs }));
+  return sketchPagePassages(db, userId, noteId).map(({ runs, ai }) => (ai ? { runs, ai } : { runs }));
 }
 
 type Row = { stroke_bounds: string | null; document_json: string | null; revision: number; verified: number; auto_read: number };

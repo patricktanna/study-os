@@ -7,6 +7,7 @@ import { ConfirmDialog, ErrorBox, Loading } from "./ui.tsx";
 import Icon from "./Icon.tsx";
 import { LectureNoteGallery } from "./LectureNoteGallery.tsx";
 import { CreateLectureNotes } from "./CreateLectureNotes.tsx";
+import ReportAiButton from "./ReportAiButton.tsx";
 import type { AnnotationSource } from "../summaryAnchors.ts";
 import "./createdLectureNotes.css";
 
@@ -41,10 +42,11 @@ export function InkText({ runs }: { runs: InkRun[] }) {
   ))}</p>;
 }
 
-export function PersonalLectureNotes({ result, combinedPath, summaryMarkdown, onAdd, onEdit, onChanged, onShowAnnotation, onShowSummaryLine }: {
+export function PersonalLectureNotes({ result, combinedPath, summaryMarkdown, summaryEdited, onAdd, onEdit, onChanged, onShowAnnotation, onShowSummaryLine }: {
   result: ReturnType<typeof usePersonalLectureNotes>;
   combinedPath?: string;
   summaryMarkdown: string;
+  summaryEdited: boolean;
   onAdd: () => void;
   onEdit: (note: PersonalNote) => void;
   onChanged: () => void;
@@ -98,7 +100,7 @@ export function PersonalLectureNotes({ result, combinedPath, summaryMarkdown, on
     className="lecture-my-notes space-y-3">
     <h3 id="lecture-personal-notes-title" className="font-semibold">{th ? t("notes.title") : "My Notes"}</h3>
     {failed ? <ErrorBox onRetry={retry}/> : !data && <Loading>{t("status.connecting")}</Loading>}
-    {data && combinedPath && <CreateLectureNotes path={combinedPath} sources={data} onCreated={setCreated}/>}
+    {data && combinedPath && <CreateLectureNotes path={combinedPath} sources={data} summaryEdited={summaryEdited} onCreated={setCreated}/>}
     {data && <>
       {!data.notes.length && !data.annotations.length && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
         {th ? "ยังไม่มีโน้ตสำหรับบทเรียนนี้" : "You haven’t added any notes to this lecture yet."}
@@ -118,6 +120,11 @@ export function PersonalLectureNotes({ result, combinedPath, summaryMarkdown, on
           <div className="min-w-0 space-y-1">
             {note.raw_text && <p className="whitespace-pre-wrap break-words">{note.raw_text}</p>}
             {note.sketch_passages?.map((p, i) => <InkText key={i} runs={p.runs}/>)}
+            {/* The passages are the AI's reading of her photos and ink: one report for all of them, holding
+                only the pages that are still the AI's first reading (a page she checked carries her words). */}
+            {note.sketch_passages?.some(p => p.ai) ? <ReportAiButton kind="note_reading"
+              excerpt={() => (note.sketch_passages ?? []).filter(p => p.ai).map(p => p.runs.map(r => r.text).join("")).join("\n")}
+              ref={`lnote:${note.id}`}/> : null}
             {!note.raw_text?.trim() && !note.sketch_passages?.length ? <p>
               {note.handwriting_image_index != null
                 ? th ? "ลายมือ" : "Handwriting"

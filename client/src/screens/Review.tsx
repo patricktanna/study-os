@@ -4,6 +4,7 @@ import { getJSON, postJSON, type DueCard } from "../api.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import Icon from "../components/Icon.tsx";
+import ReportAiButton from "../components/ReportAiButton.tsx";
 
 const SWIPE_THRESHOLD = 110;
 
@@ -169,6 +170,15 @@ function Flashcard({ card, onRate }: { card: DueCard; onRate: (confidence: numbe
 
       {revealed && (
         <>
+          {/* The card's question and answer were written by AI: the notice, and a way to report it. */}
+          <div className="flex flex-wrap items-center justify-center gap-x-3 text-center">
+            <p className="text-xs" style={{ color: "var(--warning)" }}>{t("quiz.disclaimer")}</p>
+            <ReportAiButton
+              kind="quiz_question"
+              excerpt={() => [card.question, ...card.choices.map((c, i) => `${i + 1}. ${c}`), card.model_answer].filter((x) => x.trim()).join("\n")}
+              ref={`flashcard:${card.id}`}
+            />
+          </div>
           <p className="text-center text-xs" style={{ color: "var(--text-tertiary)" }}>{t("review.confidenceHint")}</p>
           <div className="grid grid-cols-4 gap-2">
             <button

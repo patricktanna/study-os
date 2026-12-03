@@ -293,6 +293,8 @@ describe("private sketch routes", () => {
     expect(reviewed.verified).toBe(true);
     expect(reviewed.document?.checks).toEqual([]);
     expect(sketchSources(db,student,id)[0].runs[0].text).toBe("Heading");
+    // She answered its questions: the page carries her words, so it is no longer reportable as the AI's.
+    expect(sketchSources(db,student,id).some(p => "ai" in p)).toBe(false);
     expect(lectureChanged.mock.calls.slice(oldCalls)).toEqual([[student,expect.any(Number)]]);
   });
   it("automatically includes all no-question lecture images, tracking an unselected page until it finishes", async () => {
@@ -316,7 +318,7 @@ describe("private sketch routes", () => {
       const r = await fetch(origin + "/api/notes",{method:"POST",body:forms}); expect(r.status).toBe(201);
       const {id} = (await r.json()) as {id:number};
       const personal = async () => (await (await fetch(origin+"/api/lectures/ACC1101/1/personal-notes")).json()) as {
-        reading_images:boolean; notes:{id:number;sketch_passages:{runs:{text:string}[]}[]}[]
+        reading_images:boolean; notes:{id:number;sketch_passages:{runs:{text:string}[];ai?:true}[]}[]
       };
       const passages = async () => (await personal()).notes.find(n=>n.id===id)?.sketch_passages.map(p=>p.runs[0].text);
       await vi.waitFor(async () => expect(await passages()).toEqual(["Handwriting 1"]));
@@ -324,6 +326,8 @@ describe("private sketch routes", () => {
       release();
       await vi.waitFor(async () => expect((await personal()).reading_images).toBe(false));
       expect((await passages())?.sort()).toEqual(["Handwriting 1","Handwriting 2"]);
+      // Untouched automatic readings are still the AI's first reading: each may be reported.
+      expect((await personal()).notes.find(n=>n.id===id)?.sketch_passages.map(p=>p.ai)).toEqual([true,true]);
       const state = await (await fetch(origin+"/api/notes/"+id+"/sketch/1")).json();
       expect(state).toMatchObject({included:true,verified:false,document:{checks:[]}});
     } finally {release(); sketchCall=fake();}

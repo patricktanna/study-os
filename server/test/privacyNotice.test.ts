@@ -297,6 +297,7 @@ describe("the gate in server/src/index.ts", () => {
       '"/api/health"', '"/cal/:token.ics"', '"/api"' /* no-store */,
       '"/api/dl/:token"', // the Android app's one-time download address: the address is the key (downloadLinks.ts, decision 4(m))
       '"/api/open/lectures"', '"/api"' /* setupAuth: sign-in, me, logout */,
+      '"/api"', // storePublic: Sign in with Apple, App Review sign-in, /api/up (storePublic.ts)
     ]);
   });
 });

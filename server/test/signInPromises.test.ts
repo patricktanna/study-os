@@ -136,15 +136,17 @@ describe("internet addresses (privacy policy section 2: not stored in the databa
   const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
   const files = readdirSync(new URL("../src/", import.meta.url)).filter((f) => f.endsWith(".ts"));
 
-  it("are read in one place only: the access-code guard, which keeps a count in memory and never logs or stores it", () => {
+  it("are read in two places only: the access-code guard and the App Review sign-in guard, each keeping a count in memory and never logging or storing it", () => {
     const readers = files.filter((f) => /\breq\.ips?\b|remoteAddress|x-forwarded-for|cf-connecting-ip|true-client-ip/i.test(src(f).replace(/^\s*(\*|\/\/).*$/gm, "")));
-    expect(readers).toEqual(["auth.ts"]);
-    const auth = src("auth.ts");
-    expect(auth.match(/req\.ip\b/g)).toHaveLength(1);
-    expect(auth).toMatch(/const who = req\.ip \?\? "unknown";/);
-    // `who` goes only to the in-memory guard: never into a log line or a database statement.
-    const uses = auth.split("\n").filter((l) => /\bwho\b/.test(l));
-    for (const l of uses) expect(l, l.trim()).not.toMatch(/console\.|prepare\(|\.run\(|INSERT|UPDATE/);
+    expect(readers).toEqual(["auth.ts", "reviewLogin.ts"]);
+    for (const f of readers) {
+      const text = src(f);
+      expect(text.match(/req\.ip\b/g), f).toHaveLength(1);
+      expect(text, f).toMatch(/const who = req\.ip \?\? "unknown";/);
+      // `who` goes only to the in-memory guard: never into a log line or a database statement.
+      const uses = text.split("\n").filter((l) => /\bwho\b/.test(l));
+      for (const l of uses) expect(l, `${f}: ${l.trim()}`).not.toMatch(/console\.|prepare\(|\.run\(|INSERT|UPDATE/);
+    }
   });
 
   it("have no column in the database", () => {

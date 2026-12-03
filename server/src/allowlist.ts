@@ -10,8 +10,11 @@
  * - onlyInvited (below): a session made before the list was set, for an account not on it, is
  *   ended on its next request and told it is not invited; Google's own sign-in steps still pass,
  *   so someone can switch to an invited account.
+ * - The App Review account (REVIEW_LOGIN_EMAIL, reviewLogin.ts) counts as invited while the review
+ *   sign-in is on, and the Apple and App Review sign-in steps pass like Google's.
  */
 import type { RequestHandler } from "express";
+import { isReviewEmail } from "./storeConfig.js";
 
 export function allowedEmails(raw = process.env.ALLOWED_EMAILS ?? ""): Set<string> {
   return new Set(raw.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean));
@@ -25,11 +28,12 @@ export function isInvited(email: string, list: Set<string> = allowedEmails()): b
 export function onlyInvited(list: Set<string> = allowedEmails()): RequestHandler {
   return (req, res, next) => {
     if (!list.size || !req.user) return next();
-    if (isInvited(String((req.user as { email?: string }).email ?? ""), list)) return next();
+    const email = String((req.user as { email?: string }).email ?? "");
+    if (isInvited(email, list) || isReviewEmail(email)) return next();
     // Signing in (or out) must still work, to change to an invited account.
-    if (req.path.startsWith("/auth/google") || req.path.startsWith("/auth/app") || req.path === "/auth/logout" || req.path === "/auth/config") return next();
+    if (req.path.startsWith("/auth/google") || req.path.startsWith("/auth/app") || req.path === "/auth/logout" || req.path === "/auth/config" || req.path.startsWith("/auth/apple") || req.path === "/auth/review") return next();
     const refuse = () => res.status(req.path === "/auth/me" ? 403 : 401)
-      .json({ code: "NOT_INVITED", error: "บัญชีนี้ยังไม่ได้รับเชิญให้ใช้ช่วงทดลอง" });
+      .json({ code: "NOT_INVITED", error: "อีเมลนี้ยังไม่อยู่ในรายชื่อผู้ได้รับเชิญ" });
     req.logout((err) => {
       if (err || !req.session) return refuse();
       req.session.destroy(() => refuse());

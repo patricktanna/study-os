@@ -5,8 +5,20 @@ import { withBase } from "../base.ts";
 import { Loading } from "./ui.tsx";
 import { OriginalPageThumbnail } from "./OriginalPageThumbnail.tsx";
 import { useAiConsent } from "./AiConsent.tsx";
-import type { Answer, SketchState } from "../../../server/src/sketchSchema.js";
+import type { Answer, SketchPage, SketchState } from "../../../server/src/sketchSchema.js";
+import ReportAiButton from "./ReportAiButton.tsx";
 import "./sketchNotes.css";
+
+/** The AI's reading of a page as plain text, as shown: title, text, diagram labels, maths (for a report). */
+function readingText(page: SketchPage): string {
+  const { notes, items } = page.reading;
+  const label = new Map(items.map((item) => [item.id, item.text]));
+  const blocks = notes.blocks.map((b) =>
+    b.type === "text" || b.type === "heading" ? b.runs.map((r) => r.text).join("")
+      : b.type === "diagram" ? [...b.item_ids.map((id) => label.get(id) ?? ""), b.caption ?? ""].filter(Boolean).join(" · ")
+        : [b.label ?? "", ...b.steps.map((step) => step.latex), b.answer ?? ""].filter(Boolean).join("\n"));
+  return [notes.title, ...blocks].filter((x) => x.trim()).join("\n");
+}
 
 const PageView = lazy(() => import("./SketchPageView.tsx"));
 
@@ -113,6 +125,10 @@ export function SketchNotePage({ noteId, index, src, handwritten, showOriginal =
             <summary className="min-h-11 cursor-pointer">{tr("View page reading", "ดูผลการอ่านหน้านี้")}</summary>
             {page}
           </details>}
+          {/* Only the AI's first reading: once she has answered its questions, corrected it or checked it,
+              the reading carries her words and is no longer the AI's (review fix 2026-12-03). */}
+          {state.revision === 1 && !state.verified &&
+            <ReportAiButton kind="note_reading" excerpt={() => readingText(state.document!)} ref={`note:${noteId}`} />}
           <fieldset disabled={disabled} className="space-y-3">
             {checks.length > 0 && <legend className="font-semibold">{tr("Please check", "ช่วยตรวจสอบ")}</legend>}
             {checks.map((q, i) => (

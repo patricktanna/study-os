@@ -27,7 +27,7 @@ the pages read on 2026-12-02:
 | Suggested category | **Education**. Google's examples for it include "Exam preparations, study-aids" ([categories](https://support.google.com/googleplay/android-developer/answer/9859673)). Productivity (its examples include notepad, to-do list, calendar) is the second choice. |
 | App or game, free or paid | App, free (as planned in `docs/ANDROID_APP.md:157`) |
 | Developer name | **Patrick Tanna**: the delete-account page says "Termtrail is made by Patrick Tanna", and Google asks that the account-deletion page name the app or developer as on the listing. Never a name that suggests the university: Google's [impersonation policy](https://support.google.com/googleplay/android-developer/answer/9888374) gives a developer name that "suggests an official relationship" as its first example of a violation. |
-| Contact website | https://termtrail.com |
+| Contact website (support) | https://termtrail.com/support/en/ (the help and support page, English, linking to the Thai one at https://termtrail.com/support/; built from `client/src/support/support.*.md`, live with the store launch deploy). Play Console's store settings have one "Website" under contact details: this is it. Until that deploy, https://termtrail.com. |
 | Contact email | hello@termtrail.com (Cloudflare Email Routing, forwards to the owner's Gmail; set up 2026-12-02) |
 | Privacy policy | https://termtrail.com/privacy/en/ (English, so Google's reviewers land on English; it links to the Thai page at /privacy/, which is where https://termtrail.com/privacy goes). Final text in `client/src/legal/privacy.th.md` and `privacy.en.md` on the `privacy` branch; it goes live when the owner sets `POLICY_STATUS = "final"` and deploys (`native/android/store/PLAY_CONSOLE.md`, section 1). Play Console asks for one before the first release, even to internal testers (`docs/ANDROID_APP.md:192-194`). |
 | Account deletion (Data safety) | https://termtrail.com/delete-account/en/ (English, linking to the Thai page at /delete-account/), from `client/src/legal/delete-account.*.md`; live with the same deploy (`PLAY_CONSOLE.md`, section 12). |
@@ -50,7 +50,7 @@ Length: **79** of 80 (`[...text].length` in node).
 ```text
 Termtrail ช่วยวางแผนการเรียนให้เข้ากับชีวิตคุณ ทั้งระยะยาวและระยะใกล้ ตั้งแต่วิชาที่ต้องเรียนแต่ละเทอมจนเรียนจบ ไปจนถึงสิ่งที่ต้องอ่านในแต่ละวัน สร้างมาเพื่อนักศึกษามหาวิทยาลัยรามคำแหง ตอนนี้รองรับหลักสูตรของคณะบริหารธุรกิจ
 
-Termtrail เป็นแอปอิสระ มหาวิทยาลัยรามคำแหงไม่ได้จัดทำหรือรับรองแอปนี้
+Termtrail เป็นแอปอิสระ ไม่มีส่วนเกี่ยวข้องกับมหาวิทยาลัยรามคำแหง และมหาวิทยาลัยไม่ได้จัดทำหรือรับรองแอปนี้
 
 เส้นทางสู่ปริญญา
 บอกว่าอยากจบเทอมไหน แล้ว Termtrail จะจัดวิชาให้ทีละเทอมจนครบหน่วยกิตที่ต้องใช้จบ โดยดูว่ามหาวิทยาลัยเคยเปิดแต่ละวิชาในภาคไหน (ภาค 1 ภาค 2 หรือภาคฤดูร้อน) และไม่เกินหน่วยกิตที่ระเบียบของมหาวิทยาลัยกำหนด แล้วบอกว่าจบทันหรือไม่ เมื่อคุณลงทะเบียน เปลี่ยนวิชา หรือสอบวิชาไหนไม่ผ่าน แผนจะปรับตาม
@@ -76,11 +76,11 @@ AI ช่วยสร้างควิซจากโน้ตหรือเ�
 เกรดและสิ่งที่ต้องทำ
 ใส่เกรดแต่ละวิชา แล้วดูเกรดเฉลี่ยสะสม (GPA) ได้ สิ่งที่ต้องทำจะขึ้นในหน้าวันนี้และในปฏิทิน
 
-ใช้ได้ทั้งภาษาไทยและภาษาอังกฤษ เข้าสู่ระบบด้วยบัญชี Google ไม่ต้องตั้งรหัสผ่านใหม่ และใช้บัญชีเดียวกันได้ทั้งในแอปและบนเว็บ termtrail.com
+ใช้ได้ทั้งภาษาไทยและภาษาอังกฤษ เข้าสู่ระบบด้วยบัญชี Google หรือ Apple ไม่ต้องตั้งรหัสผ่านใหม่ และใช้บัญชีเดียวกันได้ทั้งในแอปและบนเว็บ termtrail.com
 
 AI อาจผิดได้ ยึดตำรารามฯ เป็นหลัก
 ```
-Length: **2291** of 4000 (`[...text].length` in node).
+Length: **2339** of 4000 (`[...text].length` in node).
 
 ### Release notes, first internal test
 ```text
@@ -111,7 +111,7 @@ Length: **78** of 80 (`[...text].length` in node).
 ```text
 Termtrail plans your degree around your life, in the long term and the near term: every term's courses until you graduate, down to what to read each day. It is made for Ramkhamhaeng University students. For now it covers the Faculty of Business Administration's programs.
 
-Termtrail is an independent app. It is not made or endorsed by Ramkhamhaeng University.
+Termtrail is an independent app. It is not affiliated with Ramkhamhaeng University, which does not make or endorse it.
 
 Trail to your degree
 Choose the term you want to graduate in. Termtrail lays out your courses term by term until you have the credits you need. It goes by the terms the university has run each course in before (first term, second term or summer) and stays within the credit limits in the university's regulations. It tells you whether you can finish in time. When you register, change a course or fail one, the plan changes to match.
@@ -137,11 +137,11 @@ AI writes quizzes from your notes or documents. AI is your choice: nothing of yo
 Grades and to-dos
 Enter each course's grade to see your cumulative GPA. Your to-dos show on the Today page and in the calendar.
 
-In Thai or English. Sign in with Google, with no new password, and use one account in the app and on termtrail.com.
+In Thai or English. Sign in with Google or Apple, with no new password, and use one account in the app and on termtrail.com.
 
 AI can be wrong. The Ramkhamhaeng textbook comes first.
 ```
-Length: **2576** of 4000 (`[...text].length` in node).
+Length: **2616** of 4000 (`[...text].length` in node).
 
 ### Release notes, first internal test
 ```text
@@ -242,9 +242,16 @@ and the [impersonation policy](https://support.google.com/googleplay/android-dev
 4. **Smaller screens**, for length: the cost calculator (`client/src/i18n.tsx:1145`), e-Testing
    bookings, the calendar link for Google Calendar (`client/src/i18n.tsx:403`, `:1565`).
 5. **The independence line** is the owner's decision 15 and is in the app's footer and legal pages
-   on the `privacy` branch. The listing's own sentences ("not made or endorsed by", "unofficial",
-   "ไม่ใช่แอปของมหาวิทยาลัย") say the same in fewer words; they can be changed to the app's exact
-   line if wanted (the lengths above would need counting again).
+   on the `privacy` branch. Since the store launch fixes both full descriptions also say, in so
+   many words, that the app is not affiliated with the university ("not affiliated with
+   Ramkhamhaeng University", "ไม่มีส่วนเกี่ยวข้องกับมหาวิทยาลัยรามคำแหง"), as the support page and the
+   App Store texts do (`native/ios/store/APP_STORE.md`); the short descriptions keep "unofficial"
+   and "ไม่ใช่แอปของมหาวิทยาลัย" for length. They can be changed to the app's exact line if wanted
+   (the lengths above would need counting again).
+6. **Sign in with Apple in the release notes.** The first internal test's notes name Google only.
+   If the build that goes out carries the store launch fixes and the server has Apple switched on,
+   the first line can say "Google or Apple" (the English notes are at 496 of 500: shorten
+   elsewhere). Never "beta" or "trial" in any Play text (decision D28 of the store launch spec).
 
 ## Where each claim comes from
 
@@ -276,9 +283,9 @@ Paths are from the repository root. Each feature is a screen in the app's list o
 | Enter grades to see your cumulative GPA | screen `planner`, `client/src/screens/Planner.tsx:87`; `client/src/i18n.tsx:754`, `:1913` |
 | To-dos show on the Today page and in the calendar | `client/src/screens/Today.tsx:17-38`; `client/src/components/Calendar.tsx:34`; screen `reminders`; `CLAUDE.md:113` |
 | Thai or English | `client/src/App.tsx:337` (`LanguageToggle`); `CLAUDE.md:34-35` |
-| Sign in with Google, no new password; one account in the app and on the website | `client/src/screens/Login.tsx:296-302`; `client/src/i18n.tsx:118`, `:1281`, `:160`, `:1323` |
+| Sign in with Google or Apple, no new password; one account in the app and on the website | Google: `client/src/screens/Login.tsx` (the Google button); Apple (store launch): `client/src/components/AppleSignInButton.tsx` under the Google button, in the Android app through the same Custom Tab as Google (`client/src/appleSignIn.ts`, `appleMode`; `docs/ANDROID_APP.md`, "Signing in with Apple"), shown only while the server has Apple's web sign-in on. Every sign-in ends in the same account lookup (`signIn` in `server/src/auth.ts`). |
 | AI can be wrong; the Ramkhamhaeng textbook comes first | `client/src/screens/Quiz.tsx:338`; `client/src/i18n.tsx:939`, `:2090`; `CLAUDE.md:25` |
-| Independent, not made or endorsed by Ramkhamhaeng University; "unofficial" | Owner's decision 15; `legal.independent` in `client/src/i18n.tsx` (front page footer, `client/src/legal/*.md`) on the `privacy` branch. |
+| Independent, not affiliated with Ramkhamhaeng University, not made or endorsed by it; "unofficial" | Owner's decision 15; `legal.independent` in `client/src/i18n.tsx` (front page footer, `client/src/legal/*.md`) on the `privacy` branch; the support page's own sentence (`client/src/support/support.*.md`, store launch). |
 | Release notes: works like termtrail.com | `docs/ANDROID_APP.md:40` |
 | Release notes: Google sign-in in a browser tab; only invited accounts | `docs/ANDROID_APP.md:69`, `:79`, `:94-96`; `client/src/i18n.tsx:115`, `:1278` |
 | Release notes: busy times in Settings, under Calendars | `client/src/screens/Settings.tsx:218`; `docs/ANDROID_APP.md:100`; `client/src/i18n.tsx:396`, `:401`, `:1558`, `:1563` |

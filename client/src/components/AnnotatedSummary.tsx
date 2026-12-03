@@ -10,12 +10,15 @@ import { AnnotationPad, InkDialog, type AnnotationInk } from "./AnnotationPad.ts
 import Icon from "./Icon.tsx";
 import { OriginalPageThumbnail } from "./OriginalPageThumbnail.tsx";
 import { useAiConsent } from "./AiConsent.tsx";
+import ReportAiButton from "./ReportAiButton.tsx";
 import "./lectureAnnotations.css";
 
 type Run = { text: string; color: string };
 type Annotation = QuoteAnchor & {
   id: number; revision: number; native: boolean; colors: string[]; runs: Run[];
   ocr_status: "pending" | "ready" | "failed";
+  /** She saved the reading herself (her rewrite, or the AI's kept as it is): the words are now hers. */
+  reviewed: boolean;
 };
 type Editor = { key: string; anchor: QuoteAnchor; point: Point; accent: string; previous?: Annotation; allowFinger: boolean };
 type Pending = { editor: Editor; ink: AnnotationInk };
@@ -58,6 +61,11 @@ function InlineNote({ row, open, retry, working, retryFailed, aiOff, turnOn }: {
       {th ? "ลองอ่านอีกครั้ง" : "Retry reading"}
     </button>}
     {retryFailed && <span role="alert">{th ? "ส่งคำขออ่านอีกครั้งไม่สำเร็จ" : "Couldn’t request another reading."}</span>}
+    {/* The yellow line is the AI's reading of her ink. Here and not in the note's menu: the menu is a
+        modal <dialog>, and nothing opened from it outside the top layer could be used. Once she has
+        corrected or reviewed it, it is no longer the AI's, so there is nothing to report (review fix 2026-12-03). */}
+    {row.ocr_status === "ready" && !row.reviewed && row.runs.length > 0 && <ReportAiButton kind="ink_reading"
+      excerpt={row.runs.map(r => r.text).join("\n")} ref={`annotation:${row.id}`}/>}
   </span>;
 }
 

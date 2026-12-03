@@ -62,8 +62,19 @@ export function canGoogleSignInInApp(): boolean {
   return appSignInPlugin() !== null;
 }
 
-const base64url = (bytes: Uint8Array): string =>
+/** Bytes as base64url, without padding (the form the server's sign-in routes expect). */
+export const base64url = (bytes: Uint8Array): string =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+/** `bytes` random bytes as base64url: 32 bytes make 43 characters. */
+export function randomB64url(bytes = 32): string {
+  return base64url(crypto.getRandomValues(new Uint8Array(bytes)));
+}
+
+/** base64url(SHA-256(text)): a verifier's challenge, or a raw nonce's hash. */
+export async function sha256B64url(text: string): Promise<string> {
+  return base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
+}
 
 /** "cancelled" when the student closed the sheet; throws when the sign-in did not finish. */
 export async function googleSignInInApp(
@@ -72,8 +83,8 @@ export async function googleSignInInApp(
 ): Promise<"done" | "cancelled"> {
   const plugin = appSignInPlugin();
   if (!plugin) throw new Error("the app cannot open a sign-in sheet");
-  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
-  const challenge = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+  const verifier = randomB64url();
+  const challenge = await sha256B64url(verifier);
   let back: string;
   try {
     back = (await plugin.start({ url: startAddress(challenge) })).url;
@@ -82,6 +93,10 @@ export async function googleSignInInApp(
     throw err;
   }
   const returned = new URL(back).searchParams;
+  // Closed Apple's page in the sheet (the Apple sign-in sheet path, appleSignIn.ts): nothing happened.
+  if (returned.get("error") === "cancelled") return "cancelled";
+  // Apple gave no email address, so no account could be found or made (server/src/appleSignIn.ts).
+  if (returned.get("error") === "apple_no_email") throw Object.assign(new Error("Apple gave no email"), { code: "APPLE_NO_EMAIL" });
   // Sign-ups closed and this Google account has no account here (server/src/auth.ts).
   if (returned.get("error") === "signups_closed") throw Object.assign(new Error("sign-ups are closed"), { code: "SIGNUPS_CLOSED" });
   // Not on the trial's invite list: nothing was made (server/src/auth.ts signIn).
@@ -89,5 +104,50 @@ export async function googleSignInInApp(
   const code = returned.get("code");
   if (!code) throw new Error("the sign-in did not finish");
   await redeem(code, verifier);
+  return "done";
+}
+
+/**
+ * Sign in with Apple inside the iPhone app (native/ios/App/App/AppAppleSignIn.swift): Apple's own
+ * sheet, no web page. The page makes a raw nonce and gives the plugin only its SHA-256, which Apple
+ * copies into the signed token; the server gets the raw one and checks the two match, so a token
+ * is good only for the page that asked for it (server/src/appleSignIn.ts). The plugin asks Apple for
+ * the email scope only and never returns anything but the token and the one-time code.
+ */
+interface AppAppleSignInPlugin {
+  start(options: { nonce: string }): Promise<{ identityToken: string; authorizationCode: string }>;
+}
+
+function appAppleSignInPlugin(): AppAppleSignInPlugin | null {
+  try {
+    const plugin = (globalThis as { Capacitor?: { Plugins?: { AppAppleSignIn?: AppAppleSignInPlugin } } }).Capacitor?.Plugins?.AppAppleSignIn;
+    return plugin && typeof plugin.start === "function" ? plugin : null;
+  } catch {
+    return null;
+  }
+}
+
+/** In the iPhone app, and a copy of it new enough to have the plugin. */
+export function canAppleSignInNatively(): boolean {
+  return nativePlatform() === "ios" && appAppleSignInPlugin() !== null;
+}
+
+/** "cancelled" when she closed Apple's sheet (or one was already open); throws when it did not finish. */
+export async function appleSignInNatively(
+  send: (body: { identityToken: string; authorizationCode: string; nonce: string }) => Promise<unknown>,
+): Promise<"done" | "cancelled"> {
+  const plugin = appAppleSignInPlugin();
+  if (!plugin) throw new Error("the app cannot open Apple's sign-in");
+  const nonce = randomB64url();
+  let got: { identityToken: string; authorizationCode: string };
+  try {
+    got = await plugin.start({ nonce: await sha256B64url(nonce) });
+  } catch (err) {
+    const code = (err as { code?: string } | null)?.code;
+    if (code === "CANCELLED" || code === "BUSY") return "cancelled";
+    throw err;
+  }
+  if (typeof got?.identityToken !== "string" || typeof got?.authorizationCode !== "string") throw new Error("Apple's sign-in did not finish");
+  await send({ identityToken: got.identityToken, authorizationCode: got.authorizationCode, nonce });
   return "done";
 }

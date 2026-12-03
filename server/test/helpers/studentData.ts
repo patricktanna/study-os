@@ -15,7 +15,7 @@ export const SHARED = new Set([
   "faculties", "programs", "program_credit_requirements", "program_courses", "program_plan_slots",
   "etesting_courses", "etesting_schedule", "fee_structure", "term_offerings", "course_offering_history",
   "course_lectures", "shared_lecture_transcripts", "shared_lecture_summaries",
-  "course_mock_papers", "course_mock_sources", "calendar_feeds_revoked",
+  "course_mock_papers", "course_mock_sources", "calendar_feeds_revoked", "apple_revocations",
 ]);
 
 export function studentData(db: DB, uploads: string) {
@@ -111,6 +111,7 @@ export function studentData(db: DB, uploads: string) {
     // Kept by a Reset (KEPT_ON_RESET); deleted (subscriptions) or unlinked (ai_usage) by Delete.
     db.prepare("INSERT INTO subscriptions (user_id, plan, status, price, expires_at) VALUES (?, 'premium', 'active', 99, '2099-01-01')").run(u);
     db.prepare("INSERT INTO ai_usage (created_at, model, purpose, user_id) VALUES (datetime('now'), 'm', 'summary', ?)").run(u);
+    db.prepare("INSERT INTO ai_reports (user_id, kind, reason, excerpt, created_at) VALUES (?, 'note_summary', 'wrong', ?, datetime('now'))").run(u, `ai text of ${tag}`);
     for (const f of [`${tag}-photo.jpg`, `${tag}-doc.pdf`, `${tag}-page.jpg`, "both.jpg"]) writeFileSync(join(uploads, f), "x");
   }
 

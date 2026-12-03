@@ -14,6 +14,7 @@
 		A65A00022C6500000000AA02 /* AppSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65A00012C6500000000AA01 /* AppSignIn.swift */; };
 		A65A00042C6500000000AA04 /* AppCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65A00032C6500000000AA03 /* AppCalendar.swift */; };
 		A65A00062C6500000000AA06 /* AppInk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65A00052C6500000000AA05 /* AppInk.swift */; };
+		A65A00082C6500000000AA08 /* AppAppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65A00072C6500000000AA07 /* AppAppleSignIn.swift */; };
 		A65A00162C6500000000AA06 /* AppDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65A00152C6500000000AA05 /* AppDictation.swift */; };
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
@@ -30,6 +31,8 @@
 		A65A00012C6500000000AA01 /* AppSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSignIn.swift; sourceTree = "<group>"; };
 		A65A00032C6500000000AA03 /* AppCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCalendar.swift; sourceTree = "<group>"; };
 		A65A00052C6500000000AA05 /* AppInk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInk.swift; sourceTree = "<group>"; };
+		A65A00072C6500000000AA07 /* AppAppleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAppleSignIn.swift; sourceTree = "<group>"; };
+		A65A00092C6500000000AA09 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		A65A00152C6500000000AA05 /* AppDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDictation.swift; sourceTree = "<group>"; };
 		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -78,6 +81,8 @@
 				A65A00012C6500000000AA01 /* AppSignIn.swift */,
 				A65A00032C6500000000AA03 /* AppCalendar.swift */,
 				A65A00052C6500000000AA05 /* AppInk.swift */,
+				A65A00072C6500000000AA07 /* AppAppleSignIn.swift */,
+				A65A00092C6500000000AA09 /* App.entitlements */,
 				A65A00152C6500000000AA05 /* AppDictation.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -174,6 +179,7 @@
 				A65A00022C6500000000AA02 /* AppSignIn.swift in Sources */,
 				A65A00042C6500000000AA04 /* AppCalendar.swift in Sources */,
 				A65A00062C6500000000AA06 /* AppInk.swift in Sources */,
+				A65A00082C6500000000AA08 /* AppAppleSignIn.swift in Sources */,
 				A65A00162C6500000000AA06 /* AppDictation.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
@@ -315,6 +321,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = D3KJUN7ZQH;
 				CURRENT_PROJECT_VERSION = 1;
@@ -338,6 +345,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = D3KJUN7ZQH;
 				CURRENT_PROJECT_VERSION = 1;

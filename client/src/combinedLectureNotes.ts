@@ -33,7 +33,8 @@ export type PersonalNote = {
   raw_text: string | null;
   image_paths: string[];
   handwriting_image_index?: number | null;
-  sketch_passages?: { runs: InkRun[] }[];
+  /** `ai`: still the AI's first reading of the page, so it may be reported (see sketchPagePassages). */
+  sketch_passages?: { runs: InkRun[]; ai?: true }[];
 };
 export function personalNoteText(note: PersonalNote): string {
   const sketchLines = (note.sketch_passages ?? []).map(p => p.runs.map(r => r.text).join(""));

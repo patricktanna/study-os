@@ -6,6 +6,7 @@ import { useT } from "../i18n.tsx";
 import { Card, ErrorBox, Loading } from "./ui.tsx";
 import { CourseTitle } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
+import ReportAiButton from "./ReportAiButton.tsx";
 
 const base = "/api/course-mocks";
 const primary = "min-h-11 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white disabled:opacity-50";
@@ -287,6 +288,10 @@ function PaperReview({ attempt, course, exit }: {attempt: Attempt; course?: Cour
         {q.session_no !== undefined && q.evidence_ms !== undefined && <a className="inline-flex min-h-11 items-center text-sm text-[var(--accent-text)] underline"
           href={withBase(`/?view=lectures&transcript=${attempt.course_code}-${q.session_no}&at=${q.evidence_ms}`)} target="_blank" rel="noreferrer">
           {t("paper.source", {n: q.session_no, time: clock(Math.floor(q.evidence_ms / 1000))})}</a>}
+        {/* Only here, in the graded review: never while the paper's clock runs (PaperRunner). */}
+        <ReportAiButton kind="mock_question"
+          excerpt={() => [q.stem, ...q.options.map((o, i) => `${i + 1}. ${o}`)].join("\n")}
+          ref={`mock:${attempt.course_code}-${attempt.form_key}:${q.position}`}/>
       </div>
     </details>)}<p className={quiet}>{t("quiz.disclaimer")}</p></div>}
   </div>;

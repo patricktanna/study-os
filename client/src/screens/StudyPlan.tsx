@@ -7,6 +7,7 @@ import {
 } from "../api.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { ServerFileLink } from "../components/ServerFile.tsx";
+import { nativePlatform } from "../native.ts";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { formatDate } from "../format.ts";
@@ -476,8 +477,9 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
         )}
       </div>
 
-      <div className="flex gap-2">
-        {/* In the Android app this saves through a one-time address, never her session (ServerFile.tsx). */}
+      {/* In the Android app this saves through a one-time address, never her session (ServerFile.tsx).
+          Not in the iPhone app: its web view cannot hand the file to the Calendar app (STORE_FIX_SPEC D20). */}
+      {nativePlatform() !== "ios" && <div className="flex gap-2">
         <ServerFileLink
           kind="studyplan.ics"
           href="/api/studyplan/ics"
@@ -487,7 +489,7 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
           className="w-full flex-1 inline-flex items-center justify-center text-sm font-medium border rounded-xl min-h-11"
           style={{ color: "var(--accent-text)", borderColor: "var(--accent-light)" }}
         />
-      </div>
+      </div>}
     </div>
   );
 }

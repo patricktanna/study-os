@@ -20,6 +20,8 @@ import { CourseChip } from "../components/CourseTitle.tsx";
 import { hasPendingUpload, takePendingUpload } from "../shareIntake.ts";
 import { BASE } from "../base.ts";
 import { readLectureLink } from "../lectureLink.ts";
+import { inNativeApp } from "../native.ts";
+import ReportAiButton from "../components/ReportAiButton.tsx";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
 import { SavedLecture, LectureShortcuts, loadLectureCourses, loadLectureList, type OpenLecture, type LectureCourse, type UnrecordedCourse } from "../components/SavedLecture.tsx";
@@ -179,8 +181,12 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
     if (open !== null && courses.some((c) => c.code === open && !c.mine)) setShowOthers(true);
   }, [open, courses]);
 
+  // Inside the apps there is no bookmark bar and no RU page to run it on: no transcript import,
+  // no collector bookmark (STORE_FIX_SPEC D20). The website keeps both.
+  const inApp = inNativeApp();
   // React refuses javascript: links in JSX, so the bookmark's address is set here.
   useEffect(() => {
+    if (inNativeApp()) return;
     const src = `${window.location.origin}${BASE}/collector/ru-vod.js`;
     bookmarkRef.current?.setAttribute(
       "href",
@@ -321,8 +327,8 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
         {others.map(courseItem)}
       </ul>}
 
-      {/* Import a transcript file made by the collector */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      {/* Import a transcript file made by the collector (the website only) */}
+      {!inApp && <div className="mt-3 flex flex-wrap items-center gap-2">
         <input
           ref={fileRef}
           type="file"
@@ -346,13 +352,13 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
         >
           {t("lib.howToGet")}
         </button>
-      </div>
+      </div>}
       {message && (
         <p role="status" className="text-sm mt-2" style={{ color: message.ok ? "var(--success)" : "var(--danger)" }}>
           {message.text}
         </p>
       )}
-      {showHelp && (
+      {!inApp && showHelp && (
         <div className="mt-2 rounded-xl p-3 text-sm space-y-2" style={{ backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
           <p>{t("lib.help.intro")}</p>
           <ol className="list-decimal pl-5 space-y-1">
@@ -820,13 +826,19 @@ function PageViewer({ materialId, filename }: { materialId: number; filename: st
               <p className="text-sm whitespace-pre-wrap line-clamp-6" style={{ color: "var(--text-secondary)" }}>
                 {p.extracted_text || t("lib.noText")}
               </p>
-              <button
-                onClick={() => { setEditing(p.page_num); setEditText(p.extracted_text ?? ""); }}
-                className="text-xs mt-1 min-h-11"
-                style={{ color: "var(--accent-text)" }}
-              >
-                {t("lib.editText")}
-              </button>
+              <div className="flex flex-wrap items-center gap-x-3">
+                <button
+                  onClick={() => { setEditing(p.page_num); setEditText(p.extracted_text ?? ""); }}
+                  className="text-xs mt-1 min-h-11"
+                  style={{ color: "var(--accent-text)" }}
+                >
+                  {t("lib.editText")}
+                </button>
+                {/* Only a page the AI read (never text taken from the PDF or typed by her). */}
+                {p.extraction_method === "ai_ocr" && p.extracted_text && (
+                  <ReportAiButton kind="document_reading" excerpt={p.extracted_text} ref={`material:${materialId}:${p.page_num}`} className="mt-1" />
+                )}
+              </div>
             </>
           )}
         </Card>
@@ -916,14 +928,17 @@ function ChapterManager({ courseCode, materialId }: { courseCode: string; materi
             {suggested.map((s, i) => (
               <p key={i} className="text-sm" style={{ color: "var(--accent-text)" }}>{s.name}</p>
             ))}
-            <button
-              onClick={addSuggested}
-              disabled={busy === "add"}
-              className="text-sm px-3 py-1 rounded-lg mt-1 min-h-11"
-              style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-            >
-              {t("chap.addAll")}
-            </button>
+            <div className="flex flex-wrap items-center gap-x-3">
+              <button
+                onClick={addSuggested}
+                disabled={busy === "add"}
+                className="text-sm px-3 py-1 rounded-lg mt-1 min-h-11"
+                style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+              >
+                {t("chap.addAll")}
+              </button>
+              <ReportAiButton kind="chapter_suggestion" excerpt={suggested.map((s) => s.name).join("\n")} ref={`course:${courseCode}`} className="mt-1" />
+            </div>
           </div>
         )}
 

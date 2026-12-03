@@ -8,6 +8,7 @@ import { APP_NAME, appName } from "./src/brand.ts";
 import { legalPageFiles, noscriptLinks } from "./src/legal/legalHtml.ts";
 import { POLICY_SHA256, POLICY_STATUS, POLICY_VERSION } from "./src/legal/policy.ts";
 import { RUNTIME_CACHE } from "./src/offlineCopy.ts";
+import { supportPageFiles } from "./src/support/supportPages.ts";
 
 // Where the built app will be served: "/" (the default) or a sub-path. Build with
 // BASE_PATH=/termtrail to serve it at https://example.com/termtrail; the server reads
@@ -48,6 +49,35 @@ function legalPages(): Plugin {
   };
 }
 
+/**
+ * The public help and support pages (store launch, STORE_FIX_SPEC D21): dist/support/index.html
+ * (Thai) and support/en/ (English), the "Support URL" of both store listings. Made like the legal
+ * pages, by their own renderer, from src/support/*.md (src/support/supportPages.ts), and served the
+ * same way (express.static, which sends /support on to /support/). A plugin of its own, so the legal
+ * pages and their <noscript> links in index.html stay exactly the four the privacy work counts.
+ * `npm run dev` serves them too.
+ */
+function supportPages(): Plugin {
+  const read = (name: string) => readFileSync(fileURLToPath(new URL(`./src/support/${name}`, import.meta.url)), "utf8");
+  const root = base.replace(/\/$/, ""); // "" or "/termtrail", as in legalPages()
+  const pages = () => supportPageFiles({ base: root, read, appName });
+  return {
+    name: "support-pages",
+    generateBundle() {
+      for (const page of pages()) this.emitFile({ type: "asset", fileName: page.fileName, source: page.html });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = (req.url ?? "").split("?")[0]!;
+        const page = pages().find((p) => `${root}/${p.fileName}` === `${path}index.html`);
+        if (page) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.end(page.html); return; }
+        if (pages().some((p) => `${root}/${p.fileName}` === `${path}/index.html`)) { res.statusCode = 301; res.setHeader("Location", `${path}/`); res.end(); return; }
+        next();
+      });
+    },
+  };
+}
+
 // Client dev server runs on 5180 and proxies /api to the backend on 3100,
 // so both can run together with one `npm run dev`.
 export default defineConfig({
@@ -57,6 +87,8 @@ export default defineConfig({
     { name: "app-name", transformIndexHtml: (html: string) => html.replaceAll("%APP_NAME%", APP_NAME) },
     // Before the PWA plugin, so its precache list includes the legal pages.
     legalPages(),
+    // The support pages, also before the PWA plugin, so its precache list includes them too.
+    supportPages(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -109,7 +141,9 @@ export default defineConfig({
         // precache; /privacy without the slash must reach the server, which sends it on to /privacy/.
         // Never the app in their place: Google, Apple and a signed-out visitor must see the page.)
         // (and the font licences shipped with the app, /licenses/fonts/*.txt: src/fonts.ts)
-        navigateFallbackDenylist: [/\/api\//, /\/cal\//, /\/(privacy|delete-account)(\/|$)/, /\/licenses\//],
+        // (and the support pages, /support/ and /support/en/, for the same reasons as the legal pages:
+        // the store listings link to them, and a reviewer or a signed-out visitor must see the page.)
+        navigateFallbackDenylist: [/\/api\//, /\/cal\//, /\/(privacy|delete-account)(\/|$)/, /\/support(\/|$)/, /\/licenses\//],
         // Her last Today and flashcards due, shown when the network fails OR takes more than 5 s.
         // Hers only: deleted at sign-out, Reset and Delete account, on a 401, and before her
         // screens load when another account signs in on the device; an answer marked for another

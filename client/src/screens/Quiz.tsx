@@ -17,6 +17,7 @@ import Icon from "../components/Icon.tsx";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
 import LectureQuizzes from "../components/LectureQuizzes.tsx";
+import ReportAiButton from "../components/ReportAiButton.tsx";
 
 type Phase = "setup" | "loading" | "quiz" | "done";
 
@@ -466,10 +467,27 @@ function Runner({
 
         {answered && result && (
           <div className="space-y-2 pt-1">
+            {/* The AI wrote this question (and its model answer and explanation): reportable once answered. */}
+            <ReportAiButton
+              key={`question-${q.id}`}
+              kind="quiz_question"
+              excerpt={() => [q.question, ...q.choices.map((c, i) => `${i + 1}. ${c}`), result.modelAnswer, result.explanation ?? ""].filter((x) => x.trim()).join("\n")}
+              ref={`question:${q.id}`}
+            />
             <div className="flex items-center gap-2">
               <ScoreBadge score={result.score} />
               <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{result.feedback}</span>
             </div>
+            {/* A written answer is marked by AI: its marking is reportable on its own. Her answer goes in
+                by reference only, never its words (review fix 2026-12-03): it is saved with the attempt on this question. */}
+            {q.type === "short" && (
+              <ReportAiButton
+                key={`marking-${q.id}`}
+                kind="quiz_marking"
+                excerpt={() => `↳ answer to question:${q.id}\n---\n${result.score}/2\n${result.feedback}`}
+                ref={`question:${q.id}`}
+              />
+            )}
             <div className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "var(--bg-surface-hover)" }}>
               <span className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>{t("quiz.modelAnswer")}: </span>
               <span style={{ color: "var(--text-primary)" }}>{result.modelAnswer}</span>

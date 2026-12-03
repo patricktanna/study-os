@@ -10,6 +10,7 @@ import Icon from "./Icon.tsx";
 import { LegalSheet } from "./LegalDoc.tsx";
 import { signOut } from "../signOut.ts";
 import { accountEmail, accountInitial } from "../accountInitial.ts";
+import { withBase } from "../base.ts";
 
 export type Account = { id: string; email: string };
 export const AccountContext = createContext<Account | null>(null);
@@ -31,10 +32,10 @@ export function AccountLetter({ account, size = 28 }: { account: Account | null;
 /**
  * Her account button (the first letter of her email), at the far right of the header (or the foot
  * of the side menu): opens a small menu with her email, Settings, the privacy policy (in a sheet:
- * owner 2026-12-02, decision 4(h)) and Sign out (owner 2026-11-16).
+ * owner 2026-12-02, decision 4(h)), the support page and Sign out (owner 2026-11-16).
  */
 export function AccountMenu({ onSettings, up = false, size = 28 }: { onSettings: () => void; /** open upwards (at the foot of the side menu) */ up?: boolean; size?: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const account = useAccount();
   const [open, setOpen] = useState(false);
   const [policy, setPolicy] = useState(false);
@@ -94,6 +95,15 @@ export function AccountMenu({ onSettings, up = false, size = 28 }: { onSettings:
             <Icon name="shield" size={18} />
             {t("legal.privacy")}
           </button>
+          {/* The public support page (client/src/support/), in her language. */}
+          <a
+            href={withBase(lang === "en" ? "/support/en/" : "/support/")}
+            className="w-full flex items-center gap-3 rounded-xl px-2 min-h-11 text-sm text-left"
+            style={{ color: "var(--text-primary)" }}
+          >
+            <Icon name="info" size={18} />
+            {t("support.link")}
+          </a>
           <button
             onClick={async () => {
               setLeaving(true);

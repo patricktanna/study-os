@@ -17,6 +17,7 @@ import Icon from "../components/Icon.tsx";
 import "../maps/maps.css";
 import { onDrawing, placeOf, positionOf, type CampusId } from "../maps/locate.ts";
 import { DirectionsButton } from "../components/Directions.tsx";
+import { inNativeApp } from "../native.ts";
 import { GROUND } from "../maps/places.ts";
 import { usePanZoom } from "../maps/panZoom.ts";
 
@@ -219,7 +220,7 @@ export default function CampusMap() {
       </Card>
 
       {/* What "Where am I?" found */}
-      {locating === "failed" && <p role="status" className="text-sm" style={{ color: "var(--danger, #dc2626)" }}>{t("map.noLocation")}</p>}
+      {locating === "failed" && <p role="status" className="text-sm" style={{ color: "var(--danger, #dc2626)" }}>{t(inNativeApp() ? "map.noLocationApp" : "map.noLocation")}</p>}
       {locating === "on" && spot && (
         <p role="status" className="text-sm" style={{ color: "var(--text-secondary)" }}>
           {spot.inside

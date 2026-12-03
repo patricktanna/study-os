@@ -35,6 +35,8 @@ import { drawWithPencilKit, hasNativeInk, inkBlob, penAccent } from "../nativeIn
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
 import { withBase } from "../base.ts";
+import { inNativeApp } from "../native.ts";
+import ReportAiButton from "../components/ReportAiButton.tsx";
 
 import { LectureLinks } from "./Library.tsx";
 import { SavedLecture, LecturePicker, LectureShortcuts, useLectureCourses, type OpenLecture } from "../components/SavedLecture.tsx";
@@ -314,6 +316,11 @@ type CourseSummaryResult = {
   topics_covered: string[];
 };
 
+/** An AI summary as shown, with its key terms and mind map, as one text (for "Report this AI result"). */
+function summaryText(summary: string | null | undefined, terms: { term: string; definition: string }[], mindmap?: string | null): string {
+  return [summary ?? "", terms.map((k) => `${k.term}: ${k.definition}`).join("\n"), mindmap ?? ""].filter((x) => x.trim()).join("\n\n");
+}
+
 function CourseNotes({
   group,
   onBack,
@@ -366,6 +373,11 @@ function CourseNotes({
         <div className="rounded-lg text-xs px-3 py-2" style={{ backgroundColor: "var(--warning-bg)", color: "var(--warning)" }}>
           <Icon name="alertTriangle" size={14} className="inline -mt-0.5" /> {t("notes.disclaimer")}
         </div>
+        <ReportAiButton
+          kind="course_summary"
+          excerpt={() => summaryText(summary.summary_md, summary.key_terms)}
+          ref={group.code ? `course:${group.code}` : undefined}
+        />
 
         <Card>
           <Markdown source={summary.summary_md} />
@@ -548,13 +560,16 @@ function NoteView({ noteId, onBack, onDeleted, onOpenLecture }: { onOpenLecture:
         <button onClick={onBack} className="text-sm min-h-11 mr-auto" style={{ color: "var(--accent-text)" }}>
           {t("notes.backToCourse")}
         </button>
-        {/* Export: the browser's print dialog also saves as PDF; the text file opens anywhere. */}
-        <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-11 text-sm font-medium" style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}>
-          <Icon name="printer" size={16} /> {t("notes.exportPdf")}
-        </button>
-        <button onClick={downloadText} className="inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-11 text-sm font-medium" style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}>
-          <Icon name="download" size={16} /> {t("notes.exportText")}
-        </button>
+        {/* Export: the browser's print dialog also saves as PDF; the text file opens anywhere. Not inside
+            the apps, whose web views print and save nothing (STORE_FIX_SPEC D20). */}
+        {!inNativeApp() && <>
+          <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-11 text-sm font-medium" style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}>
+            <Icon name="printer" size={16} /> {t("notes.exportPdf")}
+          </button>
+          <button onClick={downloadText} className="inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-11 text-sm font-medium" style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}>
+            <Icon name="download" size={16} /> {t("notes.exportText")}
+          </button>
+        </>}
       </div>
 
       <div>
@@ -608,6 +623,15 @@ function NoteView({ noteId, onBack, onDeleted, onOpenLecture }: { onOpenLecture:
           <div className="rounded-lg text-xs px-3 py-2 flex items-center gap-1" style={{ backgroundColor: "var(--warning-bg)", color: "var(--warning)" }}>
             <Icon name="alertTriangle" size={14} /> {t("notes.disclaimer")}
           </div>
+          {/* One button for the whole AI part: the summary (PrivateNoteSummary), its terms and mind map.
+              A summary she has edited is hers, not the AI's: then only the terms and mind map go in, and
+              with none of those there is no button (review fix 2026-12-03). */}
+          <ReportAiButton
+            kind="note_summary"
+            excerpt={summaryText(note.summary_edited ? null : note.ai_summary_md, note.key_terms, note.ai_mindmap_md)}
+            ref={`note:${note.id}`}
+            className="no-print"
+          />
 
           {note.ai_summary_md && (
             <Card>
@@ -1234,6 +1258,11 @@ function ResultView({ result, onDone }: { result: NoteLearning; onDone: () => vo
       <div className="rounded-lg text-xs px-3 py-2 flex items-center gap-1" style={{ backgroundColor: "var(--warning-bg)", color: "var(--warning)" }}>
         <Icon name="alertTriangle" size={14} /> {t("notes.disclaimer")}
       </div>
+      <ReportAiButton
+        kind="note_summary"
+        excerpt={() => summaryText(result.summary_md, result.key_terms, result.mindmap_md)}
+        ref={result.id ? `note:${result.id}` : undefined}
+      />
 
       {result.summary_md && (
         <Card>

@@ -11,6 +11,7 @@ import Icon from "./Icon.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { Card, ConfirmDialog, ErrorBox, Loading } from "./ui.tsx";
 import { CourseChip } from "./CourseTitle.tsx";
+import ReportAiButton from "./ReportAiButton.tsx";
 import { nearestCue, stampPattern, summaryCitations, type Cue } from "../lectureCitations.ts";
 
 export type Lecture = { no: number; url: string; has_summary: boolean; transcript: { cues: number; minutes: number } | null };
@@ -186,9 +187,13 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
     return term ? new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "iu") : null;
   }, [query]);
   const shown = (transcript?.cues ?? []).map((c, idx) => ({ c, idx })).filter(({ c }) => !q || c.text.toLowerCase().includes(q));
-  const summaryHeading = <div className="flex items-baseline gap-2">
+  // The AI summary's heading with its notice, and "Report this AI result" for the summary shown under it
+  // (the whole summary in the notes tab, its first paragraph above the transcript). Not while she has
+  // edited it: the text shown is then hers, not the AI's (review fix 2026-12-03).
+  const summaryHeading = (shown: string) => <div className="flex flex-wrap items-baseline gap-x-2">
     <h3 className="shrink-0 font-semibold">{t("lec.aiSummary")}</h3>
     <p className="min-w-0 text-xs" style={{ color: "var(--text-secondary)" }}>{t("lec.disclaimer")}</p>
+    {!summary?.edited && <ReportAiButton kind="lecture_summary" excerpt={shown} ref={`lecture:${code}-${lecture.no}`}/>}
   </div>;
   return <div ref={container} data-lecture-reader="">
     <fieldset disabled={writingAnnotation || !!editor} className="min-w-0 border-0 p-0 space-y-3">
@@ -205,7 +210,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
     </div>
     {error && <ErrorBox>{error}</ErrorBox>}
     {readingSummary && (summary ? <>
-      {summaryHeading}
+      {summaryHeading(summary.summary_md)}
       <div className="flex items-center flex-wrap gap-3 text-sm">
         {summary.edited && <span>{t("lec.edited")}</span>}
         {draft === null ? <>
@@ -233,7 +238,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
     </> : !error && <Loading>{t("status.connecting")}</Loading>)}
     {tab === "transcript" && (transcript ? <>
       {summary && <section className="rounded-xl border px-4 py-3 space-y-1" style={{ background: "var(--bg-surface)", borderColor: "var(--border-light)" }}>
-        {summaryHeading}
+        {summaryHeading(summary.summary_md.trim().split(/\n\s*\n/, 1)[0])}
         <div className="line-clamp-3"><Markdown source={summary.summary_md.trim().split(/\n\s*\n/, 1)[0]} /></div>
         <button type="button" className="min-h-11 font-semibold text-sm" style={{ color: "var(--accent-text)" }}
           onClick={() => switchTab("notes")}>{t("lec.readSummary")} →</button>
@@ -254,7 +259,8 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
       {!transcript.shared && <button className="min-h-11" style={{ color: "var(--danger)" }} onClick={() => setConfirm("delete")}>{t("lib.deleteTranscript")}</button>}
     </> : !error && <Loading>{t("status.connecting")}</Loading>)}
     <fieldset className="min-w-0 border-0 p-0" disabled={readingSummary && draft !== null}>
-      <PersonalLectureNotes result={personal} summaryMarkdown={summary?.summary_md ?? ""}
+      {/* Until the summary has loaded, count it as edited: a report then names its lines by number. */}
+      <PersonalLectureNotes result={personal} summaryMarkdown={summary?.summary_md ?? ""} summaryEdited={summary?.edited ?? true}
         combinedPath={lecture.has_summary ? `/api/lectures/${suffix}/combined-notes` : undefined}
         onAdd={() => openEditor()} onEdit={openEditor} onChanged={() => setNotesRevision(n => n + 1)}
         onShowSummaryLine={idx => go({ tab: "summary", idx }, null)}

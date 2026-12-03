@@ -5,6 +5,7 @@ import { withBase } from "../base.ts";
 import { useT } from "../i18n.tsx";
 import { draftOwner } from "../noteDraft.ts";
 import { Card, ErrorBox, Loading } from "./ui.tsx";
+import ReportAiButton from "./ReportAiButton.tsx";
 
 const api = "/api/lecture-quizzes";
 const primary = "min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold text-white disabled:opacity-50";
@@ -261,6 +262,9 @@ function AttemptForm({ attempt, title, busy, onBusy, onGraded }: {
         {t(question.correct ? "quiz.correct" : "quiz.incorrect")}
       </p>
       <QuestionExplanation key={question.id} attempt={saved} question={question}/>
+      <ReportAiButton key={`report-${question.id}`} kind="lecture_quiz"
+        excerpt={() => [question.stem, ...question.options.map((o, i) => `${i + 1}. ${o}`)].join("\n")}
+        ref={`lq:${question.id}`}/>
     </div>}
     {failed && <ErrorBox/>}
     {draftFailed && <p role="alert" className={subtle}>{t("quiz.draftUnavailable")}</p>}

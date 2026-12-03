@@ -9,6 +9,8 @@ import { BRAND } from "../theme.ts";
 import { DEFAULT_UNIVERSITY } from "../data/universityList.ts";
 import { withBase } from "../base.ts";
 import { inNativeApp, canGoogleSignInInApp, googleSignInInApp } from "../native.ts";
+import { appleMode, appleInApp, finishAppleWeb, startAppleWeb, takeAppleReturn } from "../appleSignIn.ts";
+import AppleSignInButton from "../components/AppleSignInButton.tsx";
 import LandingMore, { AppStoreButton, PhoneShot } from "../components/Landing.tsx";
 import { TermieCallout } from "../components/NongTerm.tsx";
 import { TrailPath } from "../components/Trail.tsx";
@@ -106,7 +108,12 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   const [showDev, setShowDev] = useState(false);
   // Which ways of signing in this server offers (dev login is off on a live site).
   // signupsOpen false: only existing accounts may sign in, until betaOpens (server/src/env.ts signupState).
-  type Methods = { google: boolean; devLogin: boolean; needsCode?: boolean; signupsOpen?: boolean; betaOpens?: string | null };
+  // apple: Sign in with Apple in the iPhone app (native) and in browsers and sign-in sheets (web);
+  // review: the App Review sign-in (only offered inside the apps); missing on an older server = off.
+  type Methods = {
+    google: boolean; devLogin: boolean; needsCode?: boolean; signupsOpen?: boolean; betaOpens?: string | null;
+    apple?: { native: boolean; web: boolean }; review?: boolean; aiReports?: boolean;
+  };
   const [methods, setMethods] = useState<Methods | null>(null);
   useEffect(() => {
     getJSON<Methods>("/api/auth/config")
@@ -119,13 +126,22 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   const [error, setError] = useState("");
   // Back from Google without being signed in: "failed" (cancelled, expired, or an unverified
   // address), "closed" (sign-ups are closed and that Google account has no account here), or
-  // "not_invited" (the address is not on the trial's invite list: nothing was made).
-  const [googleBack] = useState(() => {
-    const was = new URLSearchParams(window.location.search).get("signin");
-    const known = was === "failed" || was === "closed" || was === "not_invited";
+  // "not_invited" (the address is not on the invite list: nothing was made). Back from Apple:
+  // "apple_failed", "apple_no_email", or "closed" / "not_invited" with `via=apple`
+  // (server/src/appleSignIn.ts).
+  const [back] = useState(() => {
+    const query = new URLSearchParams(window.location.search);
+    const was = query.get("signin");
+    const known = was === "failed" || was === "closed" || was === "not_invited" || was === "apple_failed" || was === "apple_no_email";
     if (known) window.history.replaceState(null, "", window.location.pathname);
-    return known ? was : null;
+    return known ? { word: was, apple: query.get("via") === "apple" || was.startsWith("apple_") } : null;
   });
+  const googleBack = back && !back.apple ? back.word : null;
+  // Why Apple did not sign her in, from the return address or from the apps' Apple sign-in.
+  type AppleError = "failed" | "no_email" | "not_invited" | "closed";
+  const [appleError, setAppleError] = useState<AppleError | null>(() =>
+    !back?.apple ? null : back.word === "apple_no_email" ? "no_email" : back.word === "not_invited" ? "not_invited" : back.word === "closed" ? "closed" : "failed",
+  );
   // Just deleted her account (Settings → Delete account, client/src/accountDelete.ts).
   const [accountDeleted] = useState(() => {
     const was = new URLSearchParams(window.location.search).get("account") === "deleted";
@@ -141,7 +157,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     return new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d);
   })();
-  const closedNote = betaDate ? t("land.signupsClosedOn", { date: betaDate }) : t("land.signupsClosed");
+  const inApp = inNativeApp();
+  // Inside the apps the note never says "beta" (App Store guideline 2.2); the website keeps the owner's own wording.
+  const closedNote = betaDate ? t(inApp ? "land.signupsClosedOnApp" : "land.signupsClosedOn", { date: betaDate }) : t("land.signupsClosed");
   // Signed in with an account that is not invited to the trial (server/src/allowlist.ts).
   const [notInvited] = useState(() => {
     try {
@@ -157,17 +175,71 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
   // In the iPhone app Google sign-in goes through the system's sign-in sheet, in the Android app
   // through a Custom Tab (native.ts). A copy of the iPhone app from before it could do that
   // cannot sign in with Google at all.
-  const inApp = inNativeApp();
   const appCanGoogle = inApp && canGoogleSignInInApp();
   const [appGoogleFailed, setAppGoogleFailed] = useState(false);
   const [appSignupsClosed, setAppSignupsClosed] = useState(false);
   const [appNotInvited, setAppNotInvited] = useState(false);
+  // Which Apple button this page can offer (appleSignIn.ts); null: none.
+  const mode = appleMode(methods?.apple);
+  // The App Review sign-in (server/src/reviewLogin.ts), only inside the apps.
+  const [showReview, setShowReview] = useState(false);
+  const [reviewEmail, setReviewEmail] = useState("");
+  const [reviewPassword, setReviewPassword] = useState("");
+  const [reviewError, setReviewError] = useState("");
+
+  // Back from Apple in a browser with `#apple=<code>`: trade it for a session (once).
+  useEffect(() => {
+    const code = takeAppleReturn();
+    if (code) finishAppleWeb(code).then(onAuthed, () => setAppleError("failed"));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function apple() {
+    if (busy || !mode) return;
+    setAppleError(null);
+    setAppGoogleFailed(false);
+    setAppSignupsClosed(false);
+    setAppNotInvited(false);
+    if (mode === "web") {
+      // The whole page goes to Apple and comes back.
+      startAppleWeb().catch(() => setAppleError("failed"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await appleInApp(mode);
+      if (result === "done") onAuthed();
+    } catch (err) {
+      const code = (err as { code?: string } | null)?.code;
+      setAppleError(code === "APPLE_NO_EMAIL" ? "no_email" : code === "NOT_INVITED" ? "not_invited" : code === "SIGNUPS_CLOSED" ? "closed" : "failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reviewLogin(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || !reviewEmail || !reviewPassword) return;
+    setReviewError("");
+    setBusy(true);
+    const password = reviewPassword;
+    setReviewPassword(""); // never kept after a try
+    try {
+      await postJSON("/api/auth/review", { email: reviewEmail, password });
+      onAuthed();
+    } catch (err) {
+      const code = (err as { code?: string } | null)?.code;
+      setReviewError(code === "BAD_LOGIN" ? t("auth.review.wrong") : code === "TOO_MANY" ? t("auth.tooMany") : t("auth.review.failed"));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function googleInApp() {
     if (busy) return;
     setAppGoogleFailed(false);
     setAppSignupsClosed(false);
     setAppNotInvited(false);
+    setAppleError(null);
     setBusy(true);
     try {
       const result = await googleSignInInApp(
@@ -206,12 +278,13 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
 
   return (
     <div ref={landing} className="relative">
-    {/* The mountain under the sign-in card, and the trail that winds up the whole page to its summit (Trail.tsx). */}
-    <TrailPath root={landing} day={sceneTime === "day"} />
+    {/* The mountain under the sign-in card, and the trail that winds up the whole page to its summit (Trail.tsx).
+        Inside the apps the first screen is only the sign-in (STORE_FIX_SPEC D20): no front page. */}
+    {!inApp && <TrailPath root={landing} day={sceneTime === "day"} />}
     {/* The first screen, the summit: signing in or creating an account, with room below it for
         the mountain (pb-56), so the mountain never sits behind the text. Below, what the app does (Landing.tsx). */}
-    <section id="top" className="min-h-dvh flex flex-col items-center justify-center px-6 pt-10 pb-56 relative overflow-hidden">
-      {/* Modern animated gradient background */}
+    <section id="top" className={`min-h-dvh flex flex-col items-center justify-center px-6 pt-10 ${inApp ? "pb-10" : "pb-56"} relative overflow-hidden`}>
+      {/* Modern animated gradient background: the dark sky behind the white text, in the apps too */}
       <div
         className="absolute inset-0"
         style={{
@@ -225,34 +298,25 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         className="absolute inset-0 transition-opacity duration-500"
         style={{ background: DAY_LOOK.sky, opacity: sceneTime === "day" ? 1 : 0 }}
       />
-      {/* Floating gradient orbs */}
-      <div
-        className="absolute w-[500px] h-[500px] rounded-full opacity-30 blur-[100px]"
-        style={{
+      {/* Floating gradient orbs and a subtle grid: the front page only */}
+      {!inApp && <>
+        <div className="absolute w-[500px] h-[500px] rounded-full opacity-30 blur-[100px]" style={{
           background: `radial-gradient(circle, ${primary} 0%, transparent 70%)`,
           top: "-10%",
           right: "-10%",
           animation: "float 8s ease-in-out infinite",
-        }}
-      />
-      <div
-        className="absolute w-[400px] h-[400px] rounded-full opacity-20 blur-[80px]"
-        style={{
+        }} />
+        <div className="absolute w-[400px] h-[400px] rounded-full opacity-20 blur-[80px]" style={{
           background: `radial-gradient(circle, ${secondary} 0%, transparent 70%)`,
           bottom: "-5%",
           left: "-10%",
           animation: "float 10s ease-in-out infinite reverse",
-        }}
-      />
-
-      {/* Subtle grid overlay */}
-      <div
-        className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
-        }}
-      />
+        }} />
+      </>}
+      {!inApp && <div className="absolute inset-0 opacity-[0.03]" style={{
+        backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
+        backgroundSize: "60px 60px",
+      }} />}
 
       {/* Theme/language controls. The theme button also turns the city to day or night. This screen
           is dark in the light theme too, so the buttons take their colour from here, not from the
@@ -322,14 +386,25 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                 {t("auth.google")}
               </button>
             )}
+            {/* Sign in with Apple, directly under Google, in the same size and Apple's white style (D27). */}
+            {mode && (
+              <AppleSignInButton onClick={apple} disabled={busy} className={googleClass} style={googleStyle} />
+            )}
             {/* Sign-ups closed (before the beta): no "create an account", and the date they open. */}
             {methods && !signupsOpen && (
               <p className="text-sm text-center text-balance rounded-xl px-3 py-2.5" style={{ color: "#fff", background: "rgba(251,191,36,0.14)", border: "1px solid rgba(251,191,36,0.4)" }}>
                 {closedNote}
               </p>
             )}
-            {/* New here: a first Google sign-in creates the account, so this is the same step, said for a newcomer. */}
-            {methods?.google && signupsOpen && (!inApp || appCanGoogle) && (
+            {/* New here: a first sign-in creates the account. With Apple offered too, one line names both
+                (D27): no Google-only "create an account" button beside the two sign-in buttons. */}
+            {methods && signupsOpen && mode && (
+              <div className="space-y-2">
+                <div className="h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
+                <p className="text-xs text-center text-balance" style={{ color: soft(0.7) }}>{t("land.registerBoth")}</p>
+              </div>
+            )}
+            {methods?.google && signupsOpen && !mode && (!inApp || appCanGoogle) && (
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
@@ -355,6 +430,23 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             {(notInvited || googleBack === "not_invited" || appNotInvited) && (
               <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.notInvited")}</p>
             )}
+            {/* Apple: refused, with why (server/src/appleSignIn.ts). A relay address ("Hide My Email") is
+                never on the invite list, so a refusal says how to share the real address instead. */}
+            {appleError === "not_invited" && (
+              <div role="alert" className="text-sm text-center space-y-1" style={{ color: "#fca5a5" }}>
+                <p>{t("auth.notInvited")}</p>
+                <p className="text-xs text-balance" style={{ color: soft(0.75) }}>{t("auth.appleRelayHint")}</p>
+              </div>
+            )}
+            {appleError === "closed" && (
+              <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.appleNoAccountYet")}</p>
+            )}
+            {appleError === "no_email" && (
+              <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.appleNoEmail")}</p>
+            )}
+            {appleError === "failed" && (
+              <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.appleFailed")}</p>
+            )}
             {(googleBack === "closed" || appSignupsClosed) && (
               <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.noAccountYet")}</p>
             )}
@@ -362,7 +454,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
               <p role="alert" className="text-sm text-center" style={{ color: "#fca5a5" }}>{t("auth.googleFailed")}</p>
             )}
 
-            {methods && !methods.google && !methods.devLogin && (
+            {methods && !methods.google && !methods.devLogin && !mode && (
               <p role="alert" className="text-sm text-center" style={{ color: soft(0.75) }}>{t("auth.none")}</p>
             )}
 
@@ -445,19 +537,81 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                 2026-12-02, decision 4(h)): a plain link to the public page, readable before signing in. */}
             <div className="text-center text-xs text-balance" style={{ color: soft(0.75) }}>
               {methods?.google && <p>{t("land.signinData")}</p>}
-              <a
-                href={withBase(legalPath("privacy", lang))}
-                className="inline-flex items-center justify-center min-h-11 px-2 font-semibold underline underline-offset-2"
-                style={{ color: "#fff" }}
-              >
-                {t("legal.privacy")}
-              </a>
+              {mode && <p className="mt-1">{t("land.signinDataApple")}</p>}
+              <div className="flex flex-wrap items-center justify-center gap-x-2">
+                <a
+                  href={withBase(legalPath("privacy", lang))}
+                  className="inline-flex items-center justify-center min-h-11 px-2 font-semibold underline underline-offset-2"
+                  style={{ color: "#fff" }}
+                >
+                  {t("legal.privacy")}
+                </a>
+                {/* The support page (client/src/support/), readable before signing in. */}
+                <a
+                  href={withBase(lang === "en" ? "/support/en/" : "/support/")}
+                  className="inline-flex items-center justify-center min-h-11 px-2 font-semibold underline underline-offset-2"
+                  style={{ color: "#fff" }}
+                >
+                  {t("support.link")}
+                </a>
+              </div>
             </div>
+
+            {/* The App Review sign-in (D16): one fixed account for Apple's and Google's reviewers, only
+                inside the apps and only when the server has it on. Quiet, at the very bottom. */}
+            {inApp && methods?.review && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => { setShowReview((v) => !v); setReviewError(""); }}
+                  aria-expanded={showReview}
+                  className="text-xs min-h-11 px-2"
+                  style={{ color: soft(0.65) }}
+                >
+                  {t("auth.review.open")}
+                </button>
+                {showReview && (
+                  <form onSubmit={reviewLogin} className="space-y-3 mt-2 text-left">
+                    <input
+                      type="email"
+                      value={reviewEmail}
+                      onChange={(e) => setReviewEmail(e.target.value)}
+                      placeholder={t("auth.email")}
+                      aria-label={t("auth.email")}
+                      autoComplete="username"
+                      required
+                      className="w-full rounded-xl border px-4 py-3 text-sm placeholder:text-white/25 min-h-11"
+                      style={{ backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)", color: "#fff" }}
+                    />
+                    <input
+                      type="password"
+                      value={reviewPassword}
+                      onChange={(e) => setReviewPassword(e.target.value)}
+                      placeholder={t("auth.password")}
+                      aria-label={t("auth.password")}
+                      autoComplete="current-password"
+                      required
+                      className="w-full rounded-xl border px-4 py-3 text-sm placeholder:text-white/25 min-h-11"
+                      style={{ backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)", color: "#fff" }}
+                    />
+                    {reviewError && <p role="alert" className="text-sm text-center" style={{ color: "#f87171" }}>{reviewError}</p>}
+                    <button
+                      type="submit"
+                      disabled={busy || !reviewEmail || !reviewPassword}
+                      className="w-full font-semibold rounded-xl py-3 disabled:opacity-40 transition-all active:scale-[0.98] min-h-11"
+                      style={{ border: "1px solid rgba(255,255,255,0.18)", background: "rgba(255,255,255,0.08)", color: "#fff" }}
+                    >
+                      {t("auth.review.submit")}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* University theme picker */}
-        <button
+        {/* University theme picker (the front page only) */}
+        {!inApp && <button
           type="button"
           onClick={() => setPicking(true)}
           className="w-full mt-4 flex items-center justify-center gap-2 text-sm py-3 rounded-2xl transition-all active:scale-[0.98] min-h-11"
@@ -469,15 +623,15 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         >
           <Icon name="graduationCap" size={18} />
           {uni ? t("uni.change") : t("uni.choose")}
-        </button>
+        </button>}
 
-        {/* The iPhone app, and the way down to what the app does. */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        {/* The iPhone app, and the way down to what the app does (the front page only). */}
+        {!inApp && <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <AppStoreButton compact />
-        </div>
+        </div>}
         {/* On a short phone Termie (lower right corner of this screen) is below the fold: a small
             link in the column says the same and does the same. Shown only there (.termie-cue). */}
-        <button
+        {!inApp && <button
           type="button"
           onClick={scrollToGuide}
           className="termie-cue mx-auto mt-4 items-center gap-1 rounded-xl px-4 min-h-11 text-sm font-semibold"
@@ -485,7 +639,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         >
           {t("land.seeFeatures")}
           <Icon name="chevronDown" size={18} />
-        </button>
+        </button>}
 
 
         {/* Bottom text: school colours (as the university names them) */}
@@ -501,25 +655,25 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           )}
         </div>
       </div>
-      <PhoneShot shot="today" className="hidden md:block w-[270px] shrink-0 animate-slide-up" />
+      {!inApp && <PhoneShot shot="today" className="hidden md:block w-[270px] shrink-0 animate-slide-up" />}
       </div>
 
       {/* The way down to what the app does (owner 2026-11-27): Termie up close in the corner, asking to
           be clicked. Not a jump: the page glides all the way down to the trailhead, where the trail
           begins and she introduces herself. */}
-      <TermieCallout label={t("land.termie.call")} onClick={scrollToGuide} />
+      {!inApp && <TermieCallout label={t("land.termie.call")} onClick={scrollToGuide} />}
     </section>
 
-      <LandingMore
+      {!inApp && <LandingMore
         signupsOpen={signupsOpen}
         onSignIn={() => {
           const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
           document.getElementById("top")?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
           summitHeading.current?.focus({ preventScroll: true });
         }}
-      />
+      />}
 
-      {picking && (
+      {!inApp && picking && (
         <UniversityPicker current={uni} onPick={chooseUni} onClose={() => setPicking(false)} />
       )}
 

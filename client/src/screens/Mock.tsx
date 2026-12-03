@@ -19,6 +19,7 @@ import { CourseTitle } from "../components/CourseTitle.tsx";
 import Icon from "../components/Icon.tsx";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
+import ReportAiButton from "../components/ReportAiButton.tsx";
 
 type MockQuestion = QuizQuestion & { chapter_id?: number | null };
 type GradeCutoff = { label: string; min_pct: number };
@@ -688,6 +689,16 @@ function Runner({
             style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" }}
           />
         )}
+        {/* The AI wrote this practice question (the same rows as Quiz). Apart from the Flag button above,
+            which marks a question for review: this one reports it. The runner has no answer key, so only
+            the question and its choices are sent. Opening the report does not pause the timer. */}
+        <ReportAiButton
+          key={q.id}
+          kind="quiz_question"
+          excerpt={() => [q.question, ...q.choices.map((c, i) => `${i + 1}. ${c}`)].join("\n")}
+          ref={`question:${q.id}`}
+          className="mt-2"
+        />
       </Card>
 
       {/* Navigation */}

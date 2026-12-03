@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, type ReminderListItem, type ReminderOccurrence } from "../api.ts";
 import { AddButton, Card, ErrorBox, Loading } from "../components/ui.tsx";
-import { nativePlatform } from "../native.ts";
+import { inNativeApp, nativePlatform } from "../native.ts";
 import Icon from "../components/Icon.tsx";
 import { ReminderForm, ReminderRow, setDone, useRemindersChanged } from "../components/Reminders.tsx";
 import { notificationState, askForNotifications } from "../reminderAlerts.ts";
@@ -21,6 +21,7 @@ export default function Reminders() {
   const [tab, setTab] = useState<Tab>("today");
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [notify, setNotify] = useState(notificationState());
+  const appNoNotify = inNativeApp() && notify === "unsupported";
   // Notifications when the app is closed (web push), for this device.
   const [push, setPush] = useState<PushState | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
@@ -154,8 +155,10 @@ export default function Reminders() {
         <div className="flex items-start gap-3">
           <Icon name="bell" size={20} style={{ color: "var(--accent-2, var(--accent-text))" }} />
           <div className="flex-1 min-w-0 space-y-2">
-            <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>{t(`rem.notify.${notify}`)}</p>
-            <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("rem.notify.limit")}</p>
+            {/* Inside the apps the web view has no device notifications: say what she does get, never
+                "this browser does not support" (STORE_FIX_SPEC D20). */}
+            <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>{t(appNoNotify ? "rem.notify.app" : `rem.notify.${notify}`)}</p>
+            {!appNoNotify && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("rem.notify.limit")}</p>}
             {notify === "off" && (
               <button
                 onClick={() => askForNotifications().then(setNotify)}

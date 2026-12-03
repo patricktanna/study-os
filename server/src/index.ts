@@ -19,6 +19,8 @@ import { markAccount } from "./accountHeader.js";
 import { scheduleDailyBackups } from "./backup.js";
 import { AI_IS_FREE } from "./ai.js";
 import { createAiConsentRouter } from "./aiConsent.js";
+import { createStorePublicRouter } from "./storePublic.js";
+import { createAiReportsRouter } from "./aiReports.js";
 import { createApiRouter } from "./api.js";
 import { createAutomaticLectureNotes, createLectureNotesRouter } from "./createdLectureNotes.js";
 import { createSketchRouter } from "./sketchRoutes.js";
@@ -132,6 +134,8 @@ if (isProd) app.get("/api/open/lectures", (_req, res) => {
   res.sendFile(join(env.clientDist, "index.html"), { cacheControl: false });
 });
 app.use("/api", setupAuth(db));
+// Store launch (storePublic.ts): Sign in with Apple, the App Review sign-in and /api/up.
+app.use("/api", createStorePublicRouter(db));
 
 // --- everything else under /api needs auth ---
 app.use("/api", requireAuth);
@@ -296,6 +300,7 @@ app.use("/api", createAccountDeleteRouter(db));
 // Settings → AI study help, and the AI notice: her yes or no (aiConsent.ts). Without a current yes
 // nothing of hers is sent to DeepSeek (ai.ts checks it at the moment of sending).
 app.use("/api", createAiConsentRouter(db));
+app.use("/api", createAiReportsRouter(db, { prune: isProd }));
 
 // Notifications when the app is closed: routes for devices, and the half-minute check for due items.
 const vapidKeys = loadVapidKeys(db);
@@ -311,17 +316,6 @@ app.get("/api/subscription", (req, res) => {
   const user = db.prepare("SELECT plan FROM users WHERE id = ?").get(userId) as { plan: string };
   // While AI is free (ai.ts AI_IS_FREE) everyone counts as Premium, so no paywall shows.
   res.json({ plan: user.plan, subscription: sub ?? null, isPremium: AI_IS_FREE || user.plan === "premium" || !!sub });
-});
-
-app.post("/api/subscription/activate", (req, res) => {
-  const userId = req.user!.id;
-  const now = new Date();
-  const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
-  db.prepare(
-    "INSERT INTO subscriptions (user_id, plan, status, price, expires_at) VALUES (?, 'premium', 'active', 99, ?)",
-  ).run(userId, expiresAt);
-  db.prepare("UPDATE users SET plan = 'premium' WHERE id = ?").run(userId);
-  res.json({ ok: true, expires_at: expiresAt });
 });
 
 app.get("/api/ai/usage", (req, res) => {

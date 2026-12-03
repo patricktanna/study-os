@@ -64,11 +64,18 @@ function rowKey(db: DB, table: string): { select: string; key: (r: Row) => unkno
  */
 const UNUSED_ACCOUNT_COLUMNS = new Set(["name", "avatar_url"]);
 
+/**
+ * The users columns kept only to end her Sign in with Apple link when the account is deleted
+ * (migration 068): the refresh token works like a password and the client id is the app's, not
+ * hers. Left out of the copy. Her Apple account ID (apple_sub) stays in it: it is hers.
+ */
+const SECRET_ACCOUNT_COLUMNS = new Set(["apple_refresh_token", "apple_client"]);
+
 /** Everything of hers. Throws when there is no such account. */
 export function exportAccount(db: DB, userId: string): AccountExport {
   const stored = db.prepare("SELECT * FROM users WHERE id = ?").get(userId) as Row | undefined;
   if (!stored) throw new Error("no such account");
-  const account = Object.fromEntries(Object.entries(stored).filter(([k]) => !UNUSED_ACCOUNT_COLUMNS.has(k)));
+  const account = Object.fromEntries(Object.entries(stored).filter(([k]) => !UNUSED_ACCOUNT_COLUMNS.has(k) && !SECRET_ACCOUNT_COLUMNS.has(k)));
   const sign_ins = (db.prepare(`SELECT expires FROM sessions WHERE ${SESSION_USER} = ? ORDER BY expires`).pluck().all(userId) as number[])
     .map((ms) => ({ expires: new Date(ms).toISOString() }));
 

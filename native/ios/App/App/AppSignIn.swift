@@ -10,6 +10,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AppCalendarPlugin()) // busy times from the phone's calendars (AppCalendar.swift)
         bridge?.registerPluginInstance(AppDictationPlugin())
         bridge?.registerPluginInstance(AppInkPlugin()) // writing by hand with Apple's PencilKit (AppInk.swift)
+        bridge?.registerPluginInstance(AppAppleSignInPlugin()) // Sign in with Apple (AppAppleSignIn.swift)
     }
 }
 

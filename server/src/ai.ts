@@ -67,7 +67,7 @@ export class AiNotConfiguredError extends Error {
 /** Thrown when user doesn't have an active premium subscription. */
 export class AiSubscriptionRequired extends Error {
   constructor() {
-    super("ฟีเจอร์ AI ต้องสมัครสมาชิก Premium (฿99/เดือน)");
+    super("ฟีเจอร์ AI ยังใช้ไม่ได้สำหรับบัญชีนี้");
     this.name = "AiSubscriptionRequired";
   }
 }

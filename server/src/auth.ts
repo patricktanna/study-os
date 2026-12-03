@@ -7,6 +7,7 @@ import type { Request, Response, NextFunction } from "express";
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import type { DB } from "./db.js";
+import { storeSignInConfig } from "./storeConfig.js";
 import { env, signInMethods, signupState, codeGuard } from "./env.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createHandoffs, isChallenge, appState, challengeFromState, appReturnUrl } from "./appSignIn.js";
@@ -215,7 +216,7 @@ export function setupAuth(
   router.get("/auth/config", (_req: Request, res: Response) => {
     // The Google client's ID is public (it is in every sign-in address); the page needs it to ask
     // Google for busy times (client/src/busyTimes.ts).
-    res.json({ ...methods, ...signupState(env), googleClientId: env.googleClientId || null });
+    res.json({ ...methods, ...signupState(env), ...storeSignInConfig(), googleClientId: env.googleClientId || null });
   });
 
   // Dev login: any email, no password. Off in production unless allowed on purpose (see signInMethods).
