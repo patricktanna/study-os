@@ -116,6 +116,41 @@ describe("the deletions journal", () => {
     expect(aiConsent(restored, never).state).toBe("ask");
   });
 
+  it("a no in the app to a yes stored while the clock was ahead is still undone in an older copy (owner 2026-12-03: \"Fix it first\")", async () => {
+    const dir = folder();
+    const journal = journalFile(join(dir, "studyos.db"));
+    setJournalPath(journal);
+    const db = openDb(":memory:");
+    await replayJournal(db, journal, async () => undefined); // the server starts
+    const ahead = findOrCreateUser(db, { email: "no-ahead@example.test" });
+    const never = findOrCreateUser(db, { email: "no-never@example.test" });
+    const t0 = Date.now();
+    const yesAt = new Date(t0 + 3_600_000); // the clock was an hour ahead when she said yes
+    setAiConsent(db, ahead, true, AI_CONSENT_VERSION, yesAt, "20_or_older");
+    const backup = db.serialize(); // her yes is in this copy
+    const app = express();
+    app.use(express.json(), (req, _res, next) => { (req as { user?: unknown }).user = { id: req.get("x-user") }; next(); });
+    app.use(createAiConsentRouter(db, () => true));
+    const server = app.listen(0, "127.0.0.1");
+    await new Promise((r) => server.once("listening", r));
+    const no = (u: string) => fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/ai/consent`, {
+      method: "PUT", headers: { "content-type": "application/json", "x-user": u }, body: JSON.stringify({ allow: false, version: AI_CONSENT_VERSION }),
+    });
+    try {
+      expect((await no(ahead)).status).toBe(200);
+      expect((await no(never)).status).toBe(200); // a no without a yes before it: a plain line, as before
+    } finally {
+      server.close();
+    }
+    const lines = readFileSync(journal, "utf8").trim().split("\n").filter((l) => l && !l.startsWith("since "));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(new RegExp(`^ai-off ${hashId(ahead)} \\S+ ${new Date(yesAt.getTime() + 1).toISOString()}$`));
+    expect(lines[1]).toMatch(new RegExp(`^ai-off ${hashId(never)} \\S+$`));
+    const restored = new Database(backup);
+    expect(await replayJournal(restored, journal, async () => undefined)).toMatchObject({ aiOff: 1 });
+    expect(aiConsent(restored, ahead).state).toBe("off");
+  });
+
   it("a Reset that fails writes no AI line; a yes stored while the clock was ahead is still undone in an older copy", async () => {
     const dir = folder();
     const journal = journalFile(join(dir, "studyos.db"));
@@ -294,7 +329,7 @@ describe("the deletions journal", () => {
     // Before anything copies the database: the one-time rebuild keeps a copy in backups/.
     expect(index.indexOf("await replayJournal(")).toBeLessThan(index.indexOf("vacuumOnce(db, env.dbPath);"));
     expect(index).toMatch(/if \(replayed\.held\) \{\s*console\.warn\(`\[StudyOS\] WARNING: \$\{replayed\.held\}\. The privacy-notice emails and deletions are HELD/);
-    expect(readFileSync(new URL("../src/aiConsent.ts", import.meta.url), "utf8")).toMatch(/if \(!body\.data\.allow\) recordAiWithdrawal\(req\.user!\.id\);/);
+    expect(readFileSync(new URL("../src/aiConsent.ts", import.meta.url), "utf8")).toMatch(/if \(!body\.data\.allow\) recordAiWithdrawal\(req\.user!\.id, now, endedYes\?\.granted_at\);/);
   });
 
   it("is written by every tool that deletes or records outside the server (the owner's email-request deletion)", () => {
