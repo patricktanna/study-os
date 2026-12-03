@@ -374,9 +374,10 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
         style={{ top: "calc(1rem + env(safe-area-inset-top))", "--text-secondary": "rgba(255,255,255,0.85)", "--bg-surface-hover": "rgba(255,255,255,0.12)" } as CSSProperties}
       >
         {/* It also turns the city: its name says so, and from "system" it first goes to the light the
-            city is NOT in, so the first press always changes what the visitor sees. */}
+            city is NOT in, so the first press always changes what the visitor sees. Inside the apps
+            there is no city (only the sky), so its name is the plain theme's (review fix 2026-12-03). */}
         <ThemeToggle
-          label={(th) => t(`scene.theme.${th}`)}
+          label={inApp ? undefined : (th) => t(`scene.theme.${th}`)}
           next={(th) => (th === "system" ? (clockTime === "day" ? "dark" : "light") : th === "light" ? (clockTime === "day" ? "system" : "dark") : clockTime === "day" ? "light" : "system")}
         />
         <LanguageToggle />

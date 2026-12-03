@@ -75,6 +75,18 @@ needed:
 | **The `subscriptions` table and its other code paths** | Only the activate route, the paywall and the price text were removed. | A developer, when pricing is decided. |
 | **A per-question review in the legacy mock's results** | It shows scores only, so it has no AI text to report. | A developer, if wanted. |
 
+### From the review of the merged branch (2026-12-03), not fixed in that deploy
+
+- **Apple-only accounts and the unread-notice job** (before any `APPLE_*` is set): see
+  `docs/APPLE_SIGN_IN.md` section 0, step 3. Cannot happen while Apple sign-in is off.
+- **The help page** (`client/src/support/support.*.md`) describes Sign in with Apple and "Report this
+  AI result", which stay off until their settings are set. Like the policy (owner 2026-12-03, Q10:
+  present tense, the app hides each feature until it is on); reword it conditionally if students ask.
+- **The NAS journal window:** `deploy/nas-journal.sh` sends the journal's last 7 days, but
+  `deploy/nas-backup.sh` can keep its newest database copy for up to 12 days when newer copies fail.
+  A restore from such a copy would not redo deletions and AI "no"s from before the 7 days, which the
+  policy's restore paragraph does not allow for. Send at least 13 days (the server keeps 15).
+
 ## Needs the owner
 
 | Item | What was tried | Next step |

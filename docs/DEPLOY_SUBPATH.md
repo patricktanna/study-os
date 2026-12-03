@@ -812,7 +812,12 @@ read: `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env`, never the values.
 
 **The deploy:**
 
-11. The FIRST update runs the new script straight from what was fetched (the copy on the Mac is the
+11. **First put the code on the branch the Mac follows** (review fix 2026-12-03): `git -C ~/termtrail/app
+    rev-parse --abbrev-ref '@{u}'` names it (`origin/pat-edits` on 2026-12-03). The code to deploy (since
+    2026-12-03 the merged `store` branch, which holds `privacy`) must be fast-forwarded onto that branch and
+    pushed; on the Mac, after `git fetch`, `git log -1 --oneline '@{u}'` must show it. Otherwise the
+    command below runs the OLD script, redeploys the old version and still says "updated and healthy".
+    The FIRST update runs the new script straight from what was fetched (the copy on the Mac is the
     old one): `cd ~/termtrail/app && git fetch && bash <(git show '@{u}:deploy/update.sh')`. Before
     it does anything it needs the npm registry: `npm ci` downloads the pinned `@fontsource` packages
     the fonts now come from.
@@ -820,8 +825,9 @@ read: `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env`, never the values.
     version runs again until the next deploy. It asks Google for the `profile` scope again, writes
     each name and picture address at sign-in (migration 066's triggers empty them at once and make
     the next start of the new version rebuild the file again), and overwrites nothing it deletes
-    (no secure_delete). So before deploying again, also re-arm the rebuild for whatever students
-    deleted meanwhile:
+    (no secure_delete), and its Reset account answers 500 (migration 065 has dropped `custom_events`,
+    which that version's Reset still empties; review fix 2026-12-03): deploy again soon. So before
+    deploying again, also re-arm the rebuild for whatever students deleted meanwhile:
     `sqlite3 ~/termtrail-data/studyos.db "DELETE FROM settings WHERE key = 'maintenance:vacuum-after-secure-delete-2026-12'"`.
     Then check the space again (item 3).
 
