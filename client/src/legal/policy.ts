@@ -42,7 +42,7 @@ export type PolicyVersion = {
 export const POLICY_STATUS: "interim" | "final" = "interim";
 
 export const POLICY_HISTORY: readonly PolicyVersion[] = [
-  { version: "2026-12-07", announced: null, sha256: "dbe929e895a9f78acf531896b93448ea1dc3f12fe93142f6ffddfeffe649d331" },
+  { version: "2026-12-07", announced: null, sha256: "5023d069748dbac16e52c44ce909639e3fa00085b3e0e795b9c57124f619dc62" },
 ];
 
 /** The version in force: the last entry. */
