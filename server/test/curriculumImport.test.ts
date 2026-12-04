@@ -48,24 +48,24 @@ describe("additive curriculum import",()=>{
       expect(business(old)).toEqual(beforeBusiness);expect(records()).toEqual(before);
       expect(old.prepare("SELECT * FROM user_profiles WHERE user_id=?").get(user)).toMatchObject(beforeProfile);
       expect(old.pragma("foreign_key_check")).toEqual([]);
-      expect(count(old,"SELECT count(*) n FROM curriculum_programs")).toBe(41);
+      expect(count(old,"SELECT count(*) n FROM curriculum_programs")).toBe(47);
       expect(curriculumInput(old,user)).toBeNull();
     } finally {old.close();}
   });
-  it("loads exactly the approved 41 programmes, 58 tracks and 50 source-defined minors",()=>{
-    expect(programmes).toHaveLength(41);expect(programmes.flatMap(p=>p.tracks)).toHaveLength(58);
+  it("loads exactly the approved 47 programmes, 73 tracks and 50 source-defined minors",()=>{
+    expect(programmes).toHaveLength(47);expect(programmes.flatMap(p=>p.tracks)).toHaveLength(73);
     expect(bundles.flatMap(b=>b.minors??[])).toHaveLength(50);
     const stored=(fresh.prepare("SELECT definition_json FROM curriculum_programs ORDER BY program_id").all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as CurriculumProgram);
     expect(stored).toEqual([...programmes].sort((a,b)=>a.id.localeCompare(b.id)));
-    expect(stored.filter(p=>p.campus==="central")).toHaveLength(37);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
+    expect(stored.filter(p=>p.campus==="central")).toHaveLength(43);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
     expect(count(fresh,"SELECT count(*) n FROM curriculum_minors")).toBe(50);
-    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(51);
+    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(57);
     for(const p of stored) {
       expect(p.sources.length,p.id).toBeGreaterThan(0);
       for(const source of p.sources){expect(source.url,p.id).toMatch(/^https?:\/\//);expect(source.pages.length,p.id).toBeGreaterThan(0);}
       for(const t of p.tracks) expect(t.requirements.reduce((n,r)=>n+r.credits,0),`${p.id}/${t.id}`).toBe(p.totalCredits);
     }
-    for(const held of ["mathematics","physics","food","agriculture"]) expect(stored.some(p=>p.id===`central-science-${held}`)).toBe(false);
+    for(const held of ["food"]) expect(stored.some(p=>p.id===`central-science-${held}`)).toBe(false);
   });
   it("keeps fresh and demo-reset databases referentially intact, retaining imported curricula and exact course credits",()=>{
     expect(fresh.pragma("foreign_key_check")).toEqual([]);
@@ -131,6 +131,6 @@ describe("all imported tracks through the real profile and curriculum service",(
       if(now)expect(validateRegistration(fresh,user,now.items.flatMap(i=>i.code?[i.code]:[])),`${programme.id}/${track.id} current registration`).toEqual([]);
       checked++;
     }
-    expect(problems).toEqual([]);expect(checked).toBe(58);
+    expect(problems).toEqual([]);expect(checked).toBe(73);
   },90_000);
 });

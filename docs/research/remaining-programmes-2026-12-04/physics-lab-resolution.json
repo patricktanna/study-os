@@ -1,0 +1,90 @@
+{
+  "checked_at": "2026-12-04",
+  "scope": "Current 2565–2569 cohorts only; no legacy credit-transfer equivalences inferred",
+  "sources": [
+    {
+      "url": "http://www.physics.sci.ru.ac.th/programs/undergraduate",
+      "role": "Official Physics department page links full curriculum PDF. Faculty official Google Site links this department."
+    },
+    {
+      "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+      "local_path": "/private/tmp/remaining-physics/physics-full.pdf",
+      "sha256": "d931fb2b60b185f651a9f15ce4da763681a957c4437d7bf7a729b9b3a59733e8",
+      "pages": 156,
+      "visually_checked_pdf_pages": [
+        4,
+        44,
+        45
+      ],
+      "facts": [
+        "PDF4 (printed2): revised curriculum2565, effective1/2565, university council approval10January2565, agenda5.20. Ministry acknowledgment box is unchecked; no claim of ministry approval.",
+        "PDF44 (printed42): PHY1103 CR PHY1101.",
+        "PDF45 (printed43): PHY1104 CR PHY1102.",
+        "PDF26 plan: PHY1103 year2 semester1; PHY1104 year2 semester2. Lectures appear in year1."
+      ],
+      "method": "Downloaded direct HTTP after web tool forced inaccessible HTTPS. pypdf text extraction, Poppler page rendering, visual inspection."
+    },
+    {
+      "url": "https://www.ru.ac.th/th/download/MR-30-157.pdf",
+      "local_path": "/private/tmp/remaining-physics/mr30-1-2557.pdf",
+      "sha256": "c50a6fe65cdd135246c49b5f3e34115f6d3cd37ee0e40a6b2c88e76bd4318c75",
+      "pages": 136,
+      "publication_date": "2014-03-28",
+      "visually_checked_pdf_pages": [
+        112,
+        113
+      ],
+      "facts": [
+        "PDF112 explicitly restricts PHY1151 and PHY1142 to student cohorts49–51.",
+        "PDF112 explicitly gives PHY1101 for52 onward and PHY1102 for55 onward.",
+        "PDF113 explicitly restricts PHY1152 to52–54.",
+        "PDF112 already uses PHY1103 PR PHY1151,PHY1101 and PHY1104 PR PHY1102,PHY1142,PHY1152, identical legacy-code combinations retained in current MR30."
+      ],
+      "method": "Official web source opened; direct PDF retrieved; extracted and visually inspected complete pages112–113."
+    },
+    {
+      "url": "http://www.physics.sci.ru.ac.th/announcement/view/15",
+      "role": "Department current course-structure infographic; page reports updated5months ago; exact date not given.",
+      "facts": [
+        "Image includes PHY1101/PHY1103 together in first year left column andPHY1102/PHY1104 in right column; does not contain older lecture codes. No explicit term labels, so image alone is not proof of concurrent registration."
+      ],
+      "local_image": "/Users/patricktanna/Documents/Projects/study-os-programmes/docs/research/remaining-programmes-2026-12-04/physics-lab-evidence/structure1.jpg"
+    }
+  ],
+  "explicit_conclusion": "Older PHY1151/PHY1142/PHY1152 are cohort-scoped lecture codes, not additional compulsory lectures for65–69 entrants. Approved2565 course descriptions name onlyPHY1101/PHY1102 for the corresponding labs.",
+  "inference_and_implementation": "For current65–69 scope, interpret comma-list legacy codes by the officially documented mutually exclusive cohort ranges. Require prior completion ofPHY1101 forPHY1103 andPHY1102 forPHY1104, satisfying stricter currentMR30 PR and the curriculumCR. Preserve provenance noting the timing difference. This does not assert same-term admission, waive a prerequisite or convert passed legacy credits.",
+  "remaining_limitation": "No current correction notice explicitly amending MR30 PR toCR was found. The conservative after-lecture path needs no such amendment.",
+  "additional_mandatory_prerequisite_resolution": {
+    "course": "PHY4900",
+    "official_full_curriculum_pdf_pages": [
+      54,
+      60,
+      154
+    ],
+    "visually_checked": true,
+    "facts": [
+      "PDF54 printed52 explicitly namesPHY3508 with(PHY4508) beneath its code; PR isPHY3501.",
+      "PDF60 printed58 explicitly givesPHY4900 PR:PHY3508.",
+      "PDF154 printed152 historical curriculum comparison table11 maps old2560 PHY4508 to revised2565 PHY3508. Appendix caption labels proposed/draft revised2565; rely primarily on current course descriptionsPDF54/60."
+    ],
+    "conclusion": "For the2565 curriculum, mandatoryPHY4900 requiresPHY3508; current official course description directly specifies this. Cohort-scoped course rename explains olderPHY4508 reference. No passed-credit equivalence or waiver inferred."
+  },
+  "optional_course_followup": {
+    "visually_checked_pdf_pages": [
+      48,
+      52,
+      57,
+      58,
+      59
+    ],
+    "facts": [
+      "PDF48 printed46 explicitly labelsPHY2307 with(PHY2301).",
+      "PDF52 printed50 still listsPHY3308 PR PHY2301; PDF57 printed55 still listsPHY4401 PR PHY2301. The full curriculum gives the old/new course-code relationship but does not replace these literal PR entries.",
+      "PDF57 printed55 givesPHY4402 PR PHY3508.",
+      "PDF58 printed56 givesPHY4509 PR PHY3508.",
+      "PDF59 printed57 givesPHY4603,PHY4801,PHY4803 PR PHY3508.",
+      "PDF58 printed56 includesPHY4503 SemiconductorPhysics, PR PHY3501, without a cohort restriction; this alone does not override a currentMR30 explicit registration restriction."
+    ],
+    "recommendation": "Use directly specified current-cohort quantum prerequisitePHY3508. Preserve optional holds forPHY3308/PHY4401 if parent does not accept the explicit code relationship as sufficient PR substitution; preservePHY4503 current-registration hold. No blanket elective waiver."
+  }
+}

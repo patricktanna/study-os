@@ -1,0 +1,3312 @@
+{
+  "programmes": [
+    {
+      "id": "central-science-agriculture",
+      "facultyId": "fac-sci",
+      "facultyName_th": "คณะวิทยาศาสตร์",
+      "facultyName_en": "Faculty of Science",
+      "name_th": "เทคโนโลยีการเกษตร",
+      "name_en": "Agricultural Technology",
+      "degree": "B.Sc.",
+      "campus": "central",
+      "totalCredits": 125,
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569,
+        "curriculumYear": 2565,
+        "note": "2569 entrants; verified Plant/Pest tracks only. Animal Production is withheld."
+      },
+      "sources": [
+        {
+          "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+          "pages": [
+            16,
+            18,
+            29,
+            44,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82
+          ]
+        },
+        {
+          "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            7,
+            32,
+            97,
+            138,
+            158,
+            163
+          ],
+          "note": "Current registrar corroboration and additional registration prerequisites."
+        }
+      ],
+      "tracks": [
+        {
+          "id": "plant",
+          "name_th": "การผลิตพืช",
+          "name_en": "Plant Production",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  77,
+                  78
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-foreign",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "เทคโนโลยี",
+                  "name_en": "Technology",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "การปรับตัว",
+                  "name_en": "Adaptability",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "การเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "พลเมืองและจิตอาสา",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77
+                    ]
+                  },
+                  "codes": [
+                    "RAM1111"
+                  ]
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1301"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "language",
+              "name_th": "ภาษาต่างประเทศ",
+              "name_en": "Foreign language",
+              "category": "CORE",
+              "credits": 3,
+              "kind": "pool",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  78
+                ]
+              },
+              "codes": [
+                "ATS3010",
+                "ENG2001",
+                "ENG3101",
+                "ENS3101",
+                "ENS3201"
+              ],
+              "minCourses": 1,
+              "maxCourses": 1
+            },
+            {
+              "id": "science-core",
+              "name_th": "วิทยาศาสตร์และคณิตศาสตร์",
+              "name_en": "Science and mathematics",
+              "category": "CORE",
+              "credits": 18,
+              "kind": "required",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  78
+                ]
+              },
+              "codes": [
+                "BIO1105",
+                "BIO1106",
+                "CMS1103",
+                "CMS1104",
+                "MTH1003",
+                "PHY1105",
+                "PHY1106",
+                "SDM2002"
+              ]
+            },
+            {
+              "id": "agriculture-core",
+              "name_th": "วิชาพื้นฐานเกษตร",
+              "name_en": "Agricultural core",
+              "category": "CORE",
+              "credits": 22,
+              "kind": "required",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  78,
+                  79
+                ]
+              },
+              "codes": [
+                "ATF2003",
+                "ATH2203",
+                "ATS2103",
+                "ATS2301",
+                "ATS2302",
+                "ATS2303",
+                "ATS3803",
+                "ATS3804"
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาบังคับเฉพาะกลุ่ม",
+              "name_en": "Required track subjects",
+              "category": "MAJOR_REQ",
+              "credits": 31,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  79
+                ]
+              },
+              "children": [
+                {
+                  "id": "major-fixed",
+                  "name_th": "วิชาบังคับ",
+                  "name_en": "Compulsory courses",
+                  "category": "MAJOR_REQ",
+                  "credits": 28,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      79
+                    ]
+                  },
+                  "codes": [
+                    "ATS3103",
+                    "ATS3104",
+                    "ATM2301",
+                    "ATM3601",
+                    "ATM3604",
+                    "ATM4303",
+                    "ATF3005",
+                    "ATF3006",
+                    "ATF3503",
+                    "ATF4909"
+                  ]
+                },
+                {
+                  "id": "capstone",
+                  "name_th": "ปัญหาพิเศษหรือฝึกงาน",
+                  "name_en": "Special project or practicum",
+                  "category": "MAJOR_REQ",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      79
+                    ]
+                  },
+                  "codes": [
+                    "ATF4908",
+                    "ATF4910"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "elective-route",
+              "name_th": "วิธีนับหน่วยกิตวิชาเลือกและฝึกงาน",
+              "name_en": "Elective and apprenticeship route",
+              "category": "MAJOR_ELEC",
+              "credits": 21,
+              "kind": "select",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  80,
+                  81
+                ]
+              },
+              "options": [
+                {
+                  "id": "regular",
+                  "name_th": "วิชาเลือกทั่วไป ไม่เลือกคู่วิชาฝึกงาน",
+                  "name_en": "Regular electives without apprenticeship pair",
+                  "requirements": [
+                    {
+                      "id": "major-elective",
+                      "name_th": "วิชาเอกเลือก",
+                      "name_en": "Major electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 15,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          80,
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "major-other",
+                          "name_th": "วิชาเอกเลือกอื่น",
+                          "name_en": "Other major electives",
+                          "category": "MAJOR_ELEC",
+                          "credits": 15,
+                          "kind": "pool",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              80,
+                              81
+                            ]
+                          },
+                          "codes": [
+                            "ATF2503",
+                            "ATF3004",
+                            "ATF3304",
+                            "ATF3403",
+                            "ATF3404",
+                            "ATF3504",
+                            "ATF3505",
+                            "ATF3506",
+                            "ATF3507",
+                            "ATF4303",
+                            "ATF4306",
+                            "ATF4403",
+                            "ATF4503",
+                            "ATF4507",
+                            "ATF4509",
+                            "ATF4510",
+                            "ATM3603",
+                            "ATM3605",
+                            "ATM3607",
+                            "ATM3703",
+                            "ATM3704",
+                            "ATM4103",
+                            "ATM4603",
+                            "ATM4605",
+                            "ATM4606",
+                            "ATM4609",
+                            "ATM4708",
+                            "ATS1003",
+                            "ATS1005",
+                            "ATS2003",
+                            "ATS2100",
+                            "ATS2305",
+                            "ATS3105",
+                            "ATS3303",
+                            "ATS3304",
+                            "ATS3305",
+                            "ATS3808",
+                            "ATS4004",
+                            "ATS4105",
+                            "ATS4804",
+                            "ATS4806",
+                            "ATS4911",
+                            "ATS4912"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          81
+                        ]
+                      },
+                      "filter": {
+                        "campus": "central",
+                        "exclude": [
+                          "ATS4901",
+                          "ATS4902",
+                          "AGR1003",
+                          "BIO1001",
+                          "CMS1003",
+                          "CMS1004",
+                          "GLY1001",
+                          "GLY1003",
+                          "INT1004",
+                          "MET1001",
+                          "MET1003",
+                          "MTH1103",
+                          "MTH1104",
+                          "PHY1001",
+                          "PHY1002",
+                          "PHY1003",
+                          "PHY1004",
+                          "PHY1005",
+                          "PHY1006",
+                          "PHY1008",
+                          "SCI1001",
+                          "SCI1002",
+                          "SCI1003",
+                          "STA1003",
+                          "PHY3308",
+                          "PHY4401"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "major-apprenticeship",
+                  "name_th": "นับคู่วิชาฝึกงานเป็นวิชาเอกเลือก",
+                  "name_en": "Apprenticeship as major electives",
+                  "requirements": [
+                    {
+                      "id": "major-elective",
+                      "name_th": "วิชาเอกเลือก",
+                      "name_en": "Major electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 15,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          80,
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "major-other",
+                          "name_th": "วิชาเอกเลือกอื่น",
+                          "name_en": "Other major electives",
+                          "category": "MAJOR_ELEC",
+                          "credits": 9,
+                          "kind": "pool",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              80,
+                              81
+                            ]
+                          },
+                          "codes": [
+                            "ATF2503",
+                            "ATF3004",
+                            "ATF3304",
+                            "ATF3403",
+                            "ATF3404",
+                            "ATF3504",
+                            "ATF3505",
+                            "ATF3506",
+                            "ATF3507",
+                            "ATF4303",
+                            "ATF4306",
+                            "ATF4403",
+                            "ATF4503",
+                            "ATF4507",
+                            "ATF4509",
+                            "ATF4510",
+                            "ATM3603",
+                            "ATM3605",
+                            "ATM3607",
+                            "ATM3703",
+                            "ATM3704",
+                            "ATM4103",
+                            "ATM4603",
+                            "ATM4605",
+                            "ATM4606",
+                            "ATM4609",
+                            "ATM4708",
+                            "ATS1003",
+                            "ATS1005",
+                            "ATS2003",
+                            "ATS2100",
+                            "ATS2305",
+                            "ATS3105",
+                            "ATS3303",
+                            "ATS3304",
+                            "ATS3305",
+                            "ATS3808",
+                            "ATS4004",
+                            "ATS4105",
+                            "ATS4804",
+                            "ATS4806",
+                            "ATS4911",
+                            "ATS4912"
+                          ]
+                        },
+                        {
+                          "id": "major-apprenticeship",
+                          "name_th": "คู่วิชาฝึกงานทางการเกษตร",
+                          "name_en": "Agricultural apprenticeship pair",
+                          "category": "MAJOR_ELEC",
+                          "credits": 6,
+                          "kind": "required",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              81,
+                              82
+                            ]
+                          },
+                          "codes": [
+                            "ATS4901",
+                            "ATS4902"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          81
+                        ]
+                      },
+                      "filter": {
+                        "campus": "central",
+                        "exclude": [
+                          "ATS4901",
+                          "ATS4902",
+                          "AGR1003",
+                          "BIO1001",
+                          "CMS1003",
+                          "CMS1004",
+                          "GLY1001",
+                          "GLY1003",
+                          "INT1004",
+                          "MET1001",
+                          "MET1003",
+                          "MTH1103",
+                          "MTH1104",
+                          "PHY1001",
+                          "PHY1002",
+                          "PHY1003",
+                          "PHY1004",
+                          "PHY1005",
+                          "PHY1006",
+                          "PHY1008",
+                          "SCI1001",
+                          "SCI1002",
+                          "SCI1003",
+                          "STA1003",
+                          "PHY3308",
+                          "PHY4401"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "free-apprenticeship",
+                  "name_th": "นับคู่วิชาฝึกงานเป็นวิชาเลือกเสรี",
+                  "name_en": "Apprenticeship as free electives",
+                  "requirements": [
+                    {
+                      "id": "major-elective",
+                      "name_th": "วิชาเอกเลือก",
+                      "name_en": "Major electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 15,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          80,
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "major-other",
+                          "name_th": "วิชาเอกเลือกอื่น",
+                          "name_en": "Other major electives",
+                          "category": "MAJOR_ELEC",
+                          "credits": 15,
+                          "kind": "pool",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              80,
+                              81
+                            ]
+                          },
+                          "codes": [
+                            "ATF2503",
+                            "ATF3004",
+                            "ATF3304",
+                            "ATF3403",
+                            "ATF3404",
+                            "ATF3504",
+                            "ATF3505",
+                            "ATF3506",
+                            "ATF3507",
+                            "ATF4303",
+                            "ATF4306",
+                            "ATF4403",
+                            "ATF4503",
+                            "ATF4507",
+                            "ATF4509",
+                            "ATF4510",
+                            "ATM3603",
+                            "ATM3605",
+                            "ATM3607",
+                            "ATM3703",
+                            "ATM3704",
+                            "ATM4103",
+                            "ATM4603",
+                            "ATM4605",
+                            "ATM4606",
+                            "ATM4609",
+                            "ATM4708",
+                            "ATS1003",
+                            "ATS1005",
+                            "ATS2003",
+                            "ATS2100",
+                            "ATS2305",
+                            "ATS3105",
+                            "ATS3303",
+                            "ATS3304",
+                            "ATS3305",
+                            "ATS3808",
+                            "ATS4004",
+                            "ATS4105",
+                            "ATS4804",
+                            "ATS4806",
+                            "ATS4911",
+                            "ATS4912"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "free-apprenticeship",
+                          "name_th": "คู่วิชาฝึกงานทางการเกษตรเป็นวิชาเลือกเสรี",
+                          "name_en": "Apprenticeship pair as free electives",
+                          "category": "FREE",
+                          "credits": 6,
+                          "kind": "required",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              81,
+                              82
+                            ]
+                          },
+                          "codes": [
+                            "ATS4901",
+                            "ATS4902"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "code": "ATS4804",
+              "prerequisite": {
+                "course": "ATF2003"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  5
+                ]
+              }
+            },
+            {
+              "code": "ATH3205",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATH2203"
+              }
+            },
+            {
+              "code": "ATH3208",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATH2203"
+              }
+            },
+            {
+              "code": "ATH4202",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATH4201"
+              }
+            },
+            {
+              "code": "ATH4304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "ATH2203"
+                  },
+                  {
+                    "course": "ATH4201"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "ATM3604",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3603",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3606",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3607",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4603",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4606",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4609",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATS4901",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4902"
+              }
+            },
+            {
+              "code": "ATS4902",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4901"
+              }
+            },
+            {
+              "code": "ATS4911",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4912"
+              }
+            },
+            {
+              "code": "ATS4912",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4911"
+              }
+            },
+            {
+              "code": "ATF3504",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATF3506",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATF3507",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATF4507",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATM4303",
+              "prerequisite": {
+                "course": "ATF2003"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  4
+                ]
+              }
+            },
+            {
+              "code": "ATS1005",
+              "prerequisite": {
+                "course": "BIO1105"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  5
+                ]
+              }
+            },
+            {
+              "code": "ATS3303",
+              "prerequisite": {
+                "course": "ATS3103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  5
+                ]
+              }
+            },
+            {
+              "code": "PHY1106",
+              "prerequisite": {
+                "course": "PHY1105"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  138
+                ]
+              }
+            },
+            {
+              "code": "CMS1104",
+              "prerequisite": {
+                "course": "CMS1103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  32
+                ]
+              }
+            },
+            {
+              "code": "ATS4901",
+              "consent": {
+                "id": "ci-ats4901",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4901",
+                "name_en": "Consult department or instructor before registering for ATS4901"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4902",
+              "consent": {
+                "id": "ci-ats4902",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4902",
+                "name_en": "Consult department or instructor before registering for ATS4902"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4911",
+              "consent": {
+                "id": "ci-ats4911",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4911",
+                "name_en": "Consult department or instructor before registering for ATS4911"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4912",
+              "consent": {
+                "id": "ci-ats4912",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4912",
+                "name_en": "Consult department or instructor before registering for ATS4912"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4901",
+              "whenRequirement": "free-apprenticeship",
+              "prerequisite": {
+                "any": [
+                  {
+                    "earnedCredits": 80
+                  },
+                  {
+                    "approval": {
+                      "id": "agriculture-apprenticeship-credit-waiver",
+                      "name_th": "สาขาวิชาเทคโนโลยีการเกษตรเห็นชอบให้ฝึกงานก่อนสะสมครบ 80 หน่วยกิต",
+                      "name_en": "Agricultural Technology department approved apprenticeship before80 earned credits"
+                    }
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "ATS4902",
+              "whenRequirement": "free-apprenticeship",
+              "prerequisite": {
+                "any": [
+                  {
+                    "earnedCredits": 80
+                  },
+                  {
+                    "approval": {
+                      "id": "agriculture-apprenticeship-credit-waiver",
+                      "name_th": "สาขาวิชาเทคโนโลยีการเกษตรเห็นชอบให้ฝึกงานก่อนสะสมครบ 80 หน่วยกิต",
+                      "name_en": "Agricultural Technology department approved apprenticeship before80 earned credits"
+                    }
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "ATH4201",
+              "blockedReason": {
+                "th": "บุพวิชาของ ATH4201 ในคู่มือหลักสูตรและ มร.30 ไม่ตรงกัน (ATS2301 กับ ATS3101) ยังไม่แนะนำจนกว่าคณะจะชี้แจง",
+                "en": "ATH4201 has conflicting compulsory prerequisites: ATS2301 in the degree guide versus ATS3101 in the current registrar list. Faculty clarification is needed."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ],
+                "note": "Compare 1/2569 MR30 page4: ATH2203 and ATS3101. No equivalence inferred."
+              }
+            },
+            {
+              "code": "ATF4908",
+              "consent": {
+                "id": "ci-atf4908",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATF4908",
+                "name_en": "Consult department or instructor before registering for ATF4908"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATF4909",
+              "consent": {
+                "id": "ci-atf4909",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATF4909",
+                "name_en": "Consult department or instructor before registering for ATF4909"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATF4910",
+              "consent": {
+                "id": "ci-atf4910",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATF4910",
+                "name_en": "Consult department or instructor before registering for ATF4910"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATH4908",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATH4909",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATH4910",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATM4908",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATM4909",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATM4910",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-adaptation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "BIO1105"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "CMS1103"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-foreign",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-civic",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "BIO1106"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "CMS1104"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "PHY1105"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATF2003"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATH2203"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATS2301"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATS2302"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH1003"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY1106"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATM2301"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATF3005"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATS2103"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATS2303"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATS3804"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "language",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SDM2002"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATF3006"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATF3503"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATM3601"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATS3103"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATS3104"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATM3604"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATS3803"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATM4303"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATF4909"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "capstone",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "วิชาเลือกเสรีไม่รวมวิชาที่ห้ามนักศึกษาคณะวิทยาศาสตร์ลงทะเบียน และ PHY3308/PHY4401 ที่ยังยืนยันบุพวิชาไม่ได้",
+              "en": "Free electives exclude courses prohibited for Science students and PHY3308/PHY4401 while their prerequisites remain unresolved."
+            },
+            {
+              "th": "รองรับกลุ่มการผลิตพืชและการจัดการศัตรูพืช กลุ่มการผลิตสัตว์ยังรอคำชี้แจงบุพวิชา ATH4201",
+              "en": "Plant Production and Pest Management are supported. Animal Production awaits clarification of ATH4201 prerequisites."
+            },
+            {
+              "th": "แผนใช้เงื่อนไข มร.30 เพิ่มเติม รวม MTH1101 สำหรับ PHY1105 และต้องผ่าน PHY1105 ก่อน PHY1106 วิชาเตรียมที่เข้าเกณฑ์นับในวิชาเลือกเสรีได้",
+              "en": "The plan also meets registrar prerequisites: MTH1101 for PHY1105, then PHY1105 before PHY1106. Eligible preparatory courses can count as free electives."
+            },
+            {
+              "th": "เลือกได้ว่าจะนับ ATS4901–ATS4902 เป็นวิชาเอกเลือกหรือวิชาเลือกเสรี ต้องเรียนคู่นี้ร่วมกันและปรึกษาผู้สอน หากนับเป็นเลือกเสรีต้องผ่านอย่างน้อย 80 หน่วยกิตหรือได้รับความเห็นชอบจากสาขาวิชา",
+              "en": "Choose whether ATS4901–ATS4902 count as major or free electives. The pair requires co-registration and instructor consultation. The free-elective route also requires80 earned credits or department approval."
+            }
+          ]
+        },
+        {
+          "id": "pests",
+          "name_th": "การจัดการศัตรูพืช",
+          "name_en": "Pest Management",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  77,
+                  78
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-foreign",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "เทคโนโลยี",
+                  "name_en": "Technology",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "การปรับตัว",
+                  "name_en": "Adaptability",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "การเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "พลเมืองและจิตอาสา",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77,
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      77
+                    ]
+                  },
+                  "codes": [
+                    "RAM1111"
+                  ]
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      78
+                    ]
+                  },
+                  "codes": [
+                    "RAM1301"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "language",
+              "name_th": "ภาษาต่างประเทศ",
+              "name_en": "Foreign language",
+              "category": "CORE",
+              "credits": 3,
+              "kind": "pool",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  78
+                ]
+              },
+              "codes": [
+                "ATS3010",
+                "ENG2001",
+                "ENG3101",
+                "ENS3101",
+                "ENS3201"
+              ],
+              "minCourses": 1,
+              "maxCourses": 1
+            },
+            {
+              "id": "science-core",
+              "name_th": "วิทยาศาสตร์และคณิตศาสตร์",
+              "name_en": "Science and mathematics",
+              "category": "CORE",
+              "credits": 18,
+              "kind": "required",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  78
+                ]
+              },
+              "codes": [
+                "BIO1105",
+                "BIO1106",
+                "CMS1103",
+                "CMS1104",
+                "MTH1003",
+                "PHY1105",
+                "PHY1106",
+                "SDM2002"
+              ]
+            },
+            {
+              "id": "agriculture-core",
+              "name_th": "วิชาพื้นฐานเกษตร",
+              "name_en": "Agricultural core",
+              "category": "CORE",
+              "credits": 22,
+              "kind": "required",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  78,
+                  79
+                ]
+              },
+              "codes": [
+                "ATF2003",
+                "ATH2203",
+                "ATS2103",
+                "ATS2301",
+                "ATS2302",
+                "ATS2303",
+                "ATS3803",
+                "ATS3804"
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาบังคับเฉพาะกลุ่ม",
+              "name_en": "Required track subjects",
+              "category": "MAJOR_REQ",
+              "credits": 31,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  79
+                ]
+              },
+              "children": [
+                {
+                  "id": "major-fixed",
+                  "name_th": "วิชาบังคับ",
+                  "name_en": "Compulsory courses",
+                  "category": "MAJOR_REQ",
+                  "credits": 28,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      79
+                    ]
+                  },
+                  "codes": [
+                    "ATS3103",
+                    "ATF3005",
+                    "ATF3006",
+                    "ATM2301",
+                    "ATM3601",
+                    "ATM3604",
+                    "ATM3606",
+                    "ATM3608",
+                    "ATM4303",
+                    "ATM4909"
+                  ]
+                },
+                {
+                  "id": "capstone",
+                  "name_th": "ปัญหาพิเศษหรือฝึกงาน",
+                  "name_en": "Special project or practicum",
+                  "category": "MAJOR_REQ",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      79
+                    ]
+                  },
+                  "codes": [
+                    "ATM4908",
+                    "ATM4910"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "elective-route",
+              "name_th": "วิธีนับหน่วยกิตวิชาเลือกและฝึกงาน",
+              "name_en": "Elective and apprenticeship route",
+              "category": "MAJOR_ELEC",
+              "credits": 21,
+              "kind": "select",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  80,
+                  81
+                ]
+              },
+              "options": [
+                {
+                  "id": "regular",
+                  "name_th": "วิชาเลือกทั่วไป ไม่เลือกคู่วิชาฝึกงาน",
+                  "name_en": "Regular electives without apprenticeship pair",
+                  "requirements": [
+                    {
+                      "id": "major-elective",
+                      "name_th": "วิชาเอกเลือก",
+                      "name_en": "Major electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 15,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          80,
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "major-other",
+                          "name_th": "วิชาเอกเลือกอื่น",
+                          "name_en": "Other major electives",
+                          "category": "MAJOR_ELEC",
+                          "credits": 15,
+                          "kind": "pool",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              80,
+                              81
+                            ]
+                          },
+                          "codes": [
+                            "ATF2503",
+                            "ATF3004",
+                            "ATF3304",
+                            "ATF3403",
+                            "ATF3404",
+                            "ATF3504",
+                            "ATF3505",
+                            "ATF3506",
+                            "ATF3507",
+                            "ATF4303",
+                            "ATF4306",
+                            "ATF4403",
+                            "ATF4503",
+                            "ATF4507",
+                            "ATF4509",
+                            "ATF4510",
+                            "ATM3603",
+                            "ATM3605",
+                            "ATM3607",
+                            "ATM3703",
+                            "ATM3704",
+                            "ATM4103",
+                            "ATM4603",
+                            "ATM4605",
+                            "ATM4606",
+                            "ATM4609",
+                            "ATM4708",
+                            "ATS1003",
+                            "ATS1005",
+                            "ATS2003",
+                            "ATS2100",
+                            "ATS2305",
+                            "ATS3105",
+                            "ATS3303",
+                            "ATS3304",
+                            "ATS3305",
+                            "ATS3808",
+                            "ATS4004",
+                            "ATS4105",
+                            "ATS4804",
+                            "ATS4806",
+                            "ATS4911",
+                            "ATS4912"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          81
+                        ]
+                      },
+                      "filter": {
+                        "campus": "central",
+                        "exclude": [
+                          "ATS4901",
+                          "ATS4902",
+                          "AGR1003",
+                          "BIO1001",
+                          "CMS1003",
+                          "CMS1004",
+                          "GLY1001",
+                          "GLY1003",
+                          "INT1004",
+                          "MET1001",
+                          "MET1003",
+                          "MTH1103",
+                          "MTH1104",
+                          "PHY1001",
+                          "PHY1002",
+                          "PHY1003",
+                          "PHY1004",
+                          "PHY1005",
+                          "PHY1006",
+                          "PHY1008",
+                          "SCI1001",
+                          "SCI1002",
+                          "SCI1003",
+                          "STA1003",
+                          "PHY3308",
+                          "PHY4401"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "major-apprenticeship",
+                  "name_th": "นับคู่วิชาฝึกงานเป็นวิชาเอกเลือก",
+                  "name_en": "Apprenticeship as major electives",
+                  "requirements": [
+                    {
+                      "id": "major-elective",
+                      "name_th": "วิชาเอกเลือก",
+                      "name_en": "Major electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 15,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          80,
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "major-other",
+                          "name_th": "วิชาเอกเลือกอื่น",
+                          "name_en": "Other major electives",
+                          "category": "MAJOR_ELEC",
+                          "credits": 9,
+                          "kind": "pool",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              80,
+                              81
+                            ]
+                          },
+                          "codes": [
+                            "ATF2503",
+                            "ATF3004",
+                            "ATF3304",
+                            "ATF3403",
+                            "ATF3404",
+                            "ATF3504",
+                            "ATF3505",
+                            "ATF3506",
+                            "ATF3507",
+                            "ATF4303",
+                            "ATF4306",
+                            "ATF4403",
+                            "ATF4503",
+                            "ATF4507",
+                            "ATF4509",
+                            "ATF4510",
+                            "ATM3603",
+                            "ATM3605",
+                            "ATM3607",
+                            "ATM3703",
+                            "ATM3704",
+                            "ATM4103",
+                            "ATM4603",
+                            "ATM4605",
+                            "ATM4606",
+                            "ATM4609",
+                            "ATM4708",
+                            "ATS1003",
+                            "ATS1005",
+                            "ATS2003",
+                            "ATS2100",
+                            "ATS2305",
+                            "ATS3105",
+                            "ATS3303",
+                            "ATS3304",
+                            "ATS3305",
+                            "ATS3808",
+                            "ATS4004",
+                            "ATS4105",
+                            "ATS4804",
+                            "ATS4806",
+                            "ATS4911",
+                            "ATS4912"
+                          ]
+                        },
+                        {
+                          "id": "major-apprenticeship",
+                          "name_th": "คู่วิชาฝึกงานทางการเกษตร",
+                          "name_en": "Agricultural apprenticeship pair",
+                          "category": "MAJOR_ELEC",
+                          "credits": 6,
+                          "kind": "required",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              81,
+                              82
+                            ]
+                          },
+                          "codes": [
+                            "ATS4901",
+                            "ATS4902"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          81
+                        ]
+                      },
+                      "filter": {
+                        "campus": "central",
+                        "exclude": [
+                          "ATS4901",
+                          "ATS4902",
+                          "AGR1003",
+                          "BIO1001",
+                          "CMS1003",
+                          "CMS1004",
+                          "GLY1001",
+                          "GLY1003",
+                          "INT1004",
+                          "MET1001",
+                          "MET1003",
+                          "MTH1103",
+                          "MTH1104",
+                          "PHY1001",
+                          "PHY1002",
+                          "PHY1003",
+                          "PHY1004",
+                          "PHY1005",
+                          "PHY1006",
+                          "PHY1008",
+                          "SCI1001",
+                          "SCI1002",
+                          "SCI1003",
+                          "STA1003",
+                          "PHY3308",
+                          "PHY4401"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "free-apprenticeship",
+                  "name_th": "นับคู่วิชาฝึกงานเป็นวิชาเลือกเสรี",
+                  "name_en": "Apprenticeship as free electives",
+                  "requirements": [
+                    {
+                      "id": "major-elective",
+                      "name_th": "วิชาเอกเลือก",
+                      "name_en": "Major electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 15,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          80,
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "major-other",
+                          "name_th": "วิชาเอกเลือกอื่น",
+                          "name_en": "Other major electives",
+                          "category": "MAJOR_ELEC",
+                          "credits": 15,
+                          "kind": "pool",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              80,
+                              81
+                            ]
+                          },
+                          "codes": [
+                            "ATF2503",
+                            "ATF3004",
+                            "ATF3304",
+                            "ATF3403",
+                            "ATF3404",
+                            "ATF3504",
+                            "ATF3505",
+                            "ATF3506",
+                            "ATF3507",
+                            "ATF4303",
+                            "ATF4306",
+                            "ATF4403",
+                            "ATF4503",
+                            "ATF4507",
+                            "ATF4509",
+                            "ATF4510",
+                            "ATM3603",
+                            "ATM3605",
+                            "ATM3607",
+                            "ATM3703",
+                            "ATM3704",
+                            "ATM4103",
+                            "ATM4603",
+                            "ATM4605",
+                            "ATM4606",
+                            "ATM4609",
+                            "ATM4708",
+                            "ATS1003",
+                            "ATS1005",
+                            "ATS2003",
+                            "ATS2100",
+                            "ATS2305",
+                            "ATS3105",
+                            "ATS3303",
+                            "ATS3304",
+                            "ATS3305",
+                            "ATS3808",
+                            "ATS4004",
+                            "ATS4105",
+                            "ATS4804",
+                            "ATS4806",
+                            "ATS4911",
+                            "ATS4912"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                        "pages": [
+                          81
+                        ]
+                      },
+                      "children": [
+                        {
+                          "id": "free-apprenticeship",
+                          "name_th": "คู่วิชาฝึกงานทางการเกษตรเป็นวิชาเลือกเสรี",
+                          "name_en": "Apprenticeship pair as free electives",
+                          "category": "FREE",
+                          "credits": 6,
+                          "kind": "required",
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                            "pages": [
+                              81,
+                              82
+                            ]
+                          },
+                          "codes": [
+                            "ATS4901",
+                            "ATS4902"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "rules": [
+            {
+              "code": "ATS4804",
+              "prerequisite": {
+                "course": "ATF2003"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  5
+                ]
+              }
+            },
+            {
+              "code": "ATH3205",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATH2203"
+              }
+            },
+            {
+              "code": "ATH3208",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATH2203"
+              }
+            },
+            {
+              "code": "ATH4202",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATH4201"
+              }
+            },
+            {
+              "code": "ATH4304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "ATH2203"
+                  },
+                  {
+                    "course": "ATH4201"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "ATM3604",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3603",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3606",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM3607",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4603",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4606",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATM4609",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "prerequisite": {
+                "course": "ATM3601"
+              }
+            },
+            {
+              "code": "ATS4901",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4902"
+              }
+            },
+            {
+              "code": "ATS4902",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4901"
+              }
+            },
+            {
+              "code": "ATS4911",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4912"
+              }
+            },
+            {
+              "code": "ATS4912",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "corequisite": {
+                "course": "ATS4911"
+              }
+            },
+            {
+              "code": "ATF3504",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATF3506",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATF3507",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATF4507",
+              "prerequisite": {
+                "course": "ATF2503"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  3
+                ]
+              }
+            },
+            {
+              "code": "ATM4303",
+              "prerequisite": {
+                "course": "ATF2003"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  4
+                ]
+              }
+            },
+            {
+              "code": "ATS1005",
+              "prerequisite": {
+                "course": "BIO1105"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  5
+                ]
+              }
+            },
+            {
+              "code": "ATS3303",
+              "prerequisite": {
+                "course": "ATS3103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  5
+                ]
+              }
+            },
+            {
+              "code": "PHY1106",
+              "prerequisite": {
+                "course": "PHY1105"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  138
+                ]
+              }
+            },
+            {
+              "code": "CMS1104",
+              "prerequisite": {
+                "course": "CMS1103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  32
+                ]
+              }
+            },
+            {
+              "code": "ATS4901",
+              "consent": {
+                "id": "ci-ats4901",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4901",
+                "name_en": "Consult department or instructor before registering for ATS4901"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4902",
+              "consent": {
+                "id": "ci-ats4902",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4902",
+                "name_en": "Consult department or instructor before registering for ATS4902"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4911",
+              "consent": {
+                "id": "ci-ats4911",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4911",
+                "name_en": "Consult department or instructor before registering for ATS4911"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4912",
+              "consent": {
+                "id": "ci-ats4912",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATS4912",
+                "name_en": "Consult department or instructor before registering for ATS4912"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATS4901",
+              "whenRequirement": "free-apprenticeship",
+              "prerequisite": {
+                "any": [
+                  {
+                    "earnedCredits": 80
+                  },
+                  {
+                    "approval": {
+                      "id": "agriculture-apprenticeship-credit-waiver",
+                      "name_th": "สาขาวิชาเทคโนโลยีการเกษตรเห็นชอบให้ฝึกงานก่อนสะสมครบ 80 หน่วยกิต",
+                      "name_en": "Agricultural Technology department approved apprenticeship before80 earned credits"
+                    }
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "ATS4902",
+              "whenRequirement": "free-apprenticeship",
+              "prerequisite": {
+                "any": [
+                  {
+                    "earnedCredits": 80
+                  },
+                  {
+                    "approval": {
+                      "id": "agriculture-apprenticeship-credit-waiver",
+                      "name_th": "สาขาวิชาเทคโนโลยีการเกษตรเห็นชอบให้ฝึกงานก่อนสะสมครบ 80 หน่วยกิต",
+                      "name_en": "Agricultural Technology department approved apprenticeship before80 earned credits"
+                    }
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "ATH4201",
+              "blockedReason": {
+                "th": "บุพวิชาของ ATH4201 ในคู่มือหลักสูตรและ มร.30 ไม่ตรงกัน (ATS2301 กับ ATS3101) ยังไม่แนะนำจนกว่าคณะจะชี้แจง",
+                "en": "ATH4201 has conflicting compulsory prerequisites: ATS2301 in the degree guide versus ATS3101 in the current registrar list. Faculty clarification is needed."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ],
+                "note": "Compare 1/2569 MR30 page4: ATH2203 and ATS3101. No equivalence inferred."
+              }
+            },
+            {
+              "code": "ATF4908",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATF4909",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATF4910",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATH4908",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATH4909",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATH4910",
+              "blockedReason": {
+                "th": "วิชานี้กำหนดให้เรียนในกลุ่มวิชาเอกอื่น",
+                "en": "This course is restricted to its own agricultural specialisation."
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATM4908",
+              "consent": {
+                "id": "ci-atm4908",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATM4908",
+                "name_en": "Consult department or instructor before registering for ATM4908"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATM4909",
+              "consent": {
+                "id": "ci-atm4909",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATM4909",
+                "name_en": "Consult department or instructor before registering for ATM4909"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "code": "ATM4910",
+              "consent": {
+                "id": "ci-atm4910",
+                "name_th": "ปรึกษาสาขาวิชาหรือผู้สอนก่อนลงทะเบียน ATM4910",
+                "name_en": "Consult department or instructor before registering for ATM4910"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-adaptation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "BIO1105"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "CMS1103"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-foreign",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-civic",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "BIO1106"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "CMS1104"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "PHY1105"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATF2003"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATH2203"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATS2301"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "ATS2302"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH1003"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY1106"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATM2301"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATF3005"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATS2103"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATS2303"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "ATS3804"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "language",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SDM2002"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATF3006"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATM3601"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATM3606"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATS3103"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "ATS3803"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATM3604"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATM3608"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATM4303"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "ATM4909"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "capstone",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "วิชาเลือกเสรีไม่รวมวิชาที่ห้ามนักศึกษาคณะวิทยาศาสตร์ลงทะเบียน และ PHY3308/PHY4401 ที่ยังยืนยันบุพวิชาไม่ได้",
+              "en": "Free electives exclude courses prohibited for Science students and PHY3308/PHY4401 while their prerequisites remain unresolved."
+            },
+            {
+              "th": "รองรับกลุ่มการผลิตพืชและการจัดการศัตรูพืช กลุ่มการผลิตสัตว์ยังรอคำชี้แจงบุพวิชา ATH4201",
+              "en": "Plant Production and Pest Management are supported. Animal Production awaits clarification of ATH4201 prerequisites."
+            },
+            {
+              "th": "แผนใช้เงื่อนไข มร.30 เพิ่มเติม รวม MTH1101 สำหรับ PHY1105 และต้องผ่าน PHY1105 ก่อน PHY1106 วิชาเตรียมที่เข้าเกณฑ์นับในวิชาเลือกเสรีได้",
+              "en": "The plan also meets registrar prerequisites: MTH1101 for PHY1105, then PHY1105 before PHY1106. Eligible preparatory courses can count as free electives."
+            },
+            {
+              "th": "เลือกได้ว่าจะนับ ATS4901–ATS4902 เป็นวิชาเอกเลือกหรือวิชาเลือกเสรี ต้องเรียนคู่นี้ร่วมกันและปรึกษาผู้สอน หากนับเป็นเลือกเสรีต้องผ่านอย่างน้อย 80 หน่วยกิตหรือได้รับความเห็นชอบจากสาขาวิชา",
+              "en": "Choose whether ATS4901–ATS4902 count as major or free electives. The pair requires co-registration and instructor consultation. The free-elective route also requires80 earned credits or department approval."
+            },
+            {
+              "th": "แผนใช้ ATM4909 ตามรายการวิชาบังคับและตารางอนุญาต หน้า 79 และ 82 ซึ่งตรงกับ มร.30 แทน ATF4909 ที่พิมพ์ไว้ในแผนตัวอย่างหน้า 18",
+              "en": "The plan uses ATM4909 from the compulsory-course and consent tables (pages79,82), corroborated by current MR30, instead of ATF4909 printed in the sample plan on page18."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "courses": []
+}

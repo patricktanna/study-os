@@ -1,0 +1,6230 @@
+{
+  "programmes": [
+    {
+      "id": "central-science-mathematics",
+      "facultyId": "fac-sci",
+      "facultyName_th": "คณะวิทยาศาสตร์",
+      "facultyName_en": "Faculty of Science",
+      "name_th": "คณิตศาสตร์",
+      "name_en": "Mathematics",
+      "degree": "B.Sc.",
+      "campus": "central",
+      "totalCredits": 129,
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569,
+        "note": "Verified for 2569 entrants. Two unresolved optional courses are held; no old-cohort equivalence is inferred."
+      },
+      "sources": [
+        {
+          "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ]
+        },
+        {
+          "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+          "pages": [
+            2,
+            7,
+            32,
+            97,
+            126,
+            127,
+            128,
+            137,
+            138,
+            139,
+            158,
+            163
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "id": "A",
+          "name_th": "แผน ก (มีวิชาโท)",
+          "name_en": "Plan A — with a minor",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-foreign",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "ทักษะการปรับตัว",
+                  "name_en": "Adaptability",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ทักษะการเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "การเป็นพลเมืองและจิตอาสา",
+                  "name_en": "Citizenship and volunteering",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core subjects",
+              "category": "CORE",
+              "credits": 24,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  22
+                ]
+              },
+              "children": [
+                {
+                  "id": "core-fixed",
+                  "name_th": "วิชาแกนบังคับ",
+                  "name_en": "Required core courses",
+                  "category": "CORE",
+                  "credits": 21,
+                  "kind": "required",
+                  "codes": [
+                    "BIO1105",
+                    "BIO1106",
+                    "CMS1103",
+                    "CMS1104",
+                    "MTH1101",
+                    "MTH1102",
+                    "PHY1105",
+                    "PHY1106",
+                    "STA2003"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "science-language",
+                  "name_th": "ภาษาสำหรับวิทยาศาสตร์",
+                  "name_en": "Science language",
+                  "category": "CORE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "ENS3101",
+                    "SCI3001",
+                    "ENS4101",
+                    "SCI4001"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      22
+                    ]
+                  },
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาบังคับ",
+              "name_en": "Required major courses",
+              "category": "MAJOR_REQ",
+              "credits": 42,
+              "kind": "required",
+              "codes": [
+                "MTH2001",
+                "MTH2103",
+                "MTH2104",
+                "MTH2106",
+                "MTH2205",
+                "MTH2206",
+                "MTH3204",
+                "MTH3206",
+                "MTH3403",
+                "MTH3407",
+                "MTH4403",
+                "MTH4404",
+                "MTH4903",
+                "MTH4904",
+                "STA2004"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  22,
+                  23,
+                  24
+                ]
+              }
+            },
+            {
+              "id": "major-elective",
+              "name_th": "วิชาบังคับเลือก",
+              "name_en": "Major electives",
+              "category": "MAJOR_ELEC",
+              "credits": 12,
+              "kind": "pool",
+              "codes": [
+                "COS1103",
+                "MTH2201",
+                "MTH2207",
+                "MTH2208",
+                "MTH2604",
+                "MTH2605",
+                "MTH2606",
+                "MTH3105",
+                "MTH3107",
+                "MTH3205",
+                "MTH3207",
+                "MTH3303",
+                "MTH3304",
+                "MTH3306",
+                "MTH3307",
+                "MTH3503",
+                "MTH3506",
+                "MTH3507",
+                "MTH3602",
+                "MTH3603",
+                "MTH3604",
+                "MTH3605",
+                "MTH3606",
+                "MTH3608",
+                "MTH3610",
+                "MTH3611",
+                "MTH4203",
+                "MTH4303",
+                "MTH4304",
+                "MTH4405",
+                "MTH4407",
+                "MTH4408",
+                "MTH4506",
+                "MTH4507",
+                "MTH4607",
+                "MTH4608",
+                "STA3101",
+                "STA3102",
+                "STA4101",
+                "STA4102"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  22,
+                  23,
+                  24
+                ]
+              }
+            },
+            {
+              "id": "minor",
+              "name_th": "วิชาโท",
+              "name_en": "Minor",
+              "category": "MINOR",
+              "credits": 15,
+              "kind": "minor",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  24
+                ]
+              },
+              "excludedMinorIds": [
+                "sci-mathematics"
+              ]
+            },
+            {
+              "id": "free",
+              "name_th": "วิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  2,
+                  7,
+                  32,
+                  97,
+                  126,
+                  137,
+                  138,
+                  139,
+                  158,
+                  163
+                ],
+                "note": "Current registrar faculty/cohort restrictions; also the 2569 degree guide p44 lists GLY/MET/PHY exclusions."
+              },
+              "filter": {
+                "campus": "central",
+                "exclude": [
+                  "AGR1003",
+                  "BIO1001",
+                  "CMS1003",
+                  "CMS1004",
+                  "INT1004",
+                  "SCI1001",
+                  "SCI1002",
+                  "SCI1003",
+                  "STA1003",
+                  "GLY1001",
+                  "GLY1003",
+                  "MET1001",
+                  "MET1003",
+                  "PHY1001",
+                  "PHY1002",
+                  "PHY1003",
+                  "PHY1004",
+                  "PHY1005",
+                  "PHY1006",
+                  "PHY1008",
+                  "MTH1003",
+                  "MTH1103",
+                  "MTH1104",
+                  "MTH1201",
+                  "MTH2002",
+                  "MTH2601",
+                  "PHY2301",
+                  "PHY2407",
+                  "PHY3308",
+                  "PHY4401"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "BIO1106",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  51
+                ]
+              },
+              "prerequisite": {
+                "course": "BIO1105"
+              }
+            },
+            {
+              "code": "CMS1104",
+              "prerequisite": {
+                "course": "CMS1103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  32
+                ],
+                "note": "Current registration table explicitly applies to Science students except Chemistry majors; Mathematics is within this scope."
+              }
+            },
+            {
+              "code": "COS1103",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  55
+                ]
+              },
+              "corequisite": {
+                "course": "COS1101"
+              }
+            },
+            {
+              "code": "MTH1102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "MTH2103",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1102"
+              }
+            },
+            {
+              "code": "MTH2104",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH2106",
+              "prerequisite": {
+                "course": "MTH1102"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  126
+                ]
+              }
+            },
+            {
+              "code": "MTH2605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3105",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH3107",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2106"
+              }
+            },
+            {
+              "code": "MTH3204",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3205",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2205"
+              }
+            },
+            {
+              "code": "MTH3206",
+              "prerequisite": {
+                "course": "MTH2001"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ]
+              }
+            },
+            {
+              "code": "MTH3207",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2001"
+              }
+            },
+            {
+              "code": "MTH3304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2001"
+                  },
+                  {
+                    "course": "MTH2104"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3306",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3303"
+              }
+            },
+            {
+              "code": "MTH3403",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH3407",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2104"
+                  },
+                  {
+                    "course": "MTH2206"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3503",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2106"
+              }
+            },
+            {
+              "code": "MTH3506",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28,
+                  29
+                ],
+                "note": "Conflicting prerequisite definitions. No prerequisite is guessed; faculty confirmation is required before recommendation."
+              },
+              "blockedReason": {
+                "th": "ยังยืนยันบุพวิชาไม่ได้ เนื่องจากเอกสารทางการระบุไม่ตรงกัน ต้องรอคำชี้แจงจากคณะก่อนแนะนำให้ลงทะเบียน",
+                "en": "Official prerequisite definitions conflict. Faculty clarification is needed before this course can be recommended for registration."
+              }
+            },
+            {
+              "code": "MTH3602",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2604"
+              }
+            },
+            {
+              "code": "MTH3604",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2604"
+              }
+            },
+            {
+              "code": "MTH3605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3604"
+              }
+            },
+            {
+              "code": "MTH3606",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3608",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2206"
+                  },
+                  {
+                    "course": "MTH3604"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3610",
+              "prerequisite": {
+                "course": "MTH2206"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ],
+                "note": "Current 2/2569 registration table, printed 26-AUG-26; agrees with 2569 guide pp26/29. Supersedes the disputed Plan A inline MTH2106 entry."
+              }
+            },
+            {
+              "code": "MTH3611",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "STA2003"
+              }
+            },
+            {
+              "code": "MTH4203",
+              "prerequisite": {
+                "course": "MTH3206"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ]
+              }
+            },
+            {
+              "code": "MTH4303",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3303"
+              }
+            },
+            {
+              "code": "MTH4304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH4403",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH4404",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH4405",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH4404"
+              }
+            },
+            {
+              "code": "MTH4407",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3407"
+              }
+            },
+            {
+              "code": "MTH4506",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3107"
+              }
+            },
+            {
+              "code": "MTH4507",
+              "prerequisite": {
+                "course": "MTH3507"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28
+                ]
+              }
+            },
+            {
+              "code": "MTH4607",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28,
+                  29
+                ],
+                "note": "Conflicting prerequisite definitions. No prerequisite is guessed; faculty confirmation is required before recommendation."
+              },
+              "blockedReason": {
+                "th": "ยังยืนยันบุพวิชาไม่ได้ เนื่องจากเอกสารทางการระบุไม่ตรงกัน ต้องรอคำชี้แจงจากคณะก่อนแนะนำให้ลงทะเบียน",
+                "en": "Official prerequisite definitions conflict. Faculty clarification is needed before this course can be recommended for registration."
+              }
+            },
+            {
+              "code": "MTH4608",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3606"
+              }
+            },
+            {
+              "code": "MTH4903",
+              "prerequisite": {
+                "earnedCredits": 100
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "consent": {
+                "id": "consult-mth4903",
+                "name_th": "ปรึกษาภาควิชาคณิตศาสตร์หรือผู้สอนก่อนลงทะเบียน",
+                "name_en": "Consult the Mathematics department or instructor before registration"
+              }
+            },
+            {
+              "code": "MTH4904",
+              "prerequisite": {
+                "earnedCredits": 100
+              },
+              "consent": {
+                "id": "department-mth4904",
+                "name_th": "ได้รับความเห็นชอบจากภาควิชาคณิตศาสตร์",
+                "name_en": "Mathematics department approval"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              }
+            },
+            {
+              "code": "PHY1105",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              },
+              "corequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "PHY1106",
+              "prerequisite": {
+                "course": "PHY1105"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  138
+                ],
+                "note": "Require the current registration prerequisite; an earlier PHY1105 also satisfies the guide p44 corequisite."
+              }
+            },
+            {
+              "code": "STA3102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA3101"
+              }
+            },
+            {
+              "code": "STA4101",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA3102"
+              }
+            },
+            {
+              "code": "STA4102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA4101"
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "BIO1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "CMS1103",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MTH1101",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "BIO1106",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "CMS1104",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MTH1102",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "PHY1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-adaptation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-foreign",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY1106",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH2001",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH2103",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "science-language",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-civic",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2104",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2106",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2205",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2206",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "STA2003",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH3204",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH3206",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "minor",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "STA2004",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MTH3403",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "minor",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH3407",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH4403",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "minor",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4404",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4903",
+              "credits": 1
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4904",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "minor",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "MTH3506 และ MTH4607 ยังไม่แนะนำให้ลงทะเบียน เพราะเอกสารทางการระบุบุพวิชาไม่ตรงกัน วิชาเลือกอื่นยังเพียงพอสำหรับแผนนี้",
+              "en": "MTH3506 and MTH4607 are unavailable for new registration while official prerequisites conflict. Other verified electives can complete this track."
+            },
+            {
+              "th": "ยังไม่แนะนำ PHY3308 และ PHY4401 เป็นวิชาเลือกเสรี ระหว่างรอคำชี้แจงบุพวิชาจากคณะ ส่วน PHY1103 และ PHY1104 ต้องผ่าน PHY1101 และ PHY1102 ตามลำดับก่อนลงทะเบียน",
+              "en": "PHY3308 and PHY4401 remain unavailable as free electives pending prerequisite clarification. PHY1103 and PHY1104 require prior PHY1101 and PHY1102 respectively."
+            },
+            {
+              "th": "MTH3610 ต้องผ่าน MTH2206 ตามประกาศเปิดสอนภาค 2/2569 และตารางบุพวิชาในคู่มือ 2569",
+              "en": "MTH3610 requires MTH2206 under the current 2/2569 registrar table and the 2569 prerequisite appendix."
+            },
+            {
+              "th": "จัด MTH4903 หลังสะสมครบ 100 หน่วยกิต และต้องปรึกษาภาควิชาหรือผู้สอนก่อนลงทะเบียน MTH4904 ต้องได้รับความเห็นชอบจากภาควิชา",
+              "en": "MTH4903 is placed after 100 earned credits and requires department/instructor consultation. MTH4904 also requires department approval."
+            },
+            {
+              "th": "เลือกวิชาโทสาขาเดียวอย่างน้อย 15 หน่วยกิต ยกเว้นวิชา MTH หากวิชาโทที่เลือกกำหนดมากกว่า 15 หน่วยกิต ต้องเรียนให้ครบตามนั้น",
+              "en": "Choose one subject minor of at least 15 credits, excluding MTH courses. A larger published minor must be completed in full."
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "name_th": "แผน ข (ไม่มีวิชาโท)",
+          "name_en": "Plan B — without a minor",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-foreign",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "ทักษะการปรับตัว",
+                  "name_en": "Adaptability",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ทักษะการเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "การเป็นพลเมืองและจิตอาสา",
+                  "name_en": "Citizenship and volunteering",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core subjects",
+              "category": "CORE",
+              "credits": 24,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  22
+                ]
+              },
+              "children": [
+                {
+                  "id": "core-fixed",
+                  "name_th": "วิชาแกนบังคับ",
+                  "name_en": "Required core courses",
+                  "category": "CORE",
+                  "credits": 21,
+                  "kind": "required",
+                  "codes": [
+                    "BIO1105",
+                    "BIO1106",
+                    "CMS1103",
+                    "CMS1104",
+                    "MTH1101",
+                    "MTH1102",
+                    "PHY1105",
+                    "PHY1106",
+                    "STA2003"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "science-language",
+                  "name_th": "ภาษาสำหรับวิทยาศาสตร์",
+                  "name_en": "Science language",
+                  "category": "CORE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "ENS3101",
+                    "SCI3001",
+                    "ENS4101",
+                    "SCI4001"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      22
+                    ]
+                  },
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาบังคับ",
+              "name_en": "Required major courses",
+              "category": "MAJOR_REQ",
+              "credits": 57,
+              "kind": "required",
+              "codes": [
+                "MTH2001",
+                "MTH2201",
+                "MTH2103",
+                "MTH2104",
+                "MTH2106",
+                "MTH2205",
+                "MTH2206",
+                "MTH3105",
+                "MTH3107",
+                "MTH3204",
+                "MTH3206",
+                "MTH3304",
+                "MTH3403",
+                "MTH3407",
+                "MTH4203",
+                "MTH4403",
+                "MTH4404",
+                "MTH4903",
+                "MTH4904",
+                "STA2004"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  25,
+                  26
+                ]
+              }
+            },
+            {
+              "id": "major-elective",
+              "name_th": "วิชาบังคับเลือก",
+              "name_en": "Major electives",
+              "category": "MAJOR_ELEC",
+              "credits": 12,
+              "kind": "pool",
+              "codes": [
+                "COS1103",
+                "MTH2207",
+                "MTH2208",
+                "MTH2604",
+                "MTH2605",
+                "MTH2606",
+                "MTH3205",
+                "MTH3207",
+                "MTH3303",
+                "MTH3306",
+                "MTH3307",
+                "MTH3503",
+                "MTH3506",
+                "MTH3507",
+                "MTH3602",
+                "MTH3603",
+                "MTH3604",
+                "MTH3605",
+                "MTH3606",
+                "MTH3608",
+                "MTH3610",
+                "MTH3611",
+                "MTH4303",
+                "MTH4304",
+                "MTH4405",
+                "MTH4407",
+                "MTH4408",
+                "MTH4506",
+                "MTH4507",
+                "MTH4607",
+                "MTH4608",
+                "STA3101",
+                "STA3102",
+                "STA4101",
+                "STA4102"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  25,
+                  26
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "วิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  2,
+                  7,
+                  32,
+                  97,
+                  126,
+                  137,
+                  138,
+                  139,
+                  158,
+                  163
+                ],
+                "note": "Current registrar faculty/cohort restrictions; also the 2569 degree guide p44 lists GLY/MET/PHY exclusions."
+              },
+              "filter": {
+                "campus": "central",
+                "exclude": [
+                  "AGR1003",
+                  "BIO1001",
+                  "CMS1003",
+                  "CMS1004",
+                  "INT1004",
+                  "SCI1001",
+                  "SCI1002",
+                  "SCI1003",
+                  "STA1003",
+                  "GLY1001",
+                  "GLY1003",
+                  "MET1001",
+                  "MET1003",
+                  "PHY1001",
+                  "PHY1002",
+                  "PHY1003",
+                  "PHY1004",
+                  "PHY1005",
+                  "PHY1006",
+                  "PHY1008",
+                  "MTH1003",
+                  "MTH1103",
+                  "MTH1104",
+                  "MTH1201",
+                  "MTH2002",
+                  "MTH2601",
+                  "PHY2301",
+                  "PHY2407",
+                  "PHY3308",
+                  "PHY4401"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "BIO1106",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  51
+                ]
+              },
+              "prerequisite": {
+                "course": "BIO1105"
+              }
+            },
+            {
+              "code": "CMS1104",
+              "prerequisite": {
+                "course": "CMS1103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  32
+                ],
+                "note": "Current registration table explicitly applies to Science students except Chemistry majors; Mathematics is within this scope."
+              }
+            },
+            {
+              "code": "COS1103",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  55
+                ]
+              },
+              "corequisite": {
+                "course": "COS1101"
+              }
+            },
+            {
+              "code": "MTH1102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "MTH2103",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1102"
+              }
+            },
+            {
+              "code": "MTH2104",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH2106",
+              "prerequisite": {
+                "course": "MTH1102"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  126
+                ]
+              }
+            },
+            {
+              "code": "MTH2605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3105",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH3107",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2106"
+              }
+            },
+            {
+              "code": "MTH3204",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3205",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2205"
+              }
+            },
+            {
+              "code": "MTH3206",
+              "prerequisite": {
+                "course": "MTH2001"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ]
+              }
+            },
+            {
+              "code": "MTH3207",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2001"
+              }
+            },
+            {
+              "code": "MTH3304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2001"
+                  },
+                  {
+                    "course": "MTH2104"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3306",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3303"
+              }
+            },
+            {
+              "code": "MTH3403",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH3407",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2104"
+                  },
+                  {
+                    "course": "MTH2206"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3503",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2106"
+              }
+            },
+            {
+              "code": "MTH3506",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28,
+                  29
+                ],
+                "note": "Conflicting prerequisite definitions. No prerequisite is guessed; faculty confirmation is required before recommendation."
+              },
+              "blockedReason": {
+                "th": "ยังยืนยันบุพวิชาไม่ได้ เนื่องจากเอกสารทางการระบุไม่ตรงกัน ต้องรอคำชี้แจงจากคณะก่อนแนะนำให้ลงทะเบียน",
+                "en": "Official prerequisite definitions conflict. Faculty clarification is needed before this course can be recommended for registration."
+              }
+            },
+            {
+              "code": "MTH3602",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2604"
+              }
+            },
+            {
+              "code": "MTH3604",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2604"
+              }
+            },
+            {
+              "code": "MTH3605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3604"
+              }
+            },
+            {
+              "code": "MTH3606",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3608",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2206"
+                  },
+                  {
+                    "course": "MTH3604"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3610",
+              "prerequisite": {
+                "course": "MTH2206"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ],
+                "note": "Current 2/2569 registration table, printed 26-AUG-26; agrees with 2569 guide pp26/29. Supersedes the disputed Plan A inline MTH2106 entry."
+              }
+            },
+            {
+              "code": "MTH3611",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "STA2003"
+              }
+            },
+            {
+              "code": "MTH4203",
+              "prerequisite": {
+                "course": "MTH3206"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ]
+              }
+            },
+            {
+              "code": "MTH4303",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3303"
+              }
+            },
+            {
+              "code": "MTH4304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH4403",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH4404",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH4405",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH4404"
+              }
+            },
+            {
+              "code": "MTH4407",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3407"
+              }
+            },
+            {
+              "code": "MTH4506",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3107"
+              }
+            },
+            {
+              "code": "MTH4507",
+              "prerequisite": {
+                "course": "MTH3507"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28
+                ]
+              }
+            },
+            {
+              "code": "MTH4607",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28,
+                  29
+                ],
+                "note": "Conflicting prerequisite definitions. No prerequisite is guessed; faculty confirmation is required before recommendation."
+              },
+              "blockedReason": {
+                "th": "ยังยืนยันบุพวิชาไม่ได้ เนื่องจากเอกสารทางการระบุไม่ตรงกัน ต้องรอคำชี้แจงจากคณะก่อนแนะนำให้ลงทะเบียน",
+                "en": "Official prerequisite definitions conflict. Faculty clarification is needed before this course can be recommended for registration."
+              }
+            },
+            {
+              "code": "MTH4608",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3606"
+              }
+            },
+            {
+              "code": "MTH4903",
+              "prerequisite": {
+                "earnedCredits": 100
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "consent": {
+                "id": "consult-mth4903",
+                "name_th": "ปรึกษาภาควิชาคณิตศาสตร์หรือผู้สอนก่อนลงทะเบียน",
+                "name_en": "Consult the Mathematics department or instructor before registration"
+              }
+            },
+            {
+              "code": "MTH4904",
+              "prerequisite": {
+                "earnedCredits": 100
+              },
+              "consent": {
+                "id": "department-mth4904",
+                "name_th": "ได้รับความเห็นชอบจากภาควิชาคณิตศาสตร์",
+                "name_en": "Mathematics department approval"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              }
+            },
+            {
+              "code": "PHY1105",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              },
+              "corequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "PHY1106",
+              "prerequisite": {
+                "course": "PHY1105"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  138
+                ],
+                "note": "Require the current registration prerequisite; an earlier PHY1105 also satisfies the guide p44 corequisite."
+              }
+            },
+            {
+              "code": "STA3102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA3101"
+              }
+            },
+            {
+              "code": "STA4101",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA3102"
+              }
+            },
+            {
+              "code": "STA4102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA4101"
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "BIO1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "CMS1103",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MTH1101",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "BIO1106",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "CMS1104",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MTH1102",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "PHY1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-adaptation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-foreign",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY1106",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH2001",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH2103",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "science-language",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-civic",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2104",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2106",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2201",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2206",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "STA2003",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH2205",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH3204",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH3206",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "STA2004",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MTH3105",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MTH3304",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MTH3403",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH3107",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH3407",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH4203",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4403",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4404",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4903",
+              "credits": 1
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4904",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "MTH3506 และ MTH4607 ยังไม่แนะนำให้ลงทะเบียน เพราะเอกสารทางการระบุบุพวิชาไม่ตรงกัน วิชาเลือกอื่นยังเพียงพอสำหรับแผนนี้",
+              "en": "MTH3506 and MTH4607 are unavailable for new registration while official prerequisites conflict. Other verified electives can complete this track."
+            },
+            {
+              "th": "ยังไม่แนะนำ PHY3308 และ PHY4401 เป็นวิชาเลือกเสรี ระหว่างรอคำชี้แจงบุพวิชาจากคณะ ส่วน PHY1103 และ PHY1104 ต้องผ่าน PHY1101 และ PHY1102 ตามลำดับก่อนลงทะเบียน",
+              "en": "PHY3308 and PHY4401 remain unavailable as free electives pending prerequisite clarification. PHY1103 and PHY1104 require prior PHY1101 and PHY1102 respectively."
+            },
+            {
+              "th": "MTH3610 ต้องผ่าน MTH2206 ตามประกาศเปิดสอนภาค 2/2569 และตารางบุพวิชาในคู่มือ 2569",
+              "en": "MTH3610 requires MTH2206 under the current 2/2569 registrar table and the 2569 prerequisite appendix."
+            },
+            {
+              "th": "จัด MTH4903 หลังสะสมครบ 100 หน่วยกิต และต้องปรึกษาภาควิชาหรือผู้สอนก่อนลงทะเบียน MTH4904 ต้องได้รับความเห็นชอบจากภาควิชา",
+              "en": "MTH4903 is placed after 100 earned credits and requires department/instructor consultation. MTH4904 also requires department approval."
+            }
+          ]
+        },
+        {
+          "id": "C",
+          "name_th": "แผน ค (ไม่มีวิชาโท)",
+          "name_en": "Plan C — without a minor",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-foreign",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "ทักษะการปรับตัว",
+                  "name_en": "Adaptability",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ทักษะการเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "การเป็นพลเมืองและจิตอาสา",
+                  "name_en": "Citizenship and volunteering",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core subjects",
+              "category": "CORE",
+              "credits": 24,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  22
+                ]
+              },
+              "children": [
+                {
+                  "id": "core-fixed",
+                  "name_th": "วิชาแกนบังคับ",
+                  "name_en": "Required core courses",
+                  "category": "CORE",
+                  "credits": 21,
+                  "kind": "required",
+                  "codes": [
+                    "BIO1105",
+                    "BIO1106",
+                    "CMS1103",
+                    "CMS1104",
+                    "MTH1101",
+                    "MTH1102",
+                    "PHY1105",
+                    "PHY1106",
+                    "STA2003"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "science-language",
+                  "name_th": "ภาษาสำหรับวิทยาศาสตร์",
+                  "name_en": "Science language",
+                  "category": "CORE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "ENS3101",
+                    "SCI3001",
+                    "ENS4101",
+                    "SCI4001"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      22
+                    ]
+                  },
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาบังคับ",
+              "name_en": "Required major courses",
+              "category": "MAJOR_REQ",
+              "credits": 60,
+              "kind": "required",
+              "codes": [
+                "MTH2001",
+                "MTH2103",
+                "MTH2104",
+                "MTH2106",
+                "MTH2205",
+                "MTH2206",
+                "MTH2604",
+                "MTH2605",
+                "MTH3204",
+                "MTH3206",
+                "MTH3407",
+                "MTH3604",
+                "MTH3606",
+                "MTH3608",
+                "MTH3610",
+                "MTH3611",
+                "MTH4403",
+                "MTH4404",
+                "MTH4903",
+                "MTH4904",
+                "STA2004"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  27,
+                  28
+                ]
+              }
+            },
+            {
+              "id": "major-elective",
+              "name_th": "วิชาบังคับเลือก",
+              "name_en": "Major electives",
+              "category": "MAJOR_ELEC",
+              "credits": 9,
+              "kind": "pool",
+              "codes": [
+                "COS1103",
+                "MTH2201",
+                "MTH2207",
+                "MTH2208",
+                "MTH2606",
+                "MTH3105",
+                "MTH3107",
+                "MTH3205",
+                "MTH3207",
+                "MTH3303",
+                "MTH3304",
+                "MTH3306",
+                "MTH3307",
+                "MTH3403",
+                "MTH3503",
+                "MTH3506",
+                "MTH3507",
+                "MTH3602",
+                "MTH3603",
+                "MTH3605",
+                "MTH4203",
+                "MTH4303",
+                "MTH4304",
+                "MTH4405",
+                "MTH4407",
+                "MTH4408",
+                "MTH4506",
+                "MTH4507",
+                "MTH4607",
+                "MTH4608",
+                "STA3101",
+                "STA3102",
+                "STA4101",
+                "STA4102"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  27,
+                  28
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "วิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  2,
+                  7,
+                  32,
+                  97,
+                  126,
+                  137,
+                  138,
+                  139,
+                  158,
+                  163
+                ],
+                "note": "Current registrar faculty/cohort restrictions; also the 2569 degree guide p44 lists GLY/MET/PHY exclusions."
+              },
+              "filter": {
+                "campus": "central",
+                "exclude": [
+                  "AGR1003",
+                  "BIO1001",
+                  "CMS1003",
+                  "CMS1004",
+                  "INT1004",
+                  "SCI1001",
+                  "SCI1002",
+                  "SCI1003",
+                  "STA1003",
+                  "GLY1001",
+                  "GLY1003",
+                  "MET1001",
+                  "MET1003",
+                  "PHY1001",
+                  "PHY1002",
+                  "PHY1003",
+                  "PHY1004",
+                  "PHY1005",
+                  "PHY1006",
+                  "PHY1008",
+                  "MTH1003",
+                  "MTH1103",
+                  "MTH1104",
+                  "MTH1201",
+                  "MTH2002",
+                  "MTH2601",
+                  "PHY2301",
+                  "PHY2407",
+                  "PHY3308",
+                  "PHY4401"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "BIO1106",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  51
+                ]
+              },
+              "prerequisite": {
+                "course": "BIO1105"
+              }
+            },
+            {
+              "code": "CMS1104",
+              "prerequisite": {
+                "course": "CMS1103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  32
+                ],
+                "note": "Current registration table explicitly applies to Science students except Chemistry majors; Mathematics is within this scope."
+              }
+            },
+            {
+              "code": "COS1103",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  55
+                ]
+              },
+              "corequisite": {
+                "course": "COS1101"
+              }
+            },
+            {
+              "code": "MTH1102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "MTH2103",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1102"
+              }
+            },
+            {
+              "code": "MTH2104",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH2106",
+              "prerequisite": {
+                "course": "MTH1102"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  126
+                ]
+              }
+            },
+            {
+              "code": "MTH2605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3105",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH3107",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2106"
+              }
+            },
+            {
+              "code": "MTH3204",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3205",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2205"
+              }
+            },
+            {
+              "code": "MTH3206",
+              "prerequisite": {
+                "course": "MTH2001"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ]
+              }
+            },
+            {
+              "code": "MTH3207",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2001"
+              }
+            },
+            {
+              "code": "MTH3304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2001"
+                  },
+                  {
+                    "course": "MTH2104"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3306",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3303"
+              }
+            },
+            {
+              "code": "MTH3403",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH3407",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2104"
+                  },
+                  {
+                    "course": "MTH2206"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3503",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2106"
+              }
+            },
+            {
+              "code": "MTH3506",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28,
+                  29
+                ],
+                "note": "Conflicting prerequisite definitions. No prerequisite is guessed; faculty confirmation is required before recommendation."
+              },
+              "blockedReason": {
+                "th": "ยังยืนยันบุพวิชาไม่ได้ เนื่องจากเอกสารทางการระบุไม่ตรงกัน ต้องรอคำชี้แจงจากคณะก่อนแนะนำให้ลงทะเบียน",
+                "en": "Official prerequisite definitions conflict. Faculty clarification is needed before this course can be recommended for registration."
+              }
+            },
+            {
+              "code": "MTH3602",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2604"
+              }
+            },
+            {
+              "code": "MTH3604",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2604"
+              }
+            },
+            {
+              "code": "MTH3605",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3604"
+              }
+            },
+            {
+              "code": "MTH3606",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2206"
+              }
+            },
+            {
+              "code": "MTH3608",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH2206"
+                  },
+                  {
+                    "course": "MTH3604"
+                  }
+                ]
+              }
+            },
+            {
+              "code": "MTH3610",
+              "prerequisite": {
+                "course": "MTH2206"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ],
+                "note": "Current 2/2569 registration table, printed 26-AUG-26; agrees with 2569 guide pp26/29. Supersedes the disputed Plan A inline MTH2106 entry."
+              }
+            },
+            {
+              "code": "MTH3611",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "STA2003"
+              }
+            },
+            {
+              "code": "MTH4203",
+              "prerequisite": {
+                "course": "MTH3206"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  127
+                ]
+              }
+            },
+            {
+              "code": "MTH4303",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3303"
+              }
+            },
+            {
+              "code": "MTH4304",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2103"
+              }
+            },
+            {
+              "code": "MTH4403",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH4404",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH2104"
+              }
+            },
+            {
+              "code": "MTH4405",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH4404"
+              }
+            },
+            {
+              "code": "MTH4407",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3407"
+              }
+            },
+            {
+              "code": "MTH4506",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3107"
+              }
+            },
+            {
+              "code": "MTH4507",
+              "prerequisite": {
+                "course": "MTH3507"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28
+                ]
+              }
+            },
+            {
+              "code": "MTH4607",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  23,
+                  26,
+                  28,
+                  29
+                ],
+                "note": "Conflicting prerequisite definitions. No prerequisite is guessed; faculty confirmation is required before recommendation."
+              },
+              "blockedReason": {
+                "th": "ยังยืนยันบุพวิชาไม่ได้ เนื่องจากเอกสารทางการระบุไม่ตรงกัน ต้องรอคำชี้แจงจากคณะก่อนแนะนำให้ลงทะเบียน",
+                "en": "Official prerequisite definitions conflict. Faculty clarification is needed before this course can be recommended for registration."
+              }
+            },
+            {
+              "code": "MTH4608",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH3606"
+              }
+            },
+            {
+              "code": "MTH4903",
+              "prerequisite": {
+                "earnedCredits": 100
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "consent": {
+                "id": "consult-mth4903",
+                "name_th": "ปรึกษาภาควิชาคณิตศาสตร์หรือผู้สอนก่อนลงทะเบียน",
+                "name_en": "Consult the Mathematics department or instructor before registration"
+              }
+            },
+            {
+              "code": "MTH4904",
+              "prerequisite": {
+                "earnedCredits": 100
+              },
+              "consent": {
+                "id": "department-mth4904",
+                "name_th": "ได้รับความเห็นชอบจากภาควิชาคณิตศาสตร์",
+                "name_en": "Mathematics department approval"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              }
+            },
+            {
+              "code": "PHY1105",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              },
+              "corequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "PHY1106",
+              "prerequisite": {
+                "course": "PHY1105"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  138
+                ],
+                "note": "Require the current registration prerequisite; an earlier PHY1105 also satisfies the guide p44 corequisite."
+              }
+            },
+            {
+              "code": "STA3102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA3101"
+              }
+            },
+            {
+              "code": "STA4101",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA3102"
+              }
+            },
+            {
+              "code": "STA4102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  34
+                ]
+              },
+              "prerequisite": {
+                "course": "STA4101"
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "BIO1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "CMS1103",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MTH1101",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "BIO1106",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "CMS1104",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MTH1102",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "PHY1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-adaptation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-foreign",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY1106",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH2001",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH2103",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "science-language",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-civic",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2106",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2206",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2604",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2205",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "STA2003",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH2104",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH2605",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MTH3604",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "STA2004",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MTH3606",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MTH3608",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MTH3610",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH3204",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH3206",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MTH3611",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH3407",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4403",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4404",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4903",
+              "credits": 1
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MTH4904",
+              "credits": 2
+            }
+          ],
+          "notes": [
+            {
+              "th": "MTH3506 และ MTH4607 ยังไม่แนะนำให้ลงทะเบียน เพราะเอกสารทางการระบุบุพวิชาไม่ตรงกัน วิชาเลือกอื่นยังเพียงพอสำหรับแผนนี้",
+              "en": "MTH3506 and MTH4607 are unavailable for new registration while official prerequisites conflict. Other verified electives can complete this track."
+            },
+            {
+              "th": "ยังไม่แนะนำ PHY3308 และ PHY4401 เป็นวิชาเลือกเสรี ระหว่างรอคำชี้แจงบุพวิชาจากคณะ ส่วน PHY1103 และ PHY1104 ต้องผ่าน PHY1101 และ PHY1102 ตามลำดับก่อนลงทะเบียน",
+              "en": "PHY3308 and PHY4401 remain unavailable as free electives pending prerequisite clarification. PHY1103 and PHY1104 require prior PHY1101 and PHY1102 respectively."
+            },
+            {
+              "th": "MTH3610 ต้องผ่าน MTH2206 ตามประกาศเปิดสอนภาค 2/2569 และตารางบุพวิชาในคู่มือ 2569",
+              "en": "MTH3610 requires MTH2206 under the current 2/2569 registrar table and the 2569 prerequisite appendix."
+            },
+            {
+              "th": "จัด MTH4903 หลังสะสมครบ 100 หน่วยกิต และต้องปรึกษาภาควิชาหรือผู้สอนก่อนลงทะเบียน MTH4904 ต้องได้รับความเห็นชอบจากภาควิชา",
+              "en": "MTH4903 is placed after 100 earned credits and requires department/instructor consultation. MTH4904 also requires department approval."
+            },
+            {
+              "th": "จัด MTH2605 หลัง MTH2206 ตามบุพวิชา แทนการเรียนภาคเดียวกันในแผนตัวอย่าง",
+              "en": "MTH2605 follows MTH2206 rather than sharing its semester in the printed example."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-science-physics",
+      "facultyId": "fac-sci",
+      "facultyName_th": "คณะวิทยาศาสตร์",
+      "facultyName_en": "Faculty of Science",
+      "name_th": "ฟิสิกส์",
+      "name_en": "Physics",
+      "degree": "B.Sc.",
+      "campus": "central",
+      "totalCredits": 129,
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569,
+        "curriculumYear": 2565,
+        "note": "Verified2569 entrants using the approved2565 curriculum. Current-cohort course descriptions and conservative after-lecture lab timing are applied; no legacy credit-transfer equivalence is inferred."
+      },
+      "sources": [
+        {
+          "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+          "pages": [
+            8,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+          "pages": [
+            4,
+            26,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61
+          ]
+        },
+        {
+          "url": "https://www.ru.ac.th/th/download/MR-30-157.pdf",
+          "pages": [
+            112,
+            113
+          ],
+          "note": "Historical evidence of mutually exclusive cohort applicability only."
+        },
+        {
+          "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+          "pages": [
+            2,
+            7,
+            32,
+            68,
+            97,
+            126,
+            137,
+            138,
+            139,
+            140,
+            141,
+            158,
+            163
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "id": "standard",
+          "name_th": "หลักสูตรฟิสิกส์",
+          "name_en": "Physics programme",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-foreign",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "ทักษะการปรับตัว",
+                  "name_en": "Adaptability",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ทักษะการเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "การเป็นพลเมืองและจิตอาสา",
+                  "name_en": "Citizenship and volunteering",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      40,
+                      41
+                    ]
+                  }
+                }
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  40,
+                  41
+                ]
+              }
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core subjects",
+              "category": "CORE",
+              "credits": 28,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  41
+                ]
+              },
+              "children": [
+                {
+                  "id": "core-fixed",
+                  "name_th": "วิชาแกนบังคับ",
+                  "name_en": "Required core courses",
+                  "category": "CORE",
+                  "credits": 25,
+                  "kind": "required",
+                  "codes": [
+                    "BIO1105",
+                    "BIO1106",
+                    "CMS1103",
+                    "CMS1104",
+                    "MTH1101",
+                    "MTH1102",
+                    "MTH2103",
+                    "PHY1101",
+                    "PHY1102",
+                    "PHY1103",
+                    "PHY1104"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      41
+                    ]
+                  }
+                },
+                {
+                  "id": "science-language",
+                  "name_th": "ภาษาสำหรับวิทยาศาสตร์",
+                  "name_en": "Science language",
+                  "category": "CORE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "ENG1001",
+                    "ENG1002",
+                    "ENS3101",
+                    "SCI3001",
+                    "ENS4101",
+                    "SCI4001"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                    "pages": [
+                      41
+                    ]
+                  },
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาบังคับ",
+              "name_en": "Required major courses",
+              "category": "MAJOR_REQ",
+              "credits": 38,
+              "kind": "required",
+              "codes": [
+                "MTH2106",
+                "PHY2201",
+                "PHY2302",
+                "PHY2304",
+                "PHY2401",
+                "PHY2307",
+                "PHY2601",
+                "PHY3209",
+                "PHY3407",
+                "PHY3501",
+                "PHY3508",
+                "PHY3901",
+                "PHY4900",
+                "PHY4906",
+                "PHY4907"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  41,
+                  42
+                ]
+              }
+            },
+            {
+              "id": "major-elective",
+              "name_th": "วิชาบังคับเลือก",
+              "name_en": "Major electives",
+              "category": "MAJOR_ELEC",
+              "credits": 27,
+              "kind": "pool",
+              "codes": [
+                "GLY1103",
+                "GLY2101",
+                "MET2101",
+                "PHY1401",
+                "PHY2101",
+                "PHY2303",
+                "PHY2308",
+                "PHY2402",
+                "PHY2404",
+                "PHY2701",
+                "PHY2702",
+                "PHY3101",
+                "PHY3204",
+                "PHY3301",
+                "PHY3305",
+                "PHY3306",
+                "PHY3308",
+                "PHY3502",
+                "PHY3503",
+                "PHY3601",
+                "PHY3602",
+                "PHY3603",
+                "PHY3604",
+                "PHY3605",
+                "PHY3606",
+                "PHY3607",
+                "PHY3801",
+                "PHY4201",
+                "PHY4302",
+                "PHY4304",
+                "PHY4401",
+                "PHY4402",
+                "PHY4409",
+                "PHY4503",
+                "PHY4504",
+                "PHY4509",
+                "PHY4601",
+                "PHY4603",
+                "PHY4801",
+                "PHY4803",
+                "PHY4804",
+                "PHY4809",
+                "PHY4905"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  42,
+                  43
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "วิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  2,
+                  7,
+                  32,
+                  68,
+                  97,
+                  126,
+                  137,
+                  138,
+                  139,
+                  140,
+                  141,
+                  158,
+                  163
+                ],
+                "note": "Current faculty/cohort restrictions, plus the Physics and Science exclusions in guide p44–45."
+              },
+              "filter": {
+                "campus": "central",
+                "exclude": [
+                  "AGR1003",
+                  "BIO1001",
+                  "CMS1003",
+                  "CMS1004",
+                  "ENG1001",
+                  "ENG1002",
+                  "GLY1001",
+                  "GLY1003",
+                  "INT1004",
+                  "MET1001",
+                  "MET1003",
+                  "MTH1103",
+                  "MTH1104",
+                  "MTH1201",
+                  "MTH2002",
+                  "PHY1001",
+                  "PHY1002",
+                  "PHY1003",
+                  "PHY1004",
+                  "PHY1005",
+                  "PHY1006",
+                  "PHY1008",
+                  "PHY1105",
+                  "PHY1106",
+                  "PHY2301",
+                  "PHY2306",
+                  "PHY2407",
+                  "PHY3202",
+                  "PHY3302",
+                  "PHY3308",
+                  "PHY3406",
+                  "PHY3900",
+                  "PHY4401",
+                  "PHY4501",
+                  "PHY4503",
+                  "PHY4508",
+                  "SCI1001",
+                  "SCI1002",
+                  "SCI1003",
+                  "STA1003"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "BIO1106",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  51
+                ]
+              },
+              "prerequisite": {
+                "course": "BIO1105"
+              }
+            },
+            {
+              "code": "CMS1104",
+              "prerequisite": {
+                "course": "CMS1103"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  32
+                ],
+                "note": "Current registration table explicitly applies to Science students except Chemistry majors; Mathematics is within this scope."
+              }
+            },
+            {
+              "code": "ENG1001",
+              "blockedReason": {
+                "th": "มร.30 ปัจจุบันจำกัดรายวิชานี้สำหรับนักศึกษารุ่นเก่า ยังไม่ให้เลือกสำหรับผู้เข้าเรียน 2569",
+                "en": "The current registrar explicitly limits this course to older entrants; it is unavailable for2569 entrants."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  68
+                ]
+              }
+            },
+            {
+              "code": "ENG1002",
+              "blockedReason": {
+                "th": "มร.30 ปัจจุบันจำกัดรายวิชานี้สำหรับนักศึกษารุ่นเก่า ยังไม่ให้เลือกสำหรับผู้เข้าเรียน 2569",
+                "en": "The current registrar explicitly limits this course to older entrants; it is unavailable for2569 entrants."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  68
+                ]
+              }
+            },
+            {
+              "code": "MTH1102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "MTH2103",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  29
+                ]
+              },
+              "prerequisite": {
+                "course": "MTH1102"
+              }
+            },
+            {
+              "code": "MTH2106",
+              "prerequisite": {
+                "course": "MTH1102"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  126
+                ]
+              }
+            },
+            {
+              "code": "PHY1101",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              },
+              "corequisite": {
+                "course": "MTH1101"
+              }
+            },
+            {
+              "code": "PHY1102",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              },
+              "prerequisite": {
+                "course": "PHY1101"
+              }
+            },
+            {
+              "code": "PHY1103",
+              "prerequisite": {
+                "course": "PHY1101"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  138
+                ],
+                "note": "Current 2569 entrants: require prior PHY1101. Approved 2565 Physics curriculum http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf PDF44–45 explicitly names only PHY1101/PHY1102 for these labs (CR); official 1/2557 register https://www.ru.ac.th/th/download/MR-30-157.pdf PDF112–113 proves the comma-list old codes apply to mutually exclusive cohorts49–51/52–54. Prior completion satisfies both the current registrar PR timing and curriculum CR. No legacy credit-transfer equivalence is inferred."
+              }
+            },
+            {
+              "code": "PHY1104",
+              "prerequisite": {
+                "course": "PHY1102"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  138
+                ],
+                "note": "Current 2569 entrants: require prior PHY1102. Approved 2565 Physics curriculum http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf PDF44–45 explicitly names only PHY1101/PHY1102 for these labs (CR); official 1/2557 register https://www.ru.ac.th/th/download/MR-30-157.pdf PDF112–113 proves the comma-list old codes apply to mutually exclusive cohorts49–51/52–54. Prior completion satisfies both the current registrar PR timing and curriculum CR. No legacy credit-transfer equivalence is inferred."
+              }
+            },
+            {
+              "code": "PHY2101",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "PHY1101"
+                  },
+                  {
+                    "course": "PHY1102"
+                  },
+                  {
+                    "course": "STA2003"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2201",
+              "prerequisite": {
+                "course": "PHY1101"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2302",
+              "prerequisite": {
+                "course": "PHY1102"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2303",
+              "prerequisite": {
+                "course": "PHY2302"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2304",
+              "corequisite": {
+                "course": "PHY2302"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2308",
+              "prerequisite": {
+                "course": "PHY2303"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2401",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH1102"
+                  },
+                  {
+                    "course": "PHY1102"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2402",
+              "prerequisite": {
+                "course": "PHY2401"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2404",
+              "prerequisite": {
+                "course": "PHY1102"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2601",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH1102"
+                  },
+                  {
+                    "course": "PHY1101"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2701",
+              "prerequisite": {
+                "course": "PHY1102"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY2702",
+              "prerequisite": {
+                "course": "PHY1102"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY3204",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "PHY2201"
+                  },
+                  {
+                    "course": "MTH2106"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY3209",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "PHY1102"
+                  },
+                  {
+                    "course": "MTH2103"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY3306",
+              "prerequisite": {
+                "course": "PHY3305"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  44
+                ]
+              }
+            },
+            {
+              "code": "PHY3308",
+              "blockedReason": {
+                "th": "เอกสารหลักสูตรยังระบุบุพวิชา PHY2301 ซึ่งสงวนให้ผู้เข้าเรียนรุ่นเก่า จึงรอคำชี้แจงก่อนแนะนำสำหรับรุ่น 2569",
+                "en": "The published prerequisite still names PHY2301, restricted to older entrants. Current-cohort prerequisite clarification is required."
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  52
+                ],
+                "note": "PHY2307 is explicitly labelled (PHY2301) on PDF48, but the prerequisite in this course description still names PHY2301. No automatic substitution is made."
+              }
+            },
+            {
+              "code": "PHY3407",
+              "prerequisite": {
+                "course": "PHY1101"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY3501",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "PHY2201"
+                  },
+                  {
+                    "course": "PHY2401"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY3502",
+              "prerequisite": {
+                "course": "PHY1102"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY3503",
+              "prerequisite": {
+                "course": "GLY1103"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY3508",
+              "prerequisite": {
+                "course": "PHY3501"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY3601",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "MTH1102"
+                  },
+                  {
+                    "course": "PHY1102"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY3801",
+              "prerequisite": {
+                "course": "PHY3501"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY3901",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "PHY3407"
+                  },
+                  {
+                    "course": "PHY3501"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY4201",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "PHY2201"
+                  },
+                  {
+                    "course": "MTH2106"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY4302",
+              "prerequisite": {
+                "course": "PHY2303"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY4304",
+              "prerequisite": {
+                "course": "PHY4302"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY4401",
+              "blockedReason": {
+                "th": "เอกสารหลักสูตรยังระบุบุพวิชา PHY2301 ซึ่งสงวนให้ผู้เข้าเรียนรุ่นเก่า จึงรอคำชี้แจงก่อนแนะนำสำหรับรุ่น 2569",
+                "en": "The published prerequisite still names PHY2301, restricted to older entrants. Current-cohort prerequisite clarification is required."
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  57
+                ],
+                "note": "PHY2307 is explicitly labelled (PHY2301) on PDF48, but the prerequisite in this course description still names PHY2301. No automatic substitution is made."
+              }
+            },
+            {
+              "code": "PHY4402",
+              "prerequisite": {
+                "course": "PHY3508"
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  57
+                ],
+                "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+              }
+            },
+            {
+              "code": "PHY4503",
+              "blockedReason": {
+                "th": "มร.30 ปัจจุบันจำกัดรายวิชานี้สำหรับนักศึกษารุ่นเก่า ยังไม่ให้เลือกสำหรับผู้เข้าเรียน 2569",
+                "en": "The current registrar explicitly limits this course to older entrants; it is unavailable for2569 entrants."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  140
+                ]
+              }
+            },
+            {
+              "code": "PHY4504",
+              "prerequisite": {
+                "course": "PHY3501"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY4509",
+              "prerequisite": {
+                "course": "PHY3508"
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  58
+                ],
+                "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+              }
+            },
+            {
+              "code": "PHY4603",
+              "prerequisite": {
+                "course": "PHY3508"
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  59
+                ],
+                "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+              }
+            },
+            {
+              "code": "PHY4801",
+              "prerequisite": {
+                "course": "PHY3508"
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  59
+                ],
+                "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+              }
+            },
+            {
+              "code": "PHY4803",
+              "prerequisite": {
+                "course": "PHY3508"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            },
+            {
+              "code": "PHY4900",
+              "prerequisite": {
+                "course": "PHY3508"
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  60
+                ],
+                "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+              }
+            },
+            {
+              "code": "PHY4906",
+              "consent": {
+                "id": "physics-instructor-phy4906",
+                "name_th": "อาจารย์เห็นชอบให้ลงทะเบียน PHY4906",
+                "name_en": "Instructor approved registration for PHY4906"
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  61
+                ]
+              }
+            },
+            {
+              "code": "PHY4907",
+              "consent": {
+                "id": "physics-instructor-phy4907",
+                "name_th": "อาจารย์เห็นชอบให้ลงทะเบียน PHY4907",
+                "name_en": "Instructor approved registration for PHY4907"
+              },
+              "source": {
+                "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+                "pages": [
+                  61
+                ]
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MTH1101",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "PHY1101",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-adaptation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "CMS1103",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MTH1102",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "PHY1102",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-foreign",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "BIO1105",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "CMS1104",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MTH2103",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY1103",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY2201",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "PHY2401",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-civic",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "BIO1106",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MTH2106",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "PHY1104",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "PHY2302",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "PHY2307",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "PHY2601",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "PHY2304",
+              "credits": 1
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "PHY3209",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "PHY3407",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "PHY3501",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "science-language",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "PHY3508",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "PHY3901",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 12
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "PHY4900",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "PHY4907",
+              "credits": 1
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 12
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "PHY4906",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 6
+            }
+          ],
+          "notes": [
+            {
+              "th": "PHY1103 และ PHY1104 ต้องผ่าน PHY1101 และ PHY1102 ตามลำดับก่อนลงทะเบียน รหัสบรรยายเก่าใน มร.30 เป็นเงื่อนไขคนละรุ่นเข้าเรียน",
+              "en": "PHY1103 and PHY1104 follow PHY1101 and PHY1102 respectively. Legacy lecture codes retained in the registrar refer to separate older entry cohorts."
+            },
+            {
+              "th": "PHY4900 และวิชาที่กำหนดกลศาสตร์ควอนตัม 1 ใช้ PHY3508 ตามคำอธิบายรายวิชาหลักสูตร 2565 ซึ่งระบุรหัสเดิม PHY4508 ไว้อย่างชัดเจน",
+              "en": "PHY4900 and the verified quantum-theory prerequisites use PHY3508 under the approved2565 course descriptions, which explicitly identify its former code PHY4508."
+            },
+            {
+              "th": "ยังไม่แนะนำ PHY3308, PHY4401 และ PHY4503 เนื่องจากเงื่อนไขรุ่นเข้าเรียนหรือบุพวิชายังขัดแย้งกัน วิชาเลือกอื่นยังเพียงพอครบ 27 หน่วยกิต",
+              "en": "PHY3308, PHY4401 and PHY4503 remain unavailable because of unresolved current-cohort prerequisites or eligibility. Other verified choices can meet all27 elective credits."
+            },
+            {
+              "th": "ENG1001 และ ENG1002 ในรายการภาษาเดิมสงวนให้ผู้เข้าเรียนรุ่นเก่าตาม มร.30 จึงให้เลือก ENS3101, SCI3001, ENS4101 หรือ SCI4001 แทน",
+              "en": "ENG1001 and ENG1002 are restricted to older entrants in the current registrar. Choose ENS3101, SCI3001, ENS4101 or SCI4001 for the language requirement."
+            },
+            {
+              "th": "PHY4906 และ PHY4907 ต้องได้รับความเห็นชอบจากอาจารย์ก่อนลงทะเบียน",
+              "en": "PHY4906 and PHY4907 require instructor approval before registration."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "ENG1001",
+      "credits": 3,
+      "name_th": "ประโยคภาษาอังกฤษพื้นฐานและศัพท์จำเป็นในชีวิตประจำวัน",
+      "name_en": "Basic English Sentences and Essential Vocabulary in Daily Life",
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          41
+        ],
+        "note": "Credits and title corroborated by current 2/2569 MR30 PDF68; registration is restricted to older cohorts."
+      }
+    },
+    {
+      "code": "ENG1002",
+      "credits": 3,
+      "name_th": "ประโยคภาษาอังกฤษและศัพท์ทั่วไป",
+      "name_en": "English Sentences and Vocabulary in General Use",
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          41
+        ],
+        "note": "Credits and title corroborated by current 2/2569 MR30 PDF68; registration is restricted to older cohorts."
+      }
+    }
+  ],
+  "globalRules": [
+    {
+      "code": "PHY2101",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "PHY1101"
+          },
+          {
+            "course": "PHY1102"
+          },
+          {
+            "course": "STA2003"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2201",
+      "prerequisite": {
+        "course": "PHY1101"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2302",
+      "prerequisite": {
+        "course": "PHY1102"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2303",
+      "prerequisite": {
+        "course": "PHY2302"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2308",
+      "prerequisite": {
+        "course": "PHY2303"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2401",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "MTH1102"
+          },
+          {
+            "course": "PHY1102"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2402",
+      "prerequisite": {
+        "course": "PHY2401"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2404",
+      "prerequisite": {
+        "course": "PHY1102"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2601",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "MTH1102"
+          },
+          {
+            "course": "PHY1101"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2701",
+      "prerequisite": {
+        "course": "PHY1102"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY2702",
+      "prerequisite": {
+        "course": "PHY1102"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY3204",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "PHY2201"
+          },
+          {
+            "course": "MTH2106"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY3209",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "PHY1102"
+          },
+          {
+            "course": "MTH2103"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY3306",
+      "prerequisite": {
+        "course": "PHY3305"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY3407",
+      "prerequisite": {
+        "course": "PHY1101"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY3501",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "PHY2201"
+          },
+          {
+            "course": "PHY2401"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY3502",
+      "prerequisite": {
+        "course": "PHY1102"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY3503",
+      "prerequisite": {
+        "course": "GLY1103"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY3508",
+      "prerequisite": {
+        "course": "PHY3501"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY3601",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "MTH1102"
+          },
+          {
+            "course": "PHY1102"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY3801",
+      "prerequisite": {
+        "course": "PHY3501"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY3901",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "PHY3407"
+          },
+          {
+            "course": "PHY3501"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY4201",
+      "prerequisite": {
+        "all": [
+          {
+            "course": "PHY2201"
+          },
+          {
+            "course": "MTH2106"
+          }
+        ]
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY4302",
+      "prerequisite": {
+        "course": "PHY2303"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY4304",
+      "prerequisite": {
+        "course": "PHY4302"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY4504",
+      "prerequisite": {
+        "course": "PHY3501"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY4803",
+      "prerequisite": {
+        "course": "PHY3508"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          45
+        ]
+      }
+    },
+    {
+      "code": "PHY2304",
+      "corequisite": {
+        "course": "PHY2302"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+        "pages": [
+          44
+        ]
+      }
+    },
+    {
+      "code": "PHY4402",
+      "prerequisite": {
+        "course": "PHY3508"
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          57
+        ],
+        "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+      }
+    },
+    {
+      "code": "PHY4509",
+      "prerequisite": {
+        "course": "PHY3508"
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+      }
+    },
+    {
+      "code": "PHY4603",
+      "prerequisite": {
+        "course": "PHY3508"
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          59
+        ],
+        "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+      }
+    },
+    {
+      "code": "PHY4801",
+      "prerequisite": {
+        "course": "PHY3508"
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          59
+        ],
+        "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+      }
+    },
+    {
+      "code": "PHY4900",
+      "prerequisite": {
+        "course": "PHY3508"
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          60
+        ],
+        "note": "Approved curriculum effective1/2565, council10January2565. Current course description explicitly gives PHY3508; PDF54 identifies PHY3508 (PHY4508). The current registrar retains the former code. For2569 entrants use the explicit current course requirement, not a credit-transfer equivalence."
+      }
+    },
+    {
+      "code": "PHY4906",
+      "consent": {
+        "id": "physics-instructor-phy4906",
+        "name_th": "อาจารย์เห็นชอบให้ลงทะเบียน PHY4906",
+        "name_en": "Instructor approved registration for PHY4906"
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          61
+        ]
+      }
+    },
+    {
+      "code": "PHY4907",
+      "consent": {
+        "id": "physics-instructor-phy4907",
+        "name_th": "อาจารย์เห็นชอบให้ลงทะเบียน PHY4907",
+        "name_en": "Instructor approved registration for PHY4907"
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          61
+        ]
+      }
+    },
+    {
+      "code": "PHY3308",
+      "blockedReason": {
+        "th": "เอกสารหลักสูตรยังระบุบุพวิชา PHY2301 ซึ่งสงวนให้ผู้เข้าเรียนรุ่นเก่า จึงรอคำชี้แจงก่อนแนะนำสำหรับรุ่น 2569",
+        "en": "The published prerequisite still names PHY2301, restricted to older entrants. Current-cohort prerequisite clarification is required."
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          52
+        ],
+        "note": "PHY2307 is explicitly labelled (PHY2301) on PDF48, but the prerequisite in this course description still names PHY2301. No automatic substitution is made."
+      }
+    },
+    {
+      "code": "PHY4401",
+      "blockedReason": {
+        "th": "เอกสารหลักสูตรยังระบุบุพวิชา PHY2301 ซึ่งสงวนให้ผู้เข้าเรียนรุ่นเก่า จึงรอคำชี้แจงก่อนแนะนำสำหรับรุ่น 2569",
+        "en": "The published prerequisite still names PHY2301, restricted to older entrants. Current-cohort prerequisite clarification is required."
+      },
+      "source": {
+        "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+        "pages": [
+          57
+        ],
+        "note": "PHY2307 is explicitly labelled (PHY2301) on PDF48, but the prerequisite in this course description still names PHY2301. No automatic substitution is made."
+      }
+    },
+    {
+      "code": "ENG1001",
+      "blockedReason": {
+        "th": "มร.30 ปัจจุบันจำกัดรายวิชานี้สำหรับนักศึกษารุ่นเก่า ยังไม่ให้เลือกสำหรับผู้เข้าเรียน 2569",
+        "en": "The current registrar explicitly limits this course to older entrants; it is unavailable for2569 entrants."
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          68
+        ]
+      }
+    },
+    {
+      "code": "ENG1002",
+      "blockedReason": {
+        "th": "มร.30 ปัจจุบันจำกัดรายวิชานี้สำหรับนักศึกษารุ่นเก่า ยังไม่ให้เลือกสำหรับผู้เข้าเรียน 2569",
+        "en": "The current registrar explicitly limits this course to older entrants; it is unavailable for2569 entrants."
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          68
+        ]
+      }
+    },
+    {
+      "code": "PHY4503",
+      "blockedReason": {
+        "th": "มร.30 ปัจจุบันจำกัดรายวิชานี้สำหรับนักศึกษารุ่นเก่า ยังไม่ให้เลือกสำหรับผู้เข้าเรียน 2569",
+        "en": "The current registrar explicitly limits this course to older entrants; it is unavailable for2569 entrants."
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          140
+        ]
+      }
+    }
+  ],
+  "globalRuleReplacements": [
+    {
+      "code": "MTH3610",
+      "prerequisite": {
+        "course": "MTH2206"
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          127
+        ],
+        "note": "Current 2/2569 registration table, printed 26-AUG-26; agrees with 2569 guide pp26/29. Supersedes the disputed Plan A inline MTH2106 entry."
+      }
+    },
+    {
+      "code": "PHY1103",
+      "prerequisite": {
+        "course": "PHY1101"
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          138
+        ],
+        "note": "Current 2569 entrants: require prior PHY1101. Approved 2565 Physics curriculum http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf PDF44–45 explicitly names only PHY1101/PHY1102 for these labs (CR); official 1/2557 register https://www.ru.ac.th/th/download/MR-30-157.pdf PDF112–113 proves the comma-list old codes apply to mutually exclusive cohorts49–51/52–54. Prior completion satisfies both the current registrar PR timing and curriculum CR. No legacy credit-transfer equivalence is inferred."
+      }
+    },
+    {
+      "code": "PHY1104",
+      "prerequisite": {
+        "course": "PHY1102"
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          138
+        ],
+        "note": "Current 2569 entrants: require prior PHY1102. Approved 2565 Physics curriculum http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf PDF44–45 explicitly names only PHY1101/PHY1102 for these labs (CR); official 1/2557 register https://www.ru.ac.th/th/download/MR-30-157.pdf PDF112–113 proves the comma-list old codes apply to mutually exclusive cohorts49–51/52–54. Prior completion satisfies both the current registrar PR timing and curriculum CR. No legacy credit-transfer equivalence is inferred."
+      }
+    }
+  ]
+}

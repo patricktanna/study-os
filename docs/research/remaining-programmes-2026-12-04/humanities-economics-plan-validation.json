@@ -1,0 +1,1319 @@
+{
+  "scenario": {
+    "firstTerm": "1/70",
+    "summers": true,
+    "maxPerTerm": 22,
+    "confirmedApprovals": []
+  },
+  "results": [
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "minorRoute": "standard",
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "finish": "1/73",
+      "officialMinimum": 132,
+      "selectedRequirements": 132,
+      "scheduledCredits": 132,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "RAM1111",
+            "RAM1131",
+            "RAM1141",
+            "RAM1101",
+            "RAM1201",
+            "JPN1011",
+            "JPN1201",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "RAM1301",
+            "RAM1302",
+            "RAM1311",
+            "HIS1003",
+            "HIS1201",
+            "HIS2202",
+            "HIS3300",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "RAM1211",
+            "RAM1112",
+            "JPN1012",
+            "HIS2010",
+            "HIS2200",
+            "JPN2011",
+            "JPN2111",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "JPN2211",
+            "ACC1101",
+            "JPN2012",
+            "JPN2131",
+            "JPN2141",
+            "JPN2110",
+            "JPN2113"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "JPN3108",
+            "JPN3142",
+            "JPN3201",
+            "JPN3202",
+            "JPN3301",
+            "JPN3302",
+            "JPN4112"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 21,
+          "codes": [
+            "JPN3111",
+            "JPN3121",
+            "JPN3131",
+            "JPN3112",
+            "JPN3141",
+            "JPN4111",
+            "JPN4121"
+          ]
+        },
+        {
+          "term": "1/73",
+          "credits": 3,
+          "codes": [
+            "JPN4131"
+          ]
+        }
+      ],
+      "ms": 217
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "minorRoute": "external-minor",
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "hum-minor-history"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 123,
+      "scheduledCredits": 123,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "RAM1311",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO4123",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO4121",
+            "ECO4122",
+            "HIS1003",
+            "HIS1201",
+            "HIS2202",
+            "HIS3300",
+            "HIS2010"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 15,
+          "codes": [
+            "HIS2200",
+            "ECO3220",
+            "ECO3320",
+            "ECO3323",
+            "ECO3420"
+          ]
+        }
+      ],
+      "ms": 250
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "minorRoute": "additional-economics",
+      "selections": {
+        "minor-route": "additional-economics"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 120,
+      "scheduledCredits": 120,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "RAM1311",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO4123",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO4121",
+            "ECO4122",
+            "ECO4124",
+            "ECO4125",
+            "ECO4127",
+            "ECO4128",
+            "ECO4130"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 12,
+          "codes": [
+            "ECO3220",
+            "ECO3320",
+            "ECO3323",
+            "ECO3420"
+          ]
+        }
+      ],
+      "ms": 244
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "minorRoute": "external-minor",
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "hum-minor-history"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 123,
+      "scheduledCredits": 123,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "ECO3220",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "RAM1311",
+            "ECO3221",
+            "ECO3222",
+            "ECO4221",
+            "ECO4225",
+            "ECO4229",
+            "ECO2128"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO2129",
+            "ECO2130",
+            "HIS1003",
+            "HIS1201",
+            "HIS2202",
+            "HIS3300",
+            "HIS2010"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 15,
+          "codes": [
+            "HIS2200",
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO3320"
+          ]
+        }
+      ],
+      "ms": 206
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "minorRoute": "additional-economics",
+      "selections": {
+        "minor-route": "additional-economics"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 120,
+      "scheduledCredits": 120,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "ECO3220",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "RAM1311",
+            "ECO3221",
+            "ECO3222",
+            "ECO4221",
+            "ECO4225",
+            "ECO4229",
+            "ECO2128"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO4222",
+            "ECO4223",
+            "ECO4224",
+            "ECO4226",
+            "ECO4227",
+            "ECO2129",
+            "ECO2130"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 12,
+          "codes": [
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO3320"
+          ]
+        }
+      ],
+      "ms": 207
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "minorRoute": "external-minor",
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "hum-minor-history"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 123,
+      "scheduledCredits": 123,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "RAM1311",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "ECO3320",
+            "ECO3323",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130",
+            "HIS1003",
+            "HIS1201"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO3321",
+            "ECO4322",
+            "ECO4324",
+            "ECO4326",
+            "HIS2202",
+            "HIS3300",
+            "HIS2010"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 15,
+          "codes": [
+            "HIS2200",
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO3220"
+          ]
+        }
+      ],
+      "ms": 204
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "minorRoute": "additional-economics",
+      "selections": {
+        "minor-route": "additional-economics"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 120,
+      "scheduledCredits": 120,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "RAM1311",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "ECO3320",
+            "ECO3323",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130",
+            "ECO3121",
+            "ECO3122"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO3321",
+            "ECO4322",
+            "ECO4324",
+            "ECO4326",
+            "ECO4327",
+            "ECO3123",
+            "ECO3220"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 12,
+          "codes": [
+            "ECO3221",
+            "ECO3222",
+            "ECO3420",
+            "ECO3421"
+          ]
+        }
+      ],
+      "ms": 203
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "minorRoute": "external-minor",
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "hum-minor-history"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 123,
+      "scheduledCredits": 123,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "ECO3420",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "RAM1311",
+            "ECO3422",
+            "ECO3421",
+            "ECO4422",
+            "ECO4425",
+            "ECO4429",
+            "ECO2128"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO2129",
+            "ECO2130",
+            "HIS1003",
+            "HIS1201",
+            "HIS2202",
+            "HIS3300",
+            "HIS2010"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 15,
+          "codes": [
+            "HIS2200",
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO3220"
+          ]
+        }
+      ],
+      "ms": 198
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "minorRoute": "additional-economics",
+      "selections": {
+        "minor-route": "additional-economics"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 120,
+      "scheduledCredits": 120,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "ECO3420",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "RAM1311",
+            "ECO3422",
+            "ECO3421",
+            "ECO4422",
+            "ECO4425",
+            "ECO4429",
+            "ECO4430"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO4426",
+            "ECO4431",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130",
+            "ECO3121",
+            "ECO3122"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 12,
+          "codes": [
+            "ECO3123",
+            "ECO3220",
+            "ECO3320",
+            "ECO3323"
+          ]
+        }
+      ],
+      "ms": 196
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "minorRoute": "external-minor",
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "hum-minor-history"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 123,
+      "scheduledCredits": 123,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "RAM1311",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "ECO3520",
+            "ECO4524",
+            "ECO4525",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130",
+            "HIS1003"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO3521",
+            "ECO3522",
+            "ECO4523",
+            "HIS1201",
+            "HIS2202",
+            "HIS3300",
+            "HIS2010"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 15,
+          "codes": [
+            "HIS2200",
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO3220"
+          ]
+        }
+      ],
+      "ms": 198
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "minorRoute": "additional-economics",
+      "selections": {
+        "minor-route": "additional-economics"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 120,
+      "scheduledCredits": 120,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ACC1103",
+            "RAM1301",
+            "RAM1211",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "RAM1311",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "ECO3520",
+            "ECO4524",
+            "ECO4525",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130",
+            "ECO3121"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO3521",
+            "ECO3522",
+            "ECO4523",
+            "ECO3122",
+            "ECO3123",
+            "ECO3220",
+            "ECO3320"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 12,
+          "codes": [
+            "ECO3221",
+            "ECO3222",
+            "ECO3321",
+            "ECO3323"
+          ]
+        }
+      ],
+      "ms": 207
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "minorRoute": "external-minor",
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "hum-minor-history"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 123,
+      "scheduledCredits": 123,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ECO3620",
+            "ACC1103",
+            "RAM1301",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1211",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "RAM1311",
+            "ECO3621",
+            "ECO3622",
+            "ECO4621",
+            "ECO4623",
+            "ECO4624",
+            "ECO2128"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO2129",
+            "ECO2130",
+            "HIS1003",
+            "HIS1201",
+            "HIS2202",
+            "HIS3300",
+            "HIS2010"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 15,
+          "codes": [
+            "HIS2200",
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO3220"
+          ]
+        }
+      ],
+      "ms": 205
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "minorRoute": "additional-economics",
+      "selections": {
+        "minor-route": "additional-economics"
+      },
+      "finish": "2/72",
+      "officialMinimum": 120,
+      "selectedRequirements": 120,
+      "scheduledCredits": 120,
+      "complete": true,
+      "pending": [],
+      "unplaced": [],
+      "termEligibilityIssues": [],
+      "noDoubleCounting": true,
+      "blockedElectiveNeverScheduled": true,
+      "terms": [
+        {
+          "term": "1/70",
+          "credits": 22,
+          "codes": [
+            "ECO1121",
+            "ECO1122",
+            "ECO1123",
+            "STA2003",
+            "RAM1111",
+            "RAM1141",
+            "RAM1101",
+            "ATF4909"
+          ]
+        },
+        {
+          "term": "2/70",
+          "credits": 22,
+          "codes": [
+            "ECO2121",
+            "ECO2122",
+            "ECO2125",
+            "ECO2126",
+            "ECO3620",
+            "ACC1103",
+            "RAM1301",
+            "ATH4909"
+          ]
+        },
+        {
+          "term": "1/71",
+          "credits": 22,
+          "codes": [
+            "ECO2123",
+            "ECO2124",
+            "RAM1211",
+            "RAM1112",
+            "RAM1131",
+            "RAM1201",
+            "RAM1302",
+            "ATM4909"
+          ]
+        },
+        {
+          "term": "2/71",
+          "credits": 21,
+          "codes": [
+            "RAM1311",
+            "ECO3621",
+            "ECO3622",
+            "ECO4621",
+            "ECO4623",
+            "ECO4624",
+            "ECO4625"
+          ]
+        },
+        {
+          "term": "1/72",
+          "credits": 21,
+          "codes": [
+            "ECO4626",
+            "ECO4627",
+            "ECO4628",
+            "ECO4630",
+            "ECO2128",
+            "ECO2129",
+            "ECO2130"
+          ]
+        },
+        {
+          "term": "2/72",
+          "credits": 12,
+          "codes": [
+            "ECO3121",
+            "ECO3122",
+            "ECO3123",
+            "ECO3220"
+          ]
+        }
+      ],
+      "ms": 196
+    }
+  ]
+}

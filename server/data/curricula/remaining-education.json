@@ -1,0 +1,1927 @@
+{
+  "programmes": [
+    {
+      "id": "central-education-sport-science",
+      "facultyId": "fac-edu",
+      "facultyName_th": "ศึกษาศาสตร์",
+      "facultyName_en": "Education",
+      "name_th": "วิทยาศาสตร์การกีฬา",
+      "name_en": "Sport Science",
+      "degree": "B.S.",
+      "campus": "central",
+      "totalCredits": 130,
+      "cohort": {
+        "entryFrom": 2569,
+        "note": "Current 2569 entrant guide; no historical cohort equivalence inferred."
+      },
+      "sources": [
+        {
+          "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+          "pages": [
+            16,
+            17,
+            80,
+            81,
+            82,
+            83
+          ]
+        },
+        {
+          "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+          "pages": [
+            80,
+            81,
+            100,
+            101,
+            157,
+            158,
+            164,
+            165
+          ]
+        },
+        {
+          "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+          "pages": [
+            81,
+            82,
+            99,
+            100,
+            162,
+            163
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "id": "applied",
+          "name_th": "วิทยาศาสตร์การกีฬาประยุกต์",
+          "name_en": "Applied Sport Science",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  80,
+                  81
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1111"
+                  ]
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1301"
+                  ]
+                },
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-language",
+                  "name_th": "ภาษาทางเลือก",
+                  "name_en": "Alternative language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-personal",
+                  "name_th": "การปรับตัวและลักษณะบุคคล",
+                  "name_en": "Personal development",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ทักษะผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-citizenship",
+                  "name_th": "การเป็นพลเมือง",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core courses",
+              "category": "CORE",
+              "credits": 33,
+              "kind": "required",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  81
+                ]
+              },
+              "codes": [
+                "RPE2301",
+                "SPR2101",
+                "SPR2102",
+                "SPR2103",
+                "SPR2104",
+                "SPR2105",
+                "SPR2106",
+                "SPR2107",
+                "SPR4101",
+                "SPR4111"
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาเอกบังคับ",
+              "name_en": "Required major courses",
+              "category": "MAJOR_REQ",
+              "credits": 33,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  81,
+                  82
+                ]
+              },
+              "children": [
+                {
+                  "id": "major-fixed",
+                  "name_th": "วิชาเอกบังคับรายวิชา",
+                  "name_en": "Required courses",
+                  "category": "MAJOR_REQ",
+                  "credits": 30,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      81,
+                      82
+                    ]
+                  },
+                  "codes": [
+                    "KAS3201",
+                    "KAS4201",
+                    "KAS4203",
+                    "KAS4301",
+                    "KSM2204",
+                    "RPE3301",
+                    "KED4302",
+                    "KED4303",
+                    "SPR3201",
+                    "SPR3202"
+                  ]
+                },
+                {
+                  "id": "sport-management-choice",
+                  "name_th": "การบริหารหรือการจัดองค์การกีฬา",
+                  "name_en": "Sport management or organization",
+                  "category": "MAJOR_REQ",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      82
+                    ]
+                  },
+                  "codes": [
+                    "KSM2206",
+                    "KSM3200"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "major-elective",
+              "name_th": "วิชาเอกเลือก GAS",
+              "name_en": "GAS major electives",
+              "category": "MAJOR_ELEC",
+              "credits": 28,
+              "kind": "pool",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "filter": {
+                "campus": "central",
+                "prefixes": [
+                  "GAS"
+                ],
+                "exclude": [
+                  "GAS2702",
+                  "GAS3602"
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "วิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  83
+                ]
+              },
+              "filter": {
+                "campus": "central",
+                "exclude": [
+                  "SRM2306",
+                  "GAS2702",
+                  "GAS3602"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "GAS2601",
+              "consent": {
+                "id": "gas2601-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2601 (CI)",
+                "name_en": "Instructor consent obtained for GAS2601 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2621",
+              "consent": {
+                "id": "gas2621-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2621 (CI)",
+                "name_en": "Instructor consent obtained for GAS2621 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2701",
+              "consent": {
+                "id": "gas2701-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2701 (CI)",
+                "name_en": "Instructor consent obtained for GAS2701 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2711",
+              "consent": {
+                "id": "gas2711-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2711 (CI)",
+                "name_en": "Instructor consent obtained for GAS2711 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2721",
+              "consent": {
+                "id": "gas2721-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2721 (CI)",
+                "name_en": "Instructor consent obtained for GAS2721 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS3503",
+              "consent": {
+                "id": "gas3503-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS3503 (CI)",
+                "name_en": "Instructor consent obtained for GAS3503 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "GAS4605",
+              "consent": {
+                "id": "gas4605-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS4605 (CI)",
+                "name_en": "Instructor consent obtained for GAS4605 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "GAS2712",
+              "prerequisite": {
+                "course": "GAS2711"
+              },
+              "consent": {
+                "id": "gas2712-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2712 (CI)",
+                "name_en": "Instructor consent obtained for GAS2712 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2722",
+              "prerequisite": {
+                "course": "GAS2721"
+              },
+              "consent": {
+                "id": "gas2722-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2722 (CI)",
+                "name_en": "Instructor consent obtained for GAS2722 (CI)"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "SRM2306",
+              "blockedReason": {
+                "th": "หน่วยกิตขัดแย้ง: หลักสูตร 2 แต่มร.30 ปัจจุบัน 3 ต้องรอการยืนยันจากคณะ",
+                "en": "Credit conflict: the curriculum gives 2 credits and current registers give 3; faculty clarification required."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  162
+                ]
+              }
+            },
+            {
+              "code": "GAS2702",
+              "blockedReason": {
+                "th": "วิชาบังคับก่อน PE211 ใน มร.30 ยังไม่มีการยืนยันรหัสปัจจุบัน",
+                "en": "Registrar prerequisite PE211 has no verified current-code mapping."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "GAS3602",
+              "blockedReason": {
+                "th": "มร.30 ระบุ GAS3602 เป็นวิชาบังคับก่อนของตัวเอง ต้องรอการแก้ไขจากคณะ",
+                "en": "Registrar lists GAS3602 as its own prerequisite; official correction required."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-personal",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-language",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-citizenship",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2101",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2103",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2104",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2106",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2107",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SPR2102",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "KAS3201",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "KAS4301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "RPE2301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "KED4303",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SPR2105",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "SPR3201",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "RPE3301",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "KED4302",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "sport-management-choice",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 10
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "KAS4201",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "SPR3202",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "KSM2204",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "major-elective",
+              "credits": 10
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "SPR4101",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "KAS4203",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "major-elective",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "SPR4111",
+              "credits": 6
+            }
+          ],
+          "notes": [
+            {
+              "th": "GAS2701 ยืนยัน 2 หน่วยกิตจาก มร.30 ภาค 1/2569 และต้องได้รับความยินยอมจากผู้สอนตาม CI; SRM2306 ยังไม่ให้เลือก เนื่องจากหลักสูตรระบุ 2 แต่ มร.30 ระบุ 3 หน่วยกิต",
+              "en": "GAS2701 is verified as 2 credits in the 1/2569 register and requires instructor consent (CI). SRM2306 remains unavailable because the guide gives 2 credits but both current registers give 3."
+            },
+            {
+              "th": "แผนตัวอย่างจัด SPR4111 ไว้ปี 4 ภาค 2; มร.30 ให้ติดต่อผู้สอนเพื่อจัดการฝึกประสบการณ์ ไม่ได้ระบุเงื่อนไขรายวิชาหรือจำนวนหน่วยกิตก่อนเรียนเพิ่มเติม",
+              "en": "The recommended plan places SPR4111 in year 4, semester 2. The current register says to contact the instructor for placement arrangements; it states no additional course or earned-credit prerequisite."
+            },
+            {
+              "th": "GAS2702 และ GAS3602 ยังไม่ให้เลือก เนื่องจาก มร.30 ระบุวิชาบังคับก่อนที่ยังยืนยันไม่ได้ (PE211 และการอ้างถึง GAS3602 เอง)",
+              "en": "GAS2702 and GAS3602 remain unavailable because the current register gives unresolved prerequisites (PE211 and a self-reference to GAS3602)."
+            }
+          ]
+        },
+        {
+          "id": "management",
+          "name_th": "การจัดการกีฬาและนันทนาการ",
+          "name_en": "Sport and Recreation Management",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "วิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  80,
+                  81
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1111"
+                  ]
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1301"
+                  ]
+                },
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-language",
+                  "name_th": "ภาษาทางเลือก",
+                  "name_en": "Alternative language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-technology",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-personal",
+                  "name_th": "การปรับตัวและลักษณะบุคคล",
+                  "name_en": "Personal development",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ทักษะผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-citizenship",
+                  "name_th": "การเป็นพลเมือง",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Arts and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      80,
+                      81
+                    ]
+                  },
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1
+                }
+              ]
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core courses",
+              "category": "CORE",
+              "credits": 33,
+              "kind": "required",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  81
+                ]
+              },
+              "codes": [
+                "RPE2301",
+                "SPR2101",
+                "SPR2102",
+                "SPR2103",
+                "SPR2104",
+                "SPR2105",
+                "SPR2106",
+                "SPR2107",
+                "SPR4101",
+                "SPR4111"
+              ]
+            },
+            {
+              "id": "major-required",
+              "name_th": "วิชาเอกบังคับ",
+              "name_en": "Required major courses",
+              "category": "MAJOR_REQ",
+              "credits": 39,
+              "kind": "required",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  82
+                ]
+              },
+              "codes": [
+                "GAS2611",
+                "GAS2802",
+                "SRM2201",
+                "SRM2202",
+                "SRM2203",
+                "SRM2204",
+                "SRM2205",
+                "SRM3201",
+                "SRM3202",
+                "SRM3203",
+                "SRM3204",
+                "SRM3205",
+                "SPR3201",
+                "SPR3202"
+              ]
+            },
+            {
+              "id": "major-elective",
+              "name_th": "วิชาเอกเลือก",
+              "name_en": "Major electives",
+              "category": "MAJOR_ELEC",
+              "credits": 22,
+              "kind": "all",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  82,
+                  83
+                ]
+              },
+              "children": [
+                {
+                  "id": "management-elective",
+                  "name_th": "การจัดการกีฬาและนันทนาการ",
+                  "name_en": "Sport and recreation management",
+                  "category": "MAJOR_ELEC",
+                  "credits": 12,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      82,
+                      83
+                    ]
+                  },
+                  "codes": [
+                    "SRM2301",
+                    "SRM2302",
+                    "SRM2303",
+                    "SRM2304",
+                    "SRM2305",
+                    "SRM3301",
+                    "SRM3302",
+                    "SRM3303",
+                    "SRM3304",
+                    "SRM3305",
+                    "SRM3306",
+                    "SRM3307"
+                  ]
+                },
+                {
+                  "id": "sport-skills",
+                  "name_th": "ทักษะกีฬา",
+                  "name_en": "Sport skills",
+                  "category": "MAJOR_ELEC",
+                  "credits": 6,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      83
+                    ]
+                  },
+                  "codes": [
+                    "GAS2601",
+                    "GAS2603",
+                    "GAS2621",
+                    "GAS2701",
+                    "GAS2711",
+                    "GAS2721",
+                    "GAS3503",
+                    "GAS3504",
+                    "GAS3601",
+                    "GAS3603",
+                    "GAS4601",
+                    "GAS4602",
+                    "GAS4604",
+                    "GAS4605",
+                    "GAS4802",
+                    "GAS4803",
+                    "GAS4804"
+                  ]
+                },
+                {
+                  "id": "recreation-skills",
+                  "name_th": "ทักษะนันทนาการ",
+                  "name_en": "Recreation skills",
+                  "category": "MAJOR_ELEC",
+                  "credits": 4,
+                  "kind": "pool",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                    "pages": [
+                      83
+                    ]
+                  },
+                  "codes": [
+                    "SRM3308",
+                    "SRM3309",
+                    "SRM3310"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "free",
+              "name_th": "วิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+                "pages": [
+                  83
+                ]
+              },
+              "filter": {
+                "campus": "central",
+                "exclude": [
+                  "SRM2306",
+                  "GAS2702",
+                  "GAS3602"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "GAS2601",
+              "consent": {
+                "id": "gas2601-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2601 (CI)",
+                "name_en": "Instructor consent obtained for GAS2601 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2621",
+              "consent": {
+                "id": "gas2621-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2621 (CI)",
+                "name_en": "Instructor consent obtained for GAS2621 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2701",
+              "consent": {
+                "id": "gas2701-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2701 (CI)",
+                "name_en": "Instructor consent obtained for GAS2701 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2711",
+              "consent": {
+                "id": "gas2711-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2711 (CI)",
+                "name_en": "Instructor consent obtained for GAS2711 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2721",
+              "consent": {
+                "id": "gas2721-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2721 (CI)",
+                "name_en": "Instructor consent obtained for GAS2721 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS3503",
+              "consent": {
+                "id": "gas3503-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS3503 (CI)",
+                "name_en": "Instructor consent obtained for GAS3503 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "GAS4605",
+              "consent": {
+                "id": "gas4605-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS4605 (CI)",
+                "name_en": "Instructor consent obtained for GAS4605 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "GAS2712",
+              "prerequisite": {
+                "course": "GAS2711"
+              },
+              "consent": {
+                "id": "gas2712-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2712 (CI)",
+                "name_en": "Instructor consent obtained for GAS2712 (CI)"
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+                "pages": [
+                  80
+                ]
+              }
+            },
+            {
+              "code": "GAS2722",
+              "prerequisite": {
+                "course": "GAS2721"
+              },
+              "consent": {
+                "id": "gas2722-instructor-consent",
+                "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2722 (CI)",
+                "name_en": "Instructor consent obtained for GAS2722 (CI)"
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "SRM2306",
+              "blockedReason": {
+                "th": "หน่วยกิตขัดแย้ง: หลักสูตร 2 แต่มร.30 ปัจจุบัน 3 ต้องรอการยืนยันจากคณะ",
+                "en": "Credit conflict: the curriculum gives 2 credits and current registers give 3; faculty clarification required."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  162
+                ]
+              }
+            },
+            {
+              "code": "GAS2702",
+              "blockedReason": {
+                "th": "วิชาบังคับก่อน PE211 ใน มร.30 ยังไม่มีการยืนยันรหัสปัจจุบัน",
+                "en": "Registrar prerequisite PE211 has no verified current-code mapping."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  81
+                ]
+              }
+            },
+            {
+              "code": "GAS3602",
+              "blockedReason": {
+                "th": "มร.30 ระบุ GAS3602 เป็นวิชาบังคับก่อนของตัวเอง ต้องรอการแก้ไขจากคณะ",
+                "en": "Registrar lists GAS3602 as its own prerequisite; official correction required."
+              },
+              "source": {
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+                "pages": [
+                  82
+                ]
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-technology",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-personal",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thinking",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-language",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-entrepreneur",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-citizenship",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "GAS2611",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "GAS2802",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2101",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2103",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2104",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2106",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "SPR2107",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "sport-skills",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "RPE2301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SPR2102",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SRM2201",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SRM2202",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SRM2203",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "SPR2105",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "sport-skills",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "SRM2204",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "SRM2205",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "SRM3201",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "SPR3201",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "management-elective",
+              "credits": 6
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "sport-skills",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "SRM3203",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "SRM3204",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "SPR3202",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "management-elective",
+              "credits": 6
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "recreation-skills",
+              "credits": 4
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "SRM3202",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "SRM3205",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "SPR4101",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "SPR4111",
+              "credits": 6
+            }
+          ],
+          "notes": [
+            {
+              "th": "GAS2701 ยืนยัน 2 หน่วยกิตจาก มร.30 ภาค 1/2569 และต้องได้รับความยินยอมจากผู้สอนตาม CI; SRM2306 ยังไม่ให้เลือก เนื่องจากหลักสูตรระบุ 2 แต่ มร.30 ระบุ 3 หน่วยกิต",
+              "en": "GAS2701 is verified as 2 credits in the 1/2569 register and requires instructor consent (CI). SRM2306 remains unavailable because the guide gives 2 credits but both current registers give 3."
+            },
+            {
+              "th": "แผนตัวอย่างจัด SPR4111 ไว้ปี 4 ภาค 2; มร.30 ให้ติดต่อผู้สอนเพื่อจัดการฝึกประสบการณ์ ไม่ได้ระบุเงื่อนไขรายวิชาหรือจำนวนหน่วยกิตก่อนเรียนเพิ่มเติม",
+              "en": "The recommended plan places SPR4111 in year 4, semester 2. The current register says to contact the instructor for placement arrangements; it states no additional course or earned-credit prerequisite."
+            },
+            {
+              "th": "GAS2702 และ GAS3602 ยังไม่ให้เลือก เนื่องจาก มร.30 ระบุวิชาบังคับก่อนที่ยังยืนยันไม่ได้ (PE211 และการอ้างถึง GAS3602 เอง)",
+              "en": "GAS2702 and GAS3602 remain unavailable because the current register gives unresolved prerequisites (PE211 and a self-reference to GAS3602)."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "GAS2701",
+      "name_th": "ฟุตบอล 1",
+      "name_en": "Football 1",
+      "credits": 2,
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          80
+        ]
+      }
+    },
+    {
+      "code": "GAS2621",
+      "name_th": "ยิมนาสติก 1",
+      "name_en": "Gymnastic 1",
+      "credits": 2,
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+        "pages": [
+          83
+        ]
+      }
+    },
+    {
+      "code": "KSM2206",
+      "name_th": "การบริหารจัดการกีฬา",
+      "name_en": "Sport Management",
+      "credits": 3,
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+        "pages": [
+          82
+        ]
+      }
+    },
+    {
+      "code": "KSM3200",
+      "name_th": "การจัดองค์การกีฬา",
+      "name_en": "Management of Sport Organization",
+      "credits": 3,
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+        "pages": [
+          82
+        ]
+      }
+    }
+  ],
+  "globalRules": [
+    {
+      "code": "GAS2601",
+      "consent": {
+        "id": "gas2601-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2601 (CI)",
+        "name_en": "Instructor consent obtained for GAS2601 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          80
+        ]
+      }
+    },
+    {
+      "code": "GAS2621",
+      "consent": {
+        "id": "gas2621-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2621 (CI)",
+        "name_en": "Instructor consent obtained for GAS2621 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          80
+        ]
+      }
+    },
+    {
+      "code": "GAS2701",
+      "consent": {
+        "id": "gas2701-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2701 (CI)",
+        "name_en": "Instructor consent obtained for GAS2701 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          80
+        ]
+      }
+    },
+    {
+      "code": "GAS2711",
+      "consent": {
+        "id": "gas2711-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2711 (CI)",
+        "name_en": "Instructor consent obtained for GAS2711 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          80
+        ]
+      }
+    },
+    {
+      "code": "GAS2721",
+      "consent": {
+        "id": "gas2721-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2721 (CI)",
+        "name_en": "Instructor consent obtained for GAS2721 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          80
+        ]
+      }
+    },
+    {
+      "code": "GAS3503",
+      "consent": {
+        "id": "gas3503-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS3503 (CI)",
+        "name_en": "Instructor consent obtained for GAS3503 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          81
+        ]
+      }
+    },
+    {
+      "code": "GAS4605",
+      "consent": {
+        "id": "gas4605-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS4605 (CI)",
+        "name_en": "Instructor consent obtained for GAS4605 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          81
+        ]
+      }
+    },
+    {
+      "code": "GAS2712",
+      "prerequisite": {
+        "course": "GAS2711"
+      },
+      "consent": {
+        "id": "gas2712-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2712 (CI)",
+        "name_en": "Instructor consent obtained for GAS2712 (CI)"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          80
+        ]
+      }
+    },
+    {
+      "code": "GAS2722",
+      "prerequisite": {
+        "course": "GAS2721"
+      },
+      "consent": {
+        "id": "gas2722-instructor-consent",
+        "name_th": "ได้รับความยินยอมจากผู้สอนให้ลงทะเบียน GAS2722 (CI)",
+        "name_en": "Instructor consent obtained for GAS2722 (CI)"
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          81
+        ]
+      }
+    },
+    {
+      "code": "SRM2306",
+      "blockedReason": {
+        "th": "หน่วยกิตขัดแย้ง: หลักสูตร 2 แต่มร.30 ปัจจุบัน 3 ต้องรอการยืนยันจากคณะ",
+        "en": "Credit conflict: the curriculum gives 2 credits and current registers give 3; faculty clarification required."
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          162
+        ]
+      }
+    },
+    {
+      "code": "GAS2702",
+      "blockedReason": {
+        "th": "วิชาบังคับก่อน PE211 ใน มร.30 ยังไม่มีการยืนยันรหัสปัจจุบัน",
+        "en": "Registrar prerequisite PE211 has no verified current-code mapping."
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          81
+        ]
+      }
+    },
+    {
+      "code": "GAS3602",
+      "blockedReason": {
+        "th": "มร.30 ระบุ GAS3602 เป็นวิชาบังคับก่อนของตัวเอง ต้องรอการแก้ไขจากคณะ",
+        "en": "Registrar lists GAS3602 as its own prerequisite; official correction required."
+      },
+      "source": {
+        "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+        "pages": [
+          82
+        ]
+      }
+    }
+  ]
+}

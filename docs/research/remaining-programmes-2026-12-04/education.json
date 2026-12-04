@@ -1,0 +1,212 @@
+{
+  "audit_date": "2026-12-04",
+  "scope": "Sport Science and Psychology for central-campus 2569 entrants. Official RU sources only; no historical cohort equivalence inferred.",
+  "page_numbering": "One-based PDF pages. Education printed page = PDF page + 228. Registrar page numbers are unchanged.",
+  "result": {
+    "programmes_added": 1,
+    "tracks_added": 2,
+    "programmes_withheld": 1,
+    "tracks_withheld": 2
+  },
+  "sources": [
+    {
+      "id": "education-2569-v2",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "local_path": "/Users/patricktanna/Downloads/ศึกษาศาสตร์.pdf",
+      "pages": 124,
+      "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "year": 2569
+    },
+    {
+      "id": "mr30-1-2569",
+      "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+      "index_url": "https://www.ru.ac.th/th/mr30/index",
+      "index_link": "https://www.ru.ac.th/th/Mr30/ClickDown?id=38",
+      "local_path": "/private/tmp/remaining-programmes-2026-12-04/mr30-169.pdf",
+      "pages": 174,
+      "sha256": "a7668a90f7e556554aa3ae9df3294dbbccb3ff6ceaa2f131f89c37798e3256b0",
+      "year": 2569,
+      "term": "1",
+      "header_date": "27-FEB-26"
+    },
+    {
+      "id": "mr30-2-2569",
+      "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "local_path": "/private/tmp/remaining-programmes-2026-12-04/mr30-269-online.pdf",
+      "pages": 170,
+      "sha256": "f2172de54b8c5c7e144e192458ec0a780e2f73a41c87ffa0b0545c920dc124dd",
+      "year": 2569,
+      "term": "2",
+      "header_date": "26-AUG-26"
+    }
+  ],
+  "method": [
+    "Read source PDF text and visually inspected original table layouts. Cross-checked the source-based ZIP text and current first- and second-term registrar rows.",
+    "Official online research covered university and faculty programme pages, current original/v2 guides, registrar schedules, and historical official Psychology curricula. Search-result absence does not prove that no clarification exists.",
+    "No guessed credit, old-to-new equivalence, automatic approval, or student-confirmed waiver replaces an unresolved source conflict."
+  ],
+  "programmes": [
+    {
+      "id": "central-education-sport-science",
+      "name_en": "Sport Science",
+      "name_th": "วิทยาศาสตร์การกีฬา",
+      "campus": "central",
+      "faculty": "Education",
+      "cohort": 2569,
+      "source_readiness": "ready",
+      "implementation": "server/data/curricula/remaining-education.json",
+      "total_credits": 130,
+      "tracks": [
+        {
+          "id": "applied",
+          "name_en": "Applied Sport Science",
+          "source_readiness": "ready",
+          "plan_pages": [16],
+          "requirements_pages": [80, 81, 82, 83],
+          "structure": {"GE": 30, "CORE": 33, "MAJOR_REQ": 33, "MAJOR_ELEC": 28, "FREE": 6},
+          "elective_scope": "All GAS courses in the verified catalogue, except source-conflicted GAS2702/GAS3602. The current catalogue after correction has 40 usable GAS credits; 28 are required."
+        },
+        {
+          "id": "management",
+          "name_en": "Sport and Recreation Management",
+          "source_readiness": "ready",
+          "plan_pages": [17],
+          "requirements_pages": [80, 81, 82, 83],
+          "structure": {"GE": 30, "CORE": 33, "MAJOR_REQ": 39, "MAJOR_ELEC": 22, "FREE": 6},
+          "elective_scope": "12 credits in management/recreation, 6 in sport skills and 4 in recreation skills. Withholding optional SRM2306 leaves three 2-credit recreation alternatives, enough for the required 4."
+        }
+      ],
+      "resolved": [
+        {
+          "issue": "GAS2701 missing current credit",
+          "resolution": "The current first-term 2569 register explicitly gives 2 credits. Instructor consent (CI) is encoded.",
+          "evidence": [
+            {"source_id": "education-2569-v2", "pdf_pages": [83], "evidence": "GAS2701 Football 1 has a blank credit cell in the current degree pool."},
+            {"source_id": "mr30-1-2569", "pdf_pages": [80], "evidence": "GAS2701(2), SOCCER 1, CI. The row bans Health/Physical Education entrants 61 onward; it does not ban Sport Science."}
+          ]
+        },
+        {
+          "issue": "GAS2621 ZIP credit 1",
+          "resolution": "Corrected to 2. The numeral 1 belongs to the Gymnastic 1 title; the actual credit column says 2.",
+          "evidence": [
+            {"source_id": "education-2569-v2", "pdf_pages": [83], "evidence": "GAS2621 Gymnastic 1, 2 credits."},
+            {"source_id": "mr30-1-2569", "pdf_pages": [80], "evidence": "GAS2621(2), GYMNASTIC 1, CI."}
+          ]
+        },
+        {
+          "issue": "KSM2206/KSM3200 shared brace",
+          "resolution": "Either 3-credit course fulfils one compulsory 3-credit choice; both are not required.",
+          "previously_accepted": true,
+          "evidence": [
+            {"source_id": "education-2569-v2", "pdf_pages": [82], "evidence": "Choose-one brace specifies 3 credits against KSM2206/KSM3200."},
+            {"source_id": "mr30-1-2569", "pdf_pages": [101], "evidence": "Both registrar rows explicitly give 3 credits."}
+          ]
+        }
+      ],
+      "optional_exclusions": [
+        {
+          "code": "SRM2306",
+          "issue": "Guide gives 2 credits; both current registrar tables give 3.",
+          "evidence": [
+            {"source_id": "education-2569-v2", "pdf_pages": [83], "evidence": "Thai Classical Dance for Health: 2 credits."},
+            {"source_id": "mr30-1-2569", "pdf_pages": [165], "evidence": "SRM2306(3), for entrants 65 onward."},
+            {"source_id": "mr30-2-2569", "pdf_pages": [162], "evidence": "SRM2306(3), for entrants 65 onward."}
+          ],
+          "safe_completion": "SRM3308, SRM3309 and SRM3310 each carry 2 credits; choose two for 4. No compulsory course was removed.",
+          "runtime": "Excluded from recreation skills and free electives, and globally blocked pending clarification. No uncertain credit override."
+        },
+        {
+          "code": "GAS2702",
+          "issue": "Registrar prerequisite PE211 has no verified current mapping.",
+          "evidence": [{"source_id": "mr30-2-2569", "pdf_pages": [81], "evidence": "GAS2702(2), PR: PE211."}],
+          "runtime": "Excluded from the all-GAS and free pools and globally blocked. No guessed GAS2701 equivalence."
+        },
+        {
+          "code": "GAS3602",
+          "issue": "Registrar gives a self-prerequisite.",
+          "evidence": [{"source_id": "mr30-2-2569", "pdf_pages": [82], "evidence": "GAS3602(2), PR: GAS3602, CI."}],
+          "runtime": "Excluded from the all-GAS and free pools and globally blocked. No guessed GAS3601 substitution."
+        }
+      ],
+      "compulsory_and_placement_review": {
+        "result": "No additional mandatory-course prerequisite or placement conflict found in the inspected current sources.",
+        "evidence": [
+          {"source_id": "education-2569-v2", "pdf_pages": [16, 17, 81, 82], "evidence": "Full 33-credit core and both compulsory major lists match their official study plans."},
+          {"source_id": "mr30-1-2569", "pdf_pages": [100, 101, 157, 158, 164, 165], "evidence": "Current offered KAS/KED/KSM/RPE/SPR/SRM compulsory rows scanned for prerequisites, co-requisites and consent."},
+          {"source_id": "mr30-2-2569", "pdf_pages": [99, 100, 162, 163], "evidence": "Second-term mandatory rows checked. SPR4111(6), entrants 65 onward, contact instructor; no additional course or earned-credit prerequisite is printed."}
+        ],
+        "treatment": "SPR4111 remains compulsory for 6 credits and appears in year 4 semester 2 of the recommended plan. The instruction to contact the instructor is shown as a note, not invented as an academic prerequisite."
+      },
+      "consent_rules": ["GAS2601", "GAS2621", "GAS2701", "GAS2711", "GAS2721", "GAS3503", "GAS4605", "GAS2712", "GAS2722"],
+      "validation_file": "scripts/curriculum-build/remaining-education-validation.json"
+    },
+    {
+      "id": "central-education-psychology",
+      "name_en": "Psychology",
+      "name_th": "จิตวิทยา",
+      "campus": "central",
+      "faculty": "Education",
+      "cohort": 2569,
+      "source_readiness": "review_needed",
+      "implementation": "withheld_entirely",
+      "total_credits": 138,
+      "tracks": [
+        {
+          "id": "counselling",
+          "name_en": "Counselling Psychology",
+          "source_readiness": "review_needed",
+          "plan_pages": [25],
+          "requirements_pages": [106, 107, 108, 112],
+          "blockers": [
+            {
+              "code": "PSY4299",
+              "issue": "Compulsory placement prerequisite conflict between the current entrant guide and both current registration tables.",
+              "evidence": [
+                {"source_id": "education-2569-v2", "pdf_pages": [108], "evidence": "PSY4299 lists PSY1002, PSY2008, PSY3003, PSY3004, PSY3202 and PSY4201 as prerequisites. PSY4298 is absent from the current degree."},
+                {"source_id": "education-2569-v2", "pdf_pages": [112], "evidence": "Placement criteria specify 108 earned credits, 39 foundation credits, all nine pre-placement major courses, three of 12 electives, 9 minor credits and 6 free credits, plus application timing and documents."},
+                {"source_id": "mr30-1-2569", "pdf_pages": [151], "evidence": "PSY4299(3), PR: PSY4298."},
+                {"source_id": "mr30-2-2569", "pdf_pages": [151], "evidence": "PSY4299(3), PR: PSY4298. Original rendered row visually verified."}
+              ],
+              "needed": "Official current-cohort clarification of whether PSY4298 is required, replaced, or incorrectly retained in the registrar. No equivalence or waiver can be assumed.",
+              "previous_audit_change": "The earlier curriculum-only review called this track source-ready. The additional current registrar check exposes a compulsory registration conflict."
+            }
+          ]
+        },
+        {
+          "id": "industrial",
+          "name_en": "Industrial and Organizational Psychology",
+          "source_readiness": "review_needed",
+          "plan_pages": [26],
+          "requirements_pages": [109, 110, 111, 112, 113],
+          "blockers": [
+            {
+              "codes": ["PSY4499", "PSY4497"],
+              "issue": "Placement requires three electives from seven, but the current degree elective pool contains ten without identifying which seven.",
+              "evidence": [
+                {"source_id": "education-2569-v2", "pdf_pages": [111], "evidence": "Current degree pool: PSY2403, PSY2405, PSY2406, PSY3404, PSY3405, PSY3406, PSY3407, PSY4402, PSY4498 and HRM3208."},
+                {"source_id": "education-2569-v2", "pdf_pages": [112], "evidence": "Both placement/research paths require at least three of seven I/O electives; the seven are not named."},
+                {"url": "https://www.ru.ac.th/th/Center_study_plan/17/07_65.pdf", "pdf_pages": [81], "year": 2565, "evidence": "Historical degree pool had seven: PSY2403, PSY2405, PSY2406, PSY3404, PSY3405, PSY3406 and PSY3407. This explains a possible carry-forward but does not establish current eligibility."}
+              ],
+              "needed": "Official 2569 eligible-seven list, or a correction confirming that all ten qualify.",
+              "research_substitution": "PSY4497 requires evidence of full-time employment preventing placement and case-by-case committee approval. It is not a general alternative or waiver of the missing eligibility rule."
+            }
+          ]
+        }
+      ],
+      "prior_resolved_findings_retained": [
+        {"code": "PSY3004", "resolution": "Current registrar page 149 corroborates PSY3003, rather than guide page 108's PSY3000 typo. This was already accepted and is not recounted as a new correction.", "evidence": [{"source_id": "mr30-2-2569", "pdf_pages": [149], "evidence": "PR: PSY2008, PSY3003, RAM1204, PSY1002."}]}
+      ],
+      "implementation_needs_if_resolved": [
+        "Numeric allocated-minor >=9 and free-elective >=6 placement conditions, actual earned credits >=108, foundation >=39, specified major completion, and real application timing/document confirmation.",
+        "Cohort-specific placement prerequisites must be officially resolved first. The planner must not guess or permit self-confirmation to override conflicts."
+      ]
+    }
+  ],
+  "checks": {
+    "python_generator": "Passed: requirement totals, semester plans, compulsory-course coverage and pool capacity.",
+    "runtime_engine": "Passed: both exact 130-credit completions, no double counting, initial trail completes, excluded courses not planned, real CI enforced, unresolved conflicts blocked.",
+    "commands": ["python3 scripts/curriculum-build/remaining-education-build.py", "npx tsx scripts/curriculum-build/remaining-education-check.ts"],
+    "existing_bundles_or_app_engine_edited": false,
+    "commit_or_deploy": false
+  }
+}

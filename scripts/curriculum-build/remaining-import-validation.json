@@ -1,0 +1,21 @@
+{
+  "addedProgrammes": 6,
+  "addedTracks": 15,
+  "addedMinors": 0,
+  "courseUpdates": [
+    "ENG1001",
+    "ENG1002",
+    "GAS2621",
+    "GAS2701",
+    "KSM2206",
+    "KSM3200"
+  ],
+  "replacedGlobalRules": [
+    "MTH3610",
+    "PHY1103",
+    "PHY1104"
+  ],
+  "updatedMinors": [
+    "sci-mathematics"
+  ]
+}

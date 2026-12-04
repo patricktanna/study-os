@@ -34,6 +34,8 @@ export type RuleExpression = { course: string } | { all: RuleExpression[] } | { 
   | { approval: { id: string; name_th: string; name_en: string } };
 export type CourseRule = {
   code: string;
+  /** Applies only while this resolved requirement id (or an id/... leaf) is selected. */
+  whenRequirement?: string;
   /** Unresolved source conflict: never an automatic suggestion or a self-confirmed waiver. */
   blockedReason?: { th: string; en: string };
   prerequisite?: RuleExpression;

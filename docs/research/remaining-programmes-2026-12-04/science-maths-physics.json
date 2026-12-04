@@ -1,0 +1,571 @@
+{
+  "checked_on": "2026-12-04",
+  "scope": "Mathematics and Physics, central campus, new 2569 entrants. Official university sources only.",
+  "sources": [
+    {
+      "id": "science-2569",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "file": "/Users/patricktanna/Downloads/วิทยาศาสตร์.pdf",
+      "document_year_be": 2569,
+      "pages": 103,
+      "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checked_pages": [
+        2,
+        3,
+        4,
+        8,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "printed_page_offset": 352,
+      "method": "Corrected source text and visual original PDF checks of plans, braces, credit columns and PR/CR tables."
+    },
+    {
+      "id": "mr30-2-2569",
+      "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "file": "/private/tmp/remaining-programmes-2026-12-04/mr30-269-online.pdf",
+      "term": "2/2569",
+      "printed_date": "2026-08-26",
+      "filename_date": "2026-09-04",
+      "downloaded_on": "2026-12-04",
+      "bytes": 698887,
+      "sha256": "f2172de54b8c5c7e144e192458ec0a780e2f73a41c87ffa0b0545c920dc124dd",
+      "pages": 170,
+      "checked_pages": [
+        2,
+        7,
+        32,
+        97,
+        126,
+        127,
+        128,
+        137,
+        138,
+        139,
+        140,
+        151,
+        154,
+        158,
+        163
+      ],
+      "method": "Fresh official HTTP download; exact SHA256 match to prior audited official document; relevant PR rows visually checked. HTTPS endpoint fails TLS and university ClickDown?id=40 returns404."
+    },
+    {
+      "id": "mr30-1-2569",
+      "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+      "file": "/private/tmp/remaining-programmes-2026-12-04/mr30-169.pdf",
+      "term": "1/2569",
+      "printed_date": "2026-02-27",
+      "downloaded_on": "2026-12-04",
+      "sha256": "a7668a90f7e556554aa3ae9df3294dbbccb3ff6ceaa2f131f89c37798e3256b0",
+      "pages": 174,
+      "checked_pages": [
+        7,
+        31,
+        127,
+        128,
+        129,
+        138,
+        139,
+        140,
+        152,
+        155,
+        165
+      ],
+      "method": "Fresh official HTTPS download and original PDF visual inspection."
+    },
+    {
+      "id": "mr30-2-2562",
+      "url": "https://www.ru.ac.th/th/images/ArticleMr/1568281540_rep_ru30.pdf",
+      "pages_checked": [
+        104
+      ],
+      "scope": "Historical corroboration only; not substituted for current entrant rules."
+    },
+    {
+      "id": "physics-approved-2565",
+      "url": "http://www.physics.sci.ru.ac.th/files/0619202208262762aeddb34876b.pdf",
+      "local_path": "/private/tmp/remaining-physics/physics-full.pdf",
+      "sha256": "d931fb2b60b185f651a9f15ce4da763681a957c4437d7bf7a729b9b3a59733e8",
+      "pages": 156,
+      "visually_checked_pdf_pages": [
+        4,
+        44,
+        45
+      ],
+      "facts": [
+        "PDF4 (printed2): revised curriculum2565, effective1/2565, university council approval10January2565, agenda5.20. Ministry acknowledgment box is unchecked; no claim of ministry approval.",
+        "PDF44 (printed42): PHY1103 CR PHY1101.",
+        "PDF45 (printed43): PHY1104 CR PHY1102.",
+        "PDF26 plan: PHY1103 year2 semester1; PHY1104 year2 semester2. Lectures appear in year1."
+      ],
+      "method": "Downloaded direct HTTP after web tool forced inaccessible HTTPS. pypdf text extraction, Poppler page rendering, visual inspection."
+    },
+    {
+      "id": "mr30-1-2557-cohort-proof",
+      "url": "https://www.ru.ac.th/th/download/MR-30-157.pdf",
+      "local_path": "/private/tmp/remaining-physics/mr30-1-2557.pdf",
+      "sha256": "c50a6fe65cdd135246c49b5f3e34115f6d3cd37ee0e40a6b2c88e76bd4318c75",
+      "pages": 136,
+      "publication_date": "2014-03-28",
+      "visually_checked_pdf_pages": [
+        112,
+        113
+      ],
+      "facts": [
+        "PDF112 explicitly restricts PHY1151 and PHY1142 to student cohorts49–51.",
+        "PDF112 explicitly gives PHY1101 for52 onward and PHY1102 for55 onward.",
+        "PDF113 explicitly restricts PHY1152 to52–54.",
+        "PDF112 already uses PHY1103 PR PHY1151,PHY1101 and PHY1104 PR PHY1102,PHY1142,PHY1152, identical legacy-code combinations retained in current MR30."
+      ],
+      "method": "Official web source opened; direct PDF retrieved; extracted and visually inspected complete pages112–113."
+    }
+  ],
+  "findings": [
+    {
+      "course": "MTH3610",
+      "status": "resolved_for_2569",
+      "evidence": [
+        {
+          "source": "science-2569",
+          "pages": [
+            23
+          ],
+          "fact": "Plan A optional-course inline entry gives MTH2106."
+        },
+        {
+          "source": "science-2569",
+          "pages": [
+            26,
+            29
+          ],
+          "fact": "Plan B inline list and the department prerequisite appendix both give MTH2206."
+        },
+        {
+          "source": "mr30-2-2569",
+          "pages": [
+            127
+          ],
+          "fact": "Current registration entry gives MTH2206 without a track-specific exception."
+        }
+      ],
+      "decision": "Use MTH2206. This is supported by the dedicated current guide appendix plus the later current-term registrar entry; no equivalence or waiver is inferred. Plan C requires MTH3610 and has no contrary inline rule.",
+      "replacement_rule": {
+        "code": "MTH3610",
+        "prerequisite": {
+          "course": "MTH2206"
+        },
+        "source": {
+          "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+          "pages": [
+            127
+          ]
+        }
+      },
+      "integration": "globalRuleReplacements overlays obsolete MTH3610 blocks and patches the existing Mathematics minor rule. Baseline science bundle is unchanged."
+    },
+    {
+      "course": "MTH3506",
+      "status": "unresolved_optional_blocked",
+      "evidence": [
+        {
+          "source": "science-2569",
+          "pages": [
+            23,
+            25,
+            28
+          ],
+          "fact": "Inline elective lists give MTH2106."
+        },
+        {
+          "source": "science-2569",
+          "pages": [
+            29
+          ],
+          "fact": "Department appendix gives MTH1101."
+        },
+        {
+          "source": "mr30-2-2562",
+          "pages": [
+            104
+          ],
+          "fact": "Older official term entry supports MTH2106; it does not establish the correct 2569 rule."
+        }
+      ],
+      "decision": "Retain in all three published elective lists with a hard blockedReason; other verified elective choices meet all quotas. No self-confirmed approval bypass."
+    },
+    {
+      "course": "MTH4607",
+      "status": "unresolved_optional_blocked",
+      "evidence": [
+        {
+          "source": "science-2569",
+          "pages": [
+            23,
+            26,
+            28
+          ],
+          "fact": "Inline lists allow MTH3608 OR MTH3610."
+        },
+        {
+          "source": "science-2569",
+          "pages": [
+            29
+          ],
+          "fact": "Department appendix requires MTH3608 AND MTH3610."
+        }
+      ],
+      "decision": "Retain as a blocked optional course. No official amendment resolving AND/OR was found in the sources checked."
+    },
+    {
+      "course": "PHY2301",
+      "status": "identity_recovered_but_not_eligible_for_new_cohort",
+      "evidence": [
+        {
+          "source": "mr30-1-2569",
+          "pages": [
+            139
+          ],
+          "fact": "Electricity and Magnetism, 3 credits; PR PHY2401; registration explicitly limited to entrant codes61–64."
+        },
+        {
+          "source": "mr30-1-2569",
+          "pages": [
+            139
+          ],
+          "fact": "PHY2307 Electromagnetics1 is explicitly for entrants65 onward."
+        }
+      ],
+      "decision": "Do not infer PHY2307 replaces PHY2301 for prerequisite purposes. Current sources do not print that substitution."
+    },
+    {
+      "course": "PHY3308 and PHY4401",
+      "status": "unresolved_optional_blocked",
+      "evidence": [
+        {
+          "source": "science-2569",
+          "pages": [
+            44,
+            45
+          ],
+          "fact": "Both current electives require PHY2301."
+        },
+        {
+          "source": "mr30-2-2569",
+          "pages": [
+            140
+          ],
+          "fact": "PHY4401 still explicitly requires PHY2301."
+        },
+        {
+          "source": "physics-approved-2565",
+          "pages": [
+            48,
+            52,
+            57
+          ],
+          "fact": "PHY2307 explicitly shows former code(PHY2301), but the current descriptions of PHY3308 and PHY4401 still literally give PR PHY2301."
+        }
+      ],
+      "decision": "Retain optional holds pending explicit current-code prerequisite clarification; enough other choices satisfy the27-credit elective requirement."
+    },
+    {
+      "course": "PHY1103 and PHY1104",
+      "status": "resolved_for_current_cohort",
+      "evidence": [
+        {
+          "source": "science-2569",
+          "pages": [
+            41,
+            44
+          ],
+          "fact": "Both labs are compulsory; appendix uses CR PHY1101 and CR PHY1102 respectively."
+        },
+        {
+          "source": "mr30-1-2569",
+          "pages": [
+            138
+          ],
+          "fact": "Registrar uses PR PHY1151,PHY1101 and PR PHY1102,PHY1142,PHY1152 respectively, with no cohort-specific interpretation printed for these lab rows."
+        },
+        {
+          "source": "mr30-2-2569",
+          "pages": [
+            138
+          ],
+          "fact": "Same unexplained prerequisite code lists remain in the current registration document."
+        },
+        {
+          "source": "physics-approved-2565",
+          "pages": [
+            4,
+            44,
+            45
+          ],
+          "fact": "Approved curriculum effective1/2565 (council10January2565, agenda5.20) explicitly gives PHY1103 CR PHY1101 and PHY1104 CR PHY1102."
+        },
+        {
+          "source": "mr30-1-2557-cohort-proof",
+          "pages": [
+            112,
+            113
+          ],
+          "fact": "Old lecture codes in the retained registrar strings are mutually exclusive by entry cohort: PHY1151/PHY1142 for49–51, PHY1152 for52–54, PHY1101 for52+, PHY1102 for55+."
+        }
+      ],
+      "decision": "For2569 entrants require prior PHY1101 for PHY1103 and prior PHY1102 for PHY1104. This meets both current registrar prerequisite timing and the approved curriculum corequisite. Historical cohorts explain the comma list; no legacy credit-transfer equivalence or waiver is inferred."
+    },
+    {
+      "course": "Mathematics compulsory supporting courses",
+      "status": "checked",
+      "evidence": [
+        {
+          "source": "mr30-2-2569",
+          "pages": [
+            7,
+            32,
+            126,
+            127,
+            128,
+            138
+          ],
+          "fact": "Verified BIO1106→BIO1105; CMS1104→CMS1103 for Science except Chemistry; MTH2106→MTH1102; MTH3206→MTH2001; MTH4203→MTH3206; PHY1106→PHY1105; MTH4903/4904 require100 earned credits."
+        },
+        {
+          "source": "science-2569",
+          "pages": [
+            29
+          ],
+          "fact": "MTH4903 requires prior consultation and MTH4904 department consent."
+        }
+      ],
+      "decision": "Maths has neither PHY1103 nor PHY1104. Apply current PHY1106/CMS1104 prerequisites locally; prior completion also satisfies the looser guide corequisite. Preserve all verified gate/consent rules."
+    },
+    {
+      "course": "Science-prohibited free electives",
+      "status": "restricted",
+      "evidence": [
+        {
+          "source": "mr30-2-2569",
+          "pages": [
+            2,
+            7,
+            32,
+            97,
+            126,
+            137,
+            138,
+            158,
+            163
+          ],
+          "fact": "Registrar explicitly prohibits Science students from AGR1003, BIO1001, CMS1003, CMS1004, INT1004, MTH1103, MTH1104, PHY1001, PHY1002, PHY1004, PHY1005, PHY1006, SCI1001, SCI1002, SCI1003 and STA1003."
+        },
+        {
+          "source": "science-2569",
+          "pages": [
+            44
+          ],
+          "fact": "Physics department note additionally lists GLY1001, GLY1003, MET1001, MET1003, PHY1003 and PHY1008 as not open to Science students."
+        }
+      ],
+      "decision": "Exclude verified prohibited choices from the Mathematics free-elective pool, alongside the Mathematics-major and older-cohort restrictions. No assumption that an unrestricted university course is open to every faculty."
+    },
+    {
+      "course": "PHY4900, PHY4402, PHY4509, PHY4603, PHY4801",
+      "status": "resolved_for_current_cohort",
+      "evidence": [
+        {
+          "source": "physics-approved-2565",
+          "pages": [
+            54,
+            57,
+            58,
+            59,
+            60
+          ],
+          "fact": "Current course descriptions directly give PR PHY3508; PDF54 identifies PHY3508 with former code(PHY4508). Current MR30 retains PHY4508, which it restricts to older cohorts."
+        }
+      ],
+      "decision": "Use the explicit current-course prerequisite PHY3508. Do not require the older-cohort course as extra study."
+    },
+    {
+      "course": "PHY4503",
+      "status": "unresolved_optional_blocked",
+      "evidence": [
+        {
+          "source": "science-2569",
+          "pages": [
+            43,
+            45
+          ],
+          "fact": "Listed as a current Physics elective with PR PHY3501."
+        },
+        {
+          "source": "physics-approved-2565",
+          "pages": [
+            58
+          ],
+          "fact": "Current course description gives PR PHY3501 and no entry-cohort restriction."
+        },
+        {
+          "source": "mr30-2-2569",
+          "pages": [
+            140
+          ],
+          "fact": "Registrar limits PHY4503 itself to entrants62–64 and requires PHY4501."
+        }
+      ],
+      "decision": "Hold this optional course for2569 entrants; do not override explicit current registration eligibility."
+    },
+    {
+      "course": "ENG1001 and ENG1002",
+      "status": "old_cohort_language_options_blocked",
+      "evidence": [
+        {
+          "source": "science-2569",
+          "pages": [
+            41
+          ],
+          "fact": "Two of the six printed Physics language choices, each3credits."
+        },
+        {
+          "source": "mr30-2-2569",
+          "pages": [
+            68
+          ],
+          "fact": "Registrar limits both to entrants62–64 or Education entrants65–66."
+        }
+      ],
+      "decision": "Add verified course metadata; retain visible but blocked choices for2569 Physics. ENS3101, SCI3001, ENS4101 and SCI4001 remain available."
+    }
+  ],
+  "programmes": [
+    {
+      "id": "central-science-mathematics",
+      "source_readiness": "ready_with_optional_restrictions",
+      "campus": "central",
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569
+      },
+      "tracks": [
+        "A",
+        "B",
+        "C"
+      ],
+      "minimum_credits": 129,
+      "blocked_optional_courses": [
+        "MTH3506",
+        "MTH4607"
+      ],
+      "mandatory_source_conflicts_remaining": [],
+      "runtime_bundle": "server/data/curricula/remaining-maths-physics.json",
+      "notes": [
+        "PlanA uses a source-defined minor of at least15 credits, excluding MTH. Larger minors raise the actual degree credit total.",
+        "Move MTH4903 from printed year4term1 to term2 because the first six terms sum to99, below the100-earned-credit gate. Move its late free-elective slot earlier.",
+        "Move PlanC MTH2605 after MTH2206; the printed template places both together despite the prerequisite.",
+        "No official facts have been changed to make a printed example fit."
+      ],
+      "unavailable_free_electives_pending_clarification": [
+        "PHY3308",
+        "PHY4401"
+      ]
+    },
+    {
+      "id": "central-science-physics",
+      "source_readiness": "ready_with_optional_restrictions",
+      "campus": "central",
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569
+      },
+      "tracks": [
+        "standard"
+      ],
+      "minimum_credits": 129,
+      "runtime_bundle": "server/data/curricula/remaining-maths-physics.json",
+      "blocked_optional_courses": [
+        "PHY3308",
+        "PHY4401",
+        "PHY4503",
+        "ENG1001",
+        "ENG1002"
+      ],
+      "mandatory_source_conflicts_remaining": [],
+      "requirement_credits": {
+        "GE": 30,
+        "CORE": 28,
+        "MAJOR_REQ": 38,
+        "MAJOR_ELEC": 27,
+        "FREE": 6
+      },
+      "elective_pool_courses": 43,
+      "notes": [
+        "Approved2565 curriculum and historical registrar cohort proof resolve the laboratory rules. Use stricter after-lecture scheduling.",
+        "Approved current course descriptions explicitly resolve PHY4900 and the quantum-mechanics prerequisites.",
+        "Three major-elective options and two language options remain held; verified alternatives satisfy every requirement.",
+        "No old-cohort credit transfer is inferred."
+      ]
+    }
+  ],
+  "research_boundaries": [
+    "An older official syllabus or timetable is corroboration, not permission to apply its rules to2569 entrants.",
+    "No emails/messages were sent to the faculty.",
+    "Programme/source work changes new bundle and its generator only; separate authorized planner fix is tested independently. No migration, historical Science bundle, deployment or commit changed by this subtask."
+  ],
+  "validation_files": [
+    "scripts/curriculum-build/remaining-maths-physics-validation.json",
+    "scripts/curriculum-build/remaining-maths-physics-plan-check.json"
+  ],
+  "existing_programme_impact": [
+    {
+      "id": "central-science-chemistry",
+      "track": "standard",
+      "mandatory": [
+        "PHY1103",
+        "PHY1104"
+      ],
+      "requirement": "core-fixed"
+    },
+    {
+      "id": "central-science-biology",
+      "track": "standard",
+      "mandatory": [
+        "PHY1103",
+        "PHY1104"
+      ],
+      "requirement": "core-fixed"
+    },
+    {
+      "id": "central-education-general-science",
+      "track": "standard",
+      "mandatory": [
+        "PHY1103"
+      ],
+      "requirement": "major-required"
+    }
+  ],
+  "existing_programme_impact_note": "The verified current-cohort PHY1103/PHY1104 global rule replacements also apply to the already implemented Chemistry, Biology and Education General Science requirements. Their historical bundle files remain unchanged. The previous lab-blocker finding is resolved by the primary-source evidence above.",
+  "proof_manifest": "docs/research/remaining-programmes-2026-12-04/physics-lab-resolution.json",
+  "global_old_cohort_exclusions": {
+    "codes": [
+      "ENG1001",
+      "ENG1002",
+      "PHY4503"
+    ],
+    "reason": "Current registrar restrictions also apply when choosing these courses through another versioned degree free/minor pool. Every currently supported versioned cohort is outside the eligible old cohorts (Education starts2569; others2565+). Physics-major-only restrictions remain local."
+  }
+}

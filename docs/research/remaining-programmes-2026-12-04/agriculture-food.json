@@ -1,0 +1,148 @@
+{
+  "checkedOn": "2026-12-04",
+  "programmes": [
+    {
+      "id": "central-science-agriculture",
+      "status": "ready-selected-tracks",
+      "publishedTracks": [
+        "plant",
+        "pests"
+      ],
+      "heldTracks": [
+        {
+          "id": "animal",
+          "reason": "Mandatory ATH4201 has conflicting prerequisites: current2569 guide page82 requires ATH2203 and ATS2301; current1/2569 registrar page4 requires ATH2203 and ATS3101. No cohort-specific substitution or correction found. Do not infer equivalence or force both biochemistry courses as an invented resolution."
+        }
+      ],
+      "resolved": [
+        {
+          "issue": "Animal sample plan saysATF3205 for Poultry Farm Management",
+          "finding": "Current2569 requirements page79 and2/2569 MR30 page4 confirmATH3205(3), PR ATH2203. This resolves the identity but not the additional ATH4201 blocker."
+        },
+        {
+          "issue": "Pest sample plan page18 usesATF4909 for the seminar",
+          "finding": "Current requirements page79 and track-specific consent tablepage82 both requireATM4909(1); current2/2569 MR30page4 independently corroboratesATM4909. Planner uses this directly published code, documenting its correction to the sample plan."
+        }
+      ],
+      "implementation": [
+        "Both tracks retain125 official credits, GE30 + language3 + science18 + agricultural core22 + track requirements31 + track electives15 + free6.",
+        "Capstone is explicit one-of project/practicum; cross-specialisation capstones are unavailable.",
+        "Only exact publishedATF/ATM/ATS elective lists count for Plant/Pest.",
+        "ATS4901/4902 pair may be selected as major or free electives; the free route alone requires80 earned credits OR actual department approval, in addition to instructor consultation and paired registration.",
+        "ATS4911/4912 remain a paired co-requisite with instructor consultation.",
+        "Current additional registrar PR/CR apply, includingCMS1104 afterCMS1103, PHY1106 afterPHY1105, andMTH1101 with/beforePHY1105. Preparatory courses are allocated to free credits when eligible, otherwise transparently extra."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+          "pages": [
+            16,
+            17,
+            18,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82
+          ]
+        },
+        {
+          "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+          "pages": [
+            3,
+            4,
+            5,
+            32,
+            138
+          ]
+        },
+        {
+          "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+          "pages": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-science-food",
+      "status": "held",
+      "reason": "Mandatory FDT4905 requiresFDT3302 in both the2569 guidepage63 and current2/2569 registrarpage79. Current registrarpage75 restrictsFDT3302 to entrants62–64, whileFDT4905 is for65+. FDT3308 is separately listed for65+, but no official substitution/waiver was found.",
+      "sources": [
+        {
+          "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+          "pages": [
+            60,
+            61,
+            62,
+            63
+          ]
+        },
+        {
+          "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+          "pages": [
+            75,
+            76,
+            79
+          ]
+        },
+        {
+          "url": "http://www.foodtech.sci.ru.ac.th/index.php?option=com_content&view=article&id=197:2565&catid=119&Itemid=435",
+          "pages": [],
+          "note": "Department curriculum index, revised2565; links structure and study-plan documents."
+        },
+        {
+          "url": "http://www.foodtech.sci.ru.ac.th/images/document1/Outline65.pdf",
+          "pages": [
+            3,
+            4,
+            6
+          ],
+          "finding": "Department study-plan/prerequisite table also repeats FDT4905 requiringFDT3302. It does not resolve the current-cohort conflict."
+        },
+        {
+          "url": "http://www.foodtech.sci.ru.ac.th/images/document/1-2565.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "finding": "Current compulsory list containsFDT3308 andFDT4905; noFDT3302 and no equivalence statement."
+        }
+      ],
+      "searches": [
+        "FDT4905 FDT3302 officialRU guides2565–2569 andMR30 publications",
+        "FDT3302/FDT3308 equivalence or capstone correction",
+        "Faculty Science official website andEducationService curriculum page",
+        "Full Food Technology2565 curriculum/TQF2 indexed public sources"
+      ],
+      "notResolvedBy": [
+        "Older guides repeating the same condition",
+        "Similar course titles and co-located laboratory sessions",
+        "AssumingFDT3308 replacesFDT3302 without an official statement"
+      ]
+    }
+  ],
+  "sourceIntegrity": [
+    {
+      "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "fileBytes": 698887,
+      "sha256": "f2172de54b8c5c7e144e192458ec0a780e2f73a41c87ffa0b0545c920dc124dd",
+      "printedDate": "26-AUG-26",
+      "retrieval": "OfficialHTTP registrar URL; HTTPS endpoint fails in this environment. Public file only."
+    },
+    {
+      "file": "foodtech-plan65.pdf",
+      "sha256": "b6550f64a1a22d3f60bbc17c1424b5949381d666a3d8bb30350d27b6a4409f96",
+      "bytes": 268125
+    },
+    {
+      "file": "foodtech-structure65.pdf",
+      "sha256": "221d78925ccc3083d6871e64424872d4ef228de439a702b87bd0d76f04e95391",
+      "bytes": 261119
+    }
+  ],
+  "method": "Original PDF pages visually inspected; extracted text stored only as supporting searchable evidence. No university contact or private/student data access."
+}

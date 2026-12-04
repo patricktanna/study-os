@@ -1,0 +1,58 @@
+[
+  {
+    "programme": "hum-japanese",
+    "track": "standard",
+    "total": 132,
+    "explicitCourseReferences": 72,
+    "allExplicitCoursesPresent": true,
+    "degreeRequirementAndPlanSumsMatch": true
+  },
+  {
+    "programme": "economics",
+    "track": "theoretical-quantitative",
+    "total": 120,
+    "explicitCourseReferences": 116,
+    "allExplicitCoursesPresent": true,
+    "degreeRequirementAndPlanSumsMatch": true
+  },
+  {
+    "programme": "economics",
+    "track": "business-industrial",
+    "total": 120,
+    "explicitCourseReferences": 116,
+    "allExplicitCoursesPresent": true,
+    "degreeRequirementAndPlanSumsMatch": true
+  },
+  {
+    "programme": "economics",
+    "track": "monetary-risk",
+    "total": 120,
+    "explicitCourseReferences": 116,
+    "allExplicitCoursesPresent": true,
+    "degreeRequirementAndPlanSumsMatch": true
+  },
+  {
+    "programme": "economics",
+    "track": "public-finance-development",
+    "total": 120,
+    "explicitCourseReferences": 116,
+    "allExplicitCoursesPresent": true,
+    "degreeRequirementAndPlanSumsMatch": true
+  },
+  {
+    "programme": "economics",
+    "track": "international-globalization",
+    "total": 120,
+    "explicitCourseReferences": 116,
+    "allExplicitCoursesPresent": true,
+    "degreeRequirementAndPlanSumsMatch": true
+  },
+  {
+    "programme": "economics",
+    "track": "agricultural",
+    "total": 120,
+    "explicitCourseReferences": 116,
+    "allExplicitCoursesPresent": true,
+    "degreeRequirementAndPlanSumsMatch": true
+  }
+]

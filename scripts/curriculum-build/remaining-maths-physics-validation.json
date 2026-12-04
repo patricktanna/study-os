@@ -1,0 +1,37 @@
+{
+  "programmes": 2,
+  "tracks": 4,
+  "total_credits_each": 129,
+  "held_programmes": [],
+  "blocked_optional_courses": {
+    "mathematics": [
+      "MTH3506",
+      "MTH4607"
+    ],
+    "physics": [
+      "PHY3308",
+      "PHY4401",
+      "PHY4503",
+      "ENG1001",
+      "ENG1002"
+    ]
+  },
+  "resolved_prerequisite": {
+    "MTH3610": "MTH2206",
+    "PHY1103": "PHY1101",
+    "PHY1104": "PHY1102",
+    "PHY4900": "PHY3508"
+  },
+  "elective_pool_counts": {
+    "A": 40,
+    "B": 35,
+    "C": 34,
+    "physics": 43
+  },
+  "mandatory_counts": {
+    "A": 15,
+    "B": 20,
+    "C": 21
+  },
+  "integration_required": "Apply MTH3610 and PHY1103/PHY1104 global/minor rule replacements; retain other explicit option blocks."
+}

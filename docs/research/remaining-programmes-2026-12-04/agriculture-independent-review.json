@@ -1,0 +1,95 @@
+{
+  "checked_on": "2026-12-04",
+  "scope": "Independent read-only review of remaining-agriculture-build.py and remaining-agriculture.json; no Agriculture data or migration changed by this reviewer.",
+  "source": {
+    "guide": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "guide_pages": [
+      16,
+      18,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82
+    ],
+    "current_1_2569": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+    "current_1_pages": [
+      3,
+      4,
+      5
+    ],
+    "current_2_2569": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+    "current_2_pages": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      32,
+      97,
+      126,
+      137,
+      138,
+      158,
+      163
+    ]
+  },
+  "confirmed": [
+    "Only Plant Production and Pest Management published; Animal remains held for ATH4201 prerequisite conflict.",
+    "Both tracks: general education30, language3, science18, agriculture core22, major required31, major electives15, free electives6 =125.",
+    "Both compulsory rosters contain28 fixed credits plus one3-credit special-project/practicum choice. Checked original PDF page79 visually.",
+    "Plant/Pest major elective restrictions match the explicit ATF/ATM/ATS subject groups on guide page80. There are43 ordinary options after removing the ATS4901/ATS4902 pair into its explicit route.",
+    "ATS4901=1 and ATS4902=5 credits; ATS4911=6 and ATS4912=6 credits. Paired corequisites and department/instructor consultation match page82 visually.",
+    "Three explicit elective routes represent ordinary electives, apprenticeship counted as major electives, or apprenticeship counted as free electives. The80-credit OR departmental approval gate applies to the free-elective route only, matching page81 visually.",
+    "Pest seminar ATM4909 matches compulsory roster and consent table; printed sample ATF4909 is correctly not copied.",
+    "PHY1106→PHY1105 and CMS1104→CMS1103 use current registrar restrictions without inventing equivalences."
+  ],
+  "issues_reported_to_parent": [
+    {
+      "course": "ATS4804",
+      "issue": "Missing elective-course PR ATF2003 in the reviewed generated bundle.",
+      "source_url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+      "page": 5,
+      "action": "Parent owns addition and regeneration."
+    },
+    {
+      "course": "Science-prohibited free electives",
+      "issue": "Reviewed unrestricted free filters omit registrar faculty restrictions.",
+      "codes": [
+        "AGR1003",
+        "BIO1001",
+        "CMS1003",
+        "CMS1004",
+        "INT1004",
+        "MTH1103",
+        "MTH1104",
+        "SCI1001",
+        "SCI1002",
+        "SCI1003",
+        "STA1003"
+      ],
+      "additional_guide_or_registrar_codes": [
+        "GLY1001",
+        "GLY1003",
+        "MET1001",
+        "MET1003",
+        "PHY1001",
+        "PHY1002",
+        "PHY1003",
+        "PHY1004",
+        "PHY1005",
+        "PHY1006",
+        "PHY1008"
+      ],
+      "action": "Parent owns verified exclusions; also holds PHY1103/PHY1104/PHY3308/PHY4401 for unresolved prerequisites."
+    },
+    {
+      "course": "CMS1104",
+      "issue": "Rule cites MR30p32; programme-level sources should also listp32.",
+      "action": "Parent informed."
+    }
+  ],
+  "verification": "Checked all required-course sums against verified catalogue,125-credit totals, bothcapstone alternatives,43-code ordinary elective pools,21credits across each elective route, and exactlytwo free-route conditional gate rules. No further source conditions were found in the reviewed Plant/Pest requirement lists and current term entries."
+}

@@ -1,0 +1,21 @@
+{
+  "checks": "passed",
+  "tracks": [
+    {
+      "track": "applied",
+      "completeCredits": 130,
+      "finishTerm": "1/72",
+      "termCount": 6,
+      "consentEnforced": true,
+      "conflictsBlocked": true
+    },
+    {
+      "track": "management",
+      "completeCredits": 130,
+      "finishTerm": "1/72",
+      "termCount": 6,
+      "consentEnforced": true,
+      "conflictsBlocked": true
+    }
+  ]
+}

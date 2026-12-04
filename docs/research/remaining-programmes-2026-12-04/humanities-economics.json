@@ -1,0 +1,283 @@
+{
+  "checked_at": "2026-12-04",
+  "scope": "Current2569 planning for65–69 entrants; standard-degree requirements only; no automatic individual transfer-credit decisions.",
+  "method": {
+    "primary_sources_only": true,
+    "web_queries_performed": true,
+    "faculty_pages_retrieved": "The official faculty HTTP pages were read directly because their HTTPS hostname certificates fail validation. No authenticated or private sources were used.",
+    "pdf_visual_checks": [
+      "Japanese full curriculum PDF19,20,26",
+      "Humanities2565 and2569 handbook PDF18",
+      "Economics2569 PDF6,14; previously audited full requirements and PR table retained"
+    ],
+    "not_claimed": "A full visual comparison of all110 pages of the Japanese curriculum is not claimed."
+  },
+  "sources": [
+    {
+      "id": "humanities-faculty-curriculum-index",
+      "url": "http://www.human.ru.ac.th/about/student-info/curri1/major65",
+      "title": "Faculty of Humanities undergraduate curricula65 onwards",
+      "retrieved_at": "2026-12-04",
+      "sha256_html": "1a5aa63dcad3eda32f295d8b715122df264898ac690d1590d8e703e1ddbd8fc0",
+      "evidence": "Its Japanese curriculum link points directly to the full110-page PDF below; the page expressly scopes these degree curricula to65+ entrants."
+    },
+    {
+      "id": "japanese-full-2565",
+      "url": "https://drive.google.com/file/d/17rVqTXEBKILbwvcOofkNRAhM6u7nctP2/view",
+      "linked_from": "http://www.human.ru.ac.th/about/student-info/curri1/major65",
+      "sha256": "74dfaadfe1b51ef2b937052050da41f96c58f03fd7c2308930aab9ef2385fb61",
+      "pages": 110,
+      "effective_from": "1/2565",
+      "approval_dates": {
+        "university_council": "2565-02-21",
+        "ministry_acknowledgment": "2566-03-04"
+      },
+      "approval_evidence_pdf_page": 5,
+      "publication_date": null,
+      "retrieved_at": "2026-12-04"
+    },
+    {
+      "id": "japanese-faculty-worksheet",
+      "url": "https://drive.google.com/file/d/18fwQiiZkbNjrxH8IoU_B6j0QWkLD_Xq0/view",
+      "linked_from": "http://www.human.ru.ac.th/about/student-info/curri1/65",
+      "sha256": "b9a406c8514150c9b6ce3ffb286ed9166c050c691c5f2559443af502fde3829d",
+      "pages": 1,
+      "cohort": "65 onwards",
+      "retrieved_at": "2026-12-04"
+    },
+    {
+      "id": "humanities-handbook-2569",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+      "sha256": "f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9",
+      "pages_checked": [
+        18,
+        20,
+        21,
+        22,
+        43,
+        44,
+        49,
+        73
+      ],
+      "cohort": "65+ curriculum in2569 handbook"
+    },
+    {
+      "id": "humanities-handbook-2565",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/17/06_65.pdf",
+      "sha256": "068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf",
+      "pages_checked": [
+        18
+      ],
+      "retrieved_at": "2026-12-04",
+      "finding": "The older handbook repeats the same one-cell elective-credit error; it is not used to correct it."
+    },
+    {
+      "id": "economics-handbook-2569",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/10_69.pdf",
+      "sha256": "ae5619c0e97bf973b7f0fc9b7c96e2b037f80be2fb5ec90522b7f49616b5e70b",
+      "pages_checked": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        14,
+        24
+      ],
+      "cohort": "65 onwards, explicitly stated PDF3"
+    },
+    {
+      "id": "current-offering-269",
+      "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "date_in_filename": "2026-09-04",
+      "term": "2/2569",
+      "pages": [
+        1
+      ],
+      "finding": "ACC1130 registration is restricted to entrants62–64; the existing accepted runtime rule is retained."
+    }
+  ],
+  "programmes": [
+    {
+      "id": "hum-japanese",
+      "name_en": "Japanese",
+      "status": "ready",
+      "added": true,
+      "tracks": 1,
+      "nominal_credits": 132,
+      "entry_cohort": {
+        "from": 2565,
+        "through": 2569
+      },
+      "previous_blocker": "Year4 semester1 handbook cell said2 major electives but3 credits, despite a15-credit semester and27-credit degree elective requirement.",
+      "new_official_evidence": [
+        {
+          "source": "japanese-full-2565",
+          "pdf_page": 26,
+          "printed_page": 24,
+          "quote": "วิชาเอกเลือก 1 กระบวนวิชา",
+          "evidence": "The year4 semester1 table has TWO separate elective rows with that label, and each row explicitly carries3(2-2-5). JPN4111,JPN4121,JPN4131 each also carry3 credits.",
+          "resolution": "Use6 elective credits in that semester. This is directly published in the full curriculum, not inferred solely from totals.",
+          "visual_evidence": "humanities-economics-evidence/japanese-full-curriculum-page26.png"
+        },
+        {
+          "source": "japanese-full-2565",
+          "pdf_pages": [
+            19,
+            20,
+            21,
+            22
+          ],
+          "evidence": "The requirements specify51 compulsory major credits,27 major elective credits from the three listed categories,18 minor credits and6 free credits. Electives may not duplicate compulsory courses."
+        },
+        {
+          "source": "humanities-handbook-2569",
+          "pdf_pages": [
+            43,
+            44,
+            73
+          ],
+          "evidence": "Current handbook requirements and cohort worksheet agree with the full curriculum;17 compulsory courses and18 elective choices are present in the accepted runtime catalogue."
+        }
+      ],
+      "remaining_blockers": [],
+      "implementation": {
+        "bundle": "server/data/curricula/remaining-humanities-economics.json",
+        "source_plan_pages": [
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "semester_credits": [
+          21,
+          21,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "required_courses": 17,
+        "major_elective_pool": 18,
+        "major_electives_required": 9,
+        "home_minor_floor": 18,
+        "excluded_home_minor": "hum-minor-japanese",
+        "prerequisite_policy": "No compulsory prerequisite chain is invented from course numbering. The full description recommends JPN2211 before JPN4214; this is recorded as a recommendation."
+      }
+    },
+    {
+      "id": "economics",
+      "name_en": "Economics",
+      "status": "ready_with_one_blocked_optional_course",
+      "added": true,
+      "tracks": 6,
+      "nominal_credits": 120,
+      "entry_cohort": {
+        "from": 2565,
+        "through": 2569
+      },
+      "previous_blocker": "ECO4331 lists ACC1130 as a prerequisite, but that accounting course is restricted to older cohorts and current Economics uses ACC1103.",
+      "new_official_evidence": [
+        {
+          "source": "economics-handbook-2569",
+          "pdf_page": 14,
+          "printed_page": 485,
+          "quote": "กรณีสอบผ่าน AC101, AC104 หรือ ACC1130 เทียบโอนให้เป็น ACC1103 โดยอนุโลม",
+          "evidence": "The official transfer chapter allows previously passed ACC1130 to transfer to ACC1103 for the stated re-admission/second-degree cases.",
+          "limit": "This is one-way transfer treatment, not permission for ACC1103 to replace the prerequisite of ECO4331. No equivalence or waiver is fabricated."
+        },
+        {
+          "source": "economics-handbook-2569",
+          "pdf_page": 9,
+          "evidence": "ECO4331 still requires passed ECO3320 and ACC1130. The global blocked-course rule from the prior release remains binding."
+        },
+        {
+          "source": "economics-handbook-2569",
+          "pdf_page": 6,
+          "evidence": "The monetary/risk specialisation requires3 fixed courses plus3 of9 electives. Excluding ECO4331 leaves8 independently verified3-credit electives, sufficient to complete that specialisation without waiving any compulsory rule."
+        },
+        {
+          "source": "economics-handbook-2569",
+          "pdf_pages": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "evidence": "All6 specialisations have complete published requirements. The degree requires30 GE,39 core,18 specialisation,12 from other Economics groups,at least15 minor and6 free credits. The minor may instead be other Economics courses. Free electives exclude Economics and ACC1101."
+        }
+      ],
+      "remaining_blockers": [
+        {
+          "course": "ECO4331",
+          "scope": "This optional course only; no compulsory degree requirement is blocked.",
+          "needed": "An official faculty prerequisite clarification or an explicit statement that ACC1103 satisfies ECO4331’s ACC1130 prerequisite.",
+          "enforcement": "Retain the existing hard block; no self-confirmed consent workaround and no fabricated equivalence.",
+          "safe_monetary_electives": [
+            "ECO3322",
+            "ECO4321",
+            "ECO4322",
+            "ECO4324",
+            "ECO4326",
+            "ECO4327",
+            "ECO4328",
+            "ECO4329"
+          ]
+        }
+      ],
+      "implementation": {
+        "bundle": "server/data/curricula/remaining-humanities-economics.json",
+        "tracks": [
+          "theoretical-quantitative",
+          "business-industrial",
+          "monetary-risk",
+          "public-finance-development",
+          "international-globalization",
+          "agricultural"
+        ],
+        "minor_options": [
+          "Complete a source-defined external minor;its own full requirement may exceed15 credits",
+          "15 credits of other current Economics courses without double counting"
+        ],
+        "additional_economics_pool_scope": "Current Economics courses explicitly listed in the2569 requirements; legacy aliases are not added as standalone current options.",
+        "all_track_source_rules": "The previously audited Economics PR/CR rules are retained verbatim, including mixed concurrent alternatives and both ACC1130/ECO4331 blocks."
+      }
+    }
+  ],
+  "prior_accepted_findings_preserved": {
+    "credit_recoveries": 98,
+    "thai_name_recoveries": 124,
+    "note": "These accepted catalogue findings are not reopened as missing. No existing curriculum bundle or catalogue row was changed."
+  },
+  "validation": {
+    "build_report": "humanities-economics-build-validation.json",
+    "plan_report": "humanities-economics-plan-validation.json",
+    "programmes": 2,
+    "tracks": 7,
+    "planner_scenarios": 13,
+    "completed_scenarios": 13,
+    "scenario_scope": "Japanese with an eligible History minor; every Economics specialisation with both an external History minor and the additional-Economics route. This does not claim every possible elective combination has been enumerated.",
+    "all_requirement_and_plan_sums_match": true,
+    "all_explicit_courses_present": true,
+    "no_double_counting": true,
+    "per_term_PR_CR_and_consent_checks": "passed",
+    "blocked_optional_courses_scheduled": 0
+  },
+  "search_notes": {
+    "queries": [
+      "Official Japanese65/69 full curriculum and study plan",
+      "ECO4331+ACC1103",
+      "ACC1130+ACC1103 transfer/equivalence",
+      "ECO4331 prerequisite/waiver and Economics faculty notices"
+    ],
+    "conclusion": "The Japanese conflict is resolved by a separate official full curriculum. No current prerequisite-equivalence clarification was found for ECO4331; its existing optional-course block is retained while valid alternative degree routes are supplied."
+  }
+}

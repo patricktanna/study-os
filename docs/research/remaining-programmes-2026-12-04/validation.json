@@ -1,0 +1,31 @@
+{
+  "checkedOn": "2026-12-04",
+  "programmesAdded": 6,
+  "tracksAdded": 15,
+  "siteProgrammes": 57,
+  "central": 53,
+  "regional": 4,
+  "versionedProgrammes": 47,
+  "versionedTracks": 73,
+  "tests": 1305,
+  "testFiles": 115,
+  "build": "passed",
+  "typechecks": "passed",
+  "trackPlans": {
+    "checked": 73,
+    "complete": 73
+  },
+  "minorPlans": {
+    "checked": 50,
+    "complete": 50,
+    "doubleCounting": false
+  },
+  "ui": {
+    "viewports": [
+      1365,
+      390
+    ],
+    "javascriptErrors": [],
+    "overflow": false
+  }
+}

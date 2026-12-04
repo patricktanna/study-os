@@ -100,6 +100,63 @@ describe('source eligibility and permission conditions',()=>{
 });
 
 describe('term construction',()=>{
+ const fillerFixture=(rules:CourseRule[]=[])=>{
+  const cs=[course('COR1001'),course('COR1002'),course('BIG1001'),course('FIL1001',1)];
+  const t=track([req('core',6,['COR1001','COR1002']),req('free',3,['BIG1001','FIL1001'],{kind:'pool',category:'FREE'})],{
+   rules,plan:[{year:1,semester:'1',requirementId:'core',credits:6},{year:2,semester:'1',requirementId:'free',credits:3}],
+  });
+  return {cs,t};
+ };
+ it('removes an automatic spare-credit filler displaced by a later whole-course elective',()=>{
+  const {cs,t}=fillerFixture();const trail=buildCurriculumTrail(input(t,cs,{maxPerTerm:4}));
+  const items=trail.terms.flatMap(term=>term.items);
+  expect(items.map(i=>i.code)).not.toContain('FIL1001');
+  expect(items.reduce((n,i)=>n+i.credits,0)).toBe(9);
+  expect(trail.extraCourses).toEqual([]);expect(trail.finishTerm).not.toBeNull();
+  expect(trail.terms.every(term=>term.credits===term.items.reduce((n,i)=>n+i.credits,0))).toBe(true);
+ });
+ it.each([
+  {code:'COR1002',prerequisite:{course:'FIL1001'}},
+  {code:'COR1002',corequisite:{course:'FIL1001'}},
+  {code:'COR1002',prerequisite:{earnedCredits:4}},
+  {code:'COR1002',prerequisite:{registeredCredits:{credits:4,codes:['COR1001','FIL1001']}}},
+  {code:'COR1002',subjectCredits:{credits:4,codes:['COR1001','FIL1001']}},
+ ] satisfies CourseRule[])('retains an unallocated course needed by a later eligibility rule: %j',rule=>{
+  const {cs,t}=fillerFixture([rule]);const trail=buildCurriculumTrail(input(t,cs,{maxPerTerm:4}));
+  expect(trail.finishTerm).not.toBeNull();
+  const filler=trail.terms.flatMap(term=>term.items).find(i=>i.code==='FIL1001');
+  expect(filler?.extra).toBe(true);expect(filler?.requirementId).toBeUndefined();
+  expect(trail.extraCourses).toContain('FIL1001');
+ });
+ it('does not remove a filler if that would introduce a new faculty-approval condition',()=>{
+  const approval={id:'waiver',name_th:'คณะอนุมัติ',name_en:'Faculty approval'};
+  const {cs,t}=fillerFixture([{code:'COR1002',prerequisite:{any:[{earnedCredits:4},{approval}]}}]);
+  const trail=buildCurriculumTrail(input(t,cs,{maxPerTerm:4}));
+  expect(trail.terms.flatMap(term=>term.items).map(i=>i.code)).toContain('FIL1001');
+  expect(trail.conditional).toEqual([]);expect(trail.extraCourses).toContain('FIL1001');
+ });
+ it('retains a displaced elective needed by an existing current-term registration',()=>{
+  const {cs,t}=fillerFixture([{code:'COR1001',corequisite:{course:'FIL1001'}}]);
+  const trail=buildCurriculumTrail(input(t,cs,{current:['COR1001'],maxPerTerm:4}));
+  const concurrent=new Set(['COR1001',...codesIn(trail,'2/69').filter((c):c is string=>!!c)]);
+  expect(checkEligibility('COR1001',t.rules,context(cs,{concurrent}),'2/69').eligible).toBe(true);
+  expect(codesIn(trail,'2/69')).toContain('FIL1001');
+  expect(trail.extraCourses).toContain('FIL1001');expect(trail.finishTerm).not.toBeNull();
+ });
+ it.each(['preferences','registered'] as const)('preserves a redundant course the student explicitly selected or registered: %s',field=>{
+  const {cs,t}=fillerFixture();const trail=buildCurriculumTrail(input(t,cs,{maxPerTerm:4,[field]:['FIL1001']}));
+  expect(trail.terms.flatMap(term=>term.items).find(i=>i.code==='FIL1001')?.extra).toBe(true);
+  expect(trail.extraCourses).toContain('FIL1001');
+ });
+ it.each(['passed','current'] as const)('preserves actual %s study when an elective later displaces its degree allocation',field=>{
+  const {cs,t}=fillerFixture();const trail=buildCurriculumTrail(input(t,cs,{maxPerTerm:4,[field]:['FIL1001']}));
+  const scheduled=trail.terms.flatMap(term=>term.items).flatMap(i=>i.code?[i.code]:[]);
+  const resolved=resolveRequirements(programme(t),t,{},[],map(cs));
+  const completed=allocate(resolved,new Set(['FIL1001',...scheduled]),map(cs));
+  expect(completed.complete).toBe(true);expect(completed.unallocated).toContain('FIL1001');
+  expect(field==='passed'?trail.credits.done:trail.credits.thisTerm).toBe(1);
+  expect(scheduled).not.toContain('FIL1001');
+ });
  it('skips zero-credit free electives while preserving compulsory activities and explicit course-count requirements',()=>{
   const cs=[course('AAA1000',0),course('BIO1000',0),course('ELE1001',3)];
   const t=track([req('activity',0,['BIO1000'],{category:'NON_CREDIT'}),req('free',3,['AAA1000','ELE1001'],{kind:'pool',category:'FREE'})]);

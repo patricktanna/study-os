@@ -1,0 +1,111 @@
+{
+  "audit_date": "2026-12-04",
+  "programme": "central-science-agriculture",
+  "track": "animal",
+  "question": "ATH4201 prerequisite ATS2301 in current degree guide versus ATS3101 in current registrar.",
+  "department_page": "https://sites.google.com/view/agritech-ru/Course/course/2565",
+  "official_site_provenance": "Linked from the Agricultural Technology department home and course pages; department contact agri_ru@rumail.ru.ac.th.",
+  "sources": [
+    {
+      "url": "https://drive.google.com/file/d/1NaIIljygpcyJfZi40_N7UEEUN3NDs7NR/view?usp=sharing",
+      "download_url": "https://drive.google.com/uc?export=download&id=1NaIIljygpcyJfZi40_N7UEEUN3NDs7NR",
+      "local_path": "/private/tmp/remaining-programmes-2026-12-04/agritech-2565-descriptions.pdf",
+      "pages": 45,
+      "sha256": "653469ef39cef79fdc04718fd6297e842bf5eb38656984643556520e0fb58e30",
+      "evidence": [
+        {
+          "pdf_page": 1,
+          "finding": "Title explicitly identifies course descriptions for the B.S. Agricultural Technology curriculum revised2565."
+        },
+        {
+          "pdf_page": 22,
+          "finding": "ATH4201 Principles of Animal Nutrition,3(2-3-6), PR: ATH2203 และ ATS2301. Visually inspected original rendered page."
+        },
+        {
+          "pdf_page": 22,
+          "finding": "ATH4304 requires ATH2203 and ATH4201."
+        },
+        {
+          "pdf_page": 32,
+          "finding": "ATH4202 requires ATH4201."
+        }
+      ]
+    },
+    {
+      "url": "https://drive.google.com/file/d/1NPQLTFAD_X1z-r5SSBb4mYqmhaGBIGdK/view?usp=sharing",
+      "download_url": "https://drive.google.com/uc?export=download&id=1NPQLTFAD_X1z-r5SSBb4mYqmhaGBIGdK",
+      "local_path": "/private/tmp/remaining-programmes-2026-12-04/agritech-2565-curriculum.pdf",
+      "pages": 23,
+      "sha256": "4c9d4e4b30a82461f5705a1fdd08e8c76539eee7bfd6efa77e0ff855b01aaa53",
+      "evidence": [
+        {
+          "pdf_page": 1,
+          "finding": "Programme minimum125credits."
+        },
+        {
+          "pdf_page": 8,
+          "finding": "ATH4201 appears in compulsory Animal Production subjects."
+        },
+        {
+          "pdf_page": 19,
+          "finding": "Animal Production recommended year2semester1 includes ATS2301."
+        },
+        {
+          "pdf_page": 20,
+          "finding": "Animal Production year3semester1 includes ATH4201."
+        }
+      ]
+    },
+    {
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "evidence": [
+        {
+          "pdf_page": 76,
+          "finding": "The current2569 entrant guide identifies Agriculture as the revised2565curriculum."
+        },
+        {
+          "pdf_page": 82,
+          "finding": "ATH4201 PR: ATH2203 and ATS2301, corroborated by the department description."
+        }
+      ]
+    },
+    {
+      "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+      "evidence": [
+        {
+          "pdf_page": 4,
+          "finding": "The1/2569 registration row still gives ATH2203 and ATS3101."
+        }
+      ]
+    }
+  ],
+  "course_search_attempt": {
+    "linked_from": "https://sites.google.com/view/agritech-ru/Course/Course-Details",
+    "url": "https://script.google.com/macros/s/AKfycbz3r6lCY_p1DHSnaCRp0tGty13qdGM6LkhxPwegHjAGWfcHndZI/exec",
+    "result": "HTTP403; no protected content accessed."
+  },
+  "conclusion": "Direct curriculum-version-specific evidence establishes ATH2203+ATS2301 for the revised2565 curriculum applicable to2569 entrants. No explicit ATS3101-to-ATS2301 equivalence or registrar erratum was found. The registrar discrepancy remains documented; no historical equivalence or registration waiver is inferred.",
+  "runtime_changed": false,
+  "source_readiness": "review_needed",
+  "disposition": "Animal Production remains withheld pending official registrar clarification or an explicit old/new code mapping.",
+  "visual_evidence": [
+    {
+      "pdf": "agritech-2565-descriptions.pdf",
+      "pdf_page": 22,
+      "rendered_image": "/private/tmp/remaining-programmes-2026-12-04/agritech-2565-descriptions-p22.png",
+      "checked": "ATH4201 prerequisite line and adjacent ATH4304 prerequisite."
+    },
+    {
+      "pdf": "agritech-2565-curriculum.pdf",
+      "pdf_page": 8,
+      "rendered_image": "/private/tmp/remaining-programmes-2026-12-04/agritech-2565-curriculum-p8.png",
+      "checked": "Animal compulsory list includes ATH4201."
+    },
+    {
+      "pdf": "agritech-2565-curriculum.pdf",
+      "pdf_page": 20,
+      "rendered_image": "/private/tmp/remaining-programmes-2026-12-04/agritech-2565-curriculum-p20.png",
+      "checked": "Animal study plan includes ATH4201 in year3semester1."
+    }
+  ]
+}

@@ -27,20 +27,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 6,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 329
+        "ms": 384
       }
     },
     {
@@ -55,20 +55,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 3,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 279
+        "ms": 324
       }
     },
     {
@@ -83,20 +83,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "1/73",
         "terms": 7,
         "requiredCredits": 132,
-        "scheduledCredits": 134,
+        "scheduledCredits": 132,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 295
+        "ms": 322
       }
     },
     {
@@ -117,14 +117,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 129,
-        "scheduledCredits": 131,
+        "scheduledCredits": 129,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 281
+        "ms": 345
       }
     },
     {
@@ -145,14 +145,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 281
+        "ms": 329
       }
     },
     {
@@ -180,7 +180,7 @@
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 332
+        "ms": 379
       }
     },
     {
@@ -195,20 +195,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 2,
+      "ms": 1,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 300
+        "ms": 332
       }
     },
     {
@@ -229,14 +229,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 288
+        "ms": 322
       }
     },
     {
@@ -251,7 +251,7 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
@@ -264,7 +264,7 @@
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 295
+        "ms": 337
       }
     },
     {
@@ -285,14 +285,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 291
+        "ms": 325
       }
     },
     {
@@ -313,14 +313,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 295
+        "ms": 326
       }
     },
     {
@@ -335,20 +335,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 293
+        "ms": 328
       }
     },
     {
@@ -363,20 +363,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 286
+        "ms": 342
       }
     },
     {
@@ -391,20 +391,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 306
+        "ms": 332
       }
     },
     {
@@ -425,14 +425,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 290
+        "ms": 319
       }
     },
     {
@@ -453,14 +453,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 299
+        "ms": 326
       }
     },
     {
@@ -481,14 +481,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 296
+        "ms": 319
       }
     },
     {
@@ -509,14 +509,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 295
+        "ms": 325
       }
     },
     {
@@ -537,14 +537,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 296
+        "ms": 320
       }
     },
     {
@@ -559,20 +559,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 2,
+      "ms": 1,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 290
+        "ms": 313
       }
     },
     {
@@ -587,20 +587,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 290
+        "ms": 324
       }
     },
     {
@@ -621,14 +621,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 290
+        "ms": 327
       }
     },
     {
@@ -649,14 +649,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 297
+        "ms": 318
       }
     },
     {
@@ -677,14 +677,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 295
+        "ms": 321
       }
     },
     {
@@ -699,20 +699,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 296
+        "ms": 321
       }
     },
     {
@@ -733,14 +733,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 290
+        "ms": 318
       }
     },
     {
@@ -761,14 +761,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 297
+        "ms": 331
       }
     },
     {
@@ -789,14 +789,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 291
+        "ms": 313
       }
     },
     {
@@ -811,20 +811,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 285
+        "ms": 313
       }
     },
     {
@@ -845,14 +845,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 289
+        "ms": 311
       }
     },
     {
@@ -873,14 +873,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 304
+        "ms": 334
       }
     },
     {
@@ -895,20 +895,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 291
+        "ms": 326
       }
     },
     {
@@ -936,7 +936,7 @@
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 162
+        "ms": 177
       }
     },
     {
@@ -957,14 +957,14 @@
         "finishTerm": "1/73",
         "terms": 7,
         "requiredCredits": 132,
-        "scheduledCredits": 135,
+        "scheduledCredits": 133,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 337
+        "ms": 376
       }
     },
     {
@@ -985,14 +985,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 296
+        "ms": 309
       }
     },
     {
@@ -1013,14 +1013,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 289
+        "ms": 313
       }
     },
     {
@@ -1041,14 +1041,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 295
+        "ms": 310
       }
     },
     {
@@ -1069,14 +1069,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 287
+        "ms": 313
       }
     },
     {
@@ -1091,20 +1091,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 293
+        "ms": 311
       }
     },
     {
@@ -1125,14 +1125,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 298
+        "ms": 324
       }
     },
     {
@@ -1153,14 +1153,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 297
+        "ms": 312
       }
     },
     {
@@ -1181,14 +1181,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 289
+        "ms": 303
       }
     },
     {
@@ -1203,20 +1203,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 290
+        "ms": 303
       }
     },
     {
@@ -1237,14 +1237,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 127,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 28
+        "ms": 30
       }
     },
     {
@@ -1265,14 +1265,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 127,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 21
+        "ms": 23
       }
     },
     {
@@ -1293,14 +1293,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 127,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 19
+        "ms": 22
       }
     },
     {
@@ -1315,20 +1315,20 @@
       "minorComplete": true,
       "wholeProgrammeComplete": true,
       "noDoubleCounting": true,
-      "ms": 1,
+      "ms": 2,
       "issues": [],
       "plan": {
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 308
+        "ms": 344
       }
     },
     {
@@ -1350,14 +1350,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 293
+        "ms": 316
       }
     },
     {
@@ -1385,7 +1385,7 @@
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 156
+        "ms": 165
       }
     },
     {
@@ -1406,14 +1406,14 @@
         "finishTerm": "2/72",
         "terms": 6,
         "requiredCredits": 126,
-        "scheduledCredits": 128,
+        "scheduledCredits": 126,
         "complete": true,
         "noDoubleCounting": true,
         "unplaced": [],
         "termEligibilityIssues": [],
         "conditional": [],
         "extraCourses": [],
-        "ms": 287
+        "ms": 306
       }
     }
   ]

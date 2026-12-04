@@ -1,7 +1,7 @@
 import type { DB } from '../db.js';
 import type { Campus, CourseDefinition, CourseRule, CurriculumProgram, MinorDefinition, RuleExpression } from './types.js';
 import { buildCurriculumTrail, checkEligibility, type CurriculumInput, type RuleContext } from './engine.js';
-import { allocate, resolveRequirements, allowedCodes } from './requirements.js';
+import { allocate, resolveRequirements, allowedCodes, ruleAppliesToRequirements } from './requirements.js';
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
 
 type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null };
@@ -60,10 +60,12 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
 }
 export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumState>>) {
   const all=new Map<string,{id:string;name_th:string;name_en:string}>();
+  const rules=(state.resolved?.rules??[]).filter(r=>state.resolved&&ruleAppliesToRequirements(r,state.resolved));
   const walk=(e?:RuleExpression):void=>{if(!e)return;if('approval'in e)all.set(e.approval.id,e.approval);else if('concurrent'in e)walk(e.concurrent);else if('all'in e)e.all.forEach(walk);else if('any'in e)e.any.forEach(walk);else if('atLeast'in e)e.atLeast.of.forEach(walk);};
-  const relevant=new Set([...(state.resolved?.leaves.filter(r=>r.category!=='FREE').flatMap(r=>allowedCodes(r,state.courses))??[]),...state.preferences]);
+  // A deliberately selected free-elective branch may carry its own approval gate.
+  const relevant=new Set([...(state.resolved?.leaves.filter(r=>r.category!=='FREE'||r.kind==='required').flatMap(r=>allowedCodes(r,state.courses))??[]),...state.preferences,...rules.filter(r=>r.whenRequirement).map(r=>r.code)]);
   const referenced=(e?:RuleExpression):string[]=>!e?[]:'course'in e?[e.course]:'concurrent'in e?referenced(e.concurrent):'all'in e?e.all.flatMap(referenced):'any'in e?e.any.flatMap(referenced):'atLeast'in e?e.atLeast.of.flatMap(referenced):[];
-  const byCode=new Map<string,CourseRule[]>();for(const rule of state.resolved?.rules??[]){const rs=byCode.get(rule.code)??[];rs.push(rule);byCode.set(rule.code,rs);}
+  const byCode=new Map<string,CourseRule[]>();for(const rule of rules){const rs=byCode.get(rule.code)??[];rs.push(rule);byCode.set(rule.code,rs);}
   // Preparatory courses outside the degree can also require a recorded faculty approval.
   const queue=[...relevant];
   for(let i=0;i<queue.length;i++)for(const rule of byCode.get(queue[i])??[]){

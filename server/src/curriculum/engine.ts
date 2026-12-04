@@ -1,6 +1,6 @@
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
 import type { CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, RuleExpression, Requirement } from './types.js';
-import { allocate, creditsOf, resolveRequirements, type Choices, type Resolved } from './requirements.js';
+import { allocate, creditsOf, resolveRequirements, ruleAppliesToRequirements, type Choices, type Resolved } from './requirements.js';
 
 export type CurriculumInput = {
   programme: CurriculumProgram; track: CurriculumTrack; courses: CourseDefinition[]; minors: MinorDefinition[];
@@ -41,7 +41,7 @@ function expression(e: RuleExpression, c: RuleContext, simultaneous = false): El
 }
 export function checkEligibility(code: string, rules: CourseRule[], context: RuleContext, term: string): Eligibility {
   const results: Eligibility[] = [];
-  for (const r of rules.filter(r => r.code === code)) {
+  for (const r of rules.filter(r => r.code === code && ruleAppliesToRequirements(r, context.resolved))) {
     if (r.blockedReason) results.push({ eligible: false, reasons: [r.blockedReason.th], conditions: [] });
     if (r.prerequisite) results.push(expression(r.prerequisite, context));
     if (r.corequisite) results.push(expression(r.corequisite, context, true));
@@ -242,7 +242,67 @@ export function buildCurriculumTrail(input: CurriculumInput) {
     if(items.length)terms.push({term,kind,max:cap,credits:load-initialLoad,items});
     for(const c of chosen){done.add(c);registered.add(c);}
   }
-  const after = allocate(resolved,done,courses,regional);
+  let after = allocate(resolved,done,courses,regional);
+  // A small elective can fill a spare credit in an early term, then become redundant
+  // when a later whole course completes the same pool. Remove only automatic
+  // suggestions whose absence leaves every later registration valid as planned.
+  const protectedCourses = new Set([...passed,...current,...input.registered,...preference]);
+  const canRemove = (code: string): boolean => {
+    const completed = new Set([...passed,...(input.firstTerm === input.currentTerm ? [] : current)]);
+    const registrations = new Set([...input.registered,...completed]);
+    for (const planned of terms) {
+      if (termIndex(planned.term) > termIndex(input.currentTerm)) {
+        for (const c of current) { completed.add(c); registrations.add(c); }
+      }
+      const concurrent = new Set([
+        ...(planned.term === input.currentTerm ? current : []),
+        ...planned.items.flatMap(item => item.code && item.code !== code ? [item.code] : []),
+      ]);
+      const ctx: RuleContext = { passed:completed, concurrent, registered:new Set([...registrations,...concurrent]), approvals,courses,resolved,future:planned.term !== input.currentTerm };
+      // Existing registrations are not repeated in items, but may depend on an
+      // automatic co-requisite suggested for this same term.
+      if (planned.term === input.currentTerm) {
+        for (const existing of current) if (!checkEligibility(existing,resolved.rules,ctx,planned.term).eligible) return false;
+      }
+      for (const item of planned.items) {
+        if (!item.code || item.code === code) continue;
+        const eligibility = checkEligibility(item.code,resolved.rules,ctx,planned.term);
+        if (!eligibility.eligible || eligibility.conditions.some(condition => !item.conditions?.includes(condition))) return false;
+      }
+      for (const c of concurrent) { completed.add(c); registrations.add(c); }
+    }
+    return true;
+  };
+  for (const code of after.unallocated) {
+    if (protectedCourses.has(code) || !terms.some(t => t.items.some(i => i.code === code)) || !canRemove(code)) continue;
+    const reduced = new Set(done); reduced.delete(code);
+    const allocation = allocate(resolved,reduced,courses,regional);
+    if (allocation.groups.some(g => {
+      const before = after.groups.find(previous => previous.id === g.id)!;
+      return g.earned < before.earned || g.remainingCourses > before.remainingCourses || before.complete && !g.complete;
+    })) continue;
+    for (const planned of terms) {
+      planned.items = planned.items.filter(item => item.code !== code);
+      planned.credits = planned.items.reduce((total,item) => total + item.credits,0);
+    }
+    done.delete(code); registered.delete(code); after = allocation;
+  }
+  for (let i=terms.length-1;i>=0;i--) if (!terms[i].items.length) terms.splice(i,1);
+  // Pool allocations may change as the plan grows; show the final role of each
+  // retained course, including necessary preparation outside the degree total.
+  supplementary.clear(); conditional.clear();
+  const assignedGroups = new Map(after.groups.flatMap(group => group.codes.map(code => [code,group] as const)));
+  for (const item of terms.flatMap(t => t.items)) {
+    if (!item.code) continue;
+    const group = assignedGroups.get(item.code);
+    item.extra = !group;
+    item.requirementId = group?.id;
+    item.category = group?.category ?? 'FREE';
+    item.label = group?.name_th ?? 'วิชาเพิ่มเติม';
+    item.type = group && resolved.leaves.find(r => r.id === group.id)?.kind === 'required' ? 'course' : 'choice';
+    if (!group) supplementary.add(item.code);
+    item.conditions?.forEach(condition => conditional.add(condition));
+  }
   const finishTerm = after.complete ? (terms.at(-1)?.term ?? input.currentTerm) : null;
   const finalContext:RuleContext={passed:done,concurrent:new Set(),registered,approvals,courses,resolved,future:true};
   const unplaced=after.groups.filter(g=>!g.complete).map(g=>({code:g.missingCodes.length===1?g.missingCodes[0]:null,category:g.category,requirementId:g.id,label:g.name_th,reason:resolved.pending.some(r=>r.id===g.id)?'CHOOSE_REQUIREMENT':'ELIGIBILITY_OR_OFFERING',details:[...new Set(g.missingCodes.flatMap(c=>checkEligibility(c,resolved.rules,finalContext,term).reasons))]}));

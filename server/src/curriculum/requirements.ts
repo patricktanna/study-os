@@ -3,6 +3,9 @@ import type { CourseDefinition, CurriculumProgram, CurriculumTrack, MinorDefinit
 export type Choices = Record<string, string>;
 export type ChoicePrompt = { id: string; name_th: string; name_en: string; options: { id: string; name_th: string; name_en: string }[]; selected: string | null };
 export type Resolved = { leaves: Requirement[]; choices: ChoicePrompt[]; pending: Requirement[]; rules: CourseRule[] };
+export function ruleAppliesToRequirements(rule: CourseRule, resolved: Resolved): boolean {
+  return !rule.whenRequirement || resolved.leaves.some(r => r.id === rule.whenRequirement || r.id.startsWith(rule.whenRequirement + '/'));
+}
 export const creditsOf = (codes: Iterable<string>, courses: Map<string, CourseDefinition>) => [...codes].reduce((n, c) => n + (courses.get(c)?.credits ?? 0), 0);
 export function matchesFilter(code: string, f: CourseFilter): boolean {
   const level = Number(code.slice(3));
@@ -87,6 +90,7 @@ export function resolveRequirements(programme: CurriculumProgram, track: Curricu
     out.leaves.push(r);
   }
   track.requirements.forEach(visit);
+  out.rules = out.rules.filter(rule => ruleAppliesToRequirements(rule, out));
   return out;
 }
 export type RequirementProgress = { id: string; name_th: string; name_en: string; category: string; required: number; earned: number; allocatedCredits: number; codes: string[]; missingCodes: string[]; complete: boolean; remainingCourses: number; allowed: string[] };

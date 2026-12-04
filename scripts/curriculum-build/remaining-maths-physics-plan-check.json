@@ -1,0 +1,48 @@
+[
+  {
+    "programme": "central-science-mathematics",
+    "track": "A",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 132,
+    "sourceMinimum": 129,
+    "scheduled": 49,
+    "blockedElectivesNotScheduled": true,
+    "everyScheduledPrerequisiteChecked": true
+  },
+  {
+    "programme": "central-science-mathematics",
+    "track": "B",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 129,
+    "sourceMinimum": 129,
+    "scheduled": 48,
+    "blockedElectivesNotScheduled": true,
+    "everyScheduledPrerequisiteChecked": true
+  },
+  {
+    "programme": "central-science-mathematics",
+    "track": "C",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 129,
+    "sourceMinimum": 129,
+    "scheduled": 48,
+    "blockedElectivesNotScheduled": true,
+    "everyScheduledPrerequisiteChecked": true
+  },
+  {
+    "programme": "central-science-physics",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 129,
+    "sourceMinimum": 129,
+    "scheduled": 48,
+    "blockedElectivesNotScheduled": true,
+    "everyScheduledPrerequisiteChecked": true
+  }
+]

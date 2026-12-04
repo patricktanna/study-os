@@ -10,7 +10,7 @@ for r in csvrows(review/'credits/credit-audit.csv'):
  if r['credit_needs_manual_review']=='False' and r['proposed_credit'] and r['external_verification']=='original_official_pdf_credit_column_verified':cat[r['course_code']]['credits']=int(r['proposed_credit'])
 for r in csvrows(review/'names/name-audit.csv'):
  if r['review_status']=='source_backed_exact_match' and r['course_code'] in cat:cat[r['course_code']]['name_th']=r['name_th_staged']
-bundles=[json.loads(p.read_text()) for p in sorted((root/'server/data/curricula').glob('*.json')) if p.name!='catalogue.json']
+bundles=[json.loads(p.read_text()) for p in sorted((root/'server/data/curricula').glob('*.json')) if p.name!='catalogue.json' and not p.name.startswith('remaining-')]
 programmes=[p for b in bundles for p in b['programmes']];minors=[m for b in bundles for m in b.get('minors',[])];rules=[r for b in bundles for r in b.get('globalRules',[])]
 assert len(programmes)==41 and len({p['id'] for p in programmes})==41
 assert collections.Counter(p['campus'] for p in programmes)=={'central':37,'regional':4}

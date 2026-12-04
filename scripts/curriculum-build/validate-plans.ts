@@ -2,10 +2,8 @@ import { readFileSync,readdirSync,writeFileSync } from 'node:fs';
 import { buildCurriculumTrail } from '../../server/src/curriculum/engine.js';
 import { resolveRequirements } from '../../server/src/curriculum/requirements.js';
 import type { CurriculumBundle,CourseDefinition } from '../../server/src/curriculum/types.js';
-const dir=new URL('../../server/data/curricula/',import.meta.url);
-const bundles=readdirSync(dir).filter(f=>f.endsWith('.json')&&f!=='catalogue.json').map(f=>JSON.parse(readFileSync(new URL(f,dir),'utf8')) as CurriculumBundle);
-const courses=JSON.parse(readFileSync(new URL('catalogue.json',dir),'utf8')).courses as CourseDefinition[];
-const minors=bundles.flatMap(b=>b.minors??[]), global=bundles.flatMap(b=>b.globalRules??[]), map=new Map(courses.map(c=>[c.code,c]));
+import { loadCurriculumSources } from './load-bundles.js';
+const { bundles, courses, minors, globalRules:global, courseMap:map }=loadCurriculumSources();
 const out=[];
 for(const programme of bundles.flatMap(b=>b.programmes)) for(const original of programme.tracks){
  const track={...original,rules:[...original.rules,...global]},selections:Record<string,string>={};
