@@ -1,0 +1,161 @@
+import { Router } from "express";
+import { z } from "zod";
+import type { DB } from "./db.js";
+import { entryYearOf } from "./trailRoutes.js";
+import { campusOf, offeringTable, programmeDefinition } from "./curriculum/service.js";
+import { testingDays } from "./etestingBookings.js";
+import type { Campus } from "./curriculum/types.js";
+
+const profileChange = z.object({
+  university_id: z.string().regex(/^[a-z]{2,12}$/).optional(),
+  faculty_id: z.string().min(1).max(160).optional(),
+  program_id: z.string().min(1).max(160).optional(),
+  campus: z.enum(["central", "regional"]).optional(),
+  entry_year: z.string().max(20).optional(),
+  entry_term: z.enum(["1", "2", "S"]).optional(),
+  target_years: z.number().finite().positive().optional(),
+});
+
+type StoredProfile = { program_id: string | null; faculty_id: string | null; entry_year: string | null; university_id: string | null };
+type Program = { id: string; faculty_id: string; campus: Campus };
+
+/** Published catalogues and profile choices; saving a programme never rewrites study records. */
+export function createProfileCatalogRouter(db: DB): Router {
+  const router = Router();
+  router.get("/catalog/faculties", (req, res) => {
+    const campus = req.query.campus;
+    if (campus !== undefined && campus !== "central" && campus !== "regional") {
+      return res.status(400).json({ code: "BAD_CAMPUS", error: "เลือกส่วนกลางหรือส่วนภูมิภาค" });
+    }
+    const rows = campus
+      ? db.prepare(`SELECT f.id, f.code, f.name_th, f.name_en FROM faculties f
+          WHERE EXISTS (SELECT 1 FROM programs p WHERE p.faculty_id = f.id AND p.campus = ?)
+          ORDER BY f.name_th`).all(campus)
+      : db.prepare("SELECT id, code, name_th, name_en FROM faculties ORDER BY name_th").all();
+    return res.json(rows);
+  });
+
+  router.get("/catalog/programs", (req, res) => {
+    const campus = req.query.campus;
+    const faculty = req.query.faculty_id;
+    if (campus !== undefined && campus !== "central" && campus !== "regional") {
+      return res.status(400).json({ code: "BAD_CAMPUS", error: "เลือกส่วนกลางหรือส่วนภูมิภาค" });
+    }
+    if (faculty !== undefined && typeof faculty !== "string") return res.status(400).json({ error: "Invalid faculty_id" });
+    const rows = db.prepare(`SELECT p.id, p.faculty_id, p.code, p.name_th, p.name_en, p.degree,
+        p.total_credits, p.campus,
+        json_extract(cp.definition_json, '$.cohort.entryFrom') AS entry_from,
+        json_extract(cp.definition_json, '$.cohort.entryTo') AS entry_to
+      FROM programs p LEFT JOIN curriculum_programs cp ON cp.program_id = p.id
+      WHERE (? IS NULL OR p.faculty_id = ?) AND (? IS NULL OR p.campus = ?)
+      ORDER BY p.rowid`).all(faculty ?? null, faculty ?? null, campus ?? null, campus ?? null);
+    return res.json(rows);
+  });
+
+  router.get("/catalog/courses", (req, res) => {
+    if (req.query.program_id !== undefined && typeof req.query.program_id !== "string") return res.status(400).json({ error: "Invalid program_id" });
+    const profile = db.prepare("SELECT program_id, university_id FROM user_profiles WHERE user_id = ?").get(req.user!.id) as (StoredProfile & { university_id: string | null }) | undefined;
+    if (req.query.program_id === undefined && profile?.university_id && profile.university_id !== "ru") return res.json([]);
+    const programId = (req.query.program_id as string | undefined) ?? profile?.program_id;
+    if (!programId) return res.json([]);
+    // Degree-specific eligibility and minor/free-elective choices are resolved by the curriculum
+    // service. A flat legacy membership would hide legitimate courses from other faculties.
+    const rows = programmeDefinition(db, programId)
+      ? db.prepare("SELECT code, name_th, name_en, credits, category, choose_group FROM courses ORDER BY code").all()
+      : db.prepare(`SELECT c.code, c.name_th, c.name_en, c.credits, pc.category, c.choose_group
+          FROM program_courses pc JOIN courses c ON c.code = pc.course_code
+          WHERE pc.program_id = ? ORDER BY pc.category, c.code`).all(programId);
+    return res.json(rows);
+  });
+
+  router.get("/etesting", (req, res) => {
+    if (req.query.term_id !== undefined && typeof req.query.term_id !== "string") return res.status(400).json({ error: "Invalid term_id" });
+    const userId = req.user!.id;
+    const term = (req.query.term_id as string | undefined) ?? "2/69";
+    const profile = db.prepare("SELECT program_id, university_id FROM user_profiles WHERE user_id = ?").get(userId) as (StoredProfile & { university_id: string | null }) | undefined;
+    if (profile?.university_id && profile.university_id !== "ru") return res.json({ schedule: null, courses: [] });
+    const programId = profile?.program_id;
+    const campus = campusOf(db, userId);
+    const raw = db.prepare("SELECT * FROM etesting_schedule WHERE term_id = ?").get(term) as
+      { exam_start: string; exam_end: string; central_closed: string | null; regional_dates: string | null } | undefined;
+    const dates = raw ? testingDays(raw, campus) : [];
+    const schedule = raw ? { ...raw, campus, exam_start: dates[0] ?? null, exam_end: dates.at(-1) ?? null,
+      exam_dates: dates, ...(campus === "regional" ? { central_closed: "[]" } : {}) } : null;
+    const versioned = programId ? programmeDefinition(db, programId) : null;
+    // Other-faculty minor/free courses are legitimate candidates. Offering availability comes
+    // from the selected campus; actual registration is checked by the registration endpoint.
+    const courses = versioned || campus === "regional"
+      ? db.prepare(`SELECT ec.course_code, ec.fee_central, ec.fee_regional, ec.has_essay,
+          c.name_th, COALESCE(c.name_en, o.name_en) AS name_en, COALESCE(c.credits, o.credits) AS credits
+        FROM etesting_courses ec JOIN ${offeringTable(campus)} o ON o.term_id = ec.term_id AND o.course_code = ec.course_code
+        LEFT JOIN courses c ON c.code = ec.course_code WHERE ec.term_id = ? ORDER BY ec.course_code`).all(term)
+      : programId
+        ? db.prepare(`SELECT ec.course_code, ec.fee_central, ec.fee_regional, ec.has_essay, c.name_th, c.name_en, c.credits
+            FROM etesting_courses ec LEFT JOIN courses c ON c.code = ec.course_code
+            INNER JOIN program_courses pc ON pc.course_code = ec.course_code AND pc.program_id = ?
+            WHERE ec.term_id = ? ORDER BY ec.course_code`).all(programId, term)
+        : db.prepare(`SELECT ec.course_code, ec.fee_central, ec.fee_regional, ec.has_essay, c.name_th, c.name_en, c.credits
+            FROM etesting_courses ec LEFT JOIN courses c ON c.code = ec.course_code
+            WHERE ec.term_id = ? ORDER BY ec.course_code`).all(term);
+    return res.json({ schedule, courses, campus });
+  });
+
+  router.get("/profile", (req, res) => {
+    const userId = req.user!.id;
+    const profile = db.prepare(`SELECT up.*, p.name_th AS program_name, p.name_en AS program_name_en,
+        p.degree, COALESCE(p.campus, 'central') AS campus,
+        f.name_th AS faculty_name, f.name_en AS faculty_name_en
+      FROM user_profiles up LEFT JOIN programs p ON p.id = up.program_id
+      LEFT JOIN faculties f ON f.id = up.faculty_id WHERE up.user_id = ?`).get(userId);
+    return res.json(profile ?? { user_id: userId, campus: "central" });
+  });
+
+  router.put("/profile", (req, res) => {
+    const parsed = profileChange.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ code: "BAD_PROFILE", error: "ข้อมูลการศึกษาไม่ถูกต้อง" });
+    const body = parsed.data;
+    const userId = req.user!.id;
+    const previous = db.prepare("SELECT program_id, faculty_id, entry_year, university_id FROM user_profiles WHERE user_id = ?").get(userId) as StoredProfile | undefined;
+    if (!previous) return res.status(404).json({ error: "Profile not found" });
+    const programId = body.program_id ?? previous.program_id;
+    const program = programId ? db.prepare("SELECT id, faculty_id, campus FROM programs WHERE id = ?").get(programId) as Program | undefined : undefined;
+    if (programId && !program) return res.status(400).json({ code: "BAD_PROGRAMME", error: "ไม่พบหลักสูตรที่เลือก" });
+    if (program && body.faculty_id !== undefined && body.faculty_id !== program.faculty_id) {
+      return res.status(400).json({ code: "PROGRAMME_FACULTY_MISMATCH", error: "หลักสูตรไม่อยู่ในคณะที่เลือก" });
+    }
+    if (program && body.campus !== undefined && body.campus !== program.campus) {
+      return res.status(400).json({ code: "PROGRAMME_CAMPUS_MISMATCH", error: "หลักสูตรไม่อยู่ในส่วนกลางหรือส่วนภูมิภาคที่เลือก" });
+    }
+    if (body.faculty_id && !db.prepare("SELECT 1 FROM faculties WHERE id = ?").get(body.faculty_id)) {
+      return res.status(400).json({ code: "BAD_FACULTY", error: "ไม่พบคณะที่เลือก" });
+    }
+    const suppliedEntry = body.entry_year === undefined || body.entry_year.trim() === "" ? null : entryYearOf(body.entry_year);
+    if (body.entry_year?.trim() && !suppliedEntry) return res.status(400).json({ code: "BAD_ENTRY_YEAR", error: "ระบุปีที่เข้าศึกษา เช่น 2569" });
+    const entry = body.entry_year === undefined ? entryYearOf(previous.entry_year) : suppliedEntry;
+    const university = body.university_id ?? previous.university_id;
+    const curriculum = programId && (!university || university === "ru") ? programmeDefinition(db, programId) : null;
+    if (curriculum) {
+      const year = entry === null ? null : 2500 + Number(entry);
+      const { entryFrom, entryTo } = curriculum.cohort;
+      if (year === null || year < entryFrom || (entryTo !== undefined && year > entryTo)) {
+        return res.status(400).json({ code: "UNSUPPORTED_COHORT", error: entryTo === entryFrom
+          ? `หลักสูตรนี้ตรวจสอบสำหรับผู้เข้าศึกษาปี ${entryFrom} กรุณาเลือกหลักสูตรให้ตรงกับปีที่เข้าศึกษา`
+          : `หลักสูตรนี้ตรวจสอบสำหรับผู้เข้าศึกษาตั้งแต่ปี ${entryFrom}${entryTo === undefined ? "" : ` ถึง ${entryTo}`} กรุณาเลือกปีที่เข้าศึกษาให้ตรงกัน`, entry_from: entryFrom, entry_to: entryTo ?? null });
+      }
+    }
+    const changed = programId !== previous.program_id;
+    db.prepare(`UPDATE user_profiles SET
+        university_id = COALESCE(?, university_id), faculty_id = COALESCE(?, faculty_id),
+        program_id = COALESCE(?, program_id), entry_year = COALESCE(?, entry_year),
+        entry_term = COALESCE(?, entry_term), target_years = COALESCE(?, target_years), onboarded = 1,
+        curriculum_track = CASE WHEN ? THEN NULL ELSE curriculum_track END,
+        curriculum_selections = CASE WHEN ? THEN '{}' ELSE curriculum_selections END,
+        curriculum_approvals = CASE WHEN ? THEN '[]' ELSE curriculum_approvals END,
+        curriculum_preferences = CASE WHEN ? THEN '[]' ELSE curriculum_preferences END
+      WHERE user_id = ?`).run(body.university_id ?? null, program?.faculty_id ?? body.faculty_id ?? null,
+        body.program_id ?? null, suppliedEntry, body.entry_term ?? null, body.target_years ?? null,
+        Number(changed), Number(changed), Number(changed), Number(changed), userId);
+    return res.json({ ok: true });
+  });
+  return router;
+}

@@ -1,0 +1,3132 @@
+[
+  {
+    "course_code": "LAW1001",
+    "name_th": "หลักกฎหมายมหาชน",
+    "name_en": "Principle of Public Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "PRINCIPLE OF PUBLIC LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW1001 (LA 101),(LW 101) หลักกฎหมายมหาชน Principle of Public Law 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "หลักกฎหมายมหาชน",
+        "name_en": "Principle of Public Law",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "หลักกฎหมายมหาชน",
+        "name_en": "Principle of Public Law",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW1002",
+    "name_th": "หลักกฎหมายเอกชน",
+    "name_en": "Principle of Private Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "PRINCIPLE OF PRIVATE LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW1002 (LA 102),(LW 102) หลักกฎหมายเอกชน Principle of Private Law 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "หลักกฎหมายเอกชน",
+        "name_en": "Principle of Private Law",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "หลักกฎหมายเอกชน",
+        "name_en": "Principle of Private Law",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW1003",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยนิติกรรมและสัญญา",
+    "name_en": "Civil and Commercial Code : Juristic Acts and Contracts",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : JURISTIC ACTS AND CONTRACTS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW1003 (LA 103),(LW 203) กฎหมายแพงและพาณิชยวาดวยนิติกรรมและสัญญา\nCivil and Commercial Code : Juristic Acts and Contracts 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยนิติกรรมและสัญญา",
+        "name_en": "Civil and Commercial Code : Juristic Acts and Contracts",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยนิติกรรมและสัญญา",
+        "name_en": "Civil and Commercial Code : Juristic Acts and Contracts",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2001",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยทรัพย์",
+    "name_en": "Civil and Commercial Code : Property",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : PROPERTY",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2001 (LA 201),(LW 204) กฎหมายแพงและพาณิชยวาดวยทรัพย\nCivil and Commercial Code : Property 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยทรัพย์",
+        "name_en": "Civil and Commercial Code : Property",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยทรัพย์",
+        "name_en": "Civil and Commercial Code : Property",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2002",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยหนี้",
+    "name_en": "Civil and Commercial Code : Obligation",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : OBLIGATION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2002 (LA 202),(LW 205) กฎหมายแพงและพาณิชยวาดวยหนี้\nCivil and Commercial Code : Obligation 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยหนี้",
+        "name_en": "Civil and Commercial Code : Obligation",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยหนี้",
+        "name_en": "Civil and Commercial Code : Obligation",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2003",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยละเมิด จัดการงานนอกสั่ง ลาภมิควรได้",
+    "name_en": "Civil and Commercial Code : Torts, Management of Affairs Without Mandate and Enrichment",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : TORTS, MANAGEMENT OF AFFAIRS WITHOUT MANDATE AND UNDUE ENRICHMENT",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "different",
+    "confidence": "medium_requires_review",
+    "review_required": true,
+    "review_reason": "Same exact code in older source, but English title differs from current 2/2569 record; verify continuity before importing.",
+    "review_status": "manual_review",
+    "raw_evidence": "LAW2003 (LA 203),(LW 208) กฎหมายแพงและพาณิชยวาดวยละเมิด จัดการงานนอกสั่ง ลาภมิควรได\nCivil and Commercial Code : Torts, Management of Affairs Without Mandate\nand Enrichment 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยละเมิด จัดการงานนอกสั่ง ลาภมิควรได้",
+        "name_en": "Civil and Commercial Code : Torts, Management of Affairs Without Mandate and Enrichment",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยละเมิด จัดการงานนอกสั่ง ลาภมิควรได้",
+        "name_en": "Civil and Commercial Code : Torts, Management of Affairs Without Mandate and Enrichment",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2004",
+    "name_th": "กฎหมายรัฐธรรมนูญและสถาบันการเมือง",
+    "name_en": "Constitutional Law and Political Institution",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CONSTITUTIONAL LAW AND POLITICAL INSTITUTION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2004 (LA 204),(LW 202) กฎหมายรัฐธรรมนูญและสถาบันการเมือง\nConstitutional Law and Political Institution 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายรัฐธรรมนูญและสถาบันการเมือง",
+        "name_en": "Constitutional Law and Political Institution",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายรัฐธรรมนูญและสถาบันการเมือง",
+        "name_en": "Constitutional Law and Political Institution",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2005",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยซื้อขาย แลกเปลี่ยน ให้",
+    "name_en": "Civil and Commercial Code : Sale, Exchange, Gift",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : SALE, EXCHANGE, GIFT",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2005 (LA 205),(LW 209) กฎหมายแพงและพาณิชยวาดวยซื้อขาย แลกเปลี่ยน ให\nCivil and Commercial Code : Sale, Exchange, Gift 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยซื้อขาย แลกเปลี่ยน ให้",
+        "name_en": "Civil and Commercial Code : Sale, Exchange, Gift",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยซื้อขาย แลกเปลี่ยน ให้",
+        "name_en": "Civil and Commercial Code : Sale, Exchange, Gift",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2006",
+    "name_th": "กฎหมายอาญา 1",
+    "name_en": "Criminal Law 1",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CRIMINAL LAW 1",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2006 (LA 206),(LW 206) กฎหมายอาญา 1 Criminal Law 1 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายอาญา 1",
+        "name_en": "Criminal Law 1",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายอาญา 1",
+        "name_en": "Criminal Law 1",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2007",
+    "name_th": "กฎหมายอาญา 2",
+    "name_en": "Criminal Law 2",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CRIMINAL LAW 2",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2007 (LA 207),(LW 207) กฎหมายอาญา 2 Criminal Law 2 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายอาญา 2",
+        "name_en": "Criminal Law 2",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายอาญา 2",
+        "name_en": "Criminal Law 2",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2008",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยเช่าทรัพย์ เช่าซื้อ จ้างแรงงาน จ้างทำของ รับขน",
+    "name_en": "Civil and Commercial Code : Hire of Property, Hire Purchase, Hire of Services,Hire of work, Carriages",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : HIRE OF PROPERTY, HIRE PURCHASE, HIRE OF SERVICES, HIRE OF WORK, CARRIAGES",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2008 (LA 208),(LW 210) กฎหมายแพงและพาณิชยวาดวยเชาทรัพย เชาซื้อ จางแรงงาน จางทําของ รับขน\nCivil and Commercial Code : Hire of Property, Hire Purchase, Hire of\nServices,Hire of work, Carriages 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยเช่าทรัพย์ เช่าซื้อ จ้างแรงงาน จ้างทำของ รับขน",
+        "name_en": "Civil and Commercial Code : Hire of Property, Hire Purchase, Hire of Services,Hire of work, Carriages",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยเช่าทรัพย์ เช่าซื้อ จ้างแรงงาน จ้างทำของ รับขน",
+        "name_en": "Civil and Commercial Code : Hire of Property, Hire Purchase, Hire of Services,Hire of work, Carriages",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2009",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยยืม ฝากทรัพย์ เก็บของในคลังสินค้า ประนีประนอม ยอมความการพนันขันต่อ",
+    "name_en": "Civil and Commercial Code : Loan , Deposit, Warehousing, Compromise, Gambling and Betting",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : LOAN, DEPOSIT, WAREHOUSING, COMPROMISE, GAMBLING AND BETTING",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2009 (LA 209),(LW 211) กฎหมายแพงและพาณิชยวาดวยยืม ฝากทรัพย เก็บของในคลังสินคา ประนีประนอม\nยอมความการพนันขันตอ Civil and Commercial Code : Loan ,\nDeposit, Warehousing, Compromise, Gambling and Betting 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยยืม ฝากทรัพย์ เก็บของในคลังสินค้า ประนีประนอม ยอมความการพนันขันต่อ",
+        "name_en": "Civil and Commercial Code : Loan , Deposit, Warehousing, Compromise, Gambling and Betting",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยยืม ฝากทรัพย์ เก็บของในคลังสินค้า ประนีประนอม ยอมความการพนันขันต่อ",
+        "name_en": "Civil and Commercial Code : Loan , Deposit, Warehousing, Compromise, Gambling and Betting",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2010",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วย ค้ำประกัน จำนอง จำนำ",
+    "name_en": "Civil and Commercial Code : Suretyship, Mortgage, Pledge",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : SURETYSHIP, MORTGAGE, PLEDGE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2010 (LA 210),(LW 302) กฎหมายแพงและพาณิชยวาดวย ค้ําประกัน จํานอง จํานํา\nCivil and Commercial Code : Suretyship, Mortgage, Pledge 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วย ค้ำประกัน จำนอง จำนำ",
+        "name_en": "Civil and Commercial Code : Suretyship, Mortgage, Pledge",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยค้ำประกัน จำนอง จำนำ",
+        "name_en": "Civil and Commercial Code : Suretyship, Mortgate, Pledge",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2011",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยตัวแทน นายหน้า",
+    "name_en": "Civil and Commercial Code : Agency, Brokerage",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : AGENCY, BROKERAGE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2011 (LA 211),(LW 303) กฎหมายแพงและพาณิชยวาดวยตัวแทน นายหนา\nCivil and Commercial Code : Agency, Brokerage 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยตัวแทน นายหน้า",
+        "name_en": "Civil and Commercial Code : Agency, Brokerage",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยตัวแทน นายหน้า",
+        "name_en": "Civil and Commercial Code : Agency, Brokerage",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2012",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยประกันภัย",
+    "name_en": "Civil and Commercial Code : Insurance",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : INSURANCE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2012 (LA 212),(LW 212) กฎหมายแพงและพาณิชยวาดวยประกันภัย\nCivil and Commercial Code : Insurance 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยประกันภัย",
+        "name_en": "Civil and Commercial Code : Insurance",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยประกันภัย",
+        "name_en": "Civil and Commercial Code : Insurance",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW2013",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยตั๋วเงิน บัญชีเดินสะพัด",
+    "name_en": "Civil and Commercial Code : Bills, Current Account",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : BILLS, CURRENT ACCOUNT",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW2013 (LA 213),(LW 213) กฎหมายแพงและพาณิชยวาดวยตั๋วเงิน บัญชีเดินสะพัด\nCivil and Commercial Code : Bills, Current Account 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยตั๋วเงิน บัญชีเดินสะพัด",
+        "name_en": "Civil and Commercial Code : Bills, Current Account",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยตั๋วเงิน บัญชีเดินสะพัด",
+        "name_en": "Civil and Commercial Code : Bills, Current Account",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3001",
+    "name_th": "กฎหมายอาญา 3",
+    "name_en": "Criminal Law 3",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CRIMINAL LAW 3",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3001 (LA 301),(LW 301) กฎหมายอาญา 3 Criminal Law 3 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายอาญา 3",
+        "name_en": "Criminal Law 3",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายอาญา 3",
+        "name_en": "Criminal Law 3",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3002",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยหุ้นส่วน บริษัท และบริษัทมหาชนจำกัด",
+    "name_en": "Civil and Commercial Code : Partnerships, Companies, Public Company Limited",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : PARTNERSHIPS, COMPANIES, PUBLIC COMPANY LIMITED",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "medium_requires_review",
+    "review_required": true,
+    "review_reason": "Thai spelling differs between repeated rows within source; retained first full catalog spelling, needs review.",
+    "review_status": "manual_review",
+    "raw_evidence": "LAW3002 (LA 302),(LW 310) กฎหมายแพงและพาณิชยวาดวยหุนสวน บริษัท และบริษัทมหาชนจํากัด\nCivil and Commercial Code : Partnerships, Companies, Public Company Limited 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยหุ้นส่วน บริษัท และบริษัทมหาชนจำกัด",
+        "name_en": "Civil and Commercial Code : Partnerships, Companies, Public Company Limited",
+        "credit": 2
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยหุ้นส่วน บริษัท และบริษัมหาชน จำกัด",
+        "name_en": "Civil and Commercial Code : Partnerships, Companies, Public Company Limited",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3003",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยครอบครัว",
+    "name_en": "Civil and Commercial Code : Family",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      11
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : FAMILY",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3003 (LA 303),(LW 304) กฎหมายแพงและพาณิชยวาดวยครอบครัว\nCivil and Commercial Code : Family 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยครอบครัว",
+        "name_en": "Civil and Commercial Code : Family",
+        "credit": 3
+      },
+      {
+        "page": 11,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยครอบครัว",
+        "name_en": "Civil and Commercial Code : Family",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3004",
+    "name_th": "พระธรรมนูญศาลยุติธรรม",
+    "name_en": "Law on Court Organization",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      12
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "LAW ON COURT ORGANIZATION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3004 (LA 304),(LW 305) พระธรรมนูญศาลยุติธรรม Law on Court Organization 2",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "พระธรรมนูญศาลยุติธรรม",
+        "name_en": "Law on Court Organization",
+        "credit": 2
+      },
+      {
+        "page": 12,
+        "name_th": "พระธรรมนูญศาลยุติธรรม",
+        "name_en": "Law on Court Organization",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3005",
+    "name_th": "กฎหมายวิธีพิจารณาความแพ่ง 1",
+    "name_en": "Civil Procedure Code 1",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL PROCEDURE CODE 1",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3005 (LA 305),(LW 306) กฎหมายวิธีพิจารณาความแพง 1 Civil Procedure Code 1 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายวิธีพิจารณาความแพ่ง 1",
+        "name_en": "Civil Procedure Code 1",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายวิธีพิจารณาความแพ่ง 1",
+        "name_en": "Civil Procedure Code 1",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3006",
+    "name_th": "กฎหมายวิธีพิจารณาความอาญา 1",
+    "name_en": "Criminal Procedure Code 1",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CRIMINAL PROCEDURE CODE 1",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3006 (LA 306),(LW 308) กฎหมายวิธีพิจารณาความอาญา 1 Criminal Procedure Code 1 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายวิธีพิจารณาความอาญา 1",
+        "name_en": "Criminal Procedure Code 1",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายวิธีพิจารณาความอาญา 1",
+        "name_en": "Criminal Procedure Code 1",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3007",
+    "name_th": "กฎหมายวิธีพิจารณาความแพ่ง 2",
+    "name_en": "Civil Procedure Code 2",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL PROCEDURE CODE 2",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3007 (LA 307),(LW 307) กฎหมายวิธีพิจารณาความแพง 2 Civil Procedure Code 2 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายวิธีพิจารณาความแพ่ง 2",
+        "name_en": "Civil Procedure Code 2",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายวิธีพิจารณาความแพ่ง 2",
+        "name_en": "Civil Procedure Code 2",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3008",
+    "name_th": "กฎหมายวิธีพิจารณาความอาญา 2",
+    "name_en": "Criminal Procedure Code 2",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 7,
+    "all_source_pages": [
+      7,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CRIMINAL PROCEDURE CODE 2",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3008 (LA 308),(LW 309) กฎหมายวิธีพิจารณาความอาญา 2 Criminal Procedure Code 2 3",
+    "source_variants": [
+      {
+        "page": 7,
+        "name_th": "กฎหมายวิธีพิจารณาความอาญา 2",
+        "name_en": "Criminal Procedure Code 2",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายวิธีพิจารณาความอาญา 2",
+        "name_en": "Criminal Procedure Code 2",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3009",
+    "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยมรดก",
+    "name_en": "Civil and Commercial Code : Succession",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CIVIL AND COMMERCIAL CODE : SUCCESSION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3009 (LA 309),(LW 311) กฎหมายแพงและพาณิชยวาดวยมรดก\nCivil and Commercial Code : Succession 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยมรดก",
+        "name_en": "Civil and Commercial Code : Succession",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายแพ่งและพาณิชย์ว่าด้วยมรดก",
+        "name_en": "Civil and Commercial Code : Succession",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3010",
+    "name_th": "กฎหมายล้มละลาย",
+    "name_en": "Bankruptcy Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      12
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "BANKRUPTCY AND REORGANIZATION LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "different",
+    "confidence": "medium_requires_review",
+    "review_required": true,
+    "review_reason": "Same exact code in older source, but English title differs from current 2/2569 record; verify continuity before importing.",
+    "review_status": "manual_review",
+    "raw_evidence": "LAW3010 (LA 310),(LW 313) กฎหมายลมละลาย Bankruptcy Law 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายล้มละลาย",
+        "name_en": "Bankruptcy Law",
+        "credit": 2
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายล้มละลาย",
+        "name_en": "Bankruptcy Law",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3011",
+    "name_th": "กฎหมายลักษณะพยาน",
+    "name_en": "Law of Evidence",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      12
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "LAW OF EVIDENCE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3011 (LA 311),(LW 314) กฎหมายลักษณะพยาน Law of Evidence 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายลักษณะพยาน",
+        "name_en": "Law of Evidence",
+        "credit": 2
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายลักษณะพยาน",
+        "name_en": "Law of Evidence",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3012",
+    "name_th": "กฎหมายปกครอง",
+    "name_en": "Administrative Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ADMINISTRATIVE LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3012 (LA 312),(LW 312) กฎหมายปกครอง Administrative Law 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายปกครอง",
+        "name_en": "Administrative Law",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายปกครอง",
+        "name_en": "Administrative Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3031",
+    "name_th": "กฎหมายอาญาเปรียบเทียบ",
+    "name_en": "Comparative Criminal Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "COMPARATIVE CRIMINAL LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3031 (LA 331),(LW 442) กฎหมายอาญาเปรียบเทียบ Comparative Criminal Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายอาญาเปรียบเทียบ",
+        "name_en": "Comparative Criminal Law",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "กฎหมายอาญาเปรียบเทียบ",
+        "name_en": "Comparative Criminal Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3032",
+    "name_th": "ปัญหาในกฎหมายอาญา",
+    "name_en": "Problems in Criminal Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PROBLEMS IN CRIMINAL LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3032 (LA 332),(LW 439) ปญหาในกฎหมายอาญา Problems in Criminal Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "ปัญหาในกฎหมายอาญา",
+        "name_en": "Problems in Criminal Law",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "ปัญหาในกฎหมายอาญา",
+        "name_en": "Problems in Criminal Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3033",
+    "name_th": "อาชญาวิทยาและทัณฑวิทยา",
+    "name_en": "Criminology and Penology",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CRIMINOLOGY AND PENOLOGY",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3033 (LA 333),(LW 440) อาชญาวิทยาและทัณฑวิทยา Criminology and Penology 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "อาชญาวิทยาและทัณฑวิทยา",
+        "name_en": "Criminology and Penology",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "อาชญาวิทยาและทัณฑวิทยา",
+        "name_en": "Criminology and Penology",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3034",
+    "name_th": "นิติเวชศาสตร์",
+    "name_en": "Forensic Medicine",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "FORENSIC MEDICINE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3034 (LA 334),(LW 441) นิติเวชศาสตร Forensic Medicine 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "นิติเวชศาสตร์",
+        "name_en": "Forensic Medicine",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "นิติเวชศาสตร์",
+        "name_en": "Forensic Medicine",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3035",
+    "name_th": "การสืบสวนและสอบสวน",
+    "name_en": "Criminal Inquiry and Interrogation",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      12
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CRIMINAL INQUIRY AND INTERROGATION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3035 (LA 335),(LW 443) การสืบสวนและสอบสวน Criminal Inquiry and Interrogation 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "การสืบสวนและสอบสวน",
+        "name_en": "Criminal Inquiry and Interrogation",
+        "credit": 3
+      },
+      {
+        "page": 12,
+        "name_th": "การสืบสวนและสอบสวน",
+        "name_en": "Criminal Inquiry and Interrogation",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3036",
+    "name_th": "ปัญหาในกฎหมายวิธีพิจารณาความอาญา",
+    "name_en": "Problems in Criminal Procedure Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PROBLEMS IN CRIMINAL PROCEDURE LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3036 (LA 336),(LW 444) ปญหาในกฎหมายวิธีพิจารณาความอาญา\nProblems in Criminal Procedure Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "ปัญหาในกฎหมายวิธีพิจารณาความอาญา",
+        "name_en": "Problems in Criminal Procedure Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "ปัญหาในกฎหมายวิธีพิจารณาความอาญา",
+        "name_en": "Problems in Criminal Procedure Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3037",
+    "name_th": "ปัญหาในกฎหมายวิธีพิจารณาความแพ่ง",
+    "name_en": "Problems in Civil Procedure Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PROBLEMS IN CIVIL PROCEDURE LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3037 (LA 337),(LW 445) ปญหาในกฎหมายวิธีพิจารณาความแพง Problems in Civil Procedure Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "ปัญหาในกฎหมายวิธีพิจารณาความแพ่ง",
+        "name_en": "Problems in Civil Procedure Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "ปัญหาในกฎหมายวิธีพิจารณาความแพ่ง",
+        "name_en": "Problems in Civil Procedure Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3038",
+    "name_th": "กฎหมายเกี่ยวกับการกระทำผิดของเด็กและเยาวชน และวิธีพิจารณาคดีครอบครัว",
+    "name_en": "Law on Juvenile Delinquency and Procedure of the Court",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON JUVENILE DELINQUENCY AND PROCEDURE OF THE COURT",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3038 (LA 338),(LW 437 ) กฎหมายเกี่ยวกับการกระทําผิดของเด็กและเยาวชน และวิธีพิจารณาคดีครอบครัว\nLaw on Juvenile Delinquency and Procedure of the Court 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายเกี่ยวกับการกระทำผิดของเด็กและเยาวชน และวิธีพิจารณาคดีครอบครัว",
+        "name_en": "Law on Juvenile Delinquency and Procedure of the Court",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายเกี่ยวกับการกระทำผิดของเด็กและเยาวชน และวิธีพิจารณาคดีครอบครัว",
+        "name_en": "Law on Juvenile Delinquency and Procedure of the Court",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3039",
+    "name_th": "กฎหมายรัฐธรรมนูญเปรียบเทียบ",
+    "name_en": "Comparative Constitutional Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "COMPARATIVE CONSTITUTIONAL LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3039 (LA 339),(LW 410) กฎหมายรัฐธรรมนูญเปรียบเทียบ Comparative Constitutional Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายรัฐธรรมนูญเปรียบเทียบ",
+        "name_en": "Comparative Constitutional Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายรัฐธรรมนูญเปรียบเทียบ",
+        "name_en": "Comparative Constitutional Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3040",
+    "name_th": "กฎหมายปกครองเปรียบเทียบ",
+    "name_en": "Comparative Administrative Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "COMPARATIVE ADMINISTRATIVE LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3040 (LA 340),(LW 411) กฎหมายปกครองเปรียบเทียบ Comparative Administrative Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายปกครองเปรียบเทียบ",
+        "name_en": "Comparative Administrative Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายปกครองเปรียบเทียบ",
+        "name_en": "Comparative Administrative Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3041",
+    "name_th": "ศาลปกครองและวิธีพิจารณาคดีปกครอง",
+    "name_en": "Administrative Courts and Administrative Procedure",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ADMINISTRATIVE COURTS AND ADMINISTRATIVE PROCEDURE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3041 (LA 341) ศาลปกครองและวิธีพิจารณาคดีปกครอง Administrative Courts and\nAdministrative Procedure 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "ศาลปกครองและวิธีพิจารณาคดีปกครอง",
+        "name_en": "Administrative Courts and Administrative Procedure",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "ศาลปกครองและวิธีพิจารณาคดีปกครอง",
+        "name_en": "Administrative Courts and Administrative Procedure",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3042",
+    "name_th": "กฎหมายวิธีปฏิบัติราชการทางปกครองและความรับผิดทางละเมิดของเจ้าหน้าที่",
+    "name_en": "Law on Administrative Procedure and Liability for the Wrongful Acts of Officials",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON ADMINISTRATIVE PROCEDURE AND LIABILITY FOR THE WRONGFUL ACTS OF OFFICIALS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3042 (LA 342),(LW 461) กฎหมายวิธีปฏิบัติราชการทางปกครองและความรับผิดทางละเมิดของเจาหนาที่\nLaw on Administrative Procedure and Liability for the Wrongful Acts of Officials 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายวิธีปฏิบัติราชการทางปกครองและความรับผิดทางละเมิดของเจ้าหน้าที่",
+        "name_en": "Law on Administrative Procedure and Liability for the Wrongful Acts of Officials",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายวิธีปฏิบัติราชการทางปกครองและความรับผิดทางละเมิดของเจ้าหน้าที่",
+        "name_en": "Law on Administrative Procedure and Liability for the Wrongful Acts of Officials",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3043",
+    "name_th": "กฎหมายเกี่ยวกับระเบียบบริหารราชการแผ่นดิน",
+    "name_en": "Law on Administrative of State Affairs",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON ADMINISTRATIVE OF STATE AFFAIRS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3043 (LA 343),(LW 417) กฎหมายเกี่ยวกับระเบียบบริหารราชการแผนดิน\nLaw on Administrative of State Affairs 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายเกี่ยวกับระเบียบบริหารราชการแผ่นดิน",
+        "name_en": "Law on Administrative of State Affairs",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายเกี่ยวกับระเบียบบริหารราชการแผ่นดิน",
+        "name_en": "Law on Administrative of State Affairs",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3044",
+    "name_th": "การบริหารงานบุคคลภาครัฐ",
+    "name_en": "Personal Executive of State Affairs",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PERSONAL EXECUTIVE OF STATE AFFAIRS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3044 (LA 344) การบริหารงานบุคคลภาครัฐ Personal Executive of State Affairs 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "การบริหารงานบุคคลภาครัฐ",
+        "name_en": "Personal Executive of State Affairs",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "การบริหารงานบุคคลภาครัฐ",
+        "name_en": "Personal Executive of State Affairs",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3045",
+    "name_th": "สัญญาของฝ่ายปกครอง",
+    "name_en": "Administrative Contracts",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ADMINISTRATIVE CONTRACTS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3045 (LA 345) สัญญาของฝายปกครอง Administrative Contracts 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "สัญญาของฝ่ายปกครอง",
+        "name_en": "Administrative Contracts",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "สัญญาของฝ่ายปกครอง",
+        "name_en": "Administrative Contracts",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3046",
+    "name_th": "กฎหมายข้อมูลข่าวสารของทางราชการ",
+    "name_en": "Official Information Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "OFFICIAL INFORMATION LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3046 (LA 346),(LW 463) กฎหมายขอมูลขาวสารของทางราชการ Official Information Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายข้อมูลข่าวสารของทางราชการ",
+        "name_en": "Official Information Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายข้อมูลข่าวสารของทางราชการ",
+        "name_en": "Official Information Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3047",
+    "name_th": "กฎหมายรัฐวิสาหกิจ",
+    "name_en": "Public Enterprise Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PUBLIC ENTERPRISE LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3047 (LA 347) กฎหมายรัฐวิสาหกิจ Public Enterprise Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายรัฐวิสาหกิจ",
+        "name_en": "Public Enterprise Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายรัฐวิสาหกิจ",
+        "name_en": "Public Enterprise Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3049",
+    "name_th": "กฎหมายเกี่ยวกับบริการสาธารณะ",
+    "name_en": "Law on Public Service",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON PUBLIC SERVICE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3049 (LA 349) กฎหมายเกี่ยวกับบริการสาธารณะ Law on Public Service 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายเกี่ยวกับบริการสาธารณะ",
+        "name_en": "Law on Public Service",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายเกี่ยวกับบริการสาธารณะ",
+        "name_en": "Law on Public Service",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3050",
+    "name_th": "กฎหมายศาลรัฐธรรมนูญ",
+    "name_en": "Law on Constitution Court",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON CONSTITUTIONAL COURT",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "different",
+    "confidence": "medium_requires_review",
+    "review_required": true,
+    "review_reason": "Same exact code in older source, but English title differs from current 2/2569 record; verify continuity before importing.",
+    "review_status": "manual_review",
+    "raw_evidence": "LAW3050 (LA 350),(LW 462) กฎหมายศาลรัฐธรรมนูญ Law on Constitution Court 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายศาลรัฐธรรมนูญ",
+        "name_en": "Law on Constitution Court",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายศาลรัฐธรรมนูญ",
+        "name_en": "Law on Constitution Courts",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3051",
+    "name_th": "กฎหมายรัฐสภา",
+    "name_en": "Parliamentary Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PARLIAMENTARY LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3051 (LA 351),(LW 421) กฎหมายรัฐสภา Parliamentary Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายรัฐสภา",
+        "name_en": "Parliamentary Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายรัฐสภา",
+        "name_en": "Parliamentary Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3052",
+    "name_th": "กฎหมายว่าด้วยระบบพรรคการเมือง",
+    "name_en": "Law on Political Parties",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON POLITICAL PARTIES",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3052 (LA 352),(LW 412) กฎหมายวาดวยระบบพรรคการเมือง Law on Political Parties 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายว่าด้วยระบบพรรคการเมือง",
+        "name_en": "Law on Political Parties",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายว่าด้วยระบบพรรคการเมือง",
+        "name_en": "Law on Political Parties",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3053",
+    "name_th": "กฎหมายเลือกตั้ง",
+    "name_en": "Election Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ELECTION LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3053 (LA 353),(LW 413) กฎหมายเลือกตั้ง Election Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายเลือกตั้ง",
+        "name_en": "Election Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายเลือกตั้ง",
+        "name_en": "Election Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3054",
+    "name_th": "กฎหมายเกี่ยวกับสถาบันการคลังของรัฐ",
+    "name_en": "Financial Institution Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "FINANCIAL INSTITUTION LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3054 (LA 354),(LW 404) กฎหมายเกี่ยวกับสถาบันการคลังของรัฐ Financial Institution Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายเกี่ยวกับสถาบันการคลังของรัฐ",
+        "name_en": "Financial Institution Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายเกี่ยวกับสถาบันการคลังของรัฐ",
+        "name_en": "Financial Institution Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3055",
+    "name_th": "อาชญากรรมทางเศรษฐกิจ",
+    "name_en": "Economic Crime",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ECONOMIC CRIME",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3055 (LA 355) อาชญากรรมทางเศรษฐกิจ Economic Crime 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "อาชญากรรมทางเศรษฐกิจ",
+        "name_en": "Economic Crime",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "อาชญากรรมทางเศรษฐกิจ",
+        "name_en": "Economic Crime",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW3056",
+    "name_th": "กฎหมายว่าด้วยอนุญาโตตุลาการ",
+    "name_en": "Law of Arbitration",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW OF ARBITRATION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW3056 (LA 356),(LW 460) กฎหมายวาดวยอนุญาโตตุลาการ Law of Arbitration 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายว่าด้วยอนุญาโตตุลาการ",
+        "name_en": "Law of Arbitration",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายว่าด้วยอนุญาโตตุลาการ",
+        "name_en": "Law of Arbitration",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4001",
+    "name_th": "กฎหมายเกี่ยวกับภาษีเงินได้",
+    "name_en": "Law on Income Tax",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "LAW ON INCOME TAX",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4001 (LA 401),(LW 406) กฎหมายเกี่ยวกับภาษีเงินได Law on Income Tax 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายเกี่ยวกับภาษีเงินได้",
+        "name_en": "Law on Income Tax",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4002",
+    "name_th": "การว่าความและการจัดทำเอกสารกฏหมาย",
+    "name_en": "Lawyer Practice and Legel document preparation",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "LAWYER PRACTICE AND LEGAL DOCUMENT PREPARATION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "different",
+    "confidence": "medium_requires_review",
+    "review_required": true,
+    "review_reason": "Same exact code in older source, but English title differs from current 2/2569 record; verify continuity before importing. Source spells กฏ rather than usual กฎ; preserve source spelling pending review.",
+    "review_status": "manual_review",
+    "raw_evidence": "LAW4002 (LA 402),(LW 423) การวาความและการจัดทําเอกสารกฏหมาย\nLawyer Practice and Legel document preparation 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "การว่าความและการจัดทำเอกสารกฏหมาย",
+        "name_en": "Lawyer Practice and Legel document preparation",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4003",
+    "name_th": "กฎหมายระหว่างประเทศแผนกคดีเมือง",
+    "name_en": "Public International Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PUBLIC INTERNATIONAL LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4003 (LA 403),(LW 403) กฎหมายระหวางประเทศแผนกคดีเมือง Public International Law 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายระหว่างประเทศแผนกคดีเมือง",
+        "name_en": "Public International Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4004",
+    "name_th": "กฎหมายแรงงานและการประกันสังคม",
+    "name_en": "Labour and Social Security Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LABOUR AND SOCIAL SECURITY LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4004 (LA 404),(LW 401) กฎหมายแรงงานและการประกันสังคม Labour and Social Security Law 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายแรงงานและการประกันสังคม",
+        "name_en": "Labour and Social Security Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4005",
+    "name_th": "หลักวิชาชีพและจรรยาบรรณของนักกฎหมาย",
+    "name_en": "Legal Profession, Ethics Visual Moral and Disciplines for Lawyers",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "LEGAL PROFESSION, ETHICS VISUAL MORAL AND DISCIPLINES FOR LAWYERS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4005 (LA 405),(LW 438) หลักวิชาชีพและจรรยาบรรณของนักกฎหมาย\nLegal Profession, Ethics Visual Moral and Disciplines for Lawyers 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "หลักวิชาชีพและจรรยาบรรณของนักกฎหมาย",
+        "name_en": "Legal Profession, Ethics Visual Moral and Disciplines for Lawyers",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4006",
+    "name_th": "กฎหมายระหว่างประเทศแผนกคดีบุคคลและคดีอาญา",
+    "name_en": "Private and Criminal International Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "PRIVATE AND CRIMINAL INTERNATIONAL LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4006 (LA 406),(LW 405) กฎหมายระหวางประเทศแผนกคดีบุคคลและคดีอาญา\nPrivate and Criminal International Law 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายระหว่างประเทศแผนกคดีบุคคลและคดีอาญา",
+        "name_en": "Private and Criminal International Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4007",
+    "name_th": "นิติปรัชญา",
+    "name_en": "Philolsophy of Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "PHILOSOPHY OF LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "different",
+    "confidence": "medium_requires_review",
+    "review_required": true,
+    "review_reason": "Same exact code in older source, but English title differs from current 2/2569 record; verify continuity before importing.",
+    "review_status": "manual_review",
+    "raw_evidence": "LAW4007 (LA 407),(LW 201) นิติปรัชญา Philolsophy of Law 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "นิติปรัชญา",
+        "name_en": "Philolsophy of Law",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4008",
+    "name_th": "กฎหมายที่ดิน",
+    "name_en": "Land Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "LAND LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4008 (LA 408),(LW 402) กฎหมายที่ดิน Land Law 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายที่ดิน",
+        "name_en": "Land Law",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4009",
+    "name_th": "กฎหมายเกี่ยวกับทรัพย์สินทางปัญญา 1",
+    "name_en": "Law on Intellectual Property 1",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "LAW ON INTELLECTUAL PROPERTY 1",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4009 (LA 409),(LW 425) กฎหมายเกี่ยวกับทรัพยสินทางปญญา 1 Law on Intellectual Property 1 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายเกี่ยวกับทรัพย์สินทางปัญญา 1",
+        "name_en": "Law on Intellectual Property 1",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4010",
+    "name_th": "กฎหมายการค้าระหว่างประเทศ",
+    "name_en": "International Trade Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8
+    ],
+    "source_credit": 2,
+    "current_credit": 2,
+    "current_name_en": "INTERNATIONAL TRADE LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4010 (LA 410),(LW 432) กฎหมายการคาระหวางประเทศ International Trade Law 2",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายการค้าระหว่างประเทศ",
+        "name_en": "International Trade Law",
+        "credit": 2
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4031",
+    "name_th": "กฎหมายว่าด้วยองค์การระหว่างประเทศ",
+    "name_en": "Law on International Organization",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON INTERNATIONAL ORGANIZATION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4031 (LA 431),(LW 447) กฎหมายวาดวยองคการระหวางประเทศ\nLaw on International Organization 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายว่าด้วยองค์การระหว่างประเทศ",
+        "name_en": "Law on International Organization",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายว่าด้วยองค์การระหว่างประเทศ",
+        "name_en": "Law on International Organization",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4032",
+    "name_th": "กฎหมายอาเซียน",
+    "name_en": "ASEAN Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ASEAN LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4032 (LA 432),(LW 449) กฎหมายอาเซียน ASEAN Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายอาเซียน",
+        "name_en": "ASEAN Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายอาเซียน",
+        "name_en": "ASEAN Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4034",
+    "name_th": "กฎหมายระหว่างประเทศว่าด้วยทะเล",
+    "name_en": "International Law of The Sea",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "INTERNATIONAL LAW OF THE SEA",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4034 (LA 434),(LW 451) กฎหมายระหวางประเทศวาดวยทะเล International Law of The Sea 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายระหว่างประเทศว่าด้วยทะเล",
+        "name_en": "International Law of The Sea",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายระหว่างประเทศว่าด้วยทะเล",
+        "name_en": "International Law of The Sea",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4035",
+    "name_th": "กฎหมายเศรษฐกิจระหว่างประเทศ",
+    "name_en": "International Economic Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "INTERNATIONAL ECONOMIC LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4035 (LA 435) กฎหมายเศรษฐกิจระหวางประเทศ International Economic Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายเศรษฐกิจระหว่างประเทศ",
+        "name_en": "International Economic Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายเศรษฐกิจระหว่างประเทศ",
+        "name_en": "International Economic Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4037",
+    "name_th": "กฎหมายทรัพย์สินทางปัญญา 2",
+    "name_en": "Law on Intellectual Property 2",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 10,
+    "all_source_pages": [
+      10,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON INTELLECTUAL PROPERTY 2",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4037 (LA 437) กฎหมายทรัพยสินทางปญญา 2 Law on Intellectual Property 2 3",
+    "source_variants": [
+      {
+        "page": 10,
+        "name_th": "กฎหมายทรัพย์สินทางปัญญา 2",
+        "name_en": "Law on Intellectual Property 2",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายทรัพย์สินทางปัญญา 2",
+        "name_en": "Law on Intellectual Property 2",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4038",
+    "name_th": "กฎหมายศุลกากร",
+    "name_en": "Customs Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "CUSTOMS LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4038 (LA 438), (LW 414) กฎหมายศุลกากร Customs Law 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายศุลกากร",
+        "name_en": "Customs Law",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายศุลกากร",
+        "name_en": "Customs Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4043",
+    "name_th": "กฎหมายเกี่ยวกับธุรกิจอสังหาริมทรัพย์",
+    "name_en": "Law on Real Estate Business",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW ON REAL ESTATE BUSINESS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4043 (LA 443) กฎหมายเกี่ยวกับธุรกิจอสังหาริมทรัพย Law on Real Estate Business 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายเกี่ยวกับธุรกิจอสังหาริมทรัพย์",
+        "name_en": "Law on Real Estate Business",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายเกี่ยวกับธุรกิจอสังหาริมทรัพย์",
+        "name_en": "Law on Real Estate Business",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4045",
+    "name_th": "กฎหมายว่าด้วยการเกษตร",
+    "name_en": "Law of Agriculture",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      13
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "LAW OF AGRICULTURE",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4045 (LA 445),(LW 416) กฎหมายวาดวยการเกษตร Law of Agriculture 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายว่าด้วยการเกษตร",
+        "name_en": "Law of Agriculture",
+        "credit": 3
+      },
+      {
+        "page": 13,
+        "name_th": "กฎหมายว่าด้วยการเกษตร",
+        "name_en": "Law of Agriculture",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4046",
+    "name_th": "กฎหมายเกี่ยวกับการขนส่งและการจราจร",
+    "name_en": "Transportation and Traffic Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 8,
+    "all_source_pages": [
+      8,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "TRANSPORTATION AND TRAFFIC LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4046 (LA 446),(LW 418) กฎหมายเกี่ยวกับการขนสงและการจราจร Transportation and Traffic Law 3",
+    "source_variants": [
+      {
+        "page": 8,
+        "name_th": "กฎหมายเกี่ยวกับการขนส่งและการจราจร",
+        "name_en": "Transportation and Traffic Law",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "กฎหมายเกี่ยวกับการขนส่งและการจราจร",
+        "name_en": "Transportation and Traffic Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4048",
+    "name_th": "กฎหมายทหาร",
+    "name_en": "Military Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "MILITARY LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4048 (LA 448),(LW 409) กฎหมายทหาร Military Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายทหาร",
+        "name_en": "Military Law",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "กฎหมายทหาร",
+        "name_en": "Military Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4049",
+    "name_th": "กฎหมายอากาศ",
+    "name_en": "Air Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "AIR LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4049 (LA 449),(LW 450) กฎหมายอากาศ Air Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายอากาศ",
+        "name_en": "Air Law",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "กฎหมายอากาศ",
+        "name_en": "Air Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4050",
+    "name_th": "กฎหมายสิ่งแวดล้อม",
+    "name_en": "Environmental Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 10,
+    "all_source_pages": [
+      10,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ENVIRONMENTAL LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4050 (LA 450),(LW 452) กฎหมายสิ่งแวดลอม Environmental Law 3",
+    "source_variants": [
+      {
+        "page": 10,
+        "name_th": "กฎหมายสิ่งแวดล้อม",
+        "name_en": "Environmental Law",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "กฎหมายสิ่งแวดล้อม",
+        "name_en": "Environmental Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4052",
+    "name_th": "การใช้และการตีความกฏหมาย",
+    "name_en": "Application and Interpretation of Laws",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 10,
+    "all_source_pages": [
+      10,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "APPLICATION AND INTERPRETATION OF LAWS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "medium_requires_review",
+    "review_required": true,
+    "review_reason": "Source spells กฏ rather than usual กฎ; preserve source spelling pending review.",
+    "review_status": "manual_review",
+    "raw_evidence": "LAW4052 (LA 452) การใชและการตีความกฏหมาย Application and Interpretation of Laws 3",
+    "source_variants": [
+      {
+        "page": 10,
+        "name_th": "การใช้และการตีความกฏหมาย",
+        "name_en": "Application and Interpretation of Laws",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "การใช้และการตีความกฏหมาย",
+        "name_en": "Application and Interpretation of Laws",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4053",
+    "name_th": "กฎหมายเกี่ยวกับคอมพิวเตอร์",
+    "name_en": "Computer Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 10,
+    "all_source_pages": [
+      10,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "COMPUTER LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4053 (LA 453),(LW 458) กฎหมายเกี่ยวกับคอมพิวเตอร Computer Law 3",
+    "source_variants": [
+      {
+        "page": 10,
+        "name_th": "กฎหมายเกี่ยวกับคอมพิวเตอร์",
+        "name_en": "Computer Law",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "กฎหมายเกี่ยวกับคอมพิวเตอร์",
+        "name_en": "Computer Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4056",
+    "name_th": "ภาษาอังกฤษสำหรับนักกฎหมาย",
+    "name_en": "English for Lawyers",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 10,
+    "all_source_pages": [
+      10,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ENGLISH FOR LAWYERS",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4056 (LA 456),(LW 419) ภาษาอังกฤษสําหรับนักกฎหมาย English for Lawyers 3",
+    "source_variants": [
+      {
+        "page": 10,
+        "name_th": "ภาษาอังกฤษสำหรับนักกฎหมาย",
+        "name_en": "English for Lawyers",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "ภาษาอังกฤษสำหรับนักกฎหมาย",
+        "name_en": "English for Lawyers",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4059",
+    "name_th": "การเจรจาต่อรอง",
+    "name_en": "Negotiation",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 10,
+    "all_source_pages": [
+      10,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "NEGOTIATION",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4059 การเจรจาตอรอง Negotiation 3",
+    "source_variants": [
+      {
+        "page": 10,
+        "name_th": "การเจรจาต่อรอง",
+        "name_en": "Negotiation",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "การเจรจาต่อรอง",
+        "name_en": "Negotiation",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  },
+  {
+    "course_code": "LAW4060",
+    "name_th": "กฎหมายประชาคมอาเซียน",
+    "name_en": "ASEAN Community Law",
+    "source_year_be": 2559,
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "source_sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "source_pdf_page": 9,
+    "all_source_pages": [
+      9,
+      14
+    ],
+    "source_credit": 3,
+    "current_credit": 3,
+    "current_name_en": "ASEAN COMMUNITY LAW",
+    "code_match": "exact course code, not inferred from legacy alias",
+    "english_match": "normalized_exact",
+    "confidence": "high_exact_code_and_english_context",
+    "review_required": false,
+    "review_reason": "",
+    "review_status": "historical_exact_code_title_recovered",
+    "raw_evidence": "LAW4060 กฎหมายประชาคมอาเซียน ASEAN Community Law 3",
+    "source_variants": [
+      {
+        "page": 9,
+        "name_th": "กฎหมายประชาคมอาเซียน",
+        "name_en": "ASEAN Community Law",
+        "credit": 3
+      },
+      {
+        "page": 14,
+        "name_th": "กฎหมายประชาคมอาเซียน",
+        "name_en": "ASEAN Community Law",
+        "credit": 3
+      }
+    ],
+    "normalization": "Repo one-to-one U+F700–F71A mapping; nikhahit+sara-aa to sara-am; whitespace normalization; no spelling repair.",
+    "scope_note": "Historical exact-code title evidence; does not establish current curriculum or cohort applicability. No app data changed."
+  }
+]

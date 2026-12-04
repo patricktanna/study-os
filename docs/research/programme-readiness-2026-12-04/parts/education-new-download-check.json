@@ -1,0 +1,63 @@
+{
+  "checked_on": "2026-12-04",
+  "scope": "Only the newly downloaded Education PDF; compare against the previously audited official PDF and stored source manifest.",
+  "new_download": {
+    "path": "/Users/patricktanna/Downloads/ศึกษาศาสตร์.pdf",
+    "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+    "bytes": 2297731,
+    "pdf_pages": 124
+  },
+  "previously_audited_pdf": {
+    "path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+    "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+    "bytes": 2297731,
+    "pdf_pages": 124
+  },
+  "prior_manifest": {
+    "path": "docs/research/ru-2569-gap-review/credits/source-manifest.json",
+    "record": {
+      "faculty": "ศึกษาศาสตร์",
+      "filename": "education-2569.pdf",
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "bytes": 2297731,
+      "pages": 124,
+      "retrieved_on": "2026-12-04"
+    }
+  },
+  "comparison": {
+    "sha256_matches": true,
+    "page_count_matches": true,
+    "byte_size_matches": true,
+    "direct_byte_equality": true,
+    "result": "Exact byte-for-byte match; the download contains no new or revised source content."
+  },
+  "effect_on_readiness": {
+    "broad_programmes": 16,
+    "ready": 14,
+    "review_needed": 2,
+    "missing_source": 0,
+    "education_json_changed": false
+  },
+  "open_questions": [
+    {
+      "programme": "Sport Science",
+      "course_code": "GAS2701",
+      "pdf_page": 83,
+      "effect": "Unchanged: current guide leaves this optional course credit blank; the new download supplies no confirmation."
+    },
+    {
+      "programme": "Industrial and Organizational Psychology",
+      "pdf_pages": [
+        111,
+        112
+      ],
+      "effect": "Unchanged: the degree list has 10 elective choices, but internship eligibility refers to 3 of 7 without identifying the subset. Counselling remains source-ready."
+    }
+  ],
+  "previous_resolution_retained": {
+    "course_code": "DTL3408",
+    "effect": "Its missing curriculum credit remains resolved by current 2/2569 registrar page 51 (3 credits); the identical curriculum PDF does not alter that correction."
+  },
+  "method_note": "No repeat visual review was needed because direct byte comparison and SHA256 prove identity with the already visually reviewed source. No app, database, or existing audit record was changed."
+}

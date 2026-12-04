@@ -14,6 +14,7 @@ import { formatDate, formatTime, getClock, setClock, subscribeClock, type Clock 
 import { useAiConsent } from "../components/AiConsent.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
 import PrivacySettings from "../components/PrivacySettings.tsx";
+import { ProgrammeSettings } from "../components/CurriculumControls.tsx";
 import { PALETTES, DEFAULT_SWATCH, forcedMode, FONTS, FONT_SAMPLE, fontStack, loadFontPreviews } from "../theme.ts";
 
 const THEMES = [
@@ -45,7 +46,7 @@ export default function Settings() {
       <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
         {t("nav.settings")}
       </h1>
-
+      <ProgrammeSettings />
 
       {/* Theme: mode, colour palette, school colours, high contrast */}
       <section

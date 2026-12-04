@@ -1,0 +1,4512 @@
+{
+  "checkedOn": "2026-12-04",
+  "sourcePdf": "/Users/patricktanna/Downloads/ศึกษาศาสตร์.pdf",
+  "sourceUrl": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+  "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+  "programmes": 14,
+  "tracks": 19,
+  "minorDefinitions": 9,
+  "referencedCourses": 876,
+  "courseOverrides": 5,
+  "scope": "14 source-ready Education programmes only. Sport Science and Psychology degree programmes excluded. Published Psychology minor retained with other-faculty restriction.",
+  "checks": {
+    "everyProgrammeTotalReconciles": true,
+    "everyPrintedTermReconciles": true,
+    "everyRequiredCourseHasVerifiedCredit": true,
+    "everyExplicitChoicePoolHasSufficientCredits": true,
+    "noDuplicatedRequiredCourses": true,
+    "allRuleCourseReferencesResolve": true,
+    "nonCreditGeographyInternshipRequired": true,
+    "summerTermsPreserved": true
+  },
+  "plans": [
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "pdfPages": [
+        4
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "pdfPages": [
+        5
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "pdfPages": [
+        6
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "pdfPages": [
+        7
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "pdfPages": [
+        8
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "pdfPages": [
+        9
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "pdfPages": [
+        10
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 138
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "pdfPages": [
+        11
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "pdfPages": [
+        12
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 141
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "pdfPages": [
+        13
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 19,
+          "printedCredits": 19
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 20,
+          "printedCredits": 20
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 140
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "pdfPages": [
+        14
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 145
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "pdfPages": [
+        15
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "S",
+          "credits": 6,
+          "printedCredits": 6
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 151
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "pdfPages": [
+        18
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 15,
+          "printedCredits": 15
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 15,
+          "printedCredits": 15
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 9,
+          "printedCredits": 9
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 6,
+          "printedCredits": 6
+        }
+      ],
+      "totalCredits": 126
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "pdfPages": [
+        19
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 15,
+          "printedCredits": 15
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 15,
+          "printedCredits": 15
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 12,
+          "printedCredits": 12
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 9,
+          "printedCredits": 9
+        }
+      ],
+      "totalCredits": 123
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "pdfPages": [
+        20
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 19,
+          "printedCredits": 19
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 135
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "pdfPages": [
+        21
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 19,
+          "printedCredits": 19
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 138
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "pdfPages": [
+        22,
+        23
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 2,
+          "semester": "S",
+          "credits": 9,
+          "printedCredits": 9
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 22,
+          "printedCredits": 22
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 7,
+          "printedCredits": 7
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 7,
+          "printedCredits": 7
+        }
+      ],
+      "totalCredits": 152
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "pdfPages": [
+        24
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 21,
+          "printedCredits": 21
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 15,
+          "printedCredits": 15
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 6,
+          "printedCredits": 6
+        }
+      ],
+      "totalCredits": 132
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "pdfPages": [
+        27
+      ],
+      "terms": [
+        {
+          "year": 1,
+          "semester": "1",
+          "credits": 15,
+          "printedCredits": 15
+        },
+        {
+          "year": 1,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 2,
+          "semester": "1",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 2,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 3,
+          "semester": "1",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 3,
+          "semester": "2",
+          "credits": 18,
+          "printedCredits": 18
+        },
+        {
+          "year": 4,
+          "semester": "1",
+          "credits": 15,
+          "printedCredits": 15
+        },
+        {
+          "year": 4,
+          "semester": "2",
+          "credits": 15,
+          "printedCredits": 15
+        }
+      ],
+      "totalCredits": 135
+    }
+  ],
+  "requirements": [
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        30,
+        31
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        30,
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        30,
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 21,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        30,
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "owner": "central-education-education/elementary",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        33
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        34,
+        35
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 21,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "owner": "central-education-education/english",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        36
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        37,
+        38
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 21,
+      "explicitCourseCount": 13,
+      "sourcePages": [
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "owner": "central-education-education/chinese",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        39
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        40,
+        41
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        40,
+        41,
+        42,
+        43
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        40,
+        41,
+        42,
+        43
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "major-elective",
+      "kind": "all",
+      "credits": 21,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        42,
+        43
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "major-elective/major-elective-1",
+      "kind": "pool",
+      "credits": 12,
+      "explicitCourseCount": 5,
+      "sourcePages": [
+        42
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "major-elective/major-elective-2",
+      "kind": "pool",
+      "credits": 9,
+      "explicitCourseCount": 13,
+      "sourcePages": [
+        43
+      ]
+    },
+    {
+      "owner": "central-education-education/social",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        43
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        44,
+        45
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        44,
+        45,
+        46,
+        47
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        44,
+        45,
+        46,
+        47
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 21,
+      "explicitCourseCount": 10,
+      "sourcePages": [
+        44,
+        45,
+        46,
+        47
+      ]
+    },
+    {
+      "owner": "central-education-education/mathematics",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        47
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        48,
+        49
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        48,
+        49,
+        50,
+        51
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        48,
+        49,
+        50,
+        51
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 21,
+      "explicitCourseCount": 19,
+      "sourcePages": [
+        48,
+        49,
+        50,
+        51
+      ]
+    },
+    {
+      "owner": "central-education-education/computer",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        51
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        52,
+        53
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 57,
+      "explicitCourseCount": 19,
+      "sourcePages": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 9,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "owner": "central-education-early-childhood/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        55
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        56,
+        57
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        56,
+        57,
+        58
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 51,
+      "explicitCourseCount": 17,
+      "sourcePages": [
+        56,
+        57,
+        58
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 18,
+      "explicitCourseCount": 11,
+      "sourcePages": [
+        56,
+        57,
+        58
+      ]
+    },
+    {
+      "owner": "central-education-art/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        58
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        59,
+        60
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        59,
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 51,
+      "explicitCourseCount": 17,
+      "sourcePages": [
+        59,
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 18,
+      "explicitCourseCount": 28,
+      "sourcePages": [
+        59,
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "owner": "central-education-thai/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        62
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        63,
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        64
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 18,
+      "sourcePages": [
+        63,
+        64,
+        65,
+        66
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "major-elective",
+      "kind": "all",
+      "credits": 20,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        65,
+        66
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "major-elective/major-elective-math-tech",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        65,
+        66
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "major-elective/major-elective-chemistry",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        65,
+        66
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "major-elective/major-elective-biology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 8,
+      "sourcePages": [
+        65,
+        66
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "major-elective/major-elective-physics",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        65,
+        66
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "major-elective/major-elective-general",
+      "kind": "required",
+      "credits": 8,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        65,
+        66
+      ]
+    },
+    {
+      "owner": "central-education-general-science/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        66
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-language",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        71
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        72
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "major-required",
+      "kind": "all",
+      "credits": 58,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        72,
+        73
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "major-required/major-fixed",
+      "kind": "required",
+      "credits": 50,
+      "explicitCourseCount": 20,
+      "sourcePages": [
+        72,
+        73
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "major-required/thai-sports",
+      "kind": "pool",
+      "credits": 4,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        73
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "major-required/coaching",
+      "kind": "pool",
+      "credits": 4,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        73
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "major-elective",
+      "kind": "all",
+      "credits": 15,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        73
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "major-elective/physical-theory",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        73
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "major-elective/physical-sports",
+      "kind": "pool",
+      "credits": 12,
+      "explicitCourseCount": 24,
+      "sourcePages": [
+        73
+      ]
+    },
+    {
+      "owner": "central-education-physical/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        74
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-language",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        76
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        77
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "health-required",
+      "kind": "required",
+      "credits": 33,
+      "explicitCourseCount": 11,
+      "sourcePages": [
+        15,
+        73,
+        77
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "health-elective",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        77,
+        78
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "physical-required",
+      "kind": "required",
+      "credits": 30,
+      "explicitCourseCount": 13,
+      "sourcePages": [
+        78
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "physical-elective",
+      "kind": "all",
+      "credits": 10,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        78,
+        79
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "physical-elective/coaching",
+      "kind": "pool",
+      "credits": 4,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        78
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "physical-elective/physical-sports",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 20,
+      "sourcePages": [
+        78,
+        79
+      ]
+    },
+    {
+      "owner": "central-education-health-physical/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        79
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 30,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-entrepreneur",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-citizenship",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "ge/ge-culture",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        84,
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "foundation",
+      "kind": "required",
+      "credits": 30,
+      "explicitCourseCount": 10,
+      "sourcePages": [
+        85
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "major-required",
+      "kind": "all",
+      "credits": 27,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        85,
+        86
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "major-required/major-fixed",
+      "kind": "required",
+      "credits": 21,
+      "explicitCourseCount": 7,
+      "sourcePages": [
+        85,
+        86
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "major-required/placement-project",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        18,
+        86
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 15,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        86
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "minor",
+      "kind": "minor",
+      "credits": 18,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        86
+      ]
+    },
+    {
+      "owner": "central-education-measurement/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        86
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 30,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-entrepreneur",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-citizenship",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "ge/ge-culture",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        87,
+        88
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "major-required",
+      "kind": "all",
+      "credits": 60,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        88,
+        89
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "major-required/major-fixed",
+      "kind": "required",
+      "credits": 54,
+      "explicitCourseCount": 18,
+      "sourcePages": [
+        88,
+        89
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "major-required/placement-project",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        89
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 27,
+      "explicitCourseCount": 29,
+      "sourcePages": [
+        89,
+        90
+      ]
+    },
+    {
+      "owner": "central-education-digital/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        90
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        91,
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        92
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 45,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        91,
+        92,
+        93
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 18,
+      "explicitCourseCount": 11,
+      "sourcePages": [
+        91,
+        92,
+        93
+      ]
+    },
+    {
+      "owner": "central-education-lifelong/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        93
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        94,
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        95
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 48,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        94,
+        95,
+        96
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 18,
+      "explicitCourseCount": 9,
+      "sourcePages": [
+        94,
+        95,
+        96
+      ]
+    },
+    {
+      "owner": "central-education-special/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        96
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 24,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-civic-values",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        97,
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "professional",
+      "kind": "required",
+      "credits": 42,
+      "explicitCourseCount": 15,
+      "sourcePages": [
+        98
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "agriculture-required",
+      "kind": "required",
+      "credits": 27,
+      "explicitCourseCount": 9,
+      "sourcePages": [
+        98,
+        99
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "agriculture-elective",
+      "kind": "all",
+      "credits": 13,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        99,
+        100
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "agriculture-elective/agriculture-choice",
+      "kind": "pool",
+      "credits": 2,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        99,
+        100
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "agriculture-elective/agriculture-guidance",
+      "kind": "required",
+      "credits": 2,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        100
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "agriculture-elective/agriculture-other",
+      "kind": "pool",
+      "credits": 9,
+      "explicitCourseCount": 8,
+      "sourcePages": [
+        99,
+        100
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "industrial-required",
+      "kind": "required",
+      "credits": 27,
+      "explicitCourseCount": 9,
+      "sourcePages": [
+        99
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "industrial-elective",
+      "kind": "all",
+      "credits": 13,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        100
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "industrial-elective/industrial-specified",
+      "kind": "required",
+      "credits": 4,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        100
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "industrial-elective/industrial-other",
+      "kind": "pool",
+      "credits": 9,
+      "explicitCourseCount": 14,
+      "sourcePages": [
+        100
+      ]
+    },
+    {
+      "owner": "central-education-industrial-agriculture/dual",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        100
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 30,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-entrepreneur",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-citizenship",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "ge/ge-culture",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        101,
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "foundation",
+      "kind": "required",
+      "credits": 18,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        102
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 27,
+      "explicitCourseCount": 9,
+      "sourcePages": [
+        102,
+        103
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "major-elective",
+      "kind": "select",
+      "credits": 45,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        103,
+        104,
+        105
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "major-elective/home-electives-cooking",
+      "kind": "pool",
+      "credits": 45,
+      "explicitCourseCount": 20,
+      "sourcePages": [
+        103,
+        104,
+        105
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "major-elective/home-electives-nutrition",
+      "kind": "pool",
+      "credits": 45,
+      "explicitCourseCount": 20,
+      "sourcePages": [
+        103,
+        104,
+        105
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "major-elective/home-electives-textiles",
+      "kind": "pool",
+      "credits": 45,
+      "explicitCourseCount": 20,
+      "sourcePages": [
+        103,
+        104,
+        105
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "major-elective/home-electives-general",
+      "kind": "pool",
+      "credits": 45,
+      "explicitCourseCount": 23,
+      "sourcePages": [
+        103,
+        104,
+        105
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "placement",
+      "kind": "required",
+      "credits": 6,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        105
+      ]
+    },
+    {
+      "owner": "central-education-home/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        105
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge",
+      "kind": "all",
+      "credits": 30,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-morality",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-thai",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-language",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 16,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-technology",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-personal",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-thinking",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-entrepreneur",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-citizenship",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "ge/ge-culture",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        114,
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "foundation",
+      "kind": "all",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "foundation/foundation-english",
+      "kind": "required",
+      "credits": 3,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "foundation/foundation-science",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        115
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "major-required",
+      "kind": "required",
+      "credits": 66,
+      "explicitCourseCount": 22,
+      "sourcePages": [
+        115,
+        116
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "noncredit-internship",
+      "kind": "required",
+      "credits": 0,
+      "explicitCourseCount": 1,
+      "sourcePages": [
+        27,
+        116
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "major-elective",
+      "kind": "pool",
+      "credits": 27,
+      "explicitCourseCount": 28,
+      "sourcePages": [
+        116
+      ]
+    },
+    {
+      "owner": "central-education-geography/standard",
+      "requirement": "free",
+      "kind": "pool",
+      "credits": 6,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        116
+      ]
+    },
+    {
+      "owner": "education-foundation",
+      "requirement": "minor-foundation-required",
+      "kind": "required",
+      "credits": 9,
+      "explicitCourseCount": 3,
+      "sourcePages": [
+        117
+      ]
+    },
+    {
+      "owner": "education-foundation",
+      "requirement": "minor-foundation-elective",
+      "kind": "pool",
+      "credits": 9,
+      "explicitCourseCount": 24,
+      "sourcePages": [
+        117
+      ]
+    },
+    {
+      "owner": "education-administration",
+      "requirement": "minor-admin-required",
+      "kind": "required",
+      "credits": 15,
+      "explicitCourseCount": 5,
+      "sourcePages": [
+        118
+      ]
+    },
+    {
+      "owner": "education-administration",
+      "requirement": "minor-admin-elective",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 23,
+      "sourcePages": [
+        118
+      ]
+    },
+    {
+      "owner": "education-digital-24",
+      "requirement": "minor-digital-required",
+      "kind": "required",
+      "credits": 24,
+      "explicitCourseCount": 8,
+      "sourcePages": [
+        118,
+        119
+      ]
+    },
+    {
+      "owner": "education-digital-21",
+      "requirement": "minor-digital-required",
+      "kind": "required",
+      "credits": 21,
+      "explicitCourseCount": 7,
+      "sourcePages": [
+        118,
+        119
+      ]
+    },
+    {
+      "owner": "education-digital-18",
+      "requirement": "minor-digital-required",
+      "kind": "required",
+      "credits": 18,
+      "explicitCourseCount": 6,
+      "sourcePages": [
+        118,
+        119
+      ]
+    },
+    {
+      "owner": "education-psychology",
+      "requirement": "minor-psychology",
+      "kind": "pool",
+      "credits": 18,
+      "explicitCourseCount": 27,
+      "sourcePages": [
+        119,
+        120
+      ]
+    },
+    {
+      "owner": "education-geography",
+      "requirement": "minor-geography-required",
+      "kind": "required",
+      "credits": 12,
+      "explicitCourseCount": 4,
+      "sourcePages": [
+        120
+      ]
+    },
+    {
+      "owner": "education-geography",
+      "requirement": "minor-geography-elective",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 47,
+      "sourcePages": [
+        115,
+        116,
+        120
+      ]
+    },
+    {
+      "owner": "education-home",
+      "requirement": "minor-home-required",
+      "kind": "required",
+      "credits": 6,
+      "explicitCourseCount": 2,
+      "sourcePages": [
+        120
+      ]
+    },
+    {
+      "owner": "education-home",
+      "requirement": "minor-home-elective",
+      "kind": "pool",
+      "credits": 12,
+      "explicitCourseCount": 25,
+      "sourcePages": [
+        120,
+        121
+      ]
+    },
+    {
+      "owner": "education-measurement",
+      "requirement": "minor-measurement-required",
+      "kind": "required",
+      "credits": 15,
+      "explicitCourseCount": 5,
+      "sourcePages": [
+        121
+      ]
+    },
+    {
+      "owner": "education-measurement",
+      "requirement": "minor-measurement-elective",
+      "kind": "pool",
+      "credits": 3,
+      "explicitCourseCount": 0,
+      "sourcePages": [
+        121
+      ]
+    }
+  ],
+  "sourceInterpretations": [
+    {
+      "pages": [
+        15,
+        73,
+        77
+      ],
+      "detail": "HED3505 is explicit in the own-track plan and its 3-credit course definition; it fills the omitted row in the published 33-credit health-required category."
+    },
+    {
+      "pages": [
+        5,
+        35,
+        67
+      ],
+      "detail": "CEN3312 follows exact English-track sources; repeated CEN3310 text in other-track boilerplate is not imported."
+    },
+    {
+      "pages": [
+        7,
+        11,
+        12,
+        24
+      ],
+      "detail": "Two-column/overprinted source-plan extraction corrected only according to the prior visual page inspection; totals independently reconcile."
+    },
+    {
+      "pages": [
+        67,
+        68,
+        69
+      ],
+      "detail": "Explicit prerequisites/corequisites and registered-credit predicates encoded. Example semester order never creates a prerequisite."
+    },
+    {
+      "pages": [
+        119
+      ],
+      "detail": "Psychology minor is for other faculties. DTL minor source presents three 18/21/24-credit plans without a faculty-specific assignment."
+    }
+  ],
+  "limitations": [
+    "Study-plan slots do not guarantee future semester offerings.",
+    "No historical cohort equivalences or unprinted prerequisite rules inferred.",
+    "Source examples remain templates; planner must enforce the chosen elective prerequisites and nested requirements."
+  ]
+}

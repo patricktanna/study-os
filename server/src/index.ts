@@ -39,7 +39,9 @@ import { createDownloadLinks, createDownloadRouter, serveDownload } from "./down
 import { createAnnotationReader, createLectureAnnotationsRouter } from "./lectureAnnotations.js";
 import { createLecturesRouter } from "./lectures.js";
 import { createRemindersRouter } from "./reminders.js";
-import { createTrailRouter, entryYearOf } from "./trailRoutes.js";
+import { createTrailRouter } from "./trailRoutes.js";
+import { createProfileCatalogRouter } from "./profileCatalog.js";
+import { createCurriculumRouter } from "./curriculum/routes.js";
 import { createMyExamsRouter } from "./myExams.js";
 import { createEtestingRouter } from "./etestingBookings.js";
 import { createCalendarFeedRouter, serveFeed } from "./calendarFeed.js";
@@ -177,106 +179,8 @@ app.get("/api/stats", (req, res) => {
   res.json({ courses, terms, plannedCredits });
 });
 
-// --- catalog (read-only) ---
-app.get("/api/catalog/faculties", (_req, res) => {
-  const rows = db.prepare("SELECT id, code, name_th, name_en FROM faculties ORDER BY name_th").all();
-  res.json(rows);
-});
-
-app.get("/api/catalog/programs", (req, res) => {
-  const facultyId = req.query.faculty_id as string | undefined;
-  const rows = facultyId
-    ? db.prepare("SELECT id, faculty_id, code, name_th, name_en, degree, total_credits FROM programs WHERE faculty_id = ? ORDER BY rowid").all(facultyId)
-    : db.prepare("SELECT id, faculty_id, code, name_th, name_en, degree, total_credits FROM programs ORDER BY rowid").all();
-  res.json(rows);
-});
-
-app.get("/api/catalog/courses", (req, res) => {
-  const userId = req.user!.id;
-  const programId = (req.query.program_id as string | undefined) ??
-    (db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as
-      { program_id: string | null } | undefined)?.program_id;
-  if (!programId) return res.json([]);
-  const rows = db.prepare(
-    `SELECT c.code, c.name_th, c.name_en, c.credits, pc.category, c.choose_group
-     FROM program_courses pc JOIN courses c ON c.code = pc.course_code
-     WHERE pc.program_id = ? ORDER BY pc.category, c.code`,
-  ).all(programId);
-  res.json(rows);
-});
-
-// --- e-Testing ---
-app.get("/api/etesting", (req, res) => {
-  const userId = req.user!.id;
-  const termId = (req.query.term_id as string | undefined) ?? "2/69";
-  const programId = (db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as
-    { program_id: string | null } | undefined)?.program_id;
-
-  const schedule = db.prepare("SELECT * FROM etesting_schedule WHERE term_id = ?").get(termId);
-  const courses = programId
-    ? db.prepare(
-        `SELECT ec.course_code, ec.fee_central, ec.fee_regional, ec.has_essay,
-                c.name_th, c.name_en, c.credits
-         FROM etesting_courses ec
-         LEFT JOIN courses c ON c.code = ec.course_code
-         INNER JOIN program_courses pc ON pc.course_code = ec.course_code AND pc.program_id = ?
-         WHERE ec.term_id = ?
-         ORDER BY ec.course_code`,
-      ).all(programId, termId)
-    : db.prepare(
-        `SELECT ec.course_code, ec.fee_central, ec.fee_regional, ec.has_essay,
-                c.name_th, c.name_en, c.credits
-         FROM etesting_courses ec
-         LEFT JOIN courses c ON c.code = ec.course_code
-         WHERE ec.term_id = ?
-         ORDER BY ec.course_code`,
-      ).all(termId);
-  res.json({ schedule, courses });
-});
-
-// --- user profile ---
-app.get("/api/profile", (req, res) => {
-  const userId = req.user!.id;
-  const profile = db.prepare(
-    `SELECT up.*, p.name_th AS program_name, p.name_en AS program_name_en, p.degree,
-            f.name_th AS faculty_name, f.name_en AS faculty_name_en
-     FROM user_profiles up
-     LEFT JOIN programs p ON p.id = up.program_id
-     LEFT JOIN faculties f ON f.id = up.faculty_id
-     WHERE up.user_id = ?`,
-  ).get(userId);
-  res.json(profile ?? { user_id: userId });
-});
-
-app.put("/api/profile", (req, res) => {
-  const userId = req.user!.id;
-  const { university_id, faculty_id, program_id, entry_year, entry_term, target_years } = req.body as {
-    university_id?: string;
-    faculty_id?: string;
-    program_id?: string;
-    entry_year?: string;
-    entry_term?: string;
-    target_years?: number;
-  };
-  // university_id is a short slug from the client's university list.
-  if (university_id !== undefined && !/^[a-z]{2,12}$/.test(university_id)) {
-    return res.status(400).json({ error: "Invalid university_id" });
-  }
-  // Kept as two digits ("69") however it was typed ("2569", "69"); unreadable is not stored.
-  const entry = entry_year === undefined || entry_year === "" ? null : entryYearOf(entry_year);
-  db.prepare(
-    `UPDATE user_profiles SET
-       university_id = COALESCE(?, university_id),
-       faculty_id = COALESCE(?, faculty_id),
-       program_id = COALESCE(?, program_id),
-       entry_year = COALESCE(?, entry_year),
-       entry_term = COALESCE(?, entry_term),
-       target_years = COALESCE(?, target_years),
-       onboarded = 1
-     WHERE user_id = ?`,
-  ).run(university_id ?? null, faculty_id ?? null, program_id ?? null, entry, entry_term ?? null, target_years ?? null, userId);
-  res.json({ ok: true });
-});
+app.use("/api", createProfileCatalogRouter(db));
+app.use("/api", createCurriculumRouter(db));
 
 app.use("/api", createApiRouter(db));
 const combinedNotes = createAutomaticLectureNotes(db);

@@ -1,0 +1,181 @@
+import type { CourseDefinition, CurriculumProgram, CurriculumTrack, MinorDefinition, Requirement, CourseRule, CourseFilter } from './types.js';
+
+export type Choices = Record<string, string>;
+export type ChoicePrompt = { id: string; name_th: string; name_en: string; options: { id: string; name_th: string; name_en: string }[]; selected: string | null };
+export type Resolved = { leaves: Requirement[]; choices: ChoicePrompt[]; pending: Requirement[]; rules: CourseRule[] };
+export const creditsOf = (codes: Iterable<string>, courses: Map<string, CourseDefinition>) => [...codes].reduce((n, c) => n + (courses.get(c)?.credits ?? 0), 0);
+export function matchesFilter(code: string, f: CourseFilter): boolean {
+  const level = Number(code.slice(3));
+  return (!f.prefixes?.length || f.prefixes.some(p => code.startsWith(p))) &&
+    (f.minLevel === undefined || level >= f.minLevel) && (f.maxLevel === undefined || level <= f.maxLevel) && !f.exclude?.includes(code);
+}
+export function allowedCodes(r: Requirement, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>): string[] {
+  const codes = r.codes ?? [...courses.keys()].filter(c => !r.filter || matchesFilter(c, r.filter));
+  return [...new Set(codes)].filter(c => courses.has(c) && (!r.filter || matchesFilter(c, r.filter)) && (!r.filter?.credits || r.filter.credits.includes(courses.get(c)!.credits)) && (!regionalCodes || regionalCodes.has(c)));
+}
+const fixedCodes = (rs: Requirement[], selections: Choices): string[] => rs.flatMap(r => r.kind === 'required' ? r.codes ?? [] : r.kind === 'all' ? fixedCodes(r.children ?? [], selections) : r.kind === 'select' ? fixedCodes(r.options?.find(o => o.id === selections[r.id])?.requirements ?? [], selections) : []);
+const sum = (rs: Requirement[]) => rs.reduce((n, r) => n + r.credits, 0);
+
+/** Resolve only choices the student made. An unchosen minor is a question, not a guessed subject. */
+export function resolveRequirements(programme: CurriculumProgram, track: CurriculumTrack, selections: Choices, minors: MinorDefinition[], courses: Map<string, CourseDefinition>): Resolved {
+  const out: Resolved = { leaves: [], choices: [], pending: [], rules: [...track.rules] };
+  const homeFixed = new Set(fixedCodes(track.requirements, selections));
+  const minorRequirementsFor = (m: MinorDefinition) => m.homeMajorOverrides?.find(o => o.allCompulsoryCodes.every(c => homeFixed.has(c)))?.requirements ?? m.requirements;
+  const avoidsCompulsoryOverlap = (r: Requirement): boolean => {
+    if (r.kind === 'required') return !(r.codes ?? []).some(c => homeFixed.has(c));
+    if (r.kind === 'all') return (r.children ?? []).every(avoidsCompulsoryOverlap);
+    if (r.kind === 'select') return (r.options ?? []).some(o => o.requirements.every(avoidsCompulsoryOverlap));
+    if (r.kind === 'pool') {
+      const available = allowedCodes(r,courses).filter(c => !homeFixed.has(c));
+      return creditsOf(available,courses) >= r.credits && available.length >= (r.minCourses ?? 0);
+    }
+    return true;
+  };
+
+  const scope = (r: Requirement, prefix: string): Requirement => ({ ...r, id: `${prefix}/${r.id}`, children: r.children?.map(c => scope(c, prefix)), options: r.options?.map(o => ({ ...o, requirements: o.requirements.map(c => scope(c, prefix)) })) });
+  function visit(r: Requirement): void {
+    if (r.kind === 'all') { for (const child of r.children ?? []) visit(child); return; }
+    if (r.kind === 'select') {
+      const options = r.options ?? [], id = selections[r.id];
+      const selected = options.find(o => o.id === id);
+      out.choices.push({ id: r.id, name_th: r.name_th, name_en: r.name_en, options: options.map(({ id, name_th, name_en }) => ({ id, name_th, name_en })), selected: selected?.id ?? null });
+      if (!selected) out.pending.push(r); else selected.requirements.forEach(visit);
+      return;
+    }
+    if (r.kind === 'minor') {
+      const options = minors.filter(m => m.campuses.includes(programme.campus) && (!r.allowedMinorIds || r.allowedMinorIds.includes(m.id)) && !r.excludedMinorIds?.includes(m.id) && !m.excludedProgramIds?.includes(programme.id) && (!m.allowedFacultyIds || m.allowedFacultyIds.includes(programme.facultyId)) && !m.excludedFacultyIds?.includes(programme.facultyId) && (!!m.overlapSubstitution || minorRequirementsFor(m).every(avoidsCompulsoryOverlap)));
+      const selected = options.find(m => m.id === selections[r.id]);
+      out.choices.push({ id: r.id, name_th: r.name_th, name_en: r.name_en, options: options.map(({ id, name_th, name_en }) => ({ id, name_th, name_en })), selected: selected?.id ?? null });
+      if (!selected) { out.pending.push(r); return; }
+      const minorRequirements = minorRequirementsFor(selected);
+      let replacements = 0;
+      const transform = (x: Requirement): Requirement => {
+        const y = scope(x, `${r.id}/${selected.id}`);
+        const replace = (node: Requirement): Requirement => {
+          if (node.kind === 'required' && selected.overlapSubstitution) {
+            const overlap = (node.codes ?? []).filter(c => homeFixed.has(c));
+            const cr = creditsOf(overlap, courses); replacements += cr;
+            return { ...node, category: 'MINOR', codes: node.codes?.filter(c => !homeFixed.has(c)), credits: Math.max(0, node.credits - cr) };
+          }
+          if (node.kind === 'pool' && selected.overlapSubstitution) {
+            const available = allowedCodes(node, courses).filter(c => !homeFixed.has(c));
+            const availableCredits = creditsOf(available, courses);
+            const shortfall = Math.max(0, node.credits - availableCredits);
+            if (shortfall > 0) {
+              replacements += shortfall;
+              return { ...node, category: 'MINOR', codes: available, credits: node.credits - shortfall,
+                minCourses: node.minCourses === undefined ? undefined : Math.min(node.minCourses, available.length),
+                maxCourses: node.maxCourses === undefined ? undefined : Math.min(node.maxCourses, available.length) };
+            }
+          }
+          return { ...node, category: 'MINOR', children: node.children?.map(replace), options: node.options?.map(o => ({ ...o, requirements: o.requirements.map(replace) })) };
+        };
+        return replace({ ...y, category: 'MINOR' });
+      };
+      minorRequirements.map(transform).forEach(visit);
+      const topUp = Math.max(0, r.credits - sum(minorRequirements));
+      const extra = (id: string, credits: number, rule: MinorDefinition['topUp']) => {
+        if (!credits) return;
+        if (!rule) { out.pending.push({ ...r, id, credits }); return; }
+        visit({ id, name_th: `${r.name_th} — วิชาเพิ่มเติมในสาขาเดียวกัน`, name_en: `${r.name_en} — same-field additional credits`, category: 'MINOR', credits, kind: 'pool', ...rule });
+      };
+      extra(`${r.id}/replacement`, replacements, selected.overlapSubstitution);
+      extra(`${r.id}/top-up`, topUp, selected.topUp);
+      out.rules.push(...(selected.rules ?? []));
+      return;
+    }
+    out.leaves.push(r);
+  }
+  track.requirements.forEach(visit);
+  return out;
+}
+export type RequirementProgress = { id: string; name_th: string; name_en: string; category: string; required: number; earned: number; allocatedCredits: number; codes: string[]; missingCodes: string[]; complete: boolean; remainingCourses: number; allowed: string[] };
+type AllocationMetadata = { courses: Map<string, CourseDefinition>; regionalCodes?: Set<string>; eligibility: Map<string,string[]>; ordered: Requirement[]; scarcity: Map<string,number> };
+// A plan reuses the same immutable requirements/catalogue for every tentative course.
+// Only catalogue-derived metadata is cached; passed courses and allocations are always recomputed.
+const allocationMetadata = new WeakMap<Resolved,AllocationMetadata>();
+function metadataFor(resolved: Resolved, courses: Map<string,CourseDefinition>, regionalCodes?: Set<string>): AllocationMetadata {
+  const cached=allocationMetadata.get(resolved);
+  if(cached?.courses===courses&&cached.regionalCodes===regionalCodes)return cached;
+  const eligibility=new Map(resolved.leaves.map(r=>[r.id,allowedCodes(r,courses,regionalCodes)]));
+  const rank=(r:Requirement)=>r.kind==='required'?0:r.category==='FREE'?3:r.category==='MINOR'?1:2;
+  const ordered=[...resolved.leaves].sort((a,b)=>rank(a)-rank(b)||eligibility.get(a.id)!.length-eligibility.get(b.id)!.length);
+  const scarcity=new Map<string,number>();
+  for(const codes of eligibility.values())for(const code of codes)scarcity.set(code,(scarcity.get(code)??0)+1);
+  const result={courses,regionalCodes,eligibility,ordered,scarcity};allocationMetadata.set(resolved,result);return result;
+}
+
+/** Each passed course is consumed once. Compulsory and narrow pools take priority over free electives. */
+export function allocate(resolved: Resolved, done: Set<string>, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>): { groups: RequirementProgress[]; used: Set<string>; unallocated: string[]; complete: boolean; credits: number; remaining: number } {
+  const {eligibility,ordered,scarcity}=metadataFor(resolved,courses,regionalCodes);
+  const assignments: string[][] = ordered.map(() => []);
+  const owner = new Map<string, number>();
+  const credit = (code: string) => courses.get(code)!.credits;
+  const available=ordered.map(r=>eligibility.get(r.id)!.filter(c=>done.has(c)).sort((a,b)=>(scarcity.get(a)??0)-(scarcity.get(b)??0)||credit(b)-credit(a)||a.localeCompare(b)));
+  const assignedCredits = (i: number) => creditsOf(assignments[i], courses);
+  const full = (i: number) => ordered[i].kind === 'required'
+    ? (ordered[i].codes ?? []).every(c => assignments[i].includes(c))
+    : assignedCredits(i) >= ordered[i].credits && assignments[i].length >= (ordered[i].minCourses ?? 0);
+  const fits = (i: number, code: string) => (ordered[i].maxCourses === undefined || assignments[i].length < ordered[i].maxCourses!) &&
+    (ordered[i].maxCredits === undefined || assignedCredits(i) + credit(code) <= ordered[i].maxCredits!);
+  const candidatesFor = (i: number) => [...available[i].filter(c=>!owner.has(c)),...available[i].filter(c=>owner.has(c))];
+  const add = (i: number, code: string) => { assignments[i].push(code); owner.set(code,i); };
+  const remove = (i: number, code: string) => { assignments[i] = assignments[i].filter(c => c !== code); owner.delete(code); };
+  // Reserve compulsory courses first; all later repairs move only elective allocations.
+  for (let i=0;i<ordered.length;i++) {
+    for (const code of candidatesFor(i)) {
+      if (owner.has(code)) continue;
+      if (ordered[i].kind !== 'required' && full(i)) break;
+      if (!fits(i,code)) continue;
+      add(i,code);
+    }
+  }
+  // Whole-course augmenting paths recover valid allocations missed by a greedy pass.
+  // Unlike a fractional credit flow, a2/4/6-credit course can never be split across groups.
+  let repairBudget = 20000;
+  const restore = (snapshot: string[][]) => {
+    owner.clear();
+    snapshot.forEach((codes,i) => { assignments[i] = [...codes]; codes.forEach(c => owner.set(c,i)); });
+  };
+  const repair = (i: number, targetCredits: number, targetCount: number, protectedGroups: Set<number>, seen: Set<string>): boolean => {
+    if (assignedCredits(i) >= targetCredits && assignments[i].length >= targetCount) return true;
+    if (--repairBudget < 0) return false;
+    const state = `${i}|${targetCredits}|${targetCount}|${assignments.map(cs=>[...cs].sort().join(',')).join(';')}`;
+    if (seen.has(state)) return false;
+    seen.add(state);
+    for (const code of candidatesFor(i)) {
+      if (assignments[i].includes(code)) continue;
+      const previousOwner = owner.get(code);
+      if (previousOwner !== undefined && (ordered[previousOwner].kind === 'required' || protectedGroups.has(previousOwner))) continue;
+      const removals: string[][] = fits(i,code) ? [[]] : assignments[i].map(c => [c]);
+      if (!fits(i,code) && assignments[i].length > 1) removals.push([...assignments[i]]);
+      for (const removed of removals) {
+        const snapshot = assignments.map(cs=>[...cs]);
+        const priorCredits = previousOwner === undefined ? 0 : Math.min(assignedCredits(previousOwner), ordered[previousOwner].credits);
+        const priorCount = previousOwner === undefined ? 0 : Math.min(assignments[previousOwner].length, ordered[previousOwner].minCourses ?? 0);
+        removed.forEach(c=>remove(i,c));
+        if (!fits(i,code)) { restore(snapshot); continue; }
+        if (previousOwner !== undefined) remove(previousOwner,code);
+        add(i,code);
+        const protectedNext = new Set([...protectedGroups,i]);
+        const donorRestored = previousOwner === undefined || repair(previousOwner,priorCredits,priorCount,protectedNext,seen);
+        if (donorRestored && repair(i,targetCredits,targetCount,protectedGroups,seen)) return true;
+        restore(snapshot);
+      }
+    }
+    return false;
+  };
+  for (let i=0;i<ordered.length;i++) {
+    if (ordered[i].kind === 'required' || full(i)) continue;
+    repair(i,ordered[i].credits,ordered[i].minCourses ?? 0,new Set(),new Set());
+  }
+  const used = new Set(owner.keys());
+  const groups: RequirementProgress[] = ordered.map((r,i) => {
+    const picked=assignments[i], earned=assignedCredits(i);
+    const missingCodes = r.kind === 'required' ? (r.codes ?? []).filter(c => !picked.includes(c)) : [];
+    const complete = r.kind === 'required' ? missingCodes.length === 0 : earned >= r.credits && picked.length >= (r.minCourses ?? 0);
+    return { id:r.id,name_th:r.name_th,name_en:r.name_en,category:r.category,required:r.credits,earned:Math.min(earned,r.credits),allocatedCredits:earned,codes:picked,missingCodes,complete,remainingCourses:Math.max(0,(r.minCourses??0)-picked.length),allowed:eligibility.get(r.id)! };
+  });
+  for (const r of resolved.pending) groups.push({ id: r.id, name_th: r.name_th, name_en: r.name_en, category: r.category, required: r.credits, earned: 0, allocatedCredits: 0, codes: [], missingCodes: [], complete: false, remainingCourses: r.minCourses ?? 0, allowed: [] });
+  return { groups, used, unallocated: [...done].filter(c => !used.has(c)), complete: groups.every(g => g.complete), credits: groups.reduce((n, g) => n + g.earned, 0), remaining: groups.reduce((n, g) => n + Math.max(0, g.required - g.earned), 0) };
+}

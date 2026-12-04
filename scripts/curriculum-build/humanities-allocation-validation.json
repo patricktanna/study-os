@@ -1,0 +1,158 @@
+{
+  "method": null,
+  "tracks": 25,
+  "choice_combinations_checked": 43,
+  "all_have_distinct_course_allocation": true,
+  "results": [
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "choice_combinations_checked": 5,
+      "issues": []
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "choice_combinations_checked": 13,
+      "issues": []
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "choice_combinations_checked": 1,
+      "issues": []
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "choice_combinations_checked": 3,
+      "issues": []
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "choice_combinations_checked": 1,
+      "issues": []
+    }
+  ]
+}

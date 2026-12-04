@@ -1,0 +1,155 @@
+[
+  {
+    "local_file": "/tmp/study-os-gap-review/sources/bba-2564.pdf",
+    "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+    "source_year_be": 2564,
+    "kind": "downloaded_official_pdf",
+    "sha256": "5a3ddc119a9c3acac337dc42b397b6c04d867c7bfd58150003d5f3abd3cdb3ed",
+    "pdf_pages": 53,
+    "checked_on": "2026-12-04"
+  },
+  {
+    "local_file": "/tmp/study-os-gap-review/sources/law-2559.pdf",
+    "url": "https://www.ru.ac.th/th/Center_study_plan/11/1453264194_04_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_59.pdf",
+    "source_year_be": 2559,
+    "kind": "downloaded_official_pdf",
+    "sha256": "6f8334e378b9fc66c45d3782d574938ac0927773beb292ba94f687a0f1c21740",
+    "pdf_pages": 18,
+    "checked_on": "2026-12-04"
+  },
+  {
+    "local_file": "/tmp/study-os-gap-review/sources/science-2569.pdf",
+    "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_year_be": 2569,
+    "kind": "downloaded_official_pdf",
+    "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+    "pdf_pages": 103,
+    "checked_on": "2026-12-04"
+  },
+  {
+    "local_file": "/tmp/study-os-gap-review/sources/education-2569.pdf",
+    "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+    "source_year_be": 2569,
+    "kind": "downloaded_official_pdf",
+    "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+    "pdf_pages": 124,
+    "checked_on": "2026-12-04"
+  },
+  {
+    "local_file": "/tmp/study-os-gap-review/sources/economics-2569.pdf",
+    "url": "https://www.ru.ac.th/th/Center_study_plan/21/10_69.pdf",
+    "source_year_be": 2569,
+    "kind": "downloaded_official_pdf",
+    "sha256": "ae5619c0e97bf973b7f0fc9b7c96e2b037f80be2fb5ec90522b7f49616b5e70b",
+    "pdf_pages": 24,
+    "checked_on": "2026-12-04"
+  },
+  {
+    "local_file": "/tmp/study-os-gap-review/sources/law-2569.pdf",
+    "url": "https://www.ru.ac.th/th/Center_study_plan/21/04_69.pdf",
+    "source_year_be": 2569,
+    "kind": "downloaded_official_pdf",
+    "sha256": "1a873464b81d3144e2ddf94bf34a904c0780fa8b69b460b487a193877624f8b4",
+    "pdf_pages": 19,
+    "checked_on": "2026-12-04"
+  },
+  {
+    "local_file": "/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_year_be": 2569,
+    "kind": "downloaded_official_pdf",
+    "sha256": "f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9",
+    "pdf_pages": 88,
+    "checked_on": "2026-12-04"
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-นิติศาสตร์.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "c06cd0187fbddf5e26e717cc07f40c6320fa2b8708db401de633b6087f43d4be",
+    "pdf_pages": 19,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-บริหารธุรกิจ.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "cd4881b4ba77620d73973a30fa6b21d3f4419df58eb5d95b3360080a09e54360",
+    "pdf_pages": 59,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+    "pdf_pages": 7,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "4a52e2f05e73c8ff5d753aa24ab5e34876737968261a8f1e18f00abd3d0a95f8",
+    "pdf_pages": 88,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-รัฐศาสตร์.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "cf990bb907d1aedb0a53ae6044affe60f7c7bf79a84e1aeb9440839380d76e2d",
+    "pdf_pages": 16,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "471391dc5a85bc312a995c940fb0d65ad34bd71c53a590968ca33cb474f81607",
+    "pdf_pages": 103,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-ศึกษาศาสตร์.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "02bdfa9d00aff0149d602e197ec7eac52248f8e90e62725eaf3f8c89b1967a0b",
+    "pdf_pages": 124,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-สื่อสารมวลชน.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "9c8daa6f29a68cff6538e16dd33b44b46a0b7290a9d606e85185696e467c2caa",
+    "pdf_pages": 9,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  },
+  {
+    "local_file": "/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-เศรษฐศาสตร์.txt",
+    "url": "",
+    "source_year_be": 2569,
+    "kind": "user_supplied_corrected_pdf_text",
+    "sha256": "3cee556a26dbf96aa7faaaee9319bb6f01103483c3557139c5775edb73d6c2fc",
+    "pdf_pages": 24,
+    "checked_on": "2026-12-04",
+    "note": "Original text supplied in ZIP. Source URLs recorded on audit rows may be locators; only URLs in downloaded_official_pdf manifest entries were fetched and parsed in this batch."
+  }
+]

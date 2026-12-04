@@ -32,8 +32,8 @@ function fmt(n: number): string {
 }
 
 export default function Costs() {
-  const { t } = useT();
-  const [campus, setCampus] = useState<"central" | "regional">("central");
+  const { t, lang } = useT();
+  const [campus, setCampus] = useState<"central" | "regional" | null>(null);
   const [courses, setCourses] = useState(7);
   const [etesting, setEtesting] = useState(0);
   const [retake, setRetake] = useState(0);
@@ -44,10 +44,22 @@ export default function Costs() {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
+    getJSON<{ campus?: "central" | "regional" }>("/api/profile").then(profile => {
+      if (active) setCampus(chosen => chosen ?? profile.campus ?? "central");
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  useEffect(() => {
+    if (!campus) return;
+    let active = true;
     setFailed(false);
+    setData(null);
     getJSON<CostEstimate>(
       `/api/cost-estimate?campus=${campus}&courses=${courses}&etesting=${etesting}&retake=${retake}&credits_per_course=${creditsPerCourse}`,
-    ).then(setData).catch(() => setFailed(true));
+    ).then(estimate => { if (active) setData(estimate); }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
   }, [campus, courses, etesting, retake, creditsPerCourse, attempt]);
 
   return (
@@ -75,6 +87,10 @@ export default function Costs() {
         ))}
       </div>
 
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+        {lang === "en" ? "Try different campus and course assumptions to compare estimated costs." : "ลองปรับส่วนที่ศึกษาและจำนวนวิชาเพื่อเปรียบเทียบค่าใช้จ่ายโดยประมาณ"}
+      </p>
+
       {/* Input sliders */}
       <div
         className="rounded-2xl border p-4 space-y-4"
@@ -89,11 +105,11 @@ export default function Costs() {
           suffix={t("costs.courses")}
         />
         <SliderInput
-          label={t("costs.creditsPerCourse")}
+          label={lang === "en" ? "Average credits per course" : "หน่วยกิตเฉลี่ยต่อวิชา"}
           value={creditsPerCourse}
           onChange={setCreditsPerCourse}
-          min={1}
-          max={6}
+          min={0}
+          max={9}
           suffix={t("costs.credits")}
         />
         <SliderInput

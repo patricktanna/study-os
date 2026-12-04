@@ -8,6 +8,8 @@
  * grades page, the "courses passed" list and the new-term question always agree.
  */
 import type { DB } from "./db.js";
+import { curriculumState } from "./curriculum/service.js";
+import { allocate } from "./curriculum/requirements.js";
 
 export type ResultStatus = "PASSED" | "FAILED";
 export type CourseResult = { course_code: string; term_id: string | null; status: ResultStatus; grade: string | null; credits: number };
@@ -88,6 +90,15 @@ export function setPassedList(db: DB, userId: string, codes: string[]): void {
 
 /** Credits passed in each part of the student's curriculum. A course outside her major's lists counts as a free elective. */
 export function passedCreditsByCategory(db: DB, userId: string): Record<string, number> {
+  const curriculum = curriculumState(db, userId);
+  if (curriculum) {
+    if (!curriculum.resolved || !curriculum.cohortSupported) return {};
+    const regional = curriculum.programme.campus === "regional" ? new Set((db.prepare("SELECT DISTINCT course_code FROM regional_term_offerings").all() as { course_code: string }[]).map(r => r.course_code)) : undefined;
+    const progress = allocate(curriculum.resolved, new Set(passedCourses(db, userId)), curriculum.courses, regional);
+    const categories: Record<string, number> = {};
+    for (const group of progress.groups) categories[group.category] = (categories[group.category] ?? 0) + group.earned;
+    return categories;
+  }
   const programId = (db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null } | undefined)?.program_id ?? null;
   const categoryOf = db.prepare("SELECT category FROM program_courses WHERE program_id = ? AND course_code = ?");
   const out: Record<string, number> = {};

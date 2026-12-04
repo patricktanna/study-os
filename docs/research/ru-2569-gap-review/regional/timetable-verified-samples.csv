@@ -1,0 +1,10 @@
+﻿kind,term,course_code,weekday,date,start,end,channel,term_teaching_start,term_teaching_end,pdf_page,note
+weekday,2/2569,ACC1104,Thursday,,08:00,09:15,1,2026-11-18,2027-03-02,1,Verified from base timetable; instructor change applies.
+weekday,2/2569,MGT3401,Monday,,10:50,12:05,2,2026-11-18,2027-03-02,1,Visual sample only.
+weekday,2/2569,MGT3204,Monday,,12:15,13:30,2,2026-11-18,2027-03-02,1,Visual sample only.
+weekday,2/2569,MGT3408,Friday,,15:05,16:20,3,2026-11-18,2027-03-02,2,Visual sample only.
+recorded,2/2569,ACC1102,Wednesday,,08:00,09:15,recorded/on-demand,2026-11-18,2027-03-02,2,Base timetable labels this recorded/on-demand; do not present as live. Instructor amendment applies.
+weekend,2/2569,MGT4209,Saturday,2026-11-21,,,,,,2,Date association verified; detailed time/channel grid semantics not transcribed.
+weekend,2/2569,MGT3408,Sunday,2026-11-29,,,,,,2,Date association verified; detailed time/channel grid semantics not transcribed.
+weekend,2/2569,MGT4206,Saturday,2026-12-19,,,,,,3,Date association verified; detailed time/channel grid semantics not transcribed.
+weekend,2/2569,MGT3205,Saturday,2026-12-19,,,,,,3,Date association verified; detailed time/channel grid semantics not transcribed.

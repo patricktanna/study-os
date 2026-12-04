@@ -222,6 +222,8 @@ describe("the sweep of files no row uses", () => {
     d.prepare("INSERT INTO notes (user_id, created_at, image_paths) VALUES (?, datetime('now'), '[\"/api/uploads/used-photo.jpg\"]')").run(u);
     for (const f of ["used-doc.pdf", "used-page.jpg", "used-photo.jpg", "old-orphan.jpg", "new-orphan.jpg", ".hidden"]) writeFileSync(join(root, f), "x");
     for (const f of ["used-doc.pdf", "used-page.jpg", "used-photo.jpg", "old-orphan.jpg", ".hidden"]) age(join(root, f), 2);
+    // Fix the fixture clock too: migrations may take over a second on a busy machine.
+    utimesSync(join(root, "new-orphan.jpg"), now / 1000, now / 1000);
     mkdirSync(join(root, "folder"));
     const sibling = mkdtempSync(join(tmpdir(), "sweep-sibling-"));
     writeFileSync(join(sibling, "outside.jpg"), "x");

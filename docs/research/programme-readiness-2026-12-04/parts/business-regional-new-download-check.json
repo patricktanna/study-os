@@ -1,0 +1,29 @@
+[
+  {
+    "download_name": "บริหารธุรกิจ.pdf",
+    "download_path": "/Users/patricktanna/Downloads/บริหารธุรกิจ.pdf",
+    "sha256": "336a8d10983f635904af2f1d2aaeb6eaf7079693119fa5b141938ea1ef96ae1e",
+    "pages": 59,
+    "compared_with": "/private/tmp/programme-readiness-2026-12-04/bba-2569.pdf",
+    "exact_byte_match": true,
+    "effect": "No new document content relative to source already checked in the audit."
+  },
+  {
+    "download_name": "ภูมิภาค.pdf",
+    "download_path": "/Users/patricktanna/Downloads/ภูมิภาค.pdf",
+    "sha256": "3a637c78d72e1c63b45119cc814cc23762e5a00f8891ec9ba316e79846d73e41",
+    "pages": 235,
+    "compared_with": "/private/tmp/programme-readiness-2026-12-04/regional-full-2569.pdf",
+    "exact_byte_match": true,
+    "effect": "No new document content relative to source already checked in the audit."
+  },
+  {
+    "download_name": "20261008_269PV_Manual.pdf",
+    "download_path": "/Users/patricktanna/Downloads/20261008_269PV_Manual.pdf",
+    "sha256": "65ae1d88f8696c7d3edec2d6415d781672a410b8f2ffd2ecace129e4efac182e",
+    "pages": 32,
+    "compared_with": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนภูมิภาค/คู่มือลงทะเบียน-ภาค2-2569-ภูมิภาค.pdf",
+    "exact_byte_match": true,
+    "effect": "No new document content relative to source already checked in the audit."
+  }
+]

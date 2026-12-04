@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, type CalendarData, type CalEvent } from "../api.ts";
+import type { CampusStatus } from "../termFit.ts";
 import { CourseTitle, CourseChip } from "./CourseTitle.tsx";
 import { timeRange, formatTime } from "../format.ts";
 import Icon from "./Icon.tsx";
@@ -148,7 +149,7 @@ type Sheet = { id?: number; date?: string; time?: string; end_time?: string } | 
 export default function Calendar() {
   const { t, lang } = useT();
   const [month, setMonth] = useState(() => bangkokDate().slice(0, 7));
-  const [data, setData] = useState<CalendarData | null>(null);
+  const [data, setData] = useState<(CalendarData & CampusStatus) | null>(null);
   // Month grid, or an hour-by-hour week or day around `anchor`.
   const [view, setView] = useState<View>(() => {
     try {
@@ -246,6 +247,7 @@ export default function Calendar() {
         borderColor: "var(--border-light)",
       }}
     >
+      {data?.lectureStatus && data.lectureStatus !== "verified" && <p className="px-3 pt-3 text-xs" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "ตารางบรรยายส่วนภูมิภาคยังไม่ยืนยัน ปฏิทินจะแสดงเวลาเรียนเมื่อมีข้อมูลที่ตรวจสอบแล้ว" : "Regional lecture times are awaiting verification and will appear here once checked."}</p>}
       {/* Header — month nav + add button */}
       <div
         className="flex items-center justify-between px-1 py-1"

@@ -1,0 +1,148 @@
+{
+  "scope": "Newly checked source metadata only; not imported or committed; preserve prerequisite conflicts separately.",
+  "courses": [
+    {
+      "course_code": "MTH4607",
+      "name_th": "การลำดับขั้นตอน",
+      "name_en": "Scheduling",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=23",
+      "source_pdf_page": 23,
+      "source_printed_page": 375,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "Metadata complete; prerequisite AND/OR conflict remains. Do not mark complete eligibility."
+    },
+    {
+      "course_code": "BIO3801",
+      "name_th": "ชีวสถิติ",
+      "name_en": "Biostatistics",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "Shared select-one 3-credit bracket with STA2003."
+    },
+    {
+      "course_code": "BID4901",
+      "name_th": "สัมมนาทางความหลากหลายทางชีววิทยา",
+      "name_en": "Seminar in Biodiversity",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one seminar bracket, 1 credit; not four compulsory courses."
+    },
+    {
+      "course_code": "BOT4901",
+      "name_th": "สัมมนาทางพฤกษศาสตร์",
+      "name_en": "Seminar in Botany",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one seminar bracket, 1 credit; not four compulsory courses."
+    },
+    {
+      "course_code": "MIC4901",
+      "name_th": "สัมมนาทางจุลชีววิทยา",
+      "name_en": "Seminar in Microbiology",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one seminar bracket, 1 credit; not four compulsory courses."
+    },
+    {
+      "course_code": "ZOO4901",
+      "name_th": "สัมมนาทางสัตววิทยา",
+      "name_en": "Seminar in Zoology",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one seminar bracket, 1 credit; not four compulsory courses."
+    },
+    {
+      "course_code": "BID4902",
+      "name_th": "ปัญหาพิเศษทางความหลากหลายทางชีวภาพ",
+      "name_en": "Special Problems in Biodiversity",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one special-problem bracket, 3 credits."
+    },
+    {
+      "course_code": "BOT4902",
+      "name_th": "ปัญหาพิเศษทางพฤกษศาสตร์",
+      "name_en": "Special Problems in Botany",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one special-problem bracket, 3 credits."
+    },
+    {
+      "course_code": "MIC4902",
+      "name_th": "ปัญหาพิเศษทางจุลชีววิทยา",
+      "name_en": "Special Problems in Microbiology",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one special-problem bracket, 3 credits."
+    },
+    {
+      "course_code": "ZOO4902",
+      "name_th": "ปัญหาพิเศษทางสัตววิทยา",
+      "name_en": "Special Problems in Zoology",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48",
+      "source_pdf_page": 48,
+      "source_printed_page": 400,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "One shared select-one special-problem bracket, 3 credits."
+    },
+    {
+      "course_code": "COS2209",
+      "name_th": "การเขียนโปรแกรมภาษาซีชาร์ป",
+      "name_en": "C# Programming",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=54",
+      "source_pdf_page": 54,
+      "source_printed_page": 406,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "Current elective omitted from parsed catalogue; preserve # in title."
+    },
+    {
+      "course_code": "ELT3204",
+      "name_th": "ออกแบบวงจรดิจิตอล",
+      "name_en": "Digital Circuit Design",
+      "credits": 3,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=66",
+      "source_pdf_page": 66,
+      "source_printed_page": 418,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "Current course; explicit historical alternatives ELT3201 OR ELT3203."
+    },
+    {
+      "course_code": "ELT4409",
+      "name_th": "ไมโครคอนโทรลเลอร์แอพพลิเคชั่น",
+      "name_en": "Microcontroller and Applications",
+      "credits": 4,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=66",
+      "source_pdf_page": 66,
+      "source_printed_page": 418,
+      "status": "new_source_verified_candidate_for_import",
+      "note": "Current course; explicit historical ELT4401 AND ELT4402 combination."
+    }
+  ]
+}

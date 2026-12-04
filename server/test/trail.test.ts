@@ -176,7 +176,7 @@ describe("the trail planner on the real curriculum", () => {
   it("has the records it needs: seven past terms, and an order for every required course", () => {
     const terms = (db.prepare("SELECT term_id, COUNT(*) n FROM course_offering_history GROUP BY 1 ORDER BY 1").all() as { term_id: string; n: number }[]);
     expect(Object.fromEntries(terms.map((t) => [t.term_id, t.n]))).toEqual({ "1/67": 2982, "2/67": 2923, "S/67": 1001, "1/68": 2927, "S/68": 946, "1/69": 2865, "2/69": 2762 });
-    expect((db.prepare("SELECT COUNT(*) n FROM program_courses WHERE category IN ('GE','CORE','MAJOR_REQ') AND plan_year IS NULL").get() as { n: number }).n).toBe(0);
+    expect((db.prepare("SELECT COUNT(*) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central') AND category IN ('GE','CORE','MAJOR_REQ') AND plan_year IS NULL").get() as { n: number }).n).toBe(0);
     for (const p of db.prepare("SELECT program_id, kind, COUNT(*) n FROM program_plan_slots GROUP BY 1, 2").all() as { program_id: string; kind: string; n: number }[]) {
       const need = (db.prepare("SELECT required_credits n FROM program_credit_requirements WHERE program_id = ? AND category = ?").get(p.program_id, p.kind) as { n: number }).n;
       expect(p.n * 3, `${p.program_id} ${p.kind}`).toBe(need);

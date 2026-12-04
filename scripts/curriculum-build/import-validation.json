@@ -1,0 +1,15 @@
+{
+  "programmes": 41,
+  "central": 37,
+  "regional": 4,
+  "tracks": 58,
+  "minors": 50,
+  "courses": 3298,
+  "verified_overrides": 51,
+  "unresolved_credit_excluded": [
+    "GAS2701"
+  ],
+  "global_rules": 609,
+  "regional_offerings": 206,
+  "new_sql_lines": 12705
+}

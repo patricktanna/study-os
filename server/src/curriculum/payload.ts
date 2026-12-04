@@ -1,0 +1,111 @@
+import type { DB } from "../db.js";
+import { courseExams, etestingBefore, termExamWindows } from "../termExams.js";
+import { lectureStatus, offering } from "../termSchedule.js";
+import { CREDIT_LIMITS, nextTerm, parseTerm, termIndex } from "../trail.js";
+import { allocate } from "./requirements.js";
+import { buildCurriculumTrail } from "./engine.js";
+import { curriculumInput, curriculumState, curriculumView, offeringTable } from "./service.js";
+import type { Campus } from "./types.js";
+
+const regular = (term: string) => parseTerm(term).kind === "S" ? nextTerm(term, false) : term;
+const advance = (term: string, count: number) => { for (let i = 0; i < count; i++) term = nextTerm(term, false); return term; };
+type SummerRun = {
+  term: string;
+  classes: { days: number[]; start: string | null; end: string | null; room: string; kind: string; text: string }[];
+  exam_date: string | null; exam_slot: string | null; exam_note: string | null;
+};
+function summerRuns(db: DB, codes: string[], now: string, campus: Campus): Record<string, SummerRun> {
+  if (!codes.length) return {};
+  const rows = db.prepare(`SELECT term_id, course_code FROM ${offeringTable(campus)} WHERE term_id LIKE 'S/%' AND course_code IN (${codes.map(() => "?").join(",")})`)
+    .all(...codes) as { term_id: string; course_code: string }[];
+  const result: Record<string, SummerRun> = {};
+  for (const row of rows) {
+    if (termIndex(row.term_id) > termIndex(now) || result[row.course_code] && termIndex(result[row.course_code].term) >= termIndex(row.term_id)) continue;
+    // An unverified regional lecture table cannot supply a last-summer class preview.
+    if (campus === "regional" && lectureStatus(db, row.term_id, campus) !== "verified") continue;
+    const record = offering(db, row.term_id, row.course_code, campus);
+    if (!record) continue;
+    const lines = new Map<string, SummerRun["classes"][number]>();
+    for (const s of record.sessions) {
+      const key = `${s.kind}|${s.text}|${s.room}`;
+      const line = lines.get(key) ?? { days: [], start: s.start, end: s.end, room: s.room, kind: s.kind, text: s.text };
+      if (s.weekday && !line.days.includes(s.weekday)) line.days.push(s.weekday);
+      lines.set(key, line);
+    }
+    result[row.course_code] = { term: row.term_id, classes: [...lines.values()], exam_date: record.exam_date, exam_slot: record.exam_slot, exam_note: record.exam_note };
+  }
+  return result;
+}
+
+/** Same screen contract as legacy /trail; null deliberately hands legacy BBA back to its existing planner. */
+export function curriculumPayload(db: DB, userId: string) {
+  const state = curriculumState(db, userId);
+  if (!state) return null;
+  const curriculum = curriculumView(db, userId)!;
+  const input = curriculumInput(db, userId);
+  if (!input) return { available: false as const, curriculum };
+  const stored = state.profile;
+  input.maxPerTerm = input.maxPerTerm >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular
+    : Math.max(CREDIT_LIMITS.regularMin, Math.floor(input.maxPerTerm / 3) * 3);
+  const hasTarget = !!stored.trail_target && /^[12S]\/\d{2}$/.test(stored.trail_target) && termIndex(stored.trail_target) > termIndex(input.currentTerm);
+  let trail = buildCurriculumTrail({ ...input, targetTerm: hasTarget ? input.targetTerm : advance(input.currentTerm, 30) });
+  if (!hasTarget) {
+    const profile = db.prepare("SELECT entry_year, entry_term, target_years FROM user_profiles WHERE user_id = ?").get(userId) as { entry_year: string | null; entry_term: string | null; target_years: number | null };
+    const years = Math.ceil(profile.target_years ?? 4), entry = Number(profile.entry_year);
+    const guess = profile.entry_year ? `${profile.entry_term === "2" ? "1" : "2"}/${entry + years - (profile.entry_term === "2" ? 0 : 1)}` : null;
+    const regularTerms = Math.max(1, ...input.track.plan.map(p => p.year)) * 2;
+    const pace = Math.max(1, Math.min(input.maxPerTerm, Math.ceil(input.programme.totalCredits / regularTerms)));
+    const candidates = [nextTerm(input.currentTerm, false), advance(regular(input.firstTerm), Math.max(0, Math.ceil(trail.credits.left / pace) - 1))];
+    if (guess && /^[12]\/\d{2}$/.test(guess)) candidates.push(guess);
+    if (trail.finishTerm) candidates.push(regular(trail.finishTerm));
+    input.targetTerm = candidates.sort((a, b) => termIndex(b) - termIndex(a))[0];
+    trail = { ...trail, target: input.targetTerm, achievable: !!trail.finishTerm && termIndex(trail.finishTerm) <= termIndex(input.targetTerm) };
+  }
+  const goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: input.maxPerTerm, isDefault: !hasTarget };
+  // "Earliest" means the university's regular-term ceiling, even when the student's chosen pace is lower.
+  const fastest = input.maxPerTerm === CREDIT_LIMITS.regular ? trail : buildCurriculumTrail({ ...input, maxPerTerm: CREDIT_LIMITS.regular });
+  trail = { ...trail, earliestTerm: fastest.finishTerm };
+  const opposite = !input.summers;
+  const other = buildCurriculumTrail({ ...input, summers: opposite, firstTerm: input.current.length ? nextTerm(input.currentTerm, opposite) : input.currentTerm });
+  const otherFastest = input.maxPerTerm === CREDIT_LIMITS.regular ? other : buildCurriculumTrail({ ...input, summers: opposite, maxPerTerm: CREDIT_LIMITS.regular, firstTerm: input.current.length ? nextTerm(input.currentTerm, opposite) : input.currentTerm });
+  const targets = Array.from({ length: 16 }, (_, i) => advance(input.currentTerm, i + 1));
+  if (!targets.includes(goal.target)) targets.push(goal.target);
+  targets.sort((a, b) => termIndex(a) - termIndex(b));
+  const campus = input.programme.campus;
+  const registered = new Set((db.prepare("SELECT DISTINCT course_code FROM plan_items WHERE user_id = ? AND term_id = ? AND course_code IS NOT NULL").all(userId, input.currentTerm) as { course_code: string }[]).map(r => r.course_code));
+  const suggestion = input.current.length ? buildCurriculumTrail({ ...input, current: [], firstTerm: input.currentTerm }) : trail;
+  const suggestedItems = suggestion.terms.find(t => t.term === input.currentTerm)?.items ?? [];
+  const suggested = new Set(suggestedItems.flatMap(i => i.code ? [i.code] : []));
+  const currentCodes = [...new Set([...registered, ...suggested])];
+  const exams = courseExams(db, input.currentTerm, currentCodes, campus);
+  const progress = allocate(state.resolved!, new Set(input.passed), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined);
+  const withCurrent = allocate(state.resolved!, new Set([...input.passed, ...registered]), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined);
+  const lecture_status = lectureStatus(db, input.currentTerm, campus);
+  const thisTerm = { term: input.currentTerm, campus, lecture_status, courses: currentCodes.flatMap(code => {
+    const course = state.courses.get(code); if (!course) return [];
+    const record = offering(db, input.currentTerm, code, campus);
+    const classes = campus === "regional" && lecture_status !== "verified" ? null
+      : record?.sessions.filter(s => s.weekday && s.start && s.end).map(s => `${s.weekday} ${s.start}-${s.end}|${s.kind ?? ""}`).join(";") || null;
+    const group = withCurrent.groups.find(g => g.codes.includes(code));
+    const category = group?.category ?? suggestedItems.find(i => i.code === code)?.category ?? null;
+    const class_status = campus === "regional" && lecture_status !== "verified" ? "unverified" : classes ? "known" : record ? "none" : "unknown";
+    return [{ ...course, ...exams[code], category, classes, class_status, lecture_status, registered: registered.has(code), suggested: suggested.has(code) }];
+  }).sort((a, b) => a.code.localeCompare(b.code)) };
+  const mentioned = new Set(trail.terms.flatMap(t => t.items.flatMap(i => [i.code, ...(i.alternatives ?? [])])).filter((c): c is string => !!c));
+  currentCodes.forEach(c => mentioned.add(c));
+  const names = [...mentioned].flatMap(code => { const c = state.courses.get(code); return c ? [{ code, name_th: c.name_th, name_en: c.name_en }] : []; });
+  const summerCodes = [...new Set(trail.terms.filter(t => t.kind === "S").flatMap(t => t.items.flatMap(i => i.code ? [i.code] : [])))];
+  const categories = new Map<string, { category: string; required: number; passed: number }>();
+  for (const g of progress.groups) {
+    const c = categories.get(g.category) ?? { category: g.category, required: 0, passed: 0 };
+    c.required += g.required; c.passed += g.earned; categories.set(g.category, c);
+  }
+  return {
+    available: true as const, curriculum, currentTerm: input.currentTerm, goal, targets, limits: CREDIT_LIMITS, trail, names,
+    otherSummers: { summers: opposite, achievable: other.achievable, earliestTerm: otherFastest.finishTerm },
+    lastSummer: summerRuns(db, summerCodes, input.currentTerm, campus), examWindows: termExamWindows(db, input.currentTerm, campus),
+    etestingBefore: etestingBefore(db, trail.terms.filter(t => t.term !== input.currentTerm).flatMap(t => t.items.flatMap(i => i.code ? [i.code] : [])), input.currentTerm),
+    history: [...new Set(Object.values(input.history).flat())].sort((a, b) => termIndex(a) - termIndex(b)),
+    chosenThisTerm: registered.size, passedCount: input.passed.length, thisTerm, categories: [...categories.values()],
+  };
+}

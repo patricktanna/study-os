@@ -208,7 +208,7 @@ export function seedDatabase(db: DB, { reset = true }: { reset?: boolean } = {})
       DELETE FROM plan_terms;
       DELETE FROM prerequisites;
       DELETE FROM course_groups;
-      DELETE FROM courses;
+      -- Public course records belong to versioned migrations and survive a demo reset.
     `);
 
     const insGroup = db.prepare(

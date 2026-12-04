@@ -1,0 +1,267 @@
+[
+  {
+    "id": "easi-2-2569",
+    "url": "https://sites.google.com/rumail.ru.ac.th/easi/ข่าวประชาสัมพันธ์-e-testing",
+    "ref": "turn289451334view0",
+    "status": "official_page_read",
+    "confidence": "high",
+    "scope": "2/2569 e-Testing central and regional",
+    "findings": {
+      "regional_eligible": true,
+      "regional_centers": [
+        "Chiang Mai",
+        "Khon Kaen",
+        "Prachinburi",
+        "Nakhon Si Thammarat",
+        "Songkhla"
+      ],
+      "registration_start": "2026-12-21",
+      "registration_end": "2026-12-25",
+      "opens": "10:00",
+      "closes": "21:30",
+      "central_exam_start": "2027-01-12",
+      "central_exam_end": "2027-03-07",
+      "regional_exam_dates": [
+        "2027-01-09",
+        "2027-01-10",
+        "2027-01-15",
+        "2027-01-16",
+        "2027-01-17",
+        "2027-01-27",
+        "2027-01-28",
+        "2027-01-29",
+        "2027-02-01",
+        "2027-02-02",
+        "2027-02-03",
+        "2027-02-04",
+        "2027-02-05",
+        "2027-02-12",
+        "2027-02-13",
+        "2027-02-14",
+        "2027-02-26",
+        "2027-02-27",
+        "2027-02-28",
+        "2027-03-05",
+        "2027-03-06",
+        "2027-03-07"
+      ],
+      "central_fee_thb": 200,
+      "regional_fee_thb": 300,
+      "timezone": "Asia/Bangkok"
+    },
+    "limits": [
+      "Central blackout dates and full 134-course list were not independently rechecked from announcement images.",
+      "Keep regional first date Jan 9 distinct from central Jan 12."
+    ],
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "regional-summer-2569",
+    "url": "https://ram.ru.ac.th/calendar/?campus=campus&semester=campus_40&status=all",
+    "ref": "turn515780430view1",
+    "status": "official_page_read",
+    "confidence": "high",
+    "scope": "Regional summer/2569 only",
+    "findings": {
+      "summer_available": true,
+      "online_registration": [
+        "2027-03-26",
+        "2027-03-31"
+      ],
+      "postal_registration": [
+        "2027-03-26",
+        "2027-03-30"
+      ],
+      "late_registration": "2027-04-08",
+      "add_drop": [
+        "2027-04-19",
+        "2027-04-21"
+      ],
+      "broadcast_teaching": [
+        "2027-04-27",
+        "2027-05-25"
+      ],
+      "exam_dates": [
+        "2027-05-29",
+        "2027-05-30",
+        "2027-06-05",
+        "2027-06-06"
+      ],
+      "term_close": "2027-06-07"
+    },
+    "limits": [
+      "No course-specific summer offering/exam roster verified."
+    ],
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "trang-teaching-2-2569",
+    "url": "https://sites.google.com/rumail.ru.ac.th/tranglearning/index",
+    "ref": "turn604166840view0",
+    "status": "official_page_read",
+    "confidence": "high",
+    "findings": {
+      "weekday_teaching": [
+        "2026-11-18",
+        "2027-03-02"
+      ],
+      "weekend_summaries": [
+        "2026-11-21",
+        "2027-03-07"
+      ],
+      "live_url": "http://cyberclassroom.ru.ac.th",
+      "replay_url": "https://m-learning.ru.ac.th",
+      "replay_requires_eservice_login": true
+    },
+    "limits": [
+      "Course-specific source PDFs retrieved and sampled; full structured transcription pending."
+    ],
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "amnat-teaching-index",
+    "url": "https://sites.google.com/rumail.ru.ac.th/ramkhamhaengamnatcharoen/สารสนเทศนกศกษา/ตารางบรรยายสรป-22569",
+    "ref": "turn289451334view1",
+    "status": "official_page_read",
+    "confidence": "high_for_publication_only",
+    "checked_on": "2026-12-04"
+  },
+  {
+    "id": "weekday-timetable-2-2569",
+    "url": "https://drive.google.com/file/d/1qXEtTqxwhpXpL9M1SDHxlSBXOpYozBeO/view?usp=sharing",
+    "ref": "turn148590684view1",
+    "status": "official_linked_pdf_downloaded_visually_sampled",
+    "confidence": "high_for_term_and_sample_rows",
+    "observed_title": "ตารางบรรยายเทคโนโลยีสารสนเทศ ส่วนภูมิภาค 2-69.pdf.pdf",
+    "checked_on": "2026-12-04",
+    "local_file": "../sources/regional-weekday-timetable.pdf",
+    "pages": 2,
+    "text_extraction": "image_only_no_text",
+    "findings": {
+      "term": "2/2569",
+      "teaching_start": "2026-11-18",
+      "teaching_end": "2027-03-02",
+      "grids": [
+        "live channel 1",
+        "live channel 2",
+        "live channel 3",
+        "recorded course on demand"
+      ],
+      "weekday_slots": [
+        "08:00-09:15",
+        "09:25-10:40",
+        "10:50-12:05",
+        "12:15-13:30",
+        "13:40-14:55",
+        "15:05-16:20"
+      ]
+    },
+    "limits": [
+      "Not fully transcribed; OCR and grid validation required.",
+      "Apply instructor amendments to base timetable."
+    ],
+    "sha256": "0099a7346ae4de4c29a8787363de18cbda852ea90091123bc21e711ebd2882de"
+  },
+  {
+    "id": "weekend-timetable-2-2569",
+    "url": "https://drive.google.com/file/d/1bstn9fwGMUSNd3al258YWUCw7KpLI2sc/view?usp=sharing",
+    "ref": "turn148590684view2",
+    "status": "official_linked_pdf_downloaded_visually_sampled",
+    "confidence": "high_for_term_and_sample_dates",
+    "observed_title": "ตารางบรรยายสรุป 2-69.pdf.pdf",
+    "checked_on": "2026-12-04",
+    "local_file": "../sources/regional-weekend-timetable.pdf",
+    "pages": 7,
+    "text_extraction": "image_only_no_text",
+    "findings": {
+      "term": "2/2569",
+      "kind": "weekend_summary_schedule"
+    },
+    "limits": [
+      "Not fully transcribed; OCR and grid validation required.",
+      "Sample course-date associations only: precise session/channel semantics require full grid interpretation.",
+      "Apply instructor amendments to base timetable."
+    ],
+    "sha256": "d9c337a196a0c18d7a8f11c9a37b888f3a04b1c69dd9152b459aaae2928dd7ab"
+  },
+  {
+    "id": "supplement-term-conflict",
+    "url": "https://drive.google.com/file/d/1f0uvE6LokssCOlrRgy9FgPkT1Am5Sh7D/view?usp=sharing",
+    "ref": "turn148590684view0",
+    "status": "resolved_wrong_term_exclude",
+    "confidence": "high",
+    "observed_title": "ตารางบรรยายสรุป 1-69 เพิ่มเติม.pdf",
+    "conflict": "Actual PDF headers confirm 1/2569, October 2026. Referring page label 2/2569 is incorrect for this linked document.",
+    "checked_on": "2026-12-04",
+    "local_file": "../sources/regional-timetable-supplement.pdf",
+    "pages": 2,
+    "text_extraction": "extractable_with_legacy_Thai_font_artifacts",
+    "findings": {
+      "actual_term": "1/2569",
+      "dates_month": "2026-10",
+      "exclude_from_term": "2/2569"
+    },
+    "sha256": "b84cbe1b870844adb94eb1a4c51c910ff60d6c6ad271fc1fb2fb89834016c320"
+  },
+  {
+    "id": "weekday-instructor-amendment",
+    "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1796197331_notice_December_9-69.pdf",
+    "status": "official_pdf_visually_read",
+    "confidence": "high_for_course_codes_and_effective_date",
+    "local_file": "../sources/regional-weekday-amendment.pdf",
+    "rendered_file": "weekday-amendment.png",
+    "findings": {
+      "term": "2/2569",
+      "kind": "weekday_broadcast_instructor_change",
+      "effective_date": "2026-11-18",
+      "courses": [
+        "ACC1102",
+        "ACC1104",
+        "POL2108",
+        "POL2301",
+        "POL3301",
+        "POL3302",
+        "POL4350",
+        "RAM1312"
+      ]
+    },
+    "limits": [
+      "Embedded text severely garbled. Exact instructor names not structured; need checked visual transcription."
+    ],
+    "checked_on": "2026-12-04",
+    "sha256": "211c9e188d4de7c169b7596841b0007dc8834d3d18379278852f1e3f17061459"
+  },
+  {
+    "id": "weekend-instructor-amendment",
+    "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1796197363_notice_December_10-69.pdf",
+    "status": "official_pdf_visually_read",
+    "confidence": "high_for_course_code_and_effective_date",
+    "local_file": "../sources/regional-weekend-amendment.pdf",
+    "rendered_file": "weekend-amendment.png",
+    "findings": {
+      "term": "2/2569",
+      "kind": "weekend_summary_instructor_change",
+      "effective_date": "2026-11-21",
+      "courses": [
+        "POL3302"
+      ]
+    },
+    "limits": [
+      "Embedded text severely garbled. Exact instructor names not structured; need checked visual transcription."
+    ],
+    "checked_on": "2026-12-04",
+    "sha256": "4e07839c083fcb1cbfd08d29a785f781ea894b414045857b48b2c9ae1f1e7474"
+  },
+  {
+    "id": "trang-etesting-1-2569-old",
+    "url": "https://trang.ru.ac.th/index.php/component/content/article/ba1905691?Itemid=101&catid=15",
+    "ref": "turn515780430view0",
+    "status": "official_page_read",
+    "confidence": "high_for_historical_scope",
+    "scope": "1/2569 only",
+    "limits": [
+      "Hua Mak-only statement is not a restriction for 2/2569; current EASI page supersedes for current term."
+    ],
+    "checked_on": "2026-12-04"
+  }
+]

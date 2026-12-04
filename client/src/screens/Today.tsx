@@ -6,6 +6,7 @@ import ClassRows from "../components/ClassRows.tsx";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseChip, CourseTitle } from "../components/CourseTitle.tsx";
 import Calendar from "../components/Calendar.tsx";
+import type { CampusStatus } from "../termFit.ts";
 import Icon from "../components/Icon.tsx";
 import { ReminderRow, setDone, useRemindersChanged } from "../components/Reminders.tsx";
 import { postJSON } from "../api.ts";
@@ -186,7 +187,7 @@ function StudyTodayCard({ data, dueCards, onChanged }: { data: TodayData["studyT
 
 export default function Today() {
   const { t, lang } = useT();
-  const [data, setData] = useState<TodayData | null>(null);
+  const [data, setData] = useState<(TodayData & CampusStatus) | null>(null);
   const [error, setError] = useState(false);
 
   const load = useCallback(() => {
@@ -256,7 +257,7 @@ export default function Today() {
         {/* Editing this term's courses is on the trail screen, where the plan re-shapes around them. */}
         <h2 className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>{t("today.classes")}</h2>
         {data.classes.length === 0 && (
-          <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("today.noClasses")}</p>
+          <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{data.lectureStatus && data.lectureStatus !== "verified" ? (lang === "th" ? "ตารางบรรยายส่วนภูมิภาคยังไม่ยืนยัน" : "Regional lecture timetable awaiting verification") : t("today.noClasses")}</p>
         )}
         {data.classes.length === 0 && data.nextClasses && (
           <p className="text-sm font-medium mt-3 mb-1" style={{ color: "var(--text-secondary)" }}>

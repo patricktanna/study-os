@@ -1,0 +1,2433 @@
+{
+  "programmes": [
+    {
+      "id": "reg-law",
+      "facultyId": "fac-law",
+      "facultyName_th": "นิติศาสตร์",
+      "facultyName_en": "Law",
+      "name_th": "นิติศาสตร์",
+      "name_en": "Law",
+      "degree": "LLB",
+      "campus": "regional",
+      "totalCredits": 140,
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569,
+        "note": "Verified regional 2569 entry guide; earlier-entry transfer rules need individual faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+          "pages": [
+            56,
+            57,
+            58
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "id": "standard",
+          "name_th": "นิติศาสตร์",
+          "name_en": "Law",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "ศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "required",
+              "codes": [
+                "RAM1103",
+                "RAM1111",
+                "RAM1112",
+                "RAM1132",
+                "RAM1141",
+                "RAM1203",
+                "RAM1213",
+                "RAM1301",
+                "RAM1303",
+                "RAM1312"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  56
+                ]
+              }
+            },
+            {
+              "id": "major_req",
+              "name_th": "เอกบังคับ",
+              "name_en": "Major required",
+              "category": "MAJOR_REQ",
+              "credits": 92,
+              "kind": "required",
+              "codes": [
+                "LAW1101",
+                "LAW3104",
+                "LAW1102",
+                "LAW3105",
+                "LAW1103",
+                "LAW3106",
+                "LAW1106",
+                "LAW3107",
+                "LAW2101",
+                "LAW3108",
+                "LAW2102",
+                "LAW3109",
+                "LAW2103",
+                "LAW3110",
+                "LAW2104",
+                "LAW3111",
+                "LAW2105",
+                "LAW3112",
+                "LAW2106",
+                "LAW3117",
+                "LAW2107",
+                "LAW4101",
+                "LAW2108",
+                "LAW4102",
+                "LAW2109",
+                "LAW4103",
+                "LAW2110",
+                "LAW4104",
+                "LAW2111",
+                "LAW4105",
+                "LAW2112",
+                "LAW4106",
+                "LAW2113",
+                "LAW4107",
+                "LAW3101",
+                "LAW4108",
+                "LAW3102",
+                "LAW4109",
+                "LAW3103",
+                "LAW4110"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  56
+                ]
+              }
+            },
+            {
+              "id": "major_elec",
+              "name_th": "เอกเลือก",
+              "name_en": "Major elective",
+              "category": "MAJOR_ELEC",
+              "credits": 12,
+              "kind": "pool",
+              "codes": [
+                "LAW3133",
+                "LAW3138",
+                "LAW4134",
+                "LAW4156"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  56
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "เลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "minCourses": 2,
+              "maxCourses": 2,
+              "filter": {
+                "campus": "regional",
+                "credits": [
+                  3
+                ],
+                "exclude": [
+                  "LAW1104",
+                  "LAW1105",
+                  "LAW2114",
+                  "LAW2115",
+                  "LAW2116",
+                  "LAW3113",
+                  "LAW3114",
+                  "LAW3115",
+                  "LAW3116"
+                ]
+              },
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  56
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1103"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "LAW1101"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "LAW3104"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW3133"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "LAW1102"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "LAW3105"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "LAW3138"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1112"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "LAW1103"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "LAW3106"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "LAW4134"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1132"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "LAW1106"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW3107"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW4156"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1141"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "LAW2101"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW3108"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1203"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "LAW2102"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW3109"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1213"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW2103"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "LAW3110"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "LAW2104"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW3111"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1303"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "LAW2105"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW3112"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "RAM1312"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "LAW2106"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW3117"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW2107"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "LAW4101"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW2108"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "LAW4102"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW2109"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "LAW4103"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "LAW2110"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "LAW4104"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "LAW2111"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "LAW4105"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW2112"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "LAW4106"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW2113"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "LAW4107"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "LAW3101"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "LAW4108"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "LAW3102"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "LAW4109"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "LAW3103"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "LAW4110"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "แผนสำหรับนักศึกษาเข้าใหม่ 2569 การเทียบโอนต้องได้รับการอนุมัติจากคณะ ตารางบรรยายกำลังตรวจสอบ",
+              "en": "For new 2569 entrants. Transfer credit requires faculty approval. Lecture timetable verification is pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reg-mgt",
+      "facultyId": "fac-bus",
+      "facultyName_th": "บริหารธุรกิจ",
+      "facultyName_en": "Business Administration",
+      "name_th": "การจัดการ",
+      "name_en": "Management",
+      "degree": "BBA",
+      "campus": "regional",
+      "totalCredits": 132,
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569,
+        "note": "Verified regional 2569 entry guide; earlier-entry transfer rules need individual faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+          "pages": [
+            66,
+            67,
+            68
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "id": "standard",
+          "name_th": "การจัดการ",
+          "name_en": "Management",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "ศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "required",
+              "codes": [
+                "RAM1101",
+                "RAM1111",
+                "RAM1112",
+                "RAM1132",
+                "RAM1142",
+                "RAM1204",
+                "RAM1213",
+                "RAM1301",
+                "RAM1302",
+                "RAM1311"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  66
+                ]
+              }
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core",
+              "category": "CORE",
+              "credits": 42,
+              "kind": "required",
+              "codes": [
+                "ACC1103",
+                "ACC1104",
+                "DBC2101",
+                "ECO1121",
+                "ECO1122",
+                "FIN2101",
+                "HRM2101",
+                "LAW2116",
+                "MGT2101",
+                "MGT2102",
+                "MGT3101",
+                "MGT3102",
+                "MKT2101",
+                "STA2016"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  66
+                ]
+              }
+            },
+            {
+              "id": "major_req",
+              "name_th": "เอกบังคับ",
+              "name_en": "Major required",
+              "category": "MAJOR_REQ",
+              "credits": 27,
+              "kind": "required",
+              "codes": [
+                "MGT2201",
+                "MGT2202",
+                "MGT3203",
+                "MGT3204",
+                "MGT3205",
+                "MGT4206",
+                "MGT4207",
+                "MGT4208",
+                "MGT4209"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  66
+                ]
+              }
+            },
+            {
+              "id": "major_elec",
+              "name_th": "เอกเลือก",
+              "name_en": "Major elective",
+              "category": "MAJOR_ELEC",
+              "credits": 27,
+              "kind": "pool",
+              "codes": [
+                "MGT3303",
+                "MGT3401",
+                "MGT3402",
+                "MGT3403",
+                "MGT3404",
+                "MGT3405",
+                "MGT3408",
+                "MGT3409",
+                "MGT3411"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  66
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "เลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "regional"
+              },
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  66
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1101"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "ACC1103"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MGT2201"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MGT3303"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MGT3310"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "ACC1104"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MGT2202"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MGT3401"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MGT3412"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1112"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "DBC2101"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MGT3203"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MGT3402"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1132"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "ECO1121"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MGT3204"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MGT3403"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1142"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "ECO1122"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MGT3205"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MGT3404"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1204"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "FIN2101"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MGT4206"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MGT3405"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1213"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "HRM2101"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MGT4207"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MGT3408"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "RAM1301"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "LAW2116"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MGT4208"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MGT3409"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1302"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MGT2101"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MGT4209"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MGT3411"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1311"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MGT2102"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MGT3101"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MGT3102"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MKT2101"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "STA2016"
+            }
+          ],
+          "notes": [
+            {
+              "th": "แผนสำหรับนักศึกษาเข้าใหม่ 2569 การเทียบโอนต้องได้รับการอนุมัติจากคณะ ตารางบรรยายกำลังตรวจสอบ",
+              "en": "For new 2569 entrants. Transfer credit requires faculty approval. Lecture timetable verification is pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reg-pa",
+      "facultyId": "fac-pol",
+      "facultyName_th": "รัฐศาสตร์",
+      "facultyName_en": "Political Science",
+      "name_th": "บริหารรัฐกิจ",
+      "name_en": "Public Administration",
+      "degree": "BPolSc",
+      "campus": "regional",
+      "totalCredits": 126,
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569,
+        "note": "Verified regional 2569 entry guide; earlier-entry transfer rules need individual faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+          "pages": [
+            74,
+            75,
+            76
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "id": "standard",
+          "name_th": "บริหารรัฐกิจ",
+          "name_en": "Public Administration",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "ศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "required",
+              "codes": [
+                "RAM1103",
+                "RAM1111",
+                "RAM1112",
+                "RAM1131",
+                "RAM1141",
+                "RAM1201",
+                "RAM1211",
+                "RAM1301",
+                "RAM1302",
+                "RAM1311"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  74
+                ]
+              }
+            },
+            {
+              "id": "core",
+              "name_th": "วิชาแกน",
+              "name_en": "Core",
+              "category": "CORE",
+              "credits": 18,
+              "kind": "required",
+              "codes": [
+                "POL1101",
+                "POL2106",
+                "POL2107",
+                "POL2200",
+                "POL2300",
+                "POL4100"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  74
+                ]
+              }
+            },
+            {
+              "id": "major_req",
+              "name_th": "เอกบังคับ",
+              "name_en": "Major required",
+              "category": "MAJOR_REQ",
+              "credits": 24,
+              "kind": "required",
+              "codes": [
+                "POL2108",
+                "POL2301",
+                "POL2302",
+                "POL2303",
+                "POL3300",
+                "POL3301",
+                "POL3302",
+                "POL3311"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  74
+                ]
+              }
+            },
+            {
+              "id": "major_elec",
+              "name_th": "เอกเลือก",
+              "name_en": "Major elective",
+              "category": "MAJOR_ELEC",
+              "credits": 24,
+              "kind": "pool",
+              "codes": [
+                "POL3313",
+                "POL3316",
+                "POL3329",
+                "POL4310",
+                "POL4312",
+                "POL4348",
+                "POL4349",
+                "POL4350"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  74
+                ]
+              }
+            },
+            {
+              "id": "faculty_elec",
+              "name_th": "เลือกในคณะ",
+              "name_en": "Faculty electives",
+              "category": "FACULTY_ELEC",
+              "credits": 18,
+              "kind": "pool",
+              "codes": [
+                "POL2100",
+                "POL2102",
+                "POL2109",
+                "POL2203",
+                "POL3330",
+                "POL4128"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  74
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "เลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 12,
+              "kind": "pool",
+              "filter": {
+                "campus": "regional"
+              },
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  74
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1103"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "POL1101"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "POL2100"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "POL2106"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "POL2108"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "POL2102"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1112"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "POL2107"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "POL2301"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "POL2109"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1131"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "POL2200"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "POL2302"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "POL2203"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1141"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "POL2300"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "POL2303"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "POL3330"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1201"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "POL4100"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "POL3300"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "POL4128"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1211"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "POL3301"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "POL3302"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1302"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "POL3311"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1311"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "POL3313"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "POL3316"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "POL3329"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "POL4310"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "POL4312"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "POL4348"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "POL4349"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "POL4350"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "แผนสำหรับนักศึกษาเข้าใหม่ 2569 การเทียบโอนต้องได้รับการอนุมัติจากคณะ ตารางบรรยายกำลังตรวจสอบ",
+              "en": "For new 2569 entrants. Transfer credit requires faculty approval. Lecture timetable verification is pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reg-cdm",
+      "facultyId": "fac-mass",
+      "facultyName_th": "สื่อสารมวลชน",
+      "facultyName_en": "Mass Communication",
+      "name_th": "นิเทศศาสตร์และสื่อดิจิทัล",
+      "name_en": "Communication Arts and Digital Media",
+      "degree": "BA",
+      "campus": "regional",
+      "totalCredits": 126,
+      "cohort": {
+        "entryFrom": 2569,
+        "entryTo": 2569,
+        "note": "Verified regional 2569 entry guide; earlier-entry transfer rules need individual faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+          "pages": [
+            82,
+            83,
+            84
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "id": "standard",
+          "name_th": "นิเทศศาสตร์และสื่อดิจิทัล",
+          "name_en": "Communication Arts and Digital Media",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "ศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "required",
+              "codes": [
+                "RAM1103",
+                "RAM1111",
+                "RAM1112",
+                "RAM1132",
+                "RAM1141",
+                "RAM1203",
+                "RAM1212",
+                "RAM1301",
+                "RAM1302",
+                "RAM1312"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "id": "major_req",
+              "name_th": "เอกบังคับ",
+              "name_en": "Major required",
+              "category": "MAJOR_REQ",
+              "credits": 18,
+              "kind": "required",
+              "codes": [
+                "CDM1101",
+                "CDM2102",
+                "CDM2103",
+                "CDM2104",
+                "CDM2105",
+                "CDM3106"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "id": "major_elec",
+              "name_th": "เอกเลือก",
+              "name_en": "Major elective",
+              "category": "MAJOR_ELEC",
+              "credits": 57,
+              "kind": "pool",
+              "codes": [
+                "CDM2203",
+                "CDM2204",
+                "CDM2301",
+                "CDM2304",
+                "CDM2402",
+                "CDM2403",
+                "CDM3205",
+                "CDM3208",
+                "CDM3209",
+                "CDM3210",
+                "CDM3306",
+                "CDM3405",
+                "CDM3406",
+                "CDM3407",
+                "CDM4211",
+                "CDM4212",
+                "CDM4312",
+                "CDM4313",
+                "CDM4410"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "id": "minor",
+              "name_th": "วิชาโท",
+              "name_en": "Minor",
+              "category": "MINOR",
+              "credits": 15,
+              "kind": "minor",
+              "allowedMinorIds": [
+                "reg-minor-law",
+                "reg-minor-mgt",
+                "reg-minor-pol"
+              ],
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  82
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "เลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "regional"
+              },
+              "source": {
+                "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                "pages": [
+                  82
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1103"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "CDM1101"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "CDM2203"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "CDM2102"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "CDM2204"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1112"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "CDM2103"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "CDM2301"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1132"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "CDM2104"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "CDM2304"
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1141"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "CDM2105"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "CDM2402"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1203"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "CDM3106"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "CDM2403"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1212"
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "CDM3205"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "CDM3208"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1302"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "CDM3209"
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1312"
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "CDM3210"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "CDM3306"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "CDM3405"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "CDM3406"
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "CDM3407"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "CDM4211"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "CDM4212"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "CDM4312"
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "CDM4313"
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "CDM4410"
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "minor",
+              "credits": 6
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "minor",
+              "credits": 6
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "minor",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 6
+            }
+          ],
+          "notes": [
+            {
+              "th": "แผนสำหรับนักศึกษาเข้าใหม่ 2569 การเทียบโอนต้องได้รับการอนุมัติจากคณะ ตารางบรรยายกำลังตรวจสอบ",
+              "en": "For new 2569 entrants. Transfer credit requires faculty approval. Lecture timetable verification is pending."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "MGT1001",
+      "name_th": "ความรู้เบื้องต้นเกี่ยวกับธุรกิจ",
+      "name_en": null,
+      "credits": 3,
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          58
+        ]
+      }
+    },
+    {
+      "code": "LAW1104",
+      "name_th": "ความรู้เบื้องต้นเกี่ยวกับกฎหมายทั่วไป",
+      "name_en": "Introduction to Law",
+      "credits": 3,
+      "source": {
+        "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+        "pages": [
+          122
+        ]
+      }
+    }
+  ],
+  "minors": [
+    {
+      "id": "bus-minor-management",
+      "name_th": "การจัดการ",
+      "name_en": "Management",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 6,
+          "kind": "required",
+          "codes": [
+            "MGT1001",
+            "MGT2101"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 12,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "MGT"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "MGT"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          58
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-finance",
+      "name_th": "การเงินและการธนาคาร",
+      "name_en": "Finance and Banking",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 3,
+          "kind": "required",
+          "codes": [
+            "FIN2101"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 15,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "FIN"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "FIN"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          58
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-marketing",
+      "name_th": "การตลาด",
+      "name_en": "Marketing",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 3,
+          "kind": "required",
+          "codes": [
+            "MKT2101"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 15,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "MKT"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "MKT"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          58
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-digital",
+      "name_th": "การสื่อสารธุรกิจยุคดิจิทัล",
+      "name_en": "Digital Business Communication",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 9,
+          "kind": "required",
+          "codes": [
+            "DBC3103",
+            "DBC3105",
+            "DBC4119"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 9,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "DBC"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "DBC"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          58
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-tourism",
+      "name_th": "อุตสาหกรรมบริการและการท่องเที่ยว",
+      "name_en": "Hospitality Industry and Tourism",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 6,
+          "kind": "required",
+          "codes": [
+            "HOT1101",
+            "HOT2104"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 12,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "HOT"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              58
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "HOT"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          58
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-hrm",
+      "name_th": "การบริหารทรัพยากรมนุษย์",
+      "name_en": "Human Resource Management",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 12,
+          "kind": "required",
+          "codes": [
+            "MGT1001",
+            "HRM2101",
+            "HRM3206",
+            "HRM3208"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 3,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "HRM"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "HRM"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          59
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-international",
+      "name_th": "ธุรกิจระหว่างประเทศ",
+      "name_en": "International Business",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 6,
+          "kind": "required",
+          "codes": [
+            "MGT1001",
+            "INB3101"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 12,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "INB"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "INB"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          59
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-logistics",
+      "name_th": "การจัดการโลจิสติกส์และโซ่อุปทาน",
+      "name_en": "Logistics and Supply Chain Management",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 6,
+          "kind": "required",
+          "codes": [
+            "LOG2201",
+            "LOG2203"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 12,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "LOG"
+            ]
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "LOG"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          59
+        ]
+      }
+    },
+    {
+      "id": "bus-minor-accounting",
+      "name_th": "การบัญชีและการเงิน",
+      "name_en": "Accounting and Finance",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "central"
+      ],
+      "excludedFacultyIds": [
+        "fac-bus"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 6,
+          "kind": "required",
+          "codes": [
+            "ACC1101",
+            "ACC1102"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 12,
+          "kind": "pool",
+          "codes": [
+            "ACC2201",
+            "ACC2202",
+            "ACC3200",
+            "ACC3205",
+            "ACC3211",
+            "ACC3212",
+            "ACC3220",
+            "ACC3250",
+            "ACC3348",
+            "ACC3349",
+            "ACC4200",
+            "ACC4203",
+            "ACC4209",
+            "ACC4220",
+            "ACC4246",
+            "ACC4252",
+            "ACC4344",
+            "ACC4348",
+            "ACC4349",
+            "ACC4350"
+          ],
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+            "pages": [
+              59
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "ACC"
+          ]
+        }
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          59
+        ]
+      }
+    },
+    {
+      "id": "reg-minor-law",
+      "name_th": "กฎหมาย",
+      "name_en": "Law",
+      "facultyId": "fac-law",
+      "campuses": [
+        "regional"
+      ],
+      "requirements": [
+        {
+          "id": "law",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 15,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "LAW"
+            ],
+            "campus": "regional"
+          },
+          "source": {
+            "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+            "pages": [
+              82
+            ]
+          }
+        }
+      ],
+      "topUp": {
+        "filter": {
+          "prefixes": [
+            "LAW"
+          ],
+          "campus": "regional"
+        }
+      },
+      "source": {
+        "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+        "pages": [
+          82
+        ]
+      }
+    },
+    {
+      "id": "reg-minor-mgt",
+      "name_th": "การจัดการ",
+      "name_en": "Management",
+      "facultyId": "fac-bus",
+      "campuses": [
+        "regional"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 3,
+          "kind": "required",
+          "codes": [
+            "MGT2101"
+          ],
+          "source": {
+            "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+            "pages": [
+              82
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 12,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "MGT"
+            ],
+            "campus": "regional"
+          },
+          "source": {
+            "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+            "pages": [
+              82
+            ]
+          }
+        }
+      ],
+      "source": {
+        "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+        "pages": [
+          82
+        ]
+      }
+    },
+    {
+      "id": "reg-minor-pol",
+      "name_th": "รัฐศาสตร์",
+      "name_en": "Political Science",
+      "facultyId": "fac-pol",
+      "campuses": [
+        "regional"
+      ],
+      "requirements": [
+        {
+          "id": "required",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 9,
+          "kind": "required",
+          "codes": [
+            "POL2106",
+            "POL2200",
+            "POL2300"
+          ],
+          "source": {
+            "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+            "pages": [
+              82
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name_th": "วิชาโท",
+          "name_en": "Minor",
+          "category": "MINOR",
+          "credits": 6,
+          "kind": "pool",
+          "filter": {
+            "prefixes": [
+              "POL"
+            ],
+            "minLevel": 3000,
+            "maxLevel": 4999,
+            "campus": "regional"
+          },
+          "source": {
+            "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+            "pages": [
+              82
+            ]
+          }
+        }
+      ],
+      "source": {
+        "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+        "pages": [
+          82
+        ]
+      }
+    }
+  ],
+  "globalRules": [
+    {
+      "code": "LOG5000",
+      "subjectCredits": {
+        "prefixes": [
+          "LOG"
+        ],
+        "credits": 18
+      },
+      "consent": {
+        "id": "log5000-placement",
+        "name_th": "ภาควิชาอนุมัติให้ลงทะเบียนฝึกงาน LOG5000 แล้ว",
+        "name_en": "The department has approved registration for LOG5000 placement"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          41
+        ]
+      }
+    },
+    {
+      "code": "HOT4500",
+      "subjectCredits": {
+        "codes": [
+          "HIT3301",
+          "HOT2201",
+          "HOT2202",
+          "HOT3201",
+          "HOT3202",
+          "HOT3203",
+          "HOT3204",
+          "HOT3205",
+          "HOT3206",
+          "HOT4201",
+          "HOT4500"
+        ],
+        "credits": 15
+      },
+      "consent": {
+        "id": "hot4500-placement",
+        "name_th": "หลักสูตรอนุมัติสถานที่และการลงทะเบียนฝึกงาน HOT4500 แล้ว",
+        "name_en": "The programme has approved the placement and HOT4500 registration"
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/Center_study_plan/21/05_69.pdf",
+        "pages": [
+          30,
+          31
+        ]
+      }
+    }
+  ]
+}

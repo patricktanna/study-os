@@ -1,0 +1,3520 @@
+[
+  {
+    "id": "central-science-mathematics",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Mathematics",
+    "name_th": "คณิตศาสตร์",
+    "tracks": [
+      {
+        "id": "A",
+        "name": "Plan A — with a 15-credit minor",
+        "source_readiness": "review_needed",
+        "note": "MTH3506, MTH3610 and MTH4607 prerequisite conflicts."
+      },
+      {
+        "id": "B",
+        "name": "Plan B — without minor",
+        "source_readiness": "review_needed",
+        "note": "MTH4607 AND/OR prerequisite conflict."
+      },
+      {
+        "id": "C",
+        "name": "Plan C — without minor",
+        "source_readiness": "review_needed",
+        "note": "MTH3506 and MTH4607 prerequisite conflicts."
+      }
+    ],
+    "total_credits": 129,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        2,
+        3,
+        4
+      ],
+      "printed": [
+        354,
+        355,
+        356
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "printed": [
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "pdf_pages_visually_checked": [
+        2,
+        3,
+        4,
+        20,
+        23,
+        26,
+        28,
+        29
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "review_needed",
+    "data_ready_reason": "All three complete 129-credit plans and course-choice lists are present. A final automated eligibility planner is blocked by contradictory prerequisites in the same current guide.",
+    "missing_data": [
+      {
+        "code": "MTH4607",
+        "issue": "Inline elective lists say MTH3608 OR MTH3610; dedicated prerequisite table says MTH3608 AND MTH3610.",
+        "pages": [
+          23,
+          26,
+          28,
+          29
+        ],
+        "needed": "Confirm which prerequisite logic governs 2569 entrants."
+      },
+      {
+        "code": "MTH3506",
+        "issue": "Inline lists specify MTH2106; prerequisite table specifies MTH1101.",
+        "pages": [
+          23,
+          28,
+          29
+        ],
+        "needed": "Confirm current prerequisite."
+      },
+      {
+        "code": "MTH3610",
+        "issue": "Plan A inline list specifies MTH2106; Plan B list and prerequisite table specify MTH2206.",
+        "pages": [
+          23,
+          26,
+          29
+        ],
+        "needed": "Confirm whether track-specific or erroneous."
+      }
+    ],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Retain A/B/C as separate requirement variants; require an approved 15-credit minor for A. Do not allow overlap that double-counts degree credits.",
+      "MTH4903/4904 require 100 earned credits; MTH4904 also needs departmental approval. Model eligibility conditions explicitly.",
+      "Restore MTH4607 (3 credits, การลำดับขั้นตอน / Scheduling) from original source; its absent catalogue row is recoverable even though prerequisite logic is unresolved."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "CMS1103",
+      "CMS1104",
+      "COS1103",
+      "ENS3101",
+      "ENS4101",
+      "MTH1101",
+      "MTH1102",
+      "MTH2001",
+      "MTH2103",
+      "MTH2104",
+      "MTH2106",
+      "MTH2201",
+      "MTH2205",
+      "MTH2206",
+      "MTH2207",
+      "MTH2208",
+      "MTH2604",
+      "MTH2605",
+      "MTH2606",
+      "MTH3105",
+      "MTH3107",
+      "MTH3204",
+      "MTH3205",
+      "MTH3206",
+      "MTH3207",
+      "MTH3303",
+      "MTH3304",
+      "MTH3306",
+      "MTH3307",
+      "MTH3403",
+      "MTH3407",
+      "MTH3503",
+      "MTH3506",
+      "MTH3507",
+      "MTH3602",
+      "MTH3603",
+      "MTH3604",
+      "MTH3605",
+      "MTH3606",
+      "MTH3608",
+      "MTH3610",
+      "MTH3611",
+      "MTH4203",
+      "MTH4303",
+      "MTH4304",
+      "MTH4403",
+      "MTH4404",
+      "MTH4405",
+      "MTH4407",
+      "MTH4408",
+      "MTH4506",
+      "MTH4507",
+      "MTH4607",
+      "MTH4608",
+      "MTH4903",
+      "MTH4904",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SCI3001",
+      "SCI4001",
+      "STA2003",
+      "STA2004",
+      "STA3101",
+      "STA3102",
+      "STA4101",
+      "STA4102"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          18,
+          17,
+          16,
+          18,
+          15,
+          15,
+          16,
+          14
+        ],
+        [
+          18,
+          17,
+          16,
+          18,
+          15,
+          15,
+          16,
+          14
+        ],
+        [
+          18,
+          17,
+          16,
+          18,
+          15,
+          15,
+          16,
+          14
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 24,
+          "required_major": 42,
+          "major_electives": 12,
+          "minor": 15,
+          "free": 6
+        },
+        {
+          "general_education": 30,
+          "core": 24,
+          "required_major": 57,
+          "major_electives": 12,
+          "free": 6
+        },
+        {
+          "general_education": 30,
+          "core": 24,
+          "required_major": 60,
+          "major_electives": 9,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 3,
+      "all_children_source_ready": false,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "MTH4607",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": []
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "source_conflicts_unresolved": 3,
+      "catalogue_exception_disposition": {
+        "MTH4607": "Current elective, full title and 3 credits recoverable on pp23/26/28; prerequisite conflict remains.",
+        "RAM1000": "Explicit historical alias for RAM1301."
+      },
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    },
+    "safe_to_add_now": "Programme identity, totals, the three requirement/choice structures and course metadata, with unresolved prerequisite edges labelled for review; not a certified automatic prerequisite plan."
+  },
+  {
+    "id": "central-science-statistics",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Statistics and Data Science Management",
+    "name_th": "สถิติศาสตร์และวิทยาการจัดการข้อมูล",
+    "tracks": [
+      {
+        "id": "statistics",
+        "name": "Statistics",
+        "source_readiness": "ready"
+      },
+      {
+        "id": "data-management",
+        "name": "Data Science Management",
+        "source_readiness": "ready"
+      }
+    ],
+    "total_credits": 121,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        5,
+        6
+      ],
+      "printed": [
+        357,
+        358
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "printed": [
+        382,
+        383,
+        384,
+        385,
+        386
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "pdf_pages_visually_checked": [
+        5,
+        6,
+        20,
+        33,
+        34
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Both 121-credit tracks have explicit 58-credit compulsory lists, 12-credit elective pools, 15-credit minor requirements and prerequisite/consent tables.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Keep the two track rosters separate; allow cross-track elective choices only as stated. The 85-credit specific-subject heading already includes the 15-credit minor: do not add it twice.",
+      "Encode the current-issues select-one group SDM4902/SDM4903/SDM4904 inside the elective section (p33) and preserve 1-credit STA4901/SDM4901 seminars.",
+      "SDM2403 and SDM3303 have track-specific instructor-consent conditions (p34). Minor must be a single permitted field, meet its own rules and not duplicate major courses."
+    ],
+    "course_codes_checked": [
+      "COS1101",
+      "COS1103",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SDM2001",
+      "SDM2003",
+      "SDM2004",
+      "SDM2101",
+      "SDM2102",
+      "SDM2401",
+      "SDM2402",
+      "SDM2403",
+      "SDM3101",
+      "SDM3102",
+      "SDM3103",
+      "SDM3104",
+      "SDM3105",
+      "SDM3301",
+      "SDM3303",
+      "SDM3401",
+      "SDM3402",
+      "SDM3403",
+      "SDM3404",
+      "SDM3405",
+      "SDM3501",
+      "SDM3502",
+      "SDM4101",
+      "SDM4301",
+      "SDM4901",
+      "SDM4902",
+      "SDM4903",
+      "SDM4904",
+      "SDM4905",
+      "STA2003",
+      "STA2004",
+      "STA2016",
+      "STA2103",
+      "STA2401",
+      "STA3004",
+      "STA3005",
+      "STA3101",
+      "STA3102",
+      "STA3301",
+      "STA3302",
+      "STA3303",
+      "STA3501",
+      "STA3504",
+      "STA4101",
+      "STA4102",
+      "STA4303",
+      "STA4305",
+      "STA4307",
+      "STA4309",
+      "STA4407",
+      "STA4502",
+      "STA4901",
+      "STA4909"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          15,
+          15,
+          15,
+          18,
+          15,
+          18,
+          15,
+          10
+        ],
+        [
+          15,
+          15,
+          15,
+          18,
+          15,
+          18,
+          15,
+          10
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "track_required": 58,
+          "major_electives": 12,
+          "minor": 15,
+          "free": 6
+        },
+        {
+          "general_education": 30,
+          "track_required": 58,
+          "major_electives": 12,
+          "minor": 15,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 2,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "RAM1000",
+          "STA3004"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": [
+          "STA3004"
+        ]
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "STA3004": "Appears only in prerequisite appendix; not required or selectable in these current degree rosters. Prior unresolved name does not block these tracks.",
+        "RAM1000": "Historical alias."
+      },
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-chemistry",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Chemistry",
+    "name_th": "เคมี",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Chemistry",
+        "source_readiness": "ready"
+      }
+    ],
+    "total_credits": 132,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        7
+      ],
+      "printed": [
+        359
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "printed": [
+        387,
+        388,
+        389,
+        390,
+        391
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "pdf_pages_visually_checked": [
+        7,
+        20
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Complete 132-credit plan, core/mandatory/elective lists and prerequisite/corequisite conditions are supplied; no unresolved current-course catalogue reference found.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "The 55-credit mandatory-major section contains a 6-credit guided-choice block, separate from the 12-credit major-elective block. Preserve both quotas.",
+      "Preserve Chemistry-specific CMS2401 prerequisite treatment separately from use of that course by other majors.",
+      "CMS4900 seminar is 1 credit, CMS4903 research project 2; retain variable credits and consent conditions."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "CMS1101",
+      "CMS1102",
+      "CMS1103",
+      "CMS1104",
+      "CMS1107",
+      "CMS1108",
+      "CMS2201",
+      "CMS2202",
+      "CMS2203",
+      "CMS2207",
+      "CMS2208",
+      "CMS2303",
+      "CMS2307",
+      "CMS2401",
+      "CMS2402",
+      "CMS3103",
+      "CMS3107",
+      "CMS3203",
+      "CMS3204",
+      "CMS3207",
+      "CMS3208",
+      "CMS3303",
+      "CMS3307",
+      "CMS3403",
+      "CMS3407",
+      "CMS3408",
+      "CMS3501",
+      "CMS3502",
+      "CMS3507",
+      "CMS3900",
+      "CMS4103",
+      "CMS4104",
+      "CMS4105",
+      "CMS4203",
+      "CMS4204",
+      "CMS4207",
+      "CMS4303",
+      "CMS4307",
+      "CMS4403",
+      "CMS4501",
+      "CMS4609",
+      "CMS4700",
+      "CMS4701",
+      "CMS4702",
+      "CMS4703",
+      "CMS4704",
+      "CMS4706",
+      "CMS4708",
+      "CMS4711",
+      "CMS4712",
+      "CMS4714",
+      "CMS4715",
+      "CMS4717",
+      "CMS4718",
+      "CMS4800",
+      "CMS4802",
+      "CMS4805",
+      "CMS4806",
+      "CMS4807",
+      "CMS4808",
+      "CMS4900",
+      "CMS4903",
+      "CMS5101",
+      "CMS5102",
+      "CMS5103",
+      "CMS5502",
+      "ENS3101",
+      "ENS4101",
+      "MTH1101",
+      "MTH1102",
+      "PHY1101",
+      "PHY1102",
+      "PHY1103",
+      "PHY1104",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SCI3001",
+      "SCI4001"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          21,
+          23,
+          18,
+          16,
+          17,
+          15,
+          11,
+          11
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 29,
+          "required_major_including_guided_choice": 55,
+          "major_electives": 12,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": []
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-physics",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Physics",
+    "name_th": "ฟิสิกส์",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Physics",
+        "source_readiness": "review_needed",
+        "note": "One selectable course depends on an unverified predecessor code."
+      }
+    ],
+    "total_credits": 129,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        8
+      ],
+      "printed": [
+        360
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "printed": [
+        392,
+        393,
+        394,
+        395,
+        396,
+        397
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "pdf_pages_visually_checked": [
+        8,
+        20,
+        45
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "review_needed",
+    "data_ready_reason": "The 129-credit structure and recommended plan are complete; the full elective set cannot be certified because PHY4401 refers to an unidentified prerequisite.",
+    "missing_data": [
+      {
+        "code": "PHY4401 / PHY2301",
+        "issue": "The current prerequisite table requires PHY2301 for elective PHY4401, but PHY2301 is absent from the current course roster and catalogue and remains unresolved in prior name research.",
+        "pages": [
+          45
+        ],
+        "needed": "Confirm the current equivalent, availability or applicable exemption for PHY2301; do not guess a replacement."
+      }
+    ],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Preserve instructor-consent gates on PHY4906/PHY4907, PR/CR logic and restrictions excluding certain courses from Science/Physics students.",
+      "Use the 3-credit language-choice pool on p41; do not make ENG1001 and ENG1002 both compulsory."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "CMS1103",
+      "CMS1104",
+      "ENG1001",
+      "ENG1002",
+      "ENS3101",
+      "ENS4101",
+      "GLY1001",
+      "GLY1003",
+      "GLY1103",
+      "GLY2101",
+      "MET2101",
+      "MTH1101",
+      "MTH1102",
+      "MTH2103",
+      "MTH2106",
+      "PHY1101",
+      "PHY1102",
+      "PHY1103",
+      "PHY1104",
+      "PHY1401",
+      "PHY2101",
+      "PHY2201",
+      "PHY2301",
+      "PHY2302",
+      "PHY2303",
+      "PHY2304",
+      "PHY2307",
+      "PHY2308",
+      "PHY2401",
+      "PHY2402",
+      "PHY2404",
+      "PHY2601",
+      "PHY2701",
+      "PHY2702",
+      "PHY3101",
+      "PHY3204",
+      "PHY3209",
+      "PHY3301",
+      "PHY3305",
+      "PHY3306",
+      "PHY3308",
+      "PHY3406",
+      "PHY3407",
+      "PHY3501",
+      "PHY3502",
+      "PHY3503",
+      "PHY3508",
+      "PHY3601",
+      "PHY3602",
+      "PHY3603",
+      "PHY3604",
+      "PHY3605",
+      "PHY3606",
+      "PHY3607",
+      "PHY3801",
+      "PHY3901",
+      "PHY4201",
+      "PHY4302",
+      "PHY4304",
+      "PHY4401",
+      "PHY4402",
+      "PHY4409",
+      "PHY4503",
+      "PHY4504",
+      "PHY4509",
+      "PHY4601",
+      "PHY4603",
+      "PHY4801",
+      "PHY4803",
+      "PHY4804",
+      "PHY4809",
+      "PHY4900",
+      "PHY4905",
+      "PHY4906",
+      "PHY4907",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SCI3001",
+      "SCI4001"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      },
+      {
+        "status": "prior_staged",
+        "finding": "ENG1001 and ENG1002 Thai names were recovered by prior official-source research; they are not unresolved name gaps.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          18,
+          18,
+          17,
+          17,
+          16,
+          17,
+          15,
+          11
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 28,
+          "required_major": 38,
+          "major_electives": 27,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": false,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "ENG1001",
+          "ENG1002",
+          "GLY1001",
+          "GLY1003",
+          "PHY2301",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "ENG1001",
+          "ENG1002",
+          "RAM1000"
+        ],
+        "name_review": [
+          "PHY2301"
+        ]
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "ENG1001/ENG1002": "3-credit language choices; names available in prior staged corrections.",
+        "GLY1001/GLY1003": "Referenced by eligibility restrictions, not required degree courses.",
+        "PHY2301": "Unresolved prerequisite actually gates selectable PHY4401.",
+        "RAM1000": "Historical alias."
+      },
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    },
+    "safe_to_add_now": "Programme structure and verified courses; keep PHY4401 in a review-required elective state until PHY2301 eligibility is resolved."
+  },
+  {
+    "id": "central-science-biology",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Biology",
+    "name_th": "ชีววิทยา",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Biology",
+        "source_readiness": "ready"
+      }
+    ],
+    "total_credits": 135,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        9
+      ],
+      "printed": [
+        361
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "printed": [
+        398,
+        399,
+        400,
+        401,
+        402,
+        403
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "pdf_pages_visually_checked": [
+        9,
+        20,
+        48,
+        51
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Complete 135-credit curriculum. Nine rows missing from the ZIP catalogue are recoverable from grouped choice rows in the original PDF, with explicit shared credits; prerequisite/consent rules are present.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Restore BIO3801 (3 credits), BID/BOT/MIC/ZOO4901 (1 credit each) and BID/BOT/MIC/ZOO4902 (3 credits each) from p48; grouped credits must be attached to each candidate without making every candidate compulsory.",
+      "Replace plan placeholders XXX4901/XXX4902 with the chosen seminar/special-problem course, never create literal XXX course records.",
+      "Keep senior-standing/instructor-consent conditions as stated; do not invent a numeric threshold for senior standing."
+    ],
+    "course_codes_checked": [
+      "BID3202",
+      "BID3301",
+      "BID4201",
+      "BID4501",
+      "BID4801",
+      "BID4802",
+      "BID4803",
+      "BID4804",
+      "BID4901",
+      "BID4902",
+      "BIO1001",
+      "BIO1105",
+      "BIO1106",
+      "BIO2201",
+      "BIO2202",
+      "BIO2203",
+      "BIO2402",
+      "BIO2701",
+      "BIO2702",
+      "BIO3201",
+      "BIO3202",
+      "BIO3401",
+      "BIO3602",
+      "BIO3703",
+      "BIO3704",
+      "BIO3801",
+      "BIO4201",
+      "BIO4202",
+      "BIO4203",
+      "BIO4204",
+      "BIO4301",
+      "BIO4504",
+      "BIO4701",
+      "BIO4802",
+      "BIO4803",
+      "BIO4804",
+      "BIO4805",
+      "BOT2101",
+      "BOT2801",
+      "BOT3101",
+      "BOT3201",
+      "BOT3301",
+      "BOT3401",
+      "BOT3402",
+      "BOT3501",
+      "BOT3502",
+      "BOT3802",
+      "BOT3804",
+      "BOT3805",
+      "BOT4101",
+      "BOT4201",
+      "BOT4301",
+      "BOT4303",
+      "BOT4305",
+      "BOT4402",
+      "BOT4403",
+      "BOT4701",
+      "BOT4702",
+      "BOT4801",
+      "BOT4802",
+      "BOT4805",
+      "BOT4806",
+      "BOT4901",
+      "BOT4902",
+      "CMS1101",
+      "CMS1102",
+      "CMS1107",
+      "CMS1108",
+      "CMS2203",
+      "CMS2208",
+      "CMS3501",
+      "CMS3507",
+      "ENS3101",
+      "ENS4101",
+      "MIC2101",
+      "MIC3101",
+      "MIC3201",
+      "MIC3301",
+      "MIC3302",
+      "MIC3701",
+      "MIC3702",
+      "MIC3801",
+      "MIC3802",
+      "MIC3803",
+      "MIC3805",
+      "MIC3806",
+      "MIC4101",
+      "MIC4504",
+      "MIC4505",
+      "MIC4801",
+      "MIC4804",
+      "MIC4805",
+      "MIC4807",
+      "MIC4808",
+      "MIC4901",
+      "MIC4902",
+      "MTH1101",
+      "MTH1102",
+      "PHY1101",
+      "PHY1102",
+      "PHY1103",
+      "PHY1104",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SCI3001",
+      "SCI4001",
+      "STA2003",
+      "XXX4901",
+      "XXX4902",
+      "ZOO2101",
+      "ZOO3201",
+      "ZOO3301",
+      "ZOO3401",
+      "ZOO3402",
+      "ZOO3403",
+      "ZOO3802",
+      "ZOO3803",
+      "ZOO3804",
+      "ZOO3805",
+      "ZOO3806",
+      "ZOO3807",
+      "ZOO4201",
+      "ZOO4202",
+      "ZOO4206",
+      "ZOO4207",
+      "ZOO4301",
+      "ZOO4302",
+      "ZOO4401",
+      "ZOO4402",
+      "ZOO4406",
+      "ZOO4407",
+      "ZOO4408",
+      "ZOO4409",
+      "ZOO4501",
+      "ZOO4502",
+      "ZOO4503",
+      "ZOO4504",
+      "ZOO4801",
+      "ZOO4802",
+      "ZOO4804",
+      "ZOO4805",
+      "ZOO4806",
+      "ZOO4807",
+      "ZOO4901",
+      "ZOO4902"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      },
+      {
+        "status": "superseded_by_new_audit",
+        "finding": "Prior name audit left the nine grouped Biology rows unresolved; original-PDF p48 now supplies Thai/English names and credits. See science-source-corrections.json.",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=48"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          21,
+          20,
+          20,
+          18,
+          20,
+          17,
+          10,
+          9
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 32,
+          "required_major": 43,
+          "guided_choices": 6,
+          "major_electives": 18,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "BID4901",
+          "BID4902",
+          "BIO1001",
+          "BIO3801",
+          "BOT4901",
+          "BOT4902",
+          "MIC4901",
+          "MIC4902",
+          "RAM1000",
+          "XXX4901",
+          "XXX4902",
+          "ZOO4503",
+          "ZOO4901",
+          "ZOO4902"
+        ],
+        "plan_codes_not_in_requirements": [
+          "XXX4901",
+          "XXX4902"
+        ],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": [
+          "BID4901",
+          "BID4902",
+          "BIO1001",
+          "BIO3801",
+          "BOT4901",
+          "BOT4902",
+          "MIC4901",
+          "MIC4902",
+          "ZOO4901",
+          "ZOO4902"
+        ]
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "BIO3801,BID4901,BOT4901,MIC4901,ZOO4901,BID4902,BOT4902,MIC4902,ZOO4902": "Newly audited source recoveries on p48, not missing information.",
+        "BIO1001": "Historical OR alternative to BIO1105 for BIO4504; current path BIO1105 is specified.",
+        "ZOO4503": "Appendix-only code outside current required/elective roster.",
+        "XXX4901/XXX4902": "Plan placeholders, not course codes.",
+        "RAM1000": "Historical alias."
+      },
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-computerscience",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Computer Science",
+    "name_th": "วิทยาการคอมพิวเตอร์",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Computer Science",
+        "source_readiness": "ready"
+      }
+    ],
+    "total_credits": 127,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        10
+      ],
+      "printed": [
+        362
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "printed": [
+        404,
+        405,
+        406,
+        407
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "pdf_pages_visually_checked": [
+        10,
+        20
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Complete 127-credit curriculum and prerequisite table; current missing COS2209 row is fully supplied by source and compulsory internship is explicitly zero credits.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Restore COS2209 การเขียนโปรแกรมภาษาซีชาร์ป / C# Programming, 3 credits (p54); preserve # rather than dropping or splitting the title.",
+      "COS3110 is a compulsory zero-credit internship in the summer after year 3. It must remain a graduation requirement although absent from summed credit rows.",
+      "Preserve five required subject groups totalling 67 credits (18+18+10+6+15) and 9-credit electives; use OR/AND/corequisite rules from p55."
+    ],
+    "course_codes_checked": [
+      "COS1101",
+      "COS1102",
+      "COS1103",
+      "COS2101",
+      "COS2102",
+      "COS2103",
+      "COS2105",
+      "COS2107",
+      "COS2108",
+      "COS2204",
+      "COS2208",
+      "COS2209",
+      "COS2210",
+      "COS2212",
+      "COS2213",
+      "COS2214",
+      "COS2215",
+      "COS3101",
+      "COS3103",
+      "COS3104",
+      "COS3105",
+      "COS3106",
+      "COS3107",
+      "COS3108",
+      "COS3109",
+      "COS3110",
+      "COS3301",
+      "COS3302",
+      "COS3303",
+      "COS3304",
+      "COS3401",
+      "COS3402",
+      "COS3502",
+      "COS3603",
+      "COS3604",
+      "COS3605",
+      "COS4101",
+      "COS4102",
+      "COS4103",
+      "COS4104",
+      "COS4105",
+      "COS4106",
+      "COS4305",
+      "COS4306",
+      "COS4307",
+      "COS4310",
+      "COS4311",
+      "COS4312",
+      "COS4502",
+      "COS4504",
+      "COS4602",
+      "COS4604",
+      "COS4610",
+      "COS4901",
+      "COS4902",
+      "COS4903",
+      "MTH1101",
+      "MTH1201",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "STA2003"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      },
+      {
+        "status": "new_audit_recovery",
+        "finding": "COS2209 absent catalogue row recovered from original source p54; not a remaining research gap.",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=54"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18,
+          13,
+          6
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 15,
+          "specific_required": 67,
+          "major_electives": 9,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "COS2209",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": []
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "COS2209": "Newly audited 3-credit source row; recoverable.",
+        "RAM1000": "Historical alias."
+      },
+      "zero_credit_requirement": "COS3110",
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-materials",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Materials Technology",
+    "name_th": "เทคโนโลยีวัสดุ",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Materials Technology",
+        "source_readiness": "ready",
+        "note": "Build a prerequisite-consistent schedule; do not copy the printed semester order without validation."
+      }
+    ],
+    "total_credits": 121,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        11
+      ],
+      "printed": [
+        363
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "printed": [
+        408,
+        409,
+        410,
+        411
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "pdf_pages_visually_checked": [
+        11,
+        20
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "All 121 credits, compulsory courses, ceramic/metal/polymer elective pool and PR/CR rules are present. A known corequisite rule is sufficient to correct a conflicting recommended semester placement.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "MTT3901 is a separate 1-credit year-3 summer industrial placement with instructor-consent requirements; include a summer period.",
+      "The printed plan puts MTT2102 in year 1 semester 1 and CMS1103 in semester 2, but p59 states MTT2102 CR CMS1103. Construct a schedule satisfying the explicit corequisite rule and show the printed-plan discrepancy.",
+      "Elective subheadings Ceramic/Metal/Polymer label one 12-credit pool; do not invent three separate compulsory specialisations."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "CMS1103",
+      "CMS1104",
+      "MTH1101",
+      "MTT2101",
+      "MTT2102",
+      "MTT2103",
+      "MTT2104",
+      "MTT2201",
+      "MTT3109",
+      "MTT3110",
+      "MTT3203",
+      "MTT3204",
+      "MTT3208",
+      "MTT3209",
+      "MTT3301",
+      "MTT3302",
+      "MTT3303",
+      "MTT3304",
+      "MTT3305",
+      "MTT3401",
+      "MTT3402",
+      "MTT3403",
+      "MTT3404",
+      "MTT3405",
+      "MTT3406",
+      "MTT3901",
+      "MTT4601",
+      "MTT4603",
+      "MTT4702",
+      "MTT4703",
+      "MTT4705",
+      "MTT4706",
+      "MTT4707",
+      "MTT4806",
+      "MTT4807",
+      "MTT4808",
+      "MTT4809",
+      "MTT4901",
+      "MTT4902",
+      "MTT4903",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SDM2002"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          21,
+          21,
+          18,
+          14,
+          15,
+          10,
+          1,
+          12,
+          9
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 18,
+          "required_major": 55,
+          "major_electives": 12,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "MTT3303",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": [
+          "MTT3303"
+        ]
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "MTT3303": "PR-appendix-only row; not in current required or elective roster.",
+        "RAM1000": "Historical alias."
+      },
+      "recommended_plan_conflicts": [
+        {
+          "pages": [
+            11,
+            59
+          ],
+          "rule": "MTT2102 corequisite CMS1103",
+          "issue": "Printed year-1 semester ordering violates stated CR; requirements are clear and a compliant reorder is possible.",
+          "disposition": "Implementation scheduling review, not missing source data."
+        }
+      ],
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-food",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Food Technology",
+    "name_th": "เทคโนโลยีอาหาร",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Food Technology",
+        "source_readiness": "review_needed",
+        "note": "Mandatory final research project has an unidentified prerequisite."
+      }
+    ],
+    "total_credits": 132,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        12
+      ],
+      "printed": [
+        364
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        60,
+        61,
+        62,
+        63
+      ],
+      "printed": [
+        412,
+        413,
+        414,
+        415
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        60,
+        61,
+        62,
+        63
+      ],
+      "pdf_pages_visually_checked": [
+        12,
+        20,
+        63
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "review_needed",
+    "data_ready_reason": "The full 132-credit structure is present, but mandatory FDT4905 depends on FDT3302, which is not defined in the current curriculum/course catalogue.",
+    "missing_data": [
+      {
+        "code": "FDT4905 / FDT3302",
+        "issue": "p63 requires FDT3302, FDT4902 and FDT4904 for mandatory research project FDT4905. FDT3302 is absent from current requirement/course lists; prior name research did not resolve it. Older official guides repeat the dependency but do not identify a current equivalent.",
+        "pages": [
+          63
+        ],
+        "needed": "Official confirmation of FDT3302 current equivalent, route or exemption for 2569 entrants."
+      }
+    ],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "The 9-credit elective requirement is 6 credits of 2-credit FDT46xx theory plus 3 credits of 1-credit FDT47xx labs; preserve the two pools and their PR/CR pairings.",
+      "FDT3901 is a 1-credit year-3 summer internship. The printed year-3 semester-2 total of 15 includes it, but the footnote schedules it in summer: store semester-2 taught courses as 14 credits plus summer 1."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "CMS1103",
+      "CMS1104",
+      "CMS2203",
+      "CMS2208",
+      "CMS2305",
+      "CMS2401",
+      "CMS3505",
+      "CMS3508",
+      "FDT2101",
+      "FDT2201",
+      "FDT2202",
+      "FDT2209",
+      "FDT2210",
+      "FDT3102",
+      "FDT3211",
+      "FDT3212",
+      "FDT3302",
+      "FDT3305",
+      "FDT3306",
+      "FDT3307",
+      "FDT3308",
+      "FDT3401",
+      "FDT3402",
+      "FDT3407",
+      "FDT3408",
+      "FDT3901",
+      "FDT4103",
+      "FDT4213",
+      "FDT4405",
+      "FDT4601",
+      "FDT4602",
+      "FDT4604",
+      "FDT4605",
+      "FDT4606",
+      "FDT4607",
+      "FDT4608",
+      "FDT4609",
+      "FDT4701",
+      "FDT4702",
+      "FDT4704",
+      "FDT4705",
+      "FDT4706",
+      "FDT4707",
+      "FDT4708",
+      "FDT4709",
+      "FDT4902",
+      "FDT4904",
+      "FDT4905",
+      "MIC2101",
+      "MTH1101",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SDM2002"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      },
+      {
+        "status": "still_unresolved_after_recheck",
+        "finding": "Older official course-offering table repeats FDT4905 PR FDT3302/FDT4902/FDT4904; repetition does not establish the missing current equivalent.",
+        "source": "https://www.ru.ac.th/th/images/Mr30/1713517892.pdf#page=81"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          21,
+          20,
+          17,
+          15,
+          20,
+          15,
+          15,
+          9
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 18,
+          "required_major": 69,
+          "major_electives": 9,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": false,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "FDT3302",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": [
+          "FDT3302"
+        ]
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "FDT3302": "Unresolved prerequisite for mandatory capstone; blocks complete eligibility model.",
+        "RAM1000": "Historical alias."
+      },
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-electronics",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Electronics Technology",
+    "name_th": "เทคโนโลยีอิเล็กทรอนิกส์",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Electronics Technology",
+        "source_readiness": "ready",
+        "note": "Apply explicit prerequisites when constructing schedule; printed year-1 ordering conflicts."
+      }
+    ],
+    "total_credits": 123,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        13
+      ],
+      "printed": [
+        365
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        64,
+        65,
+        66,
+        67
+      ],
+      "printed": [
+        416,
+        417,
+        418,
+        419
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        64,
+        65,
+        66,
+        67
+      ],
+      "pdf_pages_visually_checked": [
+        13,
+        20,
+        66
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Complete 123-credit requirements and PR/CR rules. Missing current catalogue rows and legacy-code relationships are explicitly recoverable from original PDF; known scheduling conflicts can be corrected using stated rules.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Restore ELT3204 (3 credits) and ELT4409 (4 credits) from p66. Preserve parenthesised legacy aliases as evidence rather than adding them as duplicate required courses.",
+      "ELT3303 PR ELT2107 can be resolved to current ELT2110 because p65 explicitly labels ELT2110 (ELT2107). Keep provenance and cohort scope.",
+      "The printed plan puts ELT2108 before ELT2101 although ELT2108 PR ELT2101 and ELT2101 PR MTH1101. Reorder using the explicit chain; do not copy the printed year-1 order.",
+      "ELT4409 maps to historical ELT4401 AND ELT4402, not either alone; no automatic one-course credit-transfer equivalence."
+    ],
+    "course_codes_checked": [
+      "CMS1103",
+      "CMS1104",
+      "ELT2101",
+      "ELT2103",
+      "ELT2104",
+      "ELT2105",
+      "ELT2106",
+      "ELT2107",
+      "ELT2108",
+      "ELT2109",
+      "ELT2110",
+      "ELT2111",
+      "ELT3103",
+      "ELT3105",
+      "ELT3107",
+      "ELT3108",
+      "ELT3109",
+      "ELT3201",
+      "ELT3202",
+      "ELT3203",
+      "ELT3204",
+      "ELT3205",
+      "ELT3301",
+      "ELT3302",
+      "ELT3303",
+      "ELT3310",
+      "ELT3311",
+      "ELT3312",
+      "ELT3313",
+      "ELT3314",
+      "ELT4103",
+      "ELT4203",
+      "ELT4204",
+      "ELT4309",
+      "ELT4401",
+      "ELT4402",
+      "ELT4403",
+      "ELT4404",
+      "ELT4405",
+      "ELT4406",
+      "ELT4409",
+      "ELT4410",
+      "ELT4411",
+      "ELT4603",
+      "ELT4605",
+      "ELT4606",
+      "ELT4607",
+      "ELT4608",
+      "ELT4609",
+      "ELT4900",
+      "ELT4901",
+      "ENG2002",
+      "ENS3101",
+      "MTH1101",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SCI3001",
+      "SDM2002",
+      "STA2003"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      },
+      {
+        "status": "superseded_by_new_audit",
+        "finding": "Prior unresolved ELT names include historical aliases and two actual current rows. Current ELT3204/ELT4409 names/credits and alias mappings are recoverable on pp65–66.",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf#page=66"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          16,
+          16,
+          18,
+          15,
+          15,
+          16,
+          15,
+          12
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 17,
+          "required_major": 49,
+          "major_electives": 21,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "ELT2103",
+          "ELT2104",
+          "ELT2107",
+          "ELT3202",
+          "ELT3203",
+          "ELT3204",
+          "ELT3301",
+          "ELT3302",
+          "ELT3310",
+          "ELT4401",
+          "ELT4402",
+          "ELT4403",
+          "ELT4404",
+          "ELT4409",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": [
+          "ELT2103",
+          "ELT2104",
+          "ELT2107",
+          "ELT3202",
+          "ELT3203",
+          "ELT3204",
+          "ELT3301",
+          "ELT3302",
+          "ELT3310",
+          "ELT4401",
+          "ELT4402",
+          "ELT4403",
+          "ELT4404",
+          "ELT4409"
+        ]
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "ELT3204/ELT4409": "New source recoveries: 3 and 4 credits respectively, p66.",
+        "ELT2103/ELT2104/ELT2107/ELT3202/ELT3203/ELT3301/ELT3302/ELT3310/ELT4401/ELT4402/ELT4403/ELT4404": "Legacy codes explicitly parenthesised alongside current courses; not twelve missing required courses.",
+        "RAM1000": "Historical alias."
+      },
+      "recommended_plan_conflicts": [
+        {
+          "pages": [
+            13,
+            67
+          ],
+          "rule": "MTH1101 before ELT2101 before ELT2108",
+          "issue": "Printed plan places ELT2108 in year-1 semester-1 and ELT2101 in semester-2.",
+          "disposition": "Implementation scheduling review; current prerequisite chain is explicit."
+        }
+      ],
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-biotech",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Biotechnology",
+    "name_th": "เทคโนโลยีชีวภาพ",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Biotechnology",
+        "source_readiness": "ready",
+        "note": "Use explicit prerequisite order; one recommended semester has a sequencing conflict."
+      }
+    ],
+    "total_credits": 124,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        14
+      ],
+      "printed": [
+        366
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        68,
+        69,
+        70,
+        71
+      ],
+      "printed": [
+        420,
+        421,
+        422,
+        423
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        68,
+        69,
+        70,
+        71
+      ],
+      "pdf_pages_visually_checked": [
+        14,
+        20,
+        71
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Complete 124-credit plan and course/PR lists. Explicit subtotal 53=38+15 and overall total resolve one stray duplicated heading; a known prerequisite edge resolves recommended scheduling order.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Use p69 major total 53 = required 38 + elective 15; the stray p70 heading “11.2.2.2 ...55” conflicts with its own current section numbering/totals and should be retained as a source note, not imported as an extra 55-credit block.",
+      "FDT2202 (FDT3202) is an explicit legacy-code mapping, not a missing current course.",
+      "BIT3106 requires BIT2101 and BIT2102 (p71), whereas printed year-3 semester-2 plan includes BIT3106 alongside BIT2102. Schedule BIT2102 earlier or BIT3106 later."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "BIT2001",
+      "BIT2101",
+      "BIT2102",
+      "BIT3100",
+      "BIT3103",
+      "BIT3104",
+      "BIT3105",
+      "BIT3106",
+      "BIT3107",
+      "BIT3301",
+      "BIT3303",
+      "BIT3304",
+      "BIT3601",
+      "BIT3701",
+      "BIT4201",
+      "BIT4202",
+      "BIT4203",
+      "BIT4204",
+      "BIT4205",
+      "BIT4207",
+      "BIT4208",
+      "BIT4209",
+      "BIT4403",
+      "BIT4404",
+      "BIT4405",
+      "BIT4500",
+      "BIT4503",
+      "BIT4504",
+      "BIT4505",
+      "BIT4506",
+      "BIT4507",
+      "BIT4600",
+      "BIT4603",
+      "BIT4605",
+      "BIT4606",
+      "BIT4607",
+      "BIT4608",
+      "BIT4609",
+      "BIT4610",
+      "BIT4618",
+      "BIT4619",
+      "BIT4800",
+      "BIT4900",
+      "BIT4901",
+      "BIT4902",
+      "BIT4908",
+      "CMS1103",
+      "CMS1104",
+      "CMS2203",
+      "CMS2208",
+      "CMS2305",
+      "CMS2308",
+      "CMS3505",
+      "CMS3508",
+      "FDT2201",
+      "FDT2202",
+      "FDT3202",
+      "MIC2101",
+      "MTH1101",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SDM2002"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          22,
+          20,
+          16,
+          14,
+          13,
+          16,
+          13,
+          10
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 18,
+          "foundation": 17,
+          "required_major": 38,
+          "major_electives": 15,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "FDT3202",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": []
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "FDT3202": "Explicit historical alias for FDT2202 in p71 PR entry.",
+        "RAM1000": "Historical alias."
+      },
+      "source_heading_discrepancy": {
+        "pages": [
+          69,
+          70
+        ],
+        "resolution": "Use explicit 53 = 38 + 15; plan and overall 124 credits agree."
+      },
+      "recommended_plan_conflicts": [
+        {
+          "pages": [
+            14,
+            71
+          ],
+          "rule": "BIT2101 AND BIT2102 before BIT3106",
+          "issue": "BIT2102 and BIT3106 printed in same semester.",
+          "disposition": "Implementation scheduling review; explicit PR is unambiguous."
+        }
+      ],
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-environment",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Environmental Science",
+    "name_th": "วิทยาศาสตร์สิ่งแวดล้อม",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Environmental Science",
+        "source_readiness": "ready"
+      }
+    ],
+    "total_credits": 137,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        15
+      ],
+      "printed": [
+        367
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        72,
+        73,
+        74,
+        75
+      ],
+      "printed": [
+        424,
+        425,
+        426,
+        427
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        72,
+        73,
+        74,
+        75
+      ],
+      "pdf_pages_visually_checked": [
+        15,
+        20
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Full 137-credit plan, separate fieldwork, course lists and conditions are present. Prior official-source credit corrections ENV3812=3 and ENV4717=1 resolve the two blank-credit rows.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Use 33 general-education credits and separate 1-credit fieldwork; faculty overview 98-credit specific total corresponds to detailed 97 + fieldwork 1, not 98 + another 1.",
+      "Electives require at least 9 credits in environmental science/technology and at least 3 in environmental management.",
+      "ENV3901 is year-3 summer fieldwork, at least 150 hours; store both credit and hours requirement.",
+      "Apply previously staged ENV3812=3 and ENV4717=1 credits. Remove the terminal credit from the ENV3812 title; retain official-source spelling provenance rather than treating an English spelling typo as absent curriculum data."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "CMS1103",
+      "CMS1104",
+      "CMS2203",
+      "CMS2208",
+      "CMS3505",
+      "CMS3508",
+      "ENV2103",
+      "ENV2104",
+      "ENV2107",
+      "ENV2204",
+      "ENV2208",
+      "ENV2503",
+      "ENV2604",
+      "ENV3104",
+      "ENV3105",
+      "ENV3107",
+      "ENV3301",
+      "ENV3302",
+      "ENV3405",
+      "ENV3406",
+      "ENV3604",
+      "ENV3703",
+      "ENV3704",
+      "ENV3710",
+      "ENV3711",
+      "ENV3712",
+      "ENV3811",
+      "ENV3812",
+      "ENV3813",
+      "ENV3901",
+      "ENV4104",
+      "ENV4404",
+      "ENV4604",
+      "ENV4703",
+      "ENV4704",
+      "ENV4705",
+      "ENV4709",
+      "ENV4711",
+      "ENV4712",
+      "ENV4714",
+      "ENV4715",
+      "ENV4716",
+      "ENV4717",
+      "ENV4719",
+      "ENV4810",
+      "ENV4811",
+      "ENV4812",
+      "ENV4813",
+      "ENV4900",
+      "ENV4908",
+      "MIC2101",
+      "MTH1101",
+      "MTH1102",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SDM2002"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      },
+      {
+        "status": "prior_staged_reverified",
+        "finding": "ENV3812 3 credits and ENV4717 1 credit already recovered by prior internet research; count them as available evidence, not remaining gaps.",
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          18,
+          17,
+          17,
+          18,
+          18,
+          17,
+          1,
+          16,
+          15
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 33,
+          "core": 40,
+          "specific_required": 45,
+          "major_electives": 12,
+          "free": 6,
+          "fieldwork": 1
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [
+          {
+            "course_code": "ENV3812",
+            "proposed_credit": "3",
+            "title_needs_manual_review": "True",
+            "title_note": "Separate the terminal credit value from the title. Preserve genuine sequence numbers; HIS3306 Thai title correctly ends with century 13. Source spelling Enviroment is retained pending verification."
+          },
+          {
+            "course_code": "ENV4717",
+            "proposed_credit": "1",
+            "title_needs_manual_review": "False",
+            "title_note": ""
+          }
+        ],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": []
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "fieldwork_hours": 150,
+      "catalogue_exception_disposition": {
+        "RAM1000": "Historical alias."
+      },
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  },
+  {
+    "id": "central-science-agriculture",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Agricultural Technology",
+    "name_th": "เทคโนโลยีการเกษตร",
+    "tracks": [
+      {
+        "id": "plant",
+        "name": "Plant Production",
+        "source_readiness": "ready"
+      },
+      {
+        "id": "animal",
+        "name": "Animal Production",
+        "source_readiness": "review_needed",
+        "note": "Plan ATF3205 contradicts required ATH3205; current official textbook record supports ATH3205."
+      },
+      {
+        "id": "pests",
+        "name": "Pest Management",
+        "source_readiness": "review_needed",
+        "note": "Plan uses Plant ATF capstone codes where Pest requirement list specifies ATM codes."
+      }
+    ],
+    "total_credits": 125,
+    "cohort": {
+      "admission_year_be": 2569,
+      "curriculum_revision_be": 2565,
+      "scope": "Curriculum revised 2565, included in official 2569 guide for new entrants.",
+      "older_cohorts": "Not certified by this audit."
+    },
+    "plan_pages": {
+      "pdf": [
+        16,
+        17,
+        18
+      ],
+      "printed": [
+        368,
+        369,
+        370
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "printed": [
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "pdf_pages_visually_checked": [
+        16,
+        17,
+        18,
+        20,
+        79,
+        82
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "review_needed",
+    "data_ready_reason": "All three 125-credit tracks have full requirement/choice lists; Plant Production is source-ready. Animal and Pest recommended plans contain wrong-track course codes needing a reviewed resolution before publication as official templates.",
+    "missing_data": [
+      {
+        "code": "ATF3205 / ATH3205",
+        "issue": "Animal plan p17 prints ATF3205 for Poultry Farm Management; Animal requirements p79 specify ATH3205. Official RU textbook record independently confirms ATH3205 and Thai title.",
+        "pages": [
+          17,
+          79
+        ],
+        "needed": "Review and approve the source-backed correction to ATH3205 in the published plan; retain original discrepancy."
+      },
+      {
+        "code": "ATF4909, ATF4908/ATF4910 versus ATM4909, ATM4908/ATM4910",
+        "issue": "Pest plan p18 prints Plant seminar/project/practicum codes; Pest requirements p79 and consent table p82 specify ATM codes.",
+        "pages": [
+          18,
+          79,
+          82
+        ],
+        "needed": "Resolve and document Pest plan substitution to the proper ATM capstone group before publishing the plan."
+      }
+    ],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Expose Plant, Animal and Pest as tracks within one programme; track major is 31 credits, including seminar 1 and a choose-one project/practicum 3.",
+      "Keep track-specific 15-credit elective prefixes: Plant/Pest ATF/ATM/ATS; Animal ATH/ATS.",
+      "ATS4901/4902 and ATS4911/4912 use paired corequisites and 80-earned-credit or approval conditions. Preserve conditional internship eligibility and instructor consent."
+    ],
+    "course_codes_checked": [
+      "ATF2003",
+      "ATF2503",
+      "ATF3004",
+      "ATF3005",
+      "ATF3006",
+      "ATF3205",
+      "ATF3304",
+      "ATF3403",
+      "ATF3404",
+      "ATF3503",
+      "ATF3504",
+      "ATF3505",
+      "ATF3506",
+      "ATF3507",
+      "ATF4303",
+      "ATF4306",
+      "ATF4403",
+      "ATF4503",
+      "ATF4507",
+      "ATF4509",
+      "ATF4510",
+      "ATF4908",
+      "ATF4909",
+      "ATF4910",
+      "ATH2203",
+      "ATH2204",
+      "ATH2205",
+      "ATH3204",
+      "ATH3205",
+      "ATH3206",
+      "ATH3207",
+      "ATH3208",
+      "ATH3209",
+      "ATH3304",
+      "ATH3305",
+      "ATH4103",
+      "ATH4201",
+      "ATH4202",
+      "ATH4203",
+      "ATH4207",
+      "ATH4208",
+      "ATH4209",
+      "ATH4210",
+      "ATH4304",
+      "ATH4804",
+      "ATH4908",
+      "ATH4909",
+      "ATH4910",
+      "ATM2301",
+      "ATM3601",
+      "ATM3603",
+      "ATM3604",
+      "ATM3605",
+      "ATM3606",
+      "ATM3607",
+      "ATM3608",
+      "ATM3703",
+      "ATM3704",
+      "ATM4103",
+      "ATM4303",
+      "ATM4603",
+      "ATM4605",
+      "ATM4606",
+      "ATM4609",
+      "ATM4708",
+      "ATM4908",
+      "ATM4909",
+      "ATM4910",
+      "ATS1003",
+      "ATS1005",
+      "ATS2003",
+      "ATS2100",
+      "ATS2103",
+      "ATS2301",
+      "ATS2302",
+      "ATS2303",
+      "ATS2305",
+      "ATS3010",
+      "ATS3103",
+      "ATS3104",
+      "ATS3105",
+      "ATS3303",
+      "ATS3304",
+      "ATS3305",
+      "ATS3803",
+      "ATS3804",
+      "ATS3808",
+      "ATS4004",
+      "ATS4105",
+      "ATS4804",
+      "ATS4806",
+      "ATS4901",
+      "ATS4902",
+      "ATS4911",
+      "ATS4912",
+      "BIO1105",
+      "BIO1106",
+      "CMS1103",
+      "CMS1104",
+      "ENG2001",
+      "ENG3101",
+      "ENS3101",
+      "ENS3201",
+      "MTH1003",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SDM2002"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      },
+      {
+        "status": "new_official_internet_corroboration",
+        "finding": "RU textbook-production service lists ATH3205 การจัดการฟาร์มสัตว์ปีก (May 2568); supports requirements-list code over plan ATF3205.",
+        "source": "https://service.ru.ac.th/workstatus/work/show/id/2314.html"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          18,
+          20,
+          17,
+          21,
+          18,
+          16,
+          9,
+          6
+        ],
+        [
+          18,
+          20,
+          17,
+          21,
+          18,
+          16,
+          9,
+          6
+        ],
+        [
+          18,
+          20,
+          17,
+          21,
+          18,
+          16,
+          9,
+          6
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "foreign_language": 3,
+          "science_mathematics": 18,
+          "agricultural_core": 22,
+          "track_required": 31,
+          "track_electives": 15,
+          "free": 6
+        },
+        {
+          "general_education": 30,
+          "foreign_language": 3,
+          "science_mathematics": 18,
+          "agricultural_core": 22,
+          "track_required": 31,
+          "track_electives": 15,
+          "free": 6
+        },
+        {
+          "general_education": 30,
+          "foreign_language": 3,
+          "science_mathematics": 18,
+          "agricultural_core": 22,
+          "track_required": 31,
+          "track_electives": 15,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 3,
+      "all_children_source_ready": false,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "ATF3205",
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [
+          "ATF3205"
+        ],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": []
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "catalogue_exception_disposition": {
+        "ATF3205": "Source plan conflict, not a newly discovered separate course; ATH3205 exists in requirements/catalogue and official textbook service.",
+        "RAM1000": "Historical alias."
+      },
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    },
+    "safe_to_add_now": "Plant Production full requirements and compliant plan; Animal/Pest requirement lists can be staged while discrepant recommended plan codes are reviewed."
+  },
+  {
+    "id": "central-science-cosmetics",
+    "campus": "central",
+    "faculty": "Science",
+    "name_en": "Cosmetic Chemistry and Natural Products",
+    "name_th": "เคมีเครื่องสำอางและผลิตภัณฑ์ธรรมชาติ",
+    "tracks": [
+      {
+        "id": "standard",
+        "name": "Cosmetic Chemistry and Natural Products",
+        "source_readiness": "ready"
+      }
+    ],
+    "total_credits": 127,
+    "cohort": {
+      "admission_year_be": 2569,
+      "admission_year_ce": 2026,
+      "scope": "New entrants under the official 2569 central admissions guide",
+      "older_cohorts": "Not certified by this audit; use a separate curriculum version."
+    },
+    "plan_pages": {
+      "pdf": [
+        19
+      ],
+      "printed": [
+        371
+      ]
+    },
+    "requirements_pages": {
+      "pdf": [
+        83,
+        84,
+        85,
+        86
+      ],
+      "printed": [
+        435,
+        436,
+        437,
+        438
+      ]
+    },
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt",
+    "evidence_checked": {
+      "original_pdf": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "text_pages_read": [
+        83,
+        84,
+        85,
+        86
+      ],
+      "pdf_pages_visually_checked": [
+        19,
+        20,
+        86
+      ],
+      "method": "Reviewed corrected full text, visually checked every recommended plan and relevant grouped/conditional rows in original PDF; cross-checked course references with combined ZIP catalogue and prior credit/name audit. PDF page numbers are one-based, printed page = PDF page + 352."
+    },
+    "source_readiness": "ready",
+    "data_ready_reason": "Complete 127-credit curriculum, variable course credits, 6-credit final practicum, prerequisite/corequisite/consent conditions and explicit 2569 admission restriction are present.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Import a versioned central-campus 2569 curriculum with provenance, requirement groups, approved alternatives and per-course credits; do not treat course presence in the catalogue as a completed degree plan.",
+      "Encode prerequisite AND/OR, corequisite and instructor-consent rules separately; verify a proposed semester schedule against those rules and the actual term offerings. A recommended curriculum plan does not prove future availability.",
+      "Scope to new 2569 entrants. Do not silently apply these rules to older cohorts or grant transfer-credit equivalence from parenthesised legacy codes.",
+      "Restrict the audited 2569 route to new entrants: original guide explicitly says this programme does not accept credit-transfer students in 2569 (pp19/86).",
+      "CCS4802 is a 6-credit final-semester occupational practicum; CCS4508 seminar is 1 credit, CCS4509 research project 2 with CR CCS4508, and elective CCS4501 requires instructor consent.",
+      "Keep 12-credit elective quota using supplied 2-credit courses; do not assume every elective is 3 credits."
+    ],
+    "course_codes_checked": [
+      "BIO1105",
+      "BIO1106",
+      "CCS1101",
+      "CCS2101",
+      "CCS2102",
+      "CCS2103",
+      "CCS2104",
+      "CCS2105",
+      "CCS2106",
+      "CCS2107",
+      "CCS2108",
+      "CCS2109",
+      "CCS2111",
+      "CCS2112",
+      "CCS3101",
+      "CCS3105",
+      "CCS3106",
+      "CCS3107",
+      "CCS3115",
+      "CCS4101",
+      "CCS4301",
+      "CCS4302",
+      "CCS4401",
+      "CCS4402",
+      "CCS4403",
+      "CCS4404",
+      "CCS4406",
+      "CCS4407",
+      "CCS4501",
+      "CCS4508",
+      "CCS4509",
+      "CCS4802",
+      "CMS1103",
+      "CMS1104",
+      "ENS3101",
+      "MIC2101",
+      "MTH1101",
+      "PHY1105",
+      "PHY1106",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SCI3001"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "status": "prior_staged_not_live_assertion",
+        "finding": "Prior internet review recovered RAM1000 Morality and Knowledge; current guide explicitly identifies RAM1301 (RAM1000). Treat RAM1000 as a historical alias, not an additional compulsory course.",
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv"
+      },
+      {
+        "status": "reverified_this_audit",
+        "finding": "Official 2569 science PDF downloaded successfully and byte-for-byte matches prior research copy (19,608,554 bytes; SHA256 ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e).",
+        "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf"
+      }
+    ],
+    "checks": {
+      "degree_total_matches_semester_plan": true,
+      "semester_credit_totals": [
+        [
+          21,
+          15,
+          22,
+          15,
+          20,
+          17,
+          11,
+          6
+        ]
+      ],
+      "category_totals": [
+        {
+          "general_education": 30,
+          "core": 18,
+          "required_major": 55,
+          "major_electives": 12,
+          "professional_practicum": 6,
+          "free": 6
+        }
+      ],
+      "category_total_matches_degree": true,
+      "child_track_count": 1,
+      "all_children_source_ready": true,
+      "catalogue_crosscheck_raw": {
+        "missing_catalogue_codes": [
+          "RAM1000"
+        ],
+        "plan_codes_not_in_requirements": [],
+        "credits_recovered": [],
+        "blank_credits_remaining": [],
+        "staged_names": [
+          "RAM1000"
+        ],
+        "name_review": []
+      },
+      "catalogue_crosscheck_caution": "Raw regex differences include aliases, placeholders and PR-appendix-only codes; they are not all missing current courses. Specific conclusions below supersede raw differences.",
+      "admissions_restriction": "No credit-transfer students accepted in academic year 2569, explicit source pp19/86.",
+      "credit_quota_interpretation": "Published minimum degree total. Some student choices can exceed minimum; do not truncate a chosen minor or approved courses to force an exact total."
+    }
+  }
+]

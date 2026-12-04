@@ -1,0 +1,13 @@
+{
+  "issue_records": 2172,
+  "categories": {
+    "offering_title": 77,
+    "catalogue_title": 4,
+    "credit": 1,
+    "missing_thai_name": 581,
+    "source_catalogue_flag": 1481,
+    "curriculum": 3,
+    "regional": 25
+  },
+  "note": "Counts are issues, not distinct courses. Field queues and original catalogue flags overlap; regional includes resolved exclusions for audit history."
+}

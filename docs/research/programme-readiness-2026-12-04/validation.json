@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "programmes": 59,
+  "central": 55,
+  "regional": 4,
+  "already_live": 10,
+  "ready_to_build": 41,
+  "needs_clarification": 8,
+  "missing_whole_source": 0,
+  "matched_new_pdfs": 11,
+  "matched_pdf_pages": 716,
+  "all_ready_rows_have_no_source_blockers": true,
+  "all_review_rows_have_specific_questions": true,
+  "all_rows_have_source_pages_and_durable_download_paths": true,
+  "independent_reviews": "Faculty counts, child-track status and root BBA/regional arithmetic independently cross-checked by agents. Regional minor placeholder wording corrected after review.",
+  "workbook_formula_check": "passed",
+  "workbook_style_check": "passed",
+  "workbook_cached_formula_errors": 0,
+  "application_code_or_db_changed": false
+}

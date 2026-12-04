@@ -969,3 +969,20 @@ truth. The owner's guide: `docs/APPLE_SIGN_IN.md`; the apps: `docs/IOS_APP.md`, 
 - **Inside the apps** (D20, D28, D27). `inNativeApp()` gives a compact sign-in (no front page), hides the lecture-collector bookmark and transcript import, Print and "save as text"; `nativePlatform() === "ios"` hides the study-plan `.ics`; four texts are reworded so no app string (`i18n.tsx`) shown in the apps says beta, trial, browser, Safari or Home Screen; the legal texts in `client/src/legal/`, which the apps show in `LegalSheet`, are not checked (the privacy text still says "trial" and "browser": policy Q8/P7, `docs/OPEN_ITEMS.md`). The Apple button is Apple's white style in every theme, under Google's, the same size.
 - **The native plugin** (2.5). `AppAppleSignIn` (`native/ios/App/App/AppAppleSignIn.swift`, registered in `MainViewController.capacitorDidLoad()`): `start({ nonce }) → { identityToken, authorizationCode }`, scope `.email` only, never reads a name or email from the credential; rejects `CANCELLED`, `BUSY` or `FAILED`. Entitlement `com.apple.developer.applesignin` in `App.entitlements`. The page picks native (plugin present and `apple.native`), the sign-in sheet (`AppSignIn` with `/api/auth/apple?app=`: older iPhone builds and the Android app's Custom Tab, D12) or the web flow (`appleMode()` in `client/src/appleSignIn.ts`). `native/scripts/testflight.sh --app-store` exports with `ExportOptions-AppStore.plist`; the default stays internal-only (D25).
 - **Tests.** Server: `appleId.test.ts`, `appleSignIn.test.ts`, `reviewLogin.test.ts`, `aiReports.test.ts`, `storePublic.test.ts` (with `helpers/appleFake.ts`: stand-ins for Apple's keys, token and revoke endpoints). Client and pages, read statically: `storeClient.test.ts`, `supportPage.test.ts`. iOS project: `iosStore.test.ts`. Store texts: `storeListing.test.ts` (`native/ios/store/APP_STORE.md`). Not tested by anyone: Apple's real servers, a device, a real Custom Tab, App Review.
+
+
+## เฟส 82 — เพิ่มหลักสูตรรามที่ตรวจสอบแล้ว 41 หลักสูตร
+
+เลือกได้รวม 51 หลักสูตร: ส่วนกลาง 47 และส่วนภูมิภาค 4 โดยหลักสูตรบริหารธุรกิจเดิม 10 หลักสูตรยังใช้ข้อมูลเดิม เพิ่มเฉพาะ 41 หลักสูตรที่ผ่านการตรวจเอกสารแล้ว ส่วนอีก 8 หลักสูตรยังรอแก้ข้อขัดแย้งในแหล่งข้อมูล
+
+ข้อมูลใหม่อยู่ใน `server/data/curricula/` แยกหลักสูตร แผนการเรียน วิชาโท และเงื่อนไขรายวิชา พร้อมลิงก์และเลขหน้าเอกสาร ใช้ `scripts/curriculum-build/` ตรวจและสร้าง migration071; migration070 เพิ่มตารางข้อมูลสาธารณะและช่องเก็บตัวเลือกหลักสูตรในโปรไฟล์ ไม่เปลี่ยนเกรด โน้ต หรือรายการลงทะเบียนของนักศึกษา
+
+ตัววางแผนใหม่อยู่ใน `server/src/curriculum/` ใช้หน่วยกิตจริง รวมวิชา0หน่วยกิตที่ต้องผ่าน วิชาก่อนเรียน/เรียนร่วม จำนวนวิชาขั้นต่ำ วิชาโทที่เติมหน่วยกิตในสาขาเดียวกัน และฝึกงานที่ต้องได้รับอนุมัติ วิชาเดียวไม่นับซ้ำสองหมวด ระบบถามให้เลือกแผน วิชาโท หรือชุดภาษาก่อน ไม่เลือกแทนนักศึกษา และไม่อนุญาตให้ติ๊กข้ามข้อขัดแย้งในเอกสาร
+
+เกณฑ์จบตรวจครบทุกหมวดและกิจกรรมบังคับ ไม่ดูเฉพาะยอดหน่วยกิต เสนอได้ไม่เกิน22หน่วยกิตในเทอมปกติและ9ในฤดูร้อน วิชาที่มหาวิทยาลัยกำหนดให้เรียนฤดูร้อนยังคงอยู่ฤดูร้อน แผนอนาคตระบุว่าต้องรอยืนยันการเปิดสอน และการฝึกงานที่รออนุมัติแสดงเงื่อนไขไว้
+
+หน้าเลือกหลักสูตรและตั้งค่าเลือกส่วนกลาง/ภูมิภาคกับปีที่เข้าศึกษาได้ หน้าเส้นทางแสดงข้อกำหนดจริง แหล่งอ้างอิง และตัวเลือกวิชาที่ต้องการ การเปลี่ยนหลักสูตรเก็บผลการเรียนและวิชาที่ลงไว้ทั้งหมด แต่คำนวณว่าใช้กับหลักสูตรใหม่ได้อย่างไร
+
+`regional_term_offerings` เก็บตารางสอบภูมิภาค2/69 จำนวน206รายการจากคู่มือ `20261008_269PV_Manual.pdf` แยกจากส่วนกลาง วิชาเก่าบางรายการไม่มีหน่วยกิตที่ตรวจสอบแล้ว จึงเก็บวันสอบไว้โดยไม่สร้างหน่วยกิตขึ้นเอง วิชาที่จำเป็นต่อหลักสูตรใหม่ทั้งสี่มีข้อมูลครบ ตารางบรรยายภูมิภาคยังตรวจไม่ครบ จึงแสดงว่ายังไม่ยืนยัน แทนการใช้ตารางส่วนกลาง เวลาและวันe-Testingใช้ของส่วนที่นักศึกษาเลือก
+
+ตรวจการอัปเกรดฐานข้อมูลโดยเทียบหลักสูตรบริหารเดิม10หลักสูตรและสมาชิกวิชา819รายการ รวมทั้งผลการเรียน โน้ต และการลงทะเบียนก่อน/หลัง ตรวจแผนครบ58แผนและวิชาโทครบ50แบบ รวมถึงการไม่ซ้ำวิชา ขีดจำกัดหน่วยกิต และเงื่อนไขก่อนเรียน ใช้ฐานข้อมูลตัวอย่างในการทดสอบ ไม่ใช้ข้อมูลส่วนตัวจากระบบจริง

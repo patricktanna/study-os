@@ -1,0 +1,10 @@
+{
+  "original_flagged_rows": 1535,
+  "original_status_counts": {
+    "ดูหมายเหตุ": 343,
+    "ต้องตรวจกับ PDF": 1192
+  },
+  "resolved_structural_name_differences": 54,
+  "pending_reference_review": 1481,
+  "scope": "These are original catalogue flags; counts overlap the dedicated credit and parsing queues."
+}

@@ -1,0 +1,123 @@
+{
+  "checked_at_date": "2026-12-04",
+  "scope": "Only newly downloaded /Users/patricktanna/Downloads/วิทยาศาสตร์.pdf",
+  "result": "exact_match",
+  "method": "SHA256, byte length and PyMuPDF page count compared with previously audited official science PDF.",
+  "download": {
+    "path": "/Users/patricktanna/Downloads/วิทยาศาสตร์.pdf",
+    "exists": true,
+    "bytes": 19608554,
+    "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+    "page_count": 103
+  },
+  "previously_audited_official_copy": {
+    "path": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+    "exists": true,
+    "bytes": 19608554,
+    "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+    "page_count": 103
+  },
+  "official_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+  "source_readiness_changes": false,
+  "reason": "The newly downloaded PDF is byte-for-byte identical to the official 2569 PDF already examined. It supplies no different rows or amendments that resolve the existing source conflicts.",
+  "unchanged_readiness": {
+    "ready_programmes": 9,
+    "review_needed_programmes": 4
+  },
+  "open_programme_questions": [
+    {
+      "id": "central-science-mathematics",
+      "name_en": "Mathematics",
+      "source_readiness": "review_needed",
+      "missing_data": [
+        {
+          "code": "MTH4607",
+          "issue": "Inline elective lists say MTH3608 OR MTH3610; dedicated prerequisite table says MTH3608 AND MTH3610.",
+          "pages": [
+            23,
+            26,
+            28,
+            29
+          ],
+          "needed": "Confirm which prerequisite logic governs 2569 entrants."
+        },
+        {
+          "code": "MTH3506",
+          "issue": "Inline lists specify MTH2106; prerequisite table specifies MTH1101.",
+          "pages": [
+            23,
+            28,
+            29
+          ],
+          "needed": "Confirm current prerequisite."
+        },
+        {
+          "code": "MTH3610",
+          "issue": "Plan A inline list specifies MTH2106; Plan B list and prerequisite table specify MTH2206.",
+          "pages": [
+            23,
+            26,
+            29
+          ],
+          "needed": "Confirm whether track-specific or erroneous."
+        }
+      ]
+    },
+    {
+      "id": "central-science-physics",
+      "name_en": "Physics",
+      "source_readiness": "review_needed",
+      "missing_data": [
+        {
+          "code": "PHY4401 / PHY2301",
+          "issue": "The current prerequisite table requires PHY2301 for elective PHY4401, but PHY2301 is absent from the current course roster and catalogue and remains unresolved in prior name research.",
+          "pages": [
+            45
+          ],
+          "needed": "Confirm the current equivalent, availability or applicable exemption for PHY2301; do not guess a replacement."
+        }
+      ]
+    },
+    {
+      "id": "central-science-food",
+      "name_en": "Food Technology",
+      "source_readiness": "review_needed",
+      "missing_data": [
+        {
+          "code": "FDT4905 / FDT3302",
+          "issue": "p63 requires FDT3302, FDT4902 and FDT4904 for mandatory research project FDT4905. FDT3302 is absent from current requirement/course lists; prior name research did not resolve it. Older official guides repeat the dependency but do not identify a current equivalent.",
+          "pages": [
+            63
+          ],
+          "needed": "Official confirmation of FDT3302 current equivalent, route or exemption for 2569 entrants."
+        }
+      ]
+    },
+    {
+      "id": "central-science-agriculture",
+      "name_en": "Agricultural Technology",
+      "source_readiness": "review_needed",
+      "missing_data": [
+        {
+          "code": "ATF3205 / ATH3205",
+          "issue": "Animal plan p17 prints ATF3205 for Poultry Farm Management; Animal requirements p79 specify ATH3205. Official RU textbook record independently confirms ATH3205 and Thai title.",
+          "pages": [
+            17,
+            79
+          ],
+          "needed": "Review and approve the source-backed correction to ATH3205 in the published plan; retain original discrepancy."
+        },
+        {
+          "code": "ATF4909, ATF4908/ATF4910 versus ATM4909, ATM4908/ATM4910",
+          "issue": "Pest plan p18 prints Plant seminar/project/practicum codes; Pest requirements p79 and consent table p82 specify ATM codes.",
+          "pages": [
+            18,
+            79,
+            82
+          ],
+          "needed": "Resolve and document Pest plan substitution to the proper ATM capstone group before publishing the plan."
+        }
+      ]
+    }
+  ]
+}

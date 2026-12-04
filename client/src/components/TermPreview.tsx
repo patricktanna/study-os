@@ -16,7 +16,7 @@ import { useT } from "../i18n.tsx";
 import { deleteJSON, getJSON, putJSON, type ApiError, type CalEvent } from "../api.ts";
 import { formatDate, timeRange } from "../format.ts";
 import { bangkokTime } from "../reminderAlerts.ts";
-import { EXAM_PERIODS, addDays, examFit, finalsInBusyTime, ownBusy, teachingSpanOf, termBoundsOf, weekFit, weekOf, type Commitment, type FitCourse } from "../termFit.ts";
+import { examPeriodsFor, addDays, examFit, finalsInBusyTime, ownBusy, teachingSpanOf, termBoundsOf, weekFit, weekOf, type Commitment, type FitCourse } from "../termFit.ts";
 import { blocksByDay, busyBetween, chosenSource, prepareGoogle, reconnectGoogle, CHANGED as BUSY_CHANGED, type BusyResult } from "../busyTimes.ts";
 import TimeGrid from "./TimeGrid.tsx";
 import { DotMark, MarkKey, SlotMarks } from "./Calendar.tsx";
@@ -36,11 +36,13 @@ export function RuLink({ href, children }: { href: string; children: React.React
 }
 
 export type ExamWindows = {
+  campus?: "central" | "regional";
+  lecture_status?: string;
   term_start: string | null;
   finals: { from: string; to: string } | null;
   etesting: {
     registration_start: string; registration_end: string; registration_opens: string | null; registration_closes: string | null;
-    exam_start: string; exam_end: string; central_closed: [string, string][];
+    exam_start: string; exam_end: string; central_closed: [string, string][]; exam_dates?: string[];
   } | null;
 };
 
@@ -136,7 +138,7 @@ function useSpan() {
  * One line under a list of courses: how the week and the finals look. A button opens the preview.
  */
 export function FitSummary({ courses, windows, onPreview }: { courses: FitCourse[]; windows: ExamWindows; onPreview: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const dates = useMemo(() => weekOf(firstWeek(windows)), [windows]);
   const commitments = useCommitments(dates);
   const busy = useBusy(dates);
@@ -145,7 +147,7 @@ export function FitSummary({ courses, windows, onPreview }: { courses: FitCourse
   if (courses.length === 0) return null;
   const etOver = etRegistrationOver(windows.etesting);
   const parts = [
-    t("fit.classDays", { n: week.classDays, h: week.hours }),
+    windows.lecture_status && windows.lecture_status !== "verified" ? (lang === "th" ? "ตารางบรรยายยังไม่ยืนยัน" : "Lecture timetable awaiting verification") : t("fit.classDays", { n: week.classDays, h: week.hours }),
     week.overlaps.length ? t("fit.overlaps", { n: week.overlaps.length }) : "",
     t("fit.examDays", { n: exams.examDays }),
     exams.clashes.length ? t("fit.clashes", { n: exams.clashes.length }) : "",
@@ -388,7 +390,7 @@ function MonthView({ courses, windows, month, onMonth, onPickDay }: {
     return out;
   }, [exams, commitments, busy.byDay]);
   const et = windows.etesting;
-  const etClosed = (iso: string) => !!et && et.central_closed.some(([a, b]) => iso >= a && iso <= b);
+  const etClosed = (iso: string) => !!et && (et.exam_dates ? !et.exam_dates.includes(iso) : et.central_closed.some(([a, b]) => iso >= a && iso <= b));
   const overlapDays = new Set(week.overlaps.map((o) => o.date));
   // The months the term runs across: from its first calendar item to its last (termBounds).
   const bounds = termBounds(windows);
@@ -540,6 +542,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
           </button>
         </div>
 
+        {windows.lecture_status && windows.lecture_status !== "verified" && <p className="mx-5 mt-3 text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "ตารางบรรยายส่วนภูมิภาคยังไม่ยืนยัน จึงยังสรุปวันเรียนหรือเวลาที่ชนกันไม่ได้" : "The regional lecture timetable is awaiting verification, so class days and timetable clashes cannot yet be confirmed."}</p>}
         <div className="mx-5 mt-3 grid grid-cols-3 gap-1 rounded-xl p-1" role="tablist" style={{ backgroundColor: "var(--bg-base)" }}>
           {(["week", "month", "exams"] as const).map((id) => (
             <button
@@ -574,7 +577,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
                 <button onClick={() => { setDay(null); setAnchor(addDays(dates[0], 7)); }} disabled={!!bounds.to && dates[6] >= bounds.to} aria-label={t("fit.nextWeek")} className="w-11 h-11 rounded-full flex items-center justify-center disabled:opacity-30" style={{ color: "var(--text-secondary)" }}>›</button>
               </div>
               <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-                {t("fit.classDays", { n: week.classDays, h: week.hours })}
+                {windows.lecture_status && windows.lecture_status !== "verified" ? (lang === "th" ? "ตารางบรรยายยังไม่ยืนยัน" : "Lecture timetable awaiting verification") : t("fit.classDays", { n: week.classDays, h: week.hours })}
                 {commitments && ` · ${t("fit.yourItems", { n: week.days.reduce((n, d) => n + d.commitments.length, 0) })}`}
               </p>
               {/* Every overlap in words: on a phone the week grid shows one item per column. */}
@@ -588,7 +591,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
                   <li className="text-xs pt-1" style={{ color: "var(--text-secondary)" }}>{t("fit.overlapHint")}</li>
                 </ul>
               ) : (
-                courses.length > 0 && commitments && <p className="text-sm" style={{ color: "var(--success)" }}>{t("fit.noOverlaps")}</p>
+                ( !windows.lecture_status || windows.lecture_status === "verified") && courses.length > 0 && commitments && <p className="text-sm" style={{ color: "var(--success)" }}>{t("fit.noOverlaps")}</p>
               )}
               <BusyNote busy={busy} />
               {week.sectioned.map((s) => (
@@ -621,7 +624,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
                 <span className="inline-flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ backgroundColor: "var(--danger)" }} />{t("fit.legendProblem")}</span>
               </p>
               <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-                A {timeRange(EXAM_PERIODS.A[0], EXAM_PERIODS.A[1])} · B {timeRange(EXAM_PERIODS.B[0], EXAM_PERIODS.B[1])}
+                A {timeRange(examPeriodsFor(windows.campus).A[0], examPeriodsFor(windows.campus).A[1])} · B {timeRange(examPeriodsFor(windows.campus).B[0], examPeriodsFor(windows.campus).B[1])}
               </p>
               {/* Rooms and seats are given in her own timetable at the university, about a week before. */}
               <RuLink href={RU_LINKS.EXAM_TIMETABLE}>{t("link.examTimetable")}</RuLink>
@@ -654,6 +657,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
                 )}
               </ul>
               {exams.facultySet.length > 0 && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("fit.facultySet", { codes: exams.facultySet.join(", ") })}</p>}
+              {exams.dateToConfirm.length > 0 && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "ยังไม่ประกาศวันสอบ: " : "Exam date to confirm: "}{exams.dateToConfirm.join(", ")}</p>}
               {exams.noFinal.length > 0 && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("fit.noFinal", { codes: exams.noFinal.join(", ") })}</p>}
 
               {/* e-Testing: optional, shown quietly after the finals. */}
@@ -665,6 +669,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
                       reg: span(et.registration_start, et.registration_end),
                       exams: span(et.exam_start, et.exam_end),
                     })}
+                    {et.exam_dates && ` ${lang === "th" ? "เฉพาะวันที่ประกาศ " + et.exam_dates.length + " วัน" : "Only the " + et.exam_dates.length + " published dates"}`}
                     {et.central_closed.length > 0 && ` ${t("fit.etClosed", { days: et.central_closed.map(([a, b]) => span(a, b)).join(", ") })}`}
                   </p>
                   {exams.etesting.length === 0 && <p>{t("fit.etNone")}</p>}

@@ -1,0 +1,1420 @@
+{
+  "minors": 50,
+  "regionalCatalogue": {
+    "term": "2/69",
+    "codes": 206,
+    "source": "server/migrations/071_ready_programmes_2569.sql",
+    "access": "public source file"
+  },
+  "planScenario": {
+    "currentTerm": "2/69",
+    "firstTerm": "1/70",
+    "summers": true,
+    "maxPerTerm": 22,
+    "approvals": [],
+    "futureConsent": "conditional"
+  },
+  "results": [
+    {
+      "minor": "education-foundation",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "education-foundation"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 6,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 329
+      }
+    },
+    {
+      "minor": "education-administration",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "education-administration"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 3,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 279
+      }
+    },
+    {
+      "minor": "education-digital-24",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "education-digital-24"
+      },
+      "requiredMinorCredits": 24,
+      "allocatedMinorCredits": 24,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "1/73",
+        "terms": 7,
+        "requiredCredits": 132,
+        "scheduledCredits": 134,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 295
+      }
+    },
+    {
+      "minor": "education-digital-21",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "education-digital-21"
+      },
+      "requiredMinorCredits": 21,
+      "allocatedMinorCredits": 21,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 129,
+        "scheduledCredits": 131,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 281
+      }
+    },
+    {
+      "minor": "education-digital-18",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "education-digital-18"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 281
+      }
+    },
+    {
+      "minor": "education-psychology",
+      "homeProgramme": "hum-thai",
+      "track": "standard",
+      "selections": {
+        "minor": "education-psychology"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 2,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 132,
+        "scheduledCredits": 132,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 332
+      }
+    },
+    {
+      "minor": "education-geography",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "education-geography"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 2,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 300
+      }
+    },
+    {
+      "minor": "education-home",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "education-home"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 2,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 288
+      }
+    },
+    {
+      "minor": "education-measurement",
+      "homeProgramme": "hum-thai",
+      "track": "standard",
+      "selections": {
+        "minor": "education-measurement"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 132,
+        "scheduledCredits": 132,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 295
+      }
+    },
+    {
+      "minor": "hum-minor-english",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-english"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 291
+      }
+    },
+    {
+      "minor": "hum-minor-thai",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-thai"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 295
+      }
+    },
+    {
+      "minor": "hum-minor-pali-sanskrit-hindi",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-pali-sanskrit-hindi"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 293
+      }
+    },
+    {
+      "minor": "hum-minor-malay",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-malay"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 286
+      }
+    },
+    {
+      "minor": "hum-minor-japanese",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-japanese"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 306
+      }
+    },
+    {
+      "minor": "hum-minor-arabic",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-arabic"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 290
+      }
+    },
+    {
+      "minor": "hum-minor-french",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-french"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 299
+      }
+    },
+    {
+      "minor": "hum-minor-german",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-german"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 296
+      }
+    },
+    {
+      "minor": "hum-minor-spanish",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-spanish"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 295
+      }
+    },
+    {
+      "minor": "hum-minor-russian",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-russian"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 296
+      }
+    },
+    {
+      "minor": "hum-minor-greek",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-greek"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 2,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 290
+      }
+    },
+    {
+      "minor": "hum-minor-chinese",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-chinese"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 290
+      }
+    },
+    {
+      "minor": "hum-minor-folklore",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-folklore"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 290
+      }
+    },
+    {
+      "minor": "hum-minor-library",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-library"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 297
+      }
+    },
+    {
+      "minor": "hum-minor-philosophy",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-philosophy"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 295
+      }
+    },
+    {
+      "minor": "hum-minor-history",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 296
+      }
+    },
+    {
+      "minor": "hum-minor-history-tourism",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-history-tourism"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 290
+      }
+    },
+    {
+      "minor": "hum-minor-sociology",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-sociology"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 297
+      }
+    },
+    {
+      "minor": "hum-minor-culture-tourism",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-culture-tourism"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 291
+      }
+    },
+    {
+      "minor": "hum-minor-myanmar",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hum-minor-myanmar"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 285
+      }
+    },
+    {
+      "minor": "hrd-minor-development",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "hrd-minor-development"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 289
+      }
+    },
+    {
+      "minor": "mass-minor-communication",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "mass-minor-communication"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 304
+      }
+    },
+    {
+      "minor": "pol-minor-political-science",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "pol-minor-political-science"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 291
+      }
+    },
+    {
+      "minor": "eco-minor-economics",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "eco-minor-economics"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 2,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 126,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 162
+      }
+    },
+    {
+      "minor": "law-minor-humanities-fallback",
+      "homeProgramme": "hum-thai",
+      "track": "standard",
+      "selections": {
+        "minor": "law-minor-humanities-fallback"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "1/73",
+        "terms": 7,
+        "requiredCredits": 132,
+        "scheduledCredits": 135,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 337
+      }
+    },
+    {
+      "minor": "bus-minor-management",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-management"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 296
+      }
+    },
+    {
+      "minor": "bus-minor-finance",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-finance"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 289
+      }
+    },
+    {
+      "minor": "bus-minor-marketing",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-marketing"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 295
+      }
+    },
+    {
+      "minor": "bus-minor-digital",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-digital"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 287
+      }
+    },
+    {
+      "minor": "bus-minor-tourism",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-tourism"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 293
+      }
+    },
+    {
+      "minor": "bus-minor-hrm",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 298
+      }
+    },
+    {
+      "minor": "bus-minor-international",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-international"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 2,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 297
+      }
+    },
+    {
+      "minor": "bus-minor-logistics",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-logistics"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 289
+      }
+    },
+    {
+      "minor": "bus-minor-accounting",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 290
+      }
+    },
+    {
+      "minor": "reg-minor-law",
+      "homeProgramme": "reg-cdm",
+      "track": "standard",
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "requiredMinorCredits": 15,
+      "allocatedMinorCredits": 15,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 28
+      }
+    },
+    {
+      "minor": "reg-minor-mgt",
+      "homeProgramme": "reg-cdm",
+      "track": "standard",
+      "selections": {
+        "minor": "reg-minor-mgt"
+      },
+      "requiredMinorCredits": 15,
+      "allocatedMinorCredits": 15,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 127,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 21
+      }
+    },
+    {
+      "minor": "reg-minor-pol",
+      "homeProgramme": "reg-cdm",
+      "track": "standard",
+      "selections": {
+        "minor": "reg-minor-pol"
+      },
+      "requiredMinorCredits": 15,
+      "allocatedMinorCredits": 15,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 127,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 19
+      }
+    },
+    {
+      "minor": "sci-mathematics",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "sci-mathematics"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 308
+      }
+    },
+    {
+      "minor": "sci-statistics",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "sci-statistics",
+        "minor/sci-statistics/stats-minor-elective": "sta"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 293
+      }
+    },
+    {
+      "minor": "sci-computer-science",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "sci-computer-science"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 126,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 156
+      }
+    },
+    {
+      "minor": "sci-agricultural-technology",
+      "homeProgramme": "central-education-measurement",
+      "track": "standard",
+      "selections": {
+        "minor": "sci-agricultural-technology"
+      },
+      "requiredMinorCredits": 18,
+      "allocatedMinorCredits": 18,
+      "minorComplete": true,
+      "wholeProgrammeComplete": true,
+      "noDoubleCounting": true,
+      "ms": 1,
+      "issues": [],
+      "plan": {
+        "finishTerm": "2/72",
+        "terms": 6,
+        "requiredCredits": 126,
+        "scheduledCredits": 128,
+        "complete": true,
+        "noDoubleCounting": true,
+        "unplaced": [],
+        "termEligibilityIssues": [],
+        "conditional": [],
+        "extraCourses": [],
+        "ms": 287
+      }
+    }
+  ]
+}

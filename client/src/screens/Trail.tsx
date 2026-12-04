@@ -16,8 +16,9 @@ import Icon from "../components/Icon.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import TermPreview, { FitSummary, RuLink, etRegistrationOver, type ExamWindows } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
+import CurriculumControls, { CurriculumProgress, ProgrammeSettings, curriculumCategory, type CurriculumView } from "../components/CurriculumControls.tsx";
 
-type Category = "GE" | "CORE" | "MAJOR_REQ" | "MAJOR_ELEC" | "FREE";
+type Category = "GE" | "CORE" | "PROFESSIONAL" | "MAJOR_REQ" | "MAJOR_ELEC" | "MINOR" | "FACULTY_ELEC" | "FREE" | "NON_CREDIT";
 type Item = {
   type: "course" | "choice" | "free";
   code: string | null;
@@ -27,12 +28,17 @@ type Item = {
   label?: string;
   offered: number | null;
   of: number;
+  conditions?: string[];
+  confirmed?: boolean;
+  extra?: boolean;
+  requirementId?: string;
 };
 type Term = { term: string; kind: "1" | "2" | "S"; max: number; credits: number; items: Item[] };
 type TrailData =
-  | { available: false }
+  | { available: false; curriculum?: CurriculumView | null }
   | {
       available: true;
+      curriculum?: CurriculumView | null;
       currentTerm: string;
       goal: { target: string; summers: boolean; maxPerTerm: number; isDefault: boolean };
       targets: string[];
@@ -45,8 +51,11 @@ type TrailData =
         credits: { total: number; done: number; thisTerm: number; left: number };
         pace: number;
         terms: Term[];
-        unplaced: { code: string | null; category: Category }[];
+        unplaced: { code: string | null; category: Category; label?: string; details?: string[]; reason?: string }[];
         recorded: Record<"1" | "2" | "S", number>;
+        conditional?: string[];
+        requirementsComplete?: boolean;
+        mandatorySummer?: boolean;
       };
       names: { code: string; name_th: string; name_en: string | null }[];
       history: string[];
@@ -81,6 +90,7 @@ export default function Trail() {
   const [data, setData] = useState<TrailData | null>(null);
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [curriculumSaving, setCurriculumSaving] = useState(false);
   // A goal change shows at once (the switch moves, the menu shows the new choice) while the plan
   // is worked out again; a save that fails is said in the goal card and the old goal comes back.
   const [pendingGoal, setPendingGoal] = useState<Partial<{ target: string; summers: boolean; maxPerTerm: number }> | null>(null);
@@ -98,6 +108,7 @@ export default function Trail() {
   const [dropped, setDropped] = useState<Record<string, NowCourse>>({});
   // A save that failed: said inside the card, not by blanking the whole screen.
   const [tickFailed, setTickFailed] = useState(false);
+  const [choiceFailed, setChoiceFailed] = useState(false);
 
   // Every request for the plan takes a number; only the latest one's answer is shown, so a slow
   // answer can never put an older plan back on screen after a newer one. `inflight` is the newest
@@ -139,16 +150,30 @@ export default function Trail() {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
-        <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("trail.unavailable")}</p>
+        {data.curriculum ? <>
+          <CurriculumControls view={data.curriculum} onChanged={() => load()} />
+          <ProgrammeSettings showCurriculum={false} onSaved={() => load()} />
+        </> : <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("trail.unavailable")}</p>}
       </div>
     );
   }
 
   const { trail } = data;
+  const categoryName = (category: string) => data.curriculum ? curriculumCategory(category, lang) : t(`cat.${category}`);
+  const complete = data.curriculum ? trail.requirementsComplete === true : trail.credits.left === 0;
+  async function preferCourse(code: string, alternatives: string[]) {
+    if (!data?.available || !data.curriculum || saving || ticking || curriculumSaving) return;
+    setCurriculumSaving(true); setChoiceFailed(false);
+    const view = data.curriculum;
+    try {
+      await putJSON("/api/curriculum", { trackId: view.trackId, selections: view.selections, approvals: view.approvals, preferences: [...view.preferences.filter(c => !alternatives.includes(c) && c !== code), code] });
+      if (!(await load(true))) setChoiceFailed(true);
+    } catch { setChoiceFailed(true); } finally { setCurriculumSaving(false); }
+  }
   // What the controls show: the saved goal, with a change being saved on top.
   const goal = { ...data.goal, ...pendingGoal };
   async function setGoal(next: Partial<{ target: string; summers: boolean; maxPerTerm: number }>) {
-    if (!data || !data.available || saving || ticking) return;
+    if (!data || !data.available || saving || ticking || curriculumSaving) return;
     const n = ++latest.current;
     // A starting goal stays one when only the ceiling or summers change: the server works it out
     // again for them (null), instead of pinning a target she never chose.
@@ -175,7 +200,7 @@ export default function Trail() {
   }
   /** Tick or untick one of this term's courses: saved at once, and the plan re-made around it. */
   async function toggleThisTerm(code: string) {
-    if (!data || !data.available || ticking || saving) return;
+    if (!data || !data.available || ticking || saving || curriculumSaving) return;
     const mine = new Set(nowCourses.filter((c) => c.on).map((c) => c.code));
     const row = nowCourses.find((c) => c.code === code);
     const on = !mine.has(code);
@@ -199,7 +224,7 @@ export default function Trail() {
     }
   }
   // A goal change and a tick are never saved at the same time: each waits for the other.
-  const busy = saving || !!ticking;
+  const busy = saving || !!ticking || curriculumSaving;
   const listed = new Set(data.thisTerm.courses.map((c) => c.code));
   const nowCourses = [...data.thisTerm.courses, ...Object.values(dropped).filter((c) => !listed.has(c.code))]
     .sort((a, b) => a.code.localeCompare(b.code))
@@ -250,6 +275,8 @@ export default function Trail() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
+      {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
+      {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
 
       {/* The plan counts this term's courses as done: ask for them if they are not chosen. */}
       <ChooseCoursesCard onChanged={() => load()} onTrail />
@@ -309,7 +336,7 @@ export default function Trail() {
       <div className="space-y-4 transition-opacity" style={{ opacity: saving ? 0.55 : 1 }} aria-busy={saving}>
 
       {/* The verdict */}
-      {trail.credits.left === 0 ? (
+      {complete ? (
         <div className="rounded-xl px-4 py-3" style={{ backgroundColor: "var(--success-bg)", color: "var(--success)" }}>
           <p className="font-semibold">{t("trail.finished")}</p>
         </div>
@@ -343,6 +370,11 @@ export default function Trail() {
           )}
         </div>
       )}
+      {!!trail.conditional?.length && <div className="rounded-xl px-4 py-3 text-sm" style={{ backgroundColor: "var(--warning-bg, var(--bg-surface))", color: "var(--text-secondary)" }}>
+        <p className="font-medium">{lang === "th" ? "แผนนี้ยังขึ้นอยู่กับเงื่อนไขต่อไปนี้" : "This plan depends on these conditions"}</p>
+        <ul className="mt-2 list-disc pl-5 space-y-1">{trail.conditional.map(condition => <li key={condition}>{condition}</li>)}</ul>
+      </div>}
+      {trail.mandatorySummer && !goal.summers && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "แผนการเรียนทางการมีวิชาในภาคฤดูร้อน เปิดใช้ภาคฤดูร้อนเพื่อวางแผนตามนั้น" : "The official study plan includes summer study. Enable summer terms to include it."}</p>}
       {/* e-Testing: an extra, earlier chance at this term's finals. Quiet: one line, never above the verdict. */}
       {trail.credits.left > 0 && etOpen && etHere > 0 && (
         <p className="text-sm flex gap-2" style={{ color: "var(--text-secondary)" }}>
@@ -360,9 +392,13 @@ export default function Trail() {
       {trail.unplaced.length > 0 && (
         <div className="rounded-xl px-4 py-3 text-sm" style={{ backgroundColor: "var(--danger-bg)", color: "var(--danger)" }}>
           <p className="font-semibold">{t("trail.unplacedTitle")}</p>
-          <p className="mt-0.5">
-            {trail.unplaced.map((u) => u.code ?? t(`cat.${u.category}`)).join(", ")}. {t(data.goal.summers ? "trail.unplacedHint" : "trail.unplacedHintSummer")}
-          </p>
+          {data.curriculum ? <ul className="mt-2 space-y-2">{trail.unplaced.map((u, i) => <li key={`${u.code ?? u.category}-${i}`}>
+            <p>{u.code ?? u.label ?? categoryName(u.category)}</p>
+            {u.reason === "CHOOSE_REQUIREMENT" && <p className="text-xs">{lang === "th" ? "เลือกวิชาเอกหรือวิชาโทในส่วนหลักสูตรด้านบนก่อน" : "Choose the required track or minor above."}</p>}
+            {!!u.details?.length && <p className="text-xs mt-1">{u.details.join(" · ")}</p>}
+          </li>)}</ul> : <p className="mt-0.5">
+            {trail.unplaced.map((u) => u.code ?? categoryName(u.category)).join(", ")}. {t(data.goal.summers ? "trail.unplacedHint" : "trail.unplacedHintSummer")}
+          </p>}
         </div>
       )}
 
@@ -381,14 +417,14 @@ export default function Trail() {
         </button>
         {/* Passed credits in each part of the curriculum */}
         <div className="mt-4 space-y-2">
-          {data.categories.map((c) => (
+          {data.curriculum ? <CurriculumProgress view={data.curriculum} /> : data.categories.map((c) => (
             <div key={c.category}>
               <div className="flex justify-between text-xs" style={{ color: "var(--text-tertiary)" }}>
-                <span>{t(`cat.${c.category}`)}</span>
+                <span>{categoryName(c.category)}</span>
                 <span>{c.passed}/{c.required}</span>
               </div>
               <div className="h-1.5 rounded-full overflow-hidden mt-0.5" style={{ backgroundColor: "var(--border-light)" }}>
-                <div className="h-full rounded-full" style={{ width: `${Math.min((c.passed / c.required) * 100, 100)}%`, backgroundColor: "var(--success)" }} />
+                <div className="h-full rounded-full" style={{ width: `${c.required > 0 ? Math.min((c.passed / c.required) * 100, 100) : 0}%`, backgroundColor: "var(--success)" }} />
               </div>
             </div>
           ))}
@@ -443,7 +479,7 @@ export default function Trail() {
                         </span>
                       )}
                       <span>{t("trail.credits", { n: c.credits })}</span>
-                      {c.category && <span>· {t(`cat.${c.category}`)}</span>}
+                      {c.category && <span>· {categoryName(c.category)}</span>}
                     </span>
                   </span>
                 </button>
@@ -454,7 +490,7 @@ export default function Trail() {
         {placesNow.length > 0 && (
           <ul className="mt-3 space-y-1.5 text-sm" style={{ color: "var(--text-secondary)" }}>
             {placesNow.map((p, i) => (
-              <li key={i}>+ {t("trail.freeElective")} · {t(`cat.${p.category}`)} · {t("trail.credits", { n: p.credits })}</li>
+              <li key={i}>+ {p.label ?? t("trail.freeElective")} · {categoryName(p.category)} · {t("trail.credits", { n: p.credits })}</li>
             ))}
           </ul>
         )}
@@ -491,14 +527,16 @@ export default function Trail() {
                       {nameOf(item.code)}
                     </>
                   ) : (
-                    <span className="font-normal" style={{ color: "var(--text-secondary)" }}>{t("trail.freeElective")}</span>
+                    <span className="font-normal" style={{ color: "var(--text-secondary)" }}>{item.label ?? t("trail.freeElective")}</span>
                   )}
                 </div>
                 {/* Kept short: the category, whether it is hers to choose, and a warning only
                     when the course has NOT run in every recorded term of this kind. */}
                 <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
-                  {t(`cat.${item.category}`)}
-                  {item.type === "choice" && ` · ${t("trail.yourChoice")}`}
+                  {categoryName(item.category)}
+                  {data.curriculum && ` · ${t("trail.credits", { n: item.credits })}`}
+                  {item.extra && ` · ${lang === "th" ? "วิชาเพิ่มเติมตามบุพวิชา" : "Additional prerequisite course"}`}
+                  {item.type === "choice" && ` · ${data.curriculum ? (lang === "th" ? "วิชาที่แนะนำ เปลี่ยนได้" : "Suggested choice, changeable") : t("trail.yourChoice")}`}
                   {item.type === "free" && ` · ${t("trail.anyCourse")}`}
                   {/* A later term's e-Testing list is announced each term: say only what was offered before. */}
                   {item.code && data.etestingBefore?.[item.code] && ` · ${t("trail.etBefore", { term: termName(data.etestingBefore[item.code]) })}`}
@@ -509,6 +547,7 @@ export default function Trail() {
                     </span>
                   )}
                 </div>
+                {!!item.conditions?.length && <p className="text-xs mt-1" style={{ color: "var(--warning, var(--text-secondary))" }}>{item.conditions.join(" · ")}</p>}
                 {/* In a summer: how it ran last summer, for a guide to days and times (that summer's own list is not out yet). */}
                 {term.kind === "S" && item.code && data.lastSummer[item.code] && (() => {
                   const run = data.lastSummer[item.code];
@@ -529,7 +568,7 @@ export default function Trail() {
                     </summary>
                     <ul className="mt-1 space-y-1">
                       {item.alternatives!.map((code) => (
-                        <li key={code}><CourseChip code={code} className="mr-1.5" />{nameOf(code)}</li>
+                        <li key={code} className="flex flex-wrap items-center gap-1"><CourseChip code={code} className="mr-1.5" /><span className="flex-1">{nameOf(code)}</span>{data.curriculum && <button disabled={busy} onClick={() => preferCourse(code, [item.code ?? "", ...(item.alternatives ?? [])])} className="min-h-11 px-2 rounded-lg disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{lang === "th" ? "ต้องการวิชานี้" : "Prefer this course"}</button>}</li>
                       ))}
                     </ul>
                   </details>

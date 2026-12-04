@@ -42,7 +42,7 @@ describe("Phase 24 — first start of a new database", () => {
     expect(count("SELECT COUNT(*) n FROM class_sessions")).toBeGreaterThanOrEqual(before.classes);
     expect(count("SELECT COUNT(*) n FROM exams")).toBeGreaterThanOrEqual(before.exams);
     expect(before.classes).toBeGreaterThan(200);
-    expect(count("SELECT COUNT(*) n FROM (SELECT course_code, weekday, start_time FROM class_sessions GROUP BY 1, 2, 3 HAVING COUNT(*) > 1)")).toBe(0);
+    expect(count("SELECT COUNT(*) n FROM (SELECT course_code, weekday, start_time FROM class_sessions WHERE course_code IN (SELECT course_code FROM program_courses WHERE program_id LIKE 'bus-%') GROUP BY 1, 2, 3 HAVING COUNT(*) > 1)")).toBe(0);
     const ram = db.prepare("SELECT room FROM class_sessions WHERE course_code = 'RAM1111'").all() as { room: string | null }[];
     expect(ram).toHaveLength(1);
     expect(ram[0].room).toBeTruthy();

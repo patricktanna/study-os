@@ -26,7 +26,7 @@ beforeAll(() => {
 
 describe("the faculty's majors", () => {
   it("are the ten the chapter prints: eight B.B.A. majors of 132 credits and two B.Acc. of 129", () => {
-    const programs = db.prepare("SELECT id, degree, total_credits FROM programs ORDER BY id").all();
+    const programs = db.prepare("SELECT id, degree, total_credits FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central' ORDER BY id").all();
     expect(programs).toEqual([
       { id: "bus-acc", degree: "B.Acc", total_credits: 129 },
       { id: "bus-accfin", degree: "B.Acc", total_credits: 129 },
@@ -46,13 +46,13 @@ describe("the faculty's majors", () => {
     expect(required("bus-mkt")).toEqual({ GE: 30, CORE: 42, MAJOR_REQ: 33, MAJOR_ELEC: 21, FREE: 6 });
     expect(required("bus-tour")).toEqual({ GE: 30, CORE: 30, MAJOR_REQ: 36, MAJOR_ELEC: 30, FREE: 6 });
     expect(required("bus-acc")).toEqual({ GE: 30, CORE: 42, MAJOR_REQ: 42, MAJOR_ELEC: 9, FREE: 6 });
-    for (const p of db.prepare("SELECT id, total_credits FROM programs").all() as { id: string; total_credits: number }[]) {
+    for (const p of db.prepare("SELECT id, total_credits FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central'").all() as { id: string; total_credits: number }[]) {
       expect(Object.values(required(p.id)).reduce((a, b) => a + b, 0), p.id).toBe(p.total_credits);
     }
   });
 
   it("list, under 'core' and 'major required', exactly the credits required", () => {
-    for (const p of db.prepare("SELECT id FROM programs").all() as { id: string }[]) {
+    for (const p of db.prepare("SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central'").all() as { id: string }[]) {
       const need = required(p.id);
       expect(creditsOf(p.id, "CORE"), `${p.id} core`).toBe(need.CORE);
       expect(creditsOf(p.id, "MAJOR_REQ"), `${p.id} major required`).toBe(need.MAJOR_REQ);
@@ -74,24 +74,24 @@ describe("the faculty's majors", () => {
     const electives = listOf("bus-tour", "MAJOR_ELEC");
     expect(electives).toHaveLength(36);
     for (const code of ["HOT4304", "HOT4321", "HOT4327", "HOT2402", "HOT3401", "ENS3404"]) expect(electives).toContain(code);
-    for (const code of ["HOT2203", "HOT3207", "HOT4202"]) expect(count("SELECT COUNT(*) n FROM program_courses WHERE course_code = ?", code)).toBe(0);
+    for (const code of ["HOT2203", "HOT3207", "HOT4202"]) expect(count("SELECT COUNT(*) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central') AND course_code = ?", code)).toBe(0);
     expect(db.prepare("SELECT name_th, name_en, credits FROM courses WHERE code = 'HOT4327'").get()).toEqual({
       name_th: "ธุรกิจไมซ์", name_en: "MICE Business (Meetings, Incentives, Conventions and Exhibitions)", credits: 3,
     });
   });
 
   it("does not list as a major's course what is printed after 'free electives' (courses a student may NOT take)", () => {
-    for (const code of ["ACC1130", "MGT1001", "ECO1101", "ENG1001"]) expect(count("SELECT COUNT(*) n FROM program_courses WHERE course_code = ?", code)).toBe(0);
+    for (const code of ["ACC1130", "MGT1001", "ECO1101", "ENG1001"]) expect(count("SELECT COUNT(*) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central') AND course_code = ?", code)).toBe(0);
     // the seeded student's own free elective is not part of Marketing's list
     expect(count("SELECT COUNT(*) n FROM program_courses WHERE program_id = 'bus-mkt' AND course_code = 'FIN4319'")).toBe(0);
-    expect(count("SELECT COUNT(*) n FROM program_courses WHERE category = 'FREE'")).toBe(0);
+    expect(count("SELECT COUNT(*) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central') AND category = 'FREE'")).toBe(0);
   });
 
   it("leaves no placement pointing at a missing course, and no course without a name", () => {
     expect(count("SELECT COUNT(*) n FROM program_courses WHERE course_code NOT IN (SELECT code FROM courses)")).toBe(0);
     expect(count("SELECT COUNT(*) n FROM courses WHERE name_th IS NULL OR name_th = ''")).toBe(0);
-    expect(count("SELECT COUNT(*) n FROM program_courses")).toBe(819);
-    expect(count("SELECT COUNT(DISTINCT course_code) n FROM program_courses")).toBe(322);
+    expect(count("SELECT COUNT(*) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central')")).toBe(819);
+    expect(count("SELECT COUNT(DISTINCT course_code) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central')")).toBe(322);
   });
 });
 

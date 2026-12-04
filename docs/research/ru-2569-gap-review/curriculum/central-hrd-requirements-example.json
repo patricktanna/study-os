@@ -1,0 +1,1139 @@
+{
+  "scope": "Feasibility example; degree requirements constructed, full semester placement deliberately not guessed from interleaved text.",
+  "program": "central-hrd-2569",
+  "degree": "BA Human Resource Development",
+  "curriculum_year_be": 2569,
+  "entry_cohort_from": null,
+  "total_credits": 126,
+  "requirements": {
+    "GE": 30,
+    "MAJOR_REQ": 60,
+    "MAJOR_ELEC": 12,
+    "MINOR": 18,
+    "FREE": 6
+  },
+  "fixed_GE_courses": [
+    "RAM1111",
+    "RAM1301"
+  ],
+  "choice_groups": [
+    {
+      "group_id": "GE_THAI",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1101",
+        "RAM1102",
+        "RAM1103"
+      ],
+      "source_pdf_page": 3,
+      "review_status": "source_text_read",
+      "warning": null
+    },
+    {
+      "group_id": "GE_FOREIGN_CULTURE",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1112",
+        "RAM1113",
+        "RAM1114",
+        "RAM1115",
+        "RAM1116",
+        "RAM1117",
+        "RAM1118",
+        "RAM1119",
+        "RAM1121",
+        "RAM1122",
+        "RAM1123",
+        "RAM1124",
+        "RAM1125",
+        "RAM1126",
+        "RAM1127",
+        "RAM1128"
+      ],
+      "source_pdf_page": 3,
+      "review_status": "source_text_read",
+      "warning": null
+    },
+    {
+      "group_id": "GE_TECHNOLOGY",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1131",
+        "RAM1132"
+      ],
+      "source_pdf_page": 4,
+      "review_status": "source_text_read",
+      "warning": null
+    },
+    {
+      "group_id": "GE_ADAPTATION",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1141",
+        "RAM1142",
+        "RAM1143"
+      ],
+      "source_pdf_page": 4,
+      "review_status": "source_text_read",
+      "warning": null
+    },
+    {
+      "group_id": "GE_THINKING",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1201",
+        "RAM1202",
+        "RAM1203",
+        "RAM1204"
+      ],
+      "source_pdf_page": 4,
+      "review_status": "source_text_read",
+      "warning": "GE_THINKING course-code/name positions are interleaved in text; membership read from heading/block; names must come from independently matched catalog."
+    },
+    {
+      "group_id": "GE_ENTREPRENEURSHIP",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1211",
+        "RAM1212",
+        "RAM1213",
+        "RAM1214",
+        "RAM1215"
+      ],
+      "source_pdf_page": 4,
+      "review_status": "source_text_read",
+      "warning": null
+    },
+    {
+      "group_id": "GE_CITIZENSHIP",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1302",
+        "RAM1303"
+      ],
+      "source_pdf_page": 4,
+      "review_status": "source_text_read",
+      "warning": null
+    },
+    {
+      "group_id": "GE_ART_CULTURE",
+      "required_credits": 3,
+      "choose_courses": 1,
+      "members": [
+        "RAM1311",
+        "RAM1312"
+      ],
+      "source_pdf_page": 4,
+      "review_status": "source_text_read",
+      "warning": null
+    },
+    {
+      "group_id": "MAJOR_ELEC",
+      "required_credits": 12,
+      "choose_courses": 4,
+      "members": [
+        "HRD3257",
+        "HRD3258",
+        "HRD3259",
+        "HRD3260",
+        "HRD3225",
+        "HRD3261",
+        "HRD3262",
+        "HRD3228",
+        "HRD3229",
+        "HRD3263",
+        "HRD3264",
+        "HRD3265",
+        "HRD3266",
+        "HRD3267",
+        "HRD3268"
+      ],
+      "source_pdf_page": 5,
+      "review_status": "source_text_read",
+      "warning": null
+    }
+  ],
+  "courses": [
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2101",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "หลักการการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Principles of Human Resource Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 4,
+        "printed_page": 508,
+        "raw_text": "HRD2101 หลักการการพัฒนาทรัพยากรมนุษย์ Principles of Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2102",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "การเรียนรู้ของผู้ใหญ่ในองค์กร",
+      "name_en": "Adult Learning in Organization",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 4,
+        "printed_page": 508,
+        "raw_text": "HRD2102 การเรียนรู้ของผู้ใหญ่ในองค์กร Adult Learning in Organization 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2140",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "หลักการฝึกอบรมในองค์การ",
+      "name_en": "Principle of Training in Organization",
+      "old_code": "HRD2103",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 4,
+        "printed_page": 508,
+        "raw_text": "HRD2140 (HRD2103) หลักการฝึกอบรมในองค์การ Principle of Training in Organization 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2141",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "พฤติกรรมองค์การกับการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Organizational Bahavior and Human Resource Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 4,
+        "printed_page": 508,
+        "raw_text": "HRD2141 พฤติกรรมองค์การกับการพัฒนาทรัพยากรมนุษย์\nOrganizational Bahavior and Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3154",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "ทักษะการคิดและการแก้ปัญหา",
+      "name_en": "Thinking and Problem Solving Skills",
+      "old_code": "HRD3118",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 4,
+        "printed_page": 508,
+        "raw_text": "HRD3154 (HRD3118) ทักษะการคิดและการแก้ปัญหา Thinking and Problem Solving Skills 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3150",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "การออกแบบโครงการเพื่อพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Project Design for Human Resource Development",
+      "old_code": "HRD2106",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 4,
+        "printed_page": 508,
+        "raw_text": "HRD3150 (HRD2106) การออกแบบโครงการเพื่อพัฒนาทรัพยากรมนุษย์\nProject Design for Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2142",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "การใช้ดิจิทัลเพื่อการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Digital Literacy for Human Resource Development",
+      "old_code": "HRD2107",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 4,
+        "printed_page": 508,
+        "raw_text": "HRD2142 (HRD2107) การใช้ดิจิทัลเพื่อการพัฒนาทรัพยากรมนุษย์\nDigital Literacy for Human Resource Development 3\n508",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2143",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "หลักการพัฒนาอาชีพ",
+      "name_en": "Principles of Career Development",
+      "old_code": "HRD2110",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD2143 (HRD2110) หลักการพัฒนาอาชีพ Principles of Career Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2144",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "หลักการจัดการความรู้",
+      "name_en": "Principles of Knowledge Management",
+      "old_code": "HRD2108",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD2144 (HRD2108) หลักการจัดการความรู้ Principles of Knowledge Management 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2145",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "หลักการพัฒนาองค์การ",
+      "name_en": "Principles of Organizational Development",
+      "old_code": "HRD2109",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD2145 (HRD2109) หลักการพัฒนาองค์การ Principles of Organizational Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2146",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "เทคนิคการพัฒนาอาชีพและการพัฒนาบุคลากร",
+      "name_en": "Career Development and Personnel Development Techniques",
+      "old_code": "HRD3113",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD2146 (HRD3113) เทคนิคการพัฒนาอาชีพและการพัฒนาบุคลากร\nCareer Development and Personnel Development Techniques 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2147",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "การสร้างและพัฒนาทีมงาน",
+      "name_en": "Team Building and Development",
+      "old_code": "HRD3115",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD2147 (HRD3115) การสร้างและพัฒนาทีมงาน Team Building and Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2148",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "นวัตกรรมเพื่อการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Innovation for Human Resource Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD2148 นวัตกรรมเพื่อการพัฒนาทรัพยากรมนุษย์\nInnovation for Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD2149",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "หลักการพัฒนาองค์การแห่งการเรียนรู้",
+      "name_en": "Principles of Learning Organization Development",
+      "old_code": "HRD3111",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD2149 (HRD3111) หลักการพัฒนาองค์การแห่งการเรียนรู้\nPrinciples of Learning Organization Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3151",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "ภาวะผู้นำและผู้นำการเปลี่ยนแปลงในองค์การ",
+      "name_en": "Leaderships and Transformational Leader in Organization",
+      "old_code": "HRD3116",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3151 (HRD3116) ภาวะผู้นำและผู้นำการเปลี่ยนแปลงในองค์การ\nLeaderships and Transformational Leader in Organization 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3152",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "การบริหารผลการปฏิบัติงานเพื่อการพัฒนาทรัพยารมนุษย์",
+      "name_en": "Performance Management for Human Resource Development",
+      "old_code": "HRD3117",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3152 (HRD3117) การบริหารผลการปฏิบัติงานเพื่อการพัฒนาทรัพยารมนุษย์\nPerformance Management for Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3153",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "จรรยาบรรณวิชาชีพของนักพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Professional Ethics for Human Resource Developers",
+      "old_code": "HRD4121",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3153 (HRD4121) จรรยาบรรณวิชาชีพของนักพัฒนาทรัพยากรมนุษย์\nProfessional Ethics for Human Resource Developers 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD4155",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "แนวคิด ทฤษฎีและกรณีศึกษาทางการจัดการและพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Concepts, Theories and Case Studies in Human Resource Management and Development",
+      "old_code": "HRD4120",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD4155 (HRD4120) แนวคิด ทฤษฎีและกรณีศึกษาทางการจัดการและพัฒนาทรัพยากรมนุษย์\nConcepts, Theories and Case Studies in Human Resource Management\nand Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD4156",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "การพัฒนาทรัพยากรมนุษย์ในบริบทประชาคมโลก",
+      "name_en": "Human Resource Development in World Community",
+      "old_code": "HRD3119",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD4156 (HRD3119) การพัฒนาทรัพยากรมนุษย์ในบริบทประชาคมโลก\nHuman Resource Development in World Community 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD4122",
+      "requirement": "MAJOR_REQ",
+      "credits": 3,
+      "name_th": "การฝึกปฏิบัติด้านการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Practicum in Human Resource Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD4122 การฝึกปฏิบัติด้านการพัฒนาทรัพยากรมนุษย์\nPracticum in Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3257",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "ผู้อำนวยความสะดวกในการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Human Resource Development Facilitator",
+      "old_code": "HRD2104",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3257 (HRD2104) ผู้อำนวยความสะดวกในการพัฒนาทรัพยากรมนุษย์ Human Resource Development Facilitator 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3258",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "ผู้นำกิจกรรมเพื่อการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Activity Leader for Human Resource Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3258 ผู้นำกิจกรรมเพื่อการพัฒนาทรัพยากรมนุษย์\nActivity Leader for Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3259",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การพัฒนาผู้สูงวัยในองค์กร",
+      "name_en": "Aging Development in Organization",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3259 การพัฒนาผู้สูงวัยในองค์กร Aging Development in Organization 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3260",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "วัฒนธรรมองค์การและการจัดการองค์การ",
+      "name_en": "Organizational Cultures and Organization Management",
+      "old_code": "HRD3224",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3260 (HRD3224) วัฒนธรรมองค์การและการจัดการองค์การ\nOrganizational Cultures and Organization Management 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3225",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การพัฒนาอาชีพรายบุคคล",
+      "name_en": "Individualized Career Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3225 การพัฒนาอาชีพรายบุคคล Individualized Career Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3261",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การให้คำปรึกษากับการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Consulting and Human Resource Development",
+      "old_code": "HRD3226",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3261 (HRD3226) การให้คำปรึกษากับการพัฒนาทรัพยากรมนุษย์\nConsulting and Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3262",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "เทคนิคในการจัดการความรู้",
+      "name_en": "Knowledge Management Techniques",
+      "old_code": "HRD3227",
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3262 (HRD3227) เทคนิคในการจัดการความรู้ Knowledge Management Techniques 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3228",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "เทคนิคการสอนงานและการเป็นพี่เลี้ยง",
+      "name_en": "Coaching and Mentoring Technique",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3228 เทคนิคการสอนงานและการเป็นพี่เลี้ยง Coaching and Mentoring Technique 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3229",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การบริหารโครงการ",
+      "name_en": "Project Management",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3229 การบริหารโครงการ Project Management 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3263",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "จิตวิทยาเพื่อการพัฒนาทรัพยากรมนุษย์",
+      "name_en": "Psychology for Human Resource Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3263 จิตวิทยาเพื่อการพัฒนาทรัพยากรมนุษย์\nPsychology for Human Resource Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3264",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "เทคนิคการนำเสนออย่างมีประสิทธิภาพ",
+      "name_en": "Effective Presentation Skill",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3264 เทคนิคการนำเสนออย่างมีประสิทธิภาพ Effective Presentation Skill 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3265",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การจัดการวัฒนธรรมข้ามชาติ",
+      "name_en": "Cross Cultural Management",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3265 การจัดการวัฒนธรรมข้ามชาติ Cross Cultural Management 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3266",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การบริหารความขัดแย้งและการเจราจาต่อรอง",
+      "name_en": "Conflict Management and Negotiation",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3266 การบริหารความขัดแย้งและการเจราจาต่อรอง\nConflict Management and Negotiation 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3267",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การบริหารการเปลี่ยงแปลง",
+      "name_en": "Change Management",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3267 การบริหารการเปลี่ยงแปลง Change Management 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    },
+    {
+      "program": "central-hrd-2569",
+      "campus": "central",
+      "course_code": "HRD3268",
+      "requirement": "MAJOR_ELEC",
+      "credits": 3,
+      "name_th": "การบริหารและพัฒนาดาวเด่น",
+      "name_en": "Talent Management and Development",
+      "old_code": null,
+      "name_source": "supplied faculty course CSV; no silent editorial correction",
+      "confidence_by_field": {
+        "course_code": "high_internal",
+        "credits": "high_internal",
+        "requirement": "high_internal",
+        "name_th": "source_faithful",
+        "name_en": "source_faithful"
+      },
+      "review_status": "text_structure_checked",
+      "source": {
+        "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+        "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+        "pdf_page": 5,
+        "printed_page": 509,
+        "raw_text": "HRD3268 การบริหารและพัฒนาดาวเด่น Talent Management and Development 3",
+        "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+      }
+    }
+  ],
+  "minor_constraint": {
+    "required_credits": 18,
+    "rule": "Choose one minor offered by a faculty; follow that faculty rules; no overlap with major.",
+    "source": {
+      "source_path": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+      "source_sha256": "28892936b58c40e280fbfd907f0d8ab35a06c4b8b271c27c7909cab64d09b8b1",
+      "pdf_page": 6,
+      "printed_page": 510,
+      "raw_text": "\n3. วิชาโท 18 หน่วยกิต\nให้เลือกเรียนวิชาโทสาขาใดสาขาหนึ่งในทุกคณะที่เปิดสอน ในมหาวิทยาลัยรามคำแหง ให้เป็นไปตามกฎเกณฑ์ของคณะนั้นๆ\nโดยต้องเรียนไม่น้อยกว่า 18 หน่วยกิต และไม่ซ้ำซ้อนกับกระบวนวิชาเอกในสาขาวิชาที่เรียน\n",
+      "verification": "supplied_text_internal_cross_check; original PDF not visually checked"
+    }
+  },
+  "free_constraint": {
+    "required_credits": 6,
+    "rule": "No duplication with GE, major or minor.",
+    "source_pdf_page": 6
+  },
+  "validation": {
+    "category_sum": 126,
+    "major_required_count": 20,
+    "major_required_credits": 60,
+    "major_elective_pool_count": 15,
+    "major_elective_choose_count": 4,
+    "major_elective_required_credits": 12,
+    "GE_fixed_credits": 6,
+    "GE_choice_groups": 8,
+    "GE_choice_credits": 24,
+    "source_pdf_visual_check": false
+  }
+}

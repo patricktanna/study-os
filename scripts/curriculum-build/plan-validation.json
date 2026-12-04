@@ -1,0 +1,698 @@
+[
+  {
+    "id": "central-education-education",
+    "track": "elementary",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 141,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 381
+  },
+  {
+    "id": "central-education-education",
+    "track": "english",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 143,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 379
+  },
+  {
+    "id": "central-education-education",
+    "track": "chinese",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 142,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 419
+  },
+  {
+    "id": "central-education-education",
+    "track": "social",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 142,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 517
+  },
+  {
+    "id": "central-education-education",
+    "track": "mathematics",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 142,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 436
+  },
+  {
+    "id": "central-education-education",
+    "track": "computer",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 141,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 411
+  },
+  {
+    "id": "central-education-early-childhood",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 139,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 206
+  },
+  {
+    "id": "central-education-art",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 142,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 198
+  },
+  {
+    "id": "central-education-thai",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 142,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 467
+  },
+  {
+    "id": "central-education-general-science",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 141,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 499
+  },
+  {
+    "id": "central-education-physical",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 146,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 373
+  },
+  {
+    "id": "central-education-health-physical",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 153,
+    "terms": 9,
+    "unplaced": [],
+    "extra": [],
+    "ms": 333
+  },
+  {
+    "id": "central-education-measurement",
+    "track": "standard",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 128,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 373
+  },
+  {
+    "id": "central-education-digital",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 124,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 73
+  },
+  {
+    "id": "central-education-lifelong",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 135,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 160
+  },
+  {
+    "id": "central-education-special",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 140,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 277
+  },
+  {
+    "id": "central-education-industrial-agriculture",
+    "track": "dual",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 153,
+    "terms": 9,
+    "unplaced": [],
+    "extra": [],
+    "ms": 128
+  },
+  {
+    "id": "central-education-home",
+    "track": "standard",
+    "selections": {
+      "major-elective": "cooking"
+    },
+    "finish": "1/73",
+    "credits": 134,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 263
+  },
+  {
+    "id": "central-education-geography",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 135,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 369
+  },
+  {
+    "id": "hum-english",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 134,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 381
+  },
+  {
+    "id": "hum-thai",
+    "track": "standard",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 406
+  },
+  {
+    "id": "hum-history",
+    "track": "standard",
+    "selections": {
+      "minor": "education-foundation"
+    },
+    "finish": "2/72",
+    "credits": 122,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 321
+  },
+  {
+    "id": "hum-western-languages",
+    "track": "french",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 134,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 431
+  },
+  {
+    "id": "hum-western-languages",
+    "track": "german",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 134,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 375
+  },
+  {
+    "id": "hum-western-languages",
+    "track": "spanish",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 132,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 244
+  },
+  {
+    "id": "hum-western-languages",
+    "track": "russian",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 463
+  },
+  {
+    "id": "hum-philosophy",
+    "track": "plan-1",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 521
+  },
+  {
+    "id": "hum-philosophy",
+    "track": "plan-2",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 456
+  },
+  {
+    "id": "hum-sociology-anthropology",
+    "track": "plan-1",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 133,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 304
+  },
+  {
+    "id": "hum-sociology-anthropology",
+    "track": "plan-2",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 133,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 340
+  },
+  {
+    "id": "hum-information-library-science",
+    "track": "standard",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 134,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 375
+  },
+  {
+    "id": "hum-chinese",
+    "track": "standard",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "1/73",
+    "credits": 133,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 275
+  },
+  {
+    "id": "hum-history-tourism",
+    "track": "standard",
+    "selections": {
+      "tourism-language": "english",
+      "minor": "education-foundation"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 424
+  },
+  {
+    "id": "hum-oriental-languages-cultures",
+    "track": "arabic",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 439
+  },
+  {
+    "id": "hum-oriental-languages-cultures",
+    "track": "malay",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 450
+  },
+  {
+    "id": "hum-oriental-languages-cultures",
+    "track": "myanmar",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 434
+  },
+  {
+    "id": "hum-oriental-languages-cultures",
+    "track": "vietnamese",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 453
+  },
+  {
+    "id": "hum-oriental-languages-cultures",
+    "track": "thai",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 132,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 421
+  },
+  {
+    "id": "law",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 140,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 207
+  },
+  {
+    "id": "political-science",
+    "track": "government",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 128,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 398
+  },
+  {
+    "id": "political-science",
+    "track": "international-relations",
+    "selections": {
+      "foreign-language": "arabic"
+    },
+    "finish": "2/72",
+    "credits": 128,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 407
+  },
+  {
+    "id": "political-science",
+    "track": "public-administration",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 128,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 414
+  },
+  {
+    "id": "mass-communication",
+    "track": "standard",
+    "selections": {
+      "capstone": "regular",
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 131,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 364
+  },
+  {
+    "id": "hrd",
+    "track": "standard",
+    "selections": {
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 128,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 342
+  },
+  {
+    "id": "reg-law",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 140,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 176
+  },
+  {
+    "id": "reg-mgt",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 132,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 160
+  },
+  {
+    "id": "reg-pa",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 127,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 214
+  },
+  {
+    "id": "reg-cdm",
+    "track": "standard",
+    "selections": {
+      "minor": "reg-minor-law"
+    },
+    "finish": "2/72",
+    "credits": 128,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 278
+  },
+  {
+    "id": "central-science-statistics",
+    "track": "statistics",
+    "selections": {
+      "major-elective": "regular",
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 126,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 335
+  },
+  {
+    "id": "central-science-statistics",
+    "track": "data-management",
+    "selections": {
+      "major-elective": "regular",
+      "minor": "hum-minor-history"
+    },
+    "finish": "2/72",
+    "credits": 126,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 331
+  },
+  {
+    "id": "central-science-chemistry",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/73",
+    "credits": 133,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 421
+  },
+  {
+    "id": "central-science-biology",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 138,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [
+      "CMS2207"
+    ],
+    "ms": 294
+  },
+  {
+    "id": "central-science-computerscience",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 128,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 320
+  },
+  {
+    "id": "central-science-materials",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 123,
+    "terms": 7,
+    "unplaced": [],
+    "extra": [],
+    "ms": 369
+  },
+  {
+    "id": "central-science-electronics",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 126,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 170
+  },
+  {
+    "id": "central-science-biotech",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 126,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 339
+  },
+  {
+    "id": "central-science-environment",
+    "track": "standard",
+    "selections": {},
+    "finish": "1/73",
+    "credits": 138,
+    "terms": 8,
+    "unplaced": [],
+    "extra": [],
+    "ms": 378
+  },
+  {
+    "id": "central-science-cosmetics",
+    "track": "standard",
+    "selections": {},
+    "finish": "2/72",
+    "credits": 129,
+    "terms": 6,
+    "unplaced": [],
+    "extra": [],
+    "ms": 352
+  }
+]

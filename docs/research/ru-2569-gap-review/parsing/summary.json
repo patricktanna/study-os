@@ -1,0 +1,15 @@
+{
+  "total_offerings": 2762,
+  "candidate_changes": 825,
+  "verified_structural_cleanups": 750,
+  "manual_review_rows": 77,
+  "explicit_PR_CR_notes_separated": 15,
+  "PR_CR_title_separations_accepted": 7,
+  "PR_CR_title_separations_pending": 8,
+  "exam_statuses": {
+    "scheduled": 1303,
+    "faculty_arranged": 1458,
+    "not_listed": 1
+  },
+  "source_pdf_sha256": "f2172de54b8c5c7e144e192458ec0a780e2f73a41c87ffa0b0545c920dc124dd"
+}

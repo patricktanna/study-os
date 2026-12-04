@@ -1,0 +1,7 @@
+{
+  "archive_filename": "ข้อมูลราม-ส่วนกลางและภูมิภาค.zip",
+  "archive_sha256": "98751ce278d3d3310e5cab0d6b1a776e51e449633b7ed6fafbae01ed0985a99b",
+  "review_date": "2026-12-04",
+  "scope": "Research and staged data only; no application database changes",
+  "source_paths": "Paths in individual audits record the extraction snapshot. Use --source-root to rerun from the original archive."
+}

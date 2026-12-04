@@ -23,7 +23,7 @@ const fit = (await import(clientFile)) as {
   examFit: (courses: Course[], finals: { from: string; to: string } | null) => {
     days: { date: string; weekday: number; A: string[]; B: string[] }[];
     clashes: { date: string; slot: string; codes: string[] }[];
-    examDays: number; weekdayExamDays: number; twoInADay: string[]; facultySet: string[]; noFinal: string[]; etesting: string[];
+    examDays: number; weekdayExamDays: number; twoInADay: string[]; facultySet: string[]; noFinal: string[]; dateToConfirm: string[]; etesting: string[];
   };
 };
 
@@ -116,7 +116,8 @@ describe("the finals", () => {
     expect(f.weekdayExamDays).toBe(2);
     expect(f.twoInADay).toEqual(["2027-03-11"]);
     expect(f.facultySet).toEqual(["F"]);
-    expect(f.noFinal).toEqual(["G"]);
+    expect(f.noFinal).toEqual([]);
+    expect(f.dateToConfirm).toEqual(["G"]);
     expect(f.etesting).toEqual(["B", "F"]);
   });
 });
@@ -185,6 +186,13 @@ describe("busy times from her own calendar", () => {
     const busy = more.blocksByDay([{ start: "2026-11-17T01:00:00Z", end: "2026-11-17T10:00:00Z" }], ["2026-11-17"]);
     const w = fit.weekFit([course("A", "2 11:00-13:00", null)], fit.weekOf("2026-11-16"), (d) => (busy[d] ?? []).map((b, i) => ({ id: -1 - i, kind: "busy", title: "Busy", time: b.time, end_time: b.end_time })));
     expect(w.overlaps).toEqual([{ date: "2026-11-17", from: "11:00", to: "13:00", kind: "commitment", a: "A", b: "Busy" }]);
+  });
+  it("uses regional or explicit exam clock times for busy-time clashes", () => {
+    const central = { ...course("CENTRAL", null, ["2027-03-28", "B"]), campus: "central" as const };
+    const regional = { ...course("REGIONAL", null, ["2027-03-28", "B"]), campus: "regional" as const, exam_start: "13:00", exam_end: "15:30" };
+    const f = fit.examFit([central, regional], null);
+    const hits = more.finalsInBusyTime(f, () => [{ time: "13:05", end_time: "13:30" }]);
+    expect(hits.map(h => h.code)).toEqual(["REGIONAL"]);
   });
   it("finds the finals that fall in her busy time, period by period", () => {
     const f = fit.examFit([course("A", null, ["2027-03-10", "A"]), course("B", null, ["2027-03-10", "B"]), course("C", null, ["2027-03-11", "A"])], { from: "2027-03-09", to: "2027-03-22" });

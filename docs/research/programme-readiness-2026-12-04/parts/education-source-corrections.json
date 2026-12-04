@@ -1,0 +1,258 @@
+{
+  "audit_date": "2026-12-04",
+  "scope": "New source interpretations and corrections from the Education programme audit. Previously accepted 98 credit fixes and 124 names, including CCH3105, are deliberately not recounted.",
+  "source_pdf_page_numbering": "One-based; Education printed pages are PDF page + 228. Registrar page numbers are separately one-based.",
+  "counts": {
+    "course_row_recoveries": 9,
+    "additional_rule_or_code_resolutions": 2,
+    "total_records": 11,
+    "previously_unstaged_name_candidates_now_supported": 7
+  },
+  "corrections": [
+    {
+      "course_code": "KSM2206",
+      "fields": {
+        "name_th": "การบริหารจัดการกีฬา",
+        "name_en": "Sport Management",
+        "credits": 3
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        82
+      ],
+      "printed_pages": [
+        310
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The shared choose-one brace places 3 credits against either KSM2206 or KSM3200, not a separate missing credit for each row.",
+      "prior_staging_status": "Earlier name audit unresolved; current registrar already reports 3 credits.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database.",
+      "corroborating_source_url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "corroborating_pdf_page": 100
+    },
+    {
+      "course_code": "KSM3200",
+      "fields": {
+        "name_th": "การจัดองค์การกีฬา",
+        "name_en": "Management of Sport Organization",
+        "credits": 3
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        82
+      ],
+      "printed_pages": [
+        310
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The shared choose-one brace specifies either KSM2206 or KSM3200 for 3 credits.",
+      "prior_staging_status": "Not present in the earlier reviewed name candidates.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database."
+    },
+    {
+      "course_code": "MER4404",
+      "fields": {
+        "name_th": "การฝึกงานการวัดและประเมินผล",
+        "name_en": "Practicum in Measurement and Evaluation",
+        "credits": 6
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        86
+      ],
+      "printed_pages": [
+        314
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The shared choose-one brace and study plan page 18 establish the 6-credit alternative to MER4903.",
+      "prior_staging_status": "Not present in the earlier reviewed name candidates.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database."
+    },
+    {
+      "course_code": "MER4903",
+      "fields": {
+        "name_th": "โครงการวิจัยทางการวัดผลและประเมินผลการศึกษา",
+        "name_en": "Research Project in Measurement and Evaluation",
+        "credits": 6
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        86
+      ],
+      "printed_pages": [
+        314
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "Visual reading separates the English title from the choose-one brace that had contaminated text extraction.",
+      "prior_staging_status": "Earlier manual-review candidate; name was not staged.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database.",
+      "corroborating_source_url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "corroborating_pdf_page": 122,
+      "additional_plan_pdf_page": 18
+    },
+    {
+      "course_code": "DTL3408",
+      "fields": {
+        "name_th": "การผลิตภาพประกอบสื่อ",
+        "name_en": "Illustration for Media",
+        "credits": 3
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        89
+      ],
+      "printed_pages": [
+        317
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The curriculum supplies the exact title but leaves the credit column blank. Current 2/2569 registrar page 51 explicitly gives 3 credits for entry IDs 65 onward.",
+      "prior_staging_status": "Earlier name audit unresolved; registrar credit already available.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database.",
+      "corroborating_source_url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "corroborating_pdf_page": 51,
+      "credit_evidence_method": "Current registrar row visually inspected.",
+      "cohort_condition": "Entry ID 65 onward."
+    },
+    {
+      "course_code": "PSY4201",
+      "fields": {
+        "name_th": "เทคนิคและปฏิบัติการทางจิตวิทยาการปรึกษา",
+        "name_en": "Techniques and Practicum in Counseling Psychology",
+        "credits": 3
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        108
+      ],
+      "printed_pages": [
+        336
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The course title ends before prerequisites and section notes. The current offering parenthetical FOR COUNSELING STUDENTS ONLY describes eligibility, not a differing course title.",
+      "prior_staging_status": "Earlier manual-review candidate; name was not staged.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database."
+    },
+    {
+      "course_code": "PSY4497",
+      "fields": {
+        "name_th": "การศึกษาและวิจัยรายบุคคลทางจิตวิทยาอุตสาหกรรมและองค์การ",
+        "name_en": "Individual Research in Industrial and Organizational Psychology",
+        "credits": 3
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        111
+      ],
+      "printed_pages": [
+        339
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The shared choose-one brace gives 3 credits for either PSY4497 or PSY4499. Employment evidence and faculty approval are required for the research substitution.",
+      "prior_staging_status": "Earlier name audit unresolved; registrar credit already available.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database.",
+      "corroborating_source_url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "corroborating_pdf_page": 151
+    },
+    {
+      "course_code": "PSY4499",
+      "fields": {
+        "name_th": "การฝึกงานทางจิตวิทยาอุตสาหกรรมและองค์การ",
+        "name_en": "Field Work in Industrial and Organizational Psychology",
+        "credits": 3
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        111
+      ],
+      "printed_pages": [
+        339
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The shared choose-one brace gives 3 credits for either PSY4497 or PSY4499.",
+      "prior_staging_status": "Earlier name audit unresolved; registrar credit already available.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database.",
+      "corroborating_source_url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "corroborating_pdf_page": 151
+    },
+    {
+      "course_code": "GEO4900",
+      "fields": {
+        "name_th": "การฝึกงานทางภูมิศาสตร์",
+        "name_en": "Internship in Geography",
+        "credits": 0
+      },
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "pdf_pages": [
+        116
+      ],
+      "printed_pages": [
+        344
+      ],
+      "evidence_method": "Original PDF layout visually inspected; exact code and bilingual title read from its row.",
+      "reason": "The guide explicitly says compulsory, non-credit and prints (-). Encode a required completion condition with zero credit, not an unknown-credit course.",
+      "prior_staging_status": "Earlier name audit unresolved; registrar credit already records 0.",
+      "disposition": "Source-backed correction available for a future import; not applied to the app or database.",
+      "compulsory": true,
+      "additional_plan_pdf_page": 27
+    },
+    {
+      "course_code": "PSY3004",
+      "field": "prerequisites",
+      "original_value_in_counselling_curriculum": [
+        "PSY2008",
+        "RAM1204",
+        "PSY3000",
+        "PSY1002"
+      ],
+      "corrected_value": [
+        "PSY2008",
+        "PSY3003",
+        "RAM1204",
+        "PSY1002"
+      ],
+      "source_url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
+      "source_pdf_page": 149,
+      "evidence_method": "Current 2/2569 registrar prerequisite row visually inspected; agrees with industrial track in the same 2569 Education guide, PDF page 110.",
+      "superseded_source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "superseded_pdf_page": 108,
+      "prior_staging_status": "Not a field covered by the earlier credit/name correction passes.",
+      "disposition": "Source-backed correction available for a future import; not applied."
+    },
+    {
+      "course_code": "CEN3312",
+      "field": "english_track_teaching_course",
+      "corrected_value": "Use CEN3312 paired with CEN3000 in the English track.",
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "source_pdf_pages": [
+        5,
+        35,
+        67
+      ],
+      "evidence_method": "Own-track plan, own-track requirement list and prerequisite appendix agree on CEN3312. Repeated cross-track professional-course boilerplate contains CEN3310 and should not override the specific English track.",
+      "prior_staging_status": "Not a field covered by the earlier credit/name correction passes.",
+      "disposition": "Resolve source precedence during curriculum import; no existing app data changed."
+    }
+  ],
+  "unresolved_items": [
+    {
+      "course_code": "GAS2701",
+      "programme": "Sport Science, both tracks",
+      "field": "credits",
+      "status": "Still unconfirmed for the current guide; historical candidate 2 remains unapproved."
+    },
+    {
+      "programme": "Industrial and Organizational Psychology",
+      "field": "internship elective eligibility",
+      "status": "Current degree list offers 10 electives; placement rule says choose 3 from 7 without identifying which 7. Faculty clarification required for automatic internship eligibility."
+    }
+  ]
+}

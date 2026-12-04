@@ -1,0 +1,32 @@
+[
+  {
+    "record_id": "central-hrd-plan-page-2",
+    "field": "plan_year/plan_sem",
+    "status": "needs_pdf_layout_review",
+    "confidence": "low",
+    "source_file": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+    "source_pdf_page": 2,
+    "raw_text": "\nFACULTY OF HUMAN RESOURCE DEVELOPMENT\nProgram of Study Leading to the Degree of Bachelor of Arts\nB.A. (Human Resource Development)\nFreshman Year\nFirst Semester Sem.Cr.\nRAM1111 English in Daily Life 3\nRAM1101 Thai Language Skills\nRAM1102 Thai for Presentations\nRAM1103 Thai for Communication at Work\n}\nSelect\n3\none\nRAM1131 Digital Literacy\nSelect\nRAM1132 Information Literacy\n} 3\none\nRAM1141 Science of Personality\nRAM1142 Quality of Life and Society\nDevelopment\nRAM1143 Science of Human Resource\nand Organization\n}\nSelect\none 3\nRAM1201 Creativity for Innovation\nSelect\nDevelopment\nRAM1202 Creativity Arts\none\nRAM1203 Thinking Science that Changes\nthe World\nRAM1204 Mathematics and Statistics for\nDaily Life in the Modern World\n} 3\nTotal 15\nSecond Semester Sem.Cr.\nRAM....... Language and Culture 3\nRAM1211 Principles of Entrepreneuship\nRAM1212 Smart Entrepreneurs\nRAM1213 Local Wisdom and Innovation\nDevelopment for Society and\nEconomy\n}Select\none 3\nRAM1214 Science, Technology, and Innovation\n(STI) for the BCG Economy Model\nRAM1215 Life\nRAM1301 Morality and Knowledge 3\nRAM1302 Politics and Law in Daily Life\nRAM1303 Science for Sustainable Development\n}Select\n3\none\nRAM1311 Thai Local Art and Culture\nSelect\nRAM1312 Contemporary Culture and Digital\n} 3\none\nDisruption\nSecond Semester Sem.Cr.\nHRD2144 Principles of Knowledge Management 3\nHRD2145 Principles of Organizational Development 3\nHRD2146 Career Development and Personnel\nDevelopment Techniques 3\nHRD2147 Team Building and Development 3\nHRD2148 Innovation for Human Resource\nDevelopment 3\nHRD2149 Principles of Learning Organization\nDevelopment 3\nTotal 18\nJunior Year\nFirst Semester Sem.Cr.\nHRD3150 Project Design for Human Resource\nDevelopment 3\nHRD3151 Leaderships and Transformational\nLeader in Organization 3\nHRD3152 Performance Management for Human\nResource Development 3\nHRD32.... 3\nHRD32.... 3\n................ Minor Requirement Courses 3\nTotal 18\nSecond Semester Sem.Cr.\nHRD3153 Professional Ethics for Human\nResource Developers 3\nHRD3154 Thinking and Problem Solving Skills 3\nHRD32.... 3\nHRD32.... 3\n................ Minor Requirement Courses 3\nTotal 15\nTotal 15\nSophomore Year\nFirst Semester Sem.Cr.\nHRD2101 Principles of Human Resource\nDevelopment 3\nHRD2102 Adult Learning in Organization 3\nHRD2140 Principle of Training in Organization 3\nHRD2141 Organization Behavior and Human\nResource Development 3\nHRD2142 Digital Literacy for Human Resource\nDevelopment 3\nHRD2143 Principles of Career Development 3\nTotal 18\nSenior Year\nFirst Semester Sem.Cr.\nHRD4155 Concepts, Theories and Case Stuidies\nin Human Resource Management\nand Development 3\nHRD4156 Human Resource Development in\nWorld Community 3\n.............. Minor Requirement Courses 9\nTotal 15\nSecond Semester Sem.Cr.\nHRD4122 Practicum in Human Resource\nDevelopment 3\n.............. Minor Requirement Courses 3\n.............. Free Elective Courses 6\nTotal 12\nTotal for 4 years 126\n506 ระเบียบการสมัครเข้าเป็นนักศึกษามหาวิทยาลัยรามคำแหง พ.ศ. 2569\n",
+    "reason": "Two PDF columns interleave. A Second Semester block with HRD2144 occurs before Sophomore Year heading; sequential text parsing would assign wrong year. Preserve as unresolved until coordinate PDF extraction/visual check."
+  },
+  {
+    "record_id": "central-hrd-RAM1203-name",
+    "field": "name/course binding",
+    "status": "needs_pdf_layout_review",
+    "confidence": "low",
+    "source_file": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+    "source_pdf_page": 4,
+    "raw_text": "RAM1202 ศิลป์สร้างสรรค์ Creativity Arts\nศาสตร์การคิดเปลี่ยนโลก Thinking Science that Changes the World\nRAM1204 คณิตศาสตร์และสถิติเพื่อการดำรงชีวิตในโลกสมัยใหม่\nเรียน\nRAM1203 Mathematics and Statistics for Daily Life in the Modern World",
+    "reason": "RAM1203 code is detached and appears below RAM1204; course-name pairing cannot be trusted from linear order."
+  },
+  {
+    "record_id": "regional-law-cohort",
+    "field": "entry_cohort_from",
+    "status": "needs_source_scope_review",
+    "confidence": "unknown",
+    "source_file": "/private/tmp/study-os-material-review-73irx2x3/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนภูมิภาค/ข้อความเต็ม-ระเบียบการภูมิภาค-2569.txt",
+    "source_pdf_page": 56,
+    "raw_text": "โครงสร้างหลักสูตรคณะน ิ ติศาสตร์ (ส่วนภูมิภาค)",
+    "reason": "2569 publication identified, but start cohort is not stated on this plan page; do not copy Management cohort threshold."
+  }
+]

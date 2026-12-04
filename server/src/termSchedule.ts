@@ -7,6 +7,7 @@
  * courses in the app's catalogue, in the shape the screens use.
  */
 import type { DB } from "./db.js";
+import type { Campus } from "./curriculum/types.js";
 
 /**
  * Clock times of the university's exam periods at the central campus. The ม.ร.30 and the exam
@@ -16,6 +17,14 @@ import type { DB } from "./db.js";
  * scripts/import-ru-term.mjs writes the same pair into each term's migration.
  */
 export const EXAM_PERIODS = { A: { start: "09:30", end: "12:00" }, B: { start: "14:00", end: "16:30" } } as const;
+export const REGIONAL_EXAM_PERIODS = { A: { start: "09:00", end: "11:30" }, B: { start: "13:00", end: "15:30" } } as const;
+export const examPeriods = (campus: Campus = "central") => campus === "regional" ? REGIONAL_EXAM_PERIODS : EXAM_PERIODS;
+
+/** Missing regional lecture extraction is not evidence that a course has no classes. */
+export function lectureStatus(db: DB, term: string, campus: Campus = "central"): string {
+  if (campus === "central") return "verified";
+  return (db.prepare("SELECT lecture_status FROM regional_terms WHERE term_id = ?").get(term) as { lecture_status: string } | undefined)?.lecture_status ?? "unverified";
+}
 
 /**
  * Rebuild one term's timetable and exams from `term_offerings`, for the courses
@@ -69,8 +78,9 @@ export type Offering = {
 };
 
 /** The official record of one course in a term, or undefined if it is not offered. */
-export function offering(db: DB, termId: string, code: string): Offering | undefined {
-  const row = db.prepare("SELECT * FROM term_offerings WHERE term_id = ? AND course_code = ?").get(termId, code) as
+export function offering(db: DB, termId: string, code: string, campus: Campus = "central"): Offering | undefined {
+  const table = campus === "regional" ? "regional_term_offerings" : "term_offerings";
+  const row = db.prepare(`SELECT * FROM ${table} WHERE term_id = ? AND course_code = ?`).get(termId, code) as
     (Omit<Offering, "sessions"> & { sessions: string }) | undefined;
   return row && { ...row, sessions: JSON.parse(row.sessions) as Offering["sessions"] };
 }

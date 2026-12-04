@@ -1,0 +1,30 @@
+{
+  "requested_missing_law_codes": 102,
+  "candidates": 80,
+  "high_confidence": 73,
+  "manual_review": 7,
+  "not_in_source": [
+    "LAW1004",
+    "LAW1104",
+    "LAW2016",
+    "LAW3057",
+    "LAW3058",
+    "LAW3062",
+    "LAW3063",
+    "LAW3066",
+    "LAW4062",
+    "LAW4063",
+    "LAW4064",
+    "LAW4067",
+    "LAW4068",
+    "LAW4070",
+    "LAW4071",
+    "LAW4072",
+    "LAW4073",
+    "LAW4074",
+    "LAW4077",
+    "LAW4080",
+    "LAW4082",
+    "LAW4084"
+  ]
+}

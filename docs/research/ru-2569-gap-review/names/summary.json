@@ -1,0 +1,11 @@
+{
+  "total_missing_names": 705,
+  "high_confidence_staged": 124,
+  "candidate_names_for_review": 28,
+  "unresolved_without_candidate": 553,
+  "manual_review_total": 581,
+  "all_missing_codes_tracked": true,
+  "app_changes": false,
+  "historical_law_high_confidence": 73,
+  "source_scope": "Downloaded official BBA2564 and Law2559 plus five faculty2569 PDFs, nine supplied faculty2569 texts; exact primary codes only; no inferred replacement-code matches."
+}

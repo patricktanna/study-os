@@ -1,0 +1,47 @@
+[
+  {
+    "faculty": "มนุษยศาสตร์",
+    "filename": "humanities-2569.pdf",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "sha256": "f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9",
+    "bytes": 64647375,
+    "pages": 88,
+    "retrieved_on": "2026-12-04"
+  },
+  {
+    "faculty": "ศึกษาศาสตร์",
+    "filename": "education-2569.pdf",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+    "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+    "bytes": 2297731,
+    "pages": 124,
+    "retrieved_on": "2026-12-04"
+  },
+  {
+    "faculty": "เศรษฐศาสตร์",
+    "filename": "economics-2569.pdf",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/10_69.pdf",
+    "sha256": "ae5619c0e97bf973b7f0fc9b7c96e2b037f80be2fb5ec90522b7f49616b5e70b",
+    "bytes": 917334,
+    "pages": 24,
+    "retrieved_on": "2026-12-04"
+  },
+  {
+    "faculty": "วิทยาศาสตร์",
+    "filename": "science-2569.pdf",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+    "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+    "bytes": 19608554,
+    "pages": 103,
+    "retrieved_on": "2026-12-04"
+  },
+  {
+    "faculty": "นิติศาสตร์",
+    "filename": "law-2569.pdf",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/04_69.pdf",
+    "sha256": "1a873464b81d3144e2ddf94bf34a904c0780fa8b69b460b487a193877624f8b4",
+    "bytes": 869706,
+    "pages": 19,
+    "retrieved_on": "2026-12-04"
+  }
+]

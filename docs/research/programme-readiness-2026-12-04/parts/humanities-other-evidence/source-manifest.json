@@ -1,0 +1,62 @@
+[
+  {
+    "faculty": "humanities",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "sha256": "f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9",
+    "bytes": 64647375,
+    "text_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_checked_on": "2026-12-04",
+    "retrieval_note": "Official2569index verified via direct HTTPS. PoliticalScience/MassCommunication/HRD downloaded during this audit; Humanities/Law/Economics reuse prior hashed official PDFs."
+  },
+  {
+    "faculty": "law",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/04_69.pdf",
+    "pdf_path": "/private/tmp/study-os-gap-review/sources/law-2569.pdf",
+    "sha256": "1a873464b81d3144e2ddf94bf34a904c0780fa8b69b460b487a193877624f8b4",
+    "bytes": 869706,
+    "text_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-นิติศาสตร์.txt",
+    "source_checked_on": "2026-12-04",
+    "retrieval_note": "Official2569index verified via direct HTTPS. PoliticalScience/MassCommunication/HRD downloaded during this audit; Humanities/Law/Economics reuse prior hashed official PDFs."
+  },
+  {
+    "faculty": "political-science",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/09_69.pdf",
+    "pdf_path": "/private/tmp/study-os-programme-audit-other/political-science-2569.pdf",
+    "sha256": "26876f4eed166f3e955c6f8571b216091f456b061bd513bc42be91ce8964d20e",
+    "bytes": 2825498,
+    "text_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-รัฐศาสตร์.txt",
+    "source_checked_on": "2026-12-04",
+    "retrieval_note": "Official2569index verified via direct HTTPS. PoliticalScience/MassCommunication/HRD downloaded during this audit; Humanities/Law/Economics reuse prior hashed official PDFs."
+  },
+  {
+    "faculty": "economics",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/10_69.pdf",
+    "pdf_path": "/private/tmp/study-os-gap-review/sources/economics-2569.pdf",
+    "sha256": "ae5619c0e97bf973b7f0fc9b7c96e2b037f80be2fb5ec90522b7f49616b5e70b",
+    "bytes": 917334,
+    "text_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-เศรษฐศาสตร์.txt",
+    "source_checked_on": "2026-12-04",
+    "retrieval_note": "Official2569index verified via direct HTTPS. PoliticalScience/MassCommunication/HRD downloaded during this audit; Humanities/Law/Economics reuse prior hashed official PDFs."
+  },
+  {
+    "faculty": "mass-communication",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+    "pdf_path": "/private/tmp/study-os-programme-audit-other/mass-communication-2569.pdf",
+    "sha256": "4114cc766d55a81b4c449d0aaa03d90b393d18b6c0c7e884ca8451bec67b1f65",
+    "bytes": 613958,
+    "text_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-สื่อสารมวลชน.txt",
+    "source_checked_on": "2026-12-04",
+    "retrieval_note": "Official2569index verified via direct HTTPS. PoliticalScience/MassCommunication/HRD downloaded during this audit; Humanities/Law/Economics reuse prior hashed official PDFs."
+  },
+  {
+    "faculty": "hrd",
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/12_69.pdf",
+    "pdf_path": "/private/tmp/study-os-programme-audit-other/hrd-2569.pdf",
+    "sha256": "9f3d8710fa4207356a8bb68fd69332f0292e7baf633d4fb7f8a4e9f89d86f41d",
+    "bytes": 494021,
+    "text_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+    "source_checked_on": "2026-12-04",
+    "retrieval_note": "Official2569index verified via direct HTTPS. PoliticalScience/MassCommunication/HRD downloaded during this audit; Humanities/Law/Economics reuse prior hashed official PDFs."
+  }
+]

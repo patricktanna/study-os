@@ -1,0 +1,132 @@
+{
+  "checked_at_utc": "2026-12-04T13:58:35.528353+00:00",
+  "live_commit": "7a109b2f90726f681943047bc1e722d5209e1de8",
+  "read_only": true,
+  "public_table_counts": {
+    "faculties": 1,
+    "programs": 10,
+    "program_credit_requirements": 50,
+    "program_courses": 819,
+    "courses": 350,
+    "course_groups": 11,
+    "prerequisites": 0,
+    "program_plan_slots": 76,
+    "term_offerings": 4709,
+    "etesting_courses": 134,
+    "etesting_schedule": 1,
+    "_migrations": 67
+  },
+  "programs": [
+    {
+      "id": "bus-mkt",
+      "faculty_id": "fac-bus",
+      "code": "MKT",
+      "name_th": "การตลาด",
+      "name_en": "Marketing",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-mgt",
+      "faculty_id": "fac-bus",
+      "code": "MGT",
+      "name_th": "การจัดการ",
+      "name_en": "Management",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-fin",
+      "faculty_id": "fac-bus",
+      "code": "FIN",
+      "name_th": "การเงินและการธนาคาร",
+      "name_en": "Finance and Banking",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-hrm",
+      "faculty_id": "fac-bus",
+      "code": "HRM",
+      "name_th": "การบริหารทรัพยากรมนุษย์",
+      "name_en": "Human Resource Management",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-ib",
+      "faculty_id": "fac-bus",
+      "code": "IB",
+      "name_th": "ธุรกิจระหว่างประเทศ",
+      "name_en": "International Business",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-adpr",
+      "faculty_id": "fac-bus",
+      "code": "ADPR",
+      "name_th": "การสื่อสารธุรกิจยุคดิจิทัล",
+      "name_en": "Digital Business Communication",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-sbm",
+      "faculty_id": "fac-bus",
+      "code": "SBM",
+      "name_th": "การจัดการโลจิสติกส์และโซ่อุปทาน",
+      "name_en": "Logistics and Supply Chain Management",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-tour",
+      "faculty_id": "fac-bus",
+      "code": "TOUR",
+      "name_th": "อุตสาหกรรมบริการและการท่องเที่ยว",
+      "name_en": "Hospitality Industry and Tourism",
+      "degree": "BBA",
+      "total_credits": 132
+    },
+    {
+      "id": "bus-acc",
+      "faculty_id": "fac-bus",
+      "code": "ACC",
+      "name_th": "การบัญชี",
+      "name_en": "Accounting",
+      "degree": "B.Acc",
+      "total_credits": 129
+    },
+    {
+      "id": "bus-accfin",
+      "faculty_id": "fac-bus",
+      "code": "ACCFIN",
+      "name_th": "การบัญชีและการเงิน",
+      "name_en": "Accounting and Financial",
+      "degree": "B.Acc",
+      "total_credits": 129
+    }
+  ],
+  "current_2_69_offerings": 2762,
+  "etesting_schedule": [
+    {
+      "term_id": "2/69",
+      "registration_start": "2026-12-21",
+      "registration_end": "2026-12-25",
+      "exam_start": "2027-01-12",
+      "exam_end": "2027-03-07",
+      "center_central": "มหาวิทยาลัยรามคำแหง หัวหมาก กรุงเทพฯ (ตึก SKB ชั้น 8)",
+      "center_regional": "ม.รามคำแหง สาขาวิทยบริการเฉลิมพระเกียรติ (เชียงใหม่, ปราจีนบุรี, ขอนแก่น, นครศรีธรรมราช, สงขลา)",
+      "notes": "จ-ศ สอบ 3 คาบ / ส-อา สอบ 4 คาบ: คาบ1 09:00-11:30, คาบ2 12:00-14:30, คาบ3 15:00-17:30, คาบ4 18:00-20:30",
+      "registration_opens": "10:00",
+      "registration_closes": "21:30",
+      "payment_deadline": "21:30",
+      "central_closed": "[[\"2027-01-21\",\"2027-01-26\"],[\"2027-02-20\",\"2027-02-22\"]]",
+      "regional_dates": "[\"2027-01-09\",\"2027-01-10\",\"2027-01-15\",\"2027-01-16\",\"2027-01-17\",\"2027-01-27\",\"2027-01-28\",\"2027-01-29\",\"2027-02-01\",\"2027-02-02\",\"2027-02-03\",\"2027-02-04\",\"2027-02-05\",\"2027-02-12\",\"2027-02-13\",\"2027-02-14\",\"2027-02-26\",\"2027-02-27\",\"2027-02-28\",\"2027-03-05\",\"2027-03-06\",\"2027-03-07\"]",
+      "announced": "2026-10-26",
+      "source": "สวอ. announcement \"การสอบ e-Testing ภาคเรียนที่ 2/2569\", 26 Oct 2569 (Facebook: e-Testing สวอ. มหาวิทยาลัยรามคำแหง; https://easi.ru.ac.th)"
+    }
+  ],
+  "note": "No student, account or personal-planner data included. All 819 live programme-course entries and all 50 category-credit records match the current BBA chapter; source-level readiness does not mean all choice rules are enforced."
+}

@@ -16,6 +16,9 @@ import { minutes } from "./calendarLayout.ts";
 
 /** Exam periods at the central campus (2569 admission guide, key to abbreviations, p. 32). */
 export const EXAM_PERIODS = { A: ["09:30", "12:00"], B: ["14:00", "16:30"] } as const;
+export const REGIONAL_EXAM_PERIODS = { A: ["09:00", "11:30"], B: ["13:00", "15:30"] } as const;
+export const examPeriodsFor = (campus?: "central" | "regional") => campus === "regional" ? REGIONAL_EXAM_PERIODS : EXAM_PERIODS;
+export type CampusStatus = { campus?: "central" | "regional"; lectureStatus?: string };
 
 export type FitCourse = {
   code: string;
@@ -27,6 +30,11 @@ export type FitCourse = {
   exam_date: string | null;
   exam_slot: "A" | "B" | null;
   exam_note: string | null;
+  exam_start?: string | null;
+  exam_end?: string | null;
+  exam_status?: "dated" | "faculty_arranged" | "unconfirmed" | "none";
+  campus?: "central" | "regional";
+  class_status?: "known" | "none" | "unknown" | "unverified";
   etesting: boolean;
   etesting_essay?: boolean;
 };
@@ -132,6 +140,8 @@ export type ExamFit = {
   /** No date: the faculty arranges it (with the registrar's note), or no final at all. */
   facultySet: string[];
   noFinal: string[];
+  dateToConfirm: string[];
+  times: Record<string, readonly [string, string]>;
   /** Courses on this term's e-Testing list. */
   etesting: string[];
 };
@@ -157,7 +167,9 @@ export function examFit(courses: FitCourse[], finals: { from: string; to: string
     weekdayExamDays: taken.filter((d) => d.weekday <= 5).length,
     twoInADay: taken.filter((d) => d.A.length > 0 && d.B.length > 0).map((d) => d.date),
     facultySet: courses.filter((c) => !c.exam_date && c.exam_note).map((c) => c.code).sort(),
-    noFinal: courses.filter((c) => !c.exam_date && !c.exam_note).map((c) => c.code).sort(),
+    noFinal: courses.filter((c) => !c.exam_date && c.exam_status === "none").map((c) => c.code).sort(),
+    dateToConfirm: courses.filter((c) => !c.exam_date && !c.exam_note && c.exam_status !== "none").map((c) => c.code).sort(),
+    times: Object.fromEntries(dated.map(c => { const p = examPeriodsFor(c.campus)[c.exam_slot!]; return [c.code, [c.exam_start ?? p[0], c.exam_end ?? p[1]]]; })),
     etesting: courses.filter((c) => c.etesting).map((c) => c.code).sort(),
   };
 }
@@ -180,8 +192,8 @@ export function finalsInBusyTime(fit: ExamFit, busyOn: (date: string) => BusySpa
   const out: FinalClash[] = [];
   for (const d of fit.days) {
     for (const slot of ["A", "B"] as const) {
-      const [from, to] = EXAM_PERIODS[slot];
       for (const code of d[slot]) {
+        const [from, to] = fit.times?.[code] ?? EXAM_PERIODS[slot];
         const hit = busyOn(d.date).find((b) => minutes(b.time) < minutes(to) && minutes(b.end_time) > minutes(from));
         if (hit) out.push({ code, date: d.date, slot, from, to, busy: hit });
       }

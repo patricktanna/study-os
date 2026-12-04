@@ -1,0 +1,107 @@
+{
+  "source": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+  "verified": [
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "totalCredits": 121,
+      "requirementNodes": 18,
+      "explicitCourses": 77,
+      "rules": 20,
+      "planRows": 40
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "totalCredits": 121,
+      "requirementNodes": 18,
+      "explicitCourses": 77,
+      "rules": 14,
+      "planRows": 40
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "totalCredits": 132,
+      "requirementNodes": 19,
+      "explicitCourses": 111,
+      "rules": 65,
+      "planRows": 54
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "totalCredits": 135,
+      "requirementNodes": 23,
+      "explicitCourses": 176,
+      "rules": 126,
+      "planRows": 47
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "totalCredits": 127,
+      "requirementNodes": 21,
+      "explicitCourses": 96,
+      "rules": 49,
+      "planRows": 44
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "totalCredits": 121,
+      "requirementNodes": 15,
+      "explicitCourses": 81,
+      "rules": 39,
+      "planRows": 47
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "totalCredits": 123,
+      "requirementNodes": 18,
+      "explicitCourses": 84,
+      "rules": 38,
+      "planRows": 42
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "totalCredits": 124,
+      "requirementNodes": 16,
+      "explicitCourses": 100,
+      "rules": 48,
+      "planRows": 46
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "totalCredits": 137,
+      "requirementNodes": 20,
+      "explicitCourses": 85,
+      "rules": 26,
+      "planRows": 51
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "totalCredits": 127,
+      "requirementNodes": 18,
+      "explicitCourses": 77,
+      "rules": 21,
+      "planRows": 43
+    }
+  ],
+  "minorCount": 4,
+  "courseCorrections": 14,
+  "checks": [
+    "degree and nested group credits",
+    "explicit pool capacity",
+    "all compulsory course credits",
+    "all compulsory plan entries",
+    "all plan slot references",
+    "no duplicate course entries",
+    "fixed-course PR/CR ordering",
+    "excluded broad programmes absent"
+  ]
+}

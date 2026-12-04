@@ -5,20 +5,13 @@ import Icon from "../components/Icon.tsx";
 import { listUniversities } from "../data/universityList.ts";
 import { useUniversity } from "../components/UniversityPicker.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
+import { CampusField, programmeYearSupported, type Campus, type CatalogProgramme } from "../components/CurriculumControls.tsx";
 
 // Only this university has a course catalogue (faculties, programs, schedules).
 const CATALOG_UNIVERSITY = "ru";
 
 type Faculty = { id: string; code: string; name_th: string; name_en: string | null };
-type Program = {
-  id: string;
-  faculty_id: string;
-  code: string;
-  name_th: string;
-  name_en: string | null;
-  degree: string;
-  total_credits: number;
-};
+type Program = CatalogProgramme;
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const { t, lang } = useT();
@@ -28,17 +21,26 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [facultyId, setFacultyId] = useState("");
+  const [campus, setCampus] = useState<Campus>("central");
   const [programId, setProgramId] = useState("");
   const [entryYear, setEntryYear] = useState("");
   const [entryTerm, setEntryTerm] = useState("1");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const selectedProgramme = programs.find(p => p.id === programId);
+  const yearOK = programmeYearSupported(selectedProgramme, entryYear);
 
   useEffect(() => {
-    getJSON<Faculty[]>("/api/catalog/faculties").then((f) => {
+    let active = true;
+    setError(false); setFaculties([]);
+    getJSON<Faculty[]>(`/api/catalog/faculties?campus=${campus}`).then((f) => {
+      if (!active) return;
       setFaculties(f);
-      if (f.length === 1) setFacultyId(f[0].id); // only one faculty so far
-    });
-  }, []);
+      if (f.length === 1) setFacultyId(f[0].id);
+    }).catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [campus, retry]);
 
   useEffect(() => {
     if (!facultyId) {
@@ -46,25 +48,32 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       setProgramId("");
       return;
     }
-    getJSON<Program[]>(`/api/catalog/programs?faculty_id=${facultyId}`).then((p) => {
+    let active = true;
+    setPrograms([]); setProgramId("");
+    getJSON<Program[]>(`/api/catalog/programs?faculty_id=${encodeURIComponent(facultyId)}&campus=${campus}`).then((p) => {
+      if (!active) return;
       setPrograms(p);
-      setProgramId("");
-    });
-  }, [facultyId]);
+    }).catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [facultyId, campus, retry]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!universityId || (hasCatalog && (!facultyId || !programId))) return;
-    setBusy(true);
-    await putJSON("/api/profile", {
+    if (!universityId || (hasCatalog && (!facultyId || !programId || !yearOK))) return;
+    setBusy(true); setError(false);
+    try {
+      await putJSON("/api/profile", {
       university_id: universityId,
       faculty_id: hasCatalog ? facultyId : undefined,
       program_id: hasCatalog ? programId : undefined,
+      campus: hasCatalog ? campus : undefined,
       entry_year: entryYear || undefined,
       entry_term: entryTerm,
-    });
-    rememberUni(universityId);
-    onDone();
+      });
+      rememberUni(universityId);
+      onDone();
+    } catch { setError(true); }
+    finally { setBusy(false); }
   }
 
   // The university already chosen on the login page comes first; then the one
@@ -117,6 +126,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           </div>
 
           {hasCatalog && (<>
+          <CampusField value={campus} disabled={busy} onChange={value => { setCampus(value); setFacultyId(""); setProgramId(""); setPrograms([]); }} />
           {/* Faculty */}
           <div>
             <label htmlFor="ob-faculty" className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
@@ -181,6 +191,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                 placeholder={lang === "th" ? "เช่น 2569" : "e.g. 2569"}
                 inputMode="numeric"
                 maxLength={4}
+                required={hasCatalog && !!selectedProgramme?.entry_from}
                 className="w-full rounded-xl border px-4 py-3 text-sm min-h-11"
                 style={{
                   backgroundColor: "var(--bg-surface)",
@@ -210,9 +221,17 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </div>
           </div>
 
+          {hasCatalog && !yearOK && <p role="status" className="text-sm" style={{ color: "var(--text-secondary)" }}>
+            {lang === "th" ? `ข้อมูลหลักสูตรนี้รองรับผู้เข้าศึกษาปี ${selectedProgramme?.entry_from}${selectedProgramme?.entry_to ? `–${selectedProgramme.entry_to}` : " เป็นต้นไป"} กรุณาระบุปีที่เข้าศึกษาจริง` : `This curriculum covers entry years ${selectedProgramme?.entry_from}${selectedProgramme?.entry_to ? `–${selectedProgramme.entry_to}` : " onward"}. Enter your actual entry year.`}
+          </p>}
+          {error && <div role="alert" className="text-sm" style={{ color: "var(--danger)" }}>
+            <p>{lang === "th" ? "โหลดหรือบันทึกข้อมูลไม่สำเร็จ ลองอีกครั้ง" : "Could not load or save your details. Please try again."}</p>
+            <button type="button" onClick={() => setRetry(n => n + 1)} className="min-h-11 underline">{lang === "th" ? "โหลดตัวเลือกอีกครั้ง" : "Reload options"}</button>
+          </div>}
+
           <button
             type="submit"
-            disabled={busy || !universityId || (hasCatalog && (!facultyId || !programId))}
+            disabled={busy || !universityId || (hasCatalog && (!facultyId || !programId || !yearOK))}
             className="w-full font-semibold rounded-xl py-3 transition-all active:scale-[0.98] disabled:opacity-40 min-h-11"
             style={{
               backgroundColor: "var(--accent)",

@@ -122,6 +122,7 @@ export default function Exams() {
   if (error) return <ErrorBox onRetry={() => setAttempt((n) => n + 1)} />;
   if (!data) return <Loading>{t("status.connecting")}</Loading>;
   const mine = new Map((data.mine ?? []).map((m) => [m.course_code, m]));
+  const unconfirmed = (data.mine ?? []).filter(e => !e.final && !e.facultySet);
   // A saved date can change the clashes: read the page again; a seat only changes the one row.
   const saved = (all: MyExam[], reload = false) => { setData({ ...data, mine: all }); if (reload) setAttempt((n) => n + 1); };
 
@@ -149,7 +150,7 @@ export default function Exams() {
         </div>
       )}
 
-      {data.chosen === false || (data.exams.length === 0 && (data.facultyArranged?.length ?? 0) > 0) ? null : data.exams.length === 0 ? (
+      {data.chosen === false || (data.exams.length === 0 && ((data.facultyArranged?.length ?? 0) > 0 || unconfirmed.length > 0)) ? null : data.exams.length === 0 ? (
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("exams.empty")}</p>
       ) : (
         <ul className="wide-grid space-y-2">
@@ -188,6 +189,16 @@ export default function Exams() {
           ))}
         </ul>
       )}
+
+      {unconfirmed.length > 0 && <section className="space-y-2">
+        <h2 className="text-base font-semibold pt-2" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "วันสอบที่ยังต้องยืนยัน" : "Exam dates to confirm"}</h2>
+        <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{lang === "th" ? "ประกาศยังไม่ระบุวันสอบ ตรวจสอบกับคณะหรือผู้สอน แล้วบันทึกวันที่ยืนยันแล้วได้ที่นี่" : "The published record has no exam date. Check with the faculty or lecturer and record the confirmed date here."}</p>
+        <ul className="wide-grid space-y-2">{unconfirmed.map(e => <Card key={e.course_code}>
+          <CourseTitle code={e.course_code} name_th={e.name_th} name_en={e.name_en} className="font-medium text-sm" kind="exam" />
+          <OwnDate exam={e} onSaved={all => saved(all, true)} />
+          {e.own && <SeatLine exam={e} date={e.own.date} today={data.today} onSaved={all => saved(all)} />}
+        </Card>)}</ul>
+      </section>}
 
       {(data.facultyArranged?.length ?? 0) > 0 && (
         <section className="space-y-2">

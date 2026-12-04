@@ -8,9 +8,10 @@ import { useT } from "../i18n.tsx";
 import { getJSON, putJSON } from "../api.ts";
 import { CourseChip } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
+import { curriculumCategory } from "./CurriculumControls.tsx";
 
-type PassedCourse = { code: string; name_th: string; name_en: string | null; credits: number; category: "GE" | "CORE" | "MAJOR_REQ" | "MAJOR_ELEC" | "FREE"; /** The year of the faculty's plan it sits in; null for electives. */ planYear: number | null; /** A "choose one of" group: only one of them is taken. */ group: string | null; /** Needed by everyone in the major (not one choice among several). */ required: boolean };
-const CATEGORIES: PassedCourse["category"][] = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC"];
+type PassedCourse = { code: string; name_th: string; name_en: string | null; credits: number; category: string; /** The year of the faculty's plan it sits in; null for electives. */ planYear: number | null; /** A "choose one of" group: only one of them is taken. */ group: string | null; /** Needed by everyone in the major (not one choice among several). */ required: boolean };
+const CATEGORIES = ["GE", "CORE", "FOUNDATION", "PROFESSIONAL", "MAJOR_REQ", "MAJOR_ELEC", "FACULTY_ELEC", "MINOR", "NON_CREDIT", "FREE", "OTHER"];
 
 /** Tick the courses already passed. */
 export default function PassedPicker({ onClose }: { onClose: () => void }) {
@@ -108,7 +109,7 @@ export default function PassedPicker({ onClose }: { onClose: () => void }) {
           {groups.map((g) => (
             <section key={g.category} className="mb-2">
               <h3 className="sticky top-0 px-2 py-1.5 text-xs font-semibold" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-tertiary)" }}>
-                {t(`cat.${g.category}`)} · {g.items.length}
+                {g.category === "OTHER" ? (lang === "en" ? "Other passed courses" : "วิชาอื่นที่ผ่านแล้ว") : curriculumCategory(g.category, lang)} · {g.items.length}
               </h3>
               <ul className="pick-list">
                 {g.items.map((c) => {
@@ -130,6 +131,9 @@ export default function PassedPicker({ onClose }: { onClose: () => void }) {
                         <span className="flex-1 min-w-0 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                           <CourseChip code={c.code} className="mr-1.5" />
                           {lang === "en" && c.name_en ? c.name_en : c.name_th}
+                          <span className="block mt-0.5 text-xs font-normal" style={{ color: "var(--text-tertiary)" }}>
+                            {c.credits} {lang === "en" ? "credits" : "หน่วยกิต"}{c.required && c.credits === 0 ? (lang === "en" ? " · Required" : " · ต้องผ่าน") : ""}
+                          </span>
                         </span>
                       </button>
                     </li>

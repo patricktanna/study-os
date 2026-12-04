@@ -8,7 +8,9 @@ import { env } from "./env.js";
 import { itemsForToday, occurrencesInRange } from "./reminders.js";
 import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
-import { ETESTING_PERIODS } from "./etestingBookings.js";
+import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
+import { campusOf, curriculumState, offeringTable, validateRegistration } from "./curriculum/service.js";
+import { lectureStatus } from "./termSchedule.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
 const TZ = "Asia/Bangkok";
@@ -209,6 +211,15 @@ export function myCoursesFilter(db: DB, userId: string, termId: string, column: 
 export function weekClasses(db: DB, termId: string, userId: string): ClassRow[] {
   if (!hasCatalog(db, userId)) return [];
   const mine = myCoursesFilter(db, userId, termId, "cs.course_code");
+  if (campusOf(db, userId) === "regional") {
+    return db.prepare(`SELECT cs.course_code, c.name_th, c.name_en,
+      json_extract(s.value, '$.weekday') AS weekday, json_extract(s.value, '$.start') AS start_time,
+      json_extract(s.value, '$.end') AS end_time, NULLIF(json_extract(s.value, '$.room'), '') AS room
+      FROM regional_term_offerings cs JOIN courses c ON c.code = cs.course_code, json_each(cs.sessions) s
+      WHERE cs.term_id = ? AND json_extract(s.value, '$.weekday') IS NOT NULL
+        AND json_extract(s.value, '$.start') IS NOT NULL AND json_extract(s.value, '$.end') IS NOT NULL${mine.sql}
+      ORDER BY weekday, start_time`).all(termId, ...mine.params) as ClassRow[];
+  }
   return db
     .prepare(
       `SELECT cs.course_code, c.name_th, c.name_en, cs.weekday, cs.start_time, cs.end_time, cs.room
@@ -233,6 +244,15 @@ type ExamRow = {
 export function termExams(db: DB, termId: string, userId: string): ExamRow[] {
   if (!hasCatalog(db, userId)) return [];
   const mine = myCoursesFilter(db, userId, termId, "e.course_code");
+  if (campusOf(db, userId) === "regional") {
+    return db.prepare(`SELECT e.course_code, c.name_th, c.name_en,
+      e.exam_date || 'T' || COALESCE(e.exam_start, CASE e.exam_slot WHEN 'A' THEN '09:00' WHEN 'B' THEN '13:00' END) || ':00+07:00' AS datetime_start,
+      e.exam_date || 'T' || COALESCE(e.exam_end, CASE e.exam_slot WHEN 'A' THEN '11:30' WHEN 'B' THEN '15:30' END) || ':00+07:00' AS datetime_end,
+      e.exam_slot AS slot, NULL AS location
+      FROM regional_term_offerings e JOIN courses c ON c.code = e.course_code
+      WHERE e.term_id = ? AND e.exam_date IS NOT NULL AND (e.exam_slot IN ('A','B') OR e.exam_start IS NOT NULL AND e.exam_end IS NOT NULL)${mine.sql}
+      ORDER BY datetime_start`).all(termId, ...mine.params) as ExamRow[];
+  }
   return db
     .prepare(
       `SELECT e.course_code, c.name_th, c.name_en, e.datetime_start, e.datetime_end, e.slot, e.location
@@ -255,7 +275,7 @@ export function facultyArrangedExams(db: DB, termId: string, userId: string): Ar
   return db
     .prepare(
       `SELECT o.course_code, c.name_th, c.name_en, o.exam_note AS note
-       FROM term_offerings o JOIN courses c ON c.code = o.course_code
+       FROM ${offeringTable(campusOf(db, userId))} o JOIN courses c ON c.code = o.course_code
        WHERE o.term_id = ? AND o.exam_date IS NULL AND o.exam_note IS NOT NULL${mine.sql}
        ORDER BY o.course_code`,
     )
@@ -340,6 +360,8 @@ export function createApiRouter(db: DB): Router {
 
     res.json({
       term,
+      campus: campusOf(db, userId),
+      lectureStatus: lectureStatus(db, term, campusOf(db, userId)),
       today,
       weekday,
       classes: todayClasses,
@@ -377,6 +399,21 @@ export function createApiRouter(db: DB): Router {
     const userId = req.user!.id;
     const term = currentTermId(db);
     if (!hasCatalog(db, userId)) return res.json({ term, chosen: [], options: [] });
+    const campus = campusOf(db, userId);
+    const state = curriculumState(db, userId);
+    if (state || campus === "regional") {
+      const table = offeringTable(campus);
+      const status = lectureStatus(db, term, campus);
+      const options = db.prepare(`SELECT c.code, c.name_th, c.name_en, c.category, c.credits,
+        o.notes AS note, o.sessions,
+        (SELECT GROUP_CONCAT(json_extract(s.value, '$.weekday') || ' ' || json_extract(s.value, '$.start') || '-' || json_extract(s.value, '$.end') || '|' || COALESCE(json_extract(s.value, '$.kind'), ''), ';')
+         FROM json_each(o.sessions) s WHERE json_extract(s.value, '$.weekday') IS NOT NULL AND json_extract(s.value, '$.start') IS NOT NULL AND json_extract(s.value, '$.end') IS NOT NULL) AS classes
+        FROM ${table} o JOIN courses c ON c.code = o.course_code WHERE o.term_id = ? ORDER BY c.code`).all(term) as { code: string; classes: string | null; sessions: string }[];
+      const exams = courseExams(db, term, options.map(o => o.code), campus);
+      return res.json({ term, campus, lectureStatus: status, chosen: termCourses(db, userId, term), options: options.map(({sessions, ...o}) => ({ ...o, ...exams[o.code],
+        class_status: campus === "regional" && status !== "verified" ? "unverified" : o.classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
+      })), windows: termExamWindows(db, term, campus) });
+    }
     const mine = programFilter(db, userId, "c.code");
     const options = db
       .prepare(
@@ -396,8 +433,8 @@ export function createApiRouter(db: DB): Router {
       .all({ term, user: userId, program: mine.params[0] ?? null }) as { code: string }[];
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
-    const exams = courseExams(db, term, options.map((o) => o.code));
-    res.json({ term, chosen: termCourses(db, userId, term), options: options.map((o) => ({ ...o, ...exams[o.code] })), windows: termExamWindows(db, term) });
+    const exams = courseExams(db, term, options.map((o) => o.code), campus);
+    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), options: options.map((o) => ({ ...o, ...exams[o.code] })), windows: termExamWindows(db, term, campus) });
   });
 
   // Replace the student's courses for the current term. Placeholders in the plan are kept.
@@ -413,6 +450,10 @@ export function createApiRouter(db: DB): Router {
       (db.prepare(`SELECT code FROM courses WHERE code IN (${wanted.map(() => "?").join(",") || "''"})`).all(...wanted) as { code: string }[]).map((r) => r.code),
     );
     if (wanted.some((c) => !known.has(c))) return res.status(400).json({ error: "ไม่พบบางวิชา", code: "BAD_COURSES" });
+    if (curriculumState(db, userId)) {
+      const issues = validateRegistration(db, userId, wanted);
+      if (issues.length) return res.status(400).json({ error: issues.map(i => `${i.code ? i.code + ': ' : ''}${i.reasons.join(' · ')}`).join('\n'), code: "CURRICULUM_ELIGIBILITY", issues });
+    }
     if (!db.prepare("SELECT 1 FROM plan_terms WHERE term_id = ?").get(term)) {
       return res.status(400).json({ error: "ยังไม่มีข้อมูลภาคเรียนนี้", code: "NO_TERM" });
     }
@@ -428,7 +469,7 @@ export function createApiRouter(db: DB): Router {
   router.get("/schedule/week", (req, res) => {
     const term = currentTermId(db);
     // `chosen` lets the screen tell "pick your courses first" from "no class this week".
-    res.json({ term, classes: weekClasses(db, term, req.user!.id), chosen: termCourses(db, req.user!.id, term).length > 0 });
+    res.json({ term, campus: campusOf(db, req.user!.id), lectureStatus: lectureStatus(db, term, campusOf(db, req.user!.id)), classes: weekClasses(db, term, req.user!.id), chosen: termCourses(db, req.user!.id, term).length > 0 });
   });
 
   router.get("/calendar", (req, res) => {
@@ -446,10 +487,9 @@ export function createApiRouter(db: DB): Router {
     const exams = [...termExams(db, term, userId), ...ownExamRows(db, userId, term)];
 
     // term date boundaries: classes run from start_date to day before first exam
-    const termRow = db
-      .prepare("SELECT start_date FROM plan_terms WHERE term_id = ?")
-      .get(term) as { start_date: string | null } | undefined;
-    const termStart = termRow?.start_date ?? null;
+    const campus = campusOf(db, userId);
+    const windows = termExamWindows(db, term, campus);
+    const termStart = windows.term_start;
     // Classes stop at the registrar's finals, not at a date she entered for a faculty exam.
     const printed = exams.filter((e) => e.slot !== null).sort((a, b) => a.datetime_start.localeCompare(b.datetime_start));
     const firstExamDate = printed.length > 0 ? printed[0].datetime_start.slice(0, 10) : null;
@@ -564,13 +604,11 @@ export function createApiRouter(db: DB): Router {
     // weekends (09:00–20:30).
     const ru = (db.prepare("SELECT university_id FROM user_profiles WHERE user_id = ?").get(userId) as { university_id: string | null } | undefined)?.university_id === "ru";
     const schedules = !ru ? [] : db.prepare(
-      `SELECT registration_start, registration_end, registration_opens, exam_start, exam_end, central_closed FROM etesting_schedule
-       WHERE (registration_start <= ? AND registration_end >= ?) OR (exam_start <= ? AND exam_end >= ?)`,
-    ).all(lastDay, firstDay, lastDay, firstDay) as
-      { registration_start: string; registration_end: string; registration_opens: string | null; exam_start: string; exam_end: string; central_closed: string | null }[];
+      `SELECT registration_start, registration_end, registration_opens, exam_start, exam_end, central_closed, regional_dates FROM etesting_schedule
+       WHERE (registration_start <= ? AND registration_end >= ?) OR (exam_start <= ? AND exam_end >= ?) OR EXISTS (SELECT 1 FROM json_each(COALESCE(regional_dates, '[]')) WHERE value >= ? AND value <= ?)`,
+    ).all(lastDay, firstDay, lastDay, firstDay, firstDay, lastDay) as
+      { registration_start: string; registration_end: string; registration_opens: string | null; exam_start: string; exam_end: string; central_closed: string | null; regional_dates: string | null }[];
     for (const et of schedules) {
-      const closed = (et.central_closed ? JSON.parse(et.central_closed) : []) as [string, string][];
-      const isClosed = (iso: string) => closed.some(([a, b]) => iso >= a && iso <= b);
       const eachDay = (from: string, to: string, f: (iso: string, weekday: number) => void) => {
         const a = from < firstDay ? firstDay : from, b = to > lastDay ? lastDay : to;
         for (const d = new Date(`${a}T00:00:00Z`), end = new Date(`${b}T00:00:00Z`); d <= end; d.setUTCDate(d.getUTCDate() + 1)) f(d.toISOString().slice(0, 10), d.getUTCDay());
@@ -580,11 +618,11 @@ export function createApiRouter(db: DB): Router {
         name_th: "ลงทะเบียนสอบ e-Testing (E-SERVICE)", name_en: "e-Testing registration (E-SERVICE)",
         ...(iso === et.registration_start && et.registration_opens ? { start_time: et.registration_opens } : {}),
       }));
-      eachDay(et.exam_start, et.exam_end, (iso, weekday) => {
-        if (isClosed(iso)) return;
+      for (const iso of testingDays(et, campus).filter(d => d >= firstDay && d <= lastDay)) {
+        const weekday = new Date(`${iso}T00:00:00Z`).getUTCDay();
         const weekend = weekday === 0 || weekday === 6;
         push(iso, { type: "etesting", etesting_kind: "testing", course_code: "", name_th: "ช่วงสอบ e-Testing", name_en: "e-Testing exam period", description: weekend ? "09:00–20:30" : "09:00–17:30" });
-      });
+      }
     }
 
     // Her own e-Testing bookings (etestingBookings.ts): the course, the day and the period she chose.
@@ -629,7 +667,7 @@ export function createApiRouter(db: DB): Router {
       list.sort((a, b) => (a.start_time ?? "99:99").localeCompare(b.start_time ?? "99:99"));
     }
 
-    res.json({ month, term, today: bangkokToday(), events });
+    res.json({ month, term, campus, lectureStatus: lectureStatus(db, term, campus), today: bangkokToday(), events });
   });
 
   router.get("/exams", (req, res) => {
@@ -650,7 +688,7 @@ export function createApiRouter(db: DB): Router {
     // `chosen` lets the screen tell "pick your courses first" from "no exam".
     const chosen = termCourses(db, userId, term).length > 0;
     res.json({
-      term, today, exams, chosen,
+      term, today, campus: campusOf(db, userId), exams, chosen,
       clashes: chosen ? findExamClashes([...termExams(db, term, userId), ...ownExamRows(db, userId, term)]) : [],
       facultyArranged: facultyArrangedExams(db, term, userId),
       // Her e-Testing bookings, the dates she entered and her seats, by course (myExams.ts).
@@ -667,7 +705,7 @@ export function createApiRouter(db: DB): Router {
 
   router.get("/cost-estimate", (req, res) => {
     const userId = req.user!.id;
-    const campus = (req.query.campus as string) ?? "central";
+    const campus = (req.query.campus as string) ?? campusOf(db, userId);
     const numCourses = Number(req.query.courses ?? 7);
     const numEtesting = Number(req.query.etesting ?? 0);
     const numRetake = Number(req.query.retake ?? 0);
@@ -686,8 +724,13 @@ export function createApiRouter(db: DB): Router {
     const profileRow = db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as
       { program_id: string | null } | undefined;
     const programId = profileRow?.program_id;
+    const curriculum = curriculumState(db, userId);
     let requiredCredits = 132;
-    if (programId) {
+    if (curriculum) {
+      requiredCredits = curriculum.resolved
+        ? [...curriculum.resolved.leaves, ...curriculum.resolved.pending].reduce((sum, requirement) => sum + requirement.credits, 0)
+        : curriculum.programme.totalCredits;
+    } else if (programId) {
       const req2 = db.prepare("SELECT SUM(required_credits) AS total FROM program_credit_requirements WHERE program_id = ?")
         .get(programId) as { total: number | null } | undefined;
       if (req2?.total) requiredCredits = req2.total;

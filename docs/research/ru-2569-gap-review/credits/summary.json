@@ -1,0 +1,16 @@
+{
+  "rows": 99,
+  "credits_recovered": 98,
+  "credit_manual_review": 1,
+  "original_pdf_column_verified": 98,
+  "same_year_web_text_also_corroborated": 16,
+  "credit_distribution": {
+    "3": 85,
+    "6": 8,
+    "1": 1,
+    "2": 4,
+    "null": 1
+  },
+  "title_changes": 5,
+  "title_manual_review": 4
+}

@@ -1,0 +1,461 @@
+{
+  "programmes": 14,
+  "tracks": 25,
+  "minors": 25,
+  "verified_course_refs": 1245,
+  "missing_explicit_course_credits": [],
+  "held_programmes_included": false,
+  "issues": [],
+  "checks": [
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 15.0,
+        "3/2": 15.0,
+        "4/1": 15.0,
+        "4/2": 15.0
+      },
+      "explicit_plan_codes": 18,
+      "requirements": 20
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 18.0,
+        "4/1": 15.0,
+        "4/2": 9
+      },
+      "explicit_plan_codes": 12,
+      "requirements": 15
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "degree_total": 120,
+      "plan_total": 120.0,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 15.0,
+        "2/2": 15.0,
+        "3/1": 15.0,
+        "3/2": 15.0,
+        "4/1": 15.0,
+        "4/2": 15
+      },
+      "explicit_plan_codes": 14,
+      "requirements": 15
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 15.0,
+        "2/2": 18.0,
+        "3/1": 15.0,
+        "3/2": 15.0,
+        "4/1": 18.0,
+        "4/2": 15.0
+      },
+      "explicit_plan_codes": 16,
+      "requirements": 18
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 15.0,
+        "3/2": 15.0,
+        "4/1": 15.0,
+        "4/2": 15.0
+      },
+      "explicit_plan_codes": 11,
+      "requirements": 19
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 15.0,
+        "3/2": 15.0,
+        "4/1": 15.0,
+        "4/2": 15.0
+      },
+      "explicit_plan_codes": 11,
+      "requirements": 17
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 15.0,
+        "4/1": 15.0,
+        "4/2": 12.0
+      },
+      "explicit_plan_codes": 14,
+      "requirements": 16
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 18.0,
+        "4/1": 18,
+        "4/2": 12
+      },
+      "explicit_plan_codes": 11,
+      "requirements": 20
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "degree_total": 132,
+      "plan_total": 132,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18,
+        "2/2": 18,
+        "3/1": 18,
+        "3/2": 18,
+        "4/1": 18,
+        "4/2": 12
+      },
+      "explicit_plan_codes": 0,
+      "requirements": 20
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 18.0,
+        "4/1": 12.0,
+        "4/2": 12.0
+      },
+      "explicit_plan_codes": 15,
+      "requirements": 16
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 18.0,
+        "4/1": 12.0,
+        "4/2": 12.0
+      },
+      "explicit_plan_codes": 15,
+      "requirements": 16
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 18.0,
+        "4/1": 18.0,
+        "4/2": 6.0
+      },
+      "explicit_plan_codes": 12,
+      "requirements": 15
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 18.0,
+        "4/1": 15.0,
+        "4/2": 9.0
+      },
+      "explicit_plan_codes": 10,
+      "requirements": 18
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "degree_total": 132,
+      "plan_total": 132.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 15.0,
+        "3/1": 15.0,
+        "3/2": 18.0,
+        "4/1": 15.0,
+        "4/2": 15.0
+      },
+      "explicit_plan_codes": 12,
+      "requirements": 21
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "degree_total": 132,
+      "plan_total": 132,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18,
+        "2/2": 18,
+        "3/1": 18,
+        "3/2": 21,
+        "4/1": 15,
+        "4/2": 12
+      },
+      "explicit_plan_codes": 0,
+      "requirements": 20
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "degree_total": 132,
+      "plan_total": 132,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18,
+        "2/2": 18,
+        "3/1": 18,
+        "3/2": 21,
+        "4/1": 15,
+        "4/2": 12
+      },
+      "explicit_plan_codes": 0,
+      "requirements": 20
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "degree_total": 132,
+      "plan_total": 132,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18,
+        "2/2": 18,
+        "3/1": 18,
+        "3/2": 21,
+        "4/1": 15,
+        "4/2": 12
+      },
+      "explicit_plan_codes": 0,
+      "requirements": 20
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "degree_total": 132,
+      "plan_total": 132,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18,
+        "2/2": 18,
+        "3/1": 18,
+        "3/2": 21,
+        "4/1": 15,
+        "4/2": 12
+      },
+      "explicit_plan_codes": 0,
+      "requirements": 20
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "degree_total": 132,
+      "plan_total": 132,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18,
+        "2/2": 18,
+        "3/1": 18,
+        "3/2": 21,
+        "4/1": 15,
+        "4/2": 12
+      },
+      "explicit_plan_codes": 0,
+      "requirements": 18
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "degree_total": 140,
+      "plan_total": 140.0,
+      "semester_totals": {
+        "1/1": 19.0,
+        "1/2": 21.0,
+        "2/1": 19.0,
+        "2/2": 17.0,
+        "3/1": 18.0,
+        "3/2": 15.0,
+        "4/1": 17.0,
+        "4/2": 14.0
+      },
+      "explicit_plan_codes": 40,
+      "requirements": 15
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "degree_total": 126,
+      "plan_total": 126.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 15.0,
+        "3/2": 15,
+        "4/1": 15.0,
+        "4/2": 9
+      },
+      "explicit_plan_codes": 14,
+      "requirements": 16
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "degree_total": 126,
+      "plan_total": 126.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 15.0,
+        "3/2": 15,
+        "4/1": 15.0,
+        "4/2": 9.0
+      },
+      "explicit_plan_codes": 15,
+      "requirements": 30
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "degree_total": 126,
+      "plan_total": 126.0,
+      "semester_totals": {
+        "1/1": 18.0,
+        "1/2": 18.0,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 15.0,
+        "3/2": 15.0,
+        "4/1": 15.0,
+        "4/2": 9
+      },
+      "explicit_plan_codes": 14,
+      "requirements": 16
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "degree_total": 126,
+      "plan_total": 126.0,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18,
+        "3/2": 18.0,
+        "4/1": 15,
+        "4/2": 9
+      },
+      "explicit_plan_codes": 6,
+      "requirements": 19
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "degree_total": 126,
+      "plan_total": 126.0,
+      "semester_totals": {
+        "1/1": 15,
+        "1/2": 15,
+        "2/1": 18.0,
+        "2/2": 18.0,
+        "3/1": 18.0,
+        "3/2": 15.0,
+        "4/1": 15.0,
+        "4/2": 12.0
+      },
+      "explicit_plan_codes": 20,
+      "requirements": 15
+    }
+  ]
+}

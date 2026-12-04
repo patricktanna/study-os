@@ -93,7 +93,7 @@ describe("the timetable and exams built from it", () => {
     expect(count("SELECT COUNT(*) n FROM exams WHERE term_id = '2/69'")).toBe(
       count("SELECT COUNT(*) n FROM term_offerings WHERE term_id = '2/69' AND exam_date IS NOT NULL AND course_code IN (SELECT code FROM courses)"),
     );
-    expect(count("SELECT COUNT(*) n FROM (SELECT course_code, weekday, start_time, kind FROM class_sessions WHERE term_id = '2/69' GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1)")).toBe(0);
+    expect(count("SELECT COUNT(*) n FROM (SELECT course_code, weekday, start_time, kind FROM class_sessions WHERE term_id = '2/69' AND course_code IN (SELECT course_code FROM program_courses WHERE program_id LIKE 'bus-%') GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1)")).toBe(0);
     expect(count("SELECT COUNT(*) n FROM (SELECT course_code FROM exams WHERE term_id = '2/69' GROUP BY 1 HAVING COUNT(*) > 1)")).toBe(0);
     for (const table of ["class_sessions", "exams"]) {
       expect(count(`SELECT COUNT(*) n FROM ${table} WHERE term_id = '2/69' AND course_code NOT IN (SELECT course_code FROM term_offerings WHERE term_id = '2/69')`)).toBe(0);

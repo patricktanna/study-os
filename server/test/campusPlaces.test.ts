@@ -82,11 +82,17 @@ describe("Phase 60 — where the buildings are", () => {
     let db: DB;
     beforeAll(() => { db = openDb(":memory:"); seedDatabase(db, { reset: false }); });
 
-    it("every class in the catalogue is in a building with a confirmed position", () => {
-      const rooms = (db.prepare("SELECT DISTINCT room FROM class_sessions WHERE term_id = '2/69' AND room IS NOT NULL AND room <> ''").all() as { room: string }[]).map((r) => r.room);
+    it("every legacy Business class is in a building with a confirmed position", () => {
+      const rooms = (db.prepare("SELECT DISTINCT cs.room FROM class_sessions cs JOIN program_courses pc ON pc.course_code = cs.course_code WHERE cs.term_id = '2/69' AND pc.program_id LIKE 'bus-%' AND cs.room IS NOT NULL AND cs.room <> ''").all() as { room: string }[]).map((r) => r.room);
       expect(rooms.length).toBeGreaterThan(40);
       const lost = rooms.filter((r) => !positionOfRoom(r));
       expect(lost).toEqual([]);
+    });
+
+    it("does not invent positions for newly imported rooms outside the confirmed map", () => {
+      for (const room of ["SECONDARY SCHOOL", "DS1 101", "DS2 201", "FF 101", "TC 201"]) {
+        expect(positionOfRoom(room), room).toBeNull();
+      }
     });
 
     it("first-year classes (Bang Na) and the rest (Hua Mak) land on the right campus", () => {

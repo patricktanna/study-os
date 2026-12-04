@@ -10,6 +10,10 @@ import { getSetting, hasCatalog, termCourses } from "./api.js";
 import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, type Category, type TrailInput } from "./trail.js";
 import { courseResults, passedCourses, passedCreditsByCategory, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
+import { curriculumPayload } from "./curriculum/payload.js";
+import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinition } from "./curriculum/service.js";
+import { buildCurriculumTrail } from "./curriculum/engine.js";
+import { allowedCodes } from "./curriculum/requirements.js";
 
 export { passedCourses };
 
@@ -64,6 +68,8 @@ function storedGoal(db: DB, userId: string): { target: string | null; entryGuess
  *   never sooner than the earliest finish at her ceiling.
  */
 export function trailGoal(db: DB, userId: string): Goal {
+  const curriculum = curriculumPayload(db, userId);
+  if (curriculum?.available) return curriculum.goal;
   const g = storedGoal(db, userId);
   if (g.target) return { target: g.target, summers: g.summers, maxPerTerm: g.maxPerTerm, isDefault: false };
   const input = loadTrailInput(db, userId);
@@ -98,6 +104,7 @@ function startingTarget(input: TrailInput, entryGuess: string | null): string {
 export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } = {}): TrailInput | null {
   const programId = (db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null } | undefined)?.program_id;
   if (!programId || !hasCatalog(db, userId)) return null;
+  if (programmeDefinition(db, programId)) return null;
   const required = Object.fromEntries(
     (db.prepare("SELECT category, required_credits FROM program_credit_requirements WHERE program_id = ?").all(programId) as { category: Category; required_credits: number }[]).map((r) => [r.category, r.required_credits]),
   ) as Record<Category, number>;
@@ -198,6 +205,7 @@ export function lastSummer(db: DB, codes: string[], now: string): Record<string,
  * nothing chosen yet. Empty when there is no plan, or the plan does not start this term.
  */
 export function suggestedCourses(db: DB, userId: string): { term: string; codes: string[]; credits: number } {
+  if (curriculumState(db, userId)) return curriculumSuggested(db, userId);
   const input = loadTrailInput(db, userId, { ignoreChosen: true });
   if (!input) return { term: currentTerm(db), codes: [], credits: 0 };
   const first = buildTrail(input).terms[0];
@@ -278,6 +286,18 @@ export function answerTermCheck(db: DB, userId: string, codes: string[]): void {
  * plan, the finish with and without them, and the earliest finish if the goal is out of reach.
  */
 export function failEffect(db: DB, userId: string, failed: string[]) {
+  const curriculum = curriculumInput(db, userId);
+  if (curriculum && failed.length) {
+    const payload = curriculumPayload(db, userId);
+    if (!payload?.available) return null;
+    const input = { ...curriculum, targetTerm: payload.goal.target, maxPerTerm: payload.goal.maxPerTerm };
+    const now = payload.trail;
+    const was = buildCurriculumTrail({ ...input, passed: [...new Set([...input.passed, ...failed])] });
+    const movedTo = Object.fromEntries(failed.map(c => [c, now.terms.find(t => t.items.some(i => i.code === c || i.alternatives?.includes(c)))?.term ?? null]));
+    return { failed, movedTo, wasFinish: was.achievable ? was.finishTerm : null, nowFinish: now.finishTerm, achievable: now.achievable,
+      earliestTerm: now.earliestTerm, aim: now.earliestTerm ? regularFrom(now.earliestTerm) : null,
+      goal: { target: input.targetTerm, summers: input.summers, maxPerTerm: input.maxPerTerm } };
+  }
   const input = loadTrailInput(db, userId);
   if (!input || failed.length === 0) return null;
   const inMajor = new Set(input.courses.map((c) => c.code));
@@ -308,6 +328,8 @@ const passedSchema = z.object({ codes: z.array(z.string().regex(/^[A-Z]{3}\d{4}$
  * screen never depends on a second request to see what it just saved.
  */
 export function trailPayload(db: DB, userId: string) {
+  const curriculum = curriculumPayload(db, userId);
+  if (curriculum) return curriculum;
   const input = loadTrailInput(db, userId);
   if (!input) return { available: false as const };
   const stored = storedGoal(db, userId);
@@ -370,6 +392,25 @@ export function createTrailRouter(db: DB): Router {
   // The major's courses, with the ones the student has passed ticked.
   router.get("/trail/passed", (req, res) => {
     const userId = req.user!.id;
+    const state = curriculumState(db, userId);
+    if (state) {
+      const passed = passedCourses(db, userId);
+      const regional = state.programme.campus === "regional" ? new Set((db.prepare("SELECT DISTINCT course_code FROM regional_term_offerings").all() as { course_code: string }[]).map(r => r.course_code)) : undefined;
+      const rows = new Map<string, { code: string; name_th: string; name_en: string | null; credits: number; category: string; planYear: number | null; group: string | null; required: boolean }>();
+      // Compulsory courses keep their actual category when also eligible for a broad elective pool.
+      const leaves = [...(state.resolved?.leaves ?? [])].sort((a, b) => (a.kind === "required" ? 0 : a.category === "FREE" ? 2 : 1) - (b.kind === "required" ? 0 : b.category === "FREE" ? 2 : 1));
+      for (const requirement of leaves) for (const code of allowedCodes(requirement, state.courses, regional)) {
+        if (rows.has(code)) continue;
+        const course = state.courses.get(code)!;
+        const plan = state.track?.plan.find(p => p.code === code);
+        rows.set(code, { ...course, category: requirement.category, planYear: plan?.year ?? null, group: requirement.kind === "required" ? null : requirement.id, required: requirement.kind === "required" });
+      }
+      // Keeping previous-programme results visible prevents an edit silently dropping them.
+      for (const code of passed) if (!rows.has(code)) {
+        const course = state.courses.get(code); if (course) rows.set(code, { ...course, category: "OTHER", planYear: null, group: null, required: false });
+      }
+      return res.json({ courses: [...rows.values()].sort((a, b) => a.code.localeCompare(b.code)), passed });
+    }
     const programId = (db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null } | undefined)?.program_id;
     if (!programId || !hasCatalog(db, userId)) return res.json({ courses: [], passed: [] });
     const courses = db.prepare(

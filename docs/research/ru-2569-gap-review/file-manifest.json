@@ -1,0 +1,257 @@
+[
+  {
+    "file": "archive-manifest.json",
+    "bytes": 445,
+    "sha256": "e2492ba1d4b123ebf08549c9df9be69901b2cba6e24f85125e6a2517be7299f2"
+  },
+  {
+    "file": "build_catalog_review.py",
+    "bytes": 3864,
+    "sha256": "9033f730d12202e8fe3a5076cce6866cef34bdd684653217901ca1a8908bc937"
+  },
+  {
+    "file": "build_review_queue.py",
+    "bytes": 3504,
+    "sha256": "b775305e56d95038ad871f06e3872f5e860ed74a782d9edf9ce003e56c4f1215"
+  },
+  {
+    "file": "catalogue-original-review-flags.csv",
+    "bytes": 1104481,
+    "sha256": "970724b3525d54032130f44e4972fbee87d50fcf7e62aff9edd3f00ca239850c"
+  },
+  {
+    "file": "catalogue-review-summary.json",
+    "bytes": 352,
+    "sha256": "e6588afb6c465a73b29150647dc9316088493669e63237e2a4bc90efe259bb74"
+  },
+  {
+    "file": "credits/README.md",
+    "bytes": 4492,
+    "sha256": "6b758992ec58e65ceed8940f87e0d2bc1c089e89649b69ee2800d0cef12903a2"
+  },
+  {
+    "file": "credits/build_audit.py",
+    "bytes": 10467,
+    "sha256": "8f35262d7b671f1575d112259730fbc3515b9182de339498ce05d006fa656344"
+  },
+  {
+    "file": "credits/credit-and-title-manual-review.csv",
+    "bytes": 7498,
+    "sha256": "c442f8b0d33417c6f9ba21bad7f5472d97265ca8fdd37f87ed19d4dd6c1ce625"
+  },
+  {
+    "file": "credits/credit-audit.csv",
+    "bytes": 119045,
+    "sha256": "08a3e8d2703391a93d5ee26d6a6163d7c4efbeffcc448ff74d4b589c725ae34b"
+  },
+  {
+    "file": "credits/credit-audit.json",
+    "bytes": 201652,
+    "sha256": "cd5a9721306a0df3766bb72e693ba99987165e0c870207fa1dafd7102eaf5212"
+  },
+  {
+    "file": "credits/pdf-coordinate-check.json",
+    "bytes": 67425,
+    "sha256": "cc259d74ca63cd6573a0c77e9fb085adb16fbca41730e2a619a6f4dd71da23d6"
+  },
+  {
+    "file": "credits/source-manifest.json",
+    "bytes": 1654,
+    "sha256": "7a600c072889325649f2712b32dc23fcc4e8d009de691047bf3fe1cf2aedebb8"
+  },
+  {
+    "file": "credits/summary.json",
+    "bytes": 302,
+    "sha256": "cc9a9d380d38ac814f981aae09ddf030fde50cb95094d53b1dc0f34147cef7ba"
+  },
+  {
+    "file": "curriculum/README.md",
+    "bytes": 4937,
+    "sha256": "a5f05f63d7fb8e4b7d0ec1385ae9d933fa2de6be4a0ab2621f8d2235e08a45ed"
+  },
+  {
+    "file": "curriculum/build_examples.py",
+    "bytes": 13080,
+    "sha256": "edd382f46e254879f44dffb749d3641b859c96390fb6f8d92e0fb1fce82d0eb1"
+  },
+  {
+    "file": "curriculum/central-hrd-requirements-example.json",
+    "bytes": 59823,
+    "sha256": "7eba731a16fb79a2d9c43d08388334d8824682f89c97c57ad7d5c54edfaba7e1"
+  },
+  {
+    "file": "curriculum/central-text-inventory.json",
+    "bytes": 6666,
+    "sha256": "5f1c414d6b9c0789e4cf64a234fc7ab21336f258116de13695bbc768125c2030"
+  },
+  {
+    "file": "curriculum/manual-review-examples.json",
+    "bytes": 5869,
+    "sha256": "5de5ad8055d71dcbc6629e84af0e26addfe1317e5b45276425766488c037e793"
+  },
+  {
+    "file": "curriculum/regional-law-plan-example.csv",
+    "bytes": 36986,
+    "sha256": "5d47712921fa6198b8334948ab5923ce0a508831cccd0ac17f84a89c894912ed"
+  },
+  {
+    "file": "curriculum/regional-law-plan-validation.json",
+    "bytes": 5001,
+    "sha256": "7151e3abbf3f8b895461e7219e36f1a9a2f208f29348fa11e039cc87e5f9df00"
+  },
+  {
+    "file": "curriculum/validation-summary.json",
+    "bytes": 254,
+    "sha256": "77175e0f633c92fcbff58fc2c47971c259a926f6974cba9eeffa72dea1ca8219"
+  },
+  {
+    "file": "exam-representation.md",
+    "bytes": 2691,
+    "sha256": "dd8d9632efed0f9af948e4a69ea069bcfecf88a8df1d114184e798d69aa6f767"
+  },
+  {
+    "file": "manual-review-summary.json",
+    "bytes": 387,
+    "sha256": "76ae5543c55c1b9d2c1093946f84307c126230dd0e176618203f1cf7440709ed"
+  },
+  {
+    "file": "manual-review.csv",
+    "bytes": 754590,
+    "sha256": "5a32bdca39aa3de64e55e2761decd933a22545cc89926c94cd6820e78cab57bf"
+  },
+  {
+    "file": "names/README.md",
+    "bytes": 4176,
+    "sha256": "76e1e261e955712a44b24a8db278410a9d0b8478dae24ada63d895f1ecf21391"
+  },
+  {
+    "file": "names/build_name_audit.py",
+    "bytes": 8828,
+    "sha256": "436051a07fd096ddb2706f888006f233664726203ea89717b14f3dc5b09d95fb"
+  },
+  {
+    "file": "names/build_source_manifest.py",
+    "bytes": 1923,
+    "sha256": "6462847029e5c983acbeff6d05c67e4f353f94d1984b37385b62f644b5ea8e42"
+  },
+  {
+    "file": "names/finalize_name_audit.py",
+    "bytes": 4602,
+    "sha256": "f29459501a0f5751719ec7e27b9381b8bbb2cf7f8bb3d1c30545f66572fc3a40"
+  },
+  {
+    "file": "names/law-2559-candidates.json",
+    "bytes": 155920,
+    "sha256": "64d9504e6f85fc7deae002bae40d77113ce9afad1ee4d24d16ad974b40b30ccb"
+  },
+  {
+    "file": "names/law-2559-parsed-rows.json",
+    "bytes": 260260,
+    "sha256": "b777f69d3b604060e0f771fb261556182217a4e33e92da8f4dd123c1f37ec13b"
+  },
+  {
+    "file": "names/law-2559-summary.json",
+    "bytes": 463,
+    "sha256": "7869ebfd161dbfabb21b5a2da849c7530c357ed15f4824b1cad930f60ace1283"
+  },
+  {
+    "file": "names/manual-review.csv",
+    "bytes": 476852,
+    "sha256": "1d2130a1a7ee722026fa7f4f18705c499036d863b5e7bb2c53ccbfb5d5d9f277"
+  },
+  {
+    "file": "names/name-audit-base.json",
+    "bytes": 702862,
+    "sha256": "394c950a85d00f39eca464a3652b796f87efd8f20822995665c6d572c2cb344f"
+  },
+  {
+    "file": "names/name-audit.csv",
+    "bytes": 841136,
+    "sha256": "9dcba20bb106f0fee9fb6d77f86e849f5d211cdd019ef6da8f7048c680b6ab49"
+  },
+  {
+    "file": "names/name-audit.json",
+    "bytes": 1245459,
+    "sha256": "33c857677a219397012dde5ac792795223ea764bd47f24f1497a7881c7b54bdb"
+  },
+  {
+    "file": "names/name-candidates-base.json",
+    "bytes": 142013,
+    "sha256": "311730f6f5f4ae24646d0635001b1ee723332cc4e83c6334738279c9ee4fdd2a"
+  },
+  {
+    "file": "names/source-manifest.json",
+    "bytes": 9463,
+    "sha256": "c1d6e401c52b6d43bf2297d2a334b22d3a487dd615086262c30796bb407ab7c3"
+  },
+  {
+    "file": "names/summary.json",
+    "bytes": 458,
+    "sha256": "f775b13b2ed7a22e1b213dbfad282c75be2a2ee326538b11c2044d9e1f7a2091"
+  },
+  {
+    "file": "parsing/README.md",
+    "bytes": 2733,
+    "sha256": "27ad97d3a76c72a1ee0a4356b4ebda373b14a6d44842fac2200c896255755f3a"
+  },
+  {
+    "file": "parsing/build_audit.py",
+    "bytes": 6836,
+    "sha256": "afb262fa79a944cc0358c692aa932c57f3cc5a03ff0005a3f9342f317b34f105"
+  },
+  {
+    "file": "parsing/central-exam-statuses.csv",
+    "bytes": 434504,
+    "sha256": "e89074ddde73a410308871a84c83453d2a4669e57d8905939cf51db74d906757"
+  },
+  {
+    "file": "parsing/central-offerings-staged.csv",
+    "bytes": 1191352,
+    "sha256": "6848ab3a6c16ee2745a03b96cb9e1bffd8a9e384ff9aa1475e317de4920eacf6"
+  },
+  {
+    "file": "parsing/coordinate-parsed-mr30.json",
+    "bytes": 2159436,
+    "sha256": "e5b593f5af0b2a9e7275d80ad6ebaf03ce2925bfde577e20c7704c25835fac2b"
+  },
+  {
+    "file": "parsing/offering-name-audit.csv",
+    "bytes": 1142059,
+    "sha256": "25de6890377d43f80fb4ce730848826fac4d1d04d585be65e4c3033c40ce6bd8"
+  },
+  {
+    "file": "parsing/offering-name-review-queue.csv",
+    "bytes": 41938,
+    "sha256": "b6ec9d4c2e08e329c8a94df9e0f54be3191f16d9b34d34c836eb52c2864714c3"
+  },
+  {
+    "file": "parsing/summary.json",
+    "bytes": 436,
+    "sha256": "36886ac117e2b505e8760a6505519beff5cab5fe05bcebb3c0f6b6be4729bacd"
+  },
+  {
+    "file": "regional/README.md",
+    "bytes": 3303,
+    "sha256": "ff8ed4fe93b2cdd00fba9e02cc0359e06ae961685de8c64a6638e992f9e9909e"
+  },
+  {
+    "file": "regional/manual-review.csv",
+    "bytes": 8991,
+    "sha256": "5f2a0c58799a347452f2c96c28110f9a66cabbce6cd8726132b7cd2ec3360fc9"
+  },
+  {
+    "file": "regional/sources.json",
+    "bytes": 8902,
+    "sha256": "76bad4540a373a74358b2ef35cf11f3213d3d79c59c18523e0ec5dbbf5101dce"
+  },
+  {
+    "file": "regional/timetable-verified-samples.csv",
+    "bytes": 1226,
+    "sha256": "845ea0ae61606dbd0de1f333eeeefb8862befcf1ee71da208bcc35b38312a453"
+  },
+  {
+    "file": "review-summary.md",
+    "bytes": 9163,
+    "sha256": "a36357bbe40037da6eaa7b71adf4bdcae0626be68969c455907f5be4a1e7a547"
+  }
+]

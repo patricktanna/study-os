@@ -1,0 +1,5345 @@
+[
+  {
+    "id": "hum-english",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "English",
+    "name_th": "ภาษาอังกฤษ",
+    "tracks": [],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          60
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      2,
+      3
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          23,
+          24,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          2,
+          3
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          60
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "Complete132-credit structure and four-year plan. Worksheet60 confirms65+; English has no minor. The57-credit specialised component contains24 language skills,12 linguistics,12 literature,9 translation with explicit choices.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "English fixes RAM1112 instead of the general foreign-language choice.",
+      "Encode linguistics/literature/translation choice groups and18 major elective credits at levels3000–4999 across ENG/ENL/ENS; no minor."
+    ],
+    "course_codes_checked": [
+      "ENG2001",
+      "ENG2002",
+      "ENG2101",
+      "ENG2102",
+      "ENG2401",
+      "ENG2402",
+      "ENG2601",
+      "ENG2901",
+      "ENG3101",
+      "ENG3201",
+      "ENG3301",
+      "ENG3401",
+      "ENG3602",
+      "ENG3604",
+      "ENG3605",
+      "ENG3611",
+      "ENG3711",
+      "ENG3811",
+      "ENG3904",
+      "ENG4101",
+      "ENG4201",
+      "ENG4401",
+      "ENG4402",
+      "ENG4812",
+      "ENG4901",
+      "ENG4906",
+      "ENG4911",
+      "ENL2001",
+      "ENL2003",
+      "ENL2101",
+      "ENL3103",
+      "ENL3104",
+      "ENL3107",
+      "ENL3108",
+      "ENL3502",
+      "ENL3503",
+      "ENL3504",
+      "ENL3603",
+      "ENL4103",
+      "ENL4601",
+      "ENL4602",
+      "ENS3101",
+      "ENS3102",
+      "ENS3103",
+      "ENS3105",
+      "ENS3201",
+      "ENS3202",
+      "ENS3302",
+      "ENS3401",
+      "ENS3402",
+      "ENS3403",
+      "ENS3404",
+      "ENS4101",
+      "ENS4201",
+      "ENS4202",
+      "ENS4203",
+      "ENS4301",
+      "ENS4302",
+      "ENS4304",
+      "ENS4305",
+      "ENS4401",
+      "ENS4402",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "ENS3302"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "CORE": 21,
+        "SPECIALISED": 57,
+        "MAJOR_ELECTIVE": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        18,
+        18,
+        18,
+        18,
+        15,
+        15,
+        15,
+        15
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [],
+      "accepted_credit_recoveries_applied_count": 0,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 1,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        60
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          60
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-thai",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Thai",
+    "name_th": "ภาษาไทย",
+    "tracks": [],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          61
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      4
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      25,
+      26,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          25,
+          26,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          4
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          61
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "Twelve fixed major courses=36 credits; fourteen electives=42, plus18-credit minor and6 free. All eight semesters and65+ worksheet61 present.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Preserve the four content-group elective pools without turning every pool member into a compulsory course."
+    ],
+    "course_codes_checked": [
+      "FOL3202",
+      "FOL4204",
+      "FOL4205",
+      "FOL4206",
+      "FOL4207",
+      "FOL4208",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "THA2101",
+      "THA2102",
+      "THA2103",
+      "THA2104",
+      "THA2105",
+      "THA2106",
+      "THA2107",
+      "THA2108",
+      "THA2201",
+      "THA2202",
+      "THA2203",
+      "THA2204",
+      "THA2205",
+      "THA3101",
+      "THA3102",
+      "THA3103",
+      "THA3104",
+      "THA3105",
+      "THA3106",
+      "THA3107",
+      "THA3108",
+      "THA3109",
+      "THA3110",
+      "THA3111",
+      "THA3112",
+      "THA3113",
+      "THA3114",
+      "THA3115",
+      "THA3201",
+      "THA3202",
+      "THA3203",
+      "THA3205",
+      "THA3206",
+      "THA3211",
+      "THA3212",
+      "THA3214",
+      "THA4101",
+      "THA4102",
+      "THA4103",
+      "THA4104",
+      "THA4105",
+      "THA4106",
+      "THA4107",
+      "THA4108",
+      "THA4109",
+      "THA4110",
+      "THA4201",
+      "THA4202",
+      "THA4203",
+      "THA4204",
+      "THA4205",
+      "THA4210",
+      "THA4211",
+      "THA4212",
+      "THA4213",
+      "THA4214",
+      "THA4215"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "THA3202"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED": 36,
+        "MAJOR_ELECTIVE": 42,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        15,
+        9
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [],
+      "accepted_credit_recoveries_applied_count": 1,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 0,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        61
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          61
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-history",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "History",
+    "name_th": "ประวัติศาสตร์",
+    "tracks": [],
+    "total_credits": 120,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          62
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      5
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      26,
+      27,
+      28,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          26,
+          27,
+          28,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          5
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          62
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "History is explicitly120 credits, unlike the other132-credit Humanities majors. Fourteen required courses and24 elective credits; source plan has15 credits in each semester and worksheet62 confirms65+.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Use120-credit degree target; keep history elective categories available without enforcing a single category."
+    ],
+    "course_codes_checked": [
+      "HIS1003",
+      "HIS1201",
+      "HIS2010",
+      "HIS2200",
+      "HIS2201",
+      "HIS2202",
+      "HIS3010",
+      "HIS3020",
+      "HIS3105",
+      "HIS3107",
+      "HIS3200",
+      "HIS3202",
+      "HIS3300",
+      "HIS3303",
+      "HIS3304",
+      "HIS3306",
+      "HIS3307",
+      "HIS3308",
+      "HIS3401",
+      "HIS3407",
+      "HIS3500",
+      "HIS3501",
+      "HIS3502",
+      "HIS3504",
+      "HIS3509",
+      "HIS3510",
+      "HIS3801",
+      "HIS3905",
+      "HIS4005",
+      "HIS4101",
+      "HIS4104",
+      "HIS4203",
+      "HIS4207",
+      "HIS4401",
+      "HIS4402",
+      "HIS4502",
+      "HIS4504",
+      "HIS4601",
+      "HIS4602",
+      "HIS4603",
+      "HIS4604",
+      "HIS4701",
+      "HIS4801",
+      "HIS4802",
+      "HIS4803",
+      "HIS4805",
+      "HIS4901",
+      "HIS4902",
+      "HIS4905",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "HIS3306",
+          "HIS3801",
+          "HIS4801"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "HIS3308",
+          "HIS3509",
+          "HIS4402",
+          "HIS4603"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED": 42,
+        "MAJOR_ELECTIVE": 24,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 120,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "HIS3303",
+        "HIS3304",
+        "HIS3502",
+        "HIS4401",
+        "HIS4901"
+      ],
+      "accepted_credit_recoveries_applied_count": 3,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 4,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        62
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          62
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-western-languages",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Western Languages",
+    "name_th": "ภาษาตะวันตก",
+    "tracks": [
+      {
+        "name_en": "French",
+        "source_readiness": "ready",
+        "plan_pages": [
+          6
+        ],
+        "requirements_pages": [
+          28,
+          29
+        ],
+        "required_components": {
+          "WESTERN_CORE": 9,
+          "REQUIRED": 39,
+          "ELECTIVE": 30
+        },
+        "elective_constraint": "At least24 of30 elective credits at level3000+; no overlap with mandatory courses."
+      },
+      {
+        "name_en": "German",
+        "source_readiness": "ready",
+        "plan_pages": [
+          7
+        ],
+        "requirements_pages": [
+          30,
+          31
+        ],
+        "required_components": {
+          "WESTERN_CORE": 9,
+          "REQUIRED": 36,
+          "ELECTIVE": 33
+        },
+        "elective_constraint": "Required=8 fixed courses plus4 of7; at least18 elective credits at level3000+. Unchosen required-pool members may count as electives."
+      },
+      {
+        "name_en": "Spanish",
+        "source_readiness": "ready",
+        "plan_pages": [
+          8
+        ],
+        "requirements_pages": [
+          31,
+          32,
+          33
+        ],
+        "required_components": {
+          "WESTERN_CORE": 9,
+          "REQUIRED": 36,
+          "ELECTIVE": 33
+        },
+        "elective_constraint": "Required=8 fixed courses plus4 of8; unchosen members may count as electives."
+      },
+      {
+        "name_en": "Russian",
+        "source_readiness": "ready",
+        "plan_pages": [
+          9,
+          10
+        ],
+        "requirements_pages": [
+          33,
+          34
+        ],
+        "required_components": {
+          "WESTERN_CORE": 9,
+          "REQUIRED": 33,
+          "ELECTIVE": 36
+        },
+        "elective_constraint": "Choose36 credits from five Russian categories; all11 mandatory courses explicitly listed."
+      }
+    ],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          63,
+          64,
+          65,
+          66
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          33,
+          34,
+          63,
+          64,
+          65,
+          66
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "All four language tracks have requirements, course pools, full four-year plans and separate65+ worksheets63–66. Russian continues onto plan page10. Credits recovered in the prior original-PDF audit are accepted; garbled Thai titles remain separately traceable.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Require one language track; implement its own fixed/choose-N/elective-level constraints and WES2301/WES2501/WES2502 shared core.",
+      "Keep old/new codes as evidenced equivalences, not prerequisites; apply source duplicate-course exclusions."
+    ],
+    "course_codes_checked": [
+      "FRE1011",
+      "FRE1012",
+      "FRE2011",
+      "FRE2012",
+      "FRE2101",
+      "FRE2102",
+      "FRE2501",
+      "FRE2503",
+      "FRE2701",
+      "FRE2702",
+      "FRE2703",
+      "FRE2704",
+      "FRE2711",
+      "FRE2712",
+      "FRE2901",
+      "FRE2902",
+      "FRE3011",
+      "FRE3012",
+      "FRE3102",
+      "FRE3103",
+      "FRE3107",
+      "FRE3108",
+      "FRE3203",
+      "FRE3204",
+      "FRE3207",
+      "FRE3208",
+      "FRE3301",
+      "FRE3302",
+      "FRE3401",
+      "FRE3402",
+      "FRE3403",
+      "FRE3404",
+      "FRE3405",
+      "FRE3407",
+      "FRE3408",
+      "FRE3409",
+      "FRE3410",
+      "FRE3503",
+      "FRE3511",
+      "FRE3514",
+      "FRE3515",
+      "FRE3516",
+      "FRE3705",
+      "FRE3706",
+      "FRE3711",
+      "FRE3712",
+      "FRE3713",
+      "FRE3716",
+      "FRE3717",
+      "FRE4011",
+      "FRE4012",
+      "FRE4301",
+      "FRE4302",
+      "FRE4410",
+      "FRE4411",
+      "FRE4412",
+      "FRE4413",
+      "FRE4414",
+      "FRE4415",
+      "FRE4416",
+      "FRE4521",
+      "FRE4522",
+      "FRE4523",
+      "FRE4711",
+      "FRE4712",
+      "FRE4713",
+      "FRE4714",
+      "FRE4721",
+      "FRE4722",
+      "FRE4723",
+      "FRE4724",
+      "FRE4902",
+      "FRE4906",
+      "FRE4910",
+      "FRE4911",
+      "FRE4912",
+      "FRE4915",
+      "GER1011",
+      "GER1012",
+      "GER1101",
+      "GER2011",
+      "GER2012",
+      "GER2101",
+      "GER2102",
+      "GER2103",
+      "GER2301",
+      "GER2302",
+      "GER2401",
+      "GER2402",
+      "GER2403",
+      "GER2501",
+      "GER2502",
+      "GER2601",
+      "GER2602",
+      "GER3011",
+      "GER3012",
+      "GER3101",
+      "GER3102",
+      "GER3103",
+      "GER3201",
+      "GER3202",
+      "GER3302",
+      "GER3303",
+      "GER3304",
+      "GER3305",
+      "GER3401",
+      "GER3402",
+      "GER3403",
+      "GER3404",
+      "GER3503",
+      "GER3504",
+      "GER3505",
+      "GER3602",
+      "GER4011",
+      "GER4012",
+      "GER4101",
+      "GER4102",
+      "GER4103",
+      "GER4104",
+      "GER4203",
+      "GER4204",
+      "GER4301",
+      "GER4302",
+      "GER4303",
+      "GER4304",
+      "GER4401",
+      "GER4406",
+      "GER4407",
+      "GER4408",
+      "GER4503",
+      "GER4504",
+      "GER4505",
+      "GER4506",
+      "GER4508",
+      "GER4604",
+      "GER4606",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "RUS1011",
+      "RUS1012",
+      "RUS2011",
+      "RUS2012",
+      "RUS2103",
+      "RUS2104",
+      "RUS2105",
+      "RUS2106",
+      "RUS2107",
+      "RUS2901",
+      "RUS2902",
+      "RUS2906",
+      "RUS3011",
+      "RUS3012",
+      "RUS3101",
+      "RUS3102",
+      "RUS3103",
+      "RUS3104",
+      "RUS3106",
+      "RUS3107",
+      "RUS3401",
+      "RUS3402",
+      "RUS3403",
+      "RUS3404",
+      "RUS3406",
+      "RUS3407",
+      "RUS3410",
+      "RUS3411",
+      "RUS3412",
+      "RUS3413",
+      "RUS3414",
+      "RUS3415",
+      "RUS3501",
+      "RUS3502",
+      "RUS3503",
+      "RUS3701",
+      "RUS3706",
+      "RUS4011",
+      "RUS4012",
+      "RUS4101",
+      "RUS4102",
+      "RUS4105",
+      "RUS4401",
+      "RUS4402",
+      "RUS4403",
+      "RUS4404",
+      "RUS4406",
+      "RUS4409",
+      "RUS4410",
+      "RUS4411",
+      "SPN1011",
+      "SPN1012",
+      "SPN2011",
+      "SPN2012",
+      "SPN2111",
+      "SPN2112",
+      "SPN2121",
+      "SPN2122",
+      "SPN2131",
+      "SPN2132",
+      "SPN2901",
+      "SPN3011",
+      "SPN3012",
+      "SPN3121",
+      "SPN3141",
+      "SPN3142",
+      "SPN3301",
+      "SPN3401",
+      "SPN3501",
+      "SPN3502",
+      "SPN3601",
+      "SPN3602",
+      "SPN3701",
+      "SPN3702",
+      "SPN3783",
+      "SPN3901",
+      "SPN3904",
+      "SPN4011",
+      "SPN4012",
+      "SPN4201",
+      "SPN4202",
+      "SPN4203",
+      "SPN4312",
+      "SPN4313",
+      "SPN4314",
+      "SPN4331",
+      "SPN4401",
+      "SPN4402",
+      "SPN4501",
+      "SPN4502",
+      "SPN4601",
+      "SPN4602",
+      "SPN4604",
+      "SPN4701",
+      "SPN4702",
+      "WES2301",
+      "WES2501",
+      "WES2502"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "FRE1011",
+          "FRE2011",
+          "FRE2711",
+          "FRE3011",
+          "FRE3107",
+          "FRE3207",
+          "FRE4011",
+          "FRE4410",
+          "GER2102",
+          "GER2301",
+          "GER2302",
+          "GER3101",
+          "GER3103",
+          "GER3201",
+          "GER3202",
+          "GER3302",
+          "GER3303",
+          "GER4301",
+          "RUS2103",
+          "RUS2105",
+          "RUS3011",
+          "RUS3101",
+          "RUS3103",
+          "RUS3106",
+          "RUS4011",
+          "SPN2112",
+          "SPN2132",
+          "SPN3502",
+          "SPN3602",
+          "SPN3702",
+          "SPN4201",
+          "SPN4202",
+          "SPN4702"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000",
+          "RUS3415"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "FRE1012",
+          "FRE2012",
+          "FRE2102",
+          "FRE2712",
+          "FRE3012",
+          "FRE3208",
+          "FRE3514",
+          "FRE3712",
+          "FRE3716",
+          "FRE4012",
+          "FRE4302",
+          "FRE4722",
+          "FRE4724",
+          "FRE4902",
+          "GER1011",
+          "GER1012",
+          "GER2011",
+          "GER2012",
+          "GER3011",
+          "GER3012",
+          "GER4011",
+          "GER4012",
+          "GER4304",
+          "RUS1011",
+          "RUS1012",
+          "RUS2011",
+          "RUS2012",
+          "RUS3012",
+          "RUS3415",
+          "RUS4012",
+          "SPN1011",
+          "SPN1012",
+          "SPN2011",
+          "SPN2012",
+          "SPN3011",
+          "SPN3012",
+          "SPN3783",
+          "SPN4011",
+          "SPN4012"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR": 78,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": {
+        "French": [
+          18,
+          18,
+          15,
+          18,
+          15,
+          15,
+          18,
+          15
+        ],
+        "German": [
+          18,
+          18,
+          18,
+          18,
+          15,
+          15,
+          15,
+          15
+        ],
+        "Spanish": [
+          18,
+          18,
+          18,
+          18,
+          15,
+          15,
+          15,
+          15
+        ],
+        "Russian": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          15,
+          15,
+          12
+        ]
+      },
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "FRE2701",
+        "FRE2702",
+        "FRE2703",
+        "FRE2704",
+        "FRE3102",
+        "FRE3103",
+        "FRE3203",
+        "FRE3204",
+        "FRE3301",
+        "FRE3302",
+        "FRE3503",
+        "FRE3511",
+        "FRE3705",
+        "FRE3706",
+        "FRE4301",
+        "FRE4415",
+        "FRE4711",
+        "FRE4712",
+        "FRE4713",
+        "FRE4714",
+        "FRE4906",
+        "GER4407",
+        "RUS2901",
+        "RUS3401",
+        "RUS3402",
+        "RUS3403",
+        "RUS3404",
+        "RUS3406",
+        "RUS3407",
+        "RUS3413",
+        "RUS3414",
+        "RUS3501",
+        "RUS4101",
+        "RUS4102",
+        "RUS4105",
+        "RUS4401",
+        "RUS4406",
+        "SPN4313",
+        "SPN4401"
+      ],
+      "accepted_credit_recoveries_applied_count": 33,
+      "accepted_thai_name_recoveries_applied_count": 2,
+      "accepted_offering_name_cleanups_applied_count": 39,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        63,
+        64,
+        65,
+        66
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          63,
+          64,
+          65,
+          66
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-philosophy",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Philosophy",
+    "name_th": "ปรัชญา",
+    "tracks": [
+      {
+        "name_en": "Philosophy (Plan1)",
+        "source_readiness": "ready",
+        "plan_pages": [
+          11
+        ],
+        "requirements_pages": [
+          34,
+          35,
+          36
+        ],
+        "rule": "39 required credits including two choose-one groups;39 elective credits from philosophy pool, at least18 at levels3000–4909."
+      },
+      {
+        "name_en": "Buddhist Studies (Plan2)",
+        "source_readiness": "ready",
+        "plan_pages": [
+          12
+        ],
+        "requirements_pages": [
+          35,
+          37
+        ],
+        "rule": "39 required credits with explicit choices;39 elective credits from Buddhist Studies and named permitted PHI courses, at least18 at levels3000–4909."
+      }
+    ],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          67,
+          68
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      11,
+      12
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      34,
+      35,
+      36,
+      37,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          34,
+          35,
+          36,
+          37,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          11,
+          12
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          34,
+          67,
+          68
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "Both plans are present, including choice braces and65+ worksheets67–68. Generic Major slots in Plan2 are defined by the detailed required pool; they are not missing courses.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Select one plan and keep plan-specific compulsory/elective pools; encode choose-one alternatives and18 upper-level elective credits."
+    ],
+    "course_codes_checked": [
+      "BDS2100",
+      "BDS2101",
+      "BDS2102",
+      "BDS2302",
+      "BDS2303",
+      "BDS2304",
+      "BDS3101",
+      "BDS3102",
+      "BDS3104",
+      "BDS3107",
+      "BDS3201",
+      "BDS3202",
+      "BDS3203",
+      "BDS3204",
+      "BDS3305",
+      "BDS3306",
+      "BDS4101",
+      "BDS4102",
+      "BDS4103",
+      "BDS4201",
+      "BDS4202",
+      "BDS4303",
+      "BDS4305",
+      "PHI1000",
+      "PHI1001",
+      "PHI1002",
+      "PHI1003",
+      "PHI1007",
+      "PHI2000",
+      "PHI2001",
+      "PHI2002",
+      "PHI2003",
+      "PHI2005",
+      "PHI2007",
+      "PHI2100",
+      "PHI2102",
+      "PHI2103",
+      "PHI2104",
+      "PHI2203",
+      "PHI2204",
+      "PHI2205",
+      "PHI2206",
+      "PHI2303",
+      "PHI2305",
+      "PHI2306",
+      "PHI2400",
+      "PHI2401",
+      "PHI2402",
+      "PHI2405",
+      "PHI2406",
+      "PHI2407",
+      "PHI2408",
+      "PHI2409",
+      "PHI3101",
+      "PHI3102",
+      "PHI3103",
+      "PHI3105",
+      "PHI3106",
+      "PHI3107",
+      "PHI3109",
+      "PHI3201",
+      "PHI3203",
+      "PHI3301",
+      "PHI3302",
+      "PHI3306",
+      "PHI3307",
+      "PHI3308",
+      "PHI3401",
+      "PHI3402",
+      "PHI3403",
+      "PHI3404",
+      "PHI3405",
+      "PHI3406",
+      "PHI4101",
+      "PHI4102",
+      "PHI4103",
+      "PHI4104",
+      "PHI4105",
+      "PHI4201",
+      "PHI4203",
+      "PHI4204",
+      "PHI4205",
+      "PHI4206",
+      "PHI4303",
+      "PHI4304",
+      "PHI4305",
+      "PHI4307",
+      "PHI4308",
+      "PHI4309",
+      "PHI4401",
+      "PHI4402",
+      "PHI4403",
+      "PHI4404",
+      "PHI4405",
+      "PHI4406",
+      "PHI4407",
+      "PHI4408",
+      "PHI4409",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "BDS3203",
+          "BDS3204",
+          "BDS4103",
+          "BDS4202"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "PHI2001",
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "PHI1002",
+          "PHI2007"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED": 39,
+        "MAJOR_ELECTIVE": 39,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": {
+        "Plan1": [
+          15,
+          15,
+          18,
+          18,
+          18,
+          18,
+          18,
+          12
+        ],
+        "Plan2": [
+          15,
+          15,
+          18,
+          18,
+          18,
+          18,
+          18,
+          12
+        ]
+      },
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "BDS4201"
+      ],
+      "accepted_credit_recoveries_applied_count": 4,
+      "accepted_thai_name_recoveries_applied_count": 2,
+      "accepted_offering_name_cleanups_applied_count": 2,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        67,
+        68
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          67,
+          68
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-sociology-anthropology",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Sociology and Anthropology",
+    "name_th": "สังคมวิทยาและมานุษยวิทยา",
+    "tracks": [
+      {
+        "name_en": "General Sociology and Anthropology (Plan1)",
+        "source_readiness": "ready",
+        "plan_pages": [
+          13
+        ],
+        "requirements_pages": [
+          37,
+          38
+        ],
+        "rule": "45 shared required credits;choose9 of13 track courses=27;6 ANT/SOC electives without double counting."
+      },
+      {
+        "name_en": "Applied Sociology (Plan2)",
+        "source_readiness": "ready",
+        "plan_pages": [
+          14
+        ],
+        "requirements_pages": [
+          37,
+          38
+        ],
+        "rule": "45 shared required credits;choose9 of13 track courses=27;6 ANT/SOC electives without double counting."
+      }
+    ],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "68–69",
+      "curriculum_year_be": "2568/2569 applicability explicitly stated; curriculum publication 2569",
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          69
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      13,
+      14
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      37,
+      38,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          37,
+          38,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          13,
+          14
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          69
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "Both track plans and13-member choice pools are present. Image-only worksheet69 explicitly limits this version to student IDs68–69; do not apply the surrounding65+ worksheets to this programme.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Record68–69 scope and distinct plan pools; older sociology cohorts require their own source version."
+    ],
+    "course_codes_checked": [
+      "ANT1013",
+      "ANT2013",
+      "ANT2029",
+      "ANT2078",
+      "ANT3013",
+      "ANT3027",
+      "ANT3050",
+      "ANT3057",
+      "ANT3065",
+      "ANT3069",
+      "ANT4053",
+      "ANT4054",
+      "ANT4078",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SOC1013",
+      "SOC2033",
+      "SOC2043",
+      "SOC2044",
+      "SOC2062",
+      "SOC2063",
+      "SOC2065",
+      "SOC2066",
+      "SOC2067",
+      "SOC3035",
+      "SOC3041",
+      "SOC3059",
+      "SOC3067",
+      "SOC3069",
+      "SOC3074",
+      "SOC3076",
+      "SOC3078",
+      "SOC3083",
+      "SOC3091",
+      "SOC3095",
+      "SOC4033",
+      "SOC4034",
+      "SOC4062",
+      "SOC4068",
+      "SOC4077",
+      "SOC4083",
+      "SOC4095",
+      "SOC4096"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_SHARED_REQUIRED": 45,
+        "MAJOR_TRACK_CHOICE": 27,
+        "MAJOR_ELECTIVE": 6,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": {
+        "Plan1": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18,
+          12,
+          12
+        ],
+        "Plan2": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18,
+          12,
+          12
+        ]
+      },
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [],
+      "accepted_credit_recoveries_applied_count": 0,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 0,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        69
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          69
+        ],
+        "cohort": "68–69"
+      }
+    ]
+  },
+  {
+    "id": "hum-information-library-science",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Information and Library Science",
+    "name_th": "สารสนเทศศาสตร์และบรรณารักษศาสตร์",
+    "tracks": [],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          70
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      15
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      38,
+      39,
+      40,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          38,
+          39,
+          40,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          15
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          70
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "39-credit required component includes6-credit LIS4209 professional practicum; remaining required courses total33. Elective pools and full plan are present; final semester has6 credits because it is graduation semester.65+ worksheet70 confirms structure.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Support a6-credit practicum and graduation-semester registration exception; do not force all courses to3 credits.",
+      "Do not offer LIS4209 as another programme’s library-science minor; the source excludes it."
+    ],
+    "course_codes_checked": [
+      "LIS2100",
+      "LIS2101",
+      "LIS2103",
+      "LIS2104",
+      "LIS2113",
+      "LIS2186",
+      "LIS2190",
+      "LIS2202",
+      "LIS2205",
+      "LIS2206",
+      "LIS2207",
+      "LIS2259",
+      "LIS2274",
+      "LIS3102",
+      "LIS3103",
+      "LIS3107",
+      "LIS3108",
+      "LIS3119",
+      "LIS3122",
+      "LIS3123",
+      "LIS3124",
+      "LIS3125",
+      "LIS3126",
+      "LIS3127",
+      "LIS3128",
+      "LIS3129",
+      "LIS3130",
+      "LIS3154",
+      "LIS3165",
+      "LIS3166",
+      "LIS3167",
+      "LIS3181",
+      "LIS3182",
+      "LIS3183",
+      "LIS3185",
+      "LIS3186",
+      "LIS3187",
+      "LIS3189",
+      "LIS3232",
+      "LIS3233",
+      "LIS3234",
+      "LIS3235",
+      "LIS3236",
+      "LIS3237",
+      "LIS3238",
+      "LIS3239",
+      "LIS3240",
+      "LIS3241",
+      "LIS3242",
+      "LIS3244",
+      "LIS3258",
+      "LIS3259",
+      "LIS3263",
+      "LIS3273",
+      "LIS4106",
+      "LIS4209",
+      "LIS4257",
+      "LIS4258",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "LIS2104",
+          "LIS2113",
+          "LIS2205",
+          "LIS2206",
+          "LIS2259",
+          "LIS3103",
+          "LIS3119",
+          "LIS3122",
+          "LIS3124",
+          "LIS3126",
+          "LIS3127",
+          "LIS3187",
+          "LIS3239",
+          "LIS3241",
+          "LIS3242",
+          "LIS3258",
+          "LIS3263"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED": 39,
+        "MAJOR_ELECTIVE": 39,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        6
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "LIS3123",
+        "LIS3259"
+      ],
+      "accepted_credit_recoveries_applied_count": 0,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 17,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        70
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          70
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-chinese",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Chinese",
+    "name_th": "ภาษาจีน",
+    "tracks": [],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          71
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      16
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      40,
+      41,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          40,
+          41,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          16
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          71
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "Ten mandatory courses=30 credits.48 elective credits are explicitly2 courses at level2,9 at level3 and5 at level4. Full plan and65+ worksheet71 present; source identifies term-specific availability for several electives.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Encode the2/9/5 level quotas and source term-only restrictions; do not let any16 Chinese electives satisfy the degree."
+    ],
+    "course_codes_checked": [
+      "CHI1001",
+      "CHI1002",
+      "CHI2001",
+      "CHI2002",
+      "CHI2101",
+      "CHI2102",
+      "CHI2301",
+      "CHI2509",
+      "CHI2510",
+      "CHI2511",
+      "CHI2512",
+      "CHI3101",
+      "CHI3102",
+      "CHI3103",
+      "CHI3104",
+      "CHI3107",
+      "CHI3109",
+      "CHI3110",
+      "CHI3111",
+      "CHI3112",
+      "CHI3113",
+      "CHI3201",
+      "CHI3202",
+      "CHI3203",
+      "CHI3303",
+      "CHI3304",
+      "CHI3401",
+      "CHI3402",
+      "CHI3403",
+      "CHI3405",
+      "CHI3406",
+      "CHI3407",
+      "CHI3408",
+      "CHI4101",
+      "CHI4102",
+      "CHI4106",
+      "CHI4201",
+      "CHI4205",
+      "CHI4206",
+      "CHI4207",
+      "CHI4302",
+      "CHI4303",
+      "CHI4305",
+      "CHI4401",
+      "CHI4402",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "CHI2509",
+          "CHI2511",
+          "CHI3401",
+          "CHI3406"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "CHI2510",
+          "CHI2512",
+          "CHI3109",
+          "CHI3110",
+          "CHI3113",
+          "CHI3304",
+          "CHI4106",
+          "CHI4205",
+          "CHI4206",
+          "CHI4207",
+          "CHI4305"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED": 30,
+        "MAJOR_ELECTIVE": 48,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        15,
+        9
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "CHI3103",
+        "CHI3107",
+        "CHI3202",
+        "CHI3403",
+        "CHI4201"
+      ],
+      "accepted_credit_recoveries_applied_count": 4,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 11,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        71
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          71
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-history-tourism",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "History for Tourism",
+    "name_th": "ประวัติศาสตร์เพื่อการท่องเที่ยว",
+    "tracks": [],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          72
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      17
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      41,
+      42,
+      43,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          41,
+          42,
+          43,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          17
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          42,
+          43,
+          72
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "The source gives12 fixed history/tourism courses, five-course15-credit foreign-language bundles,9 major electives, a minor and free electives. All five language choices and65+ worksheet72 are present.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Require all15 tourism-language credits from one permitted language bundle (English,French,German,Russian,Chinese).",
+      "Keep major electives eligible across the two named pools including supported cross-faculty courses."
+    ],
+    "course_codes_checked": [
+      "ANT3027",
+      "ANT3050",
+      "CDM2102",
+      "CDM4310",
+      "CHI1001",
+      "CHI1002",
+      "CHI2001",
+      "CHI2002",
+      "CHI3406",
+      "DTL2401",
+      "DTL3301",
+      "DTL3302",
+      "DTL3406",
+      "ENG2001",
+      "ENG2101",
+      "ENS3402",
+      "ENS3403",
+      "ENS4402",
+      "FOL4203",
+      "FRE1011",
+      "FRE1012",
+      "FRE2011",
+      "FRE2012",
+      "FRE4410",
+      "GER1011",
+      "GER1012",
+      "GER2011",
+      "GER2012",
+      "GER3303",
+      "HIS1003",
+      "HIS1201",
+      "HIT2101",
+      "HIT2102",
+      "HIT2201",
+      "HIT2202",
+      "HIT2301",
+      "HIT2401",
+      "HIT2402",
+      "HIT2501",
+      "HIT2502",
+      "HIT2503",
+      "HIT3103",
+      "HIT3202",
+      "HIT3203",
+      "HIT3301",
+      "HIT3302",
+      "HIT3303",
+      "HIT3304",
+      "HIT3305",
+      "HIT3306",
+      "HIT3402",
+      "HIT3403",
+      "HIT3404",
+      "HIT3405",
+      "HIT3501",
+      "HIT3502",
+      "HIT3503",
+      "HIT4203",
+      "HIT4204",
+      "HIT4205",
+      "HIT4305",
+      "HIT4403",
+      "HOT2202",
+      "HOT4322",
+      "MCS2160",
+      "MCS3261",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "RUS1011",
+      "RUS1012",
+      "RUS2011",
+      "RUS2012",
+      "RUS3403",
+      "RUS3404",
+      "RUS3414",
+      "THA3105",
+      "TOM4101"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "CHI3406",
+          "FRE1011",
+          "FRE2011",
+          "FRE4410",
+          "GER3303",
+          "HIT3501"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "CDM2102",
+          "CDM4310",
+          "FRE1012",
+          "FRE2012",
+          "GER1011",
+          "GER1012",
+          "GER2011",
+          "GER2012",
+          "HIT3103",
+          "MCS2160",
+          "MCS3261",
+          "RUS1011",
+          "RUS1012",
+          "RUS2011",
+          "RUS2012"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED_HISTORY": 36,
+        "MAJOR_REQUIRED_LANGUAGE": 15,
+        "MAJOR_ELECTIVE": 27,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        18,
+        18,
+        18,
+        15,
+        15,
+        18,
+        15,
+        15
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "HIT3404",
+        "HIT4203",
+        "RUS3403",
+        "RUS3404",
+        "RUS3414"
+      ],
+      "accepted_credit_recoveries_applied_count": 6,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 15,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        72
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          72
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "hum-japanese",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Japanese",
+    "name_th": "ภาษาญี่ปุ่น",
+    "tracks": [],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          73
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      18
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      43,
+      44,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          43,
+          44,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          18
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          43,
+          73
+        ]
+      }
+    ],
+    "source_readiness": "review_needed",
+    "data_ready_reason": "Degree requirements and65+ worksheet73 are complete:17 required courses=51 and9 elective courses=27. The recommended plan is present but one printed credit cell contradicts its own row label and semester total.",
+    "missing_data": [
+      {
+        "field": "recommended_plan_year4_semester1_major_elective_credits",
+        "issue": "Original PDF18 says “2 Major Elective” but credits3; the same semester totals15 after three3-credit mandatory courses. Requirements PDF43 and worksheet73 require9 elective courses=27 overall.",
+        "needed": "Authoritative clarification or explicitly reviewed correction of that one plan cell; do not silently infer6 from totals.",
+        "scope": "Recommended semester placement only; total degree and elective requirement are established."
+      }
+    ],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Stage the unambiguous degree requirements; preserve the source discrepancy until approved correction or authoritative clarification."
+    ],
+    "course_codes_checked": [
+      "JPN1011",
+      "JPN1012",
+      "JPN1111",
+      "JPN1201",
+      "JPN1211",
+      "JPN2011",
+      "JPN2012",
+      "JPN2110",
+      "JPN2111",
+      "JPN2113",
+      "JPN2131",
+      "JPN2141",
+      "JPN2201",
+      "JPN2211",
+      "JPN3108",
+      "JPN3111",
+      "JPN3112",
+      "JPN3121",
+      "JPN3131",
+      "JPN3141",
+      "JPN3142",
+      "JPN3201",
+      "JPN3202",
+      "JPN3211",
+      "JPN3301",
+      "JPN3302",
+      "JPN4102",
+      "JPN4111",
+      "JPN4112",
+      "JPN4121",
+      "JPN4122",
+      "JPN4131",
+      "JPN4141",
+      "JPN4213",
+      "JPN4214",
+      "JPN4301",
+      "JPN4302",
+      "JPN4303",
+      "JPN4304",
+      "JPN4305",
+      "JPN4306",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "JPN4301"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "JPN1201",
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "JPN1011",
+          "JPN1012",
+          "JPN1201",
+          "JPN2011",
+          "JPN2012",
+          "JPN2110",
+          "JPN2111",
+          "JPN2141",
+          "JPN2211",
+          "JPN3111",
+          "JPN3112",
+          "JPN3121",
+          "JPN3131",
+          "JPN3141",
+          "JPN4111",
+          "JPN4112",
+          "JPN4121",
+          "JPN4122",
+          "JPN4131",
+          "JPN4141"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED": 51,
+        "MAJOR_ELECTIVE": 27,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        21,
+        21,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "JPN1111",
+        "JPN1211",
+        "JPN2201",
+        "JPN3211",
+        "JPN4102",
+        "JPN4213"
+      ],
+      "accepted_credit_recoveries_applied_count": 1,
+      "accepted_thai_name_recoveries_applied_count": 2,
+      "accepted_offering_name_cleanups_applied_count": 20,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        73
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          73
+        ],
+        "cohort": "65 onwards"
+      },
+      {
+        "finding": "Printed plan contradiction in senior-year first-semester elective cell; requirements themselves are complete.",
+        "page": 18,
+        "row_text": "2 Major Elective",
+        "printed_credits": 3,
+        "semester_total": 15,
+        "status": "review_needed"
+      }
+    ]
+  },
+  {
+    "id": "hum-oriental-languages-cultures",
+    "campus": "central",
+    "faculty": {
+      "name_en": "humanities",
+      "name_th": "มนุษยศาสตร์"
+    },
+    "name_en": "Oriental Languages and Cultures",
+    "name_th": "ภาษาและวัฒนธรรมตะวันออก",
+    "tracks": [
+      {
+        "name_en": "Arabic",
+        "source_readiness": "ready",
+        "rule": "4 named foundation courses plus3 specified elective courses in the same language."
+      },
+      {
+        "name_en": "Malay",
+        "source_readiness": "ready",
+        "rule": "4 named foundation courses plus3 specified elective courses in the same language."
+      },
+      {
+        "name_en": "Myanmar",
+        "source_readiness": "ready",
+        "rule": "4 named foundation courses plus3 specified elective courses in the same language."
+      },
+      {
+        "name_en": "Vietnamese",
+        "source_readiness": "ready",
+        "rule": "4 named foundation courses plus3 specified elective courses in the same language."
+      },
+      {
+        "name_en": "Thai",
+        "source_readiness": "ready",
+        "rule": "Choose7 courses from the two listed Thai pools; all21 credits in Thai."
+      }
+    ],
+    "total_credits": 132,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "source": "Humanities original PDF image-only curriculum worksheet",
+        "pdf_pages": [
+          74
+        ]
+      },
+      "validated_scope": "Only the stated entry IDs; earlier curricula must remain separate."
+    },
+    "plan_pages": [
+      19
+    ],
+    "requirements_pages": [
+      20,
+      21,
+      22,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-มนุษยศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/humanities-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          20,
+          21,
+          22,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          19
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          46,
+          49,
+          74
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "The57-credit core is5 general-knowledge,6 society/history and8 language/culture courses;21 elective credits must all belong to one of five language streams. Full lists, plan and65+ worksheet74 are present.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Implement the 18-credit minor rule and source-defined minor pools; outside-faculty minors below18 credits must be topped up in the same field (Humanities PDF49).",
+      "Implement nested core quotas5/6/8 and one-language21-credit rule; preserve language-specific foundation requirements."
+    ],
+    "course_codes_checked": [
+      "ANT1013",
+      "ANT2078",
+      "ANT3050",
+      "ANT3051",
+      "ANT3053",
+      "ANT4053",
+      "ARA1001",
+      "ARA1002",
+      "ARA2001",
+      "ARA2002",
+      "ARA3103",
+      "ARA3104",
+      "ARA3202",
+      "ARA3203",
+      "ARA3303",
+      "ARA3304",
+      "ARA3404",
+      "ARA3405",
+      "ARA4201",
+      "ARA4202",
+      "CDM2102",
+      "CDM2104",
+      "CDM2403",
+      "CDM3209",
+      "CDM3210",
+      "FOL3102",
+      "FOL3106",
+      "FOL3201",
+      "FOL3302",
+      "FOL4208",
+      "FOL4302",
+      "FOL4304",
+      "FOL4305",
+      "HIS3300",
+      "HIS4905",
+      "HIT2201",
+      "HIT3502",
+      "JPN1201",
+      "JPN1211",
+      "JPN2201",
+      "LAW4063",
+      "LAW4163",
+      "MAL1001",
+      "MAL1002",
+      "MAL2001",
+      "MAL2002",
+      "MAL3101",
+      "MAL3102",
+      "MAL3103",
+      "MAL3201",
+      "MAL3202",
+      "MAL3401",
+      "MAL3402",
+      "MAL4101",
+      "MAL4102",
+      "MAL4302",
+      "MCS2160",
+      "MCS3151",
+      "MCS3190",
+      "MCS3380",
+      "MCS4151",
+      "MMR1011",
+      "MMR1012",
+      "MMR2011",
+      "MMR2012",
+      "MMR2101",
+      "MMR2102",
+      "MMR2103",
+      "MMR3101",
+      "MMR3201",
+      "MMR3202",
+      "MMR3203",
+      "OLC2002",
+      "OLC2011",
+      "OLC2013",
+      "OLC2021",
+      "OLC2022",
+      "OLC2101",
+      "OLC2111",
+      "OLC2112",
+      "OLC2113",
+      "OLC2201",
+      "OLC2301",
+      "OLC2311",
+      "OLC2312",
+      "OLC2401",
+      "OLC2411",
+      "OLC2412",
+      "OLC2421",
+      "OLC2501",
+      "OLC2511",
+      "OLC2521",
+      "OLC3001",
+      "OLC3011",
+      "OLC3012",
+      "OLC3013",
+      "OLC3021",
+      "OLC3101",
+      "OLC3111",
+      "OLC3121",
+      "OLC3122",
+      "OLC3131",
+      "OLC3211",
+      "OLC3231",
+      "OLC3311",
+      "OLC3321",
+      "OLC3331",
+      "OLC3401",
+      "OLC3402",
+      "OLC3411",
+      "OLC3511",
+      "OLC3512",
+      "OLC3521",
+      "OLC4001",
+      "OLC4021",
+      "OLC4121",
+      "OLC4132",
+      "OLC4201",
+      "OLC4211",
+      "OLC4221",
+      "OLC4222",
+      "OLC4232",
+      "OLC4301",
+      "OLC4322",
+      "OLC4323",
+      "OLC4324",
+      "OLC4401",
+      "OLC4411",
+      "OLC4412",
+      "OLC4421",
+      "OLC4422",
+      "OLC4431",
+      "OLC4432",
+      "OLC4433",
+      "OLC4434",
+      "OLC4435",
+      "OLC4501",
+      "OLC4521",
+      "PHI4203",
+      "PHI4402",
+      "POL2200",
+      "POL2205",
+      "POL3112",
+      "POL3164",
+      "POL3167",
+      "POL3175",
+      "POL4113",
+      "POL4168",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "SOC2033",
+      "SOC3059",
+      "THA2101",
+      "THA2102",
+      "THA2104",
+      "THA3101",
+      "THA3103",
+      "THA3105",
+      "THA3113",
+      "THA3115",
+      "THA4101",
+      "THA4104",
+      "THA4106",
+      "THA4107",
+      "THA4201",
+      "THA4210",
+      "THA4211",
+      "THA4214",
+      "THA4215",
+      "VNM1001",
+      "VNM1002",
+      "VNM2001",
+      "VNM2002"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "ARA3103",
+          "ARA3104",
+          "ARA3203",
+          "MMR2102",
+          "VNM1001",
+          "VNM2001"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "JPN1201",
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "ARA1001",
+          "ARA3202",
+          "ARA3304",
+          "CDM2102",
+          "CDM2104",
+          "CDM2403",
+          "CDM3209",
+          "CDM3210",
+          "FOL3106",
+          "JPN1201",
+          "LAW4063",
+          "MCS2160",
+          "MCS3151",
+          "MCS3190",
+          "MCS3380",
+          "MCS4151",
+          "MMR1011",
+          "MMR1012",
+          "MMR2011",
+          "MMR2012",
+          "POL2200",
+          "POL3112"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_CORE_CHOICE": 57,
+        "MAJOR_LANGUAGE_ELECTIVE": 21,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 132,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        15,
+        15,
+        18,
+        18,
+        18,
+        21,
+        15,
+        12
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "JPN1211",
+        "JPN2201",
+        "OLC2101"
+      ],
+      "accepted_credit_recoveries_applied_count": 6,
+      "accepted_thai_name_recoveries_applied_count": 2,
+      "accepted_offering_name_cleanups_applied_count": 22,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "worksheet_pages": [
+        74
+      ]
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only curriculum worksheet supplies cohort and corroborates requirements; supplied text omits this content.",
+        "pages": [
+          74
+        ],
+        "cohort": "65 onwards"
+      }
+    ]
+  },
+  {
+    "id": "law",
+    "campus": "central",
+    "faculty": {
+      "name_en": "law",
+      "name_th": "นิติศาสตร์"
+    },
+    "name_en": "Law",
+    "name_th": "นิติศาสตร์",
+    "tracks": [],
+    "total_credits": 140,
+    "cohort": {
+      "curriculum_year_be": 2565,
+      "validated_scope": "LL.B.2565 revision as published for2569 new entrants",
+      "evidence": {
+        "pdf_pages": [
+          4,
+          5,
+          19
+        ]
+      },
+      "historical_cohorts": "Older entrants/equivalences require the matching original version; no automatic cross-cohort substitution."
+    },
+    "plan_pages": [
+      2,
+      3
+    ],
+    "requirements_pages": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      19
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/04_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-นิติศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/law-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          19
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          2,
+          3
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          19
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "The2565-revised LL.B. requirements and official2569 plan are complete:40 mandatory law courses=92 credits,12 law-elective credits and6 free. The separate109-credit associate degree in the same PDF is excluded from this bachelor record.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Represent2- and3-credit courses; separate4 law electives from2 free electives even where the recommended plan simply says Elective.",
+      "Apply named forbidden free-elective codes LAW1104,LAW1105,LAW2114–2116,LAW3113–3116 and duplicate-course rules."
+    ],
+    "course_codes_checked": [
+      "LAW1101",
+      "LAW1102",
+      "LAW1103",
+      "LAW1104",
+      "LAW1105",
+      "LAW1106",
+      "LAW2101",
+      "LAW2102",
+      "LAW2103",
+      "LAW2104",
+      "LAW2105",
+      "LAW2106",
+      "LAW2107",
+      "LAW2108",
+      "LAW2109",
+      "LAW2110",
+      "LAW2111",
+      "LAW2112",
+      "LAW2113",
+      "LAW2114",
+      "LAW2115",
+      "LAW2116",
+      "LAW3101",
+      "LAW3102",
+      "LAW3103",
+      "LAW3104",
+      "LAW3105",
+      "LAW3106",
+      "LAW3107",
+      "LAW3108",
+      "LAW3109",
+      "LAW3110",
+      "LAW3111",
+      "LAW3112",
+      "LAW3113",
+      "LAW3114",
+      "LAW3115",
+      "LAW3116",
+      "LAW3117",
+      "LAW3131",
+      "LAW3132",
+      "LAW3133",
+      "LAW3134",
+      "LAW3135",
+      "LAW3136",
+      "LAW3137",
+      "LAW3138",
+      "LAW3139",
+      "LAW3140",
+      "LAW3141",
+      "LAW3142",
+      "LAW3143",
+      "LAW3144",
+      "LAW3145",
+      "LAW3146",
+      "LAW3147",
+      "LAW3148",
+      "LAW3149",
+      "LAW3150",
+      "LAW3151",
+      "LAW3152",
+      "LAW3153",
+      "LAW3154",
+      "LAW3155",
+      "LAW3156",
+      "LAW3157",
+      "LAW3158",
+      "LAW3159",
+      "LAW3160",
+      "LAW3161",
+      "LAW3162",
+      "LAW3163",
+      "LAW3164",
+      "LAW3165",
+      "LAW3167",
+      "LAW3168",
+      "LAW3169",
+      "LAW3170",
+      "LAW3171",
+      "LAW4101",
+      "LAW4102",
+      "LAW4103",
+      "LAW4104",
+      "LAW4105",
+      "LAW4106",
+      "LAW4107",
+      "LAW4108",
+      "LAW4109",
+      "LAW4110",
+      "LAW4131",
+      "LAW4132",
+      "LAW4133",
+      "LAW4134",
+      "LAW4135",
+      "LAW4136",
+      "LAW4137",
+      "LAW4138",
+      "LAW4143",
+      "LAW4144",
+      "LAW4145",
+      "LAW4146",
+      "LAW4147",
+      "LAW4148",
+      "LAW4149",
+      "LAW4150",
+      "LAW4151",
+      "LAW4152",
+      "LAW4153",
+      "LAW4154",
+      "LAW4155",
+      "LAW4156",
+      "LAW4157",
+      "LAW4158",
+      "LAW4159",
+      "LAW4160",
+      "LAW4161",
+      "LAW4163",
+      "LAW4164",
+      "LAW4165",
+      "LAW4166",
+      "LAW4167",
+      "LAW4168",
+      "LAW4169",
+      "LAW4170",
+      "LAW4171",
+      "LAW4172",
+      "LAW4173",
+      "LAW4174",
+      "LAW4175",
+      "LAW4176",
+      "LAW4177",
+      "LAW4178",
+      "LAW4179",
+      "LAW4180",
+      "LAW4181",
+      "LAW4182",
+      "LAW4183",
+      "LAW4184",
+      "LAW4185",
+      "LAW4186",
+      "LAW4187",
+      "LAW4188",
+      "LAW4189",
+      "LAW4190",
+      "LAW4191",
+      "LAW4192",
+      "LAW4193",
+      "LAW4194",
+      "LAW4195",
+      "LAW4196",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "LAW3170",
+          "LAW3171"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "LAW_REQUIRED": 92,
+        "LAW_ELECTIVE": 12,
+        "FREE": 6
+      },
+      "category_sum": 140,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        19,
+        21,
+        19,
+        17,
+        18,
+        15,
+        17,
+        14
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "LAW1105",
+        "LAW2114",
+        "LAW2115",
+        "LAW3113",
+        "LAW3114",
+        "LAW3115",
+        "LAW3116"
+      ],
+      "accepted_credit_recoveries_applied_count": 2,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 0,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved."
+    },
+    "new_findings_this_audit": []
+  },
+  {
+    "id": "political-science",
+    "campus": "central",
+    "faculty": {
+      "name_en": "political-science",
+      "name_th": "รัฐศาสตร์"
+    },
+    "name_en": "Political Science",
+    "name_th": "รัฐศาสตร์",
+    "tracks": [
+      {
+        "name_en": "Government",
+        "source_readiness": "ready",
+        "plan_pages": [
+          2
+        ],
+        "requirements_pages": [
+          7,
+          8,
+          9,
+          13
+        ],
+        "components": {
+          "GE": 30,
+          "CORE": 18,
+          "MAJOR_REQUIRED": 24,
+          "MAJOR_ELECTIVE": 24,
+          "FACULTY_ELECTIVE": 18,
+          "FREE": 12
+        }
+      },
+      {
+        "name_en": "International Relations",
+        "source_readiness": "ready",
+        "plan_pages": [
+          3
+        ],
+        "requirements_pages": [
+          9,
+          10,
+          13
+        ],
+        "components": {
+          "GE": 30,
+          "CORE": 18,
+          "MAJOR_REQUIRED_INCLUDING_LANGUAGE": 39,
+          "MAJOR_ELECTIVE": 21,
+          "FACULTY_ELECTIVE": 12,
+          "FREE": 6
+        },
+        "language_rule": "12 compulsory foreign-language credits:levels1–4 consecutively in one language; includes LAW4103 among outside-faculty requirements."
+      },
+      {
+        "name_en": "Public Administration",
+        "source_readiness": "ready",
+        "plan_pages": [
+          4
+        ],
+        "requirements_pages": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "components": {
+          "GE": 30,
+          "CORE": 18,
+          "MAJOR_REQUIRED": 24,
+          "MAJOR_ELECTIVE": 24,
+          "FACULTY_ELECTIVE": 18,
+          "FREE": 12
+        }
+      }
+    ],
+    "total_credits": 126,
+    "cohort": {
+      "validated_scope": "New entrants in academic year 2569 under the official 2569 admission guide",
+      "historical_cohorts": "Not extrapolated; retain source curriculum version separately"
+    },
+    "plan_pages": [
+      2,
+      3,
+      4
+    ],
+    "requirements_pages": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/09_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-รัฐศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-programme-audit-other/political-science-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          13
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "All three tracks have complete plans and explicit requirements; Government/Public Administration48-credit majors differ from International Relations60-credit major. All routes total126. Readiness is scoped to2569 new entrants; this guide does not explicitly establish an older-cohort threshold.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Create three track requirements; keep faculty electives distinct from track electives.",
+      "International Relations needs one continuous1–4 foreign-language sequence,12 credits; do not choose four unrelated languages.",
+      "Keep total126 while using track-dependent major/faculty/free allocations; apply equivalent-code no-double-counting rules."
+    ],
+    "course_codes_checked": [
+      "LAW4003",
+      "LAW4103",
+      "POL1101",
+      "POL2100",
+      "POL2101",
+      "POL2102",
+      "POL2104",
+      "POL2105",
+      "POL2106",
+      "POL2107",
+      "POL2108",
+      "POL2109",
+      "POL2110",
+      "POL2128",
+      "POL2129",
+      "POL2146",
+      "POL2147",
+      "POL2200",
+      "POL2201",
+      "POL2202",
+      "POL2203",
+      "POL2204",
+      "POL2205",
+      "POL2210",
+      "POL2211",
+      "POL2300",
+      "POL2301",
+      "POL2302",
+      "POL2303",
+      "POL2310",
+      "POL3100",
+      "POL3101",
+      "POL3102",
+      "POL3110",
+      "POL3111",
+      "POL3112",
+      "POL3128",
+      "POL3129",
+      "POL3130",
+      "POL3146",
+      "POL3164",
+      "POL3165",
+      "POL3166",
+      "POL3167",
+      "POL3168",
+      "POL3169",
+      "POL3170",
+      "POL3171",
+      "POL3172",
+      "POL3173",
+      "POL3174",
+      "POL3175",
+      "POL3176",
+      "POL3177",
+      "POL3178",
+      "POL3179",
+      "POL3180",
+      "POL3182",
+      "POL3210",
+      "POL3211",
+      "POL3212",
+      "POL3213",
+      "POL3214",
+      "POL3228",
+      "POL3246",
+      "POL3247",
+      "POL3282",
+      "POL3300",
+      "POL3301",
+      "POL3302",
+      "POL3310",
+      "POL3311",
+      "POL3312",
+      "POL3313",
+      "POL3314",
+      "POL3315",
+      "POL3316",
+      "POL3317",
+      "POL3318",
+      "POL3320",
+      "POL3328",
+      "POL3329",
+      "POL3330",
+      "POL3346",
+      "POL3364",
+      "POL3365",
+      "POL3366",
+      "POL3382",
+      "POL4100",
+      "POL4110",
+      "POL4111",
+      "POL4112",
+      "POL4113",
+      "POL4114",
+      "POL4115",
+      "POL4116",
+      "POL4117",
+      "POL4118",
+      "POL4119",
+      "POL4128",
+      "POL4129",
+      "POL4130",
+      "POL4131",
+      "POL4132",
+      "POL4133",
+      "POL4146",
+      "POL4147",
+      "POL4164",
+      "POL4165",
+      "POL4166",
+      "POL4167",
+      "POL4168",
+      "POL4169",
+      "POL4170",
+      "POL4171",
+      "POL4172",
+      "POL4182",
+      "POL4183",
+      "POL4184",
+      "POL4185",
+      "POL4186",
+      "POL4187",
+      "POL4188",
+      "POL4189",
+      "POL4190",
+      "POL4192",
+      "POL4193",
+      "POL4194",
+      "POL4195",
+      "POL4196",
+      "POL4197",
+      "POL4198",
+      "POL4210",
+      "POL4211",
+      "POL4212",
+      "POL4213",
+      "POL4214",
+      "POL4228",
+      "POL4229",
+      "POL4230",
+      "POL4231",
+      "POL4232",
+      "POL4233",
+      "POL4234",
+      "POL4235",
+      "POL4236",
+      "POL4237",
+      "POL4238",
+      "POL4239",
+      "POL4240",
+      "POL4246",
+      "POL4247",
+      "POL4249",
+      "POL4250",
+      "POL4251",
+      "POL4252",
+      "POL4253",
+      "POL4254",
+      "POL4255",
+      "POL4264",
+      "POL4265",
+      "POL4266",
+      "POL4267",
+      "POL4282",
+      "POL4283",
+      "POL4284",
+      "POL4285",
+      "POL4286",
+      "POL4310",
+      "POL4311",
+      "POL4312",
+      "POL4313",
+      "POL4314",
+      "POL4315",
+      "POL4316",
+      "POL4317",
+      "POL4318",
+      "POL4319",
+      "POL4320",
+      "POL4321",
+      "POL4322",
+      "POL4323",
+      "POL4324",
+      "POL4328",
+      "POL4329",
+      "POL4330",
+      "POL4331",
+      "POL4332",
+      "POL4335",
+      "POL4346",
+      "POL4347",
+      "POL4348",
+      "POL4349",
+      "POL4350",
+      "POL4351",
+      "POL4352",
+      "POL4353",
+      "POL4354",
+      "POL4355",
+      "POL4358",
+      "POL4359",
+      "POL4364",
+      "POL4365",
+      "POL4366",
+      "POL4382",
+      "POL4383",
+      "POL4384",
+      "POL4385",
+      "POL4386",
+      "POL4387",
+      "POL4388",
+      "POL4389",
+      "POL4390",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "LAW4003",
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "LAW4003",
+          "POL1101",
+          "POL2100",
+          "POL2101",
+          "POL2102",
+          "POL2104",
+          "POL2146",
+          "POL2147",
+          "POL2200",
+          "POL2201",
+          "POL2203",
+          "POL2204",
+          "POL2210",
+          "POL2211",
+          "POL2300",
+          "POL2301",
+          "POL2302",
+          "POL2303",
+          "POL2310",
+          "POL3100",
+          "POL3101",
+          "POL3102",
+          "POL3110",
+          "POL3111",
+          "POL3112",
+          "POL3128",
+          "POL3130",
+          "POL3166",
+          "POL3171",
+          "POL3172",
+          "POL3173",
+          "POL3178",
+          "POL3179",
+          "POL3180",
+          "POL3210",
+          "POL3211",
+          "POL3212",
+          "POL3213",
+          "POL3228",
+          "POL3246",
+          "POL3282",
+          "POL3300",
+          "POL3301",
+          "POL3302",
+          "POL3310",
+          "POL3311",
+          "POL3313",
+          "POL3314",
+          "POL3315",
+          "POL3316",
+          "POL3318",
+          "POL3329",
+          "POL3330",
+          "POL3364",
+          "POL3366",
+          "POL3382",
+          "POL4100",
+          "POL4110",
+          "POL4111",
+          "POL4128",
+          "POL4187",
+          "POL4188",
+          "POL4210",
+          "POL4229",
+          "POL4232",
+          "POL4236",
+          "POL4237",
+          "POL4238",
+          "POL4246",
+          "POL4247",
+          "POL4264",
+          "POL4265",
+          "POL4266",
+          "POL4283",
+          "POL4284",
+          "POL4285",
+          "POL4286",
+          "POL4310",
+          "POL4311",
+          "POL4312",
+          "POL4322",
+          "POL4324",
+          "POL4332",
+          "POL4348",
+          "POL4350",
+          "POL4354",
+          "POL4365",
+          "POL4382",
+          "POL4383",
+          "POL4384",
+          "POL4385",
+          "POL4386",
+          "POL4387"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "CORE": 18,
+        "TRACK_MAJOR": 48,
+        "FACULTY_ELECTIVE": 18,
+        "FREE": 12
+      },
+      "category_sum": 126,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": {
+        "Government": [
+          18,
+          18,
+          18,
+          18,
+          15,
+          15,
+          15,
+          9
+        ],
+        "International Relations": [
+          18,
+          18,
+          18,
+          18,
+          15,
+          15,
+          15,
+          9
+        ],
+        "Public Administration": [
+          18,
+          18,
+          18,
+          18,
+          15,
+          15,
+          15,
+          9
+        ]
+      },
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "POL4213"
+      ],
+      "accepted_credit_recoveries_applied_count": 0,
+      "accepted_thai_name_recoveries_applied_count": 2,
+      "accepted_offering_name_cleanups_applied_count": 93,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "category_totals_note": "Top-level representative totals are Government/Public Administration; each track components contains its own full126-credit breakdown."
+    },
+    "new_findings_this_audit": []
+  },
+  {
+    "id": "economics",
+    "campus": "central",
+    "faculty": {
+      "name_en": "economics",
+      "name_th": "เศรษฐศาสตร์"
+    },
+    "name_en": "Economics",
+    "name_th": "เศรษฐศาสตร์",
+    "tracks": [
+      {
+        "name_en": "Theoretical and Quantitative Economics",
+        "source_readiness": "ready",
+        "requirements_pages": [
+          5
+        ],
+        "specialisation_rule": "3 fixed courses+3 elective courses=18 credits",
+        "unresolved": []
+      },
+      {
+        "name_en": "Business and Industrial Economics",
+        "source_readiness": "ready",
+        "requirements_pages": [
+          5
+        ],
+        "specialisation_rule": "3 fixed courses+3 elective courses=18 credits",
+        "unresolved": []
+      },
+      {
+        "name_en": "Monetary Economics and Risk Management",
+        "source_readiness": "review_needed",
+        "requirements_pages": [
+          6
+        ],
+        "specialisation_rule": "3 fixed courses+3 elective courses=18 credits",
+        "unresolved": [
+          "ECO4331→ACC1130 prerequisite/entry-cohort conflict"
+        ]
+      },
+      {
+        "name_en": "Public Finance and Economic Development",
+        "source_readiness": "ready",
+        "requirements_pages": [
+          6
+        ],
+        "specialisation_rule": "2 fixed courses+4 elective courses=18 credits",
+        "unresolved": []
+      },
+      {
+        "name_en": "International Economics and Globalization Studies",
+        "source_readiness": "ready",
+        "requirements_pages": [
+          6,
+          7
+        ],
+        "specialisation_rule": "3 fixed courses+3 elective courses=18 credits",
+        "unresolved": []
+      },
+      {
+        "name_en": "Agricultural Economics",
+        "source_readiness": "ready",
+        "requirements_pages": [
+          7
+        ],
+        "specialisation_rule": "3 fixed courses+3 elective courses=18 credits",
+        "unresolved": []
+      }
+    ],
+    "total_credits": 120,
+    "cohort": {
+      "entry_ids": "65 onwards",
+      "curriculum_year_be": 2565,
+      "evidence": {
+        "pdf_pages": [
+          3,
+          24
+        ]
+      },
+      "validated_scope": "Official65+ requirement statement"
+    },
+    "plan_pages": [
+      2
+    ],
+    "requirements_pages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      24
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/10_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-เศรษฐศาสตร์.txt",
+    "source_pdf_path": "/private/tmp/study-os-gap-review/sources/economics-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          24
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          2
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          9,
+          24
+        ]
+      }
+    ],
+    "source_readiness": "review_needed",
+    "data_ready_reason": "All six specialisation pools, requirements and complete plan are present, with explicit65+ cohort and PR/CR table. One finance-elective prerequisite conflicts with current entry-cohort eligibility; the broad six-group programme remains review-needed until that dependency is resolved.",
+    "missing_data": [
+      {
+        "field": "prerequisite_equivalence",
+        "course_code": "ECO4331",
+        "issue": "PDF9 requires ACC1130. The2/2569 offering accepts ECO4331 for65+ but restricts ACC1130 to62–64; its current core accounting course is ACC1103. Prior accepted Thai-name recovery forACC1130 does not prove ACC1103 satisfies this prerequisite.",
+        "needed": "Official equivalence or faculty clarification for65+ students; until then withhold this elective from automatic safe recommendations.",
+        "scope": "Monetary Economics and Risk Management elective option; other five specialisation source structures are ready."
+      }
+    ],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Model six specialisations:five use3 fixed+3 elective courses;PublicFinance uses2 fixed+4 elective courses.",
+      "Require12 credits from other economics groups,15 minor credits and6 free credits; free electives exclude economics and ACC1101.",
+      "Implement explicit AND/OR prerequisite and co-requisite expressions from PDF9, not a plain ordered list.",
+      "Core ECO2126 explicitly requires STA2003, which is offered without a cohort restriction; reserve a valid eligible slot or otherwise account for that extra dependency rather than silently substituting ECO1123."
+    ],
+    "course_codes_checked": [
+      "ACC1101",
+      "ACC1103",
+      "ACC1130",
+      "ECO1121",
+      "ECO1122",
+      "ECO1123",
+      "ECO2121",
+      "ECO2122",
+      "ECO2123",
+      "ECO2124",
+      "ECO2125",
+      "ECO2126",
+      "ECO2128",
+      "ECO2129",
+      "ECO2130",
+      "ECO3121",
+      "ECO3122",
+      "ECO3123",
+      "ECO3220",
+      "ECO3221",
+      "ECO3222",
+      "ECO3320",
+      "ECO3321",
+      "ECO3322",
+      "ECO3323",
+      "ECO3420",
+      "ECO3421",
+      "ECO3422",
+      "ECO3520",
+      "ECO3521",
+      "ECO3522",
+      "ECO3620",
+      "ECO3621",
+      "ECO3622",
+      "ECO4121",
+      "ECO4122",
+      "ECO4123",
+      "ECO4124",
+      "ECO4125",
+      "ECO4127",
+      "ECO4128",
+      "ECO4130",
+      "ECO4221",
+      "ECO4222",
+      "ECO4223",
+      "ECO4224",
+      "ECO4225",
+      "ECO4226",
+      "ECO4227",
+      "ECO4229",
+      "ECO4231",
+      "ECO4232",
+      "ECO4321",
+      "ECO4322",
+      "ECO4324",
+      "ECO4326",
+      "ECO4327",
+      "ECO4328",
+      "ECO4329",
+      "ECO4331",
+      "ECO4422",
+      "ECO4425",
+      "ECO4426",
+      "ECO4429",
+      "ECO4430",
+      "ECO4431",
+      "ECO4521",
+      "ECO4522",
+      "ECO4523",
+      "ECO4524",
+      "ECO4525",
+      "ECO4526",
+      "ECO4527",
+      "ECO4621",
+      "ECO4623",
+      "ECO4624",
+      "ECO4625",
+      "ECO4626",
+      "ECO4627",
+      "ECO4628",
+      "ECO4630",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312",
+      "STA2003"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [
+          "ECO4127",
+          "ECO4128",
+          "ECO4231",
+          "ECO4328",
+          "ECO4329",
+          "ECO4431",
+          "ECO4526",
+          "ECO4627",
+          "ECO4628"
+        ],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "ACC1130"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "ECO1121",
+          "ECO1122",
+          "ECO2121",
+          "ECO2122",
+          "ECO2125",
+          "ECO2126",
+          "ECO2128",
+          "ECO2129",
+          "ECO3121",
+          "ECO3122",
+          "ECO3123",
+          "ECO3220",
+          "ECO3221",
+          "ECO3320",
+          "ECO3321",
+          "ECO3322",
+          "ECO3421",
+          "ECO3422",
+          "ECO3520",
+          "ECO3521",
+          "ECO3522",
+          "ECO3620",
+          "ECO3621",
+          "ECO3622",
+          "ECO4121",
+          "ECO4124",
+          "ECO4125",
+          "ECO4222",
+          "ECO4225",
+          "ECO4226",
+          "ECO4227",
+          "ECO4229",
+          "ECO4321",
+          "ECO4322",
+          "ECO4324",
+          "ECO4422",
+          "ECO4426",
+          "ECO4524",
+          "ECO4623",
+          "ECO4624",
+          "ECO4625",
+          "ECO4626"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "CORE": 39,
+        "SPECIALISATION": 18,
+        "OTHER_ECONOMICS": 12,
+        "MINOR": 15,
+        "FREE": 6
+      },
+      "category_sum": 120,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [],
+      "accepted_credit_recoveries_applied_count": 9,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 42,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "prerequisite_table_present": true,
+      "safe_specialisations": [
+        "Theoretical and Quantitative Economics",
+        "Business and Industrial Economics",
+        "Public Finance and Economic Development",
+        "International Economics and Globalization Studies",
+        "Agricultural Economics"
+      ],
+      "blocked_specialisation": {
+        "name_en": "Monetary Economics and Risk Management",
+        "blocked_option": "ECO4331",
+        "safe_subset": "Other explicitly listed electives remain source-supported; do not automatically require or recommend ECO4331 until the prerequisite is clarified."
+      }
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "ECO4331 current-cohort prerequisite conflict, distinct from accepted Thai-name recovery.",
+        "pdf_page": 9,
+        "status": "review_needed"
+      },
+      {
+        "finding": "ECO2126 explicitly requires STA2003; prerequisite exists in current offerings, so this is a scheduling/slot-accounting need rather than missing source.",
+        "pdf_page": 9,
+        "status": "source_present"
+      }
+    ]
+  },
+  {
+    "id": "mass-communication",
+    "campus": "central",
+    "faculty": {
+      "name_en": "mass-communication",
+      "name_th": "สื่อสารมวลชน"
+    },
+    "name_en": "Communication Arts and Digital Media",
+    "name_th": "นิเทศศาสตร์และสื่อดิจิทัล",
+    "tracks": [],
+    "total_credits": 126,
+    "cohort": {
+      "curriculum_year_be": 2565,
+      "validated_scope": "2565 revision published for2569 new entrants",
+      "evidence": {
+        "pdf_pages": [
+          3
+        ]
+      },
+      "historical_cohorts": "Do not infer pre2565 applicability.",
+      "worksheet_note": "PDF9 is explicitly labelled student IDs68. It corroborates the2565-revision structure, but is not used as independent evidence for2569 or all prior entrants; readiness for2569 derives from requirements published in the official2569 guide."
+    },
+    "plan_pages": [
+      2
+    ],
+    "requirements_pages": [
+      3,
+      4,
+      5,
+      6,
+      9
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-สื่อสารมวลชน.txt",
+    "source_pdf_path": "/private/tmp/study-os-programme-audit-other/mass-communication-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          3,
+          4,
+          5,
+          6,
+          9
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          2
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          6,
+          9
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "The2565 revision supplies full126-credit plan, six18-credit core courses,57 major-elective credits,15-credit minor and6 free. Final9 credits have three supported alternatives, not missing courses.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Support the three9-credit capstone routes:CDM4501 internship9;CDM4502 project6+CDM4503 seminar3;or three regular major electives.",
+      "Enforce100 earned credits plus faculty contact before the internship/project/seminar route; these courses are excluded from free electives.",
+      "Represent the15-credit minor and no-double-counting of equivalent codes."
+    ],
+    "course_codes_checked": [
+      "CDM1101",
+      "CDM2102",
+      "CDM2103",
+      "CDM2104",
+      "CDM2105",
+      "CDM2201",
+      "CDM2202",
+      "CDM2203",
+      "CDM2204",
+      "CDM2205",
+      "CDM2301",
+      "CDM2302",
+      "CDM2303",
+      "CDM2304",
+      "CDM2305",
+      "CDM2401",
+      "CDM2402",
+      "CDM2403",
+      "CDM3106",
+      "CDM3205",
+      "CDM3206",
+      "CDM3207",
+      "CDM3208",
+      "CDM3209",
+      "CDM3210",
+      "CDM3305",
+      "CDM3306",
+      "CDM3307",
+      "CDM3308",
+      "CDM3309",
+      "CDM3404",
+      "CDM3405",
+      "CDM3406",
+      "CDM3407",
+      "CDM4211",
+      "CDM4212",
+      "CDM4213",
+      "CDM4214",
+      "CDM4215",
+      "CDM4216",
+      "CDM4310",
+      "CDM4311",
+      "CDM4312",
+      "CDM4313",
+      "CDM4314",
+      "CDM4316",
+      "CDM4408",
+      "CDM4409",
+      "CDM4410",
+      "CDM4411",
+      "CDM4412",
+      "CDM4501",
+      "CDM4502",
+      "CDM4503",
+      "MCS1150",
+      "MCS1151",
+      "MCS1250",
+      "MCS1350",
+      "MCS1450",
+      "MCS1460",
+      "MCS2150",
+      "MCS2160",
+      "MCS2161",
+      "MCS2162",
+      "MCS2170",
+      "MCS2250",
+      "MCS2260",
+      "MCS2390",
+      "MCS2462",
+      "MCS2471",
+      "MCS3151",
+      "MCS3170",
+      "MCS3181",
+      "MCS3182",
+      "MCS3184",
+      "MCS3185",
+      "MCS3190",
+      "MCS3250",
+      "MCS3251",
+      "MCS3261",
+      "MCS3271",
+      "MCS3281",
+      "MCS3292",
+      "MCS3354",
+      "MCS3380",
+      "MCS3451",
+      "MCS3461",
+      "MCS3470",
+      "MCS3471",
+      "MCS3472",
+      "MCS3473",
+      "MCS4150",
+      "MCS4151",
+      "MCS4170",
+      "MCS4190",
+      "MCS4350",
+      "MCS4360",
+      "MCS4362",
+      "MCS4380",
+      "MCS4450",
+      "MCS4470",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "CDM4501",
+          "CDM4502",
+          "CDM4503",
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "CDM1101",
+          "CDM2102",
+          "CDM2103",
+          "CDM2104",
+          "CDM2105",
+          "CDM2203",
+          "CDM2204",
+          "CDM2301",
+          "CDM2302",
+          "CDM2303",
+          "CDM2304",
+          "CDM2402",
+          "CDM2403",
+          "CDM3106",
+          "CDM3205",
+          "CDM3206",
+          "CDM3207",
+          "CDM3208",
+          "CDM3209",
+          "CDM3210",
+          "CDM3306",
+          "CDM3307",
+          "CDM3404",
+          "CDM3405",
+          "CDM3406",
+          "CDM3407",
+          "CDM4212",
+          "CDM4213",
+          "CDM4310",
+          "CDM4313",
+          "CDM4410",
+          "MCS1150",
+          "MCS1151",
+          "MCS1350",
+          "MCS2160",
+          "MCS2161",
+          "MCS2250",
+          "MCS2390",
+          "MCS3151",
+          "MCS3181",
+          "MCS3185",
+          "MCS3190",
+          "MCS3250",
+          "MCS3261",
+          "MCS3380",
+          "MCS4150",
+          "MCS4151",
+          "MCS4170",
+          "MCS4350",
+          "MCS4360",
+          "MCS4362",
+          "MCS4450"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "CORE": 18,
+        "MAJOR_ELECTIVE": 57,
+        "MINOR": 15,
+        "FREE": 6
+      },
+      "category_sum": 126,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        15,
+        15,
+        18,
+        18,
+        18,
+        18,
+        15,
+        9
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "MCS1450",
+        "MCS2471",
+        "MCS3170",
+        "MCS3182",
+        "MCS3184",
+        "MCS3251",
+        "MCS3271",
+        "MCS3281",
+        "MCS3292",
+        "MCS3451",
+        "MCS3461",
+        "MCS3472",
+        "MCS4190",
+        "MCS4380",
+        "MCS4470"
+      ],
+      "accepted_credit_recoveries_applied_count": 0,
+      "accepted_thai_name_recoveries_applied_count": 4,
+      "accepted_offering_name_cleanups_applied_count": 52,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved."
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Image-only worksheet9 carries an explicit68-cohort label; preserve this provenance rather than relabelling the form as65+ or69.",
+        "pdf_page": 9,
+        "status": "scope_preserved"
+      }
+    ]
+  },
+  {
+    "id": "hrd",
+    "campus": "central",
+    "faculty": {
+      "name_en": "hrd",
+      "name_th": "พัฒนาทรัพยากรมนุษย์"
+    },
+    "name_en": "Human Resource Development",
+    "name_th": "การพัฒนาทรัพยากรมนุษย์",
+    "tracks": [],
+    "total_credits": 126,
+    "cohort": {
+      "entry_year_be": [
+        2565,
+        2566,
+        2567,
+        2568,
+        2569
+      ],
+      "evidence": {
+        "source_url": "https://sites.google.com/rumail.ru.ac.th/websitehrd/ปรญญาตร",
+        "statement": "Faculty undergraduate page explicitly labels curriculum for students entering2565–2569; verified4December2026."
+      },
+      "validated_scope": "Entrants2565–2569"
+    },
+    "plan_pages": [
+      2
+    ],
+    "requirements_pages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/12_69.pdf",
+    "source_path": "/Users/patricktanna/Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-พัฒนาทรัพยากรมนุษย์.txt",
+    "source_pdf_path": "/private/tmp/study-os-programme-audit-other/hrd-2569.pdf",
+    "evidence_checked": [
+      {
+        "method": "Read supplied corrected Thai text for requirements, choice rules, exclusions and course references",
+        "pdf_pages": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "method": "Rendered original official PDF and visually read plan columns, braces, semester boundaries and totals",
+        "pdf_pages": [
+          2
+        ]
+      },
+      {
+        "method": "Original PDF visual structural/worksheet checks; not a claim of full original-page row verification",
+        "pdf_pages": [
+          4
+        ]
+      }
+    ],
+    "source_readiness": "ready",
+    "data_ready_reason": "The previous feasibility audit’s two layout ambiguities are resolved against originalPDF2 and4:HRD2144–2149 are year2semester2;RAM1203 is Thinking Science andRAM1204 Mathematics/Statistics.20 fixed major courses=60,choose4 of15 electives=12,minor18,free6; all plan semesters are supported.",
+    "missing_data": [],
+    "implementation_needs": [
+      "Add programme/cohort-scoped requirement and choice groups; retain originals and source pages.",
+      "Represent elective and minor placeholders as slots, not invented course codes; prevent double counting.",
+      "Separate recommended semester order from enforceable prerequisites; import term availability separately.",
+      "Import the now-verified semester columns; do not use flattened text sequence to place HRD2144–2149.",
+      "Implement eightGE choice groups plus fixedRAM1111/RAM1301,20 fixed HRD courses,and4-of15 elective group.",
+      "Preserve18-credit single-field minor/no-overlap rule and practicumHRD4122."
+    ],
+    "course_codes_checked": [
+      "HRD2101",
+      "HRD2102",
+      "HRD2103",
+      "HRD2104",
+      "HRD2106",
+      "HRD2107",
+      "HRD2108",
+      "HRD2109",
+      "HRD2110",
+      "HRD2140",
+      "HRD2141",
+      "HRD2142",
+      "HRD2143",
+      "HRD2144",
+      "HRD2145",
+      "HRD2146",
+      "HRD2147",
+      "HRD2148",
+      "HRD2149",
+      "HRD3111",
+      "HRD3113",
+      "HRD3115",
+      "HRD3116",
+      "HRD3117",
+      "HRD3118",
+      "HRD3119",
+      "HRD3150",
+      "HRD3151",
+      "HRD3152",
+      "HRD3153",
+      "HRD3154",
+      "HRD3224",
+      "HRD3225",
+      "HRD3226",
+      "HRD3227",
+      "HRD3228",
+      "HRD3229",
+      "HRD3257",
+      "HRD3258",
+      "HRD3259",
+      "HRD3260",
+      "HRD3261",
+      "HRD3262",
+      "HRD3263",
+      "HRD3264",
+      "HRD3265",
+      "HRD3266",
+      "HRD3267",
+      "HRD3268",
+      "HRD4120",
+      "HRD4121",
+      "HRD4122",
+      "HRD4155",
+      "HRD4156",
+      "RAM1000",
+      "RAM1101",
+      "RAM1102",
+      "RAM1103",
+      "RAM1111",
+      "RAM1112",
+      "RAM1113",
+      "RAM1114",
+      "RAM1115",
+      "RAM1116",
+      "RAM1117",
+      "RAM1118",
+      "RAM1119",
+      "RAM1121",
+      "RAM1122",
+      "RAM1123",
+      "RAM1124",
+      "RAM1125",
+      "RAM1126",
+      "RAM1127",
+      "RAM1128",
+      "RAM1131",
+      "RAM1132",
+      "RAM1141",
+      "RAM1142",
+      "RAM1143",
+      "RAM1201",
+      "RAM1202",
+      "RAM1203",
+      "RAM1204",
+      "RAM1211",
+      "RAM1212",
+      "RAM1213",
+      "RAM1214",
+      "RAM1215",
+      "RAM1301",
+      "RAM1302",
+      "RAM1303",
+      "RAM1311",
+      "RAM1312"
+    ],
+    "prior_internet_findings_applied": [
+      {
+        "finding": "Accepted blank-credit recovery from original official PDF coordinates",
+        "codes": [],
+        "source": "docs/research/ru-2569-gap-review/credits/credit-audit.csv",
+        "treatment": "Use proposed_credit for accepted rows; do not reopen these as missing credits. Credit acceptance does not approve disputed names."
+      },
+      {
+        "finding": "Accepted exact-code Thai title recovery",
+        "codes": [
+          "RAM1000"
+        ],
+        "source": "docs/research/ru-2569-gap-review/names/name-audit.csv",
+        "treatment": "Keep source-year and current cohort restrictions; this does not establish equivalence."
+      },
+      {
+        "finding": "Accepted offering-name structural cleanup",
+        "codes": [
+          "HRD2108",
+          "HRD2109",
+          "HRD2110",
+          "HRD2144",
+          "HRD2145",
+          "HRD3111",
+          "HRD3113",
+          "HRD3115",
+          "HRD3116",
+          "HRD3117",
+          "HRD3118",
+          "HRD3119",
+          "HRD3224",
+          "HRD3225",
+          "HRD3226",
+          "HRD3228",
+          "HRD3229",
+          "HRD4120",
+          "HRD4121",
+          "HRD4122"
+        ],
+        "source": "docs/research/ru-2569-gap-review/parsing/central-offerings-staged.csv",
+        "treatment": "Use staged name and preserve separated PR/CR note; do not infer prerequisite meaning from renamed titles."
+      }
+    ],
+    "checks": {
+      "category_totals": {
+        "GE": 30,
+        "MAJOR_REQUIRED": 60,
+        "MAJOR_ELECTIVE": 12,
+        "MINOR": 18,
+        "FREE": 6
+      },
+      "category_sum": 126,
+      "category_sum_matches_total": true,
+      "recommended_semester_totals": [
+        15,
+        15,
+        18,
+        18,
+        18,
+        15,
+        15,
+        12
+      ],
+      "semester_total_matches_degree": true,
+      "course_code_scope": "Exact course-code references from specified requirement and plan text, including aliases and exclusions; not final selectable-course membership. Root cross-code audit distinguishes those roles.",
+      "exact_references_absent_from_combined_catalogue_and_current_offerings": [
+        "RAM1143",
+        "RAM1215"
+      ],
+      "accepted_credit_recoveries_applied_count": 0,
+      "accepted_thai_name_recoveries_applied_count": 1,
+      "accepted_offering_name_cleanups_applied_count": 20,
+      "app_imported": false,
+      "row_level_import_validation_complete": false,
+      "source_scope": "Standard degree route; individual transfer-credit decisions are not automatically approved.",
+      "verified_required_course_count": 20,
+      "verified_elective_pool_count": 15
+    },
+    "new_findings_this_audit": [
+      {
+        "finding": "Faculty webpage resolves cohort and original-PDF visual review resolves earlier text-layout flags",
+        "source_url": "https://sites.google.com/rumail.ru.ac.th/websitehrd/ปรญญาตร",
+        "resolved_prior_records": [
+          "central-hrd-plan-page-2",
+          "central-hrd-RAM1203-name"
+        ],
+        "previous_audit": "docs/research/ru-2569-gap-review/curriculum/manual-review-examples.json",
+        "status": "resolved_for_this_source_readiness_audit; application not changed"
+      }
+    ]
+  }
+]
