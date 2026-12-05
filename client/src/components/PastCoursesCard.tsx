@@ -10,7 +10,7 @@ export type HistorySummary = { count: number; credits: number; undatedCount: num
 export default function PastCoursesCard({ onOpen, revision = 0, disabled = false, planningAvailable = true }: {
   onOpen: () => void; revision?: number; disabled?: boolean; planningAvailable?: boolean;
 }) {
-  const { lang } = useT();
+  const { lang, t } = useT();
   const [summary, setSummary] = useState<HistorySummary | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -27,11 +27,11 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
         <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "วิชาที่ผ่านแล้ว" : "Courses already passed"}</h2>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
           {summary?.count
-            ? lang === "th" ? `บันทึกไว้ ${summary.count} วิชา · ${summary.credits} หน่วยกิต` : `${summary.count} courses recorded · ${summary.credits} credits`
+            ? lang === "th" ? `บันทึกไว้ ${summary.count} วิชา · ${summary.credits} หน่วยกิต` : `${summary.count} ${summary.count === 1 ? "course" : "courses"} recorded · ${summary.credits} ${summary.credits === 1 ? "credit" : "credits"}`
             : lang === "th" ? "เพิ่มวิชาที่ผ่านในเทอมก่อน รวมถึงซัมเมอร์ แล้วกลับมาแก้ไขได้ทุกเมื่อ" : "Add courses passed in earlier terms, including summers. You can edit them anytime."}
         </p>
         {summary && summary.undatedCount > 0 && <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          {lang === "th" ? `${summary.undatedCount} วิชายังไม่ได้ระบุเทอม` : `${summary.undatedCount} courses still need a term`}
+          {t("history.undatedCount", { n: summary.undatedCount })}
         </p>}
         {summary && summary.count > 0 && <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
           {planningAvailable

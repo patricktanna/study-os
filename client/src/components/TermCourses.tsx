@@ -265,8 +265,8 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
   }
   if (!state || state.options === 0 || onTrail) return null;
   if (!state.planningAvailable) return <Card>
-    <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "บันทึกวิชาที่ผ่านแล้วใน Term Trail ได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ" : "You can record past courses in Term Trail while your entry-year curriculum is being verified."}</p>
-    <button type="button" onClick={openTrail} className="mt-2 min-h-11 text-sm font-semibold" style={{ color: "var(--accent-text)" }}>{lang === "th" ? "เปิด Term Trail" : "Open Term Trail"}</button>
+    <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? `บันทึกวิชาที่ผ่านแล้วในหน้า${t("nav.trail")}ได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ` : `You can record past courses in ${t("nav.trail")} while your entry-year curriculum is being verified.`}</p>
+    <button type="button" onClick={openTrail} className="mt-2 min-h-11 text-sm font-semibold" style={{ color: "var(--accent-text)" }}>{lang === "th" ? `เปิด${t("nav.trail")}` : `Open ${t("nav.trail")}`}</button>
   </Card>;
   return (
     <>

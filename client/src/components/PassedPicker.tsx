@@ -226,7 +226,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
   const errorText = error === "conflict"
     ? (lang === "th" ? "ประวัตินี้มีการแก้ไขจากที่อื่น โหลดรายการที่บันทึกไว้ใหม่ก่อนบันทึกอีกครั้ง" : "This history changed elsewhere. Reload the saved list before saving again.")
     : error === "protected"
-      ? (lang === "th" ? "วิชาบางวิชามีผลการเรียนในภาคปัจจุบัน โปรดแก้ไขผลนั้นในหน้าผลการเรียน แล้วโหลดประวัติใหม่" : "A course has a current-term result. Manage that result on the Grades page, then reload this history.")
+      ? (lang === "th" ? "วิชาบางวิชามีผลการเรียนในภาคปัจจุบัน โปรดแก้ไขผลนั้นในหน้าเกรด แล้วโหลดประวัติใหม่" : "A course has a current-term result. Manage that result on the Grades page, then reload this history.")
       : error === "term"
         ? (lang === "th" ? "ภาคเรียนที่เลือกไม่อยู่ในช่วงที่บันทึกประวัติได้ โปรดเลือกภาคเรียนที่ผ่านมาในรายการ" : "A selected term is outside the history range. Choose one of the available past terms.")
     : error === "invalid"
@@ -238,14 +238,14 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
           : (lang === "th" ? "ยังบันทึกไม่สำเร็จ การแก้ไขของคุณยังอยู่ ลองอีกครั้งได้เลย" : "Couldn't save yet. Your changes are still here. Please try again.");
 
   return createPortal(
-    <div ref={overlay} className="passed-overlay" onClick={event => { if (event.target === event.currentTarget) close(); }}>
-      <div ref={dialog} role={confirm ? "alertdialog" : "dialog"} aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={confirm ? `${id}-confirm-hint` : undefined} tabIndex={-1} className="passed-dialog animate-slide-up" aria-busy={busy || loading}>
+    <div ref={overlay} className={`passed-overlay${confirm ? " passed-overlay-confirm" : ""}`} onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      <div ref={dialog} role={confirm ? "alertdialog" : "dialog"} aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={confirm ? `${id}-confirm-hint` : undefined} tabIndex={-1} className={`passed-dialog animate-slide-up${confirm ? " passed-dialog-confirm" : ""}`} aria-busy={busy || loading}>
         {confirm ? <div className="passed-confirm">
           <h2 id={`${id}-title`}>{lang === "th" ? "ละทิ้งการแก้ไขที่ยังไม่ได้บันทึก?" : "Discard unsaved changes?"}</h2>
           <p id={`${id}-confirm-hint`}>{lang === "th" ? "การเพิ่ม ลบ หรือเปลี่ยนภาคเรียนในครั้งนี้จะไม่ถูกบันทึก" : "Courses you've added, removed or moved in this session won't be saved."}</p>
           <div className="passed-confirm-actions">
-            <button ref={keepEditing} className="passed-primary" onClick={() => { setConfirm(null); requestAnimationFrame(() => heading.current?.focus()); }}>{lang === "th" ? "แก้ไขต่อ" : "Keep editing"}</button>
-            <button className="passed-secondary" onClick={() => {
+            <button ref={keepEditing} className="passed-secondary" onClick={() => { setConfirm(null); requestAnimationFrame(() => heading.current?.focus()); }}>{lang === "th" ? "แก้ไขต่อ" : "Keep editing"}</button>
+            <button className="passed-primary passed-danger" onClick={() => {
               if (confirm === "reload") { setConfirm(null); setLoadAttempt(attempt => attempt + 1); }
               else onClose();
             }}>{confirm === "reload" ? (lang === "th" ? "ละทิ้งและโหลดใหม่" : "Discard and reload") : (lang === "th" ? "ละทิ้งการแก้ไข" : "Discard changes")}</button>
@@ -289,13 +289,13 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
                 </div>
                 <p className="passed-hint">{lang === "th" ? "ค้นหาได้ทุกวิชา โดยแสดงวิชาในหลักสูตรของคุณก่อน" : "Search all courses. Your programme's courses appear first."}</p>
               </div>
-              <ul className="passed-results" aria-label={lang === "th" ? "ผลการค้นหาวิชา" : "Course search results"}>
+              <ul className="passed-results pick-list" aria-label={lang === "th" ? "ผลการค้นหาวิชา" : "Course search results"}>
                 {found.slice(0, limit).map(course => {
                   const existing = records.find(record => record.code === course.code);
                   const locked = data.lockedEntries.find(record => record.code === course.code);
                   const added = picked.has(course.code);
                   return <li key={course.code}>
-                    <button className="passed-course-result" disabled={busy || added || addTerm === undefined} onPointerDown={event => { if (document.activeElement === search.current) event.preventDefault(); }} onClick={() => add(course)} aria-label={added ? `${course.code}, ${lang === "th" ? "เพิ่มแล้ว" : "already added"}` : (lang === "th" ? `เพิ่ม ${course.code} ${courseName(course, lang)}` : `Add ${course.code} ${courseName(course, lang)}`)}>
+                    <button className="pick-row passed-course-result" data-added={added} disabled={busy || added || addTerm === undefined} onPointerDown={event => { if (document.activeElement === search.current) event.preventDefault(); }} onClick={() => add(course)} aria-label={added ? `${course.code}, ${lang === "th" ? "เพิ่มแล้ว" : "already added"}` : (lang === "th" ? `เพิ่ม ${course.code} ${courseName(course, lang)}` : `Add ${course.code} ${courseName(course, lang)}`)}>
                       <span className="passed-course-copy">
                         <CourseTitle code={course.code} name_th={course.name_th} name_en={course.name_en} className="passed-course-title" />
                         <span className="passed-course-meta">{creditLabel(course.credits)}{added && <span className="passed-added"> · {lang === "th" ? "เพิ่มแล้ว" : "Added"}{existing ? ` — ${termLabel(existing.term)}` : locked ? ` — ${termLabel(locked.term_id)}` : ""}</span>}</span>
@@ -331,7 +331,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
                   })}</ul>
                 </section>;
               })}
-              {data.lockedEntries.length > 0 && <p className="passed-hint passed-current-note">{lang === "th" ? `ผลการเรียนในภาคปัจจุบันหรือภาคถัดไป ${data.lockedEntries.length} วิชา จัดการได้ในหน้าผลการเรียน` : `${data.lockedEntries.length} ${data.lockedEntries.length === 1 ? "result from the current or a later term is" : "results from the current or later terms are"} managed on the Grades page.`}</p>}
+              {data.lockedEntries.length > 0 && <p className="passed-hint passed-current-note">{lang === "th" ? `ผลการเรียนในภาคปัจจุบันหรือภาคถัดไป ${data.lockedEntries.length} วิชา จัดการได้ในหน้าเกรด` : `${data.lockedEntries.length} ${data.lockedEntries.length === 1 ? "result from the current or a later term is" : "results from the current or later terms are"} managed on the Grades page.`}</p>}
             </div>}
           </div>
           <footer className="passed-footer">

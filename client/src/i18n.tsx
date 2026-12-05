@@ -574,6 +574,7 @@ const STRINGS: Record<Lang, Dict> = {
     "trail.passedYear": "ทุกวิชาปี {n} ในแผน",
     "trail.passedHint": "เลือกทุกวิชาที่สอบผ่านแล้ว แผนจะไม่จัดวิชาเหล่านี้ซ้ำ",
     "trail.passedSave": "บันทึก {n} วิชา",
+    "history.undatedCount": "วิชาที่ไม่ได้ระบุภาคเรียน: {n} วิชา",
     "nav.mock": "ข้อสอบจำลอง",
     "nav.costs": "ค่าใช้จ่าย",
     "nav.cancel": "ยกเลิก",
@@ -1219,6 +1220,7 @@ const STRINGS: Record<Lang, Dict> = {
     "onboard.select_university": "เลือกมหาวิทยาลัย",
     "onboard.no_catalog": "ยังไม่มีข้อมูลหลักสูตรของมหาวิทยาลัยนี้ ตอนนี้มีเฉพาะ ม.รามคำแหง คุณยังใช้โน้ต แบบทดสอบ และแฟลชการ์ดได้ แต่จะไม่มีรายวิชา ตารางเรียน และตารางสอบ",
     "onboard.select_program": "เลือกสาขา",
+    "onboard.historyHint": "เลือกเทอม แล้วเพิ่มหลายวิชาได้ทันที รวมถึงซัมเมอร์ จะทำตอนนี้หรือภายหลังในหน้า{trail}ก็ได้",
     // costs
     "costs.title": "คำนวณค่าใช้จ่าย",
     "costs.central": "ส่วนกลาง",
@@ -1845,6 +1847,7 @@ const STRINGS: Record<Lang, Dict> = {
     "trail.passedYear": "All of year {n} in the plan",
     "trail.passedHint": "Tick every course you have already passed. The plan will not ask for them again.",
     "trail.passedSave": "Save {n} courses",
+    "history.undatedCount": "Courses without a recorded term: {n}",
     "nav.mock": "Mock exam",
     "nav.costs": "Costs",
     "nav.cancel": "Cancel",
@@ -2475,6 +2478,7 @@ const STRINGS: Record<Lang, Dict> = {
     "onboard.select_university": "Select university",
     "onboard.no_catalog": "We don't have this university's curriculum yet; only Ramkhamhaeng's is available. You can still use notes, quizzes and flashcards, but there are no courses, class times or exam dates.",
     "onboard.select_program": "Select program",
+    "onboard.historyHint": "Choose a past term and add several courses at once, including summers. Do this now or later in {trail}.",
     // costs
     "costs.title": "Cost Calculator",
     "costs.central": "Central campus",

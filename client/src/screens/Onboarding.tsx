@@ -289,8 +289,8 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "เคยผ่านวิชามาแล้ว?" : "Already earned some credits?"}</h2>
             <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
               {historyCount > 0
-                ? lang === "th" ? `บันทึกแล้ว ${historyCount} วิชา เพิ่มหรือแก้ไขได้ทุกเมื่อ` : `${historyCount} courses saved. You can add or edit them anytime.`
-                : lang === "th" ? "เลือกเทอม แล้วเพิ่มหลายวิชาได้ทันที รวมถึงซัมเมอร์ จะทำตอนนี้หรือภายหลังใน Term Trail ก็ได้" : "Choose a past term and add several courses at once, including summers. Do this now or later in Term Trail."}
+                ? lang === "th" ? `บันทึกแล้ว ${historyCount} วิชา เพิ่มหรือแก้ไขได้ทุกเมื่อ` : `${historyCount} ${historyCount === 1 ? "course" : "courses"} saved. You can add or edit them anytime.`
+                : t("onboard.historyHint", { trail: t("nav.trail") })}
             </p>
             <button type="button" onClick={() => saveProfile(false)} disabled={!canContinue || busy} className="w-full mt-3 rounded-xl border px-3 min-h-11 text-sm font-semibold disabled:opacity-40" style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
               {historyCount > 0 ? lang === "th" ? "เพิ่มหรือแก้ไขวิชาที่ผ่านแล้ว" : "Add or edit past courses" : lang === "th" ? "เพิ่มวิชาที่ผ่านแล้ว" : "Add past courses"}
