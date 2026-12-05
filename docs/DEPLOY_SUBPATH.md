@@ -442,9 +442,11 @@ on deleting in the old folder at 6 days (no last copy kept there) until none of 
 (`~/termtrail/nas-backup/old-shares` lists such folders). A copy dated D can hold data from 00:00 on
 D (the server makes a backup at every start), so this leaves 8 days of margin before the 14 days, 2
 for a last copy kept to 12 days. The encrypted copy of `deletions.journal` on pat-nas
-(`deploy/nas-journal.sh`) holds only the journal's last 7 days, is replaced within minutes of each
-change and at least once a day, and the nightly job deletes any journal copy 72 hours or more old,
-so no note there is older than the policy's 15 days. That holds only while a Mac runs both NAS jobs.
+(`deploy/nas-journal.sh`) holds only the journal's last 7 days (while a last copy is kept past 6
+days, back to midnight UTC the day before that copy's date, so a restore from it is redone in full;
+never more than 12 days, and only while that copy is on the NAS), is replaced within minutes of each
+change and after every midnight UTC, and the nightly job deletes any journal copy made before today
+(UTC), so no note there is older than the policy's 15 days. That holds only while a Mac runs both NAS jobs.
 If the mini stops for good (lost, stolen, given away, or its disk dies), nothing deletes the NAS
 copies until a Mac runs both jobs again. The deadline is whichever comes first: 6 days after the
 OLDEST journal copy (`termtrail-journal-<UTC time>.enc`, or a `.part` of one), or 13 days after the
@@ -532,8 +534,9 @@ What the server now does with uploads and the database file by itself (`server/s
   `studyos.db`: a SHA-256 of the account id and the time; for the notice its version, text
   fingerprint and language; for the email its state and dates; for a calendar link only the SHA-256
   of its old address, as `calendar_feeds_revoked` keeps it; never an address or a name; each line
-  kept 15 days by the clock, one day longer than a backup; an encrypted copy of its last 7 days goes
-  to pat-nas within minutes of each change, `deploy/nas-journal.sh`). At every start, before it answers anyone
+  kept 15 days by the clock, one day longer than a backup; an encrypted copy of its last 7 days (up
+  to 12 while the NAS keeps an older database copy) goes to pat-nas within minutes of each change,
+  `deploy/nas-journal.sh`). At every start, before it answers anyone
   and before the one-time rebuild copies the database, the server does them again for any account
   that is back: deletes it again, turns AI off again where the copy still says yes, puts back her
   reading of the notice, puts back the email's latest state (an email that was being sent when the
@@ -796,9 +799,9 @@ read: `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env`, never the values.
    `deploy/nas-backup.sh` then deletes every copy dated 6 or more days ago (the newest is kept while
    no newer one has arrived, `FAILED: kept …` in its log each night, and goes at 12 days whatever
    happens), any dated after the day the NAS received it (made while this Mac's clock was fast; none
-   while this Mac's clock is behind, which it logs), and any journal copy 72 hours or more old
-   (`deploy/nas-journal.sh` sends only the journal's last 7 days and replaces its copy within
-   minutes), also in a shared folder used before (`~/termtrail/nas-backup/old-shares`) until none of
+   while this Mac's clock is behind, which it logs), and any journal copy made before today, UTC
+   (`deploy/nas-journal.sh` sends only the journal's last 7 days, up to 12 while a copy is kept, and
+   replaces its copy within minutes and after every midnight UTC), also in a shared folder used before (`~/termtrail/nas-backup/old-shares`) until none of
    its copies is left.
 9. **The texts**: read `client/src/legal/*.md` (both languages) and the AI notice (`ai.consent.*` in
    `client/src/i18n.tsx`), go through `docs/PRIVACY_POLICY_DRAFT.md` (checklist and lawyer

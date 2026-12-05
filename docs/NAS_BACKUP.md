@@ -49,10 +49,25 @@ is the server's own daily backup, which the server makes when it starts and ever
 that, so at whatever time of day it last started. A copy already on the NAS is not sent again, even
 if the server rewrote that day's backup later. (The journal copy is what covers the time since.)
 
-It also checks the journal copy (next section): its age is logged, and a journal copy 72 hours or
-more old, or made while the mini's clock was fast, is deleted. And if the shared folder was ever
-changed (setup, below), it deletes the copies left in the old one by the same rules, then forgets
-that folder.
+It also checks the journal copy (next section): its age is logged, and a journal copy made before
+today (UTC; from 01:00 UTC on), or made while the mini's clock was fast, is deleted. While it keeps a
+last copy past 6 days, it writes that copy's date to `~/termtrail/nas-backup/journal-from`, so the
+journal copy reaches back far enough for it, and has the journal job send one at once.
+
+A journal copy that reaches back past 7 days is never left on the NAS without the database copy it
+reaches back to ("If the mini stops for good" counts on that). The journal job reaches back only to
+a copy it finds in the NAS folder. Before the nightly job deletes that copy (a newer one has
+arrived, or it is 12 days old), it has the journal job send a new journal copy that no longer
+reaches back to it and delete the others. If that fails, the copy stays for a later run, until it
+is 12 days old. At 12 days it goes all the same, but first the nightly job deletes every journal
+copy itself, holding the journal job's lock so that none is sent in between. There is then no
+journal copy on the NAS until the journal job sends again, within 5 minutes once it can. Deleting
+such a copy by hand takes one more step ("Checking it", `could not delete …`).
+
+And if the shared folder was ever changed (setup, below), it deletes the copies left in the old one
+by the same rules, then forgets that folder. The old folder's journal copies go at once, before its
+database copies: the copy in the folder in use replaces them. While one of them cannot be deleted,
+the database copies there stay, up to 12 days.
 
 ### The journal copy
 
@@ -64,16 +79,23 @@ day, so a nightly copy is not enough: `deploy/nas-journal.sh`, run by the Launch
 5 minutes, and at load. Each run:
 
 1. Takes the journal's lines from the last 7 days (cut at midnight UTC), of every kind the server
-   writes, with a first line saying from when it holds everything. Older lines never leave the mini:
-   every database copy on the NAS is newer than that, except a last copy kept past 6 days (above).
-   A restore from that one cannot be redone in full: at its start the server says the journal
-   begins after the copy, and holds the notice emails (step 9 of "Getting data back" says what comes
-   back). Sending more would keep notes on the NAS past the policy's 15 days.
-2. If that is not what it last sent, or what it sent is a day old, it encrypts it under the backup
-   passphrase (AES-256, `openssl` with PBKDF2, 600,000 rounds) with a check line at the end, decrypts
-   it back to check, and sends it as `termtrail-journal-<UTC time>.enc` (as `.part`, size checked,
-   then renamed). Only then does it delete every other journal copy on the NAS. So there is one copy,
-   and never none.
+   writes, with a first line saying from when it holds everything. Every database copy on the NAS is
+   newer than that, except a last copy kept past 6 days (above). While the nightly job keeps one, it
+   names that copy's date in `journal-from`, and the cut is midnight UTC the day before that date
+   (17 hours before the date began in Bangkok), so a restore from that copy can be redone in full
+   too. Only while that copy is in the NAS folder: each run looks for it there first, so a
+   `journal-from` naming a copy that is gone does no harm. Never more than 12 days before midnight
+   UTC today. Older lines never leave the mini: sending
+   more would keep notes on the NAS past the policy's 15 days.
+2. If that is not what it last sent, or the copy on the NAS is named for another day (UTC), or (in a
+   run that looked in the folder) is no longer there, it encrypts it under
+   the backup passphrase (AES-256, `openssl` with PBKDF2, 600,000 rounds) with a check line at the
+   end, decrypts it back to check, and sends it as `termtrail-journal-<UTC time>.enc` (as `.part`,
+   size checked, then renamed). Only then does it delete every other journal copy on the NAS. So
+   there is one copy, and never none, and a new one follows every midnight UTC: no note on the NAS is
+   older than 8 days and a few minutes (13 days and a few minutes while a database copy is kept).
+   If the journal job stops, the nightly job deletes its copy on the next UTC day: at most 13 days
+   14¼ hours after its oldest note, or 14 days 20¼ hours if three nightly runs in a row are missed.
 3. With nothing new, it does not touch the NAS.
 
 Its log, `~/termtrail/logs/nas-journal.log`, holds only times, line counts and errors (89 days). Until
@@ -83,7 +105,8 @@ A Mac that has never sent a journal copy does not replace one already on the NAS
 Mac, its own journal still empty, deleting the lost mini's notes. `nas-restore-journal.sh` (in
 "Getting data back") lets it send. If the old mini's own journal was put in place instead, or there
 is nothing to restore, run `bash ~/termtrail/bin/nas-journal.sh --take-over`. The nightly job, too,
-deletes only journal copies this Mac sent.
+deletes only journal copies this Mac sent, and while such a copy from another Mac is there, it keeps
+a database copy past 6 days (that copy may reach back to it), up to 12 days.
 
 pat-nas sometimes drops a connection when they come quickly one after another. Both jobs try a
 dropped connection once more after 10 seconds.
@@ -194,8 +217,10 @@ Run it again to change any of these. A new passphrase only applies to new copies
 need the old one until they are deleted, within 6 days (12 for a last copy kept while no newer one
 arrives). If the saved passphrase file has a line break
 in it, it asks you to type the passphrase again. The journal copy is sent again at once, to the
-folder and under the passphrase now saved. If you choose a different shared folder, the copies in the
-old one stay until each is 6 days old: the nightly job goes on deleting them there, then forgets the
+folder and under the passphrase now saved. If you choose a different shared folder, the database
+copies in the old one stay until each is 6 days old (its journal copies go at the next nightly run;
+while one of them cannot be deleted, the database copies there stay, up to 12 days):
+the nightly job goes on deleting them there, then forgets the
 folder (`~/termtrail/nas-backup/old-shares` lists such folders). If the NAS user you use from then on
 cannot reach the old folder, the job's log says so: delete its `termtrail-backups` by hand. Turn the
 old folder's Recycle Bin off and empty it (as in step 1), or what is deleted there only moves into it.
@@ -233,19 +258,53 @@ their own that Time Machine leaves out (it snapshots only the volumes it backs u
 - Run `tail ~/termtrail/logs/nas-backup.log` on the mini. A good night has a `sent termtrail-<date>…`
   or `already on the NAS: termtrail-<date>…` line, **with today's or yesterday's date**. Once copies
   are 6 days old, it also has a `deleted …` line. Once the server writes a journal, it also has
-  `journal copy on the NAS: termtrail-journal-… (N hours old)`, with N under 30.
+  `journal copy on the NAS: termtrail-journal-… (N hours old)`, with N under 21 (the copy is
+  replaced after every midnight UTC, and the job runs at 14:15 and 20:15 UTC).
 - Any `FAILED:` line means something needs you (the job also exits with an error). Some to look out
   for:
-  - `could not delete …`: an old copy is still on the NAS. Delete it by hand today.
+  - `could not delete …`: an old copy is still on the NAS. Delete it by hand today. If it is
+    `termtrail-<date>.dmg` with the date in `~/termtrail/nas-backup/journal-from`, then run
+    `bash ~/termtrail/bin/nas-journal.sh --now`: it ends without a message once the journal copy no
+    longer reaches back to the deleted one. If it prints `FAILED`, delete every
+    `termtrail-journal-…` in that folder by hand too (the journal job sends a new one once it can).
   - `the server's daily backups have stopped`: the server isn't making backups. Look at Termtrail
     itself.
-  - `cannot list the NAS folder`: nothing was sent and nothing was deleted. Fix the NAS or the login
-    within a few days. The journal copy's deadline comes first: if the journal job cannot reach the
-    NAS either, its copy there must be gone within 6 days of the time in its name. A database copy
-    must be gone 14 days after its date.
+  - `cannot list the NAS folder: …` (the run's first look at the NAS): nothing was sent and nothing
+    was deleted. Fix the NAS or the login
+    within a few days. The journal copy's deadline usually comes first: if the journal job cannot
+    reach the NAS either, its copy there must be gone within 6 days of the time in its name. A
+    database copy must be gone 14 days after its date; while one is kept past 6 days (next line),
+    the journal copy reaches back to it and must be gone by then too.
+  - `the journal copies on the NAS were not checked this run`: the NAS stopped answering during the
+    run, after the steps before that line. The next run checks again; if it comes back night after
+    night, treat it as the line above.
   - `kept termtrail-<date>.dmg, N days old`: tonight's copy has not reached the NAS for 6 days or
     more, so the last one is kept. Fix what the lines before it say. At 12 days it is deleted all the
     same, and the NAS has no copy.
+  - `kept termtrail-<date>.dmg for a later run: the journal copy on the NAS reaches back to it`: a
+    newer copy has arrived, but the journal job could not send a journal copy that no longer reaches
+    back to the old one, so the old one stays. Read `~/termtrail/logs/nas-journal.log`. The next run
+    tries again; at 12 days it goes all the same.
+  - `kept termtrail-<date>.dmg for a later run: the NAS has a journal copy this Mac did not send`, or
+    `… goes at 12 days old although the NAS has a journal copy this Mac did not send`: this Mac
+    replaces a lost one and has not restored or taken over its journal copy yet. Finish "Getting data
+    back", steps 6 and 10, today.
+  - `every journal copy was deleted first`: the same as `kept … for a later run`, at 12 days: there is
+    no journal copy on the NAS until the journal job sends again, within 5 minutes once it can. Read
+    `~/termtrail/logs/nas-journal.log` today.
+  - `stays although it is due to go`: a copy due to go stays because the journal copies that reach
+    back to it could be neither replaced nor deleted first. Today, delete that `.dmg` by hand, then
+    run `bash ~/termtrail/bin/nas-journal.sh --now`, as for `could not delete …` above.
+  - `nas-journal.sh could not send a new journal copy at once`: read `~/termtrail/logs/nas-journal.log`;
+    the journal job tries again within 5 minutes.
+  - `could not write …journal-from`, `could not delete …journal-from` or `could not write
+    …journal.sent`: the mini's disk is full, or `~/termtrail/nas-backup` cannot be written. Free disk
+    space or fix that folder's permissions; the next nightly run writes the file again. Until then the
+    journal copy may not reach back to a copy kept on the NAS (a restore from that copy is held by the
+    server at its start), and it never reaches back to one that is gone.
+  - `kept N database copies in the old shared folder …`: a journal copy there could not be deleted
+    (the line before it). Delete that journal copy by hand today; the database copies then go at the
+    next run.
   - `this Mac's clock is behind`: fix the mini's clock (System Settings → General → Date & Time).
     Until then, no copy is deleted for being dated in the future.
   - `dated after today (this Mac's clock was fast when they were made)`: the server made a daily
@@ -258,8 +317,8 @@ their own that Time Machine leaves out (it snapshots only the volumes it backs u
     still exists, delete its `termtrail-backups` by hand; then delete its line in
     `~/termtrail/nas-backup/old-shares`. (pat-nas gives the same answer for a folder that is gone and
     for one the backup user may not open, so the job never decides this by itself.)
-  - `no journal copy on the NAS`, `the journal copy on the NAS … is N hours old`, or `deleted N
-    journal copies from the NAS that were 72 or more hours old`: the journal job has stopped. Read
+  - `no journal copy on the NAS`, `the journal copy on the NAS … was made before today (UTC)`, or
+    `deleted N journal copies from the NAS made before today (UTC)`: the journal job has stopped. Read
     `~/termtrail/logs/nas-journal.log`, and check it is loaded:
     `launchctl print gui/$(id -u)/com.termtrail.nas-journal`.
   - `deleted N journal copies from the NAS made while this Mac's clock was fast`: see the clock lines
@@ -267,7 +326,8 @@ their own that Time Machine leaves out (it snapshots only the volumes it backs u
   - `notes in deletions.journal are dated after now`: the server wrote them while the mini's clock was
     fast. Fix the clock if it still is. Once the server's hourly job finds its clock agreeing with
     Cloudflare's, it dates those notes now, and the line goes. Until then they stay in the NAS
-    journal copy until 7 days after their (wrong) date, which can be past the policy's 15 days, and
+    journal copy until 7 days (up to 12 while a database copy is kept) after their (wrong) date,
+    which can be past the policy's 15 days, and
     the deadlines in "If the mini stops for good" are too late. Still there a day later: read the
     server's journal warnings (`grep -h 'deletions journal' ~/termtrail/logs/termtrail.*.log`).
   - `which this Mac did not send`: see "The journal copy" above.
@@ -415,9 +475,10 @@ that step 1 is steps 1 to 4 below):
    - calendar links turned off or replaced.
 
    With the NAS journal copy, those from after the journal copy was made come back (step 6 says
-   when that was): what the old mini did after it is not in it. And if the database copy is older
-   than the journal reaches (a last copy kept past 6 days; the start says the journal begins after
-   the copy), those from the time in between come back too.
+   when that was): what the old mini did after it is not in it. The journal copy reaches back to
+   every database copy the nightly job keeps, the last one kept past 6 days included. If the database
+   copy is older than the journal reaches all the same (the start says the journal begins after the
+   copy), those from the time in between come back too.
 
    Redo the deletions you know of by hand (for example email requests you handled), and tell
    students that anything they deleted after the copy's date may be back.
@@ -429,8 +490,10 @@ that step 1 is steps 1 to 4 below):
     `notes in deletions.journal are dated after now`, or that log cannot be read, every journal copy
     is deleted by hand straight after the script has read one, that one included: don't wait for
     the job. If you used the old mini's own journal, or there was none, run
-    `bash ~/termtrail/bin/nas-journal.sh --take-over` once: until then, neither job replaces or
-    deletes the old journal copy on the NAS.
+    `bash ~/termtrail/bin/nas-journal.sh --take-over` once, right after setup step 3 and before the
+    first copy (step 4) or the next 21:15 or 03:15: until then, neither job replaces or deletes the
+    old journal copy on the NAS, and the nightly job keeps a database copy past 6 days while it is
+    there (up to 12 days).
 11. **Turn things back on.** The notice tool is run as
     `cd ~/termtrail/app/server && /opt/homebrew/bin/node --env-file=$HOME/termtrail/termtrail.env ../node_modules/tsx/dist/cli.mjs src/noticeFollowUpCli.ts <command>`.
     - If the journal came from the NAS copy, first run it with `hold`. The copy may lack the old
@@ -463,9 +526,12 @@ For each file, go by the date or time in its name. If its Date Modified in Finde
 clock) is a day or more before that, the mini's clock was fast when it was made: go by Date
 Modified instead. **The deadline** is whichever of these comes first:
 - 6 days after the **oldest** journal copy (`termtrail-journal-<UTC time>.enc`, or a `.part` of
-  one), in any of those folders. A journal copy holds notes from up to 8 days before it was made. It
-  can be days older than the day the mini stopped, if the journal job had stalled or the NAS could
-  not be reached.
+  one), in any of those folders. A journal copy holds notes from up to 8 days before it was made,
+  or, while a database copy was being kept, from the day before that copy's date: the next deadline
+  covers that one, as neither job leaves such a journal copy without that database copy. Only a hand
+  deletion can: if no database copy is left in a folder, or you deleted one there by hand without the
+  `nas-journal.sh --now` step in "Checking it", delete its journal copies at once. It can be days older than the day the mini stopped, if the journal job had stalled or the
+  NAS could not be reached.
 - 13 days after the date of the **oldest** database copy (`termtrail-YYYY-MM-DD.dmg`). Each copy must
   be gone 14 days after its date, and the oldest can be 11 days old already, if the last copy was
   being kept ("What it does").

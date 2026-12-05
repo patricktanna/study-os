@@ -11,19 +11,42 @@
 #
 # Each run (launchd starts it when the journal changes, every 5 minutes, and at load):
 #   1. Takes the journal's complete, well-formed lines from the last KEEP_DAYS (7) days, cut at
-#      midnight UTC; nothing older ever leaves this Mac. Every database copy the NAS can hold is newer
-#      than that (they are deleted at 6 days, nas-backup.sh), so older lines are never needed; the one
-#      exception, a last copy kept up to 12 days while no newer one arrives, is caught by the server at
-#      start (it holds the notice emails: the journal begins after that copy). Reaching further back
-#      would keep notes on the NAS past the policy's 15 days. The
-#      first line says from when it holds every event ("since <time>", as the server writes it): the
-#      later of the journal's own and that cut. A restore whose database is older than that is caught
-#      by the server at start (RESTORE_HOLD_KEY).
-#   2. If that differs from what was last sent, or what was sent is a day old: encrypts it (AES-256-CBC,
-#      PBKDF2 600,000 rounds, the backup passphrase) with a SHA-256 line at the end, decrypts it back
-#      to check, sends it as termtrail-journal-<UTC time>.enc (as .part, size checked, then renamed),
-#      and only then deletes every other journal copy on the NAS: one copy, never none.
+#      midnight UTC. Every database copy on the NAS is newer than that (they are deleted at 6 days,
+#      nas-backup.sh), except a last copy kept up to 12 days while no newer one arrives. While it keeps
+#      one, nas-backup.sh writes its date (YYYY-MM-DD, a Bangkok day) to journal-from, and the cut is
+#      then midnight UTC the day before that date, 17 hours before the day began in Bangkok, so a
+#      restore from that copy can redo everything too (review fix 2026-12-04, after the owner's "Yes,
+#      fix it" to keeping 13 days; only while a copy is kept, so the deadlines in docs/NAS_BACKUP.md
+#      "If the mini stops for good" stay as they were). Only while that copy is in the NAS folder:
+#      while journal-from names a date, each run looks for termtrail-<date>.dmg there first, and
+#      without it cuts at 7 days, so a journal-from naming a copy that is gone (deleted by hand, or in
+#      a shared folder used before) never makes a journal copy that reaches back to nothing (review
+#      fix 2026-12-04). Never more than LONGEST_DAYS (12) days before
+#      today's midnight UTC, should that file be left behind: no copy the nightly job keeps needs more
+#      (it deletes one at 12 days by its Bangkok date, which is never earlier than its UTC one). Nothing
+#      older ever leaves this Mac: reaching further back would keep notes on the NAS past the policy's
+#      15 days. The first line says from when it holds every event
+#      ("since <time>", as the server writes it): the later of the journal's own and that cut. A
+#      restore whose database is older than that is caught by the server at start (RESTORE_HOLD_KEY).
+#   2. If that differs from what was last sent, or the last copy's name is from another UTC day (so a
+#      new copy follows every midnight UTC, and nas-backup.sh can take a copy made before today, UTC,
+#      as a sign that this job has stopped; the name, not the time the upload ended, because that is
+#      what nas-backup.sh goes by): encrypts it (AES-256-CBC, PBKDF2 600,000 rounds, the
+#      backup passphrase) with a SHA-256 line at the end, decrypts it back to check, sends it as
+#      termtrail-journal-<UTC time>.enc (as .part, size checked, then renamed), and only then deletes
+#      every other journal copy on the NAS: one copy, never none. So no note on the NAS is older than
+#      8 days and a few minutes (13 days while a database copy is kept): the copy made on a UTC day
+#      reaches back 7 days before that day's midnight (12 at most) and is replaced just after the next
+#      midnight.
+#      Also when the copy journal.sent names is no longer in the NAS folder (only checked in a run
+#      that lists it for 1. above; nas-backup.sh resets journal.sent when it deletes every copy).
 #   3. Looks again (a change made during the upload starts no new run), up to 5 times.
+#
+# nas-backup.sh runs it with --now before it deletes the database copy that journal-from named (and
+# after it changes journal-from): then it waits for a run under way instead of leaving it to that
+# one, sends a new copy even if nothing changed, and exits 0 only once that copy is on the NAS and
+# every other journal copy is deleted. So a journal copy reaching back past 7 days is never on the
+# NAS without the database copy it reaches back to (review fix 2026-12-04).
 # With nothing new it does not touch the NAS. Nothing is logged but times, line counts and errors
 # (~/termtrail/logs/nas-journal.log, 89 days); one error repeated every 5 minutes is logged once.
 # Before the server writes a journal (the privacy update), or before nas-backup-setup.sh, it does
@@ -44,7 +67,8 @@ REMOTE_DIR="${NAS_DIR:-termtrail-backups}"
 JOURNAL="$DATA/deletions.journal"
 SENT="$CONF/journal.sent"   # "<sha256 of what was sent> <its name on the NAS> <when, epoch seconds>"
 KEEP_DAYS=7                 # see 1. above
-REFRESH=86400               # sent again at least once a day, so its age says this job is alive
+LONGEST_DAYS=12             # UTC days: never further back than this, whatever journal-from says (1. above)
+FROM="$CONF/journal-from"   # written by nas-backup.sh: the date of the database copy it keeps past 6 days
 ITER=600000
 
 if [ "${1:-}" = "--take-over" ]; then
@@ -53,6 +77,7 @@ if [ "${1:-}" = "--take-over" ]; then
   echo "This Mac now sends the journal copy; the next run replaces the one on the NAS."
   exit 0
 fi
+NOW=""; [ "${1:-}" != "--now" ] || NOW=1   # see the end of the comment above
 
 mkdir -p "$(dirname "$LOG")"
 # Logs a line unless it is the same as the last one; says whether it wrote.
@@ -65,12 +90,24 @@ work=""
 trap '[ -z "$work" ] || rm -rf "$work"' EXIT
 fail() { if log "FAILED: $*"; then echo "nas-journal FAILED: $*" >&2; fi; exit 1; }
 
-# Not set up yet (nas-backup.sh says so every night), or no journal yet: nothing to do.
-[ -d "$CONF" ] && [ -s "$CONF/passphrase" ] && [ -s "$CONF/smb-auth" ] && [ -s "$CONF/share" ] || exit 0
-[ -e "$JOURNAL" ] || exit 0
-# One run at a time; the running one looks again after its upload.
+# Not set up yet (nas-backup.sh says so every night), or no journal yet: nothing to do. With --now
+# that is a failure: nothing was sent.
+if ! { [ -d "$CONF" ] && [ -s "$CONF/passphrase" ] && [ -s "$CONF/smb-auth" ] && [ -s "$CONF/share" ]; }; then
+  [ -z "$NOW" ] || { echo "nas-journal: not set up" >&2; exit 1; }
+  exit 0
+fi
+if [ ! -e "$JOURNAL" ]; then
+  [ -z "$NOW" ] || { echo "nas-journal: no $JOURNAL" >&2; exit 1; }
+  exit 0
+fi
+# One run at a time; the running one looks again after its upload. --now waits for it (10 minutes
+# at most), since the caller deletes a database copy once this run has sent.
 exec 8>"$CONF/journal.lock"
-lockf -t 0 8 2>/dev/null || exit 0
+if [ -n "$NOW" ]; then
+  lockf -t 600 8 2>/dev/null || { echo "nas-journal: another run held the lock for 10 minutes" >&2; exit 1; }
+else
+  lockf -t 0 8 2>/dev/null || exit 0
+fi
 
 keep="$(date -u -v-89d +%Y-%m-%d)"
 if [ -f "$LOG" ] && [[ "$(head -c 10 "$LOG")" < "$keep" ]]; then
@@ -116,10 +153,25 @@ enc() { /usr/bin/openssl enc -aes-256-cbc -pbkdf2 -iter "$ITER" -md sha256 -salt
 dec() { /usr/bin/openssl enc -d -aes-256-cbc -pbkdf2 -iter "$ITER" -md sha256 -pass file:"$CONF/passphrase" "$@"; }
 
 work="$(mktemp -d "$CONF/jwork.XXXXXX")"
+# While journal-from names a date, the copy reaches back to it only if that database copy is in the NAS
+# folder (1. above). jfrom: that date, or "". there: every name in the folder, if it was listed.
+jfrom=""; there=""; jf="$(head -n 1 "$FROM" 2>/dev/null || true)"
+if [[ "$jf" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+  raw="$(smb "ls")" || fail "cannot list the NAS folder: $(smb_err "$raw")"
+  there="$(printf '%s\n' "$raw" | awk 'NF >= 7 { print $1 }')"
+  if printf '%s\n' "$there" | awk -v n="termtrail-$jf.dmg" '$1 == n { f = 1 } END { exit !f }'; then jfrom="$jf"; fi
+fi
 # 1. What goes to the NAS, in $work/plain; prints its SHA-256.
 snapshot() {
-  local cutoff since
+  local cutoff from floor since
   cutoff="$(date -u -v-"$KEEP_DAYS"d +%Y-%m-%dT00:00:00.000Z)"
+  # While nas-backup.sh keeps a database copy past 6 days: from midnight UTC the day before its date.
+  from="$jfrom"
+  if [ -n "$from" ] && from="$(date -u -j -v-1d -f %Y-%m-%d "$from" +%Y-%m-%dT00:00:00.000Z 2>/dev/null)"; then
+    floor="$(date -u -v-"$LONGEST_DAYS"d +%Y-%m-%dT00:00:00.000Z)"
+    [[ "$from" > "$floor" ]] || from="$floor"
+    [[ ! "$from" < "$cutoff" ]] || cutoff="$from"
+  fi
   cp "$JOURNAL" "$work/raw" || return 1
   # A line still being written has no line break yet: it goes with the next run.
   if [ -s "$work/raw" ] && [ "$(tail -c 1 "$work/raw" | od -An -tx1 | tr -d ' \n')" != "0a" ]; then sed -i '' '$d' "$work/raw"; fi
@@ -136,14 +188,19 @@ snapshot() {
 sent_sha=""; sent_name=""; sent_at=0
 [ ! -s "$SENT" ] || read -r sent_sha sent_name sent_at < "$SENT" || true
 [[ "$sent_at" =~ ^[0-9]+$ ]] || sent_at=0
-listing=""; listed=""
+listing=""; listed=""; force="$NOW"
+# The copy journal.sent names is gone from the NAS (2. above): send one, whatever changed.
+if [ -n "$there" ] && [[ "$sent_name" == termtrail-journal-*.enc ]] \
+   && ! printf '%s\n' "$there" | awk -v n="$sent_name" '$1 == n { f = 1 } END { exit !f }'; then force=1; fi
 
 for round in 1 2 3 4 5; do
   h="$(snapshot)" || fail "cannot read $JOURNAL"
-  # Nothing new, sent less than a day ago, and not "sent" later than now (this Mac's clock was fast
-  # then, so the copy's name is in the future and nas-backup.sh would delete it): nothing to do.
+  # Nothing new, the copy there is named for this UTC day (2. above), and it was not "sent" later than
+  # now (this Mac's clock was fast then, so its name is in the future and nas-backup.sh would delete
+  # it): nothing to do, unless --now asked for a new copy (the first round only).
   t="$(date +%s)"
-  [ "$h" != "$sent_sha" ] || [ $(( t - sent_at )) -ge "$REFRESH" ] || [ "$sent_at" -gt $(( t + 3600 )) ] || break
+  [ -n "$force" ] || [ "$h" != "$sent_sha" ] || [ "${sent_name:18:8}" != "$(date -u -r "$t" +%Y%m%d)" ] || [ "$sent_at" -gt $(( t + 3600 )) ] || break
+  force=""
   if [ -z "$listed" ]; then
     listing="$(remote_journals)" || fail "cannot list the NAS folder: $(smb_err "$(cat "$work/list.err" 2>/dev/null)")"
     listed=1
