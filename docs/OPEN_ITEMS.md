@@ -82,10 +82,6 @@ needed:
 - **The help page** (`client/src/support/support.*.md`) describes Sign in with Apple and "Report this
   AI result", which stay off until their settings are set. Like the policy (owner 2026-12-03, Q10:
   present tense, the app hides each feature until it is on); reword it conditionally if students ask.
-- **The NAS journal window:** `deploy/nas-journal.sh` sends the journal's last 7 days, but
-  `deploy/nas-backup.sh` can keep its newest database copy for up to 12 days when newer copies fail.
-  A restore from such a copy would not redo deletions and AI "no"s from before the 7 days, which the
-  policy's restore paragraph does not allow for. Send at least 13 days (the server keeps 15).
 
 ## Needs the owner
 

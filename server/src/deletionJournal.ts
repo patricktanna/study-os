@@ -12,8 +12,8 @@
  * calendar address turned off is also written here, in a small file BESIDE the database (never inside it, which a restore would
  * replace), and at every start the server does them again for any account that is back (index.ts,
  * before it answers anyone). An encrypted copy of this file goes to pat-nas within minutes of each
- * change (deploy/nas-journal.sh, docs/NAS_BACKUP.md), and only its last 7 days leave this Mac, so a
- * lost disk loses only the last few minutes of it.
+ * change (deploy/nas-journal.sh, docs/NAS_BACKUP.md), and only its last 7 days leave this Mac (up to
+ * 12 while the NAS keeps an older database copy), so a lost disk loses only the last few minutes of it.
  *
  * Each line: what happened, the SHA-256 of the account id, when, and for the notice what the
  * database row holds (the notice version, the text's fingerprint and the language read; the email's
