@@ -1,0 +1,75 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const helpers = await import(new URL('../../client/src/onDemand.ts', import.meta.url).href) as {
+  onDemandNotice: (data: Record<string, unknown> | null, loading?: boolean, failed?: boolean) => string | null;
+  onDemandUpdatedDate: (value: string | null, lang: 'th' | 'en') => string | null;
+};
+const base = {
+  code: 'RAM1101', campus: 'regional', currentTerm: '2/69', previousTerm: '1/69',
+  status: 'not_found', currentTermVerified: true, indexState: 'fresh', links: [],
+  searchUrl: 'https://ondemand.ru.ac.th/courses/?s=RAM1101',
+  lastSuccessAt: '2026-12-05T10:00:00Z', lastAttemptAt: '2026-12-05T10:00:00Z', indexError: null,
+};
+const link = {
+  url: 'https://ondemand.ru.ac.th/course/ram1101-269/', offeringId: 'ram1101-269', term: '2/69',
+  campus: 'regional', briefing: true, lectureCount: 8, label: 'BRIEFING_RAM1101', title: 'Thai',
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('RU On Demand availability messages', () => {
+  it('never claims videos are absent before verification or after a failed refresh', () => {
+    expect(helpers.onDemandNotice(null, true)).toBe('loading');
+    expect(helpers.onDemandNotice(null, false, true)).toBe('unverified');
+    expect(helpers.onDemandNotice({ ...base, currentTermVerified: false })).toBe('unverified');
+    expect(helpers.onDemandNotice({ ...base, indexState: 'stale' })).toBe('stale');
+    expect(helpers.onDemandNotice(base, false, true)).toBe('stale');
+    expect(helpers.onDemandNotice({ ...base, indexState: 'unavailable', lastSuccessAt: null })).toBe('unverified');
+  });
+  it('distinguishes fresh current videos from previous-term fallback and an unverified rollover', () => {
+    expect(helpers.onDemandNotice({ ...base, status: 'current', links: [link] })).toBeNull();
+    const previous = { ...base, status: 'previous', links: [{ ...link, term: '1/69' }] };
+    expect(helpers.onDemandNotice(previous)).toBe('missing');
+    expect(helpers.onDemandNotice({ ...previous, currentTermVerified: false })).toBe('unverified');
+    expect(helpers.onDemandNotice(base)).toBe('missing');
+    expect(helpers.onDemandNotice({ ...base, links: [{ ...link, lectureCount: 0 }] })).toBe('missing');
+  });
+  it('formats the verified update date in Bangkok and omits invalid dates', () => {
+    expect(helpers.onDemandUpdatedDate('2026-12-04T22:00:00Z', 'en')).toBe('5 Dec 2026');
+    expect(helpers.onDemandUpdatedDate('2026-12-04T22:00:00Z', 'th')).toContain('2569');
+    expect(helpers.onDemandUpdatedDate(null, 'th')).toBeNull();
+    expect(helpers.onDemandUpdatedDate('not-a-date', 'en')).toBeNull();
+  });
+  it('renders direct links with exact lecture counts and preserves the server’s regional priority', async () => {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { OnDemandLinks } = await import(new URL('../../client/src/components/OnDemandLinks.tsx', import.meta.url).href);
+    vi.stubGlobal('localStorage', { getItem: () => 'th' });
+    const data = { ...base, status: 'current', links: [link, { ...link, offeringId: 'central', url: 'https://ondemand.ru.ac.th/course/central/', campus: 'central', briefing: false, lectureCount: 12, label: 'RAM1101' }] };
+    const html = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(OnDemandLinks, { code: base.code, data })));
+    expect(html).toContain('ดูวิดีโอ (8 ครั้ง)');
+    expect(html).toContain('ดูวิดีโอ (12 ครั้ง)');
+    expect(html).toContain('target="_blank" rel="noreferrer"');
+    expect(html).toContain('เทอม 2/69');
+    expect(html.indexOf('BRIEFING_RAM1101')).toBeLessThan(html.indexOf('ส่วนกลาง'));
+    expect(html).toContain('อัปเดตรายชื่อวิดีโอล่าสุด:');
+    expect(html).not.toMatch(/<iframe|<video|ยังไม่อัปโหลด/);
+    expect(data.links.map(row => row.lectureCount)).toEqual([8, 12]);
+  });
+  it('keeps stale links usable and offers the official search instead of a false absence claim', async () => {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { OnDemandLinks } = await import(new URL('../../client/src/components/OnDemandLinks.tsx', import.meta.url).href);
+    vi.stubGlobal('localStorage', { getItem: () => 'en' });
+    const html = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(OnDemandLinks, {
+      code: base.code, data: { ...base, indexState: 'stale', links: [{ ...link, term: '1/69' }] },
+    })));
+    expect(html).toContain('Watch videos (8 lectures)');
+    expect(html).toContain('Previous term');
+    expect(html).toContain('previously verified list');
+    expect(html).toContain('Search this course on RU On Demand');
+    expect(html).not.toContain('Not yet uploaded');
+  });
+});

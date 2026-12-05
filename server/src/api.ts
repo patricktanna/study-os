@@ -402,6 +402,11 @@ export function createApiRouter(db: DB): Router {
     if (!hasCatalog(db, userId)) return res.json({ term, chosen: [], options: [] });
     const campus = campusOf(db, userId);
     const state = curriculumState(db, userId);
+    if (state && (!state.cohortSupported || !state.track)) {
+      return res.json({ term, campus, chosen: termCourses(db,userId,term), options: [], groups: [],
+        planningState: state.cohortSupported ? 'CHOOSE_TRACK' : 'UNSUPPORTED_COHORT', programmeId: state.programme.id, trackId: null,
+        windows: termExamWindows(db,term,campus) });
+    }
     if (state || campus === "regional") {
       const catalogue = curriculumCatalogue(db, userId);
       const byCode = new Map(catalogue?.courses.map(course => [course.code, course]));
@@ -416,7 +421,7 @@ export function createApiRouter(db: DB): Router {
         WHERE o.course_code IS NOT NULL OR c.code IN (SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ?)
         ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
-      return res.json({ term, campus, lectureStatus: status, chosen, ...(catalogue ? { groups: catalogue.groups } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
+      return res.json({ term, campus, lectureStatus: status, chosen, ...(state ? { planningState: 'READY', programmeId: state.programme.id, trackId: state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
         ...(catalogue ? byCode.get(o.code) ?? { category: null, group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
         ...(!offered_code ? { category: null, group_id: null, curriculum_groups: [] } : {}),
         offering_status: offered_code ? "listed" : "not_listed",

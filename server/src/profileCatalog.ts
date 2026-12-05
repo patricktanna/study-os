@@ -13,6 +13,7 @@ const profileChange = z.object({
   university_id: z.string().regex(/^[a-z]{2,12}$/).optional(),
   faculty_id: z.string().min(1).max(160).optional(),
   program_id: z.string().min(1).max(160).optional(),
+  curriculum_track: z.string().min(1).max(160).nullable().optional(),
   campus: z.enum(["central", "regional"]).optional(),
   entry_year: z.string().max(20).optional(),
   entry_term: z.enum(["1", "2", "S"]).optional(),
@@ -20,7 +21,7 @@ const profileChange = z.object({
   finish_onboarding: z.boolean().optional(),
 });
 
-type StoredProfile = { program_id: string | null; faculty_id: string | null; entry_year: string | null; university_id: string | null };
+type StoredProfile = { program_id: string | null; faculty_id: string | null; entry_year: string | null; university_id: string | null; curriculum_track: string | null };
 type Program = { id: string; faculty_id: string; campus: Campus };
 
 export function entryYearChoices(db: DB) {
@@ -56,11 +57,14 @@ export function createProfileCatalogRouter(db: DB): Router {
     const rows = db.prepare(`SELECT p.id, p.faculty_id, p.code, p.name_th, p.name_en, p.degree,
         p.total_credits, p.campus,
         json_extract(cp.definition_json, '$.cohort.entryFrom') AS entry_from,
-        json_extract(cp.definition_json, '$.cohort.entryTo') AS entry_to
+        json_extract(cp.definition_json, '$.cohort.entryTo') AS entry_to,
+        json_extract(cp.definition_json, '$.tracks') AS tracks_json
       FROM programs p LEFT JOIN curriculum_programs cp ON cp.program_id = p.id
       WHERE (? IS NULL OR p.faculty_id = ?) AND (? IS NULL OR p.campus = ?)
       ORDER BY p.rowid`).all(faculty ?? null, faculty ?? null, campus ?? null, campus ?? null);
-    return res.json(rows);
+    return res.json((rows as (Record<string, unknown> & { tracks_json: string | null })[]).map(({ tracks_json, ...programme }) => ({
+      ...programme, tracks: tracks_json ? (JSON.parse(tracks_json) as { id: string; name_th: string; name_en: string }[]).map(({ id, name_th, name_en }) => ({ id, name_th, name_en })) : [],
+    })));
   });
 
   router.get("/catalog/courses", (req, res) => {
@@ -125,7 +129,7 @@ export function createProfileCatalogRouter(db: DB): Router {
     if (!parsed.success) return res.status(400).json({ code: "BAD_PROFILE", error: "ข้อมูลการศึกษาไม่ถูกต้อง" });
     const body = parsed.data;
     const userId = req.user!.id;
-    const previous = db.prepare("SELECT program_id, faculty_id, entry_year, university_id FROM user_profiles WHERE user_id = ?").get(userId) as StoredProfile | undefined;
+    const previous = db.prepare("SELECT program_id, faculty_id, entry_year, university_id, curriculum_track FROM user_profiles WHERE user_id = ?").get(userId) as StoredProfile | undefined;
     if (!previous) return res.status(404).json({ error: "Profile not found" });
     const programId = body.program_id ?? previous.program_id;
     const program = programId ? db.prepare("SELECT id, faculty_id, campus FROM programs WHERE id = ?").get(programId) as Program | undefined : undefined;
@@ -143,7 +147,7 @@ export function createProfileCatalogRouter(db: DB): Router {
     const ruProfile = !university || university === "ru";
     const suppliedEntry = body.entry_year === undefined || body.entry_year.trim() === "" ? null : entryYearOf(body.entry_year);
     if (body.entry_year !== undefined && !suppliedEntry && (ruProfile || body.entry_year.trim() !== "")) return res.status(400).json({ code: "BAD_ENTRY_YEAR", error: "ระบุปีที่เข้าศึกษาจริง" });
-    const entry = body.entry_year === undefined ? entryYearOf(previous.entry_year) : suppliedEntry;
+    const entry = suppliedEntry ?? entryYearOf(previous.entry_year);
     const choices = entryYearChoices(db);
     // Existing older profiles remain editable without changing the student's actual entry year.
     const retainsOlderYear = entry !== null && entry === entryYearOf(previous.entry_year) && 2500 + Number(entry) < choices.years.at(-1)!;
@@ -154,19 +158,31 @@ export function createProfileCatalogRouter(db: DB): Router {
       return res.status(400).json({ code: "BAD_ENTRY_YEAR", error: "ระบุปีที่เข้าศึกษาจริงก่อนเริ่มใช้งาน" });
     }
     const changed = programId !== previous.program_id;
+    const support = curriculumSupport(db, { program_id: programId, university_id: university, entry_year: entry });
+    const definition = programId ? programmeDefinition(db, programId) : null;
+    const applicable = ruProfile && support.status === 'verified';
+    if (body.curriculum_track && (!applicable || !definition?.tracks.some(track => track.id === body.curriculum_track))) {
+      return res.status(400).json({ code: applicable ? 'BAD_TRACK' : 'UNSUPPORTED_COHORT', error: applicable ? 'แผนการเรียนไม่อยู่ในหลักสูตรที่เลือก' : 'ยังไม่ได้ตรวจสอบแผนการเรียนสำหรับปีที่คุณเข้าศึกษา บันทึกปีที่เข้าจริงและประวัติวิชาที่ผ่านได้โดยไม่ต้องเลือกแผน' });
+    }
+    const track = applicable ? (body.curriculum_track !== undefined ? body.curriculum_track : changed ? null : previous.curriculum_track) : null;
+    const validTrack = definition?.tracks.some(option => option.id === track) ? track : null;
+    if ((body.finish_onboarding ?? true) && applicable && definition!.tracks.length > 1 && !validTrack) {
+      return res.status(400).json({ code: 'TRACK_REQUIRED', error: 'เลือกวิชาเอก / แผนการเรียนก่อนเริ่มใช้งาน' });
+    }
+    const curriculumChanged = changed || validTrack !== previous.curriculum_track;
     db.prepare(`UPDATE user_profiles SET
         university_id = COALESCE(?, university_id), faculty_id = COALESCE(?, faculty_id),
         program_id = COALESCE(?, program_id), entry_year = COALESCE(?, entry_year),
         entry_term = COALESCE(?, entry_term), target_years = COALESCE(?, target_years),
         onboarded = CASE WHEN ? THEN 1 ELSE onboarded END,
-        curriculum_track = CASE WHEN ? THEN NULL ELSE curriculum_track END,
+        curriculum_track = ?,
         curriculum_selections = CASE WHEN ? THEN '{}' ELSE curriculum_selections END,
         curriculum_approvals = CASE WHEN ? THEN '[]' ELSE curriculum_approvals END,
         curriculum_preferences = CASE WHEN ? THEN '[]' ELSE curriculum_preferences END
       WHERE user_id = ?`).run(body.university_id ?? null, program?.faculty_id ?? body.faculty_id ?? null,
         body.program_id ?? null, suppliedEntry, body.entry_term ?? null, body.target_years ?? null, Number(body.finish_onboarding ?? true),
-        Number(changed), Number(changed), Number(changed), Number(changed), userId);
-    return res.json({ ok: true, curriculum_support: curriculumSupport(db, { program_id: programId, university_id: university, entry_year: entry ?? previous.entry_year }) });
+        validTrack, Number(curriculumChanged), Number(curriculumChanged), Number(curriculumChanged), userId);
+    return res.json({ ok: true, curriculum_track: validTrack, curriculum_support: support });
   });
   return router;
 }

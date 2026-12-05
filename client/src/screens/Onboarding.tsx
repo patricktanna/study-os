@@ -5,7 +5,7 @@ import Icon from "../components/Icon.tsx";
 import { listUniversities } from "../data/universityList.ts";
 import { useUniversity } from "../components/UniversityPicker.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
-import { CampusField, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
+import { CampusField, ProgrammeTrackField, programmeTrackRequired, programmeTrackValid, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import type { HistorySummary } from "../components/PastCoursesCard.tsx";
 
@@ -25,6 +25,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [facultyId, setFacultyId] = useState("");
   const [campus, setCampus] = useState<Campus>("central");
   const [programId, setProgramId] = useState("");
+  const [trackId,setTrackId]=useState('');
   const [entryYear, setEntryYear] = useState("");
   const [entryTerm, setEntryTerm] = useState("1");
   const [busy, setBusy] = useState(false);
@@ -41,13 +42,15 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const selectedProgramme = programs.find(p => p.id === programId);
   const yearOK = !hasCatalog || entryYearAllowed(entryYear, yearChoices, existingYear);
   const curriculumReady = programmeYearSupported(selectedProgramme, entryYear);
-  const canContinue = !loadingProfile && !profileError && !!universityId && (!hasCatalog || (!!facultyId && !!selectedProgramme && yearOK));
+  const needsTrack=hasCatalog&&programmeTrackRequired(selectedProgramme,entryYear);
+  const trackOK=programmeTrackValid(selectedProgramme,entryYear,trackId);
+  const canContinue = !loadingProfile && !profileError && !!universityId && (!hasCatalog || (!!facultyId && !!selectedProgramme && yearOK && trackOK));
 
   useEffect(() => {
     let active = true;
     setLoadingProfile(true);
     setProfileError(false);
-    Promise.all([fetchEntryYearChoices(), getJSON<{ university_id?: string; faculty_id?: string; program_id?: string; campus?: Campus; entry_year?: string; entry_term?: string }>("/api/profile")])
+    Promise.all([fetchEntryYearChoices(), getJSON<{ university_id?: string; faculty_id?: string; program_id?: string; campus?: Campus; entry_year?: string; entry_term?: string; curriculum_track?: string | null }>("/api/profile")])
       .then(([choices, profile]) => {
         if (!active) return;
         setYearChoices(choices);
@@ -57,6 +60,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         if (profile.campus) setCampus(profile.campus);
         if (profile.faculty_id) setFacultyId(profile.faculty_id);
         restoredProgram.current = profile.program_id ?? null;
+        setTrackId(profile.curriculum_track??'');
         const savedYear = profile.entry_year ? String(entryYearBE(profile.entry_year) ?? profile.entry_year) : "";
         setEntryYear(savedYear); setExistingYear(savedYear);
         if (profile.entry_term) setEntryTerm(profile.entry_term);
@@ -111,6 +115,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       university_id: universityId,
       faculty_id: hasCatalog ? facultyId : undefined,
       program_id: hasCatalog ? programId : undefined,
+      curriculum_track: hasCatalog && curriculumReady ? trackId||null : null,
       campus: hasCatalog ? campus : undefined,
       entry_year: entryYear || undefined,
       entry_term: entryTerm,
@@ -179,7 +184,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           </div>
 
           {hasCatalog && (<>
-          <CampusField value={campus} disabled={busy || loadingProfile} onChange={value => { restoredProgram.current = null; setCampus(value); setFacultyId(""); setProgramId(""); setPrograms([]); }} />
+          <CampusField value={campus} disabled={busy || loadingProfile} onChange={value => { restoredProgram.current = null; setCampus(value); setFacultyId(""); setProgramId(""); setTrackId(''); setPrograms([]); }} />
           {/* Faculty */}
           <div>
             <label htmlFor="ob-faculty" className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
@@ -187,7 +192,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </label>
             <select id="ob-faculty"
               value={facultyId}
-              onChange={(e) => { restoredProgram.current = null; setProgramId(""); setFacultyId(e.target.value); }}
+              onChange={(e) => { restoredProgram.current = null; setProgramId(""); setTrackId(''); setFacultyId(e.target.value); }}
               required
               disabled={busy || loadingProfile}
               className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
@@ -211,7 +216,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </label>
             <select id="ob-program"
               value={programId}
-              onChange={(e) => setProgramId(e.target.value)}
+              onChange={(e) => {setProgramId(e.target.value);setTrackId('');}}
               required
               disabled={!facultyId || busy || loadingProfile}
               className="w-full rounded-xl border px-4 py-3 text-sm appearance-none disabled:opacity-40 min-h-11"
@@ -230,6 +235,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </select>
           </div>
 
+          {needsTrack && <ProgrammeTrackField tracks={selectedProgramme!.tracks!} value={trackId} onChange={setTrackId} disabled={busy || loadingProfile} />}
           </>)}
 
           {/* Entry year + term */}

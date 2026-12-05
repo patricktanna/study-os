@@ -1,0 +1,7 @@
+{
+  "source_url": "https://ondemand.ru.ac.th/courses/",
+  "captured_at": "2026-12-05T10:50:11.831947+00:00",
+  "source_sha256": "cf695afc4e526dacb1d5788cc5378fc853d9fc2a6158cd8a20346cc42a74177d",
+  "fixture": "current-page.html",
+  "transformation": "Public listing selectors/cards/pagination retained; images, SVGs, favorite buttons and unrelated page chrome removed. No course pages or media fetched."
+}

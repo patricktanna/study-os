@@ -10,6 +10,7 @@ import type { DB } from "../../src/db.js";
 
 /** Tables that hold no student's data: the catalogue, the university's terms, shared lectures… */
 export const SHARED = new Set([
+  "on_demand_state", "on_demand_entries",
   "_migrations", "sqlite_sequence", "app_secrets", "settings", "sessions", "users",
   "courses", "course_groups", "prerequisites", "plan_terms", "class_sessions", "exams",
   "faculties", "programs", "program_credit_requirements", "program_courses", "program_plan_slots",

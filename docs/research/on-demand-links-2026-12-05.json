@@ -1,0 +1,104 @@
+{
+  "checkedAt": "2026-12-05T10:56:27.277284+00:00",
+  "source": "https://ondemand.ru.ac.th/courses/",
+  "method": "Public HTML only; each list URL fetched once, all organization/faculty filters included. Six course URLs checked once using HEAD; no video, login or transcript requests.",
+  "filters": {
+    "year": "2569",
+    "terms": [
+      "2",
+      "1"
+    ],
+    "organization": "all; center/campus indexed, known overseas/nursing excluded",
+    "faculty": "all"
+  },
+  "coverage": [
+    {
+      "term": "2/69",
+      "totalOfferings": 511,
+      "pages": 43,
+      "excludedOfferings": 0
+    },
+    {
+      "term": "1/69",
+      "totalOfferings": 810,
+      "pages": 68,
+      "excludedOfferings": 186
+    }
+  ],
+  "indexedEntries": 1547,
+  "snapshotSha256": "208f7b2101d8e3b6f98d805650e7b49c9ebea6c624ae1c787d1fcb4d69605679",
+  "excludedOrganizations": {
+    "previousTermOverseas": 168,
+    "previousTermNursing": 18
+  },
+  "exampleLinks": [
+    {
+      "code": "ECO1121",
+      "url": "https://ondemand.ru.ac.th/course-offerings/497ed9e6-d866-46fe-8653-9457b18031bd/",
+      "status": 200,
+      "finalUrl": "https://ondemand.ru.ac.th/course-offerings/497ed9e6-d866-46fe-8653-9457b18031bd/",
+      "lectures": 3
+    },
+    {
+      "code": "MGT2101",
+      "url": "https://ondemand.ru.ac.th/course-offerings/4ba4abcc-cb03-480e-8ced-355da812b863/",
+      "status": 200,
+      "finalUrl": "https://ondemand.ru.ac.th/course-offerings/4ba4abcc-cb03-480e-8ced-355da812b863/",
+      "lectures": 3
+    },
+    {
+      "code": "RAM1101",
+      "url": "https://ondemand.ru.ac.th/course-offerings/baa2ad1a-2201-4d55-904c-dd8de344040e/",
+      "status": 200,
+      "finalUrl": "https://ondemand.ru.ac.th/course-offerings/baa2ad1a-2201-4d55-904c-dd8de344040e/",
+      "lectures": 3
+    },
+    {
+      "code": "RAM1111",
+      "url": "https://ondemand.ru.ac.th/course-offerings/73290d26-aa06-434c-b0ad-22ae0e723a72/",
+      "status": 200,
+      "finalUrl": "https://ondemand.ru.ac.th/course-offerings/73290d26-aa06-434c-b0ad-22ae0e723a72/",
+      "lectures": 3
+    },
+    {
+      "code": "RAM1131",
+      "url": "https://ondemand.ru.ac.th/course-offerings/d0208b91-fcb7-4676-84f4-5c236b202a5b/",
+      "status": 200,
+      "finalUrl": "https://ondemand.ru.ac.th/course-offerings/d0208b91-fcb7-4676-84f4-5c236b202a5b/",
+      "lectures": 2
+    },
+    {
+      "code": "RAM1301",
+      "url": "https://ondemand.ru.ac.th/course-offerings/5d5dee63-396e-4be2-bfc5-e82bcafbb358/",
+      "status": 200,
+      "finalUrl": "https://ondemand.ru.ac.th/course-offerings/5d5dee63-396e-4be2-bfc5-e82bcafbb358/",
+      "lectures": 2
+    }
+  ],
+  "notes": [
+    "Source code labels only; title mentions are not inferred aliases.",
+    "Regional BRIEFING links sort before central links within the selected term.",
+    "Captured public snapshot seeds the daily guard; initial production startup must not repeat these list requests.",
+    "Shared sub-demo lectures and AI summaries are separate and unchanged."
+  ],
+  "validation": {
+    "unitAndIntegrationTests": 1557,
+    "testFiles": 133,
+    "build": "passed",
+    "typecheck": "passed",
+    "browser": [
+      "Thai mobile 390px",
+      "English tablet 820px",
+      "English desktop 1100px"
+    ],
+    "covered": [
+      "required track onboarding and Settings",
+      "Today/picker guidance and Trail focus",
+      "live course refresh after track save",
+      "six source URLs HTTP 200",
+      "regional ordering and previous-term fallback",
+      "fresh absent, stale and unavailable index states",
+      "ACC1103 retains ten transcripts and summaries"
+    ]
+  }
+}

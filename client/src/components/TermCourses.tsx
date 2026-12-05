@@ -13,6 +13,7 @@ import { CourseChip } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
 import { Card, isTopDialog } from "./ui.tsx";
 import PassedPicker from "./PassedPicker.tsx";
+import { openTrackSelection } from "../trackSelection.ts";
 
 /** Open the trail planner. (The event the app shell listens for; destinations.tsx imports this file, so its helper cannot be imported here.) */
 const openTrail = () => window.dispatchEvent(new CustomEvent("studyos:navigate", { detail: "trail" }));
@@ -28,10 +29,19 @@ type Option = {
   exam_date: string | null; exam_slot: "A" | "B" | null; exam_note: string | null; etesting: boolean; etesting_essay?: boolean;
 };
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
-type Data = { term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; windows: ExamWindows };
+type Data = { term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
 type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
+
+function TrackRequiredNotice({ onOpen = openTrackSelection }: { onOpen?: ()=>void }) {
+  const { t }=useT();
+  return <div className="space-y-2">
+    <h2 className="font-semibold" style={{color:'var(--text-primary)'}}>{t('track.title')}</h2>
+    <p className="text-sm" style={{color:'var(--text-secondary)'}}>{t('track.explanation')}</p>
+    <button type="button" onClick={onOpen} className="rounded-xl px-4 min-h-11 text-sm font-semibold" style={{backgroundColor:'var(--accent)',color:'#fff'}}>{t('track.open')}</button>
+  </div>;
+}
 
 /**
  * Most courses carry the same one-line note: "for students with ID 65 onwards". The
@@ -154,7 +164,7 @@ export function EditCoursesButton({ count, onClick, disabled = false }: { count:
 
 export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: () => void; /** On the trail screen itself: no prompt or button, since the screen has its own "this term" card; only the new-term question. */ onTrail?: boolean }) {
   const { t, lang } = useT();
-  const [state, setState] = useState<{ chosen: number; options: number; planningAvailable: boolean } | null>(null);
+  const [state, setState] = useState<{ chosen: number; options: number; planningAvailable: boolean; needsTrack: boolean } | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [returning, setReturning] = useState<"earlier" | "older" | undefined>(undefined);
   // After the new-term answer, when something was not passed: what that changed in the plan.
@@ -171,9 +181,10 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
         getJSON<Data>("/api/term-courses"),
         getJSON<{ entry_year?: string | null; entry_term?: string | null; curriculum_support?: { status: string } }>("/api/profile"),
       ]).then(([d, profile]) => {
-          const planningAvailable = profile.curriculum_support?.status !== "unsupported_cohort";
-          setState({ chosen: d.chosen.length, options: d.options.length, planningAvailable });
-          if (!planningAvailable) {
+          const planningAvailable = d.planningState !== 'UNSUPPORTED_COHORT' && profile.curriculum_support?.status !== "unsupported_cohort";
+          const needsTrack=d.planningState==='CHOOSE_TRACK';
+          setState({ chosen: d.chosen.length, options: d.options.length, planningAvailable, needsTrack });
+          if (!planningAvailable || needsTrack) {
             setChoosing(false); setReturning(undefined);
             try { sessionStorage.removeItem(JUST_ONBOARDED); } catch { /* storage is optional */ }
             return;
@@ -266,11 +277,13 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
   if (effect) {
     return <FailSheet effect={effect} onClose={async () => { setEffect(null); await load(); onChanged?.(); }} />;
   }
-  if (!state || state.options === 0 || onTrail) return null;
+  if (!state || onTrail) return null;
+  if (state.needsTrack) return <Card><TrackRequiredNotice /></Card>;
   if (!state.planningAvailable) return <Card>
     <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? `บันทึกวิชาที่ผ่านแล้วในหน้า${t("nav.trail")}ได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ` : `You can record past courses in ${t("nav.trail")} while your entry-year curriculum is being verified.`}</p>
     <button type="button" onClick={openTrail} className="mt-2 min-h-11 text-sm font-semibold" style={{ color: "var(--accent-text)" }}>{lang === "th" ? `เปิด${t("nav.trail")}` : `Open ${t("nav.trail")}`}</button>
   </Card>;
+  if(state.options===0)return null;
   return (
     <>
       {state.chosen === 0 ? (
@@ -337,6 +350,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const loadVersion = useRef(0);
   const hasLoaded = useRef(false);
   const picksEdited = useRef(false);
+  const loadedTrack=useRef<string|null>(null);
   const [markingPassed, setMarkingPassed] = useState(false);
   // The term preview (TermPreview.tsx): how the ticked courses' week and finals look.
   const [previewing, setPreviewing] = useState(false);
@@ -354,11 +368,13 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         const mine = s.codes.filter((c) => offered.has(c));
         setData(d);
         setSuggested(mine);
-        if (!preservePicks || !hasLoaded.current || !picksEdited.current) {
+        const trackKey=`${d.programmeId??''}/${d.trackId??''}`;
+        if (!preservePicks || !hasLoaded.current || !picksEdited.current || loadedTrack.current!==trackKey) {
           setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine));
           picksEdited.current = false;
         }
         hasLoaded.current = true;
+        loadedTrack.current=trackKey;
       })
       .catch(() => { if (version === loadVersion.current) setError(t("status.error")); });
   }, [t]);
@@ -417,6 +433,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
       : t("tc.examOnly");
 
   async function save() {
+    if(data?.planningState==='CHOOSE_TRACK'||data?.planningState==='UNSUPPORTED_COHORT')return;
     setBusy(true);
     setError("");
     try {
@@ -463,7 +480,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </div>
         )}
 
-        <div className="px-5 pt-3 pb-2 flex gap-2">
+        {data?.planningState!=='CHOOSE_TRACK' && data?.planningState!=='UNSUPPORTED_COHORT' && <div className="px-5 pt-3 pb-2 flex gap-2">
           <input
             type="search"
             value={query}
@@ -485,11 +502,13 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           >
             {t("tc.picked", { n: picked.size })}
           </button>
-        </div>
+        </div>}
 
         <div className="flex-1 overflow-y-auto px-3 pb-2">
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
-          {data && groups.length === 0 && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("tc.none")}</p>}
+          {data?.planningState==='CHOOSE_TRACK' ? <div className="px-2 py-5"><TrackRequiredNotice onOpen={()=>{onClose();openTrackSelection();}} /></div>
+            : data?.planningState==='UNSUPPORTED_COHORT' ? <div className="px-2 py-5 space-y-2"><p className="text-sm" style={{color:'var(--text-secondary)'}}>{lang==='th'?'บันทึกประวัติวิชาที่ผ่านได้ แต่ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา':'You can save passed-course history. The curriculum rules for your entry year are not yet verified.'}</p><button type="button" onClick={()=>{onClose();openTrail();}} className="min-h-11 text-sm font-semibold" style={{color:'var(--accent-text)'}}>{t('nav.trail')}</button></div>
+            : data && groups.length === 0 && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("tc.none")}</p>}
           {groups.map((g) => (
             <section key={g.id} className="mb-2">
               {g.category === "TRAIL" ? (
@@ -564,7 +583,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           ))}
         </div>
 
-        <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+        {data?.planningState!=='CHOOSE_TRACK' && data?.planningState!=='UNSUPPORTED_COHORT' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           {error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
           {/* Live as she ticks: how the week and the finals look, and a full preview before saving. */}
           {data && pickedCourses.length > 0 && <div className="mb-2"><FitSummary courses={pickedCourses} windows={data.windows} onPreview={() => setPreviewing(true)} /></div>}
@@ -584,7 +603,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
               </button>
             )}
           </div>
-        </div>
+        </div>}
       </div>
       {markingPassed && <PassedPicker onClose={() => { setMarkingPassed(false); load(); }} />}
       {previewing && data && (

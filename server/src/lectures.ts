@@ -13,6 +13,8 @@ import type { LectureChanged } from "./createdLectureNotes.js";
 import { currentTermId, hasCatalog, programFilter, termCourses } from "./api.js";
 import { sketchSources } from "./sketchRoutes.js";
 import { createAnnotationReader, visibleAnnotations } from "./lectureAnnotations.js";
+import { campusOf } from "./curriculum/service.js";
+import { getOnDemandIndexMeta, lookupOnDemand } from "./onDemand.js";
 
 import { canReadSharedLectures, getLecture, getLectureSummary, lectureFilter, ownCoursesOnly, type LectureNoteMode } from "./savedLectures.js";
 
@@ -85,6 +87,18 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
   lectureReading?: (user: string, lectureId: number) => boolean): Router {
   const router = Router();
 
+  // Public RU catalogue metadata only. Looking up a link never makes a request
+  // to RU, authenticates there, or reads any video/transcript content.
+  router.get("/ondemand", (req, res) => {
+    if (typeof req.query.codes !== "string") return res.status(400).json({ code: "BAD_COURSES", error: "ระบุรหัสวิชาที่ต้องการ" });
+    const codes = [...new Set(req.query.codes.split(",").map(code => code.trim().toUpperCase()))];
+    if (codes.length > 100 || codes.some(code => !/^[A-Z]{3}\d{4}$/.test(code))) {
+      return res.status(400).json({ code: "BAD_COURSES", error: "รหัสวิชาไม่ถูกต้อง" });
+    }
+    const term = currentTermId(db), campus = campusOf(db, req.user!.id);
+    return res.json({ courses: codes.map(code => lookupOnDemand(db, code, campus, term)), onDemandIndex: getOnDemandIndexMeta(db, term) });
+  });
+
   // Lecture links for the student's own courses, with which ones they hold a transcript for.
   router.get("/lectures", (req, res) => {
     const userId = req.user!.id;
@@ -147,7 +161,9 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
       db.prepare("SELECT code, name_th, name_en FROM courses WHERE code = ?").get(code) as { code: string; name_th: string; name_en: string | null } | undefined)
       .filter((c) => c !== undefined);
     const others = ownCoursesOnly(userId) && term.length > 0 ? [] : listed.filter((c) => !c.mine);
-    res.json({ courses: [...listed.filter((c) => c.mine), ...others], unrecorded });
+    const currentTerm = currentTermId(db), campus = campusOf(db, userId);
+    const withOnDemand = <T extends { code: string }>(course: T) => ({ ...course, onDemand: lookupOnDemand(db, course.code, campus, currentTerm) });
+    res.json({ courses: [...listed.filter((c) => c.mine), ...others].map(withOnDemand), unrecorded: unrecorded.map(withOnDemand), onDemandIndex: getOnDemandIndexMeta(db, currentTerm) });
   });
 
   // Import a bundle made by the collector script.

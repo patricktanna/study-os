@@ -17,10 +17,12 @@ import { useSubscription, handleSubscriptionError } from "../components/Subscrip
 import { useAiConsent } from "../components/AiConsent.tsx";
 import { AddButton, Card, ConfirmDialog, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseChip } from "../components/CourseTitle.tsx";
+import { OnDemandLinks } from "../components/OnDemandLinks.tsx";
 import { hasPendingUpload, takePendingUpload } from "../shareIntake.ts";
 import { BASE } from "../base.ts";
 import { readLectureLink } from "../lectureLink.ts";
 import { inNativeApp } from "../native.ts";
+import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import ReportAiButton from "../components/ReportAiButton.tsx";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
@@ -161,20 +163,25 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
   const [showHelp, setShowHelp] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const bookmarkRef = useRef<HTMLAnchorElement>(null);
+  const loadSequence = useRef(0);
 
   const load = useCallback(async () => {
+    const sequence = ++loadSequence.current;
     try {
       const result = await loadLectureList();
+      if (sequence !== loadSequence.current) return;
       setCourses(result.courses);
       setUnrecorded(result.unrecorded);
       setLoadFailed(false);
     } catch {
+      if (sequence !== loadSequence.current) return;
       setLoadFailed(true);
     }
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
+  usePlanningChanged(change => { if (affectsCurrentCourses(change)) void load(); });
   // A course opened from elsewhere (back from a lecture, a link, an import) that sits in
   // "Other subjects" opens that group too, once.
   useEffect(() => {
@@ -242,6 +249,7 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
           </span>
           <span aria-hidden style={{ color: "var(--text-tertiary)" }}>{isOpen ? "▾" : "▸"}</span>
         </button>
+        <div className="px-3 pb-3"><OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/></div>
         {isOpen && (
           <ul className="px-3 pb-3 space-y-1.5">
             {c.lectures.map((l) => (
@@ -306,7 +314,8 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
               <CourseChip code={c.code} className="mr-1.5" />
               {lang === "en" && c.name_en ? c.name_en : c.name_th}
             </span>
-            <span className="block text-xs" style={{ color: "var(--text-tertiary)" }}>{t("lib.noRecordings")}</span>
+            <span className="block text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>{t("onDemand.noSavedNotes")}</span>
+            <OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/>
           </li>
         ))}
       </ul>}

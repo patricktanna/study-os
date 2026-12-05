@@ -1,7 +1,7 @@
 /**
  * ai.ts is the ONLY way out to AI (owner 2026-12-02, decisions 2, 4(c), 7).
  * - Static: no other server file builds an AI client, calls a model, or talks to the network
- *   (push.ts excepted: notifications go to the push services it allows), and ai.ts exports no
+ *   (the named non-AI services are checked separately below), and ai.ts exports no
  *   client or check that skips her consent.
  * - The gateway refuses without her current yes, before anything is sent, and sends once with it.
  * - Images leave without hidden details (EXIF/GPS, XMP, comments), and photos that carry none go
@@ -44,9 +44,17 @@ describe("nothing reaches AI except through ai.ts", () => {
     }
   });
 
-  it("only ai.ts (and push.ts, for notifications, appleId.ts, for Sign in with Apple, mail.ts, for the one email, and siteProbe.ts, the site's own address and Google's sign-in) uses the network", () => {
+  it("only the AI gateway and explicitly bounded non-AI services use the network", () => {
     const users = srcFiles().filter((f) => /\bfetch\b/.test(read(`server/src/${f}`).replace(/^\s*(\*|\/\/).*$/gm, ""))).sort();
-    expect(users).toEqual(["ai.ts", "appleId.ts", "mail.ts", "push.ts", "siteProbe.ts"]);
+    expect(users).toEqual(["ai.ts", "appleId.ts", "mail.ts", "onDemand.ts", "push.ts", "siteProbe.ts"]);
+    // The public university index sends no student information and cannot follow media/login links.
+    // Its behavioural tests check pagination, headers, daily limits and failure preservation.
+    const onDemand = read("server/src/onDemand.ts").replace(/^\s*(\*|\/\/).*$/gm, "");
+    expect(onDemand.match(/https?:\/\/[^\s"'`]+/g)).toEqual(["https://ondemand.ru.ac.th"]);
+    expect(onDemand).toContain("parsed.origin !== ORIGIN");
+    expect(onDemand).toContain("!['/robots.txt','/courses/'].includes(parsed.pathname)");
+    expect(onDemand).toContain("redirect:'error'");
+    expect(onDemand).not.toMatch(/user_profiles|shared_lecture_transcripts|shared_lecture_summaries|Cookie|Authorization/);
     // appleId.ts talks only to Apple's sign-in servers.
     // siteProbe.ts asks the site's own address (APP_URL, passed in) for three paths, and Google's two
     // sign-in addresses about this server's own client; it names no other host.

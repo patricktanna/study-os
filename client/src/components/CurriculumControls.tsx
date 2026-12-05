@@ -1,11 +1,12 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { getJSON, putJSON } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { Card } from "./ui.tsx";
+import { consumeTrackFocus, TRACK_FOCUS_EVENT, requiresProgrammeTrack, validProgrammeTrack } from "../trackSelection.ts";
 
 export type Campus = "central" | "regional";
 type Named = { id: string; name_th: string; name_en: string | null };
-export type CatalogProgramme = Named & { faculty_id: string; degree: string; total_credits: number; campus?: Campus; entry_from?: number | null; entry_to?: number | null };
+export type CatalogProgramme = Named & { faculty_id: string; degree: string; total_credits: number; campus?: Campus; entry_from?: number | null; entry_to?: number | null; tracks?: Named[] };
 export type EntryYearChoices = { years: number[]; currentTerm: string };
 export const fetchEntryYearChoices = () => getJSON<EntryYearChoices>("/api/catalog/entry-years");
 export type CurriculumView = {
@@ -58,17 +59,39 @@ export function programmeYearSupported(programme: CatalogProgramme | undefined, 
   const year = entryYearBE(value);
   return year !== null && (!programme.entry_from || year >= programme.entry_from) && (!programme.entry_to || year <= programme.entry_to);
 }
+export function programmeTrackRequired(programme: CatalogProgramme | undefined, year: string): boolean {
+  return requiresProgrammeTrack(programme,entryYearBE(year));
+}
+export function programmeTrackValid(programme: CatalogProgramme | undefined, year: string, track: string): boolean {
+  return validProgrammeTrack(programme,entryYearBE(year),track);
+}
+export function ProgrammeTrackField({ tracks, value, onChange, disabled }: { tracks: Named[]; value: string; onChange: (value: string)=>void; disabled?: boolean }) {
+  const { t, lang } = useT(); const id=useId();
+  return <div>
+    <label htmlFor={id} className="block text-sm font-medium mb-1.5" style={{color:'var(--text-secondary)'}}>{t('track.label')}</label>
+    <select id={id} required value={value} disabled={disabled} onChange={e=>onChange(e.target.value)} className={fieldClass} style={fieldStyle}>
+      <option value="" disabled>{t('track.placeholder')}</option>
+      {tracks.map(track=><option key={track.id} value={track.id}>{lang==='en'&&track.name_en?track.name_en:track.name_th}</option>)}
+    </select>
+  </div>;
+}
 
 /** Shared curriculum choices; a faculty condition is confirmed by the student, never pre-ticked. */
-export default function CurriculumControls({ view, onChanged, disabled = false, progress = false, onBusyChange }: {
-  view: CurriculumView; onChanged: () => Promise<unknown> | void; disabled?: boolean; progress?: boolean; onBusyChange?: (busy: boolean) => void;
+export default function CurriculumControls({ view, onChanged, disabled = false, progress = false, onBusyChange, showTrack = true }: {
+  view: CurriculumView; onChanged: () => Promise<unknown> | void; disabled?: boolean; progress?: boolean; onBusyChange?: (busy: boolean) => void; showTrack?: boolean;
 }) {
-  const { lang } = useT();
+  const { t, lang } = useT();
   const id = useId();
   const [current, setCurrent] = useState(view);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [courseNames, setCourseNames] = useState<Record<string, { name_th: string; name_en: string | null }>>({});
+  const trackSelect=useRef<HTMLSelectElement>(null);
+  useEffect(()=>{
+    const focus=()=>{ if(trackSelect.current&&consumeTrackFocus()){trackSelect.current.scrollIntoView({block:'center'});trackSelect.current.focus({preventScroll:true});} };
+    focus(); window.addEventListener(TRACK_FOCUS_EVENT,focus);
+    return ()=>window.removeEventListener(TRACK_FOCUS_EVENT,focus);
+  },[current.programme.id,current.cohortSupported,showTrack]);
   useEffect(() => { setCurrent(view); }, [view]);
   useEffect(() => {
     let active = true;
@@ -105,13 +128,13 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
         {lang === "th" ? `บันทึกประวัติวิชาที่ผ่านได้ แต่ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา${current.entryYear ? ` (${current.entryYear})` : ""} จึงยังไม่แสดงแผนเรียนหรือความครบถ้วนสำหรับจบการศึกษา ข้อมูลที่ตรวจสอบแล้วครอบคลุมปีเข้า ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo && current.programme.cohort.entryTo !== current.programme.cohort.entryFrom ? `–${current.programme.cohort.entryTo}` : current.programme.cohort.entryTo ? "" : " เป็นต้นไป"}` : `You can save your passed-course history. We have not yet verified the degree rules for your entry year${current.entryYear ? ` (${current.entryYear})` : ""}, so a remaining-degree plan and graduation progress are unavailable. Verified rules cover entry years ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo && current.programme.cohort.entryTo !== current.programme.cohort.entryFrom ? `–${current.programme.cohort.entryTo}` : current.programme.cohort.entryTo ? "" : " onward"}.`}
       </p>}
       {current.cohortSupported && <>
-      {current.tracks.length > 1 && <label className="block text-sm" htmlFor={`${id}-track`}>
-        <span className="block font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "วิชาเอก / แผนการเรียน" : "Major / study track"}</span>
-        <select id={`${id}-track`} value={current.trackId ?? ""} disabled={busy || disabled} onChange={e => save({ trackId: e.target.value, selections: {}, approvals: [], preferences: [] })} className={fieldClass} style={fieldStyle}>
-          <option value="" disabled>{lang === "th" ? "เลือกแผนการเรียน" : "Choose a track"}</option>
+      {showTrack && current.tracks.length > 1 && <div className="text-sm">
+        <label htmlFor={`${id}-track`} className="block font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{t('track.label')}</label>
+        <select ref={trackSelect} id={`${id}-track`} required value={current.trackId ?? ""} disabled={busy || disabled} onChange={e => save({ trackId: e.target.value, selections: {}, approvals: [], preferences: [] })} className={fieldClass} style={fieldStyle}>
+          <option value="" disabled>{t('track.placeholder')}</option>
           {current.tracks.map(track => <option key={track.id} value={track.id}>{name(track)}</option>)}
         </select>
-      </label>}
+      </div>}
       {current.choices.map(choice => <label key={choice.id} className="block text-sm">
         <span className="block font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{name(choice)}</span>
         <select aria-label={name(choice)} value={choice.selected ?? ""} disabled={busy || disabled} onChange={e => {
@@ -175,7 +198,7 @@ export function CurriculumProgress({ view }: { view: CurriculumView }) {
   </div>;
 }
 
-type Profile = { university_id?: string; program_id?: string; faculty_id?: string; campus?: Campus; entry_year?: string; entry_term?: string };
+type Profile = { university_id?: string; program_id?: string; faculty_id?: string; campus?: Campus; entry_year?: string; entry_term?: string; curriculum_track?: string | null };
 /** Changing a programme updates the profile; it never calls the account reset endpoint. */
 export function ProgrammeSettings({ onSaved, showCurriculum = true }: { onSaved?: () => Promise<unknown> | void; showCurriculum?: boolean }) {
   const { lang } = useT();
@@ -185,6 +208,7 @@ export function ProgrammeSettings({ onSaved, showCurriculum = true }: { onSaved?
   const [campus, setCampus] = useState<Campus>("central");
   const [faculty, setFaculty] = useState(""); const [programme, setProgramme] = useState("");
   const [year, setYear] = useState(""); const [term, setTerm] = useState("1");
+  const [trackId,setTrackId]=useState('');
   const [entryYears, setEntryYears] = useState<EntryYearChoices | null>(null);
   const [curriculum, setCurriculum] = useState<CurriculumView | null>(null);
   const [error, setError] = useState(false); const [busy, setBusy] = useState(false); const [saved, setSaved] = useState(false);
@@ -198,24 +222,26 @@ export function ProgrammeSettings({ onSaved, showCurriculum = true }: { onSaved?
       setCampus(p.campus ?? ps.find(x => x.id === p.program_id)?.campus ?? "central");
       setFaculty(p.faculty_id ?? ""); setProgramme(p.program_id ?? "");
       setYear(p.entry_year ? String(entryYearBE(p.entry_year) ?? p.entry_year) : ""); setTerm(p.entry_term ?? "1");
+      setTrackId(p.curriculum_track??'');
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
   }, [retry]);
-  const refreshCurriculum = async () => { setCurriculum(await getJSON<CurriculumView | null>("/api/curriculum")); await onSaved?.(); };
+  const refreshCurriculum = async () => { const updated=await getJSON<CurriculumView | null>("/api/curriculum"); setCurriculum(updated); if(updated?.programme.id===programme)setTrackId(updated.trackId??''); await onSaved?.(); };
   const selected = programmes.find(p => p.id === programme);
   const yearOK = entryYearAllowed(year, entryYears, profile?.entry_year);
   const cohortSupported = programmeYearSupported(selected, year);
+  const needsTrack=programmeTrackRequired(selected,year), trackOK=programmeTrackValid(selected,year,trackId);
   const savedYear = profile?.entry_year ? entryYearBE(profile.entry_year) : null;
   const yearOptions = [...new Set([...(entryYears?.years ?? []), ...(savedYear ? [savedYear] : [])])].sort((a, b) => b - a);
   const inCampus = programmes.filter(p => (p.campus ?? "central") === campus);
   const availableFaculty = new Set(inCampus.map(p => p.faculty_id));
   const name = (n: Named) => lang === "en" && n.name_en ? n.name_en : n.name_th;
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); if (busy || !programme || !faculty || !yearOK) return;
+    e.preventDefault(); if (busy || !programme || !faculty || !yearOK || !trackOK) return;
     setBusy(true); setError(false); setSaved(false);
     try {
-      await putJSON("/api/profile", { university_id: "ru", faculty_id: faculty, program_id: programme, campus, entry_year: year, entry_term: term });
-      setProfile(p => ({ ...p, program_id: programme, faculty_id: faculty, campus, entry_year: year, entry_term: term }));
+      await putJSON("/api/profile", { university_id: "ru", faculty_id: faculty, program_id: programme, campus, entry_year: year, entry_term: term, curriculum_track:cohortSupported?trackId||null:null });
+      setProfile(p => ({ ...p, program_id: programme, faculty_id: faculty, campus, entry_year: year, entry_term: term, curriculum_track:cohortSupported?trackId||null:null }));
       await refreshCurriculum(); setSaved(true);
     } catch { setError(true); } finally { setBusy(false); }
   }
@@ -223,23 +249,24 @@ export function ProgrammeSettings({ onSaved, showCurriculum = true }: { onSaved?
   if (!profile) return error ? <Card><p className="text-sm" role="alert">{lang === "th" ? "โหลดข้อมูลหลักสูตรไม่สำเร็จ" : "Could not load programme details."}</p><button onClick={() => setRetry(n => n + 1)} className="min-h-11 text-sm" style={{ color: "var(--accent-text)" }}>{lang === "th" ? "ลองอีกครั้ง" : "Try again"}</button></Card> : null;
   return <div className="space-y-4">
     <Card>
-      <details>
+      <details open={showCurriculum&&needsTrack&&!profile.curriculum_track?true:undefined}>
         <summary className="cursor-pointer min-h-11 font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "ข้อมูลหลักสูตรและปีที่เข้าศึกษา" : "Programme and entry year"}</summary>
         <form onSubmit={submit} className="space-y-3 mt-2">
-          <CampusField value={campus} disabled={busy} onChange={value => { setCampus(value); setFaculty(""); setProgramme(""); setSaved(false); }} />
-          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "คณะ" : "Faculty"}</span><select value={faculty} required disabled={busy} onChange={e => { setFaculty(e.target.value); setProgramme(""); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกคณะ" : "Choose a faculty"}</option>{faculties.filter(f => availableFaculty.has(f.id)).map(f => <option key={f.id} value={f.id}>{name(f)}</option>)}</select></label>
-          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "หลักสูตร" : "Programme"}</span><select value={programme} required disabled={busy || !faculty} onChange={e => { setProgramme(e.target.value); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกหลักสูตร" : "Choose a programme"}</option>{inCampus.filter(p => p.faculty_id === faculty).map(p => <option key={p.id} value={p.id}>{name(p)}{year && programmeYearSupported(p, year) ? ` (${p.total_credits})` : ""}</option>)}</select></label>
+          <CampusField value={campus} disabled={busy} onChange={value => { setCampus(value); setFaculty(""); setProgramme(""); setTrackId(''); setSaved(false); }} />
+          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "คณะ" : "Faculty"}</span><select value={faculty} required disabled={busy} onChange={e => { setFaculty(e.target.value); setProgramme(""); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกคณะ" : "Choose a faculty"}</option>{faculties.filter(f => availableFaculty.has(f.id)).map(f => <option key={f.id} value={f.id}>{name(f)}</option>)}</select></label>
+          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "หลักสูตร" : "Programme"}</span><select value={programme} required disabled={busy || !faculty} onChange={e => { setProgramme(e.target.value); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกหลักสูตร" : "Choose a programme"}</option>{inCampus.filter(p => p.faculty_id === faculty).map(p => <option key={p.id} value={p.id}>{name(p)}{year && programmeYearSupported(p, year) ? ` (${p.total_credits})` : ""}</option>)}</select></label>
+          {needsTrack && <ProgrammeTrackField tracks={selected!.tracks!} value={trackId} disabled={busy} onChange={value=>{setTrackId(value);setSaved(false);}} />}
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "ปีที่เข้า (พ.ศ.)" : "Entry year (B.E.)"}</span><select value={year} disabled={busy} required onChange={e => { setYear(e.target.value); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกปีที่เข้าจริง" : "Choose your actual year"}</option>{yearOptions.map(y => <option key={y} value={y}>{y}</option>)}</select></label>
             <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "ภาคที่เข้า" : "Entry term"}</span><select value={term} disabled={busy} onChange={e => { setTerm(e.target.value); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="1">{lang === "th" ? "ภาค 1" : "Term 1"}</option><option value="2">{lang === "th" ? "ภาค 2" : "Term 2"}</option><option value="S">{lang === "th" ? "ฤดูร้อน" : "Summer"}</option></select></label>
           </div>
           {yearOK && !cohortSupported && <p role="status" className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? `บันทึกปีที่เข้าจริงและประวัติวิชาที่ผ่านได้ ข้อมูลหลักสูตรที่ตรวจสอบแล้วครอบคลุมปีเข้า ${selected?.entry_from}${selected?.entry_to && selected.entry_to !== selected.entry_from ? `–${selected.entry_to}` : selected?.entry_to ? "" : " เป็นต้นไป"} แผนเรียนสำหรับปีที่คุณเข้าจะยังไม่แสดงจนกว่าจะตรวจสอบข้อกำหนดครบ` : `You can save your actual entry year and passed-course history. Verified rules cover entry years ${selected?.entry_from}${selected?.entry_to && selected.entry_to !== selected.entry_from ? `–${selected.entry_to}` : selected?.entry_to ? "" : " onward"}. A degree plan for your year will remain unavailable until its rules are verified.`}</p>}
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{lang === "th" ? "วิชาที่ผ่านและโน้ตของคุณยังอยู่ ระบบจะแสดงความคืบหน้าตามหลักสูตรเมื่อมีข้อกำหนดที่ตรวจสอบตรงกับปีที่เข้า" : "Your passed courses and notes stay saved. Degree progress is shown when verified rules cover your entry year."}</p>
-          <button type="submit" disabled={busy || !programme || !yearOK} className="rounded-xl px-4 min-h-11 text-sm font-semibold disabled:opacity-50" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{busy ? (lang === "th" ? "กำลังบันทึก…" : "Saving…") : (lang === "th" ? "บันทึกข้อมูลหลักสูตร" : "Save programme")}</button>
+          <button type="submit" disabled={busy || !programme || !yearOK || !trackOK} className="rounded-xl px-4 min-h-11 text-sm font-semibold disabled:opacity-50" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{busy ? (lang === "th" ? "กำลังบันทึก…" : "Saving…") : (lang === "th" ? "บันทึกข้อมูลหลักสูตร" : "Save programme")}</button>
           {(error || saved) && <p role={error ? "alert" : "status"} className="text-sm" style={{ color: error ? "var(--danger)" : "var(--success)" }}>{error ? (lang === "th" ? "บันทึกไม่สำเร็จ ตรวจสอบข้อมูลแล้วลองอีกครั้ง" : "Could not save. Check the details and try again.") : (lang === "th" ? "บันทึกแล้ว" : "Saved")}</p>}
         </form>
       </details>
     </Card>
-    {showCurriculum && curriculum && <CurriculumControls view={curriculum} onChanged={refreshCurriculum} progress />}
+    {showCurriculum && curriculum && <CurriculumControls view={curriculum} onChanged={refreshCurriculum} progress showTrack={false} />}
   </div>;
 }

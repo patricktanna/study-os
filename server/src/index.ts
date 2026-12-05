@@ -56,6 +56,7 @@ import { imageCleanWarning } from "./storedImages.js";
 import { createPushRouter, loadVapidKeys, startPushScheduler } from "./push.js";
 import { parseOldAddresses, movedMiddleware } from "./moved.js";
 import { httpsOnly } from "./transport.js";
+import { startOnDemandScheduler } from "./onDemand.js";
 
 const app = express();
 const db = openDb(env.dbPath);
@@ -327,6 +328,9 @@ if (env.host) site.listen(env.port, env.host, onListening);
 else site.listen(env.port, onListening);
 
 if (isProd) scheduleDailyBackups(db, env.dbPath);
+// RU's public list is indexed once per day; requests from students read only the
+// last complete snapshot. Failures leave those links and all saved notes intact.
+if (isProd) startOnDemandScheduler(db);
 // How long things are kept (retention.ts): unused accounts, AI cost records, revoked calendar
 // addresses, backups, logs and upload files no row uses (uploadFiles.ts), checked every hour.
 // Also the privacy-notice email and deletion (noticeFollowUp.ts).

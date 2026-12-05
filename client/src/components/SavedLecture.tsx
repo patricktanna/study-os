@@ -13,12 +13,14 @@ import { Card, ConfirmDialog, ErrorBox, Loading } from "./ui.tsx";
 import { CourseChip } from "./CourseTitle.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
 import { nearestCue, stampPattern, summaryCitations, type Cue } from "../lectureCitations.ts";
+import { OnDemandLinks } from "./OnDemandLinks.tsx";
+import type { OnDemandCourse } from "../onDemand.ts";
 
 export type Lecture = { no: number; url: string; has_summary: boolean; transcript: { cues: number; minutes: number } | null };
-export type LectureCourse = { code: string; name_th: string; name_en: string | null; mine?: boolean; lectures: Lecture[] };
-export type UnrecordedCourse = { code: string; name_th: string; name_en: string | null };
+export type LectureCourse = { code: string; name_th: string; name_en: string | null; mine?: boolean; lectures: Lecture[]; onDemand?: OnDemandCourse };
+export type UnrecordedCourse = { code: string; name_th: string; name_en: string | null; onDemand?: OnDemandCourse };
 
-/** Her term's courses first (`mine`), then the rest; plus her courses with no recording at all. */
+/** Current courses first (`mine`), then the rest; public video links are independent of saved notes. */
 export async function loadLectureList(): Promise<{ courses: LectureCourse[]; unrecorded: UnrecordedCourse[] }> {
   const r = await getJSON<{ courses: LectureCourse[]; unrecorded?: UnrecordedCourse[] }>("/api/lectures");
   return { courses: r.courses, unrecorded: r.unrecorded ?? [] };
@@ -208,6 +210,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
         className="min-h-11 min-w-11 justify-center inline-flex items-center gap-1.5 px-2 text-sm" style={{ color: "var(--accent-text)" }}>
         <Icon name="watch" size={18}/><span className="hidden sm:inline" aria-hidden>{t("lib.watch")} ↗</span></a>
     </div>
+    <OnDemandLinks code={code}/>
     {error && <ErrorBox>{error}</ErrorBox>}
     {readingSummary && (summary ? <>
       {summaryHeading(summary.summary_md)}
