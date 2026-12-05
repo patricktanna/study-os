@@ -291,8 +291,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนภาษาอังกฤษ",
+              "name_en": "English core",
               "category": "CORE",
               "credits": 21,
               "kind": "required",
@@ -315,8 +315,8 @@
             },
             {
               "id": "skills",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับทักษะภาษาอังกฤษ",
+              "name_en": "Required English skills",
               "category": "MAJOR_REQ",
               "credits": 24,
               "kind": "required",
@@ -340,8 +340,8 @@
             },
             {
               "id": "linguistics-fixed",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับภาษาศาสตร์",
+              "name_en": "Required linguistics",
               "category": "MAJOR_REQ",
               "credits": 6,
               "kind": "required",
@@ -359,8 +359,8 @@
             },
             {
               "id": "linguistics-choice",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาเลือกภาษาศาสตร์",
+              "name_en": "Linguistics choices",
               "category": "MAJOR_REQ",
               "credits": 6,
               "kind": "pool",
@@ -381,8 +381,8 @@
             },
             {
               "id": "literature-fixed",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับวรรณคดี",
+              "name_en": "Required literature",
               "category": "MAJOR_REQ",
               "credits": 3,
               "kind": "required",
@@ -399,8 +399,8 @@
             },
             {
               "id": "literature-choice",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาเลือกวรรณคดี",
+              "name_en": "Literature choices",
               "category": "MAJOR_REQ",
               "credits": 9,
               "kind": "pool",
@@ -428,8 +428,8 @@
             },
             {
               "id": "translation-choice",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาเลือกการแปล",
+              "name_en": "Translation choices",
               "category": "MAJOR_REQ",
               "credits": 9,
               "kind": "pool",
@@ -2330,8 +2330,8 @@
             },
             {
               "id": "western-core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนภาษาตะวันตก",
+              "name_en": "Western languages core",
               "category": "CORE",
               "credits": 9,
               "kind": "required",
@@ -2351,8 +2351,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับภาษาฝรั่งเศส",
+              "name_en": "Required French",
               "category": "MAJOR_REQ",
               "credits": 39,
               "kind": "required",
@@ -2382,16 +2382,16 @@
             },
             {
               "id": "major-elective",
-              "name_th": "วิชาเอกเลือก",
-              "name_en": "Major electives",
+              "name_th": "วิชาเลือกภาษาฝรั่งเศส",
+              "name_en": "French electives",
               "category": "MAJOR_ELEC",
               "credits": 30,
               "kind": "all",
               "children": [
                 {
                   "id": "major-elective-upper",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาฝรั่งเศสระดับ 3000 ขึ้นไป",
+                  "name_en": "Upper-level French electives",
                   "category": "MAJOR_ELEC",
                   "credits": 24,
                   "kind": "pool",
@@ -2448,8 +2448,8 @@
                 },
                 {
                   "id": "major-elective-other",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาฝรั่งเศสเพิ่มเติม",
+                  "name_en": "Additional French electives",
                   "category": "MAJOR_ELEC",
                   "credits": 6,
                   "kind": "pool",
@@ -3051,8 +3051,8 @@
             },
             {
               "id": "western-core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนภาษาตะวันตก",
+              "name_en": "Western languages core",
               "category": "CORE",
               "credits": 9,
               "kind": "required",
@@ -3072,8 +3072,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับภาษาเยอรมัน",
+              "name_en": "Required German",
               "category": "MAJOR_REQ",
               "credits": 24,
               "kind": "required",
@@ -3098,8 +3098,8 @@
             },
             {
               "id": "required-choice",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาบังคับเลือกภาษาเยอรมัน",
+              "name_en": "Required German choices",
               "category": "MAJOR_REQ",
               "credits": 12,
               "kind": "pool",
@@ -3125,16 +3125,16 @@
             },
             {
               "id": "major-elective",
-              "name_th": "วิชาเอกเลือก",
-              "name_en": "Major electives",
+              "name_th": "วิชาเลือกภาษาเยอรมัน",
+              "name_en": "German electives",
               "category": "MAJOR_ELEC",
               "credits": 33,
               "kind": "all",
               "children": [
                 {
                   "id": "major-elective-upper",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาเยอรมันระดับ 3000 ขึ้นไป",
+                  "name_en": "Upper-level German electives",
                   "category": "MAJOR_ELEC",
                   "credits": 18,
                   "kind": "pool",
@@ -3189,8 +3189,8 @@
                 },
                 {
                   "id": "major-elective-other",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาเยอรมันเพิ่มเติม",
+                  "name_en": "Additional German electives",
                   "category": "MAJOR_ELEC",
                   "credits": 15,
                   "kind": "pool",
@@ -3792,8 +3792,8 @@
             },
             {
               "id": "western-core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนภาษาตะวันตก",
+              "name_en": "Western languages core",
               "category": "CORE",
               "credits": 9,
               "kind": "required",
@@ -3814,8 +3814,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับภาษาสเปน",
+              "name_en": "Required Spanish",
               "category": "MAJOR_REQ",
               "credits": 24,
               "kind": "required",
@@ -3841,8 +3841,8 @@
             },
             {
               "id": "required-choice",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาบังคับเลือกภาษาสเปน",
+              "name_en": "Required Spanish choices",
               "category": "MAJOR_REQ",
               "credits": 12,
               "kind": "pool",
@@ -3870,8 +3870,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาเลือกภาษาสเปน",
+              "name_en": "Spanish electives",
               "category": "MAJOR_ELEC",
               "credits": 33,
               "kind": "pool",
@@ -4450,8 +4450,8 @@
             },
             {
               "id": "western-core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนภาษาตะวันตก",
+              "name_en": "Western languages core",
               "category": "CORE",
               "credits": 9,
               "kind": "required",
@@ -4471,8 +4471,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับภาษารัสเซีย",
+              "name_en": "Required Russian",
               "category": "MAJOR_REQ",
               "credits": 33,
               "kind": "required",
@@ -4500,8 +4500,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาเลือกภาษารัสเซีย",
+              "name_en": "Russian electives",
               "category": "MAJOR_ELEC",
               "credits": 36,
               "kind": "pool",
@@ -5112,8 +5112,8 @@
               "children": [
                 {
                   "id": "ph-life",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านชีวิตและวัฒนธรรม",
+                  "name_en": "Required life and culture choices",
                   "category": "MAJOR_REQ",
                   "credits": 3,
                   "kind": "pool",
@@ -5134,8 +5134,8 @@
                 },
                 {
                   "id": "ph-reason",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านปรัชญาและเหตุผล",
+                  "name_en": "Required philosophy and reasoning choices",
                   "category": "MAJOR_REQ",
                   "credits": 3,
                   "kind": "pool",
@@ -5205,8 +5205,8 @@
               "children": [
                 {
                   "id": "ph-upper",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกปรัชญาระดับ 3000–4909",
+                  "name_en": "Upper-level Philosophy electives",
                   "category": "MAJOR_ELEC",
                   "credits": 18,
                   "kind": "pool",
@@ -5262,8 +5262,8 @@
                 },
                 {
                   "id": "ph-other",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกปรัชญาเพิ่มเติม",
+                  "name_en": "Additional Philosophy electives",
                   "category": "MAJOR_ELEC",
                   "credits": 21,
                   "kind": "pool",
@@ -5845,8 +5845,8 @@
               "children": [
                 {
                   "id": "ph-life",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านชีวิตและวัฒนธรรม",
+                  "name_en": "Required life and culture choices",
                   "category": "MAJOR_REQ",
                   "credits": 3,
                   "kind": "pool",
@@ -5867,8 +5867,8 @@
                 },
                 {
                   "id": "ph-reason",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านปรัชญาและเหตุผล",
+                  "name_en": "Required philosophy and reasoning choices",
                   "category": "MAJOR_REQ",
                   "credits": 3,
                   "kind": "pool",
@@ -5890,8 +5890,8 @@
                 },
                 {
                   "id": "ph-buddhist-choice",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกพุทธศาสน์ศึกษา",
+                  "name_en": "Required Buddhist Studies choices",
                   "category": "MAJOR_REQ",
                   "credits": 33,
                   "kind": "pool",
@@ -5942,8 +5942,8 @@
               "children": [
                 {
                   "id": "ph-upper",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกพุทธศาสน์ศึกษาระดับ 3000–4909",
+                  "name_en": "Upper-level Buddhist Studies electives",
                   "category": "MAJOR_ELEC",
                   "credits": 18,
                   "kind": "pool",
@@ -5974,8 +5974,8 @@
                 },
                 {
                   "id": "ph-other",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกพุทธศาสน์ศึกษาเพิ่มเติม",
+                  "name_en": "Additional Buddhist Studies electives",
                   "category": "MAJOR_ELEC",
                   "credits": 21,
                   "kind": "pool",
@@ -8446,8 +8446,8 @@
               "children": [
                 {
                   "id": "chinese-2",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาจีนระดับ 2000",
+                  "name_en": "Chinese level 2000 electives",
                   "category": "MAJOR_ELEC",
                   "credits": 6,
                   "kind": "pool",
@@ -8472,8 +8472,8 @@
                 },
                 {
                   "id": "chinese-3",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาจีนระดับ 3000",
+                  "name_en": "Chinese level 3000 electives",
                   "category": "MAJOR_ELEC",
                   "credits": 27,
                   "kind": "pool",
@@ -8507,8 +8507,8 @@
                 },
                 {
                   "id": "chinese-4",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาจีนระดับ 4000",
+                  "name_en": "Chinese level 4000 electives",
                   "category": "MAJOR_ELEC",
                   "credits": 15,
                   "kind": "pool",
@@ -9075,8 +9075,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับประวัติศาสตร์เพื่อการท่องเที่ยว",
+              "name_en": "Required history for tourism",
               "category": "MAJOR_REQ",
               "credits": 36,
               "kind": "required",
@@ -9117,8 +9117,8 @@
                   "requirements": [
                     {
                       "id": "tourism-english",
-                      "name_th": "วิชาบังคับ",
-                      "name_en": "Required courses",
+                      "name_th": "วิชาบังคับภาษาอังกฤษเพื่อการท่องเที่ยว",
+                      "name_en": "Required English for tourism",
                       "category": "MAJOR_REQ",
                       "credits": 15,
                       "kind": "required",
@@ -9147,8 +9147,8 @@
                   "requirements": [
                     {
                       "id": "tourism-french",
-                      "name_th": "วิชาบังคับ",
-                      "name_en": "Required courses",
+                      "name_th": "วิชาบังคับภาษาฝรั่งเศสเพื่อการท่องเที่ยว",
+                      "name_en": "Required French for tourism",
                       "category": "MAJOR_REQ",
                       "credits": 15,
                       "kind": "required",
@@ -9177,8 +9177,8 @@
                   "requirements": [
                     {
                       "id": "tourism-german",
-                      "name_th": "วิชาบังคับ",
-                      "name_en": "Required courses",
+                      "name_th": "วิชาบังคับภาษาเยอรมันเพื่อการท่องเที่ยว",
+                      "name_en": "Required German for tourism",
                       "category": "MAJOR_REQ",
                       "credits": 15,
                       "kind": "required",
@@ -9207,8 +9207,8 @@
                   "requirements": [
                     {
                       "id": "tourism-russian",
-                      "name_th": "วิชาบังคับ",
-                      "name_en": "Required courses",
+                      "name_th": "วิชาบังคับภาษารัสเซียเพื่อการท่องเที่ยว",
+                      "name_en": "Required Russian for tourism",
                       "category": "MAJOR_REQ",
                       "credits": 15,
                       "kind": "required",
@@ -9237,8 +9237,8 @@
                   "requirements": [
                     {
                       "id": "tourism-chinese",
-                      "name_th": "วิชาบังคับ",
-                      "name_en": "Required courses",
+                      "name_th": "วิชาบังคับภาษาจีนเพื่อการท่องเที่ยว",
+                      "name_en": "Required Chinese for tourism",
                       "category": "MAJOR_REQ",
                       "credits": 15,
                       "kind": "required",
@@ -9902,8 +9902,8 @@
               "children": [
                 {
                   "id": "olc-general",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านความรู้ทั่วไป",
+                  "name_en": "Required general knowledge choices",
                   "category": "MAJOR_REQ",
                   "credits": 15,
                   "kind": "pool",
@@ -9939,8 +9939,8 @@
                 },
                 {
                   "id": "olc-social",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านสังคมศาสตร์และประวัติศาสตร์",
+                  "name_en": "Required social sciences and history choices",
                   "category": "MAJOR_REQ",
                   "credits": 18,
                   "kind": "pool",
@@ -9972,8 +9972,8 @@
                 },
                 {
                   "id": "olc-culture",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านภาษาและวัฒนธรรม",
+                  "name_en": "Required language and culture choices",
                   "category": "MAJOR_REQ",
                   "credits": 24,
                   "kind": "pool",
@@ -10037,8 +10037,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "ภาษาเดียวกัน21หน่วยกิต",
-              "name_en": "21 credits in one language",
+              "name_th": "วิชาเลือกภาษาอาหรับ",
+              "name_en": "Arabic electives",
               "category": "MAJOR_ELEC",
               "credits": 21,
               "kind": "all",
@@ -10066,8 +10066,8 @@
                 },
                 {
                   "id": "language-advanced",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาอาหรับขั้นสูง",
+                  "name_en": "Advanced Arabic electives",
                   "category": "MAJOR_ELEC",
                   "credits": 9,
                   "kind": "pool",
@@ -10579,8 +10579,8 @@
               "children": [
                 {
                   "id": "olc-general",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านความรู้ทั่วไป",
+                  "name_en": "Required general knowledge choices",
                   "category": "MAJOR_REQ",
                   "credits": 15,
                   "kind": "pool",
@@ -10616,8 +10616,8 @@
                 },
                 {
                   "id": "olc-social",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านสังคมศาสตร์และประวัติศาสตร์",
+                  "name_en": "Required social sciences and history choices",
                   "category": "MAJOR_REQ",
                   "credits": 18,
                   "kind": "pool",
@@ -10649,8 +10649,8 @@
                 },
                 {
                   "id": "olc-culture",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านภาษาและวัฒนธรรม",
+                  "name_en": "Required language and culture choices",
                   "category": "MAJOR_REQ",
                   "credits": 24,
                   "kind": "pool",
@@ -10714,8 +10714,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "ภาษาเดียวกัน21หน่วยกิต",
-              "name_en": "21 credits in one language",
+              "name_th": "วิชาเลือกภาษามลายู",
+              "name_en": "Malay electives",
               "category": "MAJOR_ELEC",
               "credits": 21,
               "kind": "all",
@@ -10743,8 +10743,8 @@
                 },
                 {
                   "id": "language-advanced",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษามลายูขั้นสูง",
+                  "name_en": "Advanced Malay electives",
                   "category": "MAJOR_ELEC",
                   "credits": 9,
                   "kind": "pool",
@@ -11265,8 +11265,8 @@
               "children": [
                 {
                   "id": "olc-general",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านความรู้ทั่วไป",
+                  "name_en": "Required general knowledge choices",
                   "category": "MAJOR_REQ",
                   "credits": 15,
                   "kind": "pool",
@@ -11302,8 +11302,8 @@
                 },
                 {
                   "id": "olc-social",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านสังคมศาสตร์และประวัติศาสตร์",
+                  "name_en": "Required social sciences and history choices",
                   "category": "MAJOR_REQ",
                   "credits": 18,
                   "kind": "pool",
@@ -11335,8 +11335,8 @@
                 },
                 {
                   "id": "olc-culture",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านภาษาและวัฒนธรรม",
+                  "name_en": "Required language and culture choices",
                   "category": "MAJOR_REQ",
                   "credits": 24,
                   "kind": "pool",
@@ -11400,8 +11400,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "ภาษาเดียวกัน21หน่วยกิต",
-              "name_en": "21 credits in one language",
+              "name_th": "วิชาเลือกภาษาเมียนมา",
+              "name_en": "Myanmar electives",
               "category": "MAJOR_ELEC",
               "credits": 21,
               "kind": "all",
@@ -11429,8 +11429,8 @@
                 },
                 {
                   "id": "language-advanced",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาเมียนมาขั้นสูง",
+                  "name_en": "Advanced Myanmar electives",
                   "category": "MAJOR_ELEC",
                   "credits": 9,
                   "kind": "pool",
@@ -11949,8 +11949,8 @@
               "children": [
                 {
                   "id": "olc-general",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านความรู้ทั่วไป",
+                  "name_en": "Required general knowledge choices",
                   "category": "MAJOR_REQ",
                   "credits": 15,
                   "kind": "pool",
@@ -11986,8 +11986,8 @@
                 },
                 {
                   "id": "olc-social",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านสังคมศาสตร์และประวัติศาสตร์",
+                  "name_en": "Required social sciences and history choices",
                   "category": "MAJOR_REQ",
                   "credits": 18,
                   "kind": "pool",
@@ -12019,8 +12019,8 @@
                 },
                 {
                   "id": "olc-culture",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านภาษาและวัฒนธรรม",
+                  "name_en": "Required language and culture choices",
                   "category": "MAJOR_REQ",
                   "credits": 24,
                   "kind": "pool",
@@ -12084,8 +12084,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "ภาษาเดียวกัน21หน่วยกิต",
-              "name_en": "21 credits in one language",
+              "name_th": "วิชาเลือกภาษาเวียดนาม",
+              "name_en": "Vietnamese electives",
               "category": "MAJOR_ELEC",
               "credits": 21,
               "kind": "all",
@@ -12113,8 +12113,8 @@
                 },
                 {
                   "id": "language-advanced",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาเลือกภาษาเวียดนามขั้นสูง",
+                  "name_en": "Advanced Vietnamese electives",
                   "category": "MAJOR_ELEC",
                   "credits": 9,
                   "kind": "pool",
@@ -12632,8 +12632,8 @@
               "children": [
                 {
                   "id": "olc-general",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านความรู้ทั่วไป",
+                  "name_en": "Required general knowledge choices",
                   "category": "MAJOR_REQ",
                   "credits": 15,
                   "kind": "pool",
@@ -12669,8 +12669,8 @@
                 },
                 {
                   "id": "olc-social",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านสังคมศาสตร์และประวัติศาสตร์",
+                  "name_en": "Required social sciences and history choices",
                   "category": "MAJOR_REQ",
                   "credits": 18,
                   "kind": "pool",
@@ -12702,8 +12702,8 @@
                 },
                 {
                   "id": "olc-culture",
-                  "name_th": "วิชาเลือก",
-                  "name_en": "Elective courses",
+                  "name_th": "วิชาบังคับเลือกด้านภาษาและวัฒนธรรม",
+                  "name_en": "Required language and culture choices",
                   "category": "MAJOR_REQ",
                   "credits": 24,
                   "kind": "pool",
@@ -12767,8 +12767,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาเลือกภาษาไทย",
+              "name_en": "Thai electives",
               "category": "MAJOR_ELEC",
               "credits": 21,
               "kind": "pool",
@@ -14142,8 +14142,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนรัฐศาสตร์",
+              "name_en": "Political Science core",
               "category": "CORE",
               "credits": 18,
               "kind": "required",
@@ -14165,8 +14165,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับการปกครอง",
+              "name_en": "Required Government",
               "category": "MAJOR_REQ",
               "credits": 24,
               "kind": "required",
@@ -14794,8 +14794,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนรัฐศาสตร์",
+              "name_en": "Political Science core",
               "category": "CORE",
               "credits": 18,
               "kind": "required",
@@ -14817,8 +14817,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับความสัมพันธ์ระหว่างประเทศ",
+              "name_en": "Required International Relations",
               "category": "MAJOR_REQ",
               "credits": 27,
               "kind": "required",
@@ -15802,8 +15802,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาแกนรัฐศาสตร์",
+              "name_en": "Political Science core",
               "category": "CORE",
               "credits": 18,
               "kind": "required",
@@ -15825,8 +15825,8 @@
             },
             {
               "id": "major-required",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาบังคับบริหารรัฐกิจ",
+              "name_en": "Required Public Administration",
               "category": "MAJOR_REQ",
               "credits": 24,
               "kind": "required",
@@ -16486,8 +16486,8 @@
             },
             {
               "id": "major-elective",
-              "name_th": "วิชาเลือก",
-              "name_en": "Elective courses",
+              "name_th": "วิชาเอกเลือกสื่อสารมวลชน",
+              "name_en": "Mass Communication major electives",
               "category": "MAJOR_ELEC",
               "credits": 48,
               "kind": "pool",
@@ -16562,8 +16562,8 @@
                   "requirements": [
                     {
                       "id": "capstone-regular",
-                      "name_th": "วิชาเลือก",
-                      "name_en": "Elective courses",
+                      "name_th": "วิชาเอกเลือกเพิ่มเติม 9 หน่วยกิต",
+                      "name_en": "Additional 9-credit major electives",
                       "category": "MAJOR_ELEC",
                       "credits": 9,
                       "kind": "pool",
@@ -17919,8 +17919,8 @@
         },
         {
           "id": "english-speaking",
-          "name_th": "วิชาเลือก",
-          "name_en": "Elective courses",
+          "name_th": "วิชาเลือกทักษะการพูดหรือการเขียนภาษาอังกฤษ",
+          "name_en": "English speaking or writing choices",
           "category": "MINOR",
           "credits": 3,
           "kind": "pool",
@@ -17941,8 +17941,8 @@
         },
         {
           "id": "english-foundation",
-          "name_th": "วิชาเลือก",
-          "name_en": "Elective courses",
+          "name_th": "วิชาเลือกพื้นฐานวรรณคดี ภาษาศาสตร์ หรือการแปล",
+          "name_en": "Literature, linguistics or translation foundations",
           "category": "MINOR",
           "credits": 3,
           "kind": "pool",

@@ -10,6 +10,7 @@ import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
 import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
 import { campusOf, curriculumState, offeringTable, validateRegistration } from "./curriculum/service.js";
+import { curriculumCatalogue } from "./curriculum/catalogue.js";
 import { lectureStatus } from "./termSchedule.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
@@ -402,15 +403,23 @@ export function createApiRouter(db: DB): Router {
     const campus = campusOf(db, userId);
     const state = curriculumState(db, userId);
     if (state || campus === "regional") {
+      const catalogue = curriculumCatalogue(db, userId);
+      const byCode = new Map(catalogue?.courses.map(course => [course.code, course]));
+      const chosen = termCourses(db, userId, term);
       const table = offeringTable(campus);
       const status = lectureStatus(db, term, campus);
       const options = db.prepare(`SELECT c.code, c.name_th, c.name_en, c.category, c.credits,
-        o.notes AS note, o.sessions,
+        o.notes AS note, COALESCE(o.sessions, '[]') AS sessions, o.course_code AS offered_code,
         (SELECT GROUP_CONCAT(json_extract(s.value, '$.weekday') || ' ' || json_extract(s.value, '$.start') || '-' || json_extract(s.value, '$.end') || '|' || COALESCE(json_extract(s.value, '$.kind'), ''), ';')
          FROM json_each(o.sessions) s WHERE json_extract(s.value, '$.weekday') IS NOT NULL AND json_extract(s.value, '$.start') IS NOT NULL AND json_extract(s.value, '$.end') IS NOT NULL) AS classes
-        FROM ${table} o JOIN courses c ON c.code = o.course_code WHERE o.term_id = ? ORDER BY c.code`).all(term) as { code: string; classes: string | null; sessions: string }[];
+        FROM courses c LEFT JOIN ${table} o ON c.code = o.course_code AND o.term_id = ?
+        WHERE o.course_code IS NOT NULL OR c.code IN (SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ?)
+        ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
-      return res.json({ term, campus, lectureStatus: status, chosen: termCourses(db, userId, term), options: options.map(({sessions, ...o}) => ({ ...o, ...exams[o.code],
+      return res.json({ term, campus, lectureStatus: status, chosen, ...(catalogue ? { groups: catalogue.groups } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
+        ...(catalogue ? byCode.get(o.code) ?? { category: null, group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
+        ...(!offered_code ? { category: null, group_id: null, curriculum_groups: [] } : {}),
+        offering_status: offered_code ? "listed" : "not_listed",
         class_status: campus === "regional" && status !== "verified" ? "unverified" : o.classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
       })), windows: termExamWindows(db, term, campus) });
     }

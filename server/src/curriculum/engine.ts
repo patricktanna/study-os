@@ -1,6 +1,7 @@
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
 import type { CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, RuleExpression, Requirement } from './types.js';
 import { allocate, creditsOf, resolveRequirements, ruleAppliesToRequirements, type Choices, type Resolved } from './requirements.js';
+import { freeElectiveRank } from './suggestions.js';
 
 export type CurriculumInput = {
   programme: CurriculumProgram; track: CurriculumTrack; courses: CourseDefinition[]; minors: MinorDefinition[];
@@ -75,6 +76,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   const courses = new Map(input.courses.map(c => [c.code,c]));
   const regional = input.regionalCodes ? new Set(input.regionalCodes) : undefined;
   const resolved = resolveRequirements(input.programme, input.track, input.selections, input.minors, courses);
+  const freeRank = freeElectiveRank(resolved,courses);
   const passed = new Set(input.passed), current = new Set(input.current.filter(c => !passed.has(c)));
   const actual = allocate(resolved, passed, courses, regional);
   const expected = allocate(resolved, new Set([...passed,...current]), courses, regional);
@@ -94,7 +96,9 @@ export function buildCurriculumTrail(input: CurriculumInput) {
     const p = plan.find(p => p.code === code) ?? plan.find(p => p.requirementId && id && inGroup(p.requirementId,id));
     return p ? p.year*3 + (p.semester === 'S' ? 2 : Number(p.semester)-1) : 99;
   };
-  const summerOnly = new Set(plan.filter(p => p.semester === 'S' && p.code).map(p => p.code!));
+  const recommendedSummer = new Set(plan.filter(p => p.semester === 'S' && p.code).map(p => p.code!));
+  const summerOnly = new Set(resolved.rules.filter(r=>r.offeredTerms?.length===1&&r.offeredTerms[0]==='S').map(r=>r.code));
+  const summerPlacement = new Set([...summerOnly,...(input.summers?recommendedSummer:[])]);
   const summerPools = plan.filter(p => p.semester === 'S' && p.requirementId).reduce<Record<string,number>>((a,p)=>{a[p.requirementId!]=(a[p.requirementId!]??0)+(p.credits??0);return a;},{});
   const dependencyCodes = new Set<string>();
   const mandatory = resolved.leaves.filter(r=>r.kind==='required').flatMap(r=>r.codes??[]);
@@ -142,9 +146,13 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   const max = Math.max(1,Math.min(input.maxPerTerm,CREDIT_LIMITS.regular));
   let term = input.firstTerm;
   const supplementary = new Set<string>();
+  // Keep the last attempted placement's concrete blockers for unfinished pools,
+  // whose missingCodes is intentionally empty (there is no one compulsory code).
+  const placementBlockers = new Map<string, string[]>();
   for (let n=0;n<48;n++,term=nextTerm(term,input.summers)) {
     let status = allocate(resolved,done,courses,regional);
     if (status.complete) break;
+    placementBlockers.clear();
     const kind = parseTerm(term).kind, cap = kind === 'S' ? Math.min(max,CREDIT_LIMITS.summer) : max;
     const published = input.published?.term === term ? input.published : undefined;
     const offered = published ? new Set(published.offered) : null;
@@ -155,10 +163,10 @@ export function buildCurriculumTrail(input: CurriculumInput) {
     const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set([...registered,...chosen]), approvals, courses, resolved, future: term !== input.currentTerm });
     const fitsOffering = (code: string) => {
       if (offered) return offered.has(code);
-      if (summerOnly.has(code)) return kind === 'S';
+      if (summerPlacement.has(code)) return kind === 'S';
       const history = input.history[code] ?? [];
       // A source-mandated summer placement can be planned conditionally even without a future list.
-      if (kind === 'S') return Object.keys(summerPools).some(parent => status.groups.some(g => inGroup(parent,g.id) && g.allowed.includes(code))) || history.some(t => parseTerm(t).kind === kind) || resolved.rules.some(r => r.code === code && r.offeredTerms?.includes('S'));
+      if (kind === 'S') return recommendedSummer.has(code) || Object.keys(summerPools).some(parent => status.groups.some(g => inGroup(parent,g.id) && g.allowed.includes(code))) || history.some(t => parseTerm(t).kind === kind) || resolved.rules.some(r => r.code === code && r.offeredTerms?.includes('S'));
       // Absence from one old list does not prove a course cannot run in another regular term.
       // Explicit term-only rules below remain binding; future offerings are labelled unconfirmed.
       return true;
@@ -201,11 +209,11 @@ export function buildCurriculumTrail(input: CurriculumInput) {
         const existing=status.groups.find(g=>!g.complete&&g.allowed.includes(code));
         candidates.push({code,group:existing??{id:'preparatory',name_th:'วิชาเพิ่มเติมเพื่อให้ครบเงื่อนไข',name_en:'Prerequisite course',category:'FREE',required:0,earned:0,allocatedCredits:0,codes:[],missingCodes:[code],complete:false,remainingCourses:0,allowed:[code]}});
       }
-      candidates.sort((a,b) => Number(dependencyCodes.has(b.code))-Number(dependencyCodes.has(a.code)) || Number(preference.has(b.code))-Number(preference.has(a.code)) || rankOf(a.code,a.group.id)-rankOf(b.code,b.group.id) || a.group.allowed.length-b.group.allowed.length || a.code.localeCompare(b.code));
+      candidates.sort((a,b) => Number(dependencyCodes.has(b.code))-Number(dependencyCodes.has(a.code)) || Number(preference.has(b.code))-Number(preference.has(a.code)) || rankOf(a.code,a.group.id)-rankOf(b.code,b.group.id) || (a.group.category==='FREE'&&b.group.category==='FREE'?freeRank(a.code)-freeRank(b.code):0) || a.group.allowed.length-b.group.allowed.length || a.code.localeCompare(b.code));
       let placed = false;
       for (const candidate of candidates) {
         const {code,group} = candidate;
-        if(kind!=='S'&&Object.entries(summerPools).some(([id,quota])=>{
+        if(input.summers&&kind!=='S'&&Object.entries(summerPools).some(([id,quota])=>{
           if(!inGroup(id,group.id))return false;
           const belongs=(key:string)=>inGroup(id,key);
           const initial=expected.groups.filter(g=>belongs(g.id)).reduce((n,g)=>n+Math.max(0,g.required-g.earned),0);
@@ -213,17 +221,23 @@ export function buildCurriculumTrail(input: CurriculumInput) {
           const reserved=Math.max(0,Math.min(quota,initial)-summerDone);
           const remaining=status.groups.filter(g=>belongs(g.id)).reduce((n,g)=>n+Math.max(0,g.required-g.earned),0);
           return remaining-(courses.get(code)?.credits??0)<reserved;
-        }))continue;
+        })) { placementBlockers.set(code,['แผนกำลังเก็บหน่วยกิตส่วนนี้ไว้สำหรับภาคฤดูร้อนที่เปิดใช้']); continue; }
         const bundle = coreqBundle(code);
-        if (!bundle.length || bundle.some(c => !courses.has(c) || !fitsOffering(c) || regional && !regional.has(c))) continue;
+        if (!bundle.length) continue;
+        const unavailable = bundle.filter(c => !courses.has(c) || !fitsOffering(c) || regional && !regional.has(c));
+        if (unavailable.length) {
+          placementBlockers.set(code, unavailable.map(c => !courses.has(c) ? `${c}: ยังไม่มีข้อมูลรายวิชาที่ตรวจสอบแล้ว` : regional && !regional.has(c) ? `${c}: ไม่มีในรายวิชาส่วนภูมิภาคที่ตรวจสอบแล้ว` : summerOnly.has(c) && kind !== 'S' ? `${c}: หลักสูตรกำหนดให้เรียนภาคฤดูร้อน${!input.summers ? ' แต่ยังไม่ได้เปิดใช้ภาคฤดูร้อน' : ''}` : recommendedSummer.has(c) && input.summers && kind !== 'S' ? `${c}: แผนกำลังเก็บวิชานี้ไว้สำหรับภาคฤดูร้อนที่เปิดใช้` : `${c}: ไม่มีในรายวิชาที่เปิดสอนของภาคเรียน ${term}`));
+          continue;
+        }
         const bundleCredits = creditsOf(bundle,courses);
-        if (load+bundleCredits > cap) continue;
+        if (load+bundleCredits > cap) { placementBlockers.set(code,[`วิชานี้พร้อมวิชาที่ต้องเรียนร่วมกันใช้ ${bundleCredits} หน่วยกิต แต่ภาคเรียน ${term} เหลือ ${Math.max(0,cap-load)} จากเพดาน ${cap} หน่วยกิต`]); continue; }
         const localExams = new Set<string>(); let noClash = true;
         for (const c of bundle) { if (!examFits(c,localExams)) noClash = false; if (published?.exams[c]) localExams.add(published.exams[c]); }
-        if (!noClash) continue;
+        if (!noClash) { placementBlockers.set(code,[`เวลาสอบชนกับวิชาอื่นในภาคเรียน ${term}`]); continue; }
         const ctx = {...context(),concurrent:new Set([...chosen,...bundle]),registered:new Set([...registered,...chosen,...bundle])};
         const checks = bundle.map(c => checkEligibility(c,resolved.rules,ctx,term));
-        if (checks.some(c => !c.eligible)) continue;
+        if (checks.some(c => !c.eligible)) { placementBlockers.set(code,[...new Set(checks.flatMap(c=>c.reasons))]); continue; }
+        placementBlockers.delete(code);
         for (let j=0;j<bundle.length;j++) {
           const c=bundle[j], course=courses.get(c)!;
           const progressGroup = status.groups.find(g => !g.complete && g.allowed.includes(c));
@@ -273,20 +287,148 @@ export function buildCurriculumTrail(input: CurriculumInput) {
     }
     return true;
   };
-  for (const code of after.unallocated) {
-    if (protectedCourses.has(code) || !terms.some(t => t.items.some(i => i.code === code)) || !canRemove(code)) continue;
-    const reduced = new Set(done); reduced.delete(code);
-    const allocation = allocate(resolved,reduced,courses,regional);
-    if (allocation.groups.some(g => {
-      const before = after.groups.find(previous => previous.id === g.id)!;
-      return g.earned < before.earned || g.remainingCourses > before.remainingCourses || before.complete && !g.complete;
-    })) continue;
-    for (const planned of terms) {
-      planned.items = planned.items.filter(item => item.code !== code);
-      planned.credits = planned.items.reduce((total,item) => total + item.credits,0);
+  const pruneUnallocated = () => {
+    let changed: boolean;
+    do {
+      changed=false;
+      for (const code of after.unallocated) {
+        if (protectedCourses.has(code) || !terms.some(t => t.items.some(i => i.code === code)) || !canRemove(code)) continue;
+        const reduced = new Set(done); reduced.delete(code);
+        const allocation = allocate(resolved,reduced,courses,regional);
+        if (allocation.groups.some(g => {
+          const before = after.groups.find(previous => previous.id === g.id)!;
+          return g.earned < before.earned || g.remainingCourses > before.remainingCourses || before.complete && !g.complete;
+        })) continue;
+        for (const planned of terms) {
+          planned.items = planned.items.filter(item => item.code !== code);
+          planned.credits = planned.items.reduce((total,item) => total + item.credits,0);
+        }
+        done.delete(code); registered.delete(code); after = allocation; changed=true;
+      }
+    } while(changed);
+  };
+  pruneUnallocated();
+  // Greedy whole-course choices can cover an 18-credit pool with 19 credits,
+  // even though no single course is redundant. Search small replacements among
+  // automatic electives, then replay the complete timetable before accepting.
+  // Real results, registrations and explicit preferences are never exchanged.
+  let replacementBudget = 1800;
+  const noProgressLost = (allocation: typeof after) => allocation.groups.every(g => {
+    const before = after.groups.find(previous => previous.id === g.id)!;
+    return g.earned >= before.earned && g.remainingCourses <= before.remainingCourses && (!before.complete || g.complete);
+  });
+  const offeringFits = (code: string, planned: typeof terms[number]): boolean => {
+    if (input.published?.term === planned.term) return input.published.offered.includes(code);
+    if (summerPlacement.has(code)) return planned.kind === 'S';
+    return planned.kind !== 'S' || recommendedSummer.has(code) || Object.keys(summerPools).some(parent => expected.groups.some(g => inGroup(parent,g.id) && g.allowed.includes(code))) ||
+      (input.history[code] ?? []).some(t => parseTerm(t).kind === 'S') || resolved.rules.some(r => r.code === code && r.offeredTerms?.includes('S'));
+  };
+  const replay = (proposed: typeof terms, added: Set<string>): boolean => {
+    const completed = new Set([...passed,...(input.firstTerm === input.currentTerm ? [] : current)]);
+    const registrations = new Set([...input.registered,...completed]);
+    for (const planned of proposed) {
+      if (termIndex(planned.term) > termIndex(input.currentTerm)) for (const code of current) { completed.add(code); registrations.add(code); }
+      const concurrent = new Set([...(planned.term === input.currentTerm ? current : []),...planned.items.flatMap(i=>i.code?[i.code]:[])]);
+      if (creditsOf(concurrent,courses) > planned.max) return false;
+      const published = input.published?.term === planned.term ? input.published : undefined;
+      const exams = new Set<string>();
+      for (const code of concurrent) {
+        const exam = published?.exams[code];
+        if (exam && exams.has(exam)) return false;
+        if (exam) exams.add(exam);
+      }
+      const context: RuleContext = {passed:completed,concurrent,registered:new Set([...registrations,...concurrent]),approvals,courses,resolved,future:planned.term!==input.currentTerm};
+      for (const code of current) if (planned.term===input.currentTerm && !checkEligibility(code,resolved.rules,context,planned.term).eligible) return false;
+      for (const item of planned.items) {
+        if (!item.code || completed.has(item.code) || !offeringFits(item.code,planned) || regional && !regional.has(item.code)) return false;
+        const check = checkEligibility(item.code,resolved.rules,context,planned.term);
+        if (!check.eligible || !added.has(item.code) && check.conditions.some(c=>!item.conditions?.includes(c))) return false;
+        if (added.has(item.code)) item.conditions = check.conditions;
+      }
+      for (const code of concurrent) { completed.add(code); registrations.add(code); }
     }
-    done.delete(code); registered.delete(code); after = allocation;
+    return true;
+  };
+  const tryReplacement = (removed: string[], added: string[], group: typeof after.groups[number]): boolean => {
+    if (--replacementBudget < 0) return false;
+    const removedSet = new Set(removed), addedSet = new Set(added);
+    const nextDone = new Set([...done].filter(c=>!removedSet.has(c)).concat(added));
+    const allocation = allocate(resolved,nextDone,courses,regional);
+    if (!noProgressLost(allocation)) return false;
+    const proposed = terms.map(t=>({...t,items:t.items.filter(i=>!i.code||!removedSet.has(i.code)).map(i=>({...i}))}));
+    const place = (index: number): boolean => {
+      if (index===added.length) return --replacementBudget>=0 && replay(proposed,addedSet);
+      const code=added[index],course=courses.get(code)!;
+      for (const planned of proposed) {
+        const currentCredits=planned.term===input.currentTerm?creditsOf(current,courses):0;
+        if (currentCredits+planned.items.reduce((n,i)=>n+i.credits,0)+course.credits>planned.max || !offeringFits(code,planned)) continue;
+        const history=input.history[code]??[];
+        planned.items.push({type:'choice',code,credits:course.credits,category:group.category,label:group.name_th,requirementId:group.id,conditions:[],alternatives:[],offered:history.length?history.filter(t=>parseTerm(t).kind===planned.kind).length:null,of:recorded[planned.kind],confirmed:input.published?.term===planned.term});
+        if (place(index+1)) return true;
+        planned.items.pop();
+        if (replacementBudget<0) return false;
+      }
+      return false;
+    };
+    if (!place(0)) return false;
+    proposed.forEach(t=>{t.credits=t.items.reduce((n,i)=>n+i.credits,0);});
+    terms.splice(0,terms.length,...proposed);
+    removed.forEach(code=>{done.delete(code);registered.delete(code);});
+    added.forEach(code=>{done.add(code);registered.add(code);});
+    after=allocation;
+    return true;
+  };
+  if (after.complete) for (let round=0;round<8 && replacementBudget>0;round++) {
+    let improved=false;
+    for (const group of after.groups.filter(g=>resolved.leaves.find(r=>r.id===g.id)?.kind!=='required')) {
+      // An optional course may bring extra prerequisite/co-requisite credits.
+      // Consider that dependency bundle together; compulsory dependencies remain
+      // protected by the full replay and requirement allocation below.
+      const dependencies=new Set<string>();
+      const collectDependencies=(code:string)=>{
+        if(dependencies.has(code))return;
+        dependencies.add(code);
+        for(const rule of resolved.rules.filter(r=>r.code===code))for(const c of [...referenced(rule.prerequisite),...referenced(rule.corequisite)])if(done.has(c))collectDependencies(c);
+      };
+      group.codes.forEach(collectDependencies);
+      const extras=after.unallocated.filter(c=>dependencies.has(c)&&!protectedCourses.has(c));
+      const effectiveCredits=group.allocatedCredits+creditsOf(extras,courses);
+      if(effectiveCredits<=group.required)continue;
+      const removable=[...group.codes,...extras].filter(c=>!protectedCourses.has(c)&&courses.get(c)!.credits>0&&terms.some(t=>t.items.some(i=>i.code===c)))
+        .sort((a,b)=>courses.get(a)!.credits-courses.get(b)!.credits||a.localeCompare(b));
+      const alternatives=group.allowed.filter(c=>!done.has(c)&&courses.get(c)!.credits>0&&(!regional||regional.has(c))&&terms.some(t=>offeringFits(c,t)&&checkEligibility(c,resolved.rules,{passed:done,concurrent:new Set([c]),registered,approvals,courses,resolved,future:true},t.term).eligible))
+        .sort((a,b)=>rankOf(a,group.id)-rankOf(b,group.id)||(group.category==='FREE'?freeRank(a)-freeRank(b):0)||a.localeCompare(b));
+      const exchange = (removed: string[]): boolean => {
+        const removedCredits=creditsOf(removed,courses), minimum=Math.max(0,group.required-effectiveCredits+removedCredits);
+        if (minimum===0 && tryReplacement(removed,[],group)) return true;
+        const combinations = (start:number,left:number,chosen:string[]):boolean => {
+          if(--replacementBudget<0)return false;
+          if (left===0) return chosen.length>0 && tryReplacement(removed,chosen,group);
+          if (chosen.length===3 || replacementBudget<0) return false;
+          for(let i=start;i<alternatives.length;i++){
+            const code=alternatives[i],credit=courses.get(code)!.credits;
+            if(credit<=left && combinations(i+1,left-credit,[...chosen,code]))return true;
+            if(replacementBudget<0)return false;
+          }
+          return false;
+        };
+        for(let credits=Math.max(1,minimum);credits<removedCredits;credits++)if(combinations(0,credits,[]))return true;
+        return false;
+      };
+      const removals = (start:number,count:number,chosen:string[]):boolean => {
+        if(count===0)return exchange(chosen);
+        if(--replacementBudget<0)return false;
+        for(let i=start;i<=removable.length-count;i++)if(removals(i+1,count-1,[...chosen,removable[i]]))return true;
+        return false;
+      };
+      for(let count=1;count<=Math.min(4,removable.length);count++)if(removals(0,count,[])){improved=true;break;}
+      if(improved||replacementBudget<0)break;
+    }
+    if(!improved)break;
   }
+  // A replacement can move another already-planned course into a different
+  // pool and expose a formerly allocated spare course. Recheck those too.
+  pruneUnallocated();
   for (let i=terms.length-1;i>=0;i--) if (!terms[i].items.length) terms.splice(i,1);
   // Pool allocations may change as the plan grows; show the final role of each
   // retained course, including necessary preparation outside the degree total.
@@ -305,13 +447,34 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   }
   const finishTerm = after.complete ? (terms.at(-1)?.term ?? input.currentTerm) : null;
   const finalContext:RuleContext={passed:done,concurrent:new Set(),registered,approvals,courses,resolved,future:true};
-  const unplaced=after.groups.filter(g=>!g.complete).map(g=>({code:g.missingCodes.length===1?g.missingCodes[0]:null,category:g.category,requirementId:g.id,label:g.name_th,reason:resolved.pending.some(r=>r.id===g.id)?'CHOOSE_REQUIREMENT':'ELIGIBILITY_OR_OFFERING',details:[...new Set(g.missingCodes.flatMap(c=>checkEligibility(c,resolved.rules,finalContext,term).reasons))]}));
+  const unplaced=after.groups.filter(g=>!g.complete).map(g=>{
+    const pending=resolved.pending.some(r=>r.id===g.id);
+    const candidates=(g.missingCodes.length?g.missingCodes:g.allowed).filter(c=>!done.has(c));
+    const details=pending?[`เลือก ${g.name_th} ก่อน จึงจะจัดรายวิชาในกลุ่มนี้ได้`]:candidates.flatMap(code=>{
+      const reasons=placementBlockers.get(code)??checkEligibility(code,resolved.rules,finalContext,term).reasons;
+      return reasons.map(reason=>reason.startsWith(`${code}:`)?reason:`${code}: ${reason}`);
+    });
+    if(!details.length){
+      const source=resolved.leaves.find(r=>r.id===g.id);
+      const unknown=(source?.codes??[]).filter(code=>!courses.has(code));
+      if(unknown.length)details.push(`ยังไม่มีข้อมูลรายวิชาที่ตรวจสอบแล้ว: ${unknown.join(', ')}`);
+      else if(source?.maxCourses!==undefined&&g.codes.length>=source.maxCourses)details.push(`ครบเพดาน ${source.maxCourses} วิชาในกลุ่มนี้แล้ว แต่ยังขาด ${Math.max(0,g.required-g.earned)} หน่วยกิต ต้องปรับชุดวิชาที่เลือก`);
+      else if(!candidates.length)details.push(`ยังขาด ${Math.max(0,g.required-g.earned)} หน่วยกิต แต่ไม่มีวิชาที่เหลือในกลุ่มนี้ซึ่งใช้กับศูนย์การศึกษาที่เลือกได้`);
+      else details.push(`ยังจัดวิชาที่เหลือในกลุ่มนี้ไม่ได้ภายใน 48 ภาคเรียน ตามเงื่อนไขรายวิชาและเพดาน ${max} หน่วยกิต: ${candidates.slice(0,6).join(', ')}`);
+    }
+    return {code:g.missingCodes.length===1?g.missingCodes[0]:null,category:g.category,requirementId:g.id,label:g.name_th,reason:pending?'CHOOSE_REQUIREMENT':'ELIGIBILITY_OR_OFFERING',details:[...new Set(details)].slice(0,8)};
+  });
   return {
     achievable: !!finishTerm && termIndex(finishTerm)<=termIndex(input.targetTerm),finishTerm,earliestTerm:finishTerm,target:input.targetTerm,
     credits:{total:actual.groups.reduce((n,g)=>n+g.required,0),done:actual.credits,thisTerm:Math.max(0,expected.credits-actual.credits),left:expected.remaining},
     pace:max,terms,unplaced,recorded,
     conditional:[...conditional],extraCourses:[...supplementary],groups:actual.groups,choices:resolved.choices,
     unallocatedPassed:actual.unallocated,requirementsComplete:actual.complete,
-    mandatorySummer: summerOnly.size>0||Object.keys(summerPools).length>0,
+    mandatorySummer: expected.groups.some(g=>{
+      if(g.complete)return false;
+      const onlySummer=(code:string)=>summerOnly.has(code)||resolved.rules.some(r=>r.code===code&&r.offeredTerms?.length===1&&r.offeredTerms[0]==='S');
+      const remaining=g.allowed.filter(c=>!passed.has(c)&&!current.has(c));
+      return g.missingCodes.length?g.missingCodes.some(onlySummer):remaining.length>0&&remaining.every(onlySummer);
+    }),
   };
 }

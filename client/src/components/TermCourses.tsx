@@ -23,11 +23,13 @@ import { RU_LINKS } from "../ruLinks.ts";
 import { formatDate } from "../format.ts";
 
 type Option = {
-  code: string; name_th: string; name_en: string | null; category: string; classes: string | null; note?: string | null;
+  code: string; name_th: string; name_en: string | null; category: string | null; group_id?: string | null; classes: string | null; note?: string | null; offering_status?: "listed" | "not_listed";
   // The final as the registrar prints it, and whether it can be taken early by e-Testing (server/src/termExams.ts).
   exam_date: string | null; exam_slot: "A" | "B" | null; exam_note: string | null; etesting: boolean; etesting_essay?: boolean;
 };
-type Data = { term: string; chosen: string[]; options: Option[]; windows: ExamWindows };
+type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
+type Data = { term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; windows: ExamWindows };
+type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
 
@@ -360,19 +362,24 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const groups = useMemo(() => {
+  const groups = useMemo<PickerGroup[]>(() => {
     const q = query.trim().toLowerCase();
     const list = (data?.options ?? []).filter(
       (o) =>
         (!onlyPicked || picked.has(o.code)) &&
         (!q || o.code.toLowerCase().includes(q) || o.name_th.toLowerCase().includes(q) || (o.name_en ?? "").toLowerCase().includes(q)),
     );
-    // The trail's courses come first, as their own group, and are not repeated below.
+    if (data?.groups) {
+      const own = data.groups.map(group => ({ ...group, items: list.filter(o => o.group_id === group.id) }));
+      const outside = list.filter(o => !data.groups!.some(group => group.id === o.group_id));
+      return [...own, { id: "OTHER", category: "OTHER", items: outside }].filter(group => group.items.length > 0);
+    }
+    // Legacy degrees retain their existing group layout.
     const fromTrail = list.filter((o) => suggested.includes(o.code));
     const rest = list.filter((o) => !suggested.includes(o.code));
-    const known = CATEGORIES.map((c) => ({ category: c, items: rest.filter((o) => o.category === c) }));
-    const other = rest.filter((o) => !CATEGORIES.includes(o.category));
-    return [{ category: "TRAIL", items: fromTrail }, ...known, { category: "OTHER", items: other }].filter((g) => g.items.length > 0);
+    const known = CATEGORIES.map((c) => ({ id: c, category: c, items: rest.filter((o) => o.category === c) }));
+    const other = rest.filter((o) => !CATEGORIES.includes(o.category ?? ""));
+    return [{ id: "TRAIL", category: "TRAIL", items: fromTrail }, ...known, { id: "OTHER", category: "OTHER", items: other }].filter((g) => g.items.length > 0);
   }, [data, query, onlyPicked, picked, suggested]);
 
   function toggle(code: string) {
@@ -473,7 +480,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
           {data && groups.length === 0 && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("tc.none")}</p>}
           {groups.map((g) => (
-            <section key={g.category} className="mb-2">
+            <section key={g.id} className="mb-2">
               {g.category === "TRAIL" ? (
                 <div className="sticky top-0 z-10 px-2 py-1.5 flex items-center gap-2 flex-wrap" style={{ backgroundColor: "var(--bg-surface)" }}>
                   <h3 className="text-xs font-semibold flex items-center gap-1.5" style={{ color: "var(--accent-text)" }}>
@@ -494,7 +501,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                 </div>
               ) : (
                 <h3 className="sticky top-0 px-2 py-1.5 text-xs font-semibold" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-tertiary)" }}>
-                  {g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {g.items.length}
+                  {g.name_th ? lang === "en" && g.name_en ? g.name_en : g.name_th : g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {g.items.length}
                 </h3>
               )}
               <ul className="pick-list">
@@ -522,6 +529,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                           <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                             <CourseChip code={o.code} className="mr-1.5" />
                             {lang === "en" && o.name_en ? o.name_en : o.name_th}
+                            {data?.groups && suggested.includes(o.code) && <span className="block text-xs mt-1" style={{ color: "var(--accent-text)" }}>{t("tc.fromTrail")}</span>}
                           </span>
                           <span className="block text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
                             {when(o.classes)}
@@ -534,6 +542,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                           </span>
                           {/* The registrar's own note on who may register, as printed. */}
                           {worthShowing(o.note) && <span className="block text-xs mt-0.5 whitespace-pre-line" style={{ color: "var(--text-secondary)" }}>{o.note}</span>}
+                          {o.offering_status === "not_listed" && <span className="block text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "วิชาที่บันทึกไว้เดิม ยังไม่อยู่ในประกาศเปิดสอนของส่วนที่เลือกในเทอมนี้" : "Previously saved course; not listed for this campus and term."}</span>}
                         </span>
                       </button>
                     </li>

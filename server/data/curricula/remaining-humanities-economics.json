@@ -667,7 +667,7 @@
     {
       "id": "economics",
       "facultyId": "fac-eco",
-      "facultyName_th": "เศรษฐศาสตร์",
+      "facultyName_th": "คณะเศรษฐศาสตร์",
       "facultyName_en": "Economics",
       "name_th": "เศรษฐศาสตร์",
       "name_en": "Economics",
@@ -961,8 +961,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาพื้นฐานวิชาชีพเศรษฐศาสตร์",
+              "name_en": "Economics professional foundations",
               "credits": 39,
               "kind": "required",
               "category": "CORE",
@@ -1007,8 +1007,8 @@
               "children": [
                 {
                   "id": "specialisation-required",
-                  "name_th": "วิชาบังคับ",
-                  "name_en": "Required courses",
+                  "name_th": "วิชาบังคับเศรษฐศาสตร์ทฤษฎีและเชิงปริมาณ",
+                  "name_en": "Required Theoretical and Quantitative Economics",
                   "credits": 9,
                   "kind": "required",
                   "category": "MAJOR_REQ",
@@ -2993,8 +2993,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาพื้นฐานวิชาชีพเศรษฐศาสตร์",
+              "name_en": "Economics professional foundations",
               "credits": 39,
               "kind": "required",
               "category": "CORE",
@@ -3039,8 +3039,8 @@
               "children": [
                 {
                   "id": "specialisation-required",
-                  "name_th": "วิชาบังคับ",
-                  "name_en": "Required courses",
+                  "name_th": "วิชาบังคับเศรษฐศาสตร์ธุรกิจและอุตสาหกรรม",
+                  "name_en": "Required Business and Industrial Economics",
                   "credits": 9,
                   "kind": "required",
                   "category": "MAJOR_REQ",
@@ -5025,8 +5025,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาพื้นฐานวิชาชีพเศรษฐศาสตร์",
+              "name_en": "Economics professional foundations",
               "credits": 39,
               "kind": "required",
               "category": "CORE",
@@ -5071,8 +5071,8 @@
               "children": [
                 {
                   "id": "specialisation-required",
-                  "name_th": "วิชาบังคับ",
-                  "name_en": "Required courses",
+                  "name_th": "วิชาบังคับเศรษฐศาสตร์การเงินและการบริหารความเสี่ยง",
+                  "name_en": "Required Monetary Economics and Risk Management",
                   "credits": 9,
                   "kind": "required",
                   "category": "MAJOR_REQ",
@@ -7057,8 +7057,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาพื้นฐานวิชาชีพเศรษฐศาสตร์",
+              "name_en": "Economics professional foundations",
               "credits": 39,
               "kind": "required",
               "category": "CORE",
@@ -7103,8 +7103,8 @@
               "children": [
                 {
                   "id": "specialisation-required",
-                  "name_th": "วิชาบังคับ",
-                  "name_en": "Required courses",
+                  "name_th": "วิชาบังคับเศรษฐศาสตร์การคลังและการพัฒนา",
+                  "name_en": "Required Public Finance and Economic Development",
                   "credits": 6,
                   "kind": "required",
                   "category": "MAJOR_REQ",
@@ -9089,8 +9089,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาพื้นฐานวิชาชีพเศรษฐศาสตร์",
+              "name_en": "Economics professional foundations",
               "credits": 39,
               "kind": "required",
               "category": "CORE",
@@ -9136,8 +9136,8 @@
               "children": [
                 {
                   "id": "specialisation-required",
-                  "name_th": "วิชาบังคับ",
-                  "name_en": "Required courses",
+                  "name_th": "วิชาบังคับเศรษฐศาสตร์ระหว่างประเทศและโลกาภิวัตน์ศึกษา",
+                  "name_en": "Required International Economics and Globalization Studies",
                   "credits": 9,
                   "kind": "required",
                   "category": "MAJOR_REQ",
@@ -11124,8 +11124,8 @@
             },
             {
               "id": "core",
-              "name_th": "วิชาบังคับ",
-              "name_en": "Required courses",
+              "name_th": "วิชาพื้นฐานวิชาชีพเศรษฐศาสตร์",
+              "name_en": "Economics professional foundations",
               "credits": 39,
               "kind": "required",
               "category": "CORE",
@@ -11170,8 +11170,8 @@
               "children": [
                 {
                   "id": "specialisation-required",
-                  "name_th": "วิชาบังคับ",
-                  "name_en": "Required courses",
+                  "name_th": "วิชาบังคับเศรษฐศาสตร์การเกษตร",
+                  "name_en": "Required Agricultural Economics",
                   "credits": 9,
                   "kind": "required",
                   "category": "MAJOR_REQ",

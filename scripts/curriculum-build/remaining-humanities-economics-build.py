@@ -6,6 +6,7 @@ is not treated as prerequisite equivalence. Existing bundles are read-only.
 """
 from pathlib import Path
 import copy, hashlib, json, os, re
+from display_labels import apply_display_labels
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'server/data/curricula'
@@ -184,6 +185,7 @@ for p in bundle['programmes']:
         validation.append({'programme': p['id'], 'track': t['id'], 'total': p['totalCredits'], 'explicitCourseReferences': len(refs), 'allExplicitCoursesPresent': True, 'degreeRequirementAndPlanSumsMatch': True})
 
 DOCS.mkdir(parents=True, exist_ok=True)
+apply_display_labels(bundle)
 (DATA / 'remaining-humanities-economics.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n')
 (DOCS / 'humanities-economics-build-validation.json').write_text(json.dumps(validation, ensure_ascii=False, indent=2) + '\n')
 print(json.dumps({'programmes': 2, 'tracks': 7, 'validation': validation}, ensure_ascii=False))

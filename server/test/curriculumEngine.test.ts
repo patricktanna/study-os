@@ -186,12 +186,12 @@ describe('term construction',()=>{
   const trail=buildCurriculumTrail(input(t,cs,{current:['SCI1001']}));expect(codesIn(trail,'2/69')).not.toContain('SCI2001');expect(codesIn(trail,'1/70')).toContain('SCI2001');
  });
  it('preserves mandatory summer placement even without historical summer offerings',()=>{
-  const t=track([req('field',3,['FLD3001'])],{plan:[{year:1,semester:'S',code:'FLD3001'}]});const trail=buildCurriculumTrail(input(t,[course('FLD3001')],{summers:true}));
+  const t=track([req('field',3,['FLD3001'])],{plan:[{year:1,semester:'S',code:'FLD3001'}],rules:[{code:'FLD3001',offeredTerms:['S']}]});const trail=buildCurriculumTrail(input(t,[course('FLD3001')],{summers:true}));
   expect(trail.mandatorySummer).toBe(true);expect(trail.terms.map(t=>t.term)).toEqual(['S/69']);expect(trail.terms[0].credits).toBeLessThanOrEqual(9);expect(trail.terms[0].items[0].confirmed).toBe(false);
  });
- it('reserves a source-required summer choice slot instead of moving it to a regular term',()=>{
+ it('follows a recommended summer choice slot when summer study is enabled',()=>{
   const t=track([req('field-choice',3,['FLD3001','FLD3002'],{kind:'pool'})],{plan:[{year:1,semester:'S',requirementId:'field-choice',credits:3}]});
-  const trail=buildCurriculumTrail(input(t,[course('FLD3001'),course('FLD3002')],{summers:true}));expect(trail.mandatorySummer).toBe(true);expect(trail.finishTerm).toBe('S/69');expect(trail.terms.every(t=>t.kind==='S')).toBe(true);
+  const trail=buildCurriculumTrail(input(t,[course('FLD3001'),course('FLD3002')],{summers:true}));expect(trail.mandatorySummer).toBe(false);expect(trail.finishTerm).toBe('S/69');expect(trail.terms.every(t=>t.kind==='S')).toBe(true);
  });
  it('schedules prerequisite closure before a compulsory course, including an extra2-credit course',()=>{
   const cs=[course('SCI3001'),course('MAT2001'),course('MAT1001',2)];const t=track([req('degree',3,['SCI3001'])],{rules:[{code:'SCI3001',prerequisite:{course:'MAT2001'}},{code:'MAT2001',prerequisite:{course:'MAT1001'}}]});

@@ -7630,16 +7630,15 @@
             },
             {
               "code": "COS3110",
-              "offeredTerms": [
-                "S"
-              ],
               "source": {
-                "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+                "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
                 "pages": [
-                  10,
-                  54
+                  37
                 ],
-                "note": "Compulsory non-credit internship; recommended summer after year 3."
+                "note": "1/2569 regular-term offering; at least 100 accumulated credits. Guide pp10/54 recommends summer after year 3 and requires the zero-credit internship; it does not prohibit regular-term registration."
+              },
+              "prerequisite": {
+                "earnedCredits": 100
               }
             },
             {
@@ -8455,10 +8454,7 @@
                 "pages": [
                   59
                 ]
-              },
-              "offeredTerms": [
-                "S"
-              ]
+              }
             },
             {
               "code": "MTT3401",
@@ -21965,6 +21961,19 @@
         "pages": [
           29
         ]
+      }
+    },
+    {
+      "code": "COS3110",
+      "prerequisite": {
+        "earnedCredits": 100
+      },
+      "source": {
+        "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+        "pages": [
+          37
+        ],
+        "note": "1/2569 regular-term offering; at least 100 accumulated credits. Guide pp10/54 recommends summer after year 3 and requires the zero-credit internship; it does not prohibit regular-term registration."
       }
     }
   ]

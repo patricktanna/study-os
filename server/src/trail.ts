@@ -91,6 +91,8 @@ export type TrailInput = {
   summers: boolean;
   /** The student's own ceiling per regular term, if lower than the university's. */
   maxPerTerm?: number;
+  /** Gentle default pacing; false after the student saves a credit-limit choice. */
+  paceToTarget?: boolean;
 };
 
 export type TrailItem = {
@@ -283,7 +285,7 @@ export function buildTrail(input: TrailInput): Trail {
   const meets = (r: { terms: TrailTerm[]; unplaced: Unit[] }) =>
     r.unplaced.length === 0 && (r.terms.length === 0 || termIndex(finishOf(r)!) <= termIndex(input.targetTerm));
   let chosen = fastest, pace = regularLimit;
-  if (meets(fastest)) {
+  if (input.paceToTarget !== false && meets(fastest)) {
     for (let cap = 9; cap <= regularLimit; cap += 3) {
       const r = best(cap);
       if (meets(r)) { chosen = r; pace = cap; break; }

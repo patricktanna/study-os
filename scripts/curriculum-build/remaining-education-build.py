@@ -32,7 +32,7 @@ def corrected(code, th, en, credits, pages, url=URL):
 # Football's formerly blank credit is now corroborated in the CURRENT first-term register.
 corrected('GAS2701','ฟุตบอล 1','Football 1',2,[80],MR1)
 # The consolidated ZIP accidentally read the title's numeral as this course's credit.
-corrected('GAS2621','ยิมนาสติก 1','Gymnastic 1',2,[83])
+corrected('GAS2621','ยิมนาสติก','Gymnastic 1',2,[83])
 corrected('KSM2206','การบริหารจัดการกีฬา','Sport Management',3,[82])
 corrected('KSM3200','การจัดองค์การกีฬา','Management of Sport Organization',3,[82])
 def R(id, th, en, category, credits, kind, pages, **kw):

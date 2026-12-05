@@ -2,6 +2,7 @@ import os
 """Build audited source-defined curricula; extraction is reproducible, never writes the database."""
 from pathlib import Path
 import re,json,csv,copy,hashlib
+from display_labels import apply_display_labels
 ROOT=Path(__file__).resolve().parents[2]
 ZIP=Path(os.environ.get('RU_SOURCE_ROOT', str(Path.home()/'Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค')))/'ส่วนกลาง'
 AUDIT=ROOT/'docs/research'
@@ -348,5 +349,6 @@ for p in BUNDLE['programmes']:
    if p['id']=='law' and r['id']=='elective-plan':
     fr=next(x for x in r['children'] if x['id']=='free');fr['filter']['credits']=[3];fr['minCourses']=2;fr['maxCourses']=2
 for m in BUNDLE['minors']:m.pop('rules',None)
+apply_display_labels(BUNDLE)
 OUT=ROOT/'server/data/curricula/humanities-other.json';OUT.write_text(json.dumps(BUNDLE,ensure_ascii=False,indent=2)+'\n')
 print('Wrote',OUT,len(BUNDLE['programmes']),'programmes',len(BUNDLE['minors']),'minors')

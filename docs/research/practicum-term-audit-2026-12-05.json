@@ -1,0 +1,172 @@
+{
+  "audited_at": "2026-12-05",
+  "scope": "Distinguish summer recommendations from formal registration or fieldwork requirements for COS3110, MTT3901 and ENV3901.",
+  "sources": [
+    {
+      "id": "science-guide-2569",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "cohort": 2569,
+      "local_cache": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "pdf_pages": 103,
+      "method": "Read extracted text and visually inspected complete rendered pages 10,11,59,74. Page54 course row also checked in extracted source.",
+      "images": [
+        "/private/tmp/ru-summer-rule-audit/science-10.png",
+        "/private/tmp/ru-summer-rule-audit/science-11.png",
+        "/private/tmp/ru-summer-rule-audit/science-59.png",
+        "/private/tmp/ru-summer-rule-audit/science-74.png"
+      ]
+    },
+    {
+      "id": "mr30-1-2569",
+      "url": "https://www.ru.ac.th/th/images/Mr30/1772764837.pdf",
+      "term": "1/2569",
+      "document_date": "2026-02-27",
+      "local_cache": "/private/tmp/remaining-programmes-2026-12-04/mr30-169.pdf",
+      "sha256": "a7668a90f7e556554aa3ae9df3294dbbccb3ff6ceaa2f131f89c37798e3256b0",
+      "pdf_pages": 174,
+      "method": "Read extracted text and visually inspected complete rendered pages37 and131; official term index previously verified.",
+      "images": [
+        "/private/tmp/ru-summer-rule-audit/mr30-37.png",
+        "/private/tmp/ru-summer-rule-audit/mr30-131.png"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "code": "COS3110",
+      "guide_pages": [
+        10,
+        54
+      ],
+      "guide_printed_pages": [
+        362,
+        406
+      ],
+      "guide_evidence_th": "นักศึกษาฝึกงานในช่วงฤดูร้อนปีที่ 3",
+      "guide_context": "Footnote to recommended Computer Science semester plan; required internship row on page54 is zero credits.",
+      "registrar_pages": [
+        37
+      ],
+      "registrar_evidence_th": "สำหรับนักศึกษาที่มีหน่วยกิตสะสม อย่างน้อย 100 หน่วยกิต",
+      "registrar_contact": "CONTACT INSTRUCTOR",
+      "credits": 0,
+      "conclusion": "A regular-term offering is explicitly listed, so summer-only registration cannot be inferred from the recommended plan. Require at least100 earned credits.",
+      "changes": [
+        "Remove offeredTerms:[S] from programme rule.",
+        "Add prerequisite earnedCredits:100 to programme and global course rules.",
+        "Retain compulsory zero-credit internship and recommended summer plan entry."
+      ],
+      "not_inferred": [
+        "CONTACT INSTRUCTOR is not labelled CI; no self-confirmed consent/waiver was invented."
+      ]
+    },
+    {
+      "code": "MTT3901",
+      "guide_pages": [
+        11,
+        58,
+        59
+      ],
+      "guide_printed_pages": [
+        363,
+        410,
+        411
+      ],
+      "guide_evidence": "Recommended plan places the course in summer; formal prerequisite table says MTT3901 CI only.",
+      "registrar_pages": [
+        131
+      ],
+      "registrar_evidence": "MTT3901 (1), (MY390) MATERIALS INDUSTRIAL TRAINING, CI; M0930-1630, KMB513, ATTAPON.",
+      "credits": 1,
+      "conclusion": "A regular-term offering disproves the inferred summer-only registration rule.",
+      "changes": [
+        "Remove offeredTerms:[S] only; preserve instructor consent and all other rule fields.",
+        "Retain the compulsory one-credit internship and recommended summer plan entry."
+      ]
+    },
+    {
+      "code": "ENV3901",
+      "guide_pages": [
+        15,
+        74
+      ],
+      "guide_printed_pages": [
+        367,
+        426
+      ],
+      "guide_evidence_th": "ฝึกงานในสถานประกอบการที่เกี่ยวข้องกับสาขาวิชาวิทยาศาสตร์สิ่งแวดล้อมในภาคเรียนฤดูร้อน ไม่น้อยกว่า 150 ชั่วโมง",
+      "guide_context": "Formal curriculum section4, fieldwork experience, independently of recommended plan.",
+      "credits": 1,
+      "conclusion": "Formal curriculum requires fieldwork during summer for at least150 hours. Keep the summer placement constraint. This is a fieldwork-timing requirement, not proof that registration outside summer is forbidden.",
+      "changes": [],
+      "registrar_check": "No ENV3901 occurrence found in cached174-page 1/2569 MR30."
+    }
+  ],
+  "implementation": {
+    "generator": "scripts/curriculum-build/science-build.py",
+    "bundle": "server/data/curricula/science.json",
+    "migration": "server/migrations/076_registrar_practicum_terms.sql",
+    "test": "server/test/practicumTerms.test.ts",
+    "migration_scope": "Only matching course objects from the verified guide/registrar sources in curriculum_programs, curriculum_minors and curriculum_global_rules; all other fields and sources are preserved. A global100-credit prerequisite prevents free/minor uses from bypassing COS3110 eligibility.",
+    "historical_migrations_rewritten": false,
+    "offerings_or_calendar_tables_changed": false,
+    "generator_order_note": "Existing generator closure iterates sets. The checked bundle preserves baseline rule-array order; generated rule content is compared by code, not random array position."
+  },
+  "validation": {
+    "test_files": [
+      "server/test/practicumTerms.test.ts",
+      "server/test/curriculumImport.test.ts"
+    ],
+    "tests_passed": 14,
+    "server_typecheck": "passed",
+    "checks": [
+      "Computer Science and Materials exact degree completion without summers at18,21,22 credits",
+      "COS3110 threshold rejects99 and accepts100 earned credits",
+      "COS3110 zero-credit compulsory completion preserved",
+      "MTT3901 instructor consent preserved",
+      "ENV3901 source-backed summer requirement retained",
+      "075-to076 upgrade preserves student profiles, passed courses and grade attempts",
+      "foreign_key_check empty after upgrade",
+      "source-distinct rules remain unchanged; matching minors/global rules corrected",
+      "migration idempotence",
+      "migrated programme definitions equal checked source bundles"
+    ],
+    "full_matrix": {
+      "programmes": 57,
+      "tracks": 83,
+      "cases": 498,
+      "caps": [
+        18,
+        21,
+        22
+      ],
+      "summers": [
+        false,
+        true
+      ],
+      "errors": 0,
+      "catalogue_mismatches": 0,
+      "extra_courses": 0,
+      "completed_plans": 495,
+      "completed_plans_exact_official_total": 495,
+      "warnings": [
+        {
+          "programme": "central-science-environment",
+          "track": "standard",
+          "caps": [
+            18,
+            21,
+            22
+          ],
+          "summers": false,
+          "reason": "ENV3901 formal summer fieldwork remains unplaced; no completion claimed."
+        }
+      ],
+      "named_choice_configurations_statically_checked": 1869,
+      "report": "/private/tmp/termtrail-programme-plan-audit-final.json",
+      "runner": "server/test/audits/programmePlans.ts",
+      "limitation": "One recorded coherent named-choice configuration per track is fully planned; individual elective/minor combinations are not exhaustively planned. Published choices with larger floors remain recorded separately."
+    }
+  }
+}

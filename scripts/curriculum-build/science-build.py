@@ -10,6 +10,8 @@ SRC=Path(os.environ.get('RU_SOURCE_ROOT', str(Path.home()/'Downloads/ข้อ�
 raw=(SRC/'2 ข้อความหลักสูตรเต็ม (แก้ภาษาไทยแล้ว)/หลักสูตร-วิทยาศาสตร์.txt').read_text()
 split=re.split(r'=== PAGE (\d+) ===',raw); P={int(split[i]):split[i+1] for i in range(1,len(split),2)}
 URL='https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf'
+MR30_169='https://www.ru.ac.th/th/images/Mr30/1772764837.pdf'
+COS3110_REGISTRAR_RULE={'code':'COS3110','prerequisite':{'earnedCredits':100},'source':{'url':MR30_169,'pages':[37],'note':'1/2569 regular-term offering; at least 100 accumulated credits. Guide pp10/54 recommends summer after year 3 and requires the zero-credit internship; it does not prohibit regular-term registration.'}}
 CAT={r['รหัสวิชา']:r for r in csv.DictReader((SRC/'1 รายวิชาแต่ละคณะ/รายวิชา-รวมทุกคณะ.csv').open(encoding='utf-8-sig'))}
 CRED={c:int(r['หน่วยกิต']) for c,r in CAT.items() if r['หน่วยกิต'].isdigit()}
 CRED.update({'BIO3801':3,'BID4901':1,'BOT4901':1,'MIC4901':1,'ZOO4901':1,'BID4902':3,'BOT4902':3,'MIC4902':3,'ZOO4902':3,'COS2209':3,'ELT3204':3,'ELT4409':4,'ENV3812':3,'ENV4717':1,'COS3110':0})
@@ -563,8 +565,9 @@ for p in PROGRAMMES:
   rr={r['code']:copy.deepcopy(r) for r in FOUNDATION_RULES+RULESETS[key] if r['code'] in members}
   if key=='statistics' and t['id']=='data-management':
    rr.update({c:consent(c,34,'ปรึกษาภาควิชาหรือผู้สอนสำหรับกลุ่มวิทยาการจัดการข้อมูล','Department or instructor approval for Data Science Management students') for c in ['SDM2403','SDM3303']})
-  if key=='computerscience':rr['COS3110']={'code':'COS3110','offeredTerms':['S'],'source':src(10,54,note='Compulsory non-credit internship; recommended summer after year 3.')}
-  if key=='materials':rr['MTT3901']['offeredTerms']=['S']
+  if key=='computerscience':rr['COS3110']=copy.deepcopy(COS3110_REGISTRAR_RULE)
+  # MTT3901 is offered in regular term 1/2569 (MR30 p131), with CI.
+  # Its recommended summer plan entry is not a registration restriction.
   if key=='environment':rr['ENV3901']={'code':'ENV3901','offeredTerms':['S'],'consent':{'id':'env3901-150h-placement','name_th':'ยืนยันสถานที่ฝึกงานและระยะเวลาอย่างน้อย 150 ชั่วโมง','name_en':'Confirm the placement and at least 150 fieldwork hours'},'source':src(74)}
   if key=='cosmetics':rr['CCS4802']={'code':'CCS4802','finalTermOnly':True,'source':src(19,85,note='Final semester in the recommended plan; six-credit occupational practicum.')}
   t['rules']=list(rr.values())
@@ -873,6 +876,7 @@ for p in PROGRAMMES:
 for m in MINORS:
  for r in m['requirements']:validate_requirement(r)
 GLOBAL_RULES=list({r['code']:copy.deepcopy(r) for r in FOUNDATION_RULES+CMS_RULES+COS_RULES+FDT_FOUNDATION+STA_RULES+BIO_RULES+MAT_RULES+ELT_RULES+BIT_RULES+ENV_RULES+CCS_RULES+MTH_RULES if r['code']!='CMS2401'}.values())
+GLOBAL_RULES.append(copy.deepcopy(COS3110_REGISTRAR_RULE))
 BUNDLE={'programmes':PROGRAMMES,'courses':COURSES,'minors':MINORS,'globalRules':GLOBAL_RULES}
 out=ROOT/'server/data/curricula/science.json';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(BUNDLE,ensure_ascii=False,indent=2)+'\n')
 (ROOT/'scripts/curriculum-build/science-validation.json').write_text(json.dumps({'source':URL,'verified':summary,'minorCount':len(MINORS),'courseCorrections':len(COURSES),'checks':['degree and nested group credits','explicit pool capacity','all compulsory course credits','all compulsory plan entries','all plan slot references','no duplicate course entries','fixed-course PR/CR ordering','excluded broad programmes absent']},ensure_ascii=False,indent=2)+'\n')

@@ -1,0 +1,586 @@
+{
+  "checked_on": "2026-12-05",
+  "scope": "Thai course names only; no requirements, labels, credits, English names or student records changed. Faculty fac-eco handled separately.",
+  "current_values_method": "Reproduced in an isolated in-memory database from worktree migrations and seed, not private production records.",
+  "source_pipeline": {
+    "seed": "Fourteen early seed Thai strings differ from exact handbook;033/071 preserve nonempty names, and seed upserts its names.",
+    "zip": "Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค/ส่วนกลาง/1 รายวิชาแต่ละคณะ/รายวิชา-รวมทุกคณะ.csv supplies Thai handbook names. MR30 verification is credit/English-title comparison, not Thai provenance.",
+    "ram1214_boundary": "ZIP attached BCG to English; original PDF and migration033 place BCG in Thai title. Canonical Thai retains BCG."
+  },
+  "sources": {
+    "law": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/04_69.pdf",
+      "official_index_url": "https://www.ru.ac.th/th/index.php/ArticleStudyplan/index?qa=21",
+      "title": "Law admission handbook 2569",
+      "year_be": 2569,
+      "sha256": "1a873464b81d3144e2ddf94bf34a904c0780fa8b69b460b487a193877624f8b4",
+      "checked_method": "Relevant original PDF pages rendered and visually inspected; official URL returned HTTP 200."
+    },
+    "business": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/05_69.pdf",
+      "official_index_url": "https://www.ru.ac.th/th/index.php/ArticleStudyplan/index?qa=21",
+      "title": "Business Administration admission handbook 2569",
+      "year_be": 2569,
+      "sha256": "336a8d10983f635904af2f1d2aaeb6eaf7079693119fa5b141938ea1ef96ae1e",
+      "checked_method": "Relevant original PDF pages rendered and visually inspected; official URL returned HTTP 200."
+    },
+    "humanities": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/06_69.pdf",
+      "official_index_url": "https://www.ru.ac.th/th/index.php/ArticleStudyplan/index?qa=21",
+      "title": "Humanities admission handbook 2569",
+      "year_be": 2569,
+      "sha256": "f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9",
+      "checked_method": "Relevant original PDF pages rendered and visually inspected; official URL returned HTTP 200."
+    },
+    "mass": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/11_69.pdf",
+      "official_index_url": "https://www.ru.ac.th/th/index.php/ArticleStudyplan/index?qa=21",
+      "title": "Mass Communication admission handbook 2569",
+      "year_be": 2569,
+      "sha256": "4114cc766d55a81b4c449d0aaa03d90b393d18b6c0c7e884ca8451bec67b1f65",
+      "checked_method": "Relevant original PDF pages rendered and visually inspected; official URL returned HTTP 200."
+    },
+    "education": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "official_index_url": "https://www.ru.ac.th/th/index.php/ArticleStudyplan/index?qa=21",
+      "title": "Education admission handbook 2569",
+      "year_be": 2569,
+      "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checked_method": "Relevant original PDF pages rendered and visually inspected; official URL returned HTTP 200."
+    },
+    "regional-law-2567": {
+      "url": "https://iregis2s1.ru.ac.th/rbenroll/pdf/campus_167_5.pdf",
+      "title": "Regional admission handbook2567, appendix",
+      "year_be": 2567,
+      "checked_method": "Official PDF downloaded; PDF page 3 / printed page 108 rendered and visually inspected for the corrected Thai spelling.",
+      "sha256": "ec125cd07ee0dca25a58844b2876fdf35e924d777800d45e7bb84a53e616cb14"
+    },
+    "regional-2569": {
+      "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+      "official_index_url": "https://kan.ru.ac.th/admissions-rukan/",
+      "title": "Regional admission handbook 2569, full university guide",
+      "year_be": 2569,
+      "sha256": "3a637c78d72e1c63b45119cc814cc23762e5a00f8891ec9ba316e79846d73e41",
+      "pdf_pages": 235,
+      "checked_method": "Original PDF page 122 / printed page 109 rendered and visually inspected. Exact byte match to user-supplied Downloads/ภูมิภาค.pdf."
+    }
+  },
+  "courses": [
+    {
+      "code": "RAM1101",
+      "previous_name_th": "ทักษะภาษาไทย",
+      "canonical_name_th": "ทักษะการใช้ภาษาไทย",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 47,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 6,
+          "printed_page": 68,
+          "name_th": "ทักษะการใช้ภาษาไทย"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1131",
+      "previous_name_th": "ทักษะดิจิทัล",
+      "canonical_name_th": "ทักษะการเข้าใจดิจิทัล",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 70,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "ทักษะการเข้าใจดิจิทัล"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1132",
+      "previous_name_th": "ทักษะสารสนเทศ",
+      "canonical_name_th": "ทักษะทางสารสนเทศ",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 71,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "ทักษะทางสารสนเทศ"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1142",
+      "previous_name_th": "คุณภาพชีวิตและการพัฒนาสังคม",
+      "canonical_name_th": "การพัฒนาคุณภาพชีวิตและสังคม",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 74,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "การพัฒนาคุณภาพชีวิตและสังคม"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1202",
+      "previous_name_th": "ศิลปะสร้างสรรค์",
+      "canonical_name_th": "ศิลป์สร้างสรรค์",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 77,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "ศิลป์สร้างสรรค์"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1203",
+      "previous_name_th": "วิทยาศาสตร์การคิดที่เปลี่ยนโลก",
+      "canonical_name_th": "ศาสตร์การคิดเปลี่ยนโลก",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 78,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "ศาสตร์การคิดเปลี่ยนโลก"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1204",
+      "previous_name_th": "คณิตศาสตร์และสถิติในชีวิตประจำวัน",
+      "canonical_name_th": "คณิตศาสตร์และสถิติเพื่อการดำเนินชีวิตในโลกสมัยใหม่",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 79,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "คณิตศาสตร์และสถิติเพื่อการดำเนินชีวิตในโลกสมัยใหม่"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1213",
+      "previous_name_th": "ภูมิปัญญาท้องถิ่นกับการพัฒนานวัตกรรม",
+      "canonical_name_th": "ภูมิปัญญาท้องถิ่นกับการพัฒนานวัตกรรมเพื่อสังคมและเศรษฐกิจ",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 83,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "ภูมิปัญญาท้องถิ่นกับการพัฒนานวัตกรรมเพื่อสังคมและเศรษฐกิจ"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1214",
+      "previous_name_th": "วิทยาศาสตร์ เทคโนโลยี และนวัตกรรม",
+      "canonical_name_th": "วิถีวิทย์สู่โมเดลเศรษฐกิจ BCG",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 84,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "วิถีวิทย์สู่โมเดลเศรษฐกิจ BCG"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1311",
+      "previous_name_th": "ศิลปวัฒนธรรมท้องถิ่นไทย",
+      "canonical_name_th": "ศิลปะและวัฒนธรรมในท้องถิ่นไทย",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 90,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "ศิลปะและวัฒนธรรมในท้องถิ่นไทย"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "RAM1312",
+      "previous_name_th": "วัฒนธรรมร่วมสมัยกับดิจิทัล",
+      "canonical_name_th": "วัฒนธรรมร่วมสมัยกับการเปลี่ยนฉับพลันทางดิจิทัล",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 91,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 7,
+          "printed_page": 69,
+          "name_th": "วัฒนธรรมร่วมสมัยกับการเปลี่ยนฉับพลันทางดิจิทัล"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "MGT2101",
+      "previous_name_th": "หลักการจัดการ",
+      "canonical_name_th": "หลักการจัดการธุรกิจ",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 102,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "business",
+          "pdf_page": 14,
+          "printed_page": 95,
+          "name_th": "หลักการจัดการธุรกิจ"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "DBC2101",
+      "previous_name_th": "ทักษะภาษาเพื่อการสื่อสารธุรกิจระดับโลก",
+      "canonical_name_th": "ทักษะทางภาษาเพื่อการสื่อสารทางธุรกิจระดับโลก",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 96,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "business",
+          "pdf_page": 14,
+          "printed_page": 95,
+          "name_th": "ทักษะทางภาษาเพื่อการสื่อสารทางธุรกิจระดับโลก"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "DBC3112",
+      "previous_name_th": "สื่อใหม่เพื่อธุรกิจยุคดิจิทัล",
+      "canonical_name_th": "สื่อใหม่เพื่อการสื่อสารธุรกิจยุคดิจิทัล",
+      "apply": true,
+      "decision": "exact_handbook_name",
+      "previous_origin": [
+        {
+          "path": "server/src/seed.ts",
+          "line": 147,
+          "note": "Seed claims the student-provided2569 handbook; no exact source page or hash supports this shortened Thai string. Migrations033/071 preserve existing nonempty names."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "business",
+          "pdf_page": 21,
+          "printed_page": 102,
+          "name_th": "สื่อใหม่เพื่อการสื่อสารธุรกิจยุคดิจิทัล"
+        }
+      ],
+      "aliases": []
+    },
+    {
+      "code": "HOT2202",
+      "previous_name_th": "หลักการมัคคุเทศก์เบื้องต้น",
+      "canonical_name_th": "หลักการมัคคุเทศก์",
+      "apply": true,
+      "decision": "user_selected_humanities_canonical_name",
+      "previous_origin": [
+        {
+          "path": "server/migrations/017_all_programs.sql",
+          "line": 101
+        },
+        {
+          "path": "server/migrations/024_repair_course_names.sql",
+          "line": 57,
+          "note": "Font-code normalization; wording follows Business handbook."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "humanities",
+          "pdf_page": 43,
+          "printed_page": 183,
+          "name_th": "หลักการมัคคุเทศก์"
+        }
+      ],
+      "aliases": [
+        {
+          "source": "business",
+          "pdf_page": 27,
+          "printed_page": 108,
+          "name_th": "หลักการมัคคุเทศก์เบื้องต้น",
+          "note": "Also an official2569 title. User selected Humanities wording as the shared display name; this is not an assertion that the Business title is invalid."
+        }
+      ]
+    },
+    {
+      "code": "HIT3301",
+      "previous_name_th": "ศิลปะสถาปัตยกรรมไทยเพื่อการท่องเที่ยว",
+      "canonical_name_th": "ศิลปสถาปัตยกรรมไทยเพื่อการท่องเที่ยว",
+      "apply": true,
+      "decision": "user_selected_humanities_canonical_name",
+      "previous_origin": [
+        {
+          "path": "server/migrations/017_all_programs.sql",
+          "line": 94
+        },
+        {
+          "path": "server/migrations/024_repair_course_names.sql",
+          "line": 50,
+          "note": "Font-code normalization; wording follows Business handbook."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "humanities",
+          "pdf_page": 42,
+          "printed_page": 182,
+          "name_th": "ศิลปสถาปัตยกรรมไทยเพื่อการท่องเที่ยว"
+        }
+      ],
+      "aliases": [
+        {
+          "source": "business",
+          "pdf_page": 27,
+          "printed_page": 108,
+          "name_th": "ศิลปะสถาปัตยกรรมไทยเพื่อการท่องเที่ยว",
+          "note": "Also an official2569 title. User selected Humanities wording as the shared display name; this is not an assertion that the Business title is invalid."
+        }
+      ]
+    },
+    {
+      "code": "LAW4102",
+      "previous_name_th": "การว่าความและการจัดทำเอกสารทางกฏหมาย",
+      "canonical_name_th": "การว่าความและการจัดทำเอกสารทางกฎหมาย",
+      "apply": true,
+      "decision": "user_authorized_spelling_correction",
+      "previous_origin": [
+        {
+          "path": "server/migrations/071_ready_programmes_2569.sql",
+          "line": 5264,
+          "note": "Combined faculty CSV extracted this spelling from Law2569 PDF9."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "law",
+          "pdf_page": 9,
+          "printed_page": 71,
+          "name_th": "การว่าความและการจัดทำเอกสารทางกฏหมาย",
+          "note": "The typo is in the source, not introduced by extraction."
+        },
+        {
+          "source": "regional-law-2567",
+          "pdf_page": 3,
+          "printed_page": 108,
+          "name_th": "การว่าความและการจัดทำเอกสารทางกฎหมาย"
+        }
+      ],
+      "aliases": [],
+      "note": "The central2566 PDF also prints กฏหมาย despite search-result transcription normalizing it. It is not used as evidence of the corrected spelling. English remains unchanged in this Thai-name-only change."
+    },
+    {
+      "code": "GAS2621",
+      "previous_name_th": "ยิมนาสติก 1",
+      "canonical_name_th": "ยิมนาสติก",
+      "apply": true,
+      "decision": "exact_current_handbook_thai_name",
+      "previous_origin": [
+        {
+          "path": "server/data/curricula/remaining-education.json",
+          "note": "Course override, emitted by remaining-education-build.py into migration072 line7."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "education",
+          "pdf_page": 83,
+          "printed_page": 311,
+          "name_th": "ยิมนาสติก",
+          "name_en": "Gymnastic 1",
+          "credits": 2
+        }
+      ],
+      "aliases": [],
+      "note": "Only Thai name changes. English Gymnastic 1 and runtime credits2 remain. Base ZIP/catalogue credit1 was a previous extraction error already overridden by072; this migration does not change credits."
+    },
+    {
+      "code": "CDM3405",
+      "previous_name_th": "หลักกลยุทธ์การสื่อสารเพื่อการรณรงค์",
+      "canonical_name_th": "หลักกลยุทธ์การสื่อสารดิจิทัลเพื่อการรณรงค์",
+      "requested_name_th": "หลักกลยุทธ์การสื่อสารดิจิทัลเพื่อการรณรงค์",
+      "apply": true,
+      "decision": "user_selected_regional_canonical_name",
+      "previous_origin": [
+        {
+          "path": "server/migrations/071_ready_programmes_2569.sql",
+          "line": 3727,
+          "note": "Combined faculty CSV -> catalogue ->071; matches original Mass Communication2569."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "regional-2569",
+          "pdf_page": 122,
+          "printed_page": 109,
+          "name_th": "หลักกลยุทธ์การสื่อสารดิจิทัลเพื่อการรณรงค์",
+          "credits": 3
+        }
+      ],
+      "aliases": [
+        {
+          "source": "mass",
+          "pdf_page": 6,
+          "printed_page": 501,
+          "name_th": "หลักกลยุทธ์การสื่อสารเพื่อการรณรงค์",
+          "note": "Also an official central2569 title. The user-selected regional wording becomes the shared display name; the central title was not a scraping error."
+        }
+      ],
+      "note": "Both campus handbooks are authoritative and differ in wording. The user requested the regional title. Earlier central-only review missed this valid regional variant; the original regional CSV already documented the difference. English name and credits remain unchanged."
+    },
+    {
+      "code": "CDM4211",
+      "previous_name_th": "สื่ออาเซียนและระบบสื่อสารโลก",
+      "canonical_name_th": "สื่ออาเซียนและระบบการสื่อสารโลก",
+      "requested_name_th": "สื่ออาเซียนและระบบการสื่อสารโลก",
+      "apply": true,
+      "decision": "user_selected_regional_canonical_name",
+      "previous_origin": [
+        {
+          "path": "server/migrations/071_ready_programmes_2569.sql",
+          "line": 3730,
+          "note": "Combined faculty CSV -> catalogue ->071; matches original Mass Communication2569."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "regional-2569",
+          "pdf_page": 122,
+          "printed_page": 109,
+          "name_th": "สื่ออาเซียนและระบบการสื่อสารโลก",
+          "credits": 3
+        }
+      ],
+      "aliases": [
+        {
+          "source": "mass",
+          "pdf_page": 5,
+          "printed_page": 500,
+          "name_th": "สื่ออาเซียนและระบบสื่อสารโลก",
+          "note": "Also an official central2569 title. The user-selected regional wording becomes the shared display name; the central title was not a scraping error."
+        }
+      ],
+      "note": "Both campus handbooks are authoritative and differ in wording. The user requested the regional title. Earlier central-only review missed this valid regional variant; the original regional CSV already documented the difference. English name and credits remain unchanged."
+    }
+  ]
+}

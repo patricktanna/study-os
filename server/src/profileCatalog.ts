@@ -7,6 +7,7 @@ import { getSetting } from "./api.js";
 import { parseTerm } from "./trail.js";
 import { testingDays } from "./etestingBookings.js";
 import type { Campus } from "./curriculum/types.js";
+import { curriculumCatalogue } from "./curriculum/catalogue.js";
 
 const profileChange = z.object({
   university_id: z.string().regex(/^[a-z]{2,12}$/).optional(),
@@ -68,10 +69,9 @@ export function createProfileCatalogRouter(db: DB): Router {
     if (req.query.program_id === undefined && profile?.university_id && profile.university_id !== "ru") return res.json([]);
     const programId = (req.query.program_id as string | undefined) ?? profile?.program_id;
     if (!programId) return res.json([]);
-    // Degree-specific eligibility and minor/free-elective choices are resolved by the curriculum
-    // service. A flat legacy membership would hide legitimate courses from other faculties.
+    // Category belongs to a degree requirement, never to the university-wide course row.
     const rows = programmeDefinition(db, programId)
-      ? db.prepare("SELECT code, name_th, name_en, credits, category, choose_group FROM courses ORDER BY code").all()
+      ? curriculumCatalogue(db, req.user!.id, programId)?.courses ?? []
       : db.prepare(`SELECT c.code, c.name_th, c.name_en, c.credits, pc.category, c.choose_group
           FROM program_courses pc JOIN courses c ON c.code = pc.course_code
           WHERE pc.program_id = ? ORDER BY pc.category, c.code`).all(programId);

@@ -1,11 +1,13 @@
 """Add newly verified public curricula to071 without rewriting deployed migrations."""
 import collections,hashlib,json,re
 from pathlib import Path
+from course_name_overrides import apply_verified_thai_names
 ROOT=Path(__file__).resolve().parents[2];DIR=ROOT/'server/data/curricula'
 base=[json.loads(p.read_text()) for p in sorted(DIR.glob('*.json')) if p.name!='catalogue.json' and not p.name.startswith('remaining-')]
 new=[json.loads(p.read_text()) for p in sorted(DIR.glob('remaining-*.json'))]
 cat={c['code']:c for c in json.loads((DIR/'catalogue.json').read_text())['courses']}
 updates={c['code']:c for b in new for c in b.get('courses',[])};cat.update(updates)
+apply_verified_thai_names(cat)
 programmes=[p for b in new for p in b['programmes']]
 assert len(programmes)==6 and len({p['id'] for p in programmes})==6
 assert not {p['id'] for b in base for p in b['programmes']} & {p['id'] for p in programmes}

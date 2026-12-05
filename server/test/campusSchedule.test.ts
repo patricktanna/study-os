@@ -50,11 +50,12 @@ describe('campus isolation',()=>{
     expect(myExams(db,regional,'2/69').find(e=>e.course_code==='MKT2101')?.final).toBeNull();
     expect(offering(db,'2/69','MKT2101','regional')).toBeUndefined();
   });
-  it('returns unknown lecture status and only regional course options',async()=>{
+  it('uses regional offerings and retains unlisted saved courses without borrowing central lectures or exams',async()=>{
     const week=await get('/api/schedule/week');expect(week).toMatchObject({campus:'regional',lectureStatus:'unverified',classes:[]});
     const picker=await get('/api/term-courses');
     expect(picker.options.find((x:any)=>x.code==='ACC1101')).toMatchObject({classes:null,class_status:'unverified',exam_start:'13:00'});
-    expect(picker.options.some((x:any)=>x.code==='MKT2101')).toBe(false);
+    expect(picker.options.find((x:any)=>x.code==='MKT2101')).toMatchObject({offering_status:'not_listed',category:null,classes:null,exam_date:null,exam_slot:null});
+    expect(picker.options.filter((x:any)=>x.offering_status==='listed').map((x:any)=>x.code)).toEqual(['ACC1101','ACC3255']);
     expect(picker.windows.term_start).toBe('2026-11-21');
     expect((await get('/api/today')).lectureStatus).toBe('unverified');
   });

@@ -19,6 +19,25 @@ export function allowedCodes(r: Requirement, courses: Map<string, CourseDefiniti
 const fixedCodes = (rs: Requirement[], selections: Choices): string[] => rs.flatMap(r => r.kind === 'required' ? r.codes ?? [] : r.kind === 'all' ? fixedCodes(r.children ?? [], selections) : r.kind === 'select' ? fixedCodes(r.options?.find(o => o.id === selections[r.id])?.requirements ?? [], selections) : []);
 const sum = (rs: Requirement[]) => rs.reduce((n, r) => n + r.credits, 0);
 
+// An undecided route can still have a known category breakdown. Only expose it
+// when every route agrees; a minor's published size can differ from its floor.
+function categoryCredits(rs: Requirement[]): Map<Requirement['category'], number> | null {
+  const result = new Map<Requirement['category'], number>();
+  for (const r of rs) {
+    let parts: Map<Requirement['category'], number> | null;
+    if (r.kind === 'minor') return null;
+    if (r.kind === 'all') parts = categoryCredits(r.children ?? []);
+    else if (r.kind === 'select') {
+      const options = (r.options ?? []).map(o => categoryCredits(o.requirements));
+      parts = options[0] ?? null;
+      if (!parts || options.some(option => !option || option.size !== parts!.size || [...parts!].some(([category, credits]) => option.get(category) !== credits))) return null;
+    } else parts = new Map([[r.category, r.credits]]);
+    if (!parts || [...parts.values()].reduce((n, credits) => n + credits, 0) !== r.credits) return null;
+    for (const [category, credits] of parts) result.set(category, (result.get(category) ?? 0) + credits);
+  }
+  return result;
+}
+
 /** Resolve only choices the student made. An unchosen minor is a question, not a guessed subject. */
 export function resolveRequirements(programme: CurriculumProgram, track: CurriculumTrack, selections: Choices, minors: MinorDefinition[], courses: Map<string, CourseDefinition>): Resolved {
   const out: Resolved = { leaves: [], choices: [], pending: [], rules: [...track.rules] };
@@ -42,7 +61,21 @@ export function resolveRequirements(programme: CurriculumProgram, track: Curricu
       const options = r.options ?? [], id = selections[r.id];
       const selected = options.find(o => o.id === id);
       out.choices.push({ id: r.id, name_th: r.name_th, name_en: r.name_en, options: options.map(({ id, name_th, name_en }) => ({ id, name_th, name_en })), selected: selected?.id ?? null });
-      if (!selected) out.pending.push(r); else selected.requirements.forEach(visit);
+      if (!selected) {
+        const breakdown = categoryCredits([r]);
+        if (breakdown && breakdown.size > 1) {
+          const categoryNames: Record<Requirement['category'], [string, string]> = {
+            GE: ['วิชาศึกษาทั่วไป', 'General education'], CORE: ['วิชาแกน', 'Core courses'],
+            PROFESSIONAL: ['วิชาชีพ', 'Professional courses'], MAJOR_REQ: ['วิชาเอกบังคับ', 'Required major courses'],
+            MAJOR_ELEC: ['วิชาเอกเลือก', 'Major electives'], MINOR: ['วิชาโท', 'Minor courses'],
+            FACULTY_ELEC: ['วิชาเลือกของคณะ', 'Faculty electives'], FREE: ['วิชาเลือกเสรี', 'Free electives'], NON_CREDIT: ['กิจกรรมไม่นับหน่วยกิต', 'Non-credit requirements'],
+          };
+          for (const [category, credits] of breakdown) out.pending.push({
+            id: `${r.id}/pending-category-${category}`, kind: 'pool', codes: [],
+            name_th: `${categoryNames[category][0]} — ${r.name_th}`, name_en: `${categoryNames[category][1]} — ${r.name_en}`, category, credits,
+          });
+        } else out.pending.push(r);
+      } else selected.requirements.forEach(visit);
       return;
     }
     if (r.kind === 'minor') {
@@ -53,7 +86,14 @@ export function resolveRequirements(programme: CurriculumProgram, track: Curricu
       const minorRequirements = minorRequirementsFor(selected);
       let replacements = 0;
       const transform = (x: Requirement): Requirement => {
-        const y = scope(x, `${r.id}/${selected.id}`);
+        const describe = (node: Requirement): Requirement => {
+          const generic = node.name_th === 'วิชาโท';
+          const th = generic ? node.kind === 'required' ? 'วิชาบังคับ' : 'วิชาเลือก' : node.name_th;
+          const en = generic ? node.kind === 'required' ? 'Required courses' : 'Elective courses' : node.name_en;
+          return { ...node, name_th: `วิชาโท${selected.name_th.replace(/^วิชาโท\s*/, '')} — ${th}`, name_en: `${selected.name_en} minor — ${en}`,
+            children: node.children?.map(describe), options: node.options?.map(o => ({ ...o, requirements: o.requirements.map(describe) })) };
+        };
+        const y = describe(scope(x, `${r.id}/${selected.id}`));
         const replace = (node: Requirement): Requirement => {
           if (node.kind === 'required' && selected.overlapSubstitution) {
             const overlap = (node.codes ?? []).filter(c => homeFixed.has(c));

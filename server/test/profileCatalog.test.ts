@@ -14,9 +14,11 @@ let db: DB, server: Server, base = "", userId = "";
 let seq = 0;
 const centralId = "fixture-central-science", regionalId = "fixture-regional-business";
 function programme(id: string, campus: Campus, facultyId: string): CurriculumProgram {
-  return { id, campus, facultyId, facultyName_th: "คณะทดสอบ", facultyName_en: "Test faculty", name_th: "หลักสูตรทดสอบ", name_en: "Test programme", degree: "BSc", totalCredits: 3,
+  return { id, campus, facultyId, facultyName_th: "คณะทดสอบ", facultyName_en: "Test faculty", name_th: "หลักสูตรทดสอบ", name_en: "Test programme", degree: "BSc", totalCredits: 5,
     cohort: { entryFrom: 2569, entryTo: 2569 }, sources: [], tracks: [{ id: "standard", name_th: "แผนทดสอบ", name_en: "Standard", rules: [], plan: [],
-      requirements: [{ id: "required", name_th: "วิชาบังคับ", name_en: "Required", category: "MAJOR_REQ", kind: "required", codes: ["ACC1101"], credits: 3 }] }] };
+      requirements: [{ id: "required", name_th: "วิชาบังคับ", name_en: "Required", category: "MAJOR_REQ", kind: "required", codes: ["ACC1101"], credits: 3 },
+        { id: "free", name_th: "เลือกเสรี", name_en: "Free", category: "FREE", kind: "pool", codes: ["ZZZ1001"], credits: 2 },
+        { id: "placement", name_th: "ฝึกงาน", name_en: "Placement", category: "NON_CREDIT", kind: "required", codes: ["ZZZ3001"], credits: 0 }] }] };
 }
 beforeAll(async () => {
   db = openDb(":memory:"); seedDatabase(db, { reset: false });
@@ -77,6 +79,8 @@ describe("published campus catalogues",()=>{
     const published = await get(`/api/catalog/courses?program_id=${centralId}`);
     expect(published.find((c:any)=>c.code==="ZZZ1001")).toMatchObject({name_th:"วิชาเลือกทดสอบ",name_en:"Cross-faculty fixture",credits:2,category:"FREE",choose_group:null});
     expect(published.find((c:any)=>c.code==="ZZZ3001").credits).toBe(0);
+    expect(published.find((c:any)=>c.code==="ACC1101").category).toBe("MAJOR_REQ");
+    expect(published.some((c:any)=>c.code==="MKT2101")).toBe(false);
     const legacy = await get("/api/catalog/courses");
     expect(legacy.some((c:any)=>c.code==="ACC1101")).toBe(true);
     expect(legacy.some((c:any)=>c.code==="ZZZ1001")).toBe(false);

@@ -147,6 +147,16 @@ describe("the trail planner", () => {
     expect(buildTrail(base({ maxPerTerm: 9, targetTerm: "2/70" })).achievable).toBe(false);
   });
 
+  it("uses an explicitly chosen pace even when a gentler plan could meet the target", () => {
+    const gentle = buildTrail(base({ maxPerTerm: 22 }));
+    expect(gentle.terms.map(t => t.credits)).toEqual([15, 15]);
+    const explicit = buildTrail(base({ maxPerTerm: 22, paceToTarget: false }));
+    expect(explicit.pace).toBe(22);
+    expect(explicit.terms.map(t => t.credits)).toEqual([21, 9]);
+    expect(explicit.credits).toEqual(gentle.credits);
+    expect(explicit.target).toBe(gentle.target);
+  });
+
   it("counts courses taken outside the major as free electives", () => {
     const t = buildTrail(base({ otherCredits: 3 }));
     expect(t.terms.flatMap((x) => x.items).some((i) => i.category === "FREE")).toBe(false);

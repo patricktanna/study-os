@@ -1,5 +1,6 @@
 """Generate a deterministic, additive migration from checked public curriculum records."""
 import argparse,csv,json,pathlib,re,collections,hashlib
+from course_name_overrides import apply_verified_thai_names
 root=pathlib.Path(__file__).resolve().parents[2]
 ap=argparse.ArgumentParser();ap.add_argument('--input-root',type=pathlib.Path,default=pathlib.Path.home()/'Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค');args=ap.parse_args();base=args.input_root
 review=root/'docs/research/ru-2569-gap-review'
@@ -20,6 +21,7 @@ for b in bundles:
  for c in b.get('courses',[]):
   code=c['code'];assert re.fullmatch('[A-Z]{3}[0-9]{4}',code)
   cat[code]={k:c.get(k) for k in ['code','name_th','name_en','credits']};overrides.add(code)
+apply_verified_thai_names(cat)
 unknown=[c for c in cat.values() if c['credits'] is None]
 cat={k:v for k,v in cat.items() if v['credits'] is not None}
 for c in cat.values():assert isinstance(c['credits'],int) and 0<=c['credits']<=12,(c)

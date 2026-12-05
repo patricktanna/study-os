@@ -44,7 +44,7 @@ const GROUPS: Array<{ id: string; choose: number; required?: boolean; note?: str
 
 const COURSES: CourseSeed[] = [
   // ========== GE — General Education (30 credits, 10 courses) ==========
-  { code: "RAM1101", name_th: "ทักษะภาษาไทย", name_en: "Thai Language Skills", category: "GE", choose_group: "GE_THAI", term: "2/70", difficulty: 1 },
+  { code: "RAM1101", name_th: "ทักษะการใช้ภาษาไทย", name_en: "Thai Language Skills", category: "GE", choose_group: "GE_THAI", term: "2/70", difficulty: 1 },
   { code: "RAM1102", name_th: "ภาษาไทยเพื่อการนำเสนอ", name_en: "Thai for Presentations", category: "GE", choose_group: "GE_THAI" },
   { code: "RAM1103", name_th: "ภาษาไทยเพื่อการสื่อสารในการทำงาน", name_en: "Thai for Communication at Work", category: "GE", choose_group: "GE_THAI" },
 
@@ -67,39 +67,39 @@ const COURSES: CourseSeed[] = [
   { code: "RAM1127", name_th: "ภาษาและวัฒนธรรมรัสเซีย", name_en: "Russian Language and Culture", category: "GE", choose_group: "GE_FOREIGN" },
   { code: "RAM1128", name_th: "ภาษาและวัฒนธรรมกรีก", name_en: "Greek Language and Culture", category: "GE", choose_group: "GE_FOREIGN" },
 
-  { code: "RAM1131", name_th: "ทักษะดิจิทัล", name_en: "Digital Literacy", category: "GE", choose_group: "GE_TECH", term: "2/69", difficulty: 1 },
-  { code: "RAM1132", name_th: "ทักษะสารสนเทศ", name_en: "Information Literacy", category: "GE", choose_group: "GE_TECH" },
+  { code: "RAM1131", name_th: "ทักษะการเข้าใจดิจิทัล", name_en: "Digital Literacy", category: "GE", choose_group: "GE_TECH", term: "2/69", difficulty: 1 },
+  { code: "RAM1132", name_th: "ทักษะทางสารสนเทศ", name_en: "Information Literacy", category: "GE", choose_group: "GE_TECH" },
 
   { code: "RAM1141", name_th: "ศาสตร์แห่งบุคลิกภาพ", name_en: "Science of Personality", category: "GE", choose_group: "GE_ADAPT", term: "2/70", difficulty: 1 },
-  { code: "RAM1142", name_th: "คุณภาพชีวิตและการพัฒนาสังคม", name_en: "Quality of Life and Society Development", category: "GE", choose_group: "GE_ADAPT" },
+  { code: "RAM1142", name_th: "การพัฒนาคุณภาพชีวิตและสังคม", name_en: "Quality of Life and Society Development", category: "GE", choose_group: "GE_ADAPT" },
 
   { code: "RAM1201", name_th: "ความคิดสร้างสรรค์เพื่อการพัฒนานวัตกรรม", name_en: "Creativity for Innovation Development", category: "GE", choose_group: "GE_THINK" },
-  { code: "RAM1202", name_th: "ศิลปะสร้างสรรค์", name_en: "Creativity Arts", category: "GE", choose_group: "GE_THINK" },
-  { code: "RAM1203", name_th: "วิทยาศาสตร์การคิดที่เปลี่ยนโลก", name_en: "Thinking Science that Changes the World", category: "GE", choose_group: "GE_THINK" },
-  { code: "RAM1204", name_th: "คณิตศาสตร์และสถิติในชีวิตประจำวัน", name_en: "Mathematics and Statistics for Daily Life in the Modern World", category: "GE", choose_group: "GE_THINK", term: "1/70", difficulty: 2 },
+  { code: "RAM1202", name_th: "ศิลป์สร้างสรรค์", name_en: "Creativity Arts", category: "GE", choose_group: "GE_THINK" },
+  { code: "RAM1203", name_th: "ศาสตร์การคิดเปลี่ยนโลก", name_en: "Thinking Science that Changes the World", category: "GE", choose_group: "GE_THINK" },
+  { code: "RAM1204", name_th: "คณิตศาสตร์และสถิติเพื่อการดำเนินชีวิตในโลกสมัยใหม่", name_en: "Mathematics and Statistics for Daily Life in the Modern World", category: "GE", choose_group: "GE_THINK", term: "1/70", difficulty: 2 },
 
   { code: "RAM1211", name_th: "ศาสตร์แห่งการเป็นผู้ประกอบการ", name_en: "Principles of Entrepreneurship", category: "GE", choose_group: "GE_ENTRE" },
   { code: "RAM1212", name_th: "ผู้ประกอบการรุ่นใหม่", name_en: "Smart Entrepreneurs", category: "GE", choose_group: "GE_ENTRE", term: "2/69", difficulty: 1 },
-  { code: "RAM1213", name_th: "ภูมิปัญญาท้องถิ่นกับการพัฒนานวัตกรรม", name_en: "Local Wisdom and Innovation Development for Society and Economy", category: "GE", choose_group: "GE_ENTRE" },
-  { code: "RAM1214", name_th: "วิทยาศาสตร์ เทคโนโลยี และนวัตกรรม", name_en: "Science, Technology, and Innovation (STI) for the BCG Economy Model", category: "GE", choose_group: "GE_ENTRE" },
+  { code: "RAM1213", name_th: "ภูมิปัญญาท้องถิ่นกับการพัฒนานวัตกรรมเพื่อสังคมและเศรษฐกิจ", name_en: "Local Wisdom and Innovation Development for Society and Economy", category: "GE", choose_group: "GE_ENTRE" },
+  { code: "RAM1214", name_th: "วิถีวิทย์สู่โมเดลเศรษฐกิจ BCG", name_en: "Science, Technology, and Innovation (STI) for the BCG Economy Model", category: "GE", choose_group: "GE_ENTRE" },
 
   { code: "RAM1301", name_th: "คุณธรรมคู่ความรู้", name_en: "Morality and Knowledge", category: "GE", choose_group: "GE_CITIZEN_REQ", term: "2/69", difficulty: 1 },
   { code: "RAM1302", name_th: "การเมืองและกฎหมายในชีวิตประจำวัน", name_en: "Politics and Law in Daily Life", category: "GE", choose_group: "GE_CITIZEN", term: "1/70", difficulty: 1 },
   { code: "RAM1303", name_th: "วิทยาศาสตร์เพื่อการพัฒนาที่ยั่งยืน", name_en: "Science for Sustainable Development", category: "GE", choose_group: "GE_CITIZEN" },
 
-  { code: "RAM1311", name_th: "ศิลปวัฒนธรรมท้องถิ่นไทย", name_en: "Thai Local Art and Culture", category: "GE", choose_group: "GE_ARTS" },
-  { code: "RAM1312", name_th: "วัฒนธรรมร่วมสมัยกับดิจิทัล", name_en: "Contemporary Culture and Digital Disruption", category: "GE", choose_group: "GE_ARTS", term: "1/70", difficulty: 1 },
+  { code: "RAM1311", name_th: "ศิลปะและวัฒนธรรมในท้องถิ่นไทย", name_en: "Thai Local Art and Culture", category: "GE", choose_group: "GE_ARTS" },
+  { code: "RAM1312", name_th: "วัฒนธรรมร่วมสมัยกับการเปลี่ยนฉับพลันทางดิจิทัล", name_en: "Contemporary Culture and Digital Disruption", category: "GE", choose_group: "GE_ARTS", term: "1/70", difficulty: 1 },
 
   // ========== Core Business — แกนธุรกิจ (42 credits, 14 courses) ==========
   { code: "ACC1103", name_th: "การบัญชีการเงิน", name_en: "Financial Accounting", category: "CORE", term: "2/69", difficulty: 3 },
   { code: "ACC1104", name_th: "การบัญชีบริหาร", name_en: "Management Accounting", category: "CORE", term: "1/70", difficulty: 3 },
-  { code: "DBC2101", name_th: "ทักษะภาษาเพื่อการสื่อสารธุรกิจระดับโลก", name_en: "Language Skills for Global Business Communications", category: "CORE", term: "2/70", difficulty: 2 },
+  { code: "DBC2101", name_th: "ทักษะทางภาษาเพื่อการสื่อสารทางธุรกิจระดับโลก", name_en: "Language Skills for Global Business Communications", category: "CORE", term: "2/70", difficulty: 2 },
   { code: "ECO1121", name_th: "หลักเศรษฐศาสตร์จุลภาค", name_en: "Principles of Microeconomics", category: "CORE", term: "2/69", difficulty: 2 },
   { code: "ECO1122", name_th: "หลักเศรษฐศาสตร์มหภาค", name_en: "Principles of Macroeconomics", category: "CORE", term: "1/70", difficulty: 2 },
   { code: "FIN2101", name_th: "การเงินธุรกิจ", name_en: "Business Finance", category: "CORE", term: "2/70", difficulty: 2 },
   { code: "HRM2101", name_th: "การจัดการทรัพยากรมนุษย์", name_en: "Human Resources Management", category: "CORE", term: "1/71", difficulty: 2 },
   { code: "LAW2116", name_th: "กฎหมายธุรกิจ", name_en: "Business Law", category: "CORE", term: "1/71", difficulty: 2 },
-  { code: "MGT2101", name_th: "หลักการจัดการ", name_en: "Principles of Management", category: "CORE", term: "2/69", difficulty: 2 },
+  { code: "MGT2101", name_th: "หลักการจัดการธุรกิจ", name_en: "Principles of Management", category: "CORE", term: "2/69", difficulty: 2 },
   { code: "MGT2102", name_th: "การจัดการการดำเนินงานและโซ่อุปทาน", name_en: "Operations and Supply Chain Management", category: "CORE", term: "1/71", difficulty: 2 },
   { code: "MGT3101", name_th: "การจัดการเชิงกลยุทธ์", name_en: "Strategic Management", category: "CORE", term: "2/71", difficulty: 3 },
   { code: "MGT3102", name_th: "การภาษีอากร", name_en: "Taxation", category: "CORE", term: "2/71", difficulty: 2 },
@@ -144,7 +144,7 @@ const COURSES: CourseSeed[] = [
   { code: "MKT4329", name_th: "นวัตกรรมทางการตลาด", name_en: "Marketing Innovation", category: "MAJOR_ELEC", choose_group: "MAJOR_ELEC" },
   { code: "MKT4330", name_th: "การวิเคราะห์ตลาด", name_en: "Marketing Analytics", category: "MAJOR_ELEC", choose_group: "MAJOR_ELEC" },
   { code: "DBC3111", name_th: "กิจกรรมและการจัดแสดงสินค้ายุคดิจิทัล", name_en: "Event and Digital Merchandise Display", category: "MAJOR_ELEC", choose_group: "MAJOR_ELEC" },
-  { code: "DBC3112", name_th: "สื่อใหม่เพื่อธุรกิจยุคดิจิทัล", name_en: "New Media for Digital Business Communication", category: "MAJOR_ELEC", choose_group: "MAJOR_ELEC" },
+  { code: "DBC3112", name_th: "สื่อใหม่เพื่อการสื่อสารธุรกิจยุคดิจิทัล", name_en: "New Media for Digital Business Communication", category: "MAJOR_ELEC", choose_group: "MAJOR_ELEC" },
 
   // ========== Free Elective — เลือกเสรี (6 credits) ==========
   { code: "FIN4319", name_th: "การจัดการการเงินส่วนบุคคล", name_en: "Personal Financial Management", category: "FREE" },

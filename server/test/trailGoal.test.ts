@@ -293,8 +293,8 @@ describe("every goal, for every kind of student", () => {
         expect(a.other, `${persona.name}: ${target}/${m}/${s} predicts switching summers`).toEqual({ summers: !s, earliestTerm: b.earliest, achievable: b.achievable });
       }
       for (const m of maxes) for (const s of [false, true]) {
-        // Graduate-by drives the plan: a later target never makes it finish sooner or work harder,
-        // and when there is room to spare the plan really does change with the target.
+        // A saved credit ceiling is an explicit pace. Changing the target changes the
+        // feasibility verdict, while the course plan continues to honor that pace.
         const row = targets.map((target) => answers[`${target}/${m}/${s}`]);
         for (let i = 1; i < row.length; i++) {
           if (row[i - 1].achievable && row[i].achievable) {
@@ -313,12 +313,15 @@ describe("every goal, for every kind of student", () => {
         const [lo, hi] = [earliest[`${maxes[i - 1]}/${s}`], earliest[`${maxes[i]}/${s}`]];
         if (lo && hi) expect(termIndex(hi), `${persona.name}: ${maxes[i]} vs ${maxes[i - 1]}, summers ${s}`).toBeLessThanOrEqual(termIndex(lo));
       }
-      // For a student with years left, both controls matter: the plan differs across targets, and
-      // the full limit finishes strictly sooner than 9 credits a term.
+      // A changed target keeps the explicitly requested 21-credit pace and course plan.
+      // The full limit still finishes strictly sooner than 9 credits a term.
       const left = first.trail.credits.left as number;
       if (left > 3 * 22) {
         for (const s of [false, true]) {
-          expect(new Set(targets.map((t) => answers[`${t}/21/${s}`].plan)).size, `${persona.name}: plans across targets, summers ${s}`).toBeGreaterThan(1);
+          const row = targets.map((t) => answers[`${t}/21/${s}`]);
+          expect(new Set(row.map(a => a.plan)).size, `${persona.name}: explicit pace across targets, summers ${s}`).toBe(1);
+          expect(row.every(a => a.pace === 21), `${persona.name}: honors 21 credits, summers ${s}`).toBe(true);
+          expect(row.map(a => a.achievable), `${persona.name}: target verdict, summers ${s}`).toEqual(targets.map(t => row[0].finish !== null && termIndex(row[0].finish) <= termIndex(t)));
           expect(termIndex(earliest[`22/${s}`]!), `${persona.name}: 22 vs 9, summers ${s}`).toBeLessThan(termIndex(earliest[`9/${s}`]!));
         }
       }

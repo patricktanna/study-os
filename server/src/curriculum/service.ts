@@ -31,9 +31,12 @@ export function curriculumSupport(db: DB, profile: CurriculumProfile) {
   return { status: supportsCohort(programme, entryYear) ? 'verified' as const : 'unsupported_cohort' as const,
     entryYear, entryFrom: programme.cohort.entryFrom, entryTo: programme.cohort.entryTo ?? null };
 }
-export function curriculumState(db:DB,userId:string) {
+export function curriculumState(db:DB,userId:string,previewProgrammeId?:string) {
   if(!hasSchema(db))return null;
-  const profile=db.prepare('SELECT * FROM user_profiles WHERE user_id=?').get(userId) as Profile|undefined;
+  const stored=db.prepare('SELECT * FROM user_profiles WHERE user_id=?').get(userId) as Profile|undefined;
+  const preview=previewProgrammeId&&previewProgrammeId!==stored?.program_id?programmeDefinition(db,previewProgrammeId):null;
+  // An explicit catalogue preview must not inherit another degree's track or minor.
+  const profile=preview?{...stored,university_id:'ru',program_id:preview.id,entry_year:String(preview.cohort.entryFrom),curriculum_track:null,curriculum_selections:'{}',curriculum_approvals:'[]',curriculum_preferences:'[]'} as Profile:stored;
   if(!profile?.program_id||(profile.university_id&&profile.university_id!=='ru'))return null;
   const programme=programmeDefinition(db,profile.program_id);if(!programme)return null;
   const tracks=programme.tracks;

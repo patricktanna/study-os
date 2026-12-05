@@ -43,7 +43,7 @@ const regularAfter = (t: string, n: number) => { let x = t; for (let i = 0; i < 
  * What she saved, as the screen can send it back. `target` is null when she has not set one (or
  * it is no longer in the future); `entryGuess` is four years from her entry year, if known.
  */
-function storedGoal(db: DB, userId: string): { target: string | null; entryGuess: string | null; summers: boolean; maxPerTerm: number } {
+function storedGoal(db: DB, userId: string): { target: string | null; entryGuess: string | null; summers: boolean; maxPerTerm: number; paceToTarget: boolean } {
   const p = db.prepare("SELECT program_id, entry_year, entry_term, target_years, trail_target, trail_summers, trail_max FROM user_profiles WHERE user_id = ?").get(userId) as Profile | undefined;
   const now = currentTerm(db);
   // A target that is no longer in the future (the term has moved on) counts as not set.
@@ -56,7 +56,7 @@ function storedGoal(db: DB, userId: string): { target: string | null; entryGuess
   // multiple of 3 from 9, or the limit (22).
   const stored = p?.trail_max ?? CREDIT_LIMITS.regular;
   const max = stored >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular : Math.max(CREDIT_LIMITS.regularMin, Math.floor(stored / 3) * 3);
-  return { target, entryGuess: guess && termIndex(guess) > termIndex(now) ? guess : null, summers: !!p?.trail_summers, maxPerTerm: max };
+  return { target, entryGuess: guess && termIndex(guess) > termIndex(now) ? guess : null, summers: !!p?.trail_summers, maxPerTerm: max, paceToTarget: p?.trail_max == null };
 }
 
 /**
@@ -146,7 +146,7 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
     firstTerm: fromNow ? now : nextTerm(now, goal.summers), published,
     required, courses, slots, groups, history, historyTerms,
     passed: passed.filter((c) => inMajor.has(c)), current: current.filter((c) => inMajor.has(c)), otherCredits,
-    currentTerm: now, targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm,
+    currentTerm: now, targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, paceToTarget: goal.paceToTarget,
   };
   if (!goal.target) input.targetTerm = startingTarget(input, goal.entryGuess);
   return input;

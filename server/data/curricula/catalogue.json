@@ -2552,7 +2552,7 @@
     },
     {
       "code": "CDM3405",
-      "name_th": "หลักกลยุทธ์การสื่อสารเพื่อการรณรงค์",
+      "name_th": "หลักกลยุทธ์การสื่อสารดิจิทัลเพื่อการรณรงค์",
       "name_en": "Digital Strategic Campaign",
       "credits": 3
     },
@@ -2570,7 +2570,7 @@
     },
     {
       "code": "CDM4211",
-      "name_th": "สื่ออาเซียนและระบบสื่อสารโลก",
+      "name_th": "สื่ออาเซียนและระบบการสื่อสารโลก",
       "name_en": "ASEAN Media and Global Media System",
       "credits": 3
     },
@@ -11774,7 +11774,7 @@
     },
     {
       "code": "LAW4102",
-      "name_th": "การว่าความและการจัดทำเอกสารทางกฏหมาย",
+      "name_th": "การว่าความและการจัดทำเอกสารทางกฎหมาย",
       "name_en": "Lawyer Practice and Legel document preparation",
       "credits": 2
     },
@@ -17600,7 +17600,7 @@
     },
     {
       "code": "RAM1214",
-      "name_th": "วิถีวิทย์สู่โมเดลเศรษฐกิจ",
+      "name_th": "วิถีวิทย์สู่โมเดลเศรษฐกิจ BCG",
       "name_en": "BCG Science, Technology, and Innovation (STI) for The BCG Economy Model",
       "credits": 3
     },
