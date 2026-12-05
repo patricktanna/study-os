@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-05",
+  "issue": 5,
+  "scope": "Synthetic local preview only; no production accounts read or written.",
+  "root_cause": "A saved centrally offered course can survive a programme change to regional study while being absent from that campus current offerings. The term-course endpoint previously deliberately set category:null on those retained unlisted rows. Fresh suggested selections had complete categories.",
+  "concrete_course": "DBC3111 is offered centrally in2/2569 but absent from regional2/2569; selecting it under bus-mkt then switching to reg-law or reg-cdm preserves that chosen row.",
+  "verified_fix": "The same real-source case now returns category:UNLISTED and offering_status:not_listed, retains the chosen course, and leaves unknown regional exam/lecture data empty. No requirement or campus schedule is invented.",
+  "fresh_option_counts": {
+    "reg-law": 160,
+    "reg-cdm": 164
+  },
+  "fresh_null_categories": 0,
+  "six_suggestions_saved_per_programme": true,
+  "counterexample": "MKT2101 is actually regionally offered in the current source and correctly classified FREE for these programmes; an older isolated test fixture intentionally removed its regional offering, so it is not a real-source missing-offering example.",
+  "results": [
+    {
+      "programme": "reg-law",
+      "fresh": {
+        "count": 160,
+        "nullCategories": [],
+        "chosen": [],
+        "suggested": [
+          "RAM1103",
+          "RAM1111",
+          "RAM1141",
+          "LAW1101",
+          "LAW1106",
+          "LAW2106"
+        ]
+      },
+      "save": {
+        "status": 200,
+        "selected": [
+          "RAM1103",
+          "RAM1111",
+          "RAM1141",
+          "LAW1101",
+          "LAW1106",
+          "LAW2106"
+        ],
+        "categories": [
+          {
+            "code": "LAW1101",
+            "category": "MAJOR_REQ",
+            "group_id": "major_req",
+            "offering_status": "listed"
+          },
+          {
+            "code": "LAW1106",
+            "category": "MAJOR_REQ",
+            "group_id": "major_req",
+            "offering_status": "listed"
+          },
+          {
+            "code": "LAW2106",
+            "category": "MAJOR_REQ",
+            "group_id": "major_req",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1103",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1111",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1141",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          }
+        ]
+      },
+      "afterProgrammeChange": {
+        "chosen": [
+          "DBC3111"
+        ],
+        "row": {
+          "code": "DBC3111",
+          "name_th": "กิจกรรมและการจัดแสดงสินค้ายุคดิจิทัล",
+          "name_en": "Event and Digital Merchandise Display",
+          "category": "UNLISTED",
+          "credits": 3,
+          "note": null,
+          "classes": null,
+          "group_id": null,
+          "curriculum_groups": [],
+          "exam_date": null,
+          "exam_slot": null,
+          "exam_note": null,
+          "exam_start": null,
+          "exam_end": null,
+          "exam_status": "unconfirmed",
+          "campus": "regional",
+          "etesting": false,
+          "etesting_essay": false,
+          "offering_status": "not_listed",
+          "class_status": "unverified"
+        }
+      }
+    },
+    {
+      "programme": "reg-cdm",
+      "fresh": {
+        "count": 164,
+        "nullCategories": [],
+        "chosen": [],
+        "suggested": [
+          "CDM1101",
+          "RAM1103",
+          "RAM1111",
+          "RAM1132",
+          "RAM1141",
+          "RAM1302"
+        ]
+      },
+      "save": {
+        "status": 200,
+        "selected": [
+          "CDM1101",
+          "RAM1103",
+          "RAM1111",
+          "RAM1132",
+          "RAM1141",
+          "RAM1302"
+        ],
+        "categories": [
+          {
+            "code": "CDM1101",
+            "category": "MAJOR_REQ",
+            "group_id": "major_req",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1103",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1111",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1132",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1141",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          },
+          {
+            "code": "RAM1302",
+            "category": "GE",
+            "group_id": "ge",
+            "offering_status": "listed"
+          }
+        ]
+      },
+      "afterProgrammeChange": {
+        "chosen": [
+          "DBC3111"
+        ],
+        "row": {
+          "code": "DBC3111",
+          "name_th": "กิจกรรมและการจัดแสดงสินค้ายุคดิจิทัล",
+          "name_en": "Event and Digital Merchandise Display",
+          "category": "UNLISTED",
+          "credits": 3,
+          "note": null,
+          "classes": null,
+          "group_id": null,
+          "curriculum_groups": [],
+          "exam_date": null,
+          "exam_slot": null,
+          "exam_note": null,
+          "exam_start": null,
+          "exam_end": null,
+          "exam_status": "unconfirmed",
+          "campus": "regional",
+          "etesting": false,
+          "etesting_essay": false,
+          "offering_status": "not_listed",
+          "class_status": "unverified"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "checked_at": "2026-12-05",
+  "environment": {
+    "frontend": "http://127.0.0.1:5180",
+    "backend": "http://127.0.0.1:3100",
+    "database": "/private/tmp/termtrail-launch-readiness/preview.db",
+    "data": "Fresh migrated/seeded synthetic accounts only; imported existing public RUOnDemand snapshot offline. No production student data or private material."
+  },
+  "central_personas": [
+    {
+      "program": "law",
+      "year": "2567",
+      "lang": "th",
+      "width": 390,
+      "catalogueCount": 2762,
+      "course": "RAM1101",
+      "readTasks": 16,
+      "timetable": true,
+      "exams": true,
+      "trailEdit": true,
+      "guidanceBlocked": true,
+      "errors": []
+    },
+    {
+      "program": "political-science",
+      "year": "2568",
+      "lang": "en",
+      "width": 820,
+      "catalogueCount": 2762,
+      "course": "RAM1101",
+      "readTasks": 16,
+      "timetable": true,
+      "exams": true,
+      "trailEdit": true,
+      "guidanceBlocked": true,
+      "errors": []
+    },
+    {
+      "program": "central-education-education",
+      "year": "2567",
+      "lang": "en",
+      "width": 390,
+      "catalogueCount": 2762,
+      "course": "RAM1101",
+      "readTasks": 16,
+      "timetable": true,
+      "exams": true,
+      "trailEdit": true,
+      "guidanceBlocked": true,
+      "errors": []
+    }
+  ],
+  "regional_personas": [
+    {
+      "program": "reg-law",
+      "count": 206,
+      "allSixLegacyMetadata": true,
+      "legacySave": true,
+      "exam": {
+        "course_code": "MCS4160",
+        "name_th": "การสื่อสารและประชามติ",
+        "name_en": "Communication and Public Opinion",
+        "date": "2027-03-27",
+        "start": "2027-03-27T09:00:00+07:00",
+        "end": "2027-03-27T11:30:00+07:00",
+        "slot": "A",
+        "location": null,
+        "daysLeft": 112
+      },
+      "campusRejected": true,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "program": "reg-mgt",
+      "count": 206,
+      "allSixLegacyMetadata": true,
+      "legacySave": true,
+      "exam": {
+        "course_code": "MCS4160",
+        "name_th": "การสื่อสารและประชามติ",
+        "name_en": "Communication and Public Opinion",
+        "date": "2027-03-27",
+        "start": "2027-03-27T09:00:00+07:00",
+        "end": "2027-03-27T11:30:00+07:00",
+        "slot": "A",
+        "location": null,
+        "daysLeft": 112
+      },
+      "campusRejected": true,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "program": "reg-cdm",
+      "count": 206,
+      "allSixLegacyMetadata": true,
+      "legacySave": true,
+      "exam": {
+        "course_code": "MCS4160",
+        "name_th": "การสื่อสารและประชามติ",
+        "name_en": "Communication and Public Opinion",
+        "date": "2027-03-27",
+        "start": "2027-03-27T09:00:00+07:00",
+        "end": "2027-03-27T11:30:00+07:00",
+        "slot": "A",
+        "location": null,
+        "daysLeft": 112
+      },
+      "campusRejected": true,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "program": "reg-pa",
+      "count": 206,
+      "allSixLegacyMetadata": true,
+      "legacySave": true,
+      "exam": {
+        "course_code": "MCS4160",
+        "name_th": "การสื่อสารและประชามติ",
+        "name_en": "Communication and Public Opinion",
+        "date": "2027-03-27",
+        "start": "2027-03-27T09:00:00+07:00",
+        "end": "2027-03-27T11:30:00+07:00",
+        "slot": "A",
+        "location": null,
+        "daysLeft": 112
+      },
+      "campusRejected": true,
+      "overflow": false,
+      "errors": []
+    }
+  ],
+  "regressions": {
+    "missingTrack": true,
+    "verifiedTrack": true,
+    "onDemand": [
+      {
+        "code": "ECO1121",
+        "links": 1
+      },
+      {
+        "code": "MGT2101",
+        "links": 1
+      },
+      {
+        "code": "RAM1101",
+        "links": 1
+      },
+      {
+        "code": "RAM1111",
+        "links": 1
+      },
+      {
+        "code": "RAM1131",
+        "links": 1
+      },
+      {
+        "code": "RAM1301",
+        "links": 2
+      }
+    ],
+    "errors": []
+  },
+  "visual_checks": [
+    "older-law-picker.png",
+    "older-law-trail.png",
+    "older-political-science-reading.png",
+    "reg-cdm-legacy-exam.png"
+  ],
+  "screenshots_folder": "/private/tmp/termtrail-launch-readiness",
+  "test_scripts": [
+    "/private/tmp/termtrail-ui-check/older-cohort-ui.mjs",
+    "/private/tmp/termtrail-ui-check/regional-older-ui.mjs",
+    "/private/tmp/termtrail-ui-check/launch-regressions.mjs"
+  ],
+  "limitations": [
+    "Regional legacy course example confirms selection and exam timing; it does not assert eligibility for every entry cohort or degree credit allocation.",
+    "Historical degree guidance deliberately remains unavailable for unverified cohorts.",
+    "Browser scripts inspect OnDemand URLs/new-tab attributes without visiting RU video pages or media."
+  ],
+  "result": "All assertions passed. No JavaScript errors or horizontal overflow in tested mobile/tablet views."
+}

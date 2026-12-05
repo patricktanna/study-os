@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import { startAppUpdates } from "./serviceWorkerUpdates.ts";
 // The default font ships with the app, every weight it uses (owner 2026-12-02, decision 4(l): no
 // font from Google). The other choices load from the app when picked (fonts.ts).
 import "@fontsource/ibm-plex-sans-thai-looped/300.css";
@@ -15,3 +16,5 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>,
 );
+
+if (import.meta.env.PROD) startAppUpdates(__APP_VERSION__, import.meta.env.BASE_URL);

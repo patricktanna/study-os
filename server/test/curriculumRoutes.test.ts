@@ -71,6 +71,9 @@ describe("curriculum choices and preserved student work", () => {
     db.prepare("INSERT INTO passed_courses(user_id,course_code,grade) VALUES(?,'TST1002','A')").run(id);
     expect(db.prepare("SELECT 1 FROM enrollments WHERE user_id=?").get(id)).toBeUndefined();
     expect(curriculumInput(db,id)!.registered).toContain("TST1002");
+    expect(validateRegistration(db,id,["TST1009"])).toEqual([{code:"TST1009",reasons:["ต้องมีประวัติลงทะเบียน 6 หน่วยกิต"]}]);
+    db.prepare("INSERT INTO passed_courses(user_id,course_code,grade) VALUES(?,'TST1004','A')").run(id);
+    expect(db.prepare("SELECT 1 FROM enrollments WHERE user_id=?").get(id)).toBeUndefined();
     expect(validateRegistration(db,id,["TST1009"])).toEqual([]);
   });
   it("hides choices from another entry cohort and rejects saving them without changing stored study choices", async () => {
@@ -87,7 +90,7 @@ describe("curriculum choices and preserved student work", () => {
     db.prepare("INSERT INTO plan_items (user_id,term_id,course_code) VALUES (?,?,?)").run(id,"1/70","TST1002");
     expect(curriculumInput(db,id)!.registered).not.toContain("TST1002");
     expect(validateRegistration(db,id,["TST1009"])).toEqual([{code:"TST1009",reasons:["ต้องมีประวัติลงทะเบียน 6 หน่วยกิต"]}]);
-    expect(validateRegistration(db,id,["TST1004","TST1009"])).toEqual([]);
+    expect(validateRegistration(db,id,["TST1004","TST1009"])).toEqual([{code:"TST1009",reasons:["ต้องมีประวัติลงทะเบียน 6 หน่วยกิต"]}]);
   });
   it("exposes approval for an outside-degree prerequisite chain without listing every free-elective consent", () => {
     const state=curriculumState(db,student())!;

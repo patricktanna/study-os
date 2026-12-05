@@ -16,6 +16,7 @@ import {
   assertAiAllowed,
   sendAiError,
   generateQuestions,
+  GeneratedQuestionSchema,
   generateValidated,
   quizModelCall,
   gradeAnswer,
@@ -23,6 +24,7 @@ import {
   aiText,
 } from "./ai.js";
 import { z } from "zod";
+import { shuffleQuizChoices } from "./quizChoices.js";
 
 const QUESTION_COUNT = 10;
 
@@ -128,7 +130,7 @@ export function createQuizRouter(db: DB): Router {
         `INSERT INTO questions (user_id, note_id, course_code, topic, question, model_answer, type, choices_json)
          VALUES (@user_id, @note_id, @course_code, @topic, @question, @model_answer, @type, @choices_json)`,
       );
-      const saved = generated.questions.map((q) => {
+      const saved = generated.questions.map(q => shuffleQuizChoices(q)).map((q) => {
         const info = insert.run({
           user_id: userId,
           note_id: noteId,
@@ -217,6 +219,7 @@ export function createQuizRouter(db: DB): Router {
       const instruction = `สร้างชุดคำถามทบทวน ${count} ข้อ จากเนื้อหาด้านล่าง
 ${typeInstruction}
 ${diffInstruction}
+ตัวเลือกปรนัยต้องมี 4 ข้อที่ไม่ซ้ำกัน model_answer ต้องตรงกับข้อความตัวเลือกที่ถูก ไม่ใส่อักษรหรือเลขกำกับตัวเลือก และห้ามอ้างตำแหน่งตัวเลือก เพราะระบบจะสลับลำดับตัวเลือก
 ทุกข้อต้องมี source_page ระบุหน้าที่เนื้อหาอ้างอิงอยู่ (ถ้ารู้) และ explanation ที่อธิบายว่าทำไมคำตอบถึงถูก
 ตอบกลับเป็น JSON เท่านั้น:
 { "questions": [
@@ -225,12 +228,7 @@ ${diffInstruction}
 ใช้เฉพาะเนื้อหาที่ให้ ถ้าออกนอกเนื้อหาให้ใส่ [นอกโน้ต — ตรวจกับตำราก่อน]`;
 
       const EnhancedQuestionsSchema = z.object({
-        questions: z.array(z.object({
-          topic: z.string().default(""),
-          question: z.string().min(1),
-          type: z.enum(["short", "mcq"]),
-          choices: z.array(z.string()).default([]),
-          model_answer: z.string().min(1),
+        questions: z.array(GeneratedQuestionSchema.safeExtend({
           difficulty: z.number().int().min(1).max(3).default(2),
           explanation: z.string().default(""),
           source_page: z.number().nullable().default(null),
@@ -248,7 +246,7 @@ ${diffInstruction}
          VALUES (@user_id, @note_id, @course_code, @topic, @question, @model_answer, @type, @choices_json, 'ai_generated', @difficulty, @explanation_th, @chapter_id, @source_ref)`,
       );
 
-      const saved = generated.questions.map(q => {
+      const saved = generated.questions.map(q => shuffleQuizChoices(q)).map(q => {
         const ref = { ...sourceRef, source_page: q.source_page };
         const info = insert.run({
           user_id: userId,

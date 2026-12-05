@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-05",
+  "baselineCommit": "5d79567",
+  "fullSuite": {
+    "files": 138,
+    "passed": 1628,
+    "failed": 0
+  },
+  "build": "passed",
+  "typecheck": "passed",
+  "programmeAudits": [
+    {
+      "report": "programme-matrix-default.json",
+      "summary": {
+        "cases": 498,
+        "errors": 0,
+        "warnings": 3,
+        "unfinished": 3,
+        "catalogueMismatches": 0
+      }
+    },
+    {
+      "report": "programme-matrix.json",
+      "summary": {
+        "cases": 498,
+        "errors": 0,
+        "warnings": 3,
+        "unfinished": 3,
+        "catalogueMismatches": 0
+      }
+    }
+  ],
+  "auditScope": "57 programmes, 83 programme/track combinations, credit limits 18/21/22, summer on/off, default and mixed term limits. Expected Environment mandatory-summer fieldwork warnings remain when summers are disabled.",
+  "protectedData": "Migrations only add missing catalogue metadata, sessions, exams and verified eligibility rules. Upgrade preservation tests compare all prior course, offering, timetable and exam records.",
+  "browserEvidence": [
+    "older-cohort-browser-qa.json",
+    "service-worker-update.json"
+  ],
+  "limitations": [
+    "Unverified historical cohort degree requirements remain unavailable; current offerings are usable independently.",
+    "Ambiguous registrar rules are documented in prerequisite-note-audit.json rather than guessed.",
+    "Already-open pre-fix browser tabs need one ordinary reload to load the new version prompt.",
+    "Fee calculations were not changed; regular-term and summer source distinctions are documented in central-fee-sources.json."
+  ]
+}

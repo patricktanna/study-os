@@ -449,8 +449,16 @@ export const GeneratedQuestionSchema = z.object({
   topic: z.string().default(""),
   question: z.string().min(1),
   type: z.enum(["short", "mcq"]),
-  choices: z.array(z.string()).default([]),
-  model_answer: z.string().min(1),
+  choices: z.array(z.string().trim()).default([]),
+  model_answer: z.string().trim().min(1),
+}).superRefine((question, ctx) => {
+  if (question.type !== "mcq") return;
+  if (question.choices.length !== 4 || question.choices.some(choice => !choice) || new Set(question.choices).size !== 4) {
+    ctx.addIssue({ code: "custom", path: ["choices"], message: "MCQs require four nonempty, distinct choices" });
+  }
+  if (!question.choices.includes(question.model_answer)) {
+    ctx.addIssue({ code: "custom", path: ["model_answer"], message: "The answer must exactly match one choice" });
+  }
 });
 export const QuestionsSchema = z.object({
   questions: z.array(GeneratedQuestionSchema).min(1),
@@ -468,6 +476,7 @@ export function generateQuestions(call: ModelCall) {
 export function quizModelCall(who: AiUser, input: { sourceText: string; count: number }): ModelCall {
   const instruction = `สร้างชุดคำถามทบทวน ${input.count} ข้อ จากเนื้อหาด้านล่าง
 ผสมแบบอัตนัยสั้น (type "short") และปรนัย 4 ตัวเลือก (type "mcq")
+ตัวเลือกปรนัยต้องไม่ซ้ำกัน ไม่ใส่อักษรหรือเลขกำกับตัวเลือก และห้ามอ้างตำแหน่งตัวเลือก เช่น "ข้อ ก" หรือ "ทั้งหมดข้างต้น" เพราะระบบจะสลับลำดับตัวเลือก
 ตอบกลับเป็น JSON เท่านั้น:
 { "questions": [
   {"topic":"หัวข้อ","question":"คำถาม","type":"short","choices":[],"model_answer":"คำตอบที่ถูก"},

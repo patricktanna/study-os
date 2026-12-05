@@ -2,7 +2,7 @@
 export type Campus = "central" | "regional";
 export type CurriculumCategory = "GE" | "CORE" | "PROFESSIONAL" | "MAJOR_REQ" | "MAJOR_ELEC" | "MINOR" | "FACULTY_ELEC" | "FREE" | "NON_CREDIT";
 export type Source = { url: string; pages: number[]; note?: string };
-export type CourseDefinition = { code: string; name_th: string; name_en: string | null; credits: number; source?: Source };
+export type CourseDefinition = { code: string; name_th: string; name_en: string | null; credits: number; source?: Source; /** Offering metadata alone does not establish eligibility for open degree pools. */ catalogueOnly?: boolean };
 export type CourseFilter = { prefixes?: string[]; minLevel?: number; maxLevel?: number; exclude?: string[]; campus?: Campus; credits?: number[] };
 export type Requirement = {
   id: string;

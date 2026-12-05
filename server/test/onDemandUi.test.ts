@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 
 const helpers = await import(new URL('../../client/src/onDemand.ts', import.meta.url).href) as {
   onDemandNotice: (data: Record<string, unknown> | null, loading?: boolean, failed?: boolean) => string | null;
@@ -18,6 +19,12 @@ const link = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('RU On Demand availability messages', () => {
+  it('directs Notes readers to the new video buttons while retaining saved transcript guidance',()=>{
+    const dictionary=readFileSync(new URL('../../client/src/i18n.tsx',import.meta.url),'utf8');
+    const hints=[...dictionary.matchAll(/"lib\.lecturesHint": "([^"]+)"/g)].map(m=>m[1]);
+    expect(hints).toHaveLength(2);
+    for(const hint of hints){expect(hint).toContain('RU On Demand');expect(hint).not.toContain('e-service');}
+  });
   it('never claims videos are absent before verification or after a failed refresh', () => {
     expect(helpers.onDemandNotice(null, true)).toBe('loading');
     expect(helpers.onDemandNotice(null, false, true)).toBe('unverified');

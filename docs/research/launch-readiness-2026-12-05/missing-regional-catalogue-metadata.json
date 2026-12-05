@@ -1,0 +1,560 @@
+{
+  "checked_at": "2026-12-05",
+  "rows": [
+    {
+      "code": "LAW2015",
+      "credits": 3,
+      "name_en": "BUSINESS LAW 1",
+      "name_th": null,
+      "source_url": "https://www.ru.ac.th/th/images/Mr30/1650443912-.pdf",
+      "pdf_page": 104,
+      "verified_visually": true,
+      "notes": "MR30 1/2565 explicitly restricts this code to Business Administration students IDs56–62, excludes Law. Current regional2/69 combined exam list PDF12 includes code without credits. No current eligibility expansion inferred."
+    },
+    {
+      "code": "MCS1450",
+      "credits": 3,
+      "name_en": "Introduction to Broadcasting",
+      "name_th": "การกระจายเสียงและการแพร่ภาพเบื้องต้น",
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/10/1425007385_11_mass-communication_58.pdf",
+      "pdf_page": 6,
+      "printed_page": 348,
+      "verified_visually": true,
+      "current_credits_source": {
+        "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1791535217_reginal-register-2-69.pdf",
+        "pdf_page": 11,
+        "printed_page": 10
+      },
+      "scope": "Exact historical course identity; current regional exam availability. Does not assert current CDM equivalence or degree applicability."
+    },
+    {
+      "code": "MCS3251",
+      "credits": 3,
+      "name_en": "Multimedia Technology Journalism",
+      "name_th": "เทคโนโลยีสื่อประสมเพื่องานวารสารศาสตร์",
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/10/1425007385_11_mass-communication_58.pdf",
+      "pdf_page": 8,
+      "printed_page": 350,
+      "verified_visually": true,
+      "current_credits_source": {
+        "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1791535217_reginal-register-2-69.pdf",
+        "pdf_page": 11,
+        "printed_page": 10
+      },
+      "scope": "Exact historical course identity; current regional exam availability. Does not assert current CDM equivalence or degree applicability."
+    },
+    {
+      "code": "MCS3281",
+      "credits": 3,
+      "name_en": "Feature Writing for Mass Media",
+      "name_th": "การเขียนสารคดีเพื่อสื่อมวลชน",
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/10/1425007385_11_mass-communication_58.pdf",
+      "pdf_page": 9,
+      "printed_page": 351,
+      "verified_visually": true,
+      "current_credits_source": {
+        "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1791535217_reginal-register-2-69.pdf",
+        "pdf_page": 11,
+        "printed_page": 10
+      },
+      "scope": "Exact historical course identity; current regional exam availability. Does not assert current CDM equivalence or degree applicability."
+    },
+    {
+      "code": "MCS4160",
+      "credits": 3,
+      "name_en": "Communication and Public Opinion",
+      "name_th": "การสื่อสารและประชามติ",
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/10/1425007385_11_mass-communication_58.pdf",
+      "pdf_page": 8,
+      "printed_page": 350,
+      "verified_visually": true,
+      "current_credits_source": {
+        "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1791535217_reginal-register-2-69.pdf",
+        "pdf_page": 11,
+        "printed_page": 10
+      },
+      "scope": "Exact historical course identity; current regional exam availability. Does not assert current CDM equivalence or degree applicability."
+    },
+    {
+      "code": "MCS4190",
+      "credits": 3,
+      "name_en": "Asean and Global Mass Communication",
+      "name_th": "สื่อมวลชนอาเซียนและสื่อมวลชนโลก",
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/10/1425007385_11_mass-communication_58.pdf",
+      "pdf_page": 8,
+      "printed_page": 350,
+      "verified_visually": true,
+      "current_credits_source": {
+        "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1791535217_reginal-register-2-69.pdf",
+        "pdf_page": 11,
+        "printed_page": 10
+      },
+      "scope": "Exact historical course identity; current regional exam availability. Does not assert current CDM equivalence or degree applicability."
+    }
+  ],
+  "regional_missing42_credit_audit": {
+    "source": "https://www.ru.ac.th/th/images/ArticleMrCampus/1791535217_reginal-register-2-69.pdf",
+    "rows": [
+      {
+        "code": "ACC2134",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 9
+          }
+        ]
+      },
+      {
+        "code": "ART1003",
+        "current_regional_evidence": [
+          {
+            "credits": 2,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "BUS2101",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 9
+          }
+        ]
+      },
+      {
+        "code": "ECO1003",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 10
+          }
+        ]
+      },
+      {
+        "code": "HED1101",
+        "current_regional_evidence": [
+          {
+            "credits": 2,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "HIS1001",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "INT1004",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 9
+          }
+        ]
+      },
+      {
+        "code": "LAW2015",
+        "current_regional_evidence": null
+      },
+      {
+        "code": "LIS1001",
+        "current_regional_evidence": [
+          {
+            "credits": 2,
+            "pdf_page": 9
+          },
+          {
+            "credits": 2,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS1150",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS1250",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS1350",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS1450",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS1460",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2150",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2160",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2161",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2162",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2170",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2250",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2260",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS2390",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS3151",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS3190",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS3251",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS3281",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS3354",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS4150",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS4151",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS4160",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS4170",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "MCS4190",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "PHI1003",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 10
+          },
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "POL1100",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 10
+          },
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "PSY1001",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 9
+          }
+        ]
+      },
+      {
+        "code": "RAM1000",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 9
+          },
+          {
+            "credits": 3,
+            "pdf_page": 10
+          },
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "SCI1003",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "SOC1003",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "STA1003",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 10
+          }
+        ]
+      },
+      {
+        "code": "THA1001",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "THA1002",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 11
+          }
+        ]
+      },
+      {
+        "code": "THA1003",
+        "current_regional_evidence": [
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 7
+          },
+          {
+            "credits": 3,
+            "pdf_page": 9
+          },
+          {
+            "credits": 3,
+            "pdf_page": 10
+          }
+        ]
+      }
+    ]
+  },
+  "central_regional_credit_mismatches": [],
+  "local_sources": "/private/tmp/termtrail-launch-fees",
+  "notes": [
+    "41/42 missing regional catalogue codes have explicit current credits in regional2/69 manual PDF7–11. LAW2015 credit3 verified from historical official MR30.",
+    "MCS3281 MR30 spells FEAUTRE; correct English spelling is explicit in official2558 handbook, used here.",
+    "Do not copy current CDM names to these MCS codes or infer equivalence."
+  ]
+}

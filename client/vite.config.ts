@@ -2,7 +2,9 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APP_NAME, appName } from "./src/brand.ts";
 import { legalPageFiles, noscriptLinks } from "./src/legal/legalHtml.ts";
@@ -78,10 +80,33 @@ function supportPages(): Plugin {
   };
 }
 
+// Stable for identical source/dependencies: rebuilding the same release must not prompt forever.
+function appVersion(): string {
+  const hash = createHash("sha256");
+  hash.update(`base:${base}\0`);
+  const client = fileURLToPath(new URL(".", import.meta.url));
+  const add = (path: string, name: string) => {
+    if (statSync(path).isDirectory()) for (const child of readdirSync(path).sort()) add(join(path, child), `${name}/${child}`);
+    else { hash.update(name); hash.update("\0"); hash.update(readFileSync(path)); hash.update("\0"); }
+  };
+  for (const name of ["src", "public", "index.html", "vite.config.ts", "package.json"]) add(join(client, name), name);
+  add(join(client, "../package-lock.json"), "package-lock.json");
+  return hash.digest("hex").slice(0, 20);
+}
+const version = appVersion();
+function versionMarker(): Plugin {
+  return {
+    name: "app-version",
+    transformIndexHtml: () => [{ tag: "meta", attrs: { name: "app-version", content: version }, injectTo: "head" }],
+    generateBundle() { this.emitFile({ type: "asset", fileName: "app-version.json", source: JSON.stringify({ version }) }); },
+  };
+}
+
 // Client dev server runs on 5180 and proxies /api to the backend on 3100,
 // so both can run together with one `npm run dev`.
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     // The page title and home-screen title take the product's name from src/brand.ts.
     { name: "app-name", transformIndexHtml: (html: string) => html.replaceAll("%APP_NAME%", APP_NAME) },
@@ -89,10 +114,14 @@ export default defineConfig({
     legalPages(),
     // The support pages, also before the PWA plugin, so its precache list includes them too.
     supportPages(),
+    versionMarker(),
     react(),
     tailwindcss(),
     VitePWA({
+      // Keep automatic worker activation for legacy installs. Only our explicit UI reloads the
+      // open page, after its draft guards and after the new cached index is confirmed ready.
       registerType: "autoUpdate",
+      injectRegister: false,
       includeAssets: ["apple-touch-icon.png", "favicon-32x32.png", "favicon.svg"],
       manifest: {
         name: APP_NAME,
@@ -125,6 +154,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         // The local diagram renderer loads on demand only when opening a sketchnote.
         globIgnores: ["**/mermaid.tiny*.js", "**/node_modules/**/*", "**/sw.js", "**/workbox-*.js"],
         // Extra code for the generated worker: receiving "Share → StudyOS" (see

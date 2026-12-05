@@ -402,13 +402,17 @@ export function createApiRouter(db: DB): Router {
     if (!hasCatalog(db, userId)) return res.json({ term, chosen: [], options: [] });
     const campus = campusOf(db, userId);
     const state = curriculumState(db, userId);
-    if (state && (!state.cohortSupported || !state.track)) {
+    if (state?.cohortSupported && !state.track) {
       return res.json({ term, campus, chosen: termCourses(db,userId,term), options: [], groups: [],
-        planningState: state.cohortSupported ? 'CHOOSE_TRACK' : 'UNSUPPORTED_COHORT', programmeId: state.programme.id, trackId: null,
+        planningState: 'CHOOSE_TRACK', programmeId: state.programme.id, trackId: null,
         windows: termExamWindows(db,term,campus) });
     }
     if (state || campus === "regional") {
-      const catalogue = curriculumCatalogue(db, userId);
+      // Published teaching/exams are usable even when this student's degree rules are unverified.
+      // Never label those offerings with a different cohort's curriculum or legacy BBA categories.
+      const unsupported = state && !state.cohortSupported;
+      const catalogue = unsupported ? null : curriculumCatalogue(db, userId);
+      const offeringGroup = { id: 'CURRENT_OFFERINGS', category: 'OFFERED', name_th: 'วิชาที่เปิดสอนเทอมนี้', name_en: 'Courses offered this term' };
       const byCode = new Map(catalogue?.courses.map(course => [course.code, course]));
       const chosen = termCourses(db, userId, term);
       const table = offeringTable(campus);
@@ -421,9 +425,10 @@ export function createApiRouter(db: DB): Router {
         WHERE o.course_code IS NOT NULL OR c.code IN (SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ?)
         ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
-      return res.json({ term, campus, lectureStatus: status, chosen, ...(state ? { planningState: 'READY', programmeId: state.programme.id, trackId: state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
-        ...(catalogue ? byCode.get(o.code) ?? { category: null, group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
-        ...(!offered_code ? { category: null, group_id: null, curriculum_groups: [] } : {}),
+      return res.json({ term, campus, lectureStatus: status, chosen, ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
+        ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
+        ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
+        ...(!offered_code ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),
         offering_status: offered_code ? "listed" : "not_listed",
         class_status: campus === "regional" && status !== "verified" ? "unverified" : o.classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
       })), windows: termExamWindows(db, term, campus) });

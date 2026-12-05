@@ -157,6 +157,7 @@ export default function Trail() {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
+        {data.curriculum && !data.curriculum.cohortSupported && <ChooseCoursesCard onChanged={()=>load()} />}
         {data.curriculum && <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} planningAvailable={false} />}
         {data.curriculum ? <>
           <CurriculumControls view={data.curriculum} onChanged={() => load()} />

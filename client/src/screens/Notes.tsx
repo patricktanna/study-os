@@ -984,7 +984,7 @@ function AddNote({
     }
   }
 
-  if (busy) return <Loading>{t(hasHandwriting ? "ink.saving" : "notes.processing")}</Loading>;
+  if (busy) return <div data-update-editor><Loading>{t(hasHandwriting ? "ink.saving" : "notes.processing")}</Loading></div>;
   if (!ready) return <Loading>{t("status.connecting")}</Loading>;
 
   const selectStyle = { backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" };
@@ -992,7 +992,7 @@ function AddNote({
   const FormSurface = lecture ? Fragment : Card;
 
   return (
-    <div {...dropHandlers} className={`relative rounded-2xl${lecture ? " lecture-compose" : ""}`} style={dragging ? { outline: "2px dashed var(--accent-text)", outlineOffset: 2 } : undefined}>
+    <div data-update-editor {...dropHandlers} className={`relative rounded-2xl${lecture ? " lecture-compose" : ""}`} style={dragging ? { outline: "2px dashed var(--accent-text)", outlineOffset: 2 } : undefined}>
     {dragging && (
       <div
         className="absolute inset-0 z-10 rounded-2xl flex items-center justify-center text-lg font-semibold pointer-events-none"

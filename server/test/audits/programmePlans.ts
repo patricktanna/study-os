@@ -175,7 +175,7 @@ for(const {programme,trackId} of selectedTracks) {
         for(const term of projected.terms) {
           const concurrent=new Set(term.items.flatMap(i=>i.code?[i.code]:[])),examKeys=new Set<string>();
           for(const code of concurrent) {
-            const check=checkEligibility(code,state.resolved.rules,{passed,concurrent,registered:new Set([...registered,...concurrent]),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm},term.term);
+            const check=checkEligibility(code,state.resolved.rules,{passed,concurrent,registered:new Set(registered),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm},term.term);
             if(!check.eligible)errors.push({code:"COURSE_RULE",detail:{term:term.term,course:code,reasons:check.reasons}});
             if(versionedInput.published?.term===term.term) {
               if(!versionedInput.published.offered.includes(code))errors.push({code:"UNPUBLISHED_CURRENT_COURSE",detail:code});
@@ -193,7 +193,7 @@ for(const {programme,trackId} of selectedTracks) {
           let needed=false;
           for(const term of projected.terms) {
             const together=new Set(term.items.flatMap(i=>i.code&&i.code!==extra?[i.code]:[]));
-            for(const code of together)if(!checkEligibility(code,state.resolved.rules,{passed:prior,concurrent:together,registered:new Set([...registeredWithout,...together]),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm},term.term).eligible)needed=true;
+            for(const code of together)if(!checkEligibility(code,state.resolved.rules,{passed:prior,concurrent:together,registered:new Set(registeredWithout),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm},term.term).eligible)needed=true;
             together.forEach(code=>{prior.add(code);registeredWithout.add(code);});
           }
           if(!needed)errors.push({code:"UNNECESSARY_EXTRA_COURSE",detail:extra});

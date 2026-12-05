@@ -18,6 +18,13 @@ type Dict = Record<string, string>;
 // One flat dictionary per language. Add keys as new phases add screens.
 const STRINGS: Record<Lang, Dict> = {
   th: {
+    "sw.available": "มีเวอร์ชันใหม่",
+    "sw.reload": "โหลดใหม่",
+    "sw.later": "ไว้ก่อน",
+    "sw.loading": "กำลังโหลด…",
+    "sw.finishEditing": "บันทึกงานและปิดหน้าที่กำลังแก้ไขก่อน แล้วกดโหลดใหม่อีกครั้ง",
+    "sw.retry": "ยังโหลดเวอร์ชันใหม่ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง งานของคุณยังอยู่ในหน้านี้",
+    "tc.cohortPlanningUnavailable": "เลือกวิชาที่เปิดสอนเทอมนี้เพื่อใช้ตารางเรียน ตารางสอบ และแผนอ่านหนังสือได้ แผนจบการศึกษาสำหรับปีที่คุณเข้ายังอยู่ระหว่างตรวจสอบ",
     // Programme track selection, shared by setup, Settings and course picking.
     "track.label": "วิชาเอก / แผนการเรียน",
     "track.placeholder": "เลือกวิชาเอก / แผนการเรียน",
@@ -775,7 +782,7 @@ const STRINGS: Record<Lang, Dict> = {
     // library (Phase 1)
     "lib.title": "คลังเอกสาร",
     "lib.lectures": "การบรรยาย",
-    "lib.lecturesHint": "เลือกวิชาเพื่ออ่านคำบรรยายและสรุปที่บันทึกไว้ หากต้องการดูวิดีโอ ให้เข้าสู่ระบบ e-service บนเว็บของมหาวิทยาลัย",
+    "lib.lecturesHint": "เลือกวิชาเพื่ออ่านคำบรรยายและสรุปที่บันทึกไว้ หรือกด “ดูวิดีโอ” เพื่อเปิด RU On Demand และเข้าสู่ระบบบนเว็บของมหาวิทยาลัย",
     "lib.lectureCount": "{n} ครั้ง",
     "lib.otherSubjects": "วิชาอื่น ({n})",
     "lib.noRecordings": "ระบบวิดีโอคำบรรยายของรามฯ ยังไม่มีวิดีโอของวิชานี้",
@@ -1336,6 +1343,13 @@ const STRINGS: Record<Lang, Dict> = {
     "ai.off.scanned": "หน้าที่เป็นภาพสแกนและไฟล์รูป อ่านได้เมื่อเปิด AI เท่านั้น",
   },
   en: {
+    "sw.available": "A new version is available",
+    "sw.reload": "Reload",
+    "sw.later": "Later",
+    "sw.loading": "Loading…",
+    "sw.finishEditing": "Save your work and close the editor, then choose Reload again.",
+    "sw.retry": "The update is not ready yet. Check your connection and try again. Your work is still on this page.",
+    "tc.cohortPlanningUnavailable": "Choose this term’s offered courses to use your timetable, exams and reading plan. Graduation planning for your entry year is not available yet.",
     // Programme track selection, shared by setup, Settings and course picking.
     "track.label": "Major / study track",
     "track.placeholder": "Choose your major / study track",
@@ -2090,7 +2104,7 @@ const STRINGS: Record<Lang, Dict> = {
     // library (Phase 1)
     "lib.title": "Document Library",
     "lib.lectures": "Lectures",
-    "lib.lecturesHint": "Choose a course to read its AI summaries and transcripts. To watch a recording, sign in on the university site with your e-service account.",
+    "lib.lecturesHint": "Choose a course to read its saved summaries and transcripts, or tap “Watch videos” to open RU On Demand and sign in on the university’s site.",
     "lib.lectureCount": "{n} lectures",
     "lib.otherSubjects": "Other subjects ({n})",
     "lib.noRecordings": "RU's lecture video site has no recordings of this course yet",

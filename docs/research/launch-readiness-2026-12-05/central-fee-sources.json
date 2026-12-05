@@ -1,0 +1,150 @@
+{
+  "checked_at": "2026-12-05",
+  "scope": "Central undergraduate ordinary regular-term estimates; provenance audit only. No fees or fee calculation code changed.",
+  "original_code_provenance": {
+    "seed_file": "server/migrations/020_custom_events_and_fees.sql",
+    "line": 30,
+    "literal_source_comment": "source: aroundram.com/fee, ru.ac.th",
+    "limitation": "Original seed does not identify an exact document, URL page or retrieval date. Verification below is independent verification today, not proof of the seed author’s original source.",
+    "runtime_file": "server/src/api.ts",
+    "runtime_lines": {
+      "credit_fee": 734,
+      "maintenance": 735,
+      "it_fee": 736,
+      "ordinary_exam_fee": 737,
+      "entry_fee": 762
+    },
+    "runtime_note": "The /cost-estimate endpoint repeats constants directly; it does not read fee_structure."
+  },
+  "sources": [
+    {
+      "id": "admission2569",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/02_69.pdf",
+      "pdf_page": 16,
+      "printed_page": 21,
+      "method": "Extracted text and visually checked original PDF table",
+      "values": [
+        {
+          "item": 1,
+          "name": "Tuition per credit",
+          "baht": 25
+        },
+        {
+          "item": 2,
+          "name": "Student ID card",
+          "baht": 100
+        },
+        {
+          "item": 3,
+          "name": "First-entry fee",
+          "baht": 1200
+        },
+        {
+          "item": 4,
+          "name": "Student registration",
+          "baht": 1000
+        },
+        {
+          "item": 5,
+          "name": "Information service",
+          "baht": 100
+        },
+        {
+          "item": 6,
+          "name": "University maintenance",
+          "baht": 800
+        }
+      ],
+      "cross_check": "Printed new-admission table:21credits3725baht;22credits3750baht. Entry subtotal1200+1000+100=2300.",
+      "local_path": "/private/tmp/termtrail-launch-fees/central-admission-2569.pdf",
+      "sha256": "7aa44f50d38e9c4a066baacead2645544d5507aafab619fb571aa75cdb06a4cd"
+    },
+    {
+      "id": "regulation2560",
+      "url": "https://e-regis.ru.ac.th/home/images/file2560/269_1040_23Feb60.pdf",
+      "pdf_pages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "method": "Image-only PDF; all four pages visually checked",
+      "signed": "23 February 2560",
+      "effective": "1/2560",
+      "clauses": [
+        {
+          "pdf_page": 2,
+          "clause": "5",
+          "values": {
+            "first_entry": 1200,
+            "student_registration": 1000,
+            "student_id_card": 100
+          }
+        },
+        {
+          "pdf_page": 3,
+          "clause": "6",
+          "values": {
+            "tuition_per_credit": 25,
+            "electronic_testing_per_course": 200
+          }
+        },
+        {
+          "pdf_page": 3,
+          "clause": "7(1)",
+          "values": {
+            "regular_term_maintenance": 800
+          }
+        },
+        {
+          "pdf_page": 3,
+          "clause": "7(2)",
+          "values": {
+            "summer_term_maintenance": 500
+          }
+        },
+        {
+          "pdf_page": 4,
+          "clause": "transitional maintenance provision",
+          "paraphrase": "Students enrolled before this regulation’s effective date retain the prior maintenance rate."
+        }
+      ],
+      "local_path": "/private/tmp/termtrail-launch-fees/fees-regulation-2560.pdf",
+      "sha256": "027a6469e7abb516d5a7020a07976e68b895eafd57d0512fedd6be7f34b149c0"
+    },
+    {
+      "id": "regulation2561amendment",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/13_69.pdf",
+      "pdf_page": 17,
+      "printed_page": 528,
+      "method": "Visually checked embedded scanned amendment",
+      "signed": "25 May 2561",
+      "effective": "1/2561",
+      "clause": "3 replaces2560 regulation5(4)",
+      "values": {
+        "information_service_per_regular_term": 100
+      },
+      "scope_wording": "ภาคเรียนปกติ ภาคละ ๑๐๐ บาท",
+      "local_path": "/private/tmp/termtrail-launch-fees/central-regulations-2569.pdf",
+      "sha256": "c05675a4f96b94b0c902e7a57d1b2cba1af6ede09cd4ec4eeab2a890a002a26c"
+    }
+  ],
+  "verified_current_regular_values": {
+    "tuition_per_credit": 25,
+    "maintenance": 800,
+    "information_service": 100,
+    "one_time_entry_subtotal": 2300
+  },
+  "ordinary_exam_fee": {
+    "runtime_baht": 0,
+    "evidence_type": "inference",
+    "reason": "The full ordinary central admission fee table and listed registration charges contain no separate ordinary central per-course exam charge. The source does not state an explicit zero-baht ordinary exam clause. E-testing is separately charged200baht/course under regulation2560clause6.",
+    "do_not_claim": "Do not describe all exams as free, or omit e-testing/retake charges."
+  },
+  "scope_caveats": [
+    "800maintenance and100information service are regular-term values, not universal summer charges. Regulation2560 explicitly lists summer maintenance500; amendment2561 limits information service100 to regular terms.",
+    "Existing endpoint does not accept or distinguish summer in these constants. No implementation change was authorized in this provenance audit.",
+    "The official generic https://www.ru.ac.th/th/PDF/fee.pdf is older: ID60,firstentry900,registration800,maintenance500. It is not used as current2569 evidence."
+  ],
+  "local_evidence_folder": "/private/tmp/termtrail-launch-fees"
+}

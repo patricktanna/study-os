@@ -34,6 +34,11 @@ type PickerGroup = { id: string; category: string; items: Option[]; name_th?: st
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
 
+function CohortPlanningNotice() {
+  const { t } = useT();
+  return <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('tc.cohortPlanningUnavailable')}</p>;
+}
+
 function TrackRequiredNotice({ onOpen = openTrackSelection }: { onOpen?: ()=>void }) {
   const { t }=useT();
   return <div className="space-y-2">
@@ -184,7 +189,7 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
           const planningAvailable = d.planningState !== 'UNSUPPORTED_COHORT' && profile.curriculum_support?.status !== "unsupported_cohort";
           const needsTrack=d.planningState==='CHOOSE_TRACK';
           setState({ chosen: d.chosen.length, options: d.options.length, planningAvailable, needsTrack });
-          if (!planningAvailable || needsTrack) {
+          if (needsTrack) {
             setChoosing(false); setReturning(undefined);
             try { sessionStorage.removeItem(JUST_ONBOARDED); } catch { /* storage is optional */ }
             return;
@@ -279,14 +284,14 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
   }
   if (!state || onTrail) return null;
   if (state.needsTrack) return <Card><TrackRequiredNotice /></Card>;
-  if (!state.planningAvailable) return <Card>
-    <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? `บันทึกวิชาที่ผ่านแล้วในหน้า${t("nav.trail")}ได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ` : `You can record past courses in ${t("nav.trail")} while your entry-year curriculum is being verified.`}</p>
-    <button type="button" onClick={openTrail} className="mt-2 min-h-11 text-sm font-semibold" style={{ color: "var(--accent-text)" }}>{lang === "th" ? `เปิด${t("nav.trail")}` : `Open ${t("nav.trail")}`}</button>
-  </Card>;
   if(state.options===0)return null;
   return (
     <>
-      {state.chosen === 0 ? (
+      {!state.planningAvailable && <Card>
+        <CohortPlanningNotice />
+        <div className="mt-3"><EditCoursesButton count={state.chosen} onClick={()=>setChoosing(true)} /></div>
+      </Card>}
+      {state.planningAvailable && state.chosen === 0 ? (
         <Card>
           <div className="flex items-start gap-3">
             <Icon name="graduationCap" size={22} style={{ color: "var(--accent-2, var(--accent-text))", marginTop: 2 }} />
@@ -400,7 +405,10 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     if (data?.groups) {
       const own = data.groups.map(group => ({ ...group, items: list.filter(o => o.group_id === group.id) }));
       const outside = list.filter(o => !data.groups!.some(group => group.id === o.group_id));
-      return [...own, { id: "OTHER", category: "OTHER", items: outside }].filter(group => group.items.length > 0);
+      return [...own,
+        { id: "OTHER", category: "OTHER", items: outside.filter(o=>o.offering_status!=='not_listed') },
+        { id: "UNLISTED", category: "UNLISTED", name_th:'วิชาที่เคยเลือก แต่ไม่พบในประกาศเปิดสอนเทอมนี้', name_en:'Previously selected, not listed this term', items: outside.filter(o=>o.offering_status==='not_listed') },
+      ].filter(group => group.items.length > 0);
     }
     // Legacy degrees retain their existing group layout.
     const fromTrail = list.filter((o) => suggested.includes(o.code));
@@ -433,7 +441,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
       : t("tc.examOnly");
 
   async function save() {
-    if(data?.planningState==='CHOOSE_TRACK'||data?.planningState==='UNSUPPORTED_COHORT')return;
+    if(data?.planningState==='CHOOSE_TRACK')return;
     setBusy(true);
     setError("");
     try {
@@ -480,7 +488,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </div>
         )}
 
-        {data?.planningState!=='CHOOSE_TRACK' && data?.planningState!=='UNSUPPORTED_COHORT' && <div className="px-5 pt-3 pb-2 flex gap-2">
+        {data?.planningState==='UNSUPPORTED_COHORT' && <div className="px-5 pt-3"><CohortPlanningNotice /></div>}
+        {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 pt-3 pb-2 flex gap-2">
           <input
             type="search"
             value={query}
@@ -507,7 +516,6 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         <div className="flex-1 overflow-y-auto px-3 pb-2">
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
           {data?.planningState==='CHOOSE_TRACK' ? <div className="px-2 py-5"><TrackRequiredNotice onOpen={()=>{onClose();openTrackSelection();}} /></div>
-            : data?.planningState==='UNSUPPORTED_COHORT' ? <div className="px-2 py-5 space-y-2"><p className="text-sm" style={{color:'var(--text-secondary)'}}>{lang==='th'?'บันทึกประวัติวิชาที่ผ่านได้ แต่ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา':'You can save passed-course history. The curriculum rules for your entry year are not yet verified.'}</p><button type="button" onClick={()=>{onClose();openTrail();}} className="min-h-11 text-sm font-semibold" style={{color:'var(--accent-text)'}}>{t('nav.trail')}</button></div>
             : data && groups.length === 0 && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("tc.none")}</p>}
           {groups.map((g) => (
             <section key={g.id} className="mb-2">
@@ -583,7 +591,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           ))}
         </div>
 
-        {data?.planningState!=='CHOOSE_TRACK' && data?.planningState!=='UNSUPPORTED_COHORT' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+        {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           {error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
           {/* Live as she ticks: how the week and the finals look, and a full preview before saving. */}
           {data && pickedCourses.length > 0 && <div className="mb-2"><FitSummary courses={pickedCourses} windows={data.windows} onPreview={() => setPreviewing(true)} /></div>}

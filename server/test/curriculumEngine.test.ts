@@ -118,7 +118,6 @@ describe('term construction',()=>{
  it.each([
   {code:'COR1002',prerequisite:{course:'FIL1001'}},
   {code:'COR1002',corequisite:{course:'FIL1001'}},
-  {code:'COR1002',prerequisite:{earnedCredits:4}},
   {code:'COR1002',prerequisite:{registeredCredits:{credits:4,codes:['COR1001','FIL1001']}}},
   {code:'COR1002',subjectCredits:{credits:4,codes:['COR1001','FIL1001']}},
  ] satisfies CourseRule[])('retains an unallocated course needed by a later eligibility rule: %j',rule=>{
@@ -127,6 +126,19 @@ describe('term construction',()=>{
   const filler=trail.terms.flatMap(term=>term.items).find(i=>i.code==='FIL1001');
   expect(filler?.extra).toBe(true);expect(filler?.requirementId).toBeUndefined();
   expect(trail.extraCourses).toContain('FIL1001');
+ });
+ it('moves an accumulated-credit gated course later instead of suggesting unnecessary credits',()=>{
+  const {cs,t}=fillerFixture([{code:'COR1002',prerequisite:{earnedCredits:4}}]);
+  const trail=buildCurriculumTrail(input(t,cs,{maxPerTerm:4}));
+  expect(trail.finishTerm).not.toBeNull();expect(trail.extraCourses).toEqual([]);
+  expect(trail.terms.flatMap(term=>term.items).map(item=>item.code)).not.toContain('FIL1001');
+  expect(trail.terms.reduce((sum,term)=>sum+term.credits,0)).toBe(9);
+  const passed=new Set<string>();
+  for(const term of trail.terms){
+   const concurrent=new Set(term.items.flatMap(item=>item.code?[item.code]:[]));
+   for(const code of concurrent)expect(checkEligibility(code,t.rules,context(cs,{passed,concurrent} ),term.term).eligible).toBe(true);
+   concurrent.forEach(code=>passed.add(code));
+  }
  });
  it('does not remove a filler if that would introduce a new faculty-approval condition',()=>{
   const approval={id:'waiver',name_th:'คณะอนุมัติ',name_en:'Faculty approval'};

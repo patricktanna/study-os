@@ -13,7 +13,7 @@ export function matchesFilter(code: string, f: CourseFilter): boolean {
     (f.minLevel === undefined || level >= f.minLevel) && (f.maxLevel === undefined || level <= f.maxLevel) && !f.exclude?.includes(code);
 }
 export function allowedCodes(r: Requirement, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>): string[] {
-  const codes = r.codes ?? [...courses.keys()].filter(c => !r.filter || matchesFilter(c, r.filter));
+  const codes = r.codes ?? [...courses.keys()].filter(c => !courses.get(c)?.catalogueOnly && (!r.filter || matchesFilter(c, r.filter)));
   return [...new Set(codes)].filter(c => courses.has(c) && (!r.filter || matchesFilter(c, r.filter)) && (!r.filter?.credits || r.filter.credits.includes(courses.get(c)!.credits)) && (!regionalCodes || regionalCodes.has(c)));
 }
 const fixedCodes = (rs: Requirement[], selections: Choices): string[] => rs.flatMap(r => r.kind === 'required' ? r.codes ?? [] : r.kind === 'all' ? fixedCodes(r.children ?? [], selections) : r.kind === 'select' ? fixedCodes(r.options?.find(o => o.id === selections[r.id])?.requirements ?? [], selections) : []);

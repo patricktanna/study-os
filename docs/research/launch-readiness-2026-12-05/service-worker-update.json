@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-05",
+  "issue": 3,
+  "status": "implemented_and_verified_locally",
+  "root_cause": "The previous generated registration script only registered on window.load. Its worker used skipWaiting and clientsClaim, but the open page had no controller-change/reload prompt or resume update check, so an old JavaScript bundle could remain visible after deployment.",
+  "implementation": [
+    "Retain automatic worker activation for compatibility with existing installations, but never automatically reload a page.",
+    "Custom registration observes activation and controller changes; checks a public, uncached version marker on initial load, visible resume, online/focus/pageshow and every15minutes (repeat checks throttled60seconds).",
+    "The20-character version is SHA256-derived from sorted client source/public/index.html/config/package inputs, package-lock and BASE_PATH, not a timestamp.",
+    "Thai/English explicit Reload and Later prompt is mounted outside authentication so login and onboarding receive it too.",
+    "Before ordinary reload, require a successful online marker check and confirm the active worker cached index contains the expected new version. Failure preserves the current page and permits retry.",
+    "Refuse reload while unsavedReason, a visible editor/dialog/textarea/contenteditable/busy area or the Notes composition/saving marker is present; recheck after the update download.",
+    "No account data, drafts, browser storage or caches are cleared. Reloading one tab never reloads another."
+  ],
+  "validation": {
+    "targeted_tests": {
+      "files": [
+        "server/test/serviceWorkerUpdates.test.ts",
+        "server/test/offlineCopy.test.ts"
+      ],
+      "passed": 36,
+      "new_update_tests": 12
+    },
+    "client_build": "passed",
+    "server_typecheck": "passed",
+    "built_browser_upgrade": {
+      "current": "6134cedd1acb5aeb13f7",
+      "next": "27bcd0a9324c8a739290",
+      "checks": {
+        "legacyWorkerActivatedWithoutDraftReload": true,
+        "ordinaryReloadUpgradedLegacyAndPreservedAccountDraft": true,
+        "newVersionPromptsWithoutAutomaticReload": true,
+        "offlineReloadDeferred": true,
+        "otherTabReloadPreservedDirtyEditor": true,
+        "typedNoteDraftProtected": true,
+        "dirtyEditorBlocksReload": true,
+        "explicitReloadAfterSaveKeptSessionAndData": true,
+        "noReloadLoop": true,
+        "thaiPrompt": true
+      },
+      "errors": [],
+      "passed": true
+    },
+    "deterministic_rebuild": {
+      "app-version.json": true,
+      "index.html": true,
+      "sw.js": true
+    },
+    "screenshots": [
+      "/private/tmp/termtrail-worker-upgrade/prompt-th-mobile.png",
+      "/private/tmp/termtrail-worker-upgrade/prompt-en-mobile.png"
+    ],
+    "previous_bundle": "/assets/index-QFR8hgTN.js",
+    "previous_worker_sha256": "8994255a4a0ef429fe3a9fbbc8c95c36cbfa8feb293d53b57f2222a7da4f33b1",
+    "html_only_release": "The final next-release fixture changes only index.html. Its version changed and the explicit reload reached it successfully.",
+    "public_version_marker_precached": false
+  },
+  "first_rollout_limit": "An already-open pre-fix page cannot display UI code it has never loaded. Its worker still activates automatically, so one ordinary reload obtains this fix; no hard reload, cache reset or reinstall is required. Thereafter later releases show the prompt. An old native app page needs its first normal page load/app restart to acquire the new prompt; later updates need no restart.",
+  "device_limit": "Real Chrome service workers with full previous/current/next production builds were exercised in an isolated mobile-sized browser context. This does not claim a physical iOS/Android device run. Native remote-URL installs receive the same client; browsers without worker support use the marker and ordinary reload.",
+  "source_documentation": [
+    "https://vite-pwa-org.netlify.app/guide/prompt-for-update.html"
+  ],
+  "temporary_evidence_root": "/private/tmp/termtrail-worker-upgrade"
+}

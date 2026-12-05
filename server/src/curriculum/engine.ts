@@ -15,7 +15,9 @@ export type CurriculumInput = {
 };
 export type Eligibility = { eligible: boolean; reasons: string[]; conditions: string[] };
 export type RuleContext = {
-  passed: Set<string>; concurrent: Set<string>; registered: Set<string>; approvals: Set<string>;
+  passed: Set<string>; concurrent: Set<string>;
+  /** Actual registration history plus earlier planned terms; never this term's proposed courses. */
+  registered: Set<string>; approvals: Set<string>;
   courses: Map<string, CourseDefinition>; resolved: Resolved; future: boolean;
 };
 function withoutCourses(resolved: Resolved, except: string[], courses: Map<string, CourseDefinition>): Resolved {
@@ -74,6 +76,65 @@ function referenced(e?: RuleExpression): string[] {
 }
 export type CurriculumItem = { type: 'course'|'choice'|'free'; code: string | null; credits: number; category: string; label?: string; alternatives?: string[]; offered: number | null; of: number; confirmed?: boolean; conditions?: string[]; requirementId?: string; extra?: boolean };
 export function buildCurriculumTrail(input: CurriculumInput) {
+  const original = buildCurriculumTrailOnce(input);
+  const load = (plan: typeof original) => plan.terms.reduce((sum, term) => sum + term.credits, 0);
+  if (!original.finishTerm || load(original)<=original.credits.left) return original;
+  const protectedCodes = new Set([...input.passed, ...input.current, ...input.registered, ...input.preferences]);
+  const originalItems = new Map(original.terms.flatMap(term => term.items.flatMap(item => item.code ? [[item.code, item] as const] : [])));
+  const courses = new Map(input.courses.map(course => [course.code,course]));
+  const resolved = resolveRequirements(input.programme,input.track,input.selections,input.minors,courses);
+  const regional = input.regionalCodes?new Set(input.regionalCodes):undefined;
+  let completed = new Set([...input.passed,...input.current,...originalItems.keys()]);
+  const allocation = allocate(resolved,completed,courses,regional);
+  const overfilled = allocation.groups.filter(group=>group.allocatedCredits>group.required&&resolved.leaves.find(leaf=>leaf.id===group.id)?.kind!=='required').flatMap(group=>group.codes);
+  const candidates = [...new Set([...original.extraCourses,...overfilled])].filter(code=>!protectedCodes.has(code)&&originalItems.has(code))
+    .sort((a,b)=>(courses.get(a)?.credits??0)-(courses.get(b)?.credits??0)||a.localeCompare(b));
+  const removable = new Set<string>();
+  for(const code of candidates){
+    const without=new Set([...completed].filter(c=>c!==code));
+    if(allocate(resolved,without,courses,regional).complete){removable.add(code);completed=without;}
+  }
+  if (!removable.size) return original;
+  const retained = new Set([...originalItems.keys(), ...protectedCodes].filter(code => !removable.has(code)));
+  // A spare-credit filler can be unnecessary for the degree yet prop up a later
+  // accumulated-credit gate at its original date. Try one complete rebuild using
+  // only the retained courses, allowing that gate to move later. The ordinary
+  // planner still enforces prerequisites, offerings, exams and every term limit.
+  // There is no recursive search and no change to actual records or preferences.
+  const repaired = buildCurriculumTrailOnce({ ...input, courses: input.courses.filter(course => retained.has(course.code)) });
+  const repairedCodes = new Set(repaired.terms.flatMap(term => term.items.flatMap(item => item.code ? [item.code] : [])));
+  if (!repaired.finishTerm || repaired.unplaced.length || load(repaired) >= load(original)
+    || Object.keys(original.credits).some(key => original.credits[key as keyof typeof original.credits] !== repaired.credits[key as keyof typeof repaired.credits])
+    || [...protectedCodes].some(code => originalItems.has(code) && !repairedCodes.has(code))
+    || [...repairedCodes].some(code => !originalItems.has(code))) return original;
+  // Recheck against the full catalogue, including existing current registrations
+  // which are deliberately omitted from the suggested items. Moving a course
+  // must not introduce an approval condition the original plan did not need.
+  const passed = new Set([...input.passed,...(input.firstTerm === input.currentTerm ? [] : input.current)]);
+  const registered = new Set([...input.registered,...passed]);
+  if (input.firstTerm===input.currentTerm && input.current.length) {
+    const concurrent=new Set([...input.current,...(repaired.terms.find(term=>term.term===input.currentTerm)?.items??[]).flatMap(item=>item.code?[item.code]:[])]);
+    const context:RuleContext={passed,registered,concurrent,approvals:new Set(input.approvals),courses,resolved,future:false};
+    if(input.current.some(code=>!checkEligibility(code,resolved.rules,context,input.currentTerm).eligible))return original;
+  }
+  for (const term of repaired.terms) {
+    if (termIndex(term.term)>termIndex(input.currentTerm)) for (const code of input.current) { passed.add(code);registered.add(code); }
+    const concurrent = new Set([...(term.term===input.currentTerm?input.current:[]),...term.items.flatMap(item=>item.code?[item.code]:[])]);
+    const context: RuleContext = {passed,registered,concurrent,approvals:new Set(input.approvals),courses,resolved,future:term.term!==input.currentTerm};
+    for (const code of concurrent) {
+      const check = checkEligibility(code,resolved.rules,context,term.term);
+      if (!check.eligible || check.conditions.some(condition=>!originalItems.get(code)?.conditions?.includes(condition))) return original;
+    }
+    for (const code of concurrent) { passed.add(code);registered.add(code); }
+  }
+  if (!allocate(resolved,passed,courses,regional).complete) return original;
+  // The restricted catalogue is private to the repair: keep the full published
+  // choices and group metadata in the response and in each course's alternatives.
+  for (const term of repaired.terms) for (const item of term.items) if (item.code) item.alternatives = originalItems.get(item.code)?.alternatives;
+  return { ...repaired, groups: original.groups, choices: original.choices, unallocatedPassed: original.unallocatedPassed, mandatorySummer: original.mandatorySummer };
+}
+
+function buildCurriculumTrailOnce(input: CurriculumInput) {
   const courses = new Map(input.courses.map(c => [c.code,c]));
   const regional = input.regionalCodes ? new Set(input.regionalCodes) : undefined;
   const resolved = resolveRequirements(input.programme, input.track, input.selections, input.minors, courses);
@@ -162,7 +223,8 @@ export function buildCurriculumTrail(input: CurriculumInput) {
     const chosen = new Set(existing), usedExams = new Set([...existing].flatMap(c => published?.exams[c] ? [published.exams[c]] : []));
     const initialLoad = creditsOf(existing,courses);
     const items: CurriculumItem[] = []; let load = initialLoad;
-    const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set([...registered,...chosen]), approvals, courses, resolved, future: term !== input.currentTerm });
+    // Prior-registration thresholds cannot be reached by merely suggesting more courses now.
+    const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set(registered), approvals, courses, resolved, future: term !== input.currentTerm });
     const fitsOffering = (code: string) => {
       if (offered) return offered.has(code);
       if (summerPlacement.has(code)) return kind === 'S';
@@ -236,7 +298,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
         const localExams = new Set<string>(); let noClash = true;
         for (const c of bundle) { if (!examFits(c,localExams)) noClash = false; if (published?.exams[c]) localExams.add(published.exams[c]); }
         if (!noClash) { placementBlockers.set(code,[`เวลาสอบชนกับวิชาอื่นในภาคเรียน ${term}`]); continue; }
-        const ctx = {...context(),concurrent:new Set([...chosen,...bundle]),registered:new Set([...registered,...chosen,...bundle])};
+        const ctx = {...context(),concurrent:new Set([...chosen,...bundle])};
         const checks = bundle.map(c => checkEligibility(c,resolved.rules,ctx,term));
         if (checks.some(c => !c.eligible)) { placementBlockers.set(code,[...new Set(checks.flatMap(c=>c.reasons))]); continue; }
         placementBlockers.delete(code);
@@ -274,7 +336,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
         ...(planned.term === input.currentTerm ? current : []),
         ...planned.items.flatMap(item => item.code && item.code !== code ? [item.code] : []),
       ]);
-      const ctx: RuleContext = { passed:completed, concurrent, registered:new Set([...registrations,...concurrent]), approvals,courses,resolved,future:planned.term !== input.currentTerm };
+      const ctx: RuleContext = { passed:completed, concurrent, registered:new Set(registrations), approvals,courses,resolved,future:planned.term !== input.currentTerm };
       // Existing registrations are not repeated in items, but may depend on an
       // automatic co-requisite suggested for this same term.
       if (planned.term === input.currentTerm) {
@@ -339,7 +401,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
         if (exam && exams.has(exam)) return false;
         if (exam) exams.add(exam);
       }
-      const context: RuleContext = {passed:completed,concurrent,registered:new Set([...registrations,...concurrent]),approvals,courses,resolved,future:planned.term!==input.currentTerm};
+      const context: RuleContext = {passed:completed,concurrent,registered:new Set(registrations),approvals,courses,resolved,future:planned.term!==input.currentTerm};
       for (const code of current) if (planned.term===input.currentTerm && !checkEligibility(code,resolved.rules,context,planned.term).eligible) return false;
       for (const item of planned.items) {
         if (!item.code || completed.has(item.code) || !offeringFits(item.code,planned) || regional && !regional.has(item.code)) return false;

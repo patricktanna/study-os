@@ -69,7 +69,10 @@ describe('every published multi-track programme requires one coherent profile ch
     expect(stored()).toMatchObject({onboarded:1,curriculum_track:null,entry_year:'65'});
     expect((await request('/profile')).body.curriculum_support.status).toBe('unsupported_cohort');
     expect((await request('/curriculum')).body).toMatchObject({cohortSupported:false,tracks:[],trackId:null});
-    expect((await request('/term-courses')).body).toMatchObject({planningState:'UNSUPPORTED_COHORT',options:[]});
+    const picker=(await request('/term-courses')).body;
+    expect(picker.planningState).toBe('UNSUPPORTED_COHORT');
+    expect(picker.options.length).toBeGreaterThan(0);
+    expect(picker.options.every((o:any)=>o.category==='OFFERED'&&o.curriculum_groups.length===0)).toBe(true);
     const before=stored();expect((await request('/profile',{curriculum_track:p.tracks[0].id})).body.code).toBe('UNSUPPORTED_COHORT');expect(stored()).toEqual(before);
   });
   it('leaves single-track and legacy programmes usable without an extra required choice',async()=>{

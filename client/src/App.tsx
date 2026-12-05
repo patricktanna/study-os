@@ -17,6 +17,7 @@ import Login from "./screens/Login.tsx";
 import Onboarding from "./screens/Onboarding.tsx";
 import PrivacyNotice from "./components/PrivacyNotice.tsx";
 import PolicyBanner from "./components/PolicyBanner.tsx";
+import AppUpdatePrompt from "./components/AppUpdatePrompt.tsx";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import Settings from "./screens/Settings.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
@@ -665,6 +666,7 @@ export default function App() {
     <ThemeProvider>
       <LanguageProvider>
         <AuthGate />
+        <AppUpdatePrompt />
       </LanguageProvider>
     </ThemeProvider>
   );

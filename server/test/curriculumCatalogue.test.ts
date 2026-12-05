@@ -60,7 +60,7 @@ describe('programme-owned picker groups', () => {
     select('law');
     db.prepare("UPDATE user_profiles SET entry_year='64' WHERE user_id=?").run(user);
     expect(await get('/catalog/courses')).toEqual([]);
-    expect((await get('/term-courses')).groups).toEqual([]);
+    expect((await get('/term-courses')).groups).toEqual([{id:'CURRENT_OFFERINGS',category:'OFFERED',name_th:'วิชาที่เปิดสอนเทอมนี้',name_en:'Courses offered this term'}]);
     expect((await get('/catalog/courses?program_id=reg-law')).find((c: any) => c.code === 'LAW1102')).toMatchObject({ category: 'MAJOR_REQ' });
   });
   it('preserves an existing registration outside the new requirements without calling it a BBA requirement', async () => {
@@ -76,16 +76,17 @@ describe('programme-owned picker groups', () => {
     db.prepare('UPDATE curriculum_programs SET definition_json=? WHERE program_id=?').run(JSON.stringify(definition), definition.id);
     const picker = await get('/term-courses');
     expect(picker.chosen).toContain('TST9001');
-    expect(picker.options.find((o: any) => o.code === 'TST9001')).toMatchObject({ category: null, group_id: null, curriculum_groups: [] });
+    expect(picker.options.find((o: any) => o.code === 'TST9001')).toMatchObject({ category: 'OTHER', group_id: null, curriculum_groups: [] });
   });
-  it('keeps an old central registration visible after switching to regional, so the student can untick it', async () => {
-    select('reg-law');
+  it.each(['reg-law','reg-cdm'])('labels a retained central course as unlisted for %s, so the student can untick it', async programme => {
+    select(programme);
     db.prepare('DELETE FROM plan_items WHERE user_id=?').run(user);
     db.prepare("INSERT INTO plan_items(user_id,term_id,course_code) VALUES(?,'2/69','CHI1001')").run(user);
     expect(db.prepare("SELECT 1 FROM regional_term_offerings WHERE term_id='2/69' AND course_code='CHI1001'").get()).toBeUndefined();
     const picker = await get('/term-courses');
     expect(picker.chosen).toContain('CHI1001');
-    expect(picker.options.find((o: any) => o.code === 'CHI1001')).toMatchObject({ category: null, group_id: null, classes: null, offering_status: 'not_listed' });
+    expect(picker.options.find((o: any) => o.code === 'CHI1001')).toMatchObject({ category: 'UNLISTED', group_id: null, classes: null, offering_status: 'not_listed' });
+    expect(picker.options.every((o:any)=>o.category!==null)).toBe(true);
     const response = await fetch(base + '/term-courses', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codes: [] }) });
     expect(response.status).toBe(200);
     expect((await get('/term-courses')).options.some((o: any) => o.code === 'CHI1001')).toBe(false);
