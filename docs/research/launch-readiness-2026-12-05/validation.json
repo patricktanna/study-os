@@ -41,5 +41,10 @@
     "Ambiguous registrar rules are documented in prerequisite-note-audit.json rather than guessed.",
     "Already-open pre-fix browser tabs need one ordinary reload to load the new version prompt.",
     "Fee calculations were not changed; regular-term and summer source distinctions are documented in central-fee-sources.json."
-  ]
+  ],
+  "postReviewQuizChecks": {
+    "passed": 51,
+    "typecheck": "passed",
+    "change": "Reject clear positional MCQ labels and English/Thai meta answers before shuffling; regenerate through existing retry, preserving ordinary numeric, mathematical and named answers."
+  }
 }

@@ -445,6 +445,22 @@ export function courseSummaryModelCall(who: AiUser, notesText: string): ModelCal
 // ============================================================
 // Quiz generation (Phase 4)
 // ============================================================
+/** Clear references to answer positions cannot survive shuffling. Keep this deliberately narrow:
+ * ordinary decimals, names with initials and mathematical variables are valid answer content. */
+function positionalQuizChoice(choice: string): boolean {
+  return /\b(?:all|none|both|neither)\s+(?:of\s+)?(?:the\s+)?(?:above|below)(?=$|[\s,.!?;:()])/i.test(choice)
+    || /^(?:ถูกทุกข้อ(?:ข้างต้น|ที่กล่าวมา(?:ข้างต้น)?)?|ถูกต้องทุกข้อ|ทุกข้อถูกต้อง|ไม่มีข้อใดถูก(?:ต้อง)?|ไม่มีข้อใดข้างต้นถูก(?:ต้อง)?|ทั้งหมด(?:ที่กล่าวมา)?ข้างต้น|ทุกข้อ(?:ที่กล่าวมา)?ข้างต้น)(?=$|[\s,.!ฯ:—-])/.test(choice)
+    || /^(?:both\s+)?(?:options?|choices?|answers?)\s+[A-D1-4]\s*(?:[+&,/]|and|or)\s*(?:(?:options?|choices?|answers?)\s*)?[A-D1-4](?:\s+(?:only|are\s+(?:correct|incorrect)))?[.!]?$/i.test(choice)
+    || /^(?:ถูก(?:ต้อง)?(?:ทั้ง)?\s*)?(?:ข้อ|ตัวเลือก)\s*[กขคงA-D1-4]\s*(?:และ|กับ|หรือ|[+&,/])\s*(?:(?:ข้อ|ตัวเลือก)\s*)?[กขคงA-D1-4](?:\s*(?:เท่านั้น|ถูก(?:ต้อง)?))?[.!ฯ]?$/i.test(choice);
+}
+function labelledQuizChoices(choices: string[]): boolean {
+  // A single explicit bracket/parenthesis label is unambiguous; "A. Smith" is not.
+  if (choices.some(choice => /^(?:\([A-Da-dกขคง1-4]\)|[A-Da-dกขคง1-4]\))\s*\S/.test(choice)
+    || /^(?:(?:option|choice|answer)\s+[A-D1-4]|(?:ข้อ|ตัวเลือก)\s*[กขคงA-D1-4])\s*[:.)-]\s*\S/i.test(choice))) return true;
+  const labels = choices.map(choice => /^([A-Da-dกขคง1-4])\.\s+\S/.exec(choice)?.[1].toUpperCase());
+  return choices.length === 4 && ['ABCD', 'กขคง', '1234'].some(sequence => labels.every((label, index) => label === sequence[index]));
+}
+
 export const GeneratedQuestionSchema = z.object({
   topic: z.string().default(""),
   question: z.string().min(1),
@@ -455,6 +471,9 @@ export const GeneratedQuestionSchema = z.object({
   if (question.type !== "mcq") return;
   if (question.choices.length !== 4 || question.choices.some(choice => !choice) || new Set(question.choices).size !== 4) {
     ctx.addIssue({ code: "custom", path: ["choices"], message: "MCQs require four nonempty, distinct choices" });
+  }
+  if (question.choices.some(positionalQuizChoice) || labelledQuizChoices(question.choices)) {
+    ctx.addIssue({ code: "custom", path: ["choices"], message: "Choices must have no position labels or references to other answer options; write each answer independently" });
   }
   if (!question.choices.includes(question.model_answer)) {
     ctx.addIssue({ code: "custom", path: ["model_answer"], message: "The answer must exactly match one choice" });

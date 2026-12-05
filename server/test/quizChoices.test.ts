@@ -38,6 +38,48 @@ describe("note and material MCQ integrity", () => {
   ])("rejects ambiguous or ungradeable MCQs: %j", invalid => {
     expect(() => parseQuestions(raw(invalid))).toThrow();
   });
+  it.each([
+    ["All of the above", "One", "Two", "Three"],
+    ["One", "None of the above", "Two", "Three"],
+    ["One", "Two", "Both of the below", "Three"],
+    ["ถูกทุกข้อ", "หนึ่ง", "สอง", "สาม"],
+    ["ถูกทุกข้อข้างต้น", "หนึ่ง", "สอง", "สาม"],
+    ["ทุกข้อที่กล่าวมาข้างต้น", "หนึ่ง", "สอง", "สาม"],
+    ["ถูกทุกข้อที่กล่าวมา", "หนึ่ง", "สอง", "สาม"],
+    ["ถูกทุกข้อที่กล่าวมาข้างต้น", "หนึ่ง", "สอง", "สาม"],
+    ["ทั้งหมดที่กล่าวมาข้างต้น", "หนึ่ง", "สอง", "สาม"],
+    ["ไม่มีข้อใดถูกต้อง", "หนึ่ง", "สอง", "สาม"],
+    ["Options A+B", "One", "Two", "Three"],
+    ["Choice A and choice B only", "One", "Two", "Three"],
+    ["ข้อ ก และ ข", "หนึ่ง", "สอง", "สาม"],
+    ["ถูกทั้งข้อ ก และข้อ ข", "หนึ่ง", "สอง", "สาม"],
+    ["A) Bangkok", "Chiang Mai", "Phuket", "Khon Kaen"],
+    ["(1) Bangkok", "Chiang Mai", "Phuket", "Khon Kaen"],
+    ["A. Bangkok", "B. Chiang Mai", "C. Phuket", "D. Khon Kaen"],
+    ["ก. กรุงเทพฯ", "ข. เชียงใหม่", "ค. ภูเก็ต", "ง. ขอนแก่น"],
+    ["1. Bangkok", "2. Chiang Mai", "3. Phuket", "4. Khon Kaen"],
+  ])("rejects clear positional/meta options: %j", (...choices) => {
+    expect(() => parseQuestions(raw({ choices, model_answer: choices[0] }))).toThrow();
+  });
+  it.each([
+    ["1.5", "2.5", "3.5", "4.5"],
+    ["A + B", "A - B", "A × B", "A / B"],
+    ["A and B", "A and O", "B and O", "AB and O"],
+    ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"],
+    ["A. Smith", "Alan Turing", "Marie Curie", "Ada Lovelace"],
+    ["ก.ล.ต.", "ธนาคารแห่งประเทศไทย", "กระทรวงการคลัง", "กรมสรรพากร"],
+    ["ข้อ 1 ของระเบียบ", "ข้อ 2 ของระเบียบ", "ข้อ 3 ของระเบียบ", "ข้อ 4 ของระเบียบ"],
+    ["All of the above-average students", "Some students", "Most students", "One student"],
+  ])("keeps ordinary numbers, names, variables and Thai content: %j", (...choices) => {
+    expect(parseQuestions(raw({ choices, model_answer: choices[0] })).questions[0].choices).toEqual(choices);
+  });
+  it("retries a prohibited positional answer into independent options", async () => {
+    const choices = ["One", "Two", "Three", "All of the above"];
+    const call = vi.fn().mockResolvedValueOnce({ text: raw({ choices, model_answer: choices[3] }), usage: {} })
+      .mockResolvedValueOnce({ text: raw({}), usage: {} });
+    expect((await generateQuestions(call)).questions[0].choices).toEqual(question.choices);
+    expect(call).toHaveBeenCalledTimes(2);
+  });
   it("retries an invalid MCQ before any question is stored", async () => {
     const call = vi.fn().mockResolvedValueOnce({ text: raw({ model_answer: "A" }), usage: {} })
       .mockResolvedValueOnce({ text: raw({}), usage: {} });
@@ -99,6 +141,13 @@ describe("generated quiz routes keep the answer on the server until submission",
     expect(correct.body).toMatchObject({ score: 2, modelAnswer: "Bangkok", flashcardCreated: false });
     const wrong = await post("/quiz/answer", { question_id: shown.id, my_answer: shown.choices[0] });
     expect(wrong.body).toMatchObject({ score: 0, modelAnswer: "Bangkok", flashcardCreated: true });
+  });
+  it.each(["/quiz/generate", "/quiz/generate-from-material"])("does not persist positional MCQs from %s after retries", async path => {
+    model.questions = [{ ...question, choices: ["One", "Two", "Three", "All of the above"], model_answer: "All of the above" }];
+    const before = db.prepare("SELECT count(*) AS n FROM questions").get();
+    const response = await post(path, { source: "note", note_id: noteId, course_code: "ACC1101" });
+    expect(response.status).toBe(502);
+    expect(db.prepare("SELECT count(*) AS n FROM questions").get()).toEqual(before);
   });
   it.each(["/quiz/generate", "/quiz/generate-from-material"])("does not save malformed MCQs from %s", async path => {
     model.questions = [{ ...question, choices: ["Bangkok", "Bangkok", "Phuket", "Khon Kaen"] }];
