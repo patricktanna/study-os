@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, putJSON } from "../api.ts";
 import Icon from "../components/Icon.tsx";
 import { listUniversities } from "../data/universityList.ts";
 import { useUniversity } from "../components/UniversityPicker.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
-import { CampusField, programmeYearSupported, type Campus, type CatalogProgramme } from "../components/CurriculumControls.tsx";
+import { CampusField, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
+import PassedPicker from "../components/PassedPicker.tsx";
+import type { HistorySummary } from "../components/PastCoursesCard.tsx";
 
 // Only this university has a course catalogue (faculties, programs, schedules).
 const CATALOG_UNIVERSITY = "ru";
@@ -28,10 +30,50 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [yearChoices, setYearChoices] = useState<EntryYearChoices | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [profileError, setProfileError] = useState(false);
+  const [pickingHistory, setPickingHistory] = useState(false);
+  const [historyCount, setHistoryCount] = useState(0);
+  const [existingYear, setExistingYear] = useState("");
+  const restoredProgram = useRef<string | null>(null);
+  const profileLoaded = useRef(false);
   const selectedProgramme = programs.find(p => p.id === programId);
-  const yearOK = programmeYearSupported(selectedProgramme, entryYear);
+  const yearOK = !hasCatalog || entryYearAllowed(entryYear, yearChoices, existingYear);
+  const curriculumReady = programmeYearSupported(selectedProgramme, entryYear);
+  const canContinue = !loadingProfile && !profileError && !!universityId && (!hasCatalog || (!!facultyId && !!selectedProgramme && yearOK));
 
   useEffect(() => {
+    let active = true;
+    setLoadingProfile(true);
+    setProfileError(false);
+    Promise.all([fetchEntryYearChoices(), getJSON<{ university_id?: string; faculty_id?: string; program_id?: string; campus?: Campus; entry_year?: string; entry_term?: string }>("/api/profile")])
+      .then(([choices, profile]) => {
+        if (!active) return;
+        setYearChoices(choices);
+        if (profileLoaded.current) return;
+        profileLoaded.current = true;
+        if (profile.university_id) setUniversityId(profile.university_id);
+        if (profile.campus) setCampus(profile.campus);
+        if (profile.faculty_id) setFacultyId(profile.faculty_id);
+        restoredProgram.current = profile.program_id ?? null;
+        const savedYear = profile.entry_year ? String(entryYearBE(profile.entry_year) ?? profile.entry_year) : "";
+        setEntryYear(savedYear); setExistingYear(savedYear);
+        if (profile.entry_term) setEntryTerm(profile.entry_term);
+      }).catch(() => { if (active) setProfileError(true); })
+      .finally(() => { if (active) setLoadingProfile(false); });
+    return () => { active = false; };
+  }, [retry]);
+
+  useEffect(() => {
+    if (!hasCatalog || loadingProfile) return;
+    let active = true;
+    getJSON<HistorySummary>("/api/trail/history/summary").then(summary => { if (active) setHistoryCount(summary.count); }).catch(() => {});
+    return () => { active = false; };
+  }, [hasCatalog, loadingProfile, pickingHistory]);
+
+  useEffect(() => {
+    if (loadingProfile) return;
     let active = true;
     setError(false); setFaculties([]);
     getJSON<Faculty[]>(`/api/catalog/faculties?campus=${campus}`).then((f) => {
@@ -40,26 +82,29 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       if (f.length === 1) setFacultyId(f[0].id);
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
-  }, [campus, retry]);
+  }, [campus, retry, loadingProfile]);
 
   useEffect(() => {
+    if (loadingProfile) return;
     if (!facultyId) {
       setPrograms([]);
       setProgramId("");
       return;
     }
     let active = true;
-    setPrograms([]); setProgramId("");
+    setPrograms([]);
     getJSON<Program[]>(`/api/catalog/programs?faculty_id=${encodeURIComponent(facultyId)}&campus=${campus}`).then((p) => {
       if (!active) return;
       setPrograms(p);
+      if (restoredProgram.current && p.some(program => program.id === restoredProgram.current)) {
+        setProgramId(restoredProgram.current); restoredProgram.current = null;
+      } else setProgramId(previous => p.some(program => program.id === previous) ? previous : "");
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
-  }, [facultyId, campus, retry]);
+  }, [facultyId, campus, retry, loadingProfile]);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!universityId || (hasCatalog && (!facultyId || !programId || !yearOK))) return;
+  async function saveProfile(finish: boolean) {
+    if (!canContinue || busy) return;
     setBusy(true); setError(false);
     try {
       await putJSON("/api/profile", {
@@ -69,11 +114,18 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       campus: hasCatalog ? campus : undefined,
       entry_year: entryYear || undefined,
       entry_term: entryTerm,
+      finish_onboarding: finish,
       });
       rememberUni(universityId);
-      onDone();
+      if (finish) onDone();
+      else setPickingHistory(true);
     } catch { setError(true); }
     finally { setBusy(false); }
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    await saveProfile(true);
   }
 
   // The university already chosen on the login page comes first; then the one
@@ -96,7 +148,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           </p>
         </div>
 
-        <form onSubmit={submit} className="space-y-5">
+        <form onSubmit={submit} className="space-y-5" aria-busy={busy || loadingProfile}>
           {/* University */}
           <div>
             <label htmlFor="ob-university" className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
@@ -106,6 +158,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               value={universityId}
               onChange={(e) => setUniversityId(e.target.value)}
               required
+              disabled={busy || loadingProfile}
               className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -126,7 +179,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           </div>
 
           {hasCatalog && (<>
-          <CampusField value={campus} disabled={busy} onChange={value => { setCampus(value); setFacultyId(""); setProgramId(""); setPrograms([]); }} />
+          <CampusField value={campus} disabled={busy || loadingProfile} onChange={value => { restoredProgram.current = null; setCampus(value); setFacultyId(""); setProgramId(""); setPrograms([]); }} />
           {/* Faculty */}
           <div>
             <label htmlFor="ob-faculty" className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
@@ -134,8 +187,9 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </label>
             <select id="ob-faculty"
               value={facultyId}
-              onChange={(e) => setFacultyId(e.target.value)}
+              onChange={(e) => { restoredProgram.current = null; setProgramId(""); setFacultyId(e.target.value); }}
               required
+              disabled={busy || loadingProfile}
               className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -159,7 +213,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               value={programId}
               onChange={(e) => setProgramId(e.target.value)}
               required
-              disabled={!facultyId}
+              disabled={!facultyId || busy || loadingProfile}
               className="w-full rounded-xl border px-4 py-3 text-sm appearance-none disabled:opacity-40 min-h-11"
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -170,7 +224,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               <option value="">{t("onboard.select_program")}</option>
               {programs.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {name(p)} ({p.degree}, {p.total_credits} {lang === "th" ? "หน่วยกิต" : "credits"})
+                  {name(p)} ({p.degree}{entryYear && programmeYearSupported(p, entryYear) ? `, ${p.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
                 </option>
               ))}
             </select>
@@ -184,21 +238,27 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               <label htmlFor="ob-year" className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
                 {t("onboard.entry_year")}
               </label>
-              <input id="ob-year"
+              {hasCatalog ? <select id="ob-year" value={entryYear} onChange={e => setEntryYear(e.target.value)} required disabled={busy || loadingProfile || !yearChoices}
+                className="w-full rounded-xl border px-4 py-3 text-sm min-h-11"
+                style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", color: "var(--text-primary)" }}>
+                <option value="">{lang === "th" ? "เลือกปีที่เข้าเรียน" : "Choose entry year"}</option>
+                {existingYear && yearChoices && !yearChoices.years.includes(Number(existingYear)) && <option value={existingYear}>{existingYear}</option>}
+                {yearChoices?.years.map(year => <option key={year} value={year}>{year} ({year - 543})</option>)}
+              </select> : <input id="ob-year"
                 type="text"
                 value={entryYear}
                 onChange={(e) => setEntryYear(e.target.value)}
                 placeholder={lang === "th" ? "เช่น 2569" : "e.g. 2569"}
                 inputMode="numeric"
                 maxLength={4}
-                required={hasCatalog && !!selectedProgramme?.entry_from}
+                disabled={busy || loadingProfile}
                 className="w-full rounded-xl border px-4 py-3 text-sm min-h-11"
                 style={{
                   backgroundColor: "var(--bg-surface)",
                   borderColor: "var(--border-light)",
                   color: "var(--text-primary)",
                 }}
-              />
+              />}
             </div>
             <div className="w-28">
               <label htmlFor="ob-term" className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
@@ -207,6 +267,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               <select id="ob-term"
                 value={entryTerm}
                 onChange={(e) => setEntryTerm(e.target.value)}
+                disabled={busy || loadingProfile}
                 className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
                 style={{
                   backgroundColor: "var(--bg-surface)",
@@ -221,17 +282,28 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </div>
           </div>
 
-          {hasCatalog && !yearOK && <p role="status" className="text-sm" style={{ color: "var(--text-secondary)" }}>
-            {lang === "th" ? `ข้อมูลหลักสูตรนี้รองรับผู้เข้าศึกษาปี ${selectedProgramme?.entry_from}${selectedProgramme?.entry_to ? `–${selectedProgramme.entry_to}` : " เป็นต้นไป"} กรุณาระบุปีที่เข้าศึกษาจริง` : `This curriculum covers entry years ${selectedProgramme?.entry_from}${selectedProgramme?.entry_to ? `–${selectedProgramme.entry_to}` : " onward"}. Enter your actual entry year.`}
+          {hasCatalog && yearOK && !curriculumReady && <p role="status" className="text-sm rounded-xl p-3" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-secondary)" }}>
+            {lang === "th" ? "สร้างบัญชีและบันทึกวิชาที่ผ่านแล้วได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ จึงยังไม่แสดงแผนจบการศึกษาอัตโนมัติ" : "You can continue and save your passed courses. Graduation planning for your entry year will become available once its curriculum requirements are verified."}
           </p>}
-          {error && <div role="alert" className="text-sm" style={{ color: "var(--danger)" }}>
+          {hasCatalog && <div className="rounded-2xl border p-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}>
+            <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "เคยผ่านวิชามาแล้ว?" : "Already earned some credits?"}</h2>
+            <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
+              {historyCount > 0
+                ? lang === "th" ? `บันทึกแล้ว ${historyCount} วิชา เพิ่มหรือแก้ไขได้ทุกเมื่อ` : `${historyCount} courses saved. You can add or edit them anytime.`
+                : lang === "th" ? "เลือกเทอม แล้วเพิ่มหลายวิชาได้ทันที รวมถึงซัมเมอร์ จะทำตอนนี้หรือภายหลังใน Term Trail ก็ได้" : "Choose a past term and add several courses at once, including summers. Do this now or later in Term Trail."}
+            </p>
+            <button type="button" onClick={() => saveProfile(false)} disabled={!canContinue || busy} className="w-full mt-3 rounded-xl border px-3 min-h-11 text-sm font-semibold disabled:opacity-40" style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
+              {historyCount > 0 ? lang === "th" ? "เพิ่มหรือแก้ไขวิชาที่ผ่านแล้ว" : "Add or edit past courses" : lang === "th" ? "เพิ่มวิชาที่ผ่านแล้ว" : "Add past courses"}
+            </button>
+          </div>}
+          {(error || profileError) && <div role="alert" className="text-sm" style={{ color: "var(--danger)" }}>
             <p>{lang === "th" ? "โหลดหรือบันทึกข้อมูลไม่สำเร็จ ลองอีกครั้ง" : "Could not load or save your details. Please try again."}</p>
             <button type="button" onClick={() => setRetry(n => n + 1)} className="min-h-11 underline">{lang === "th" ? "โหลดตัวเลือกอีกครั้ง" : "Reload options"}</button>
           </div>}
 
           <button
             type="submit"
-            disabled={busy || !universityId || (hasCatalog && (!facultyId || !programId || !yearOK))}
+            disabled={busy || !canContinue}
             className="w-full font-semibold rounded-xl py-3 transition-all active:scale-[0.98] disabled:opacity-40 min-h-11"
             style={{
               backgroundColor: "var(--accent)",
@@ -248,6 +320,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           </PolicyLink>
         </p>
       </div>
+      {pickingHistory && <PassedPicker onClose={() => setPickingHistory(false)} onSaved={setHistoryCount} />}
     </div>
   );
 }

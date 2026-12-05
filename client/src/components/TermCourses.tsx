@@ -152,7 +152,7 @@ export function EditCoursesButton({ count, onClick, disabled = false }: { count:
 
 export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: () => void; /** On the trail screen itself: no prompt or button, since the screen has its own "this term" card; only the new-term question. */ onTrail?: boolean }) {
   const { t, lang } = useT();
-  const [state, setState] = useState<{ chosen: number; options: number } | null>(null);
+  const [state, setState] = useState<{ chosen: number; options: number; planningAvailable: boolean } | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [returning, setReturning] = useState<"earlier" | "older" | undefined>(undefined);
   // After the new-term answer, when something was not passed: what that changed in the plan.
@@ -165,9 +165,17 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
       const c = await getJSON<TermCheck>("/api/trail/term-check").catch(() => null);
       if (c?.due) { setCheck(c); setKept(new Set(c.courses.map((x) => x.code))); return; }
       setCheck(null);
-      return getJSON<Data>("/api/term-courses")
-        .then((d) => {
-          setState({ chosen: d.chosen.length, options: d.options.length });
+      return Promise.all([
+        getJSON<Data>("/api/term-courses"),
+        getJSON<{ entry_year?: string | null; entry_term?: string | null; curriculum_support?: { status: string } }>("/api/profile"),
+      ]).then(([d, profile]) => {
+          const planningAvailable = profile.curriculum_support?.status !== "unsupported_cohort";
+          setState({ chosen: d.chosen.length, options: d.options.length, planningAvailable });
+          if (!planningAvailable) {
+            setChoosing(false); setReturning(undefined);
+            try { sessionStorage.removeItem(JUST_ONBOARDED); } catch { /* storage is optional */ }
+            return;
+          }
           // Nobody should have to find the button: with nothing chosen, the picker opens by
           // itself straight after onboarding, and once per term on a device that has not
           // shown it yet (a student who onboarded before this existed). After that, the card.
@@ -186,14 +194,15 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
             // Straight after onboarding, someone who started before this term has passed courses
             // already: the picker asks for those first, so the plan does not suggest them again.
             if (fresh) {
-              getJSON<{ entry_year?: string | null; entry_term?: string | null }>("/api/profile").then((p) => {
+              getJSON<{ count: number }>("/api/trail/history/summary").then(history => {
+                if (history.count > 0) return;
                 // Stored as two digits since the server reads any form; older rows may hold "2567".
-                const raw = String(p.entry_year ?? "").trim();
+                const raw = String(profile.entry_year ?? "").trim();
                 const entry = Number(/^25\d\d$/.test(raw) ? raw.slice(2) : raw);
                 const [nowKind, nowYear] = d.term.split("/");
                 // Compared term by term: entered in term 1 of this year and now in term 2 is returning too.
                 const order = (year: number, kind: string) => year * 3 + (kind === "2" ? 1 : kind === "S" ? 2 : 0);
-                if (raw && entry && order(entry, p.entry_term === "2" ? "2" : "1") < order(Number(nowYear), nowKind)) setReturning(entry <= 64 ? "older" : "earlier");
+                if (raw && entry && order(entry, profile.entry_term ?? "1") < order(Number(nowYear), nowKind)) setReturning(entry <= 64 ? "older" : "earlier");
               }).catch(() => {});
             }
           }
@@ -255,6 +264,10 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
     return <FailSheet effect={effect} onClose={async () => { setEffect(null); await load(); onChanged?.(); }} />;
   }
   if (!state || state.options === 0 || onTrail) return null;
+  if (!state.planningAvailable) return <Card>
+    <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "บันทึกวิชาที่ผ่านแล้วใน Term Trail ได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ" : "You can record past courses in Term Trail while your entry-year curriculum is being verified."}</p>
+    <button type="button" onClick={openTrail} className="mt-2 min-h-11 text-sm font-semibold" style={{ color: "var(--accent-text)" }}>{lang === "th" ? "เปิด Term Trail" : "Open Term Trail"}</button>
+  </Card>;
   return (
     <>
       {state.chosen === 0 ? (

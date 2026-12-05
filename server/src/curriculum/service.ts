@@ -16,6 +16,21 @@ export function programmeDefinition(db:DB,id:string):CurriculumProgram|null {
   const r=db.prepare('SELECT definition_json FROM curriculum_programs WHERE program_id=?').get(id) as {definition_json:string}|undefined;
   return r?JSON.parse(r.definition_json):null;
 }
+type CurriculumProfile = { program_id: string|null; university_id?: string|null; entry_year: string|null };
+const profileEntryYear = (profile: CurriculumProfile) => {
+  if (!profile.entry_year) return null;
+  const year = Number(profile.entry_year);
+  return Number.isFinite(year) ? (year < 100 ? year + 2500 : year < 2100 ? year + 543 : year) : null;
+};
+const supportsCohort = (programme: CurriculumProgram, year: number|null) => year !== null && year >= programme.cohort.entryFrom && (programme.cohort.entryTo === undefined || year <= programme.cohort.entryTo);
+export function curriculumSupport(db: DB, profile: CurriculumProfile) {
+  const entryYear = profileEntryYear(profile);
+  if (profile.university_id && profile.university_id !== 'ru') return { status: 'not_applicable' as const, entryYear };
+  const programme = profile.program_id ? programmeDefinition(db, profile.program_id) : null;
+  if (!programme) return { status: 'unversioned' as const, entryYear };
+  return { status: supportsCohort(programme, entryYear) ? 'verified' as const : 'unsupported_cohort' as const,
+    entryYear, entryFrom: programme.cohort.entryFrom, entryTo: programme.cohort.entryTo ?? null };
+}
 export function curriculumState(db:DB,userId:string) {
   if(!hasSchema(db))return null;
   const profile=db.prepare('SELECT * FROM user_profiles WHERE user_id=?').get(userId) as Profile|undefined;
@@ -32,8 +47,7 @@ export function curriculumState(db:DB,userId:string) {
   const globalRules=(db.prepare('SELECT definition_json FROM curriculum_global_rules').all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as CourseRule);
   const withGlobal=track?{...track,rules:[...track.rules,...globalRules]}:null;
   const resolved=withGlobal?resolveRequirements(programme,withGlobal,selections,minors,courses):null;
-  const entry=profile.entry_year?Number(profile.entry_year)+2500:null;
-  const cohortSupported=!!entry&&entry>=programme.cohort.entryFrom&&(programme.cohort.entryTo===undefined||entry<=programme.cohort.entryTo);
+  const cohortSupported=supportsCohort(programme,profileEntryYear(profile));
   return {profile,programme,track:withGlobal,minors,courseRows,courses,selections,approvals,preferences,resolved,cohortSupported};
 }
 export const offeringTable = (campus:Campus) => campus==='regional'?'regional_term_offerings':'term_offerings';
@@ -45,7 +59,8 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
   const current=ignoreChosen?[]:(db.prepare('SELECT DISTINCT course_code FROM plan_items WHERE user_id=? AND term_id=? AND course_code IS NOT NULL').all(userId,currentTerm) as {course_code:string}[]).map(r=>r.course_code).filter(c=>!passed.includes(c));
   const registrationHistory=(db.prepare("SELECT course_code FROM enrollments WHERE user_id=? AND status IN ('ENROLLED','PASSED','FAILED','WITHDRAWN')").all(userId) as {course_code:string}[]).map(r=>r.course_code);
   const registeredPlans=(db.prepare('SELECT course_code,term_id FROM plan_items WHERE user_id=? AND course_code IS NOT NULL').all(userId) as {course_code:string;term_id:string}[]).filter(r=>termIndex(r.term_id)<=termIndex(currentTerm)).map(r=>r.course_code);
-  const registered=[...new Set([...registrationHistory,...registeredPlans])];
+  // A passed record is also evidence of registration, including imported history with no enrollment row.
+  const registered=[...new Set([...passed,...registrationHistory,...registeredPlans])];
   const table=offeringTable(programme.campus);
   const listed=db.prepare(`SELECT course_code,exam_date,exam_slot FROM ${table} WHERE term_id=?`).all(currentTerm) as {course_code:string;exam_date:string|null;exam_slot:string|null}[];
   const history:Record<string,string[]>={};
@@ -59,6 +74,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
     ...(programme.campus==='regional'?{regionalCodes:(db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as {course_code:string}[]).map(r=>r.course_code)}:{})};
 }
 export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumState>>) {
+  if(!state.cohortSupported)return [];
   const all=new Map<string,{id:string;name_th:string;name_en:string}>();
   const rules=(state.resolved?.rules??[]).filter(r=>state.resolved&&ruleAppliesToRequirements(r,state.resolved));
   const walk=(e?:RuleExpression):void=>{if(!e)return;if('approval'in e)all.set(e.approval.id,e.approval);else if('concurrent'in e)walk(e.concurrent);else if('all'in e)e.all.forEach(walk);else if('any'in e)e.any.forEach(walk);else if('atLeast'in e)e.atLeast.of.forEach(walk);};
@@ -83,9 +99,9 @@ export function curriculumView(db:DB,userId:string) {
   const s=curriculumState(db,userId);if(!s)return null;
   const progress=curriculumProgress(db,userId);
   return {programme:{id:s.programme.id,name_th:s.programme.name_th,name_en:s.programme.name_en,campus:s.programme.campus,totalCredits:s.programme.totalCredits,cohort:s.programme.cohort,sources:s.programme.sources},
-    tracks:s.programme.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en})),trackId:s.track?.id??null,cohortSupported:s.cohortSupported,
-    selections:s.selections,choices:s.resolved?.choices??[],approvals:s.approvals,approvalOptions:approvalOptions(s),preferences:s.preferences,
-    groups:progress?.groups??[],notes:s.track?.notes??[],unallocatedPassed:progress?.unallocated??[]};
+    tracks:s.cohortSupported?s.programme.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en})):[],trackId:s.cohortSupported?s.track?.id??null:null,cohortSupported:s.cohortSupported,entryYear:profileEntryYear(s.profile),
+    selections:s.cohortSupported?s.selections:{},choices:s.cohortSupported?s.resolved?.choices??[]:[],approvals:s.cohortSupported?s.approvals:[],approvalOptions:approvalOptions(s),preferences:s.cohortSupported?s.preferences:[],
+    groups:progress?.groups??[],notes:s.cohortSupported?s.track?.notes??[]:[],unallocatedPassed:progress?.unallocated??[]};
 }
 export function curriculumSuggested(db:DB,userId:string) {
   const input=curriculumInput(db,userId,true);if(!input)return {term:'2/69',codes:[],credits:0};
@@ -94,7 +110,7 @@ export function curriculumSuggested(db:DB,userId:string) {
 }
 export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:string;reasons:string[]}[] {
   const input=curriculumInput(db,userId,true),s=curriculumState(db,userId);if(!s)return [];
-  if(!input||!s.resolved)return [{code:'',reasons:['เลือกแผนการเรียนและปีที่เข้าศึกษาให้ตรงกับหลักสูตรก่อน']}];
+  if(!input||!s.resolved)return [{code:'',reasons:[s.cohortSupported?'เลือกแผนการเรียนก่อน':'ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา ประวัติวิชาที่ผ่านยังบันทึกได้']}];
   const ctx:RuleContext={passed:new Set(input.passed),concurrent:new Set(wanted),registered:new Set([...input.registered,...wanted]),approvals:new Set(input.approvals),courses:s.courses,resolved:s.resolved,future:false};
   const issues=wanted.flatMap(code=>{
     const check=checkEligibility(code,s.resolved!.rules,ctx,input.currentTerm);

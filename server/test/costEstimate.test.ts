@@ -41,3 +41,13 @@ it("retains the legacy degree total and accepts zero- and nine-credit calculatio
   expect((await estimate("?courses=1&credits_per_course=0")).semester).toMatchObject({credits:0,credit_fee:0});
   expect((await estimate("?courses=1&credits_per_course=9")).semester).toMatchObject({credits:9,credit_fee:225});
 });
+it("withholds only the graduation projection for an unverified entry cohort, preserving semester fee estimates",async()=>{
+  db.prepare("UPDATE user_profiles SET university_id='ru',program_id='central-education-measurement',entry_year='69',curriculum_track='standard',curriculum_selections='{}' WHERE user_id=?").run(user);
+  const verified=await estimate("?courses=4&etesting=1&retake=1");
+  expect(verified.projection).not.toBeNull();
+  db.prepare("UPDATE user_profiles SET entry_year='65' WHERE user_id=?").run(user);
+  const historical=await estimate("?courses=4&etesting=1&retake=1");
+  expect(historical.projection).toBeNull();
+  expect(historical.projection_unavailable_reason).toBe("UNSUPPORTED_COHORT");
+  expect(historical.semester).toEqual(verified.semester);
+});

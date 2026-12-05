@@ -7,6 +7,7 @@ import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { createProfileCatalogRouter } from "../src/profileCatalog.js";
 import { createCurriculumRouter } from "../src/curriculum/routes.js";
+import { curriculumPayload } from "../src/curriculum/payload.js";
 import type { Campus, CurriculumProgram } from "../src/curriculum/types.js";
 
 let db: DB, server: Server, base = "", userId = "";
@@ -46,6 +47,18 @@ const put = async(body:unknown) => fetch(base+"/api/profile",{method:"PUT",heade
 const stored = () => db.prepare("SELECT * FROM user_profiles WHERE user_id=?").get(userId) as any;
 
 describe("published campus catalogues",()=>{
+  it("derives the five entry years from the configured academic term, including summer",async()=>{
+    freshUser();
+    expect(await get("/api/catalog/entry-years")).toEqual({years:[2569,2568,2567,2566,2565],currentTerm:"2/69"});
+    try {
+      db.prepare("UPDATE settings SET value='S/69' WHERE key='current_term_id'").run();
+      expect(await get("/api/catalog/entry-years")).toEqual({years:[2569,2568,2567,2566,2565],currentTerm:"S/69"});
+      db.prepare("UPDATE settings SET value='1/70' WHERE key='current_term_id'").run();
+      expect(await get("/api/catalog/entry-years")).toEqual({years:[2570,2569,2568,2567,2566],currentTerm:"1/70"});
+      expect((await put({entry_year:"2570"})).status).toBe(200);
+      expect((await put({entry_year:"2565"})).status).toBe(400);
+    } finally { db.prepare("UPDATE settings SET value='2/69' WHERE key='current_term_id'").run(); }
+  });
   it("filters faculties/programmes by campus and faculty while exposing cohort metadata",async()=>{
     freshUser();
     const all = await get("/api/catalog/programs");
@@ -118,15 +131,53 @@ describe("programme profile changes",()=>{
       expect(stored()).toMatchObject({entry_year:"69",curriculum_track:"standard",curriculum_selections:'{"choice":"saved"}',curriculum_approvals:'["saved"]',curriculum_preferences:'["ACC1101"]'});
     }
   });
-  it("rejects unsupported/missing cohorts, campus/faculty mismatches and unknown programmes without changing the profile",async()=>{
+  it("rejects invalid/out-of-window years, campus/faculty mismatches and unknown programmes without changing the profile",async()=>{
     freshUser();const before=stored();
     for(const body of [
-      {program_id:centralId,entry_year:"2568"}, {program_id:centralId,entry_year:"2570"},
-      {program_id:centralId,entry_year:""}, {program_id:centralId},
+      {program_id:centralId,entry_year:"2564"}, {program_id:centralId,entry_year:"2570"},
+      {program_id:centralId,entry_year:""}, {finish_onboarding:"false"},
       {program_id:centralId,entry_year:"2569",campus:"regional"},
       {program_id:centralId,entry_year:"2569",faculty_id:"fac-bus"},
       {program_id:"unpublished-programme",entry_year:"2569"}, {program_id:centralId,entry_year:"bad"},
     ]) { expect((await put(body)).status).toBe(400);expect(stored()).toEqual(before); }
+  });
+  it("accepts all five entry years without claiming an unverified curriculum applies",async()=>{
+    freshUser();
+    db.prepare("INSERT INTO passed_courses(user_id,course_code,grade) VALUES(?,'ACC1101','A')").run(userId);
+    for(const year of [2565,2566,2567,2568,2569]) {
+      const response=await put({program_id:centralId,entry_year:String(year)});
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ok:true,curriculum_support:{status:year===2569?"verified":"unsupported_cohort",entryYear:year,entryFrom:2569,entryTo:2569}});
+      expect(stored()).toMatchObject({entry_year:String(year).slice(2),onboarded:1});
+      const view=await get("/api/curriculum");
+      expect(view.cohortSupported).toBe(year===2569);
+      if(year!==2569) {
+        expect(view).toMatchObject({entryYear:year,trackId:null,tracks:[],choices:[],approvalOptions:[],groups:[],notes:[]});
+        expect(curriculumPayload(db,userId)).toMatchObject({available:false,reason:"UNSUPPORTED_COHORT"});
+        expect(curriculumPayload(db,userId)).not.toHaveProperty("trail");
+      }
+    }
+    expect(db.prepare("SELECT course_code,grade FROM passed_courses WHERE user_id=?").all(userId)).toEqual([{course_code:"ACC1101",grade:"A"}]);
+    expect((await get("/api/profile")).curriculum_support.status).toBe("verified");
+  });
+  it("saves an unverified profile draft before history and completes onboarding only when requested",async()=>{
+    userId=findOrCreateUser(db,{email:`onboard-draft-${++seq}@test`});
+    expect((await put({university_id:"ru",program_id:centralId,entry_year:"2565",finish_onboarding:false})).status).toBe(200);
+    expect(stored()).toMatchObject({entry_year:"65",program_id:centralId,onboarded:0});
+    expect((await get("/api/profile")).curriculum_support).toMatchObject({status:"unsupported_cohort",entryYear:2565});
+    expect((await put({finish_onboarding:true})).status).toBe(200);
+    expect(stored().onboarded).toBe(1);
+    expect((await put({finish_onboarding:false})).status).toBe(200);
+    expect(stored().onboarded).toBe(1);
+  });
+  it("preserves an existing older year but does not accept a different older year",async()=>{
+    freshUser();db.prepare("UPDATE user_profiles SET entry_year='64' WHERE user_id=?").run(userId);
+    expect((await put({program_id:centralId,entry_year:"2564"})).status).toBe(200);
+    expect((await put({entry_term:"2"})).status).toBe(200);
+    expect(stored()).toMatchObject({entry_year:"64",entry_term:"2"});
+    const before=stored();
+    expect((await put({entry_year:"2563"})).status).toBe(400);
+    expect(stored()).toEqual(before);
   });
   it("stops serving a previous RU curriculum and implicit course catalogue after changing university",async()=>{
     freshUser();expect((await put({program_id:centralId,entry_year:"2569"})).status).toBe(200);
@@ -143,5 +194,27 @@ describe("programme profile changes",()=>{
     userId=findOrCreateUser(db,{email:"no-catalogue-profile@test"});
     expect((await put({university_id:"cu",entry_year:"2568",entry_term:"1"})).status).toBe(200);
     expect(stored()).toMatchObject({university_id:"cu",entry_year:"68",onboarded:1});
+  });
+  it("keeps non-RU entry years optional and does not impose the RU five-year window",async()=>{
+    userId=findOrCreateUser(db,{email:`non-ru-entry-${++seq}@test`});
+    db.prepare("UPDATE user_profiles SET entry_year=NULL WHERE user_id=?").run(userId);
+    expect((await put({university_id:"cu"})).status).toBe(200);
+    expect(stored()).toMatchObject({university_id:"cu",entry_year:null,onboarded:1});
+    expect((await put({entry_year:""})).status).toBe(200);
+    expect((await put({entry_year:"2560"})).status).toBe(200);
+    const blank=await put({entry_year:""});
+    expect(blank.status).toBe(200);
+    expect(await blank.json()).toMatchObject({curriculum_support:{status:"not_applicable",entryYear:2560}});
+    expect(stored().entry_year).toBe("60");
+    const before=stored();
+    expect((await put({entry_year:"bad"})).status).toBe(400);expect(stored()).toEqual(before);
+  });
+  it("requires a real RU entry year to finish but allows an incomplete profile draft",async()=>{
+    userId=findOrCreateUser(db,{email:`ru-missing-entry-${++seq}@test`});
+    db.prepare("UPDATE user_profiles SET entry_year=NULL WHERE user_id=?").run(userId);
+    expect((await put({university_id:"ru",program_id:centralId,finish_onboarding:false})).status).toBe(200);
+    expect(stored()).toMatchObject({program_id:centralId,entry_year:null,onboarded:0});
+    expect((await put({finish_onboarding:true})).status).toBe(400);
+    expect(stored().onboarded).toBe(0);
   });
 });

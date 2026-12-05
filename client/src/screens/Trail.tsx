@@ -14,6 +14,7 @@ import TermCoursesPicker, { ChooseCoursesCard, EditCoursesButton } from "../comp
 import { REMINDERS_CHANGED } from "../components/Reminders.tsx";
 import Icon from "../components/Icon.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
+import PastCoursesCard from "../components/PastCoursesCard.tsx";
 import TermPreview, { FitSummary, RuLink, etRegistrationOver, type ExamWindows } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
 import CurriculumControls, { CurriculumProgress, ProgrammeSettings, curriculumCategory, type CurriculumView } from "../components/CurriculumControls.tsx";
@@ -98,6 +99,7 @@ export default function Trail() {
   // The term preview: this term's week and finals (TermPreview.tsx).
   const [previewing, setPreviewing] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [historyRevision, setHistoryRevision] = useState(0);
   // This term's courses: the full list ("Edit courses"), and a tick being saved.
   const [editing, setEditing] = useState(false);
   const [ticking, setTicking] = useState<string | null>(null);
@@ -150,10 +152,12 @@ export default function Trail() {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
+        {data.curriculum && <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} planningAvailable={false} />}
         {data.curriculum ? <>
           <CurriculumControls view={data.curriculum} onChanged={() => load()} />
           <ProgrammeSettings showCurriculum={false} onSaved={() => load()} />
         </> : <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("trail.unavailable")}</p>}
+        {picking && <PassedPicker onClose={() => { setPicking(false); setHistoryRevision(n => n + 1); load(); }} />}
       </div>
     );
   }
@@ -275,6 +279,7 @@ export default function Trail() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
+      <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
       {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
       {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
 
@@ -412,9 +417,6 @@ export default function Trail() {
         <p className="text-sm mt-2" style={{ color: "var(--text-secondary)" }}>
           {t("trail.progress", { done: trail.credits.done, now: trail.credits.thisTerm, left: trail.credits.left, total: trail.credits.total })}
         </p>
-        <button onClick={() => setPicking(true)} disabled={busy} className="tap-area text-sm mt-1 disabled:opacity-50" style={{ color: "var(--accent-text)" }}>
-          {t("trail.passedLink", { n: data.passedCount })} ›
-        </button>
         {/* Passed credits in each part of the curriculum */}
         <div className="mt-4 space-y-2">
           {data.curriculum ? <CurriculumProgress view={data.curriculum} /> : data.categories.map((c) => (
@@ -588,7 +590,7 @@ export default function Trail() {
         </span>
       </p>
 
-      {picking && <PassedPicker onClose={() => { setPicking(false); load(); }} />}
+      {picking && <PassedPicker onClose={() => { setPicking(false); setHistoryRevision(n => n + 1); load(); }} />}
       {editing && <TermCoursesPicker onClose={() => { setEditing(false); load(); }} />}
       {previewing && data.examWindows && <TermPreview courses={previewCourses} windows={data.examWindows} canBook={anyOn} onClose={() => { setPreviewing(false); load(); }} />}
     </div>

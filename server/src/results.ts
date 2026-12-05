@@ -3,13 +3,14 @@
  *
  * It lives in two tables, by what is known about the course:
  *   - `enrollments`     a course taken in a term the app knows about (she chose it for that term)
- *   - `passed_courses`  a course passed before she used the app: no term, optionally a grade
+ *   - `passed_courses`  a historical pass, with an optional academic term and grade
  * Everything that reads or writes a result goes through this file, so the trail planner, the
  * grades page, the "courses passed" list and the new-term question always agree.
  */
 import type { DB } from "./db.js";
 import { curriculumState } from "./curriculum/service.js";
 import { allocate } from "./curriculum/requirements.js";
+import { termIndex } from "./trail.js";
 
 export type ResultStatus = "PASSED" | "FAILED";
 export type CourseResult = { course_code: string; term_id: string | null; status: ResultStatus; grade: string | null; credits: number };
@@ -21,12 +22,18 @@ export function courseResults(db: DB, userId: string): CourseResult[] {
      FROM enrollments e JOIN courses c ON c.code = e.course_code
      WHERE e.user_id = ? AND e.status IN ('PASSED', 'FAILED')`,
   ).all(userId) as CourseResult[];
-  const passedInTerm = new Set(inTerm.filter((r) => r.status === "PASSED").map((r) => r.course_code));
-  const earlier = (db.prepare(
-    `SELECT p.course_code, NULL AS term_id, 'PASSED' AS status, p.grade, c.credits
+  const earlier = db.prepare(
+    `SELECT p.course_code, p.term_id, 'PASSED' AS status, p.grade, c.credits
      FROM passed_courses p JOIN courses c ON c.code = p.course_code WHERE p.user_id = ?`,
-  ).all(userId) as CourseResult[]).filter((r) => !passedInTerm.has(r.course_code));
-  return [...inTerm, ...earlier];
+  ).all(userId) as CourseResult[];
+  // Every failed attempt stays visible. One exact course code earns credit/GPA only once,
+  // including legacy duplicates in both tables. Prefer its latest dated passing result.
+  const order = (r: CourseResult) => r.term_id ? termIndex(r.term_id) : -1;
+  const passes = new Map<string, CourseResult>();
+  for (const row of [...inTerm, ...earlier].filter(r => r.status === "PASSED").sort((a, b) => order(b) - order(a))) {
+    if (!passes.has(row.course_code)) passes.set(row.course_code, row);
+  }
+  return [...inTerm.filter(r => r.status === "FAILED"), ...passes.values()];
 }
 
 /** The courses the student has passed. */
@@ -44,19 +51,33 @@ function termTaken(db: DB, userId: string, courseCode: string): string | null {
 
 /**
  * Record how a course went in a term, or clear that (`null`: not taken yet, or still being taken).
- * `termId` is the term it was taken in; left out, it is the latest term she chose the course for,
- * and if she never chose it in the app the course counts as passed before she used the app.
+ * `termId` is the term it was taken in; left out, a saved history term stays attached, otherwise
+ * it is the latest term she chose the course for (or undated if she never chose it in the app).
  * `grade` undefined keeps the grade already recorded. An earlier term's result is left alone, so
  * a course failed once and passed later keeps both. Returns false for a course that does not exist.
  */
 export function setResult(db: DB, userId: string, courseCode: string, status: ResultStatus | null, grade?: string | null, termId?: string | null): boolean {
   if (!db.prepare("SELECT 1 FROM courses WHERE code = ?").get(courseCode)) return false;
-  const term = termId ?? termTaken(db, userId, courseCode);
+  const historical = db.prepare("SELECT term_id, grade FROM passed_courses WHERE user_id = ? AND course_code = ?").get(userId, courseCode) as { term_id: string | null; grade: string | null } | undefined;
+  // Editing the grade of a historical pass must not silently move it to a planned term.
+  const term = termId !== undefined ? termId : historical ? historical.term_id : termTaken(db, userId, courseCode);
+  if (term !== null && !/^[12S]\/\d{2}$/.test(term)) return false;
   db.transaction(() => {
-    const before = courseResults(db, userId).find((r) => r.course_code === courseCode && r.status === "PASSED" && (r.term_id === term || r.term_id === null));
-    const keep = grade === undefined ? before?.grade ?? null : grade;
-    // The record of passing before the app is replaced by whatever is said now.
-    db.prepare("DELETE FROM passed_courses WHERE user_id = ? AND course_code = ?").run(userId, courseCode);
+    // Read the attempt being edited, not the deduplicated earned-credit view: a later
+    // passing attempt can hide this older grade there, but must not erase it here.
+    const existingAttempt = term ? db.prepare("SELECT grade FROM enrollments WHERE user_id = ? AND course_code = ? AND term_id = ? AND status = 'PASSED'").get(userId, courseCode, term) as { grade: string | null } | undefined : undefined;
+    const existingGrade = existingAttempt ? existingAttempt.grade : historical && (historical.term_id === term || historical.term_id === null) ? historical.grade : null;
+    const keep = grade === undefined ? existingGrade : grade;
+    if (historical && historical.term_id === term && status === "PASSED" && !db.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND course_code = ? AND term_id = ? AND status = 'PASSED'").get(userId, courseCode, term)) {
+      db.prepare("UPDATE passed_courses SET grade = ? WHERE user_id = ? AND course_code = ?").run(keep, userId, courseCode);
+      return;
+    }
+    // An undated legacy pass can be reconciled with a newly specified attempt. A dated
+    // pass belongs to its own term: changing a different failed/planned attempt must
+    // not remove those earned credits or that grade.
+    if (term === null || historical?.term_id == null || historical.term_id === term) {
+      db.prepare("DELETE FROM passed_courses WHERE user_id = ? AND course_code = ?").run(userId, courseCode);
+    }
     if (term) {
       db.prepare("DELETE FROM enrollments WHERE user_id = ? AND course_code = ? AND term_id = ?").run(userId, courseCode, term);
       if (status) {

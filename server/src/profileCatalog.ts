@@ -2,7 +2,9 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { entryYearOf } from "./trailRoutes.js";
-import { campusOf, offeringTable, programmeDefinition } from "./curriculum/service.js";
+import { campusOf, curriculumSupport, offeringTable, programmeDefinition } from "./curriculum/service.js";
+import { getSetting } from "./api.js";
+import { parseTerm } from "./trail.js";
 import { testingDays } from "./etestingBookings.js";
 import type { Campus } from "./curriculum/types.js";
 
@@ -14,14 +16,22 @@ const profileChange = z.object({
   entry_year: z.string().max(20).optional(),
   entry_term: z.enum(["1", "2", "S"]).optional(),
   target_years: z.number().finite().positive().optional(),
+  finish_onboarding: z.boolean().optional(),
 });
 
 type StoredProfile = { program_id: string | null; faculty_id: string | null; entry_year: string | null; university_id: string | null };
 type Program = { id: string; faculty_id: string; campus: Campus };
 
+export function entryYearChoices(db: DB) {
+  const currentTerm = getSetting(db, "current_term_id", "2/69");
+  const currentYear = 2500 + parseTerm(currentTerm).year;
+  return { years: Array.from({ length: 5 }, (_, i) => currentYear - i), currentTerm };
+}
+
 /** Published catalogues and profile choices; saving a programme never rewrites study records. */
 export function createProfileCatalogRouter(db: DB): Router {
   const router = Router();
+  router.get("/catalog/entry-years", (_req, res) => res.json(entryYearChoices(db)));
   router.get("/catalog/faculties", (req, res) => {
     const campus = req.query.campus;
     if (campus !== undefined && campus !== "central" && campus !== "regional") {
@@ -106,8 +116,8 @@ export function createProfileCatalogRouter(db: DB): Router {
         p.degree, COALESCE(p.campus, 'central') AS campus,
         f.name_th AS faculty_name, f.name_en AS faculty_name_en
       FROM user_profiles up LEFT JOIN programs p ON p.id = up.program_id
-      LEFT JOIN faculties f ON f.id = up.faculty_id WHERE up.user_id = ?`).get(userId);
-    return res.json(profile ?? { user_id: userId, campus: "central" });
+      LEFT JOIN faculties f ON f.id = up.faculty_id WHERE up.user_id = ?`).get(userId) as StoredProfile | undefined;
+    return res.json(profile ? { ...profile, curriculum_support: curriculumSupport(db, profile) } : { user_id: userId, campus: "central" });
   });
 
   router.put("/profile", (req, res) => {
@@ -129,33 +139,34 @@ export function createProfileCatalogRouter(db: DB): Router {
     if (body.faculty_id && !db.prepare("SELECT 1 FROM faculties WHERE id = ?").get(body.faculty_id)) {
       return res.status(400).json({ code: "BAD_FACULTY", error: "ไม่พบคณะที่เลือก" });
     }
-    const suppliedEntry = body.entry_year === undefined || body.entry_year.trim() === "" ? null : entryYearOf(body.entry_year);
-    if (body.entry_year?.trim() && !suppliedEntry) return res.status(400).json({ code: "BAD_ENTRY_YEAR", error: "ระบุปีที่เข้าศึกษา เช่น 2569" });
-    const entry = body.entry_year === undefined ? entryYearOf(previous.entry_year) : suppliedEntry;
     const university = body.university_id ?? previous.university_id;
-    const curriculum = programId && (!university || university === "ru") ? programmeDefinition(db, programId) : null;
-    if (curriculum) {
-      const year = entry === null ? null : 2500 + Number(entry);
-      const { entryFrom, entryTo } = curriculum.cohort;
-      if (year === null || year < entryFrom || (entryTo !== undefined && year > entryTo)) {
-        return res.status(400).json({ code: "UNSUPPORTED_COHORT", error: entryTo === entryFrom
-          ? `หลักสูตรนี้ตรวจสอบสำหรับผู้เข้าศึกษาปี ${entryFrom} กรุณาเลือกหลักสูตรให้ตรงกับปีที่เข้าศึกษา`
-          : `หลักสูตรนี้ตรวจสอบสำหรับผู้เข้าศึกษาตั้งแต่ปี ${entryFrom}${entryTo === undefined ? "" : ` ถึง ${entryTo}`} กรุณาเลือกปีที่เข้าศึกษาให้ตรงกัน`, entry_from: entryFrom, entry_to: entryTo ?? null });
-      }
+    const ruProfile = !university || university === "ru";
+    const suppliedEntry = body.entry_year === undefined || body.entry_year.trim() === "" ? null : entryYearOf(body.entry_year);
+    if (body.entry_year !== undefined && !suppliedEntry && (ruProfile || body.entry_year.trim() !== "")) return res.status(400).json({ code: "BAD_ENTRY_YEAR", error: "ระบุปีที่เข้าศึกษาจริง" });
+    const entry = body.entry_year === undefined ? entryYearOf(previous.entry_year) : suppliedEntry;
+    const choices = entryYearChoices(db);
+    // Existing older profiles remain editable without changing the student's actual entry year.
+    const retainsOlderYear = entry !== null && entry === entryYearOf(previous.entry_year) && 2500 + Number(entry) < choices.years.at(-1)!;
+    if (ruProfile && entry !== null && !retainsOlderYear && !choices.years.includes(2500 + Number(entry))) {
+      return res.status(400).json({ code: "ENTRY_YEAR_OUT_OF_RANGE", error: `เลือกปีที่เข้าศึกษาตั้งแต่ ${choices.years.at(-1)} ถึง ${choices.years[0]}`, ...choices });
+    }
+    if ((body.finish_onboarding ?? true) && programId && ruProfile && entry === null) {
+      return res.status(400).json({ code: "BAD_ENTRY_YEAR", error: "ระบุปีที่เข้าศึกษาจริงก่อนเริ่มใช้งาน" });
     }
     const changed = programId !== previous.program_id;
     db.prepare(`UPDATE user_profiles SET
         university_id = COALESCE(?, university_id), faculty_id = COALESCE(?, faculty_id),
         program_id = COALESCE(?, program_id), entry_year = COALESCE(?, entry_year),
-        entry_term = COALESCE(?, entry_term), target_years = COALESCE(?, target_years), onboarded = 1,
+        entry_term = COALESCE(?, entry_term), target_years = COALESCE(?, target_years),
+        onboarded = CASE WHEN ? THEN 1 ELSE onboarded END,
         curriculum_track = CASE WHEN ? THEN NULL ELSE curriculum_track END,
         curriculum_selections = CASE WHEN ? THEN '{}' ELSE curriculum_selections END,
         curriculum_approvals = CASE WHEN ? THEN '[]' ELSE curriculum_approvals END,
         curriculum_preferences = CASE WHEN ? THEN '[]' ELSE curriculum_preferences END
       WHERE user_id = ?`).run(body.university_id ?? null, program?.faculty_id ?? body.faculty_id ?? null,
-        body.program_id ?? null, suppliedEntry, body.entry_term ?? null, body.target_years ?? null,
+        body.program_id ?? null, suppliedEntry, body.entry_term ?? null, body.target_years ?? null, Number(body.finish_onboarding ?? true),
         Number(changed), Number(changed), Number(changed), Number(changed), userId);
-    return res.json({ ok: true });
+    return res.json({ ok: true, curriculum_support: curriculumSupport(db, { program_id: programId, university_id: university, entry_year: entry ?? previous.entry_year }) });
   });
   return router;
 }

@@ -1,0 +1,583 @@
+{
+  "checked_at": "2026-12-05",
+  "purpose": "Source coverage for historical course entry and future entry-year curriculum work. Availability is not an exhaustive programme audit or imported timetable data.",
+  "curricula": {
+    "checked_at": "2026-12-05",
+    "read_only_repo_untouched": true,
+    "scope": "Archive availability for55central broad programmes and4regional programmes; not a complete cohort programme verification",
+    "central": {
+      "years": [
+        2565,
+        2566,
+        2567,
+        2568,
+        2569
+      ],
+      "faculty_files_per_year": 9,
+      "downloaded_valid_pdfs": 45,
+      "faculties": [
+        "Law",
+        "Business Administration",
+        "Humanities",
+        "Education",
+        "Science",
+        "Political Science",
+        "Economics",
+        "Mass Communication",
+        "Human Resource Development"
+      ],
+      "missing_required_faculties": []
+    },
+    "regional": {
+      "archive_years": [
+        2565,
+        2566,
+        2567,
+        2568
+      ],
+      "faculty_files_per_year": 4,
+      "downloaded_valid_faculty_pdfs": 16,
+      "missing_required_faculties": [],
+      "regional2569": {
+        "url": "https://iregis2s1.ru.ac.th/rbenroll/pdf/campus_169_3.pdf?sid=01102568",
+        "campus": "regional",
+        "year": 2569,
+        "title": "All four regional curricula,2026admissionsPart2",
+        "sha256": "f24f880812b9e15ab9e106227a31ab9c29e0f31636518e149a9652dd1e1399d1",
+        "pages": 40,
+        "visually_checked_pdf_pages": [
+          4
+        ],
+        "printed_page": 43,
+        "source_index_url": "https://iregis2s1.ru.ac.th/rbenroll/faculty/scholarship.jsp"
+      }
+    },
+    "visual_spot_checks": [
+      {
+        "campus": "center",
+        "year": 2565,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "center",
+        "year": 2566,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "center",
+        "year": 2567,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "center",
+        "year": 2568,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "center",
+        "year": 2569,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "regional",
+        "year": 2565,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "regional",
+        "year": 2566,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "regional",
+        "year": 2567,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "regional",
+        "year": 2568,
+        "faculty": "Law",
+        "pdf_page": 2
+      },
+      {
+        "campus": "regional",
+        "year": 2569,
+        "faculty": "Law",
+        "pdf_page": 4
+      }
+    ],
+    "cautions": [
+      "Regional2569yearselector silently falls back to2568. Separate registrar admissionsPart2 supplies current2569allfourprogrammes.",
+      "Regional2567facultyPDFs are scanned; validPDFs but noextractabletext in samplepages, requiringOCR+visualQA.",
+      "Regional transferhandbook links labelled2566,2567,2568 arebyteidentical2566content; originalPDFyear must overridearchive label.",
+      "ArchivefacultyPDFs locate sources for55central broadprogrammeareas but do not establish all55 existed unchangedineachyear, full source completeness, or historicalruntime readiness."
+    ],
+    "strong_change_example": {
+      "programme": "Health and Physical Education",
+      "earlier": {
+        "year": 2565,
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+        "pdf_page": 65,
+        "printed_page": 289,
+        "curriculum_revision": 2562,
+        "total_credits": 160,
+        "ge_credits": 30
+      },
+      "later": {
+        "year": 2569,
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+        "pdf_page": 75,
+        "printed_page": 303,
+        "curriculum_revision": 2567,
+        "total_credits": 151,
+        "ge_credits": 24
+      },
+      "conclusion": "Using2569requirementsfor2565entrantswouldmisstate graduationcreditrequirementsby9credits andGEby6credits, beforeaccountingforchangedcoursepools."
+    },
+    "explicit_multi_year_support": {
+      "index_url": "https://ba.ru.ac.th/index.php/component/content/article/check-the-course?Itemid=101&catid=17&layout=edit",
+      "coverage": "10centralBusinessprogrammes andregionalManagementchecklists expresslylabelled2565–2569",
+      "checked_pdf_urls": [
+        "https://ba.ru.ac.th/images/doc/Check_the_course/65-69/MGT_65-69.pdf",
+        "https://ba.ru.ac.th/images/doc/Check_the_course/65-69/MGT_Campus_65-69%201.pdf"
+      ],
+      "checked_pdf_pages": [
+        1,
+        2
+      ]
+    },
+    "entry_year_guidance": {
+      "url": "https://iregis2s2.ru.ac.th/rb_prog/manual_661.pdf",
+      "pdf_page": 7,
+      "printed_page": 6,
+      "fact": "Regionalregistrationmanual instructsstudentstoconsult thecurriculum/studyplan handbookfortheyearofentry."
+    },
+    "implementation_needed_later": [
+      "Associatecampus,programme,trackandentryyearwithverifiedrevision; do not broaden existingranges merelybecauseallannualPDFsexist.",
+      "DiffGE,pools,creditvalues,renamedcourses,PR/CRandtransferprovisions by revision; preserve explicit exceptions.",
+      "Use actualpassedcourseyear/term fromstudenthistory; archives establish offerings/requirements, notindividual completion.",
+      "Countpassedcoursesagainstcorrectcohortonce; equivalencesneedofficialscopeandnoautomaticwaivers.",
+      "Keep current/futureofferingdata separatefromentryyeargraduationrules."
+    ],
+    "existing65to69range_check": "No contradiction identified by limitedspotchecks; this wasnotanexhaustive audit of12currentlywiderangeprogrammes."
+  },
+  "regional_term_handbooks": [
+    {
+      "term": "1-65",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1654594629_reginal_1_65.pdf",
+      "status": "verified_pdf",
+      "pages": 32,
+      "bytes": 1758877,
+      "sha256": "d782f8e4b3e517322d1038994d6e3be218151a710f66eb76ebc179829d9be9c1",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        28
+      ]
+    },
+    {
+      "term": "2-65",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1665974561_reginal-2-65-ok3.pdf",
+      "status": "verified_pdf",
+      "pages": 33,
+      "bytes": 2004658,
+      "sha256": "0adc7e24666c8989f1e5f2d1e1f3cb87cc92a28f582d1a03fafdef8529df6dba",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        28
+      ]
+    },
+    {
+      "term": "S-65",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1679113751_s-65.pdf",
+      "status": "verified_pdf",
+      "pages": 32,
+      "bytes": 1587119,
+      "sha256": "a5d40f93f57261c1f3c2eeb8c987cf2bac4281dcd5a228125d090acc16b0003d",
+      "course_dense_pages": [
+        3,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        29
+      ]
+    },
+    {
+      "term": "1-66",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1685603684_regis-166-2.pdf",
+      "status": "verified_pdf",
+      "pages": 33,
+      "bytes": 2417762,
+      "sha256": "1a2ab822b06e20903ac662dfde5a95280c7c18f084bf27bd89fb158f1e675917",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        29
+      ]
+    },
+    {
+      "term": "2-66",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1698734717_2-66.pdf",
+      "status": "verified_pdf",
+      "pages": 33,
+      "bytes": 2863558,
+      "sha256": "c7024f4fec53091130b847ecb5777cccedf86f2176bad7fea2a2ff95cca979b7",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        29
+      ]
+    },
+    {
+      "term": "S-66",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1707893778_summer66_2.pdf",
+      "status": "verified_pdf",
+      "pages": 34,
+      "bytes": 3013969,
+      "sha256": "9a4755bca168b2f7e5c6ea1bb26f68ed41554e0c02ad88b870655732befcdabd",
+      "course_dense_pages": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        30
+      ]
+    },
+    {
+      "term": "1-67",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1716882553_reginal_1-67_v4.pdf",
+      "status": "verified_pdf",
+      "pages": 31,
+      "bytes": 2279541,
+      "sha256": "addeea3e777299a108370b4a0361d8e233c8495b32dd0f2e1187f9ceaef0ac79",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        19
+      ]
+    },
+    {
+      "term": "2-67",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1726648190_2-67_V2.pdf",
+      "status": "verified_pdf",
+      "pages": 33,
+      "bytes": 1747746,
+      "sha256": "cf9bf317ceca5b2dd0ee6b1fbc092de19dd6437ac8d2862dd602e6074867331d",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        22
+      ]
+    },
+    {
+      "term": "S-67",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1739260254_reginal_s-67.pdf",
+      "status": "verified_pdf",
+      "pages": 35,
+      "bytes": 2460422,
+      "sha256": "0da94ea994495ff2f54a30334f74a40f2cc1a524b91c026de2c6b478e7799e80",
+      "course_dense_pages": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        23
+      ]
+    },
+    {
+      "term": "1-68",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1745565843_%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%A0%E0%B8%B9%E0%B8%A1%E0%B8%B4%E0%B8%A0%E0%B8%B2%E0%B8%84%E0%B8%A0%E0%B8%B2%E0%B8%841-68.pdf",
+      "status": "verified_pdf",
+      "pages": 31,
+      "bytes": 2581237,
+      "sha256": "35155369c6bf2e9ba2407132d890060d4dac28898a3353d5368a156b9865a113",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        19
+      ]
+    },
+    {
+      "term": "2-68",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1759300128_reginal-manual-2-68.pdf",
+      "status": "verified_pdf",
+      "pages": 31,
+      "bytes": 2398975,
+      "sha256": "9b9074e856af60a8a4141b57a82a05d074d765a78b3b163bd03921e8473659e7",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        19
+      ]
+    },
+    {
+      "term": "S-68",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1771559298_%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%ADs-68.pdf",
+      "status": "verified_pdf",
+      "pages": 33,
+      "bytes": 2677683,
+      "sha256": "c2d6d7437ca150bfc59b97cdfe312ff5d8c76751369707c2fc7bc70be21dd426",
+      "course_dense_pages": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        20
+      ]
+    },
+    {
+      "term": "1-69",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1787364832_%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%A0%E0%B8%B9%E0%B8%A1%E0%B8%B4%E0%B8%A0%E0%B8%B2%E0%B8%841-69%20%281%29.pdf",
+      "error": "HTTP404 confirmed for the exact linked archive URL; registrar backup returned HTTP404/TLS EOF.",
+      "status": "indexed_but_unavailable"
+    },
+    {
+      "term": "2-69",
+      "url": "https://www.ru.ac.th/th/images/ArticleMrCampus/1791535217_reginal-register-2-69.pdf",
+      "status": "verified_pdf",
+      "pages": 32,
+      "bytes": 2654919,
+      "sha256": "65ae1d88f8696c7d3edec2d6415d781672a410b8f2ffd2ecace129e4efac182e",
+      "course_dense_pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        19
+      ]
+    }
+  ],
+  "central_terms": {
+    "scope": "Research only, central campus academic years 2565–2569; no repository changes",
+    "checked_at": "2026-12-05",
+    "coverage": [
+      {
+        "year_be": 2565,
+        "regular_1": "Surviving direct full MR30 PDF downloaded, 172 pages; internal print date 23-MAR-22 and October/November 2022 exam dates match official first-term calendar, but PDF has no explicit term/year title. Assignment to 1/2565 is date-corroborated, not directly named inside PDF.",
+        "regular_2": "Official explicit 2/2565 admission insert supplies first-year offerings only; full MR30 not verified.",
+        "summer": "S/2565 official archive entry exists but ClickDown link returns 404; full PDF not retrieved.",
+        "calendar": "Official first-term guide and 2/S insert verified. 2/2565 calendar has a printed year typo in teaching end date: 13 March 2565 after 23 November 2565. Do not silently import it.",
+        "coverage": "Partial"
+      },
+      {
+        "year_be": 2566,
+        "regular_1": "Official archive entry exists but ClickDown link returns 404. Explicit first-year offering table in official first-term guide available; full MR30 not retrieved.",
+        "regular_2": "Official archive entries in Thai/English exist but ClickDown links return 404; full PDF not verified in this audit.",
+        "summer": "Official archive entry and separate exam-date entry exist but both ClickDown links return 404; PDF not retrieved.",
+        "calendar": "Explicit first-term calendar in official guide verified. Full annual calendar not verified.",
+        "coverage": "Partial; index evidence, not verified full MR30 coverage"
+      },
+      {
+        "year_be": 2567,
+        "regular_1": "Official archive entry exists but ClickDown link returns 404; full PDF not retrieved.",
+        "regular_2": "Surviving direct full MR30 PDF downloaded, 178 pages, printed 30-AUG-24 with March 2025 exams. PDF does not explicitly print academic term/year; archive has 2/2567 entry but its link is broken. Retain this term-identity limitation.",
+        "summer": "Official archive entry exists but ClickDown link returns 404; full PDF not retrieved.",
+        "calendar": "Explicit first-term calendar verified. Full annual calendar not verified.",
+        "coverage": "Partial"
+      },
+      {
+        "year_be": 2568,
+        "regular_1": "Registrar index directly labels and links full PDF; downloaded, 177 pages, print date 18-FEB-25.",
+        "regular_2": "Registrar index directly labels and links full PDF; downloaded, 178 pages. Embedded text encoding is corrupt, so visual/OCR extraction is required.",
+        "summer": "Registrar index directly labels and links full PDF; downloaded and visually checked, 52 pages, printed 22-OCT-25, exams 20–27 May 2026.",
+        "calendar": "Registrar index provides explicit first-term and combined 2/S calendars; both downloaded.",
+        "resits": "Registrar links resit 1/2568 and 2+S/2568. The latter downloaded and visually checked: internal title ภาค ซ.2/2568, exams 20–25 August 2026. It is an exam list, not a teaching-offering list.",
+        "coverage": "All three base teaching-term MR30 files retrieved; amendments not reconciled, so not final exhaustive offering history"
+      },
+      {
+        "year_be": 2569,
+        "regular_1": "Registrar index directly labels and links full PDF; downloaded, 174 pages, printed 19-MAR-26.",
+        "regular_2": "Registrar index directly labels and links full PDF; downloaded, 170 pages, printed 26-AUG-26, exams March 2027. Ongoing term as of 5 December 2026.",
+        "summer": "Calendar available for future summer: classes 16 April–17 May 2570, exams 19–26 May 2570. No summer MR30 offering list found on the checked official indices.",
+        "calendar": "Official 1/2569 and 2/S2569 calendar PDFs downloaded; combined 2/S visually checked. Term 2 teaching 16 November 2569–5 March 2570; finals 9–22 March 2570.",
+        "resits": "Resit 1/2569 linked by registrar (future January 2570); PDF body not audited. Resit 2/S2569 not found on checked indices.",
+        "coverage": "Partial academic year; two base teaching terms available, summer offerings unpublished/unverified"
+      }
+    ],
+    "authoritative_indices": [
+      "http://www.regis.ru.ac.th/index.php/schedule/mr30_central",
+      "https://www.ru.ac.th/th/mr30/index",
+      "http://www.regis.ru.ac.th/index.php/studentschedule/central_cal",
+      "https://calendar.ru.ac.th/CalendarCenter"
+    ],
+    "archive_link_status": "All 24 university ClickDown URLs tested returned 404; surviving direct PDFs are separate evidence. Officially linked Google Drive archive contains 2558–2562, not the requested years. Index timestamps are not original publication dates.",
+    "identity_rule": "Recent regular/summer PDFs are associated with named terms by the official registrar index; their pure table bodies generally do not print a term/year title. Older 1/2565 and 2/2567 direct PDFs have only date corroboration, not explicit internal term headers. Do not infer term solely from a filename.",
+    "amendments": {
+      "index": "https://www.ru.ac.th/th/articleMr/index?ArticleMr_page=5&q=1",
+      "examples": [
+        {
+          "url": "https://www.ru.ac.th/th/images/ArticleMr/1733902860_notice_December_7-67.pdf",
+          "description": "Official index labels second exam arrangement amendment for 2/2567; one-page scanned PDF downloaded."
+        },
+        {
+          "url": "https://www.ru.ac.th/th/images/ArticleMr/1725522381_notice_September_2-67.pdf",
+          "description": "Official index labels cancellation of JPN2211 from resit 2+summer2566 after an erroneous addition; one-page scanned PDF downloaded."
+        }
+      ],
+      "limitation": "Separate additions, cancellations, lecture changes and exam amendments have not been comprehensively reconciled for any year."
+    },
+    "safe_use": [
+      "Use year/campus/teaching-term choices and historical offerings as search suggestions, with manual course entry always available.",
+      "Keep resits as assessment attempts associated with the original teaching term, not as an extra teaching semester or evidence of regular offering frequency.",
+      "Academic-year summer and resit dates can fall in the following Gregorian/BE calendar year.",
+      "An offering establishes neither registration nor passing, grade, transfer or pre-degree credit. Student transcript or user-entered record supplies those.",
+      "Do not reject a completed course merely because it is absent from this incomplete archive.",
+      "Preserve per-term code, title, credit and cohort provenance; current curriculum eligibility must not silently override historical credits.",
+      "Faculty-arranged/blank exams mean unknown date, not no final exam."
+    ],
+    "cached_files": [
+      {
+        "bytes": 163904,
+        "sha256": "5387ebc0f54acdd95adb89be8693ee119305e53f546d17a3cb2c3c864cd9cceb"
+      },
+      {
+        "bytes": 126363,
+        "sha256": "060d3b4fb4e9eb1b83c2ae51ff3bdb0e7b772bf88195295b4bf00794c055711d"
+      },
+      {
+        "bytes": 433506,
+        "sha256": "3505294f8ca8116145f3f36e4d14951d2f3b7dbe3f48cb32343427d0c1c068ac"
+      },
+      {
+        "bytes": 78491,
+        "sha256": "8eb72a349143db86e79a7309e8a577819678732516fc119c4f9bab390719a3c9"
+      },
+      {
+        "bytes": 5027281,
+        "sha256": "8025248dcccb9af25d3407005d9f848afd99a0f8ffdec2975f082e6b7a29b25a"
+      },
+      {
+        "bytes": 515542,
+        "sha256": "2aed4344ab468e7f2cdc13daf263c6bb7cf01253bb38ca5c7647f642068572a9"
+      },
+      {
+        "bytes": 92693,
+        "sha256": "d1169bc9edbd08901809ffddad9a783bad758639b4cf180afbd58ada3d6f6a38"
+      },
+      {
+        "bytes": 34641866,
+        "sha256": "d3e103554b4a0365bb2d56ef6a15211ebd6b6a0148f22f45be5c0ad837039ffb"
+      },
+      {
+        "bytes": 37296359,
+        "sha256": "287e6690a9e666dcc91d397b4e0003b1e6fc44b87b00612ee430673662984ea3"
+      },
+      {
+        "bytes": 37178442,
+        "sha256": "51eb501df428a9275822e587c05b22c25cf1e0e7bb453b2509e7a7cbfec42dd4"
+      },
+      {
+        "bytes": 674287,
+        "sha256": "a94a5b61e389292bb13c4de08c08a47bb1e8d5fd23c663d7e4c7e25b0a7ffd19"
+      },
+      {
+        "bytes": 725260,
+        "sha256": "480e94623e84308874ddfb7ddf42dd5b3256eb76b289e9a099bb5ae04f672ede"
+      },
+      {
+        "bytes": 714007,
+        "sha256": "d45642e59c86f6ec7f8c6e616cf717481a54e084ed2c7caea4f822f45c467f84"
+      },
+      {
+        "bytes": 696499,
+        "sha256": "7ea0423ca5ff168016412d27686a3f69daac8e78cde6b05fda2c84bb139f8d8b"
+      },
+      {
+        "bytes": 11881366,
+        "sha256": "a3b2abfc51125abb0631841574c735fb042fb25c07867742c63e4077b58cbf8c"
+      },
+      {
+        "bytes": 698887,
+        "sha256": "f2172de54b8c5c7e144e192458ec0a780e2f73a41c87ffa0b0545c920dc124dd"
+      },
+      {
+        "bytes": 170745,
+        "sha256": "87cc861cd8a8c5485539d9ebd88bf7423ccc25b3901745eda43930d4522f20b0"
+      },
+      {
+        "bytes": 274618,
+        "sha256": "b9f488d2894ecfd5c7d2e6042b4c19f471406ab1e6753c1e436d44372987e851"
+      }
+    ]
+  },
+  "student_history_rule": "Public offerings establish course availability, not individual passing. Students record earned courses; the planner allocates only against verified cohort rules. No automatic equivalences are inferred."
+}

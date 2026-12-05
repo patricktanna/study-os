@@ -14,6 +14,7 @@ import { curriculumPayload } from "./curriculum/payload.js";
 import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinition } from "./curriculum/service.js";
 import { buildCurriculumTrail } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
+import { createCourseHistoryRouter } from "./courseHistory.js";
 
 export { passedCourses };
 
@@ -363,6 +364,7 @@ export function trailPayload(db: DB, userId: string) {
 
 export function createTrailRouter(db: DB): Router {
   const router = Router();
+  router.use("/trail/history", createCourseHistoryRouter(db));
 
   router.get("/trail", (req, res) => res.json(trailPayload(db, req.user!.id)));
 
@@ -395,6 +397,9 @@ export function createTrailRouter(db: DB): Router {
     const state = curriculumState(db, userId);
     if (state) {
       const passed = passedCourses(db, userId);
+      if (!state.cohortSupported) return res.json({
+        courses: state.courseRows.map(course => ({ ...course, category: "OTHER", required: false, planYear: null, group: null })).sort((a, b) => a.code.localeCompare(b.code)), passed,
+      });
       const regional = state.programme.campus === "regional" ? new Set((db.prepare("SELECT DISTINCT course_code FROM regional_term_offerings").all() as { course_code: string }[]).map(r => r.course_code)) : undefined;
       const rows = new Map<string, { code: string; name_th: string; name_en: string | null; credits: number; category: string; planYear: number | null; group: string | null; required: boolean }>();
       // Compulsory courses keep their actual category when also eligible for a broad elective pool.

@@ -8,6 +8,7 @@ import { Router } from "express";
 import type { DB } from "./db.js";
 import { getSetting, setSetting } from "./api.js";
 import { courseResults, setResult, type CourseResult } from "./results.js";
+import { termIndex } from "./trail.js";
 
 type GradeScale = { grade: string; points: number };
 
@@ -59,6 +60,14 @@ export function gradesFor(db: DB, userId: string) {
   const earlierByCourse = new Map(earlier.map((r) => [r.course_code, r]));
 
   const termRows = db.prepare("SELECT term_id, ord, max_credits FROM plan_terms ORDER BY ord").all() as Array<{ term_id: string; ord: number; max_credits: number }>;
+  // Past result terms need no timetable or plan row. Their dates are academic labels,
+  // not claims that the archived class/exam schedule has been verified.
+  const knownTerms = new Set(termRows.map(t => t.term_id));
+  for (const result of results) if (result.term_id && !knownTerms.has(result.term_id)) {
+    termRows.push({ term_id: result.term_id, ord: termIndex(result.term_id), max_credits: 0 });
+    knownTerms.add(result.term_id);
+  }
+  termRows.sort((a, b) => termIndex(a.term_id) - termIndex(b.term_id));
   const itemStmt = db.prepare(
     `SELECT pi.course_code, pi.placeholder_label, c.name_th, c.name_en, c.credits, c.category
      FROM plan_items pi LEFT JOIN courses c ON c.code = pi.course_code
@@ -72,6 +81,12 @@ export function gradesFor(db: DB, userId: string) {
       const r = it.course_code ? inTerm.get(`${it.course_code} ${t.term_id}`) ?? earlierByCourse.get(it.course_code) : undefined;
       return { ...it, credits: it.credits ?? 3, status: it.course_code ? r?.status ?? "PLANNED" : null, grade: r?.grade ?? null };
     });
+    const placedHere = new Set(items.map(it => it.course_code));
+    for (const result of [...results].sort((a, b) => Number(b.status === "PASSED") - Number(a.status === "PASSED"))) if (result.term_id === t.term_id && !placedHere.has(result.course_code)) {
+      const course = db.prepare("SELECT name_th, name_en, category FROM courses WHERE code = ?").get(result.course_code) as { name_th: string; name_en: string | null; category: string };
+      items.push({ course_code: result.course_code, placeholder_label: null, ...course, credits: result.credits, status: result.status, grade: result.grade });
+      placedHere.add(result.course_code);
+    }
     return {
       term_id: t.term_id, ord: t.ord, max_credits: t.max_credits,
       credits: items.reduce((s, it) => s + it.credits, 0),
@@ -112,6 +127,12 @@ export function createPlannerRouter(db: DB): Router {
     const grade: string | null | undefined = req.body.grade === undefined ? undefined : req.body.grade === null || req.body.grade === "" ? null : String(req.body.grade).slice(0, 4);
     const termId: string | undefined = typeof req.body.term_id === "string" ? req.body.term_id : undefined;
     if (!["PASSED", "FAILED", "PLANNED"].includes(status)) return res.status(400).json({ error: "สถานะไม่ถูกต้อง" });
+    // Removing the timetable foreign key enables editing a genuine historical result,
+    // not creating arbitrary/future result terms through this older endpoint.
+    if (termId !== undefined && (!/^[12S]\/\d{2}$/.test(termId) ||
+      (!db.prepare("SELECT 1 FROM plan_terms WHERE term_id = ?").get(termId) && !courseResults(db, req.user!.id).some(r => r.course_code === courseCode && r.term_id === termId)))) {
+      return res.status(400).json({ error: "ไม่พบภาคเรียนของวิชานี้", code: "BAD_RESULT_TERM" });
+    }
     const ok = setResult(db, req.user!.id, courseCode, status === "PLANNED" ? null : (status as "PASSED" | "FAILED"), grade, termId);
     if (!ok) return res.status(404).json({ error: "ไม่พบวิชานี้" });
     res.json({ ok: true });

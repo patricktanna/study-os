@@ -17,6 +17,7 @@ type CostEstimate = {
     retake_fee: number;
     total: number;
   };
+  projection_unavailable_reason?: "UNSUPPORTED_COHORT" | null;
   projection: {
     required_credits: number;
     target_years: number;
@@ -24,7 +25,7 @@ type CostEstimate = {
     enrollment_fees: number;
     term_fees_total: number;
     total_estimate: number;
-  };
+  } | null;
 };
 
 function fmt(n: number): string {
@@ -174,7 +175,7 @@ export default function Costs() {
           </div>
 
           {/* Graduation projection */}
-          <div
+          {data.projection ? <div
             className="rounded-2xl border overflow-hidden"
             style={{ background: "var(--bg-surface)", borderColor: "var(--border-light)" }}
           >
@@ -209,7 +210,9 @@ export default function Costs() {
                 {t("costs.disclaimer")}
               </p>
             </div>
-          </div>
+          </div> : <div className="rounded-2xl border p-4 text-sm" role="status" style={{ background: "var(--bg-surface)", borderColor: "var(--border-light)", color: "var(--text-secondary)" }}>
+            {lang === "th" ? "ยังไม่แสดงค่าใช้จ่ายจนจบการศึกษา เพราะข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษายังไม่ได้รับการตรวจสอบ คุณยังเปรียบเทียบค่าใช้จ่ายรายภาคด้านบนได้" : "A graduation cost projection is unavailable until the curriculum for your entry year is verified. You can still compare semester costs above."}
+          </div>}
         </>
       )}
     </div>

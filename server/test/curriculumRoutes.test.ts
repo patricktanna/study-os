@@ -66,6 +66,21 @@ async function request(id:string,path:string,body?:unknown) {
 }
 
 describe("curriculum choices and preserved student work", () => {
+  it("counts a historical passed record as registered-credit evidence without requiring an enrollment row", () => {
+    const id=student();
+    db.prepare("INSERT INTO passed_courses(user_id,course_code,grade) VALUES(?,'TST1002','A')").run(id);
+    expect(db.prepare("SELECT 1 FROM enrollments WHERE user_id=?").get(id)).toBeUndefined();
+    expect(curriculumInput(db,id)!.registered).toContain("TST1002");
+    expect(validateRegistration(db,id,["TST1009"])).toEqual([]);
+  });
+  it("hides choices from another entry cohort and rejects saving them without changing stored study choices", async () => {
+    const id=student("central","a","65"), before=profile(id);
+    const view=(await request(id,"curriculum")).body;
+    expect(view).toMatchObject({entryYear:2565,cohortSupported:false,tracks:[],trackId:null,choices:[],approvalOptions:[],approvals:[],groups:[],notes:[]});
+    const result=await request(id,"curriculum",valid);
+    expect(result.status).toBe(400);expect(result.body.code).toBe("UNSUPPORTED_COHORT");
+    expect(profile(id)).toEqual(before);
+  });
   it("does not use a future planned course to satisfy a current registered-credit gate", () => {
     const id=student();
     db.prepare("INSERT OR IGNORE INTO plan_terms (term_id,ord,max_credits,start_date) VALUES ('1/70',99,22,'2027-06-01')").run();

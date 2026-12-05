@@ -22,6 +22,7 @@ export function createCurriculumRouter(db: DB): Router {
     const userId = req.user!.id;
     const state = curriculumState(db, userId);
     if (!state) return res.status(404).json({ code: "NO_VERSIONED_CURRICULUM", error: "ไม่พบหลักสูตรสำหรับการตั้งค่านี้" });
+    if (!state.cohortSupported) return res.status(400).json({ code: "UNSUPPORTED_COHORT", error: "ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา ประวัติวิชาที่ผ่านยังบันทึกได้" });
     const { trackId, selections, approvals, preferences } = parsed.data;
     if (!state.programme.tracks.some(t => t.id === trackId)) return res.status(400).json({ code: "BAD_TRACK", error: "แผนการเรียนไม่อยู่ในหลักสูตรที่เลือก" });
     if (new Set(approvals).size !== approvals.length || new Set(preferences).size !== preferences.length) return res.status(400).json({ code: "BAD_CURRICULUM_CHOICES", error: "ตัวเลือกซ้ำกัน" });

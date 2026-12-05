@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+
+// Load the client's pure helpers without expanding the server TypeScript project.
+type Course = { code: string; name_th: string; name_en: string | null; credits: number | null; recommended?: boolean };
+type RecordEntry = { code: string; term: string | null };
+type Term = { id: string; academicYear: number; term: "1" | "2" | "S" };
+const path = new URL("../../client/src/passedHistory.ts", import.meta.url).href;
+const history = await import(path) as {
+  findHistoryCourses: (courses: Course[], query: string, picked: ReadonlySet<string>) => Course[];
+  addHistoryCourse: (records: RecordEntry[], code: string, term: string | null) => RecordEntry[];
+  historySignature: (records: RecordEntry[]) => string;
+  historyCredits: (records: RecordEntry[], courses: ReadonlyMap<string, Course>) => { credits: number; unknown: number };
+  groupHistory: (records: RecordEntry[]) => { term: string | null; records: RecordEntry[] }[];
+  historyTermLabel: (term: string | null, lang: string) => string;
+  termsForHistoryEdit: (terms: Term[], currentTerm: string, original: RecordEntry[], codes?: string[]) => Term[];
+};
+
+const courses: Course[] = [
+  { code: "ACC1101", name_th: "การบัญชีขั้นต้น", name_en: "Principles of Accounting", credits: 3 },
+  { code: "LAW1101", name_th: "หลักกฎหมายมหาชน", name_en: "Principles of Public Law", credits: 3 },
+  { code: "PHY1103", name_th: "ปฏิบัติการฟิสิกส์ 1", name_en: "Physics Laboratory I", credits: 1, recommended: true },
+  { code: "COS3110", name_th: "การฝึกงาน", name_en: "Practical Training", credits: 0, recommended: true },
+  { code: "OLD1000", name_th: "วิชาเดิม", name_en: null, credits: null },
+];
+const byCode = new Map(courses.map(course => [course.code, course]));
+const terms: Term[] = [
+  { id: "1/64", academicYear: 2564, term: "1" },
+  { id: "1/65", academicYear: 2565, term: "1" },
+  { id: "2/68", academicYear: 2568, term: "2" },
+  { id: "S/68", academicYear: 2568, term: "S" },
+  { id: "1/69", academicYear: 2569, term: "1" },
+  { id: "2/69", academicYear: 2569, term: "2" },
+  { id: "S/69", academicYear: 2569, term: "S" },
+];
+
+describe("past-course search and draft", () => {
+  it("finds an outside-programme code with spaces or full-width characters, and searches both names", () => {
+    for (const query of ["law 1101", " law\t1101 ", "ｌａｗ　１１０１", "กฎหมายมหาชน", "PUBLIC law"]) {
+      expect(history.findHistoryCourses(courses, query, new Set()).map(course => course.code)).toEqual(["LAW1101"]);
+    }
+    expect(history.findHistoryCourses(courses, "", new Set()).slice(0, 2).map(course => course.code)).toEqual(["COS3110", "PHY1103"]);
+  });
+
+  it("keeps an already-added course searchable and never silently moves it on another add", () => {
+    const original: RecordEntry[] = [{ code: "LAW1101", term: "1/65" }];
+    const result = history.addHistoryCourse(original, "law 1101", "S/68");
+    expect(result).toEqual(original);
+    expect(history.findHistoryCourses(courses, "LAW 1101", new Set(["LAW1101"]))[0].code).toBe("LAW1101");
+    expect(history.addHistoryCourse(result, "PHY 1103", null)).toEqual([...original, { code: "PHY1103", term: null }]);
+  });
+
+  it("counts actual one-credit and zero-credit courses without inventing unknown credits", () => {
+    expect(history.historyCredits([
+      { code: "LAW1101", term: "1/65" }, { code: "PHY1103", term: "1/65" },
+      { code: "COS3110", term: null }, { code: "OLD1000", term: null }, { code: "MISSING", term: null },
+    ], byCode)).toEqual({ credits: 4, unknown: 2 });
+  });
+
+  it("detects a moved term or removal as unsaved, while reordering and undoing a removal restore the same history", () => {
+    const original: RecordEntry[] = [{ code: "LAW1101", term: "1/65" }, { code: "COS3110", term: null }];
+    const signature = history.historySignature(original);
+    expect(history.historySignature([...original].reverse())).toBe(signature);
+    expect(history.historySignature([{ code: "LAW1101", term: "S/68" }, original[1]])).not.toBe(signature);
+    const removed = original.filter(record => record.code !== "LAW1101");
+    expect(history.historySignature(removed)).not.toBe(signature);
+    expect(history.historySignature(history.addHistoryCourse(removed, "LAW1101", "1/65"))).toBe(signature);
+  });
+});
+
+describe("past academic terms", () => {
+  it("groups undated courses visibly and keeps summer in its academic year", () => {
+    const groups = history.groupHistory([
+      { code: "LAW1101", term: "2/68" }, { code: "PHY1103", term: "S/68" },
+      { code: "COS3110", term: null }, { code: "ACC1101", term: "1/69" },
+    ]);
+    expect(groups.map(group => group.term)).toEqual([null, "1/69", "S/68", "2/68"]);
+    expect(history.historyTermLabel("S/68", "en")).toBe("Summer · 2568");
+    expect(history.historyTermLabel("1/65", "th")).toBe("ภาค 1 · 2565");
+    expect(history.historyTermLabel(null, "en")).toBe("Term not recorded");
+  });
+
+  it("offers only past terms for new courses, including pre-entry history within the four-year window", () => {
+    expect(history.termsForHistoryEdit(terms, "2/69", []).map(term => term.id)).toEqual(["1/65", "2/68", "S/68", "1/69"]);
+  });
+
+  it("retains an older term only for its own saved courses, never as a shortcut for another course", () => {
+    const original: RecordEntry[] = [{ code: "LAW1101", term: "1/64" }, { code: "PHY1103", term: null }];
+    expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101"]).map(term => term.id)).toContain("1/64");
+    expect(history.termsForHistoryEdit(terms, "2/69", original, ["PHY1103"]).map(term => term.id)).not.toContain("1/64");
+    expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101", "PHY1103"]).map(term => term.id)).not.toContain("1/64");
+  });
+});

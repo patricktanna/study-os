@@ -756,7 +756,8 @@ export function createApiRouter(db: DB): Router {
         retake_fee: retakeFee,
         total: semesterCost,
       },
-      projection: {
+      projection_unavailable_reason: curriculum && !curriculum.cohortSupported ? "UNSUPPORTED_COHORT" : null,
+      projection: curriculum && !curriculum.cohortSupported ? null : {
         required_credits: requiredCredits,
         target_years: targetYears,
         total_terms: totalTerms,

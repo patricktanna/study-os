@@ -43,7 +43,7 @@ export function curriculumPayload(db: DB, userId: string) {
   if (!state) return null;
   const curriculum = curriculumView(db, userId)!;
   const input = curriculumInput(db, userId);
-  if (!input) return { available: false as const, curriculum };
+  if (!input) return { available: false as const, reason: state.cohortSupported ? 'CHOOSE_TRACK' as const : 'UNSUPPORTED_COHORT' as const, curriculum };
   const stored = state.profile;
   input.maxPerTerm = input.maxPerTerm >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular
     : Math.max(CREDIT_LIMITS.regularMin, Math.floor(input.maxPerTerm / 3) * 3);
