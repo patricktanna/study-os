@@ -46,6 +46,18 @@ export function nextTerm(id: string, summers: boolean): string {
  */
 export const CREDIT_LIMITS = { regular: 22, summer: 9, regularMin: 9 } as const;
 
+/** A specific term overrides the default pace, within the university's ceiling.
+ * Routes validate saved values strictly; this also protects direct engine calls.
+ * A zero summer is an intentional break, not a missing value.
+ */
+export function termCreditLimit(term: string, defaultLimit: number, termLimits?: Record<string, number>): number {
+  const summer = parseTerm(term).kind === 'S';
+  const ceiling = summer ? CREDIT_LIMITS.summer : CREDIT_LIMITS.regular;
+  const override = termLimits?.[term];
+  if (Number.isInteger(override)) return Math.max(summer ? 0 : CREDIT_LIMITS.regularMin, Math.min(ceiling, override!));
+  return Math.min(defaultLimit, ceiling);
+}
+
 export type TrailCourse = {
   code: string;
   credits: number;
@@ -91,6 +103,8 @@ export type TrailInput = {
   summers: boolean;
   /** The student's own ceiling per regular term, if lower than the university's. */
   maxPerTerm?: number;
+  /** Saved ceilings for individual terms; summer zero means no study that summer. */
+  termLimits?: Record<string, number>;
   /** Gentle default pacing; false after the student saves a credit-limit choice. */
   paceToTarget?: boolean;
 };
@@ -229,16 +243,19 @@ export function buildTrail(input: TrailInput): Trail {
     const used = new Set<string>();
     const terms: TrailTerm[] = [];
     let term = input.firstTerm ?? nextTerm(input.currentTerm, input.summers);
+    if (!input.summers && parseTerm(term).kind === 'S') term = nextTerm(term, false);
     for (let n = 0; n < HORIZON && remaining.length > 0; n++) {
       if (n > 0) term = nextTerm(term, input.summers);
       const kind = parseTerm(term).kind;
       // A term whose course list is out: what runs is known, and so is every exam period.
       const list = input.published?.term === term ? input.published : null;
       const onList = list ? new Set(list.offered) : null;
-      const examsTaken = new Set<string>();
-      const max = kind === "S" ? Math.min(cap, CREDIT_LIMITS.summer) : cap;
+      const examsTaken = new Set<string>(term === input.currentTerm ? input.current.flatMap(code => list?.exams[code] ? [list.exams[code]] : []) : []);
+      const max = termCreditLimit(term, cap, input.termLimits);
       const items: TrailItem[] = [];
-      let load = 0;
+      const initialLoad = term === input.currentTerm ? thisTerm : 0;
+      let load = initialLoad;
+      if (max === 0) { terms.push({ term, kind, max, credits: 0, items }); continue; }
       const later: Unit[] = [];
       for (const u of remaining) {
         if (load + u.credits > max) { later.push(u); continue; }
@@ -267,17 +284,17 @@ export function buildTrail(input: TrailInput): Trail {
         if (item) { items.push(item); load += item.credits; } else later.push(u);
       }
       remaining = later;
-      if (items.length > 0) terms.push({ term, kind, max, credits: load, items });
+      if (items.length > 0) terms.push({ term, kind, max, credits: load - initialLoad, items });
     }
     return { terms, unplaced: remaining };
   };
 
   // The fastest it can be done, then the gentlest pace that still meets the target.
-  const finishOf = (r: { terms: TrailTerm[] }) => r.terms.at(-1)?.term ?? null;
+  const finishOf = (r: { terms: TrailTerm[] }) => r.terms.filter(t => t.items.length > 0).at(-1)?.term ?? null;
   /** The faculty's order where it gets there as soon; otherwise the tighter packing. */
   const best = (cap: number) => {
     const a = fill(cap, "order"), b = fill(cap, "tight");
-    const score = (r: { terms: TrailTerm[]; unplaced: Unit[] }) => r.unplaced.length * 1000 + (r.terms.length ? termIndex(finishOf(r)!) : 0);
+    const score = (r: { terms: TrailTerm[]; unplaced: Unit[] }) => r.unplaced.length * 1000 + (finishOf(r) ? termIndex(finishOf(r)!) : 0);
     return score(b) < score(a) ? b : a;
   };
   const fastest = best(regularLimit);

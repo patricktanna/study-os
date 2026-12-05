@@ -1,3 +1,4 @@
+import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
@@ -31,6 +32,7 @@ export default function Planner() {
     getJSON<PlanData>("/api/plan").then(setData).catch(() => setFailed(true));
   }
   useEffect(load, []);
+  usePlanningChanged(change => { if (change.external && affectsCurrentCourses(change)) load(); });
 
   async function setStatus(courseCode: string, status: string, grade: string | null | undefined, termId?: string) {
     try {

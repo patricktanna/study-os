@@ -7,9 +7,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n.tsx";
+import { usePlanningChanged } from "../planningChanges.ts";
 import { getJSON, postJSON, putJSON, type ApiError } from "../api.ts";
 import { CourseChip } from "./CourseTitle.tsx";
-import { REMINDERS_CHANGED } from "./Reminders.tsx";
 import Icon from "./Icon.tsx";
 import { Card, isTopDialog } from "./ui.tsx";
 import PassedPicker from "./PassedPicker.tsx";
@@ -214,6 +214,7 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
     [onTrail],
   );
   useEffect(() => { load(); }, [load]);
+  usePlanningChanged(() => { if (!check && !choosing) void load(); });
 
   if (check) {
     const answer = async () => {
@@ -333,26 +334,37 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   // What the trail planner would take this term. Shown first, and already ticked when
   // nothing is chosen yet, so choosing can be one tap on Save.
   const [suggested, setSuggested] = useState<string[]>([]);
+  const loadVersion = useRef(0);
+  const hasLoaded = useRef(false);
+  const picksEdited = useRef(false);
   const [markingPassed, setMarkingPassed] = useState(false);
   // The term preview (TermPreview.tsx): how the ticked courses' week and finals look.
   const [previewing, setPreviewing] = useState(false);
   const pickedCourses = useMemo(() => (data?.options ?? []).filter((o) => picked.has(o.code)), [data, picked]);
 
-  const load = useCallback(() => {
+  const load = useCallback((preservePicks = false) => {
+    const version = ++loadVersion.current;
     Promise.all([
       getJSON<Data>("/api/term-courses"),
       getJSON<{ codes: string[] }>("/api/trail/suggested").catch(() => ({ codes: [] as string[] })),
     ])
       .then(([d, s]) => {
+        if (version !== loadVersion.current) return;
         const offered = new Set(d.options.map((o) => o.code));
         const mine = s.codes.filter((c) => offered.has(c));
         setData(d);
         setSuggested(mine);
-        setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine));
+        if (!preservePicks || !hasLoaded.current || !picksEdited.current) {
+          setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine));
+          picksEdited.current = false;
+        }
+        hasLoaded.current = true;
       })
-      .catch(() => setError(t("status.error")));
+      .catch(() => { if (version === loadVersion.current) setError(t("status.error")); });
   }, [t]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); return () => { loadVersion.current++; }; }, [load]);
+  // A refreshed recommendation must not overwrite courses already ticked in this open editor.
+  usePlanningChanged(() => { if (!busy) load(true); });
 
   // Escape closes the picker only when it is on top (not under the preview or the passed list).
   const sheet = useRef<HTMLDivElement>(null);
@@ -383,6 +395,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   }, [data, query, onlyPicked, picked, suggested]);
 
   function toggle(code: string) {
+    picksEdited.current = true;
     setPicked((p) => {
       const next = new Set(p);
       if (next.has(code)) next.delete(code);
@@ -408,8 +421,6 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     setError("");
     try {
       await putJSON("/api/term-courses", { codes: [...picked] });
-      // Today and the calendar listen for this and reload.
-      window.dispatchEvent(new Event(REMINDERS_CHANGED));
       onClose();
     } catch (e) {
       setError((e as ApiError)?.error ?? t("status.error"));
@@ -491,7 +502,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                     {t("tc.whatsThis")}
                   </button>
                   <button
-                    onClick={() => setPicked((p) => new Set([...p, ...g.items.map((o) => o.code)]))}
+                    onClick={() => { picksEdited.current = true; setPicked((p) => new Set([...p, ...g.items.map((o) => o.code)])); }}
                     disabled={g.items.every((o) => picked.has(o.code))}
                     className="ml-auto rounded-lg border px-2.5 min-h-9 text-xs font-semibold disabled:opacity-40"
                     style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
@@ -568,7 +579,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
               {t("tc.save", { n: picked.size })}
             </button>
             {picked.size > 0 && (
-              <button onClick={() => setPicked(new Set())} className="px-3 min-h-11 text-sm" style={{ color: "var(--text-secondary)" }}>
+              <button onClick={() => { picksEdited.current = true; setPicked(new Set()); }} className="px-3 min-h-11 text-sm" style={{ color: "var(--text-secondary)" }}>
                 {t("tc.clear")}
               </button>
             )}

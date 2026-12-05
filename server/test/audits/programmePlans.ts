@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { openDb } from "../../src/db.js";
 import { seedDatabase } from "../../src/seed.js";
 import { findOrCreateUser } from "../../src/auth.js";
-import { buildTrail, CREDIT_LIMITS, termIndex } from "../../src/trail.js";
+import { buildTrail, termCreditLimit, termIndex } from "../../src/trail.js";
 import { loadTrailInput } from "../../src/trailRoutes.js";
 import { buildCurriculumTrail, checkEligibility } from "../../src/curriculum/engine.js";
 import { allocate, allowedCodes, creditsOf, resolveRequirements } from "../../src/curriculum/requirements.js";
@@ -23,6 +23,7 @@ const args = process.argv.slice(2);
 function argument(flag: string) { const i=args.indexOf(flag); return i<0?undefined:args[i+1]; }
 const output = resolve(argument("--output") ?? "/private/tmp/termtrail-programme-plan-audit.json");
 const onlyProgramme=argument("--programme"), onlyTrack=argument("--track");
+const mixedTermLimits = args.includes("--mixed-term-limits");
 const started=new Date().toISOString();
 const repoRoot = new URL("../../../", import.meta.url);
 const sourceFiles=["server/src/trail.ts","server/src/trailRoutes.ts",...readdirSync(new URL("server/src/curriculum/",repoRoot)).filter(f=>f.endsWith(".ts")).map(f=>`server/src/curriculum/${f}`),...readdirSync(new URL("server/migrations/",repoRoot)).filter(f=>f.endsWith(".sql")).map(f=>`server/migrations/${f}`)];
@@ -34,6 +35,11 @@ console.log=log;
 const user=findOrCreateUser(db,{email:"programme-plan-matrix@audit.invalid"});
 const currentTerm=(db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as {value:string}).value;
 const currentYear=2500+Number(currentTerm.split("/")[1]);
+const year = Number(currentTerm.split("/")[1]);
+const termLimits: Record<string, number> = mixedTermLimits ? {
+  [currentTerm]: 12, [`S/${year}`]: 0, [`1/${year+1}`]: 15, [`2/${year+1}`]: 22,
+  [`S/${year+1}`]: 3, [`1/${year+2}`]: 10, [`2/${year+2}`]: 21, [`S/${year+2}`]: 6,
+} : {};
 type ProgrammeRow={id:string;faculty_id:string;campus:string;total_credits:number;definition_json:string|null};
 const programmes=db.prepare("SELECT p.id,p.faculty_id,p.campus,p.total_credits,c.definition_json FROM programs p LEFT JOIN curriculum_programs c ON c.program_id=p.id ORDER BY p.id").all() as ProgrammeRow[];
 const allTracks=programmes.flatMap(p=>p.definition_json?(JSON.parse(p.definition_json) as CurriculumProgram).tracks.map(t=>({programme:p,trackId:t.id})):[{programme:p,trackId:"legacy"}]);
@@ -43,7 +49,7 @@ type Finding={code:string;detail?:unknown};
 type CaseResult={programme:string;track:string;cap:number;summers:boolean;engine:string;errors:Finding[];warnings:Finding[];[key:string]:unknown};
 const cases:CaseResult[]=[], tracks:Record<string,unknown>[]=[];
 const scope={programmeCount:new Set(selectedTracks.map(t=>t.programme.id)).size,trackCount:selectedTracks.length,expectedCases:selectedTracks.length*6,
-  wholeCatalogueProgrammeCount:programmes.length,wholeCatalogueTrackCount:allTracks.length,caps:[18,21,22],summerModes:[false,true],currentTerm,currentYear,
+  wholeCatalogueProgrammeCount:programmes.length,wholeCatalogueTrackCount:allTracks.length,caps:[18,21,22],summerModes:[false,true],currentTerm,currentYear,termLimits,
   selectionPolicy:"Enumerate coherent named choices and prefer a configuration whose resolved floor equals the official total. Within that set prefer History/regional Law, then source order. If none matches, use the smallest published floor at least the official minimum and flag it. No requirements, approvals or passed/current courses are invented.",
   planningChoiceCoverage:"One coherent named choice configuration per track; individual elective combinations are not exhaustive.",
   filters:{programme:onlyProgramme??null,track:onlyTrack??null}};
@@ -63,6 +69,7 @@ for(const {programme,trackId} of selectedTracks) {
   const entryYear=definition?Math.min(currentYear,definition.cohort.entryTo??currentYear):currentYear;
   db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id=?,program_id=?,entry_year=?,entry_term='2',curriculum_track=?,curriculum_selections='{}',curriculum_approvals='[]',curriculum_preferences='[]',trail_target='2/80',trail_max=22,trail_summers=0,onboarded=1 WHERE user_id=?")
     .run(programme.faculty_id,programme.id,String(entryYear-2500),definition?trackId:null,user);
+  db.prepare("UPDATE user_profiles SET trail_term_limits=? WHERE user_id=?").run(JSON.stringify(termLimits),user);
   const selections:Record<string,string>={};
   let staticChoices:Record<string,unknown>|null=null;
   const initial=curriculumState(db,user);
@@ -131,7 +138,7 @@ for(const {programme,trackId} of selectedTracks) {
       if(new Set(itemCodes).size!==itemCodes.length)errors.push({code:"DUPLICATE_PLANNED_COURSE"});
       if(trail.pace!==cap)errors.push({code:"REQUESTED_CAP_IGNORED",detail:{requested:cap,pace:trail.pace}});
       for(const term of trail.terms) {
-        const limit=term.kind==="S"?Math.min(cap,CREDIT_LIMITS.summer):cap;
+        const limit=termCreditLimit(term.term,cap,termLimits);
         const actual=total(term.items.map(i=>i.credits));
         if(term.max!==limit||term.credits>limit)errors.push({code:"TERM_CAP",detail:{term:term.term,cap:limit,reportedMax:term.max,credits:term.credits}});
         if(actual!==term.credits)errors.push({code:"TERM_SUM",detail:{term:term.term,actual,credits:term.credits}});

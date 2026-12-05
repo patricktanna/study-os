@@ -1,3 +1,4 @@
+import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 /**
  * Progress: how the studying is going. One page for what used to be two ("Stats & tracker" and
  * "Weaknesses & review stats"), which both listed weak topics and scored each course:
@@ -30,6 +31,7 @@ export default function Progress() {
   const [data, setData] = useState<Everything | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  usePlanningChanged(change => { if (affectsCurrentCourses(change)) setAttempt(n => n + 1); });
 
   useEffect(() => {
     setFailed(false);

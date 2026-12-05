@@ -1,4 +1,4 @@
-import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
+import { nextTerm, parseTerm, termIndex, termCreditLimit, CREDIT_LIMITS } from '../trail.js';
 import type { CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, RuleExpression, Requirement } from './types.js';
 import { allocate, creditsOf, resolveRequirements, ruleAppliesToRequirements, type Choices, type Resolved } from './requirements.js';
 import { freeElectiveRank } from './suggestions.js';
@@ -8,6 +8,7 @@ export type CurriculumInput = {
   selections: Choices; approvals: string[]; preferences: string[];
   passed: string[]; current: string[]; registered: string[];
   currentTerm: string; firstTerm: string; targetTerm: string; summers: boolean; maxPerTerm: number;
+  termLimits?: Record<string, number>;
   published?: { term: string; offered: string[]; exams: Record<string, string> };
   history: Record<string, string[]>;
   regionalCodes?: string[];
@@ -145,6 +146,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   const conditional = new Set<string>();
   const max = Math.max(1,Math.min(input.maxPerTerm,CREDIT_LIMITS.regular));
   let term = input.firstTerm;
+  if (!input.summers && parseTerm(term).kind === 'S') term = nextTerm(term, false);
   const supplementary = new Set<string>();
   // Keep the last attempted placement's concrete blockers for unfinished pools,
   // whose missingCodes is intentionally empty (there is no one compulsory code).
@@ -153,7 +155,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
     let status = allocate(resolved,done,courses,regional);
     if (status.complete) break;
     placementBlockers.clear();
-    const kind = parseTerm(term).kind, cap = kind === 'S' ? Math.min(max,CREDIT_LIMITS.summer) : max;
+    const kind = parseTerm(term).kind, cap = termCreditLimit(term,max,input.termLimits);
     const published = input.published?.term === term ? input.published : undefined;
     const offered = published ? new Set(published.offered) : null;
     const existing = term === input.currentTerm ? current : new Set<string>();
@@ -193,7 +195,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
       return [...new Set(bundle)];
     }
     // Re-evaluate after each selection so a course cannot fill two pools or overfill a capped group.
-    for (let loop=0;loop<150;loop++) {
+    for (let loop=0;cap>0&&loop<150;loop++) {
       status = allocate(resolved,new Set([...done,...chosen]),courses,regional);
       const candidates = status.groups.filter(g => !g.complete).flatMap(g => {
         const source = resolved.leaves.find(r => r.id === g.id);
@@ -253,7 +255,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
       }
       if(!placed)break;
     }
-    if(items.length)terms.push({term,kind,max:cap,credits:load-initialLoad,items});
+    if(items.length||cap===0)terms.push({term,kind,max:cap,credits:load-initialLoad,items});
     for(const c of chosen){done.add(c);registered.add(c);}
   }
   let after = allocate(resolved,done,courses,regional);
@@ -429,7 +431,9 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   // A replacement can move another already-planned course into a different
   // pool and expose a formerly allocated spare course. Recheck those too.
   pruneUnallocated();
-  for (let i=terms.length-1;i>=0;i--) if (!terms[i].items.length) terms.splice(i,1);
+  let lastStudyTerm = terms.length-1;
+  while(lastStudyTerm>=0&&!terms[lastStudyTerm].items.length)lastStudyTerm--;
+  for (let i=terms.length-1;i>=0;i--) if (!terms[i].items.length && (terms[i].max!==0 || after.complete&&i>lastStudyTerm)) terms.splice(i,1);
   // Pool allocations may change as the plan grows; show the final role of each
   // retained course, including necessary preparation outside the degree total.
   supplementary.clear(); conditional.clear();
@@ -460,7 +464,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
       if(unknown.length)details.push(`ยังไม่มีข้อมูลรายวิชาที่ตรวจสอบแล้ว: ${unknown.join(', ')}`);
       else if(source?.maxCourses!==undefined&&g.codes.length>=source.maxCourses)details.push(`ครบเพดาน ${source.maxCourses} วิชาในกลุ่มนี้แล้ว แต่ยังขาด ${Math.max(0,g.required-g.earned)} หน่วยกิต ต้องปรับชุดวิชาที่เลือก`);
       else if(!candidates.length)details.push(`ยังขาด ${Math.max(0,g.required-g.earned)} หน่วยกิต แต่ไม่มีวิชาที่เหลือในกลุ่มนี้ซึ่งใช้กับศูนย์การศึกษาที่เลือกได้`);
-      else details.push(`ยังจัดวิชาที่เหลือในกลุ่มนี้ไม่ได้ภายใน 48 ภาคเรียน ตามเงื่อนไขรายวิชาและเพดาน ${max} หน่วยกิต: ${candidates.slice(0,6).join(', ')}`);
+      else details.push(`ยังจัดวิชาที่เหลือในกลุ่มนี้ไม่ได้ภายใน 48 ภาคเรียน ตามเงื่อนไขรายวิชาและ${Object.keys(input.termLimits??{}).length?'เพดานหน่วยกิตรายภาคที่ตั้งไว้':`เพดาน ${max} หน่วยกิต`}: ${candidates.slice(0,6).join(', ')}`);
     }
     return {code:g.missingCodes.length===1?g.missingCodes[0]:null,category:g.category,requirementId:g.id,label:g.name_th,reason:pending?'CHOOSE_REQUIREMENT':'ELIGIBILITY_OR_OFFERING',details:[...new Set(details)].slice(0,8)};
   });

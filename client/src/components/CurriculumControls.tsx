@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from "react";
 import { getJSON, putJSON } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { Card } from "./ui.tsx";
-import { REMINDERS_CHANGED } from "./Reminders.tsx";
 
 export type Campus = "central" | "regional";
 type Named = { id: string; name_th: string; name_en: string | null };
@@ -87,7 +86,6 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
         trackId: current.trackId, selections: current.selections, approvals: current.approvals, preferences: current.preferences, ...change,
       });
       setCurrent(updated);
-      window.dispatchEvent(new Event(REMINDERS_CHANGED));
       await onChanged();
     } catch { setError(true); }
     finally { setBusy(false); onBusyChange?.(false); }
@@ -219,7 +217,6 @@ export function ProgrammeSettings({ onSaved, showCurriculum = true }: { onSaved?
       await putJSON("/api/profile", { university_id: "ru", faculty_id: faculty, program_id: programme, campus, entry_year: year, entry_term: term });
       setProfile(p => ({ ...p, program_id: programme, faculty_id: faculty, campus, entry_year: year, entry_term: term }));
       await refreshCurriculum(); setSaved(true);
-      window.dispatchEvent(new Event(REMINDERS_CHANGED));
     } catch { setError(true); } finally { setBusy(false); }
   }
   if (profile?.university_id && profile.university_id !== "ru") return null;

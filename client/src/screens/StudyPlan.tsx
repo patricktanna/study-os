@@ -1,3 +1,4 @@
+import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
@@ -29,13 +30,14 @@ export default function StudyPlan() {
       .then((d) => {
         setPlan(d);
         if (!d.plan) setView("setup");
-        else setView("plan");
+        else if (!quiet) setView("plan");
       })
       .catch(() => setFailed(true)) // not "no plan yet": the plan could not be read
       .finally(() => setLoading(false));
   };
 
   useEffect(() => loadPlan(), []);
+  usePlanningChanged(change => { if (affectsCurrentCourses(change)) loadPlan(true); });
 
   if (loading) return <Loading>{t("status.connecting")}</Loading>;
   if (failed) return <ErrorBox onRetry={() => loadPlan()} />;
@@ -80,6 +82,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState<{ taskCount: number; feasibility: string; warnings: string[] } | null>(null);
+  usePlanningChanged(change => { if (affectsCurrentCourses(change)) void loadCourses(); });
 
   useEffect(() => {
     Promise.all([

@@ -11,13 +11,15 @@ import { formatDate, timeRange, weekdayName } from "../format.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseChip } from "../components/CourseTitle.tsx";
 import TermCoursesPicker, { ChooseCoursesCard, EditCoursesButton } from "../components/TermCourses.tsx";
-import { REMINDERS_CHANGED } from "../components/Reminders.tsx";
 import Icon from "../components/Icon.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import PastCoursesCard from "../components/PastCoursesCard.tsx";
 import TermPreview, { FitSummary, RuLink, etRegistrationOver, type ExamWindows } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
 import CurriculumControls, { CurriculumProgress, ProgrammeSettings, curriculumCategory, type CurriculumView } from "../components/CurriculumControls.tsx";
+import TermLoadEditor from "../components/TermLoadEditor.tsx";
+import { termLimitsEqual, termOrder, type TermLimits } from "../termLoads.ts";
+import { announcePlanningChanged, usePlanningChanged } from "../planningChanges.ts";
 
 type Category = "GE" | "CORE" | "PROFESSIONAL" | "MAJOR_REQ" | "MAJOR_ELEC" | "MINOR" | "FACULTY_ELEC" | "FREE" | "NON_CREDIT";
 type Item = {
@@ -41,7 +43,7 @@ type TrailData =
       available: true;
       curriculum?: CurriculumView | null;
       currentTerm: string;
-      goal: { target: string; summers: boolean; maxPerTerm: number; isDefault: boolean };
+      goal: { target: string; summers: boolean; maxPerTerm: number; isDefault: boolean; termLimits: TermLimits };
       targets: string[];
       limits: { regular: number; summer: number; regularMin: number };
       trail: {
@@ -111,6 +113,8 @@ export default function Trail() {
   // A save that failed: said inside the card, not by blanking the whole screen.
   const [tickFailed, setTickFailed] = useState(false);
   const [choiceFailed, setChoiceFailed] = useState(false);
+  const [loadEditor, setLoadEditor] = useState<string | null>(null);
+  const [loadsSaved, setLoadsSaved] = useState(false);
 
   // Every request for the plan takes a number; only the latest one's answer is shown, so a slow
   // answer can never put an older plan back on screen after a newer one. `inflight` is the newest
@@ -131,6 +135,7 @@ export default function Trail() {
   /** Wait until the newest request for the plan, whichever started it, has answered. */
   const settled = async () => { let p; do { p = inflight.current; await p; } while (p !== inflight.current); };
   useEffect(() => { load(); }, [load]);
+  usePlanningChanged(change => { if (change.external) void load(true); });
 
   /** "2/72" -> "Term 2/2572"; "S/71" -> "Summer 2571". */
   const termName = useCallback(
@@ -176,6 +181,34 @@ export default function Trail() {
   }
   // What the controls show: the saved goal, with a change being saved on top.
   const goal = { ...data.goal, ...pendingGoal };
+  const termLimits = data.goal.termLimits ?? {};
+  const customizedTerms = Object.keys(termLimits).sort((a, b) => termOrder(a) - termOrder(b));
+  async function saveTermLimits(draft: TermLimits): Promise<boolean> {
+    if (!data?.available || saving || ticking || curriculumSaving) return false;
+    const n = ++latest.current;
+    setSaving(true); setLoadsSaved(false);
+    try {
+      const fresh = await putJSON<TrailData & { ok: true }>("/api/trail/term-limits", { termLimits: draft });
+      if (fresh?.available && n === latest.current) setData(fresh);
+      else if (!(await load(true))) return false;
+      setLoadsSaved(true);
+      return true;
+    } catch {
+      // A lost response may follow a successful write: recover the saved plan, while
+      // leaving the editor's draft available for another explicit save.
+      const recoveryNumber = ++latest.current;
+      const recovery = getJSON<TrailData>("/api/trail").then(fresh => {
+        if (recoveryNumber === latest.current) setData(fresh);
+        return fresh;
+      }).catch(() => null);
+      inflight.current = recovery;
+      const recovered = await recovery;
+      const confirmed = !!recovered?.available && termLimitsEqual(recovered.goal.termLimits ?? {}, draft);
+      if (confirmed) announcePlanningChanged("/api/trail/term-limits");
+      setLoadsSaved(confirmed);
+      return confirmed;
+    } finally { await settled(); setSaving(false); }
+  }
   async function setGoal(next: Partial<{ target: string; summers: boolean; maxPerTerm: number }>) {
     if (!data || !data.available || saving || ticking || curriculumSaving) return;
     const n = ++latest.current;
@@ -214,8 +247,7 @@ export default function Trail() {
     setTickFailed(false);
     try {
       await putJSON("/api/term-courses", { codes: [...mine] });
-      // Today, the timetable and the exams listen for this and reload.
-      window.dispatchEvent(new Event(REMINDERS_CHANGED));
+      // The shared API helper refreshes planning and registration consumers.
       if (row) setDropped((d) => { const n = { ...d }; if (on) delete n[code]; else n[code] = { ...row, registered: false }; return n; });
       if (!(await load(true))) setTickFailed(true);
       await settled();
@@ -336,6 +368,12 @@ export default function Trail() {
         <p className="text-sm mt-2 min-h-5" aria-live="polite" style={{ color: goalFailed ? "var(--danger)" : "var(--text-tertiary)" }}>
           {saving ? t("trail.replanning") : goalFailed ? t("trail.goalFailed") : data.goal.isDefault ? t("trail.startingGoal") : ""}
         </p>
+        <div className="border-t pt-3 mt-2" style={{ borderColor: "var(--border-light)" }}>
+          <button disabled={busy} onClick={() => setLoadEditor("")} aria-haspopup="dialog" className="min-h-11 px-3 rounded-xl border text-sm font-medium disabled:opacity-50" style={fieldStyle}>{t("trail.termLoadTitle")}</button>
+          <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>{t(customizedTerms.length ? "trail.termLoadSummary" : "trail.termLoadStart", { n: customizedTerms.length })}</p>
+          {customizedTerms.length > 0 && <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>{customizedTerms.map(term => <li key={term}><button disabled={busy} onClick={() => setLoadEditor(term)} className="min-h-11 underline disabled:opacity-50">{termName(term)} · {t(termLimits[term] === 0 ? "trail.termLoadSkip" : "trail.credits", { n: termLimits[term] })}</button></li>)}</ul>}
+          {loadsSaved && <p role="status" className="text-sm mt-2" style={{ color: "var(--success)" }}>{t("trail.termLoadSaved")}</p>}
+        </div>
       </Card>
 
       <div className="space-y-4 transition-opacity" style={{ opacity: saving ? 0.55 : 1 }} aria-busy={saving}>
@@ -349,7 +387,7 @@ export default function Trail() {
         <div className="rounded-xl px-4 py-3" style={{ backgroundColor: "var(--success-bg)", color: "var(--success)" }}>
           <p className="font-semibold">{t("trail.onTrack", { term: termName(trail.finishTerm!) })}</p>
           <p className="text-sm mt-0.5">
-            {t("trail.pace", { n: trail.pace })}
+            {t(customizedTerms.length ? "trail.termLoadVarying" : "trail.pace", { n: trail.pace })}
             {trail.earliestTerm && trail.earliestTerm !== trail.finishTerm ? ` ${t("trail.couldBe", { term: termName(trail.earliestTerm) })}` : ""}
           </p>
         </div>
@@ -358,7 +396,7 @@ export default function Trail() {
           <p className="font-semibold">{t("trail.notBy", { term: termName(trail.target) })}</p>
           {trail.earliestTerm ? (
             <>
-              <p className="text-sm">{t("trail.earliest", { term: termName(trail.earliestTerm), n: Math.min(data.goal.maxPerTerm, data.limits.regular) })}</p>
+              <p className="text-sm">{t(customizedTerms.length ? "trail.termLoadEarliest" : "trail.earliest", { term: termName(trail.earliestTerm), n: Math.min(data.goal.maxPerTerm, data.limits.regular) })}</p>
               {aimTerm && (
                 <button
                   onClick={() => setGoal({ target: aimTerm })}
@@ -448,6 +486,10 @@ export default function Trail() {
         <p className="text-xs mt-1 mb-3" style={{ color: "var(--text-tertiary)" }}>
           {nowCourses.length === 0 ? t("trail.nowHintEmpty") : anyOn ? t("trail.nowHint") : t("trail.nowHintNone")}
         </p>
+        <div className="mb-3 flex flex-wrap gap-x-3 items-center justify-between">
+          <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{anyOn ? t("trail.termLoadRegistered") : t("trail.termLoadApplied", { courses: planNow?.items.length ?? 0, credits: planNow?.credits ?? suggestedCredits, max: planNow?.max ?? termLimits[data.currentTerm] ?? (data.currentTerm.startsWith("S/") ? data.limits.summer : goal.maxPerTerm) })}</p>
+          {!anyOn && <button disabled={busy} onClick={() => setLoadEditor(data.currentTerm)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>}
+        </div>
         {tickFailed && (
           <p role="alert" className="text-sm mb-3" style={{ color: "var(--danger)" }}>{t("trail.tickFailed")}</p>
         )}
@@ -515,8 +557,13 @@ export default function Trail() {
             </h2>
             <span className="text-sm whitespace-nowrap" style={{ color: "var(--text-tertiary)" }}>{t("trail.credits", { n: term.credits })}</span>
           </div>
+          <div className="flex flex-wrap gap-x-3 items-center justify-between mb-2">
+            <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("trail.termLoadApplied", { courses: term.items.length, credits: term.credits, max: term.max })}</p>
+            <button disabled={busy} onClick={() => setLoadEditor(term.term)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>
+          </div>
           {/* A summer, as the university's regulation sets it (server/src/trail.ts, CREDIT_LIMITS). */}
-          {term.kind === "S" && (
+          {term.kind === "S" && term.max === 0 && <p className="text-xs mb-2.5" style={{ color: "var(--text-secondary)" }}>{t("trail.termLoadSkipped")}</p>}
+          {term.kind === "S" && term.max > 0 && (
             <p className="text-xs -mt-1 mb-2.5" style={{ color: "var(--text-tertiary)" }}>{t("trail.summerFacts", { n: data.limits.summer })}</p>
           )}
           <ul className="space-y-2.5">
@@ -593,6 +640,7 @@ export default function Trail() {
       {picking && <PassedPicker onClose={() => { setPicking(false); setHistoryRevision(n => n + 1); load(); }} />}
       {editing && <TermCoursesPicker onClose={() => { setEditing(false); load(); }} />}
       {previewing && data.examWindows && <TermPreview courses={previewCourses} windows={data.examWindows} canBook={anyOn} onClose={() => { setPreviewing(false); load(); }} />}
+      {loadEditor !== null && <TermLoadEditor saved={termLimits} terms={trail.terms} currentTerm={data.currentTerm} currentRegistered={nowCourses.filter(c => c.on).length} defaultRegular={goal.maxPerTerm} summers={goal.summers} regularMin={data.limits.regularMin} regularMax={data.limits.regular} summerMax={data.limits.summer} focusTerm={loadEditor || undefined} busy={busy} onCancel={() => setLoadEditor(null)} onSave={saveTermLimits} />}
     </div>
   );
 }

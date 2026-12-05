@@ -1,3 +1,4 @@
+import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, putJSON, type ExamsData, type MyExam } from "../api.ts";
@@ -113,6 +114,7 @@ export default function Exams() {
   const [error, setError] = useState(false);
 
   const [attempt, setAttempt] = useState(0);
+  usePlanningChanged(change => { if (affectsCurrentCourses(change)) setAttempt(n => n + 1); });
 
   useEffect(() => {
     setError(false);

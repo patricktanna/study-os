@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, type TodayData, type TodayStudyTask } from "../api.ts";
 import { formatDate, timeRange, weekdayName } from "../format.ts";
@@ -12,6 +12,7 @@ import { ReminderRow, setDone, useRemindersChanged } from "../components/Reminde
 import { postJSON } from "../api.ts";
 import { navigateTo } from "../destinations.tsx";
 import { bangkokTime } from "../reminderAlerts.ts";
+import { usePlanningChanged } from "../planningChanges.ts";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
 
 /**
@@ -105,7 +106,15 @@ type TrailSummary = { available: boolean; goal?: { target: string; isDefault: bo
 function TrailCard() {
   const { t } = useT();
   const [d, setD] = useState<TrailSummary | null>(null);
-  useEffect(() => { getJSON<TrailSummary>("/api/trail").then(setD).catch(() => setD(null)); }, []);
+  const loadVersion = useRef(0);
+  const load = useCallback(() => {
+    const version = ++loadVersion.current;
+    getJSON<TrailSummary>("/api/trail")
+      .then(value => { if (version === loadVersion.current) setD(value); })
+      .catch(() => { if (version === loadVersion.current) setD(null); });
+  }, []);
+  useEffect(() => { load(); return () => { loadVersion.current++; }; }, [load]);
+  usePlanningChanged(load);
   if (!d?.available || !d.trail || !d.goal || d.trail.credits.left === 0) return null;
   const termName = (id: string) => { const [k, yy] = id.split("/"); return k === "S" ? t("trail.summerOf", { year: `25${yy}` }) : t("trail.termOf", { n: k, year: `25${yy}` }); };
   const on = d.trail.achievable && d.trail.finishTerm;

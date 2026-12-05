@@ -21,7 +21,7 @@ const resolved=(selection?:string)=>resolveRequirements(programme,track,selectio
 const context=(selection?:string,over:Partial<RuleContext>={}):RuleContext=>({passed:new Set(),concurrent:new Set(),registered:new Set(),approvals:new Set(),courses:catalogue,resolved:resolved(selection),future:false,...over});
 const input=(selection?:string):CurriculumInput=>({programme,track,courses,minors:[],selections:selection?{'free-route':selection}:{},approvals:[],preferences:[],passed:[],current:[],registered:[],currentTerm:'2/69',firstTerm:'2/69',targetTerm:'2/74',summers:false,maxPerTerm:22,history:{}});
 const state=(selection?:string):NonNullable<ReturnType<typeof curriculumState>>=>({
- profile:{program_id:programme.id,entry_year:'69',curriculum_track:track.id,curriculum_selections:'{}',curriculum_approvals:'[]',curriculum_preferences:'[]',trail_target:null,trail_summers:0,trail_max:22},
+ profile:{program_id:programme.id,entry_year:'69',curriculum_track:track.id,curriculum_selections:'{}',curriculum_approvals:'[]',curriculum_preferences:'[]',trail_target:null,trail_summers:0,trail_max:22,trail_term_limits:'{}'},
  programme,track,minors:[],courseRows:courses,courses:catalogue,selections:selection?{'free-route':selection}:{},approvals:[],preferences:[],resolved:resolved(selection),cohortSupported:true,
 });
 

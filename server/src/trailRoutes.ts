@@ -15,12 +15,13 @@ import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinit
 import { buildCurriculumTrail } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
+import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimit } from "./termLimits.js";
 
 export { passedCourses };
 
 const currentTerm = (db: DB) => getSetting(db, "current_term_id", "2/69");
 
-type Profile = { program_id: string | null; entry_year: string | null; entry_term: string | null; target_years: number | null; trail_target: string | null; trail_summers: number; trail_max: number | null };
+type Profile = { program_id: string | null; entry_year: string | null; entry_term: string | null; target_years: number | null; trail_target: string | null; trail_summers: number; trail_max: number | null; trail_term_limits: string };
 
 /**
  * The entry year as the two digits of its Buddhist-era year ("69"), however it was typed: "69",
@@ -34,7 +35,7 @@ export function entryYearOf(raw: string | null | undefined): string | null {
   return null;
 }
 
-type Goal = { target: string; summers: boolean; maxPerTerm: number; isDefault: boolean };
+type Goal = { target: string; summers: boolean; maxPerTerm: number; termLimits: Record<string, number>; isDefault: boolean };
 /** The first regular term at or after a term (a summer is followed by the next year's first term). */
 const regularFrom = (t: string) => (parseTerm(t).kind === "S" ? nextTerm(t, false) : t);
 const regularAfter = (t: string, n: number) => { let x = t; for (let i = 0; i < n; i++) x = nextTerm(x, false); return x; };
@@ -43,8 +44,8 @@ const regularAfter = (t: string, n: number) => { let x = t; for (let i = 0; i < 
  * What she saved, as the screen can send it back. `target` is null when she has not set one (or
  * it is no longer in the future); `entryGuess` is four years from her entry year, if known.
  */
-function storedGoal(db: DB, userId: string): { target: string | null; entryGuess: string | null; summers: boolean; maxPerTerm: number; paceToTarget: boolean } {
-  const p = db.prepare("SELECT program_id, entry_year, entry_term, target_years, trail_target, trail_summers, trail_max FROM user_profiles WHERE user_id = ?").get(userId) as Profile | undefined;
+function storedGoal(db: DB, userId: string): { target: string | null; entryGuess: string | null; summers: boolean; maxPerTerm: number; termLimits: Record<string, number>; paceToTarget: boolean } {
+  const p = db.prepare("SELECT program_id, entry_year, entry_term, target_years, trail_target, trail_summers, trail_max, trail_term_limits FROM user_profiles WHERE user_id = ?").get(userId) as Profile | undefined;
   const now = currentTerm(db);
   // A target that is no longer in the future (the term has moved on) counts as not set.
   const target = p?.trail_target && termIndex(p.trail_target) > termIndex(now) ? p.trail_target : null;
@@ -56,7 +57,8 @@ function storedGoal(db: DB, userId: string): { target: string | null; entryGuess
   // multiple of 3 from 9, or the limit (22).
   const stored = p?.trail_max ?? CREDIT_LIMITS.regular;
   const max = stored >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular : Math.max(CREDIT_LIMITS.regularMin, Math.floor(stored / 3) * 3);
-  return { target, entryGuess: guess && termIndex(guess) > termIndex(now) ? guess : null, summers: !!p?.trail_summers, maxPerTerm: max, paceToTarget: p?.trail_max == null };
+  const termLimits = readTermLimits(p?.trail_term_limits, now);
+  return { target, entryGuess: guess && termIndex(guess) > termIndex(now) ? guess : null, summers: !!p?.trail_summers, maxPerTerm: max, termLimits, paceToTarget: p?.trail_max == null };
 }
 
 /**
@@ -72,9 +74,9 @@ export function trailGoal(db: DB, userId: string): Goal {
   const curriculum = curriculumPayload(db, userId);
   if (curriculum?.available) return curriculum.goal;
   const g = storedGoal(db, userId);
-  if (g.target) return { target: g.target, summers: g.summers, maxPerTerm: g.maxPerTerm, isDefault: false };
+  if (g.target) return { target: g.target, summers: g.summers, maxPerTerm: g.maxPerTerm, termLimits: g.termLimits, isDefault: false };
   const input = loadTrailInput(db, userId);
-  return { target: input?.targetTerm ?? g.entryGuess ?? regularAfter(currentTerm(db), 2), summers: g.summers, maxPerTerm: g.maxPerTerm, isDefault: true };
+  return { target: input?.targetTerm ?? g.entryGuess ?? regularAfter(currentTerm(db), 2), summers: g.summers, maxPerTerm: g.maxPerTerm, termLimits: g.termLimits, isDefault: true };
 }
 
 /**
@@ -146,7 +148,7 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
     firstTerm: fromNow ? now : nextTerm(now, goal.summers), published,
     required, courses, slots, groups, history, historyTerms,
     passed: passed.filter((c) => inMajor.has(c)), current: current.filter((c) => inMajor.has(c)), otherCredits,
-    currentTerm: now, targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, paceToTarget: goal.paceToTarget,
+    currentTerm: now, targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, termLimits: goal.termLimits, paceToTarget: goal.paceToTarget,
   };
   if (!goal.target) input.targetTerm = startingTarget(input, goal.entryGuess);
   return input;
@@ -322,6 +324,10 @@ const goalSchema = z.object({
   maxPerTerm: z.number().int().min(CREDIT_LIMITS.regularMin).max(CREDIT_LIMITS.regular).refine((n) => n % 3 === 0 || n === CREDIT_LIMITS.regular, "a multiple of 3, or the limit"),
 });
 const passedSchema = z.object({ codes: z.array(z.string().regex(/^[A-Z]{3}\d{4}$/)).max(200) });
+const termLimitsSchema = z.object({
+  termLimits: z.record(z.string().regex(TERM_ID), z.number().int())
+    .refine(limits => Object.keys(limits).length <= 64 && Object.entries(limits).every(([term, value]) => validTermLimit(term, value))),
+}).strict();
 
 /**
  * Everything the trail screen shows: the goal, the plan, this term's courses and what switching
@@ -334,7 +340,7 @@ export function trailPayload(db: DB, userId: string) {
   const input = loadTrailInput(db, userId);
   if (!input) return { available: false as const };
   const stored = storedGoal(db, userId);
-  const goal: Goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: stored.maxPerTerm, isDefault: !stored.target };
+  const goal: Goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: stored.maxPerTerm, termLimits: stored.termLimits, isDefault: !stored.target };
   const trail = buildTrail(input);
   const thisTerm = thisTermCourses(db, userId);
   // Terms she may aim for: every regular term from the next one, eight years on.
@@ -388,6 +394,29 @@ export function createTrailRouter(db: DB): Router {
     if (target !== null && termIndex(target) <= termIndex(currentTerm(db))) return res.status(400).json({ error: "เลือกภาคเรียนในอนาคต", code: "BAD_GOAL" });
     db.prepare("UPDATE user_profiles SET trail_target = ?, trail_summers = ?, trail_max = ? WHERE user_id = ?").run(target, summers ? 1 : 0, maxPerTerm, req.user!.id);
     // The plan as it is now, so the screen shows the change straight from this answer.
+    res.json({ ok: true, ...trailPayload(db, req.user!.id) });
+  });
+
+  router.put("/trail/term-limits", (req, res) => {
+    const parsed = termLimitsSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "จำนวนหน่วยกิตรายเทอมไม่ถูกต้อง", code: "BAD_TERM_LIMITS" });
+    const now = currentTerm(db), nowIndex = termIndex(now);
+    const { termLimits } = parsed.data;
+    if (Object.keys(termLimits).some(term => termIndex(term) < nowIndex || termIndex(term) > nowIndex + TERM_LIMIT_HORIZON)) {
+      return res.status(400).json({ error: "เลือกเทอมปัจจุบันหรือเทอมในอนาคต", code: "BAD_TERM_LIMITS" });
+    }
+    // A planning preference cannot silently undo an actual course selection.
+    const previous = db.prepare("SELECT trail_term_limits FROM user_profiles WHERE user_id=?").get(req.user!.id) as { trail_term_limits: string } | undefined;
+    const previousCurrentLimit = readTermLimits(previous?.trail_term_limits, now)[now];
+    const registeredCredits = (db.prepare("SELECT COALESCE(SUM(c.credits),0) AS n FROM courses c WHERE c.code IN (SELECT course_code FROM plan_items WHERE user_id=? AND term_id=?)").get(req.user!.id, now) as { n: number }).n;
+    // A later manual registration may exceed an earlier planning preference. Keep
+    // that unchanged preference from blocking edits to unrelated future terms.
+    if (termLimits[now] !== undefined && termLimits[now] !== previousCurrentLimit && termLimits[now] < registeredCredits) {
+      return res.status(409).json({ error: "จำนวนหน่วยกิตต่ำกว่าวิชาที่เลือกไว้ในเทอมนี้ กรุณาแก้ไขวิชาเทอมนี้ก่อน", code: "CURRENT_TERM_LOAD_TOO_LOW", registeredCredits });
+    }
+    const saved = db.prepare("UPDATE user_profiles SET trail_term_limits=? WHERE user_id=?")
+      .run(JSON.stringify(readTermLimits(JSON.stringify(termLimits), now)), req.user!.id);
+    if (!saved.changes) return res.status(404).json({ error: "ไม่พบข้อมูลผู้ใช้", code: "PROFILE_NOT_FOUND" });
     res.json({ ok: true, ...trailPayload(db, req.user!.id) });
   });
 

@@ -1,4 +1,5 @@
 import { withBase } from "./base.ts";
+import { announcePlanningChanged, planningMutationSource } from "./planningChanges.ts";
 import { ACCOUNT_HEADER, DATA_HEADER, EXPECT_HEADER, dataGeneration, dropOfflineCopy, forgetOfflineCopy, isAnotherAccounts, signedInAccount } from "./offlineCopy.ts";
 import { errorText } from "./errorText.ts";
 import { POLICY_SHA256, POLICY_VERSION } from "./legal/policy.ts";
@@ -289,6 +290,8 @@ export async function postJSON<T>(url: string, body: unknown): Promise<T> {
   });
   const data = await r.json().catch(() => ({ error: "unknown" }));
   if (!r.ok) throw data as ApiError;
+  const planningSource = planningMutationSource(url, "POST");
+  if (planningSource) announcePlanningChanged(planningSource);
   return data as T;
 }
 
@@ -301,6 +304,8 @@ export async function putJSON<T>(url: string, body: unknown): Promise<T> {
   });
   const data = await r.json().catch(() => ({ error: "unknown" }));
   if (!r.ok) throw data as ApiError;
+  const planningSource = planningMutationSource(url, "PUT");
+  if (planningSource) announcePlanningChanged(planningSource);
   return data as T;
 }
 
@@ -309,6 +314,8 @@ export async function deleteJSON<T>(url: string): Promise<T> {
   const r = await send(url, { method: "DELETE" });
   const data = await r.json().catch(() => ({ error: "unknown" }));
   if (!r.ok) throw data as ApiError;
+  const planningSource = planningMutationSource(url, "DELETE");
+  if (planningSource) announcePlanningChanged(planningSource);
   return data as T;
 }
 

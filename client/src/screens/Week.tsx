@@ -1,3 +1,4 @@
+import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, type WeekData, type ClassSession } from "../api.ts";
@@ -11,6 +12,7 @@ export default function Week() {
   const [error, setError] = useState(false);
 
   const [attempt, setAttempt] = useState(0);
+  usePlanningChanged(change => { if (affectsCurrentCourses(change)) setAttempt(n => n + 1); });
 
   useEffect(() => {
     setError(false);

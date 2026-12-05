@@ -3,8 +3,9 @@ import type { Campus, CourseDefinition, CourseRule, CurriculumProgram, MinorDefi
 import { buildCurriculumTrail, checkEligibility, type CurriculumInput, type RuleContext } from './engine.js';
 import { allocate, resolveRequirements, allowedCodes, ruleAppliesToRequirements } from './requirements.js';
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
+import { readTermLimits } from '../termLimits.js';
 
-type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null };
+type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
 export function campusOf(db: DB,userId:string):Campus {
   if(!hasSchema(db))return 'central';
@@ -73,7 +74,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
   const storedMax=profile.trail_max??Math.min(22,Math.ceil(programme.totalCredits/8/3)*3);
   const maxPerTerm=storedMax>=22?22:Math.max(9,Math.floor(storedMax/3)*3);
   return {programme,track,courses:state.courseRows,minors:state.minors,selections:state.selections,approvals:state.approvals,preferences:state.preferences,
-    passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,published,history,
+    passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),published,history,
     ...(programme.campus==='regional'?{regionalCodes:(db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as {course_code:string}[]).map(r=>r.course_code)}:{})};
 }
 export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumState>>) {
