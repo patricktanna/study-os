@@ -41,9 +41,11 @@ describe('rules tied to a selected requirement',()=>{
  });
  it('labels an unconfirmed future approval instead of treating it as confirmed',()=>{
   expect(checkEligibility('ATS4901',[conditional],context('apprenticeship',{future:true}),'1/70')).toMatchObject({eligible:true,conditions:[department.name_th]});
-  const trail=buildCurriculumTrail({...input('apprenticeship'),firstTerm:'1/70'});
+  // This case isolates unconfirmed approval reporting for an already mature student.
+  const trail=buildCurriculumTrail({...input('apprenticeship'),firstTerm:'1/70',entryYear:2566});
   const placement=trail.terms.flatMap(t=>t.items).find(i=>i.code==='ATS4901');
   expect(placement?.conditions).toContain(department.name_th);
+  expect(trail.conditional).toContain(department.name_th);
   expect(trail.requirementsComplete).toBe(false);
  });
  it('keeps an unanswered branch pending even when all possible courses are passed',()=>{

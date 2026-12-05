@@ -251,7 +251,7 @@ describe('overlapping choices and existing current registrations',()=>{
 it('uses a parent all/select plan slot to prioritise its actual selected leaf courses',()=>{
  const choice=req('language-choice',6,[],{kind:'select',options:[{id:'french',name_th:'ฝรั่งเศส',name_en:'French',requirements:[req('french-courses',6,['FRE1011','FRE1012'])]}]});
  const t=track([req('early-parent',6,[],{kind:'all',children:[choice]}),req('late',3,['POL4100'])],{plan:[{year:1,semester:'1',requirementId:'early-parent',credits:6},{year:4,semester:'2',code:'POL4100'}]});
- const trail=buildCurriculumTrail(input(t,['FRE1011','FRE1012','POL4100'].map(c=>course(c)),{selections:{'language-choice':'french'},maxPerTerm:3}));
+ const trail=buildCurriculumTrail(input(t,['FRE1011','FRE1012','POL4100'].map(c=>course(c)),{selections:{'language-choice':'french'},maxPerTerm:3,entryYear:2566}));
  expect(codesIn(trail,'2/69')).toEqual(['FRE1011']);expect(codesIn(trail,'1/70')).toEqual(['FRE1012']);expect(codesIn(trail,'2/70')).toEqual(['POL4100']);
 });
 

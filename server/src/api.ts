@@ -12,6 +12,7 @@ import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
 import { campusOf, curriculumState, offeringTable, validateRegistration } from "./curriculum/service.js";
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
 import { lectureStatus } from "./termSchedule.js";
+import { courseChoiceGroups } from "./courseChoices.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
 const TZ = "Asia/Bangkok";
@@ -425,7 +426,7 @@ export function createApiRouter(db: DB): Router {
         WHERE o.course_code IS NOT NULL OR c.code IN (SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ?)
         ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
-      return res.json({ term, campus, lectureStatus: status, chosen, ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
+      return res.json({ term, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
         ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
         ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
         ...(!offered_code ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),
@@ -436,7 +437,7 @@ export function createApiRouter(db: DB): Router {
     const mine = programFilter(db, userId, "c.code");
     const options = db
       .prepare(
-        `SELECT c.code, c.name_th, c.name_en, COALESCE(pc.category, c.category) AS category,
+        `SELECT c.code, c.name_th, c.name_en, c.credits, COALESCE(pc.category, c.category) AS category,
                 (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
                    FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = @term) AS classes,
                 (SELECT o.notes FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS note
@@ -453,7 +454,7 @@ export function createApiRouter(db: DB): Router {
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
-    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), options: options.map((o) => ({ ...o, ...exams[o.code] })), windows: termExamWindows(db, term, campus) });
+    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map((o) => ({ ...o, ...exams[o.code] })), windows: termExamWindows(db, term, campus) });
   });
 
   // Replace the student's courses for the current term. Placeholders in the plan are kept.

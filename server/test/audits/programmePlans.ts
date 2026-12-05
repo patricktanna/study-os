@@ -14,6 +14,7 @@ import { findOrCreateUser } from "../../src/auth.js";
 import { buildTrail, termCreditLimit, termIndex } from "../../src/trail.js";
 import { loadTrailInput } from "../../src/trailRoutes.js";
 import { buildCurriculumTrail, checkEligibility } from "../../src/curriculum/engine.js";
+import { createStagePolicy, stageContext } from "../../src/curriculum/stagePolicy.js";
 import { allocate, allowedCodes, creditsOf, resolveRequirements } from "../../src/curriculum/requirements.js";
 import { curriculumInput, curriculumState, curriculumView } from "../../src/curriculum/service.js";
 import { curriculumCatalogue } from "../../src/curriculum/catalogue.js";
@@ -26,7 +27,7 @@ const onlyProgramme=argument("--programme"), onlyTrack=argument("--track");
 const mixedTermLimits = args.includes("--mixed-term-limits");
 const started=new Date().toISOString();
 const repoRoot = new URL("../../../", import.meta.url);
-const sourceFiles=["server/src/trail.ts","server/src/trailRoutes.ts",...readdirSync(new URL("server/src/curriculum/",repoRoot)).filter(f=>f.endsWith(".ts")).map(f=>`server/src/curriculum/${f}`),...readdirSync(new URL("server/migrations/",repoRoot)).filter(f=>f.endsWith(".sql")).map(f=>`server/migrations/${f}`)];
+const sourceFiles=["server/src/trail.ts","server/src/trailRoutes.ts","server/src/planningStage.ts",...readdirSync(new URL("server/src/curriculum/",repoRoot)).filter(f=>f.endsWith(".ts")).map(f=>`server/src/curriculum/${f}`),...readdirSync(new URL("server/migrations/",repoRoot)).filter(f=>f.endsWith(".sql")).map(f=>`server/migrations/${f}`)];
 const sourceHashes=Object.fromEntries(sourceFiles.map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,repoRoot))).digest("hex")]));
 const log=console.log;
 console.log=()=>{};
@@ -171,11 +172,11 @@ for(const {programme,trackId} of selectedTracks) {
           groups:completed.groups.filter(g=>g.allocatedCredits>g.required).map(g=>({id:g.id,required:g.required,allocated:g.allocatedCredits,codes:g.codes})),necessity:"No source or minimum-combination proof of unavoidable excess; requires review."}});
         if(plannedCredits!==actualAllocated+extraCredits)errors.push({code:"ALLOCATION_CREDIT_RECONCILIATION",detail:{plannedCredits,actualAllocated,extraCredits}});
         if(projected.finishTerm&&!completed.complete)errors.push({code:"FALSE_COMPLETION",detail:completed.groups.filter(g=>!g.complete)});
-        const passed=new Set(versionedInput.passed),registered=new Set(versionedInput.registered);
+        const passed=new Set(versionedInput.passed),registered=new Set(versionedInput.registered),stagePolicy=createStagePolicy(versionedInput,state.resolved,state.courses);
         for(const term of projected.terms) {
           const concurrent=new Set(term.items.flatMap(i=>i.code?[i.code]:[])),examKeys=new Set<string>();
           for(const code of concurrent) {
-            const check=checkEligibility(code,state.resolved.rules,{passed,concurrent,registered:new Set(registered),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm},term.term);
+            const check=checkEligibility(code,state.resolved.rules,{passed,concurrent,registered:new Set(registered),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm,planningStage:stageContext(stagePolicy,passed,state.resolved,state.courses,term.term,regional)},term.term);
             if(!check.eligible)errors.push({code:"COURSE_RULE",detail:{term:term.term,course:code,reasons:check.reasons}});
             if(versionedInput.published?.term===term.term) {
               if(!versionedInput.published.offered.includes(code))errors.push({code:"UNPUBLISHED_CURRENT_COURSE",detail:code});
@@ -193,7 +194,7 @@ for(const {programme,trackId} of selectedTracks) {
           let needed=false;
           for(const term of projected.terms) {
             const together=new Set(term.items.flatMap(i=>i.code&&i.code!==extra?[i.code]:[]));
-            for(const code of together)if(!checkEligibility(code,state.resolved.rules,{passed:prior,concurrent:together,registered:new Set(registeredWithout),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm},term.term).eligible)needed=true;
+            for(const code of together)if(!checkEligibility(code,state.resolved.rules,{passed:prior,concurrent:together,registered:new Set(registeredWithout),approvals:new Set(versionedInput.approvals),courses:state.courses,resolved:state.resolved,future:term.term!==currentTerm,planningStage:stageContext(stagePolicy,prior,state.resolved,state.courses,term.term,regional)},term.term).eligible)needed=true;
             together.forEach(code=>{prior.add(code);registeredWithout.add(code);});
           }
           if(!needed)errors.push({code:"UNNECESSARY_EXTRA_COURSE",detail:extra});

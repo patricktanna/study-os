@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { DB } from "./db.js";
 import { getSetting, hasCatalog, termCourses } from "./api.js";
 import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, type Category, type TrailInput } from "./trail.js";
-import { courseResults, passedCourses, passedCreditsByCategory, setPassedList, setResult } from "./results.js";
+import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
 import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinition } from "./curriculum/service.js";
@@ -105,7 +105,8 @@ function startingTarget(input: TrailInput, entryGuess: string | null): string {
  * yet: that is how the course picker gets its suggestions.
  */
 export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } = {}): TrailInput | null {
-  const programId = (db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null } | undefined)?.program_id;
+  const profile = db.prepare("SELECT program_id, entry_year FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null; entry_year: string | null } | undefined;
+  const programId = profile?.program_id;
   if (!programId || !hasCatalog(db, userId)) return null;
   if (programmeDefinition(db, programId)) return null;
   const required = Object.fromEntries(
@@ -113,7 +114,7 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   ) as Record<Category, number>;
   if (!("CORE" in required)) return null;
   const courses = db.prepare(
-    `SELECT c.code, c.credits, pc.category, pc.plan_year AS planYear, pc.plan_sem AS planSem, c.name_en,
+    `SELECT c.code, c.credits, pc.category, pc.plan_year AS planYear, pc.plan_sem AS planSem, c.name_en, c.name_th,
             CASE WHEN pc.category = 'GE' THEN c.choose_group END AS "group"
      FROM program_courses pc JOIN courses c ON c.code = pc.course_code WHERE pc.program_id = ?`,
   ).all(programId) as TrailInput["courses"];
@@ -131,9 +132,10 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const current = ignoreChosen ? [] : termCourses(db, userId, now).filter((c) => !passed.includes(c));
   // Passed or current courses outside the major's lists count towards free electives.
   const outside = [...new Set([...passed, ...current])].filter((c) => !inMajor.has(c));
-  const otherCredits = outside.length === 0 ? 0 : (db.prepare(
-    `SELECT COALESCE(SUM(credits), 0) AS n FROM courses WHERE code IN (${outside.map(() => "?").join(",")})`,
-  ).get(...outside) as { n: number }).n;
+  const otherCourses = outside.length === 0 ? [] : db.prepare(
+    `SELECT code, credits FROM courses WHERE code IN (${outside.map(() => "?").join(",")})`,
+  ).all(...outside) as NonNullable<TrailInput["otherCourses"]>;
+  const otherCredits = otherCourses.reduce((sum, course) => sum + course.credits, 0);
   const goal = storedGoal(db, userId);
   // Nothing chosen for this term yet: the plan starts with this term, and uses its published
   // course list (what really runs, and when each exam is) if there is one.
@@ -147,8 +149,9 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const input: TrailInput = {
     firstTerm: fromNow ? now : nextTerm(now, goal.summers), published,
     required, courses, slots, groups, history, historyTerms,
-    passed: passed.filter((c) => inMajor.has(c)), current: current.filter((c) => inMajor.has(c)), otherCredits,
-    currentTerm: now, targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, termLimits: goal.termLimits, paceToTarget: goal.paceToTarget,
+    passed, current, otherCredits, otherCourses,
+    currentTerm: now, entryYear: entryYearOf(profile?.entry_year) === null ? null : Number(entryYearOf(profile?.entry_year)),
+    targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, termLimits: goal.termLimits, paceToTarget: goal.paceToTarget,
   };
   if (!goal.target) input.targetTerm = startingTarget(input, goal.entryGuess);
   return input;
@@ -348,7 +351,10 @@ export function trailPayload(db: DB, userId: string) {
   for (let t = nextTerm(input.currentTerm, false), i = 0; i < 16; i++, t = nextTerm(t, false)) targets.push(t);
   if (!targets.includes(goal.target) && parseTerm(goal.target).kind !== "S") targets.push(goal.target);
   // Names for every course the plan mentions.
-  const codes = [...new Set(trail.terms.flatMap((t) => t.items.flatMap((i) => [i.code, ...(i.alternatives ?? [])])).filter((c): c is string => !!c))];
+  const codes = [...new Set([
+    ...trail.terms.flatMap(t => t.items.flatMap(i => [i.code, ...(i.alternatives ?? [])])),
+    ...trail.creditAllocation.excess.map(item => item.code),
+  ].filter((code): code is string => !!code))];
   const names = codes.length === 0 ? [] : db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${codes.map(() => "?").join(",")})`).all(...codes);
   const summerCodes = [...new Set(trail.terms.filter((t) => t.kind === "S").flatMap((t) => t.items.map((i) => i.code)).filter((c): c is string => !!c))];
   return {
@@ -362,8 +368,7 @@ export function trailPayload(db: DB, userId: string) {
     chosenThisTerm: input.current.length, passedCount: input.passed.length, thisTerm,
     // Credits passed in each part of the curriculum (the bars the degree planner used to show).
     categories: (() => {
-      const done = passedCreditsByCategory(db, userId);
-      return (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[]).filter((c) => input.required[c] > 0).map((c) => ({ category: c, required: input.required[c], passed: Math.min(done[c] ?? 0, input.required[c]) }));
+      return (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[]).filter((c) => input.required[c] > 0).map((c) => ({ category: c, required: input.required[c], passed: trail.creditAllocation.byCategory[c].passed }));
     })(),
   };
 }

@@ -1,0 +1,6640 @@
+{
+  "baseline": "8b73721",
+  "entryYear": 2569,
+  "entryTerm": 1,
+  "currentTerm": "2/69",
+  "cases": [
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-acc",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-accfin",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-adpr",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-fin",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "2/72",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "2/72",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/72",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "2/72",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "2/72",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-hrm",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "2/72",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-ib",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-mgt",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-mkt",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-sbm",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "bus-tour",
+      "track": "legacy",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-art",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-digital",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "elementary",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "english",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "chinese",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "social",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "mathematics",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-education",
+      "track": "computer",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-general-science",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-geography",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-home",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "major-elective": "cooking"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "track": "dual",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-measurement",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-physical",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-special",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "applied",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "track": "management",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/74",
+      "finishTerm": "1/74"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-education-thai",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "plant",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "track": "pests",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "elective-route": "regular"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-biology",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-biotech",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-electronics",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": null
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": null
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": null
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": null
+    },
+    {
+      "programme": "central-science-environment",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-materials",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "A",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "B",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "track": "C",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-physics",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "statistics",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "central-science-statistics",
+      "track": "data-management",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "major-elective": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "theoretical-quantitative",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "business-industrial",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "monetary-risk",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "public-finance-development",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "international-globalization",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "economics",
+      "track": "agricultural",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor-route": "external-minor",
+        "minor-route/external-minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hrd",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-chinese",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-english",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-history",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-history-tourism",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "tourism-language": "english",
+        "minor": "bus-minor-accounting"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-information-library-science",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-japanese",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "arabic",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "malay",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "myanmar",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "vietnamese",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "track": "thai",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-1",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-philosophy",
+      "track": "plan-2",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-1",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "track": "plan-2",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-thai",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "french",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "german",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "spanish",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "hum-western-languages",
+      "track": "russian",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "hum-minor-history"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "2/73",
+      "finishTerm": "2/73"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "law",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "mass-communication",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "capstone": "regular",
+        "minor": "bus-minor-hrm"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "government",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "international-relations",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "foreign-language": "arabic"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "S/71"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "political-science",
+      "track": "public-administration",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/71"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "reg-cdm",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {
+        "minor": "reg-minor-law"
+      },
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-law",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/73"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-mgt",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": null,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": null,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": 18,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": 18,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "2/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": 21,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": 21,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": 22,
+      "summers": false,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    },
+    {
+      "programme": "reg-pa",
+      "track": "standard",
+      "cap": 22,
+      "summers": true,
+      "selections": {},
+      "goal": "1/73",
+      "finishTerm": "1/72"
+    }
+  ]
+}

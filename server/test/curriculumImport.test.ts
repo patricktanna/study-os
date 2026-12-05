@@ -5,6 +5,7 @@ import { openDb, type DB } from "../src/db.js";
 import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { buildCurriculumTrail, checkEligibility } from "../src/curriculum/engine.js";
+import { createStagePolicy, stageContext } from "../src/curriculum/stagePolicy.js";
 import { allocate } from "../src/curriculum/requirements.js";
 import { curriculumInput, curriculumState, curriculumView, validateRegistration } from "../src/curriculum/service.js";
 import type { CurriculumBundle, CurriculumProgram } from "../src/curriculum/types.js";
@@ -115,13 +116,15 @@ describe("all imported tracks through the real profile and curriculum service",(
       const codes=trail.terms.flatMap(t=>t.items.flatMap(i=>i.code?[i.code]:[]));
       expect(new Set(codes).size,`${programme.id}/${track.id} duplicates`).toBe(codes.length);
       const earlierPassed=new Set(input.passed),registered=new Set(input.registered);
+      const policy=createStagePolicy(input,state.resolved!,state.courses),regional=input.regionalCodes?new Set(input.regionalCodes):undefined;
       for(const term of trail.terms) {
         expect(term.credits,`${programme.id}/${track.id}/${term.term}`).toBeLessThanOrEqual(term.kind==="S"?9:22);
         const concurrent=new Set(term.items.flatMap(i=>i.code?[i.code]:[]));
+        const planningStage=stageContext(policy,earlierPassed,state.resolved!,state.courses,term.term,regional);
         for(const code of concurrent) {
           const eligibility=checkEligibility(code,state.resolved!.rules,{passed:earlierPassed,concurrent,
-            registered:new Set([...registered,...concurrent]),approvals:new Set(input.approvals),
-            courses:state.courses,resolved:state.resolved!,future:term.term!==input.currentTerm},term.term);
+            registered:new Set(registered),approvals:new Set(input.approvals),
+            courses:state.courses,resolved:state.resolved!,future:term.term!==input.currentTerm,planningStage},term.term);
           if(!eligibility.eligible)problems.push({programme:programme.id,track:track.id,detail:{term:term.term,code,reasons:eligibility.reasons}});
         }
         for(const code of concurrent){earlierPassed.add(code);registered.add(code);}

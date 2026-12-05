@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-05",
+  "scope": "General automatic scheduling policy across the existing verified programmes; source prerequisites and manual registration eligibility remain separate.",
+  "root_causes": [
+    "The source plan year previously affected sort order only, so a low-credit advanced course could fill an early spare-credit slot.",
+    "Future RuleExpression approvals were all treated as potentially obtainable, including Senior Standing. An OR CI branch could therefore make a first-year future term eligible.",
+    "Zero-credit required activities could be selected immediately because they never consumed the term cap."
+  ],
+  "policy": {
+    "status": "Application planning guidance explicitly requested by the user, not an official RU prerequisite.",
+    "standing": "Academic year 4 from the student’s actual entry academic year OR at least ceil(75% of the selected degree requirement) already earned toward that degree before the planned term.",
+    "credit_basis": "Resolved allocation of passed courses only, including larger selected minor requirements. No proposed concurrent courses, future plan items, failed registrations or unrelated extra credits count. Earlier planned terms are forecast as passed for subsequent planning.",
+    "permissions": "Actual source-permitted CI/instructor approval or faculty-confirmed Senior Standing can override the scheduling guidance. Unconfirmed future permission and unrelated laboratory/placement consent cannot. Source AND/OR expressions and stronger prerequisites still apply.",
+    "registration": "Recommended-year and code/name classification are not added as legal registration prerequisites. Manual registration continues to use published rules and actual recorded permissions.",
+    "protected": "Passed results and actual current registrations are retained. The scheduling policy also applies during replacement replay and bounded plan repair.",
+    "classification": {
+      "source_plan_year4": "Named courses or non-GE/non-FREE source requirement pools whose earliest active placement is year4 or later.",
+      "source_senior_standing": "An applicable source rule explicitly contains Senior Standing.",
+      "advanced_49xx": "A49xx code is an inferred scheduling clue, not proof of an official prerequisite.",
+      "advanced_capstone": "A4xxx course with a verified seminar/project/internship/practicum or equivalent capstone title. Ordinary3xxx teaching practice and courses about projects/seminars are excluded unless another explicit signal applies.",
+      "generic_placeholders": "GE and FREE placeholder slots are not themselves treated as final-year restrictions."
+    }
+  },
+  "official_senior_definition": {
+    "result": "No RU-wide numeric definition of Senior Standing was verified in the consulted official materials. The 75% figure is an app planning policy and is labelled accordingly.",
+    "consulted": [
+      "Science admission guide2569 PDF51 lists Senior Standing and explicit CI alternatives but no numerical definition on that prerequisite table.",
+      "Official registrar publications retain the same Senior Standing wording, including MR30 summer2567/2025 PDF6.",
+      "Targeted official-domain searches for Senior Standing, its Thai meaning, and credit-based year classification did not yield an authoritative universal numeric threshold."
+    ],
+    "corroborating_url": "https://www.ru.ac.th/th/images/Mr30/1741328752.pdf?chkdate=30032568",
+    "corroborating_page": 6
+  },
+  "sources": [
+    {
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "local_path": "/private/tmp/study-os-gap-review/sources/science-2569.pdf",
+      "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "visually_checked_pdf_pages": [
+        7,
+        10,
+        13,
+        19,
+        51
+      ]
+    },
+    {
+      "url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "local_path": "/private/tmp/study-os-gap-review/sources/education-2569.pdf",
+      "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "visually_checked_pdf_pages": [
+        27
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "code": "COS4104",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "pdf_page": 10,
+      "printed_page": 362,
+      "verified_source": "Seminar appears under Senior Year, First Semester.",
+      "formal_rule": "No new legal prerequisite inferred from that recommended placement."
+    },
+    {
+      "code": "BID4901",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "pdf_page": 51,
+      "printed_page": 403,
+      "verified_source": "Biology prerequisite table states Senior Standing or CI.",
+      "formal_rule": "The explicit OR is preserved; actual instructor approval remains a valid branch."
+    },
+    {
+      "code": "CMS4806",
+      "credits": 2,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "pdf_page": 7,
+      "printed_page": 359,
+      "verified_source": "Chemical Safety appears under Senior Year, First Semester.",
+      "formal_rule": "Classification comes from the source plan, not the title or code alone."
+    },
+    {
+      "code": "ELT4900",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "pdf_page": 13,
+      "printed_page": 365,
+      "verified_source": "Electronics Technology Seminar appears under Senior Year, First Semester.",
+      "formal_rule": "Existing CI prerequisite remains unchanged."
+    },
+    {
+      "code": "CCS4508",
+      "credits": 1,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/08_69.pdf",
+      "pdf_page": 19,
+      "printed_page": 371,
+      "verified_source": "Visually confirmed under Junior Year, Second Semester, before the Senior Year heading.",
+      "formal_rule": "Its imported year3 placement is correct. Late-stage seminar handling is the app policy, not a claim that RU lists it in year4."
+    },
+    {
+      "code": "GEO4900",
+      "credits": 0,
+      "source_url": "https://www.ru.ac.th/th/Center_study_plan/21/1774407882_07_69_v2.pdf",
+      "pdf_page": 27,
+      "printed_page": 255,
+      "verified_source": "Visually confirmed under Junior Year(3), Second Semester, before the Senior Year(4) heading. Credits are printed as a dash.",
+      "formal_rule": "Its imported year3 placement and zero credits are preserved. The policy treats compulsory work independently of its credit value."
+    }
+  ],
+  "visual_cache": "/private/tmp/termtrail-final-year",
+  "validation": {
+    "focused_test_files": [
+      "server/test/finalYearPlanning.test.ts",
+      "server/test/curriculumEngine.test.ts",
+      "server/test/registrarEligibility.test.ts"
+    ],
+    "tests_passed": 98,
+    "server_typecheck": "passed",
+    "cross_programme_comparison": "Root-owned audit compares all57 programmes/83 tracks against fixed baseline goals; see the accompanying release audit.",
+    "focused_baseline_goal_comparisons": [
+      {
+        "path": "/private/tmp/termtrail-final-year/focused-art.json",
+        "cases": 8,
+        "programmes": 1,
+        "tracks": 1,
+        "errors": 0,
+        "unfinished": 0,
+        "goalMisses": 0,
+        "earlyLateStage": 0
+      },
+      {
+        "path": "/private/tmp/termtrail-final-year/focused-education.json",
+        "cases": 48,
+        "programmes": 1,
+        "tracks": 6,
+        "errors": 0,
+        "unfinished": 0,
+        "goalMisses": 0,
+        "earlyLateStage": 0
+      },
+      {
+        "path": "/private/tmp/termtrail-final-year/focused-general-science.json",
+        "cases": 8,
+        "programmes": 1,
+        "tracks": 1,
+        "errors": 0,
+        "unfinished": 0,
+        "goalMisses": 0,
+        "earlyLateStage": 0
+      }
+    ],
+    "regression_resolution": "All16 initial education goal misses came from overbroad name-only classification of ordinary3xxx practice. Restricting name-only inference to4xxx resolves every miss in64 focused baseline comparisons; no target goal changed."
+  }
+}

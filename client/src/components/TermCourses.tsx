@@ -14,6 +14,8 @@ import Icon from "./Icon.tsx";
 import { Card, isTopDialog } from "./ui.tsx";
 import PassedPicker from "./PassedPicker.tsx";
 import { openTrackSelection } from "../trackSelection.ts";
+import { ChoiceQuotaWarnings } from "./CreditWarnings.tsx";
+import type { ChoiceQuotaGroup } from "../choiceQuotas.ts";
 
 /** Open the trail planner. (The event the app shell listens for; destinations.tsx imports this file, so its helper cannot be imported here.) */
 const openTrail = () => window.dispatchEvent(new CustomEvent("studyos:navigate", { detail: "trail" }));
@@ -24,12 +26,12 @@ import { RU_LINKS } from "../ruLinks.ts";
 import { formatDate } from "../format.ts";
 
 type Option = {
-  code: string; name_th: string; name_en: string | null; category: string | null; group_id?: string | null; classes: string | null; note?: string | null; offering_status?: "listed" | "not_listed";
+  code: string; name_th: string; name_en: string | null; category: string | null; credits?: number; group_id?: string | null; classes: string | null; note?: string | null; offering_status?: "listed" | "not_listed";
   // The final as the registrar prints it, and whether it can be taken early by e-Testing (server/src/termExams.ts).
   exam_date: string | null; exam_slot: "A" | "B" | null; exam_note: string | null; etesting: boolean; etesting_essay?: boolean;
 };
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
-type Data = { term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
+type Data = { term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
 type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
@@ -593,6 +595,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
         {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           {error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
+          {data?.choiceGroups && <ChoiceQuotaWarnings groups={data.choiceGroups} selected={picked} courses={data.options} />}
           {/* Live as she ticks: how the week and the finals look, and a full preview before saving. */}
           {data && pickedCourses.length > 0 && <div className="mb-2"><FitSummary courses={pickedCourses} windows={data.windows} onPreview={() => setPreviewing(true)} /></div>}
           <p className="text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>

@@ -75,6 +75,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
   const storedMax=profile.trail_max??Math.min(22,Math.ceil(programme.totalCredits/8/3)*3);
   const maxPerTerm=storedMax>=22?22:Math.max(9,Math.floor(storedMax/3)*3);
   return {programme,track,courses:state.courseRows,minors:state.minors,selections:state.selections,approvals:state.approvals,preferences:state.preferences,
+    entryYear:profileEntryYear(profile),
     passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),published,history,
     ...(programme.campus==='regional'?{regionalCodes:(db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as {course_code:string}[]).map(r=>r.course_code)}:{})};
 }

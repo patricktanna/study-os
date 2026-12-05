@@ -38,7 +38,9 @@ const base = (over: Partial<TrailInput> = {}): TrailInput => ({
   history: Object.fromEntries(["COR1001", "COR1002", "COR2001", "COR2002", "REQ3001", "REQ4001", "ELE3001", "ELE3002", "ELE4001", "GEN1001", "GEN1002"].map((c) => [c, ["1/67", "2/67", "1/68", "2/68"]])),
   historyTerms: ["1/67", "2/67", "S/67", "1/68", "2/68", "S/68"],
   passed: [], current: [], otherCredits: 0,
-  currentTerm: "2/69", targetTerm: "2/70", summers: false,
+  // This small fixture tests packing/offerings for a fourth-year student. New-entry
+  // late-stage deferral has dedicated cases in legacyCreditAllocation.test.ts.
+  currentTerm: "2/69", entryYear: 66, targetTerm: "2/70", summers: false,
   ...over,
 });
 const codes = (t: ReturnType<typeof buildTrail>) => t.terms.map((x) => [x.term, x.items.map((i) => i.code ?? `(${i.category})`)]);

@@ -5,6 +5,7 @@ import { findOrCreateUser } from '../src/auth.js';
 import { curriculumInput, programmeDefinition } from '../src/curriculum/service.js';
 import { allocate, creditsOf, resolveRequirements } from '../src/curriculum/requirements.js';
 import { buildCurriculumTrail, checkEligibility, type CurriculumInput } from '../src/curriculum/engine.js';
+import { createStagePolicy, stageContext } from '../src/curriculum/stagePolicy.js';
 
 let db: DB;
 beforeAll(() => { db = openDb(':memory:'); seedDatabase(db, { reset: false }); });
@@ -20,15 +21,19 @@ function inputFor(programmeId: string, track: string, selections: Record<string,
 function completedPlan(input: CurriculumInput) {
   const courses = new Map(input.courses.map(c => [c.code, c]));
   const resolved = resolveRequirements(input.programme, input.track, input.selections, input.minors, courses);
+  const policy = createStagePolicy(input, resolved, courses);
+  const regional = input.regionalCodes ? new Set(input.regionalCodes) : undefined;
   const trail = buildCurriculumTrail(input);
   const codes = trail.terms.flatMap(t => t.items.flatMap(i => i.code ? [i.code] : []));
   const completed = new Set([...input.passed, ...(input.firstTerm === input.currentTerm ? [] : input.current)]);
   const registered = new Set([...input.registered, ...completed]);
   for (const term of trail.terms) {
     const concurrent = new Set([...term.items.flatMap(i => i.code ? [i.code] : []), ...(term.term === input.currentTerm ? input.current : [])]);
+    const planningStage = stageContext(policy, completed, resolved, courses, term.term, regional);
     expect(creditsOf(concurrent, courses), term.term).toBeLessThanOrEqual(term.max);
     for (const code of concurrent) {
-      const result = checkEligibility(code, resolved.rules, { passed: completed, concurrent, registered: new Set([...registered, ...concurrent]), approvals: new Set(input.approvals), courses, resolved, future: term.term !== input.currentTerm }, term.term);
+      const result = checkEligibility(code, resolved.rules, { passed: completed, concurrent, registered: new Set(registered), approvals: new Set(input.approvals), courses, resolved, future: term.term !== input.currentTerm,
+        planningStage: term.term === input.currentTerm && input.current.includes(code) ? undefined : planningStage }, term.term);
       expect(result.eligible, `${code} in ${term.term}: ${result.reasons.join('; ')}`).toBe(true);
     }
     concurrent.forEach(c => { completed.add(c); registered.add(c); });

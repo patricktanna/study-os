@@ -1,0 +1,61 @@
+import { finalYearStanding, lateStageSignals, type LateStageSignal } from '../planningStage.js';
+import { allocate, allowedCodes, ruleAppliesToRequirements, type Resolved } from './requirements.js';
+import type { CourseDefinition, CourseRule, CurriculumTrack, Requirement, RuleExpression } from './types.js';
+
+export const isSeniorApproval = (approval: {id:string;name_en:string}) => approval.id==='senior-standing' || /senior standing/i.test(approval.name_en);
+function approvalsIn(expression?:RuleExpression):{id:string;name_th:string;name_en:string}[] {
+  if(!expression)return [];
+  if('approval'in expression)return [expression.approval];
+  if('concurrent'in expression)return approvalsIn(expression.concurrent);
+  if('all'in expression)return expression.all.flatMap(approvalsIn);
+  if('any'in expression)return expression.any.flatMap(approvalsIn);
+  if('atLeast'in expression)return expression.atLeast.of.flatMap(approvalsIn);
+  return [];
+}
+export type StagePolicy = {
+  entryYear:number|null;
+  requiredCredits:number;
+  lateCourses:Map<string,LateStageSignal[]>;
+  confirmedOverrides:Set<string>;
+};
+export type StageContext = StagePolicy & {earnedCredits:number;standing:ReturnType<typeof finalYearStanding>};
+
+/** Derived planning guidance, kept separate from the source's registration rules. */
+export function createStagePolicy(input:{entryYear?:number|null;track:CurriculumTrack;selections:Record<string,string>;approvals:string[]},resolved:Resolved,courses:Map<string,CourseDefinition>):StagePolicy {
+  const years=new Map<string,number>(),descendants=new Map<string,Set<string>>();
+  const collect=(r:Requirement):Set<string>=>{
+    const children=r.kind==='all'?r.children??[]:r.kind==='select'?r.options?.find(option=>option.id===input.selections[r.id])?.requirements??[]:[];
+    const ids=new Set([r.id,...children.flatMap(child=>[...collect(child)])]);descendants.set(r.id,ids);return ids;
+  };
+  input.track.requirements.forEach(collect);
+  const remember=(code:string,year:number)=>years.set(code,Math.min(years.get(code)??Infinity,year));
+  for(const entry of input.track.plan){
+    if(entry.code)remember(entry.code,entry.year);
+    if(entry.requirementId){
+      const ids=descendants.get(entry.requirementId)??new Set([entry.requirementId]);
+      for(const leaf of resolved.leaves.filter(leaf=>leaf.category!=='FREE'&&leaf.category!=='GE'&&[...ids].some(id=>leaf.id===id||leaf.id.startsWith(id+'/'))))for(const code of allowedCodes(leaf,courses))remember(code,entry.year);
+    }
+  }
+  const applicable=resolved.rules.filter(rule=>ruleAppliesToRequirements(rule,resolved));
+  const seniorCodes=new Set(applicable.filter(rule=>[...approvalsIn(rule.prerequisite),...approvalsIn(rule.corequisite),...(rule.consent?[rule.consent]:[])].some(isSeniorApproval)).map(rule=>rule.code));
+  const lateCourses=new Map<string,LateStageSignal[]>();
+  for(const course of courses.values()){
+    const signals=lateStageSignals({...course,planYear:years.get(course.code),seniorStanding:seniorCodes.has(course.code)});
+    if(signals.length)lateCourses.set(course.code,signals);
+  }
+  const approvals=new Set(input.approvals),confirmedOverrides=new Set<string>();
+  for(const rule of applicable){
+    const permissions=[...approvalsIn(rule.prerequisite),...approvalsIn(rule.corequisite),...(rule.consent?[rule.consent]:[])];
+    // Only a real recorded course permission/status can override scheduling
+    // guidance. Source PR/CR expressions still decide whether that permission is
+    // sufficient (Senior Standing AND CI remains an AND, for example).
+    if(permissions.some(permission=>approvals.has(permission.id)&&(isSeniorApproval(permission)||/^ci(?:-|$)/i.test(permission.id)||/^(?:instructor approval|consent of (?:the )?instructor)$/i.test(permission.name_en.trim()))))confirmedOverrides.add(rule.code);
+  }
+  const empty=allocate(resolved,new Set(),courses);
+  return {entryYear:input.entryYear??null,requiredCredits:empty.groups.reduce((sum,group)=>sum+group.required,0),lateCourses,confirmedOverrides};
+}
+
+export function stageContext(policy:StagePolicy,passed:Set<string>,resolved:Resolved,courses:Map<string,CourseDefinition>,term:string,regional?:Set<string>):StageContext {
+  const earnedCredits=allocate(resolved,passed,courses,regional).credits;
+  return {...policy,earnedCredits,standing:finalYearStanding({entryYear:policy.entryYear,termYear:Number(term.split('/')[1]),earnedCredits,requiredCredits:policy.requiredCredits})};
+}

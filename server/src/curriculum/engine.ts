@@ -2,11 +2,15 @@ import { nextTerm, parseTerm, termIndex, termCreditLimit, CREDIT_LIMITS } from '
 import type { CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, RuleExpression, Requirement } from './types.js';
 import { allocate, creditsOf, resolveRequirements, ruleAppliesToRequirements, type Choices, type Resolved } from './requirements.js';
 import { freeElectiveRank } from './suggestions.js';
+import { finalYearPlanningPolicy, finalYearPlanningReason } from '../planningStage.js';
+import { createStagePolicy, stageContext, isSeniorApproval, type StageContext } from './stagePolicy.js';
 
 export type CurriculumInput = {
   programme: CurriculumProgram; track: CurriculumTrack; courses: CourseDefinition[]; minors: MinorDefinition[];
   selections: Choices; approvals: string[]; preferences: string[];
   passed: string[]; current: string[]; registered: string[];
+  /** Actual entry academic year; used for scheduling guidance, never inferred from the target date. */
+  entryYear?:number|null;
   currentTerm: string; firstTerm: string; targetTerm: string; summers: boolean; maxPerTerm: number;
   termLimits?: Record<string, number>;
   published?: { term: string; offered: string[]; exams: Record<string, string> };
@@ -19,6 +23,8 @@ export type RuleContext = {
   /** Actual registration history plus earlier planned terms; never this term's proposed courses. */
   registered: Set<string>; approvals: Set<string>;
   courses: Map<string, CourseDefinition>; resolved: Resolved; future: boolean;
+  /** Present only during automatic planning; omitted for official registration validation. */
+  planningStage?:StageContext;
 };
 function withoutCourses(resolved: Resolved, except: string[], courses: Map<string, CourseDefinition>): Resolved {
   return { ...resolved, leaves: resolved.leaves.map(r => r.kind !== 'required' ? r : { ...r, credits: Math.max(0, r.credits - creditsOf((r.codes ?? []).filter(c => except.includes(c)), courses)), codes: r.codes?.filter(c => !except.includes(c)) }) };
@@ -35,7 +41,8 @@ function expression(e: RuleExpression, c: RuleContext, simultaneous = false): El
   }
   if ('approval' in e) {
     if (c.approvals.has(e.approval.id)) return result(true);
-    return { eligible: c.future, reasons: c.future ? [] : [e.approval.name_th], conditions: [e.approval.name_th] };
+    const eligible=c.future&&(!isSeniorApproval(e.approval)||c.planningStage?.standing.eligible===true);
+    return { eligible, reasons: eligible ? [] : [e.approval.name_th], conditions: [e.approval.name_th] };
   }
   if ('curriculumCompleteExcept' in e) return result(allocate(withoutCourses(c.resolved, e.curriculumCompleteExcept, c.courses), c.passed, c.courses).complete, 'ต้องผ่านวิชาอื่นตามหลักสูตรก่อนฝึกปฏิบัติ');
   const rs = 'all' in e ? e.all.map(x => expression(x, c, simultaneous)) : 'any' in e ? e.any.map(x => expression(x, c, simultaneous)) : e.atLeast.of.map(x => expression(x, c, simultaneous));
@@ -45,6 +52,8 @@ function expression(e: RuleExpression, c: RuleContext, simultaneous = false): El
 }
 export function checkEligibility(code: string, rules: CourseRule[], context: RuleContext, term: string): Eligibility {
   const results: Eligibility[] = [];
+  const stage=context.planningStage;
+  if(stage?.lateCourses.has(code)&&!stage.confirmedOverrides.has(code)&&!stage.standing.eligible)results.push({eligible:false,reasons:[finalYearPlanningReason(stage.standing.minimumEarnedCredits)],conditions:[]});
   for (const r of rules.filter(r => r.code === code && ruleAppliesToRequirements(r, context.resolved))) {
     if (r.blockedReason) results.push({ eligible: false, reasons: [r.blockedReason.th], conditions: [] });
     if (r.prerequisite) results.push(expression(r.prerequisite, context));
@@ -83,6 +92,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   const originalItems = new Map(original.terms.flatMap(term => term.items.flatMap(item => item.code ? [[item.code, item] as const] : [])));
   const courses = new Map(input.courses.map(course => [course.code,course]));
   const resolved = resolveRequirements(input.programme,input.track,input.selections,input.minors,courses);
+  const policy=createStagePolicy(input,resolved,courses);
   const regional = input.regionalCodes?new Set(input.regionalCodes):undefined;
   let completed = new Set([...input.passed,...input.current,...originalItems.keys()]);
   const allocation = allocate(resolved,completed,courses,regional);
@@ -120,9 +130,9 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   for (const term of repaired.terms) {
     if (termIndex(term.term)>termIndex(input.currentTerm)) for (const code of input.current) { passed.add(code);registered.add(code); }
     const concurrent = new Set([...(term.term===input.currentTerm?input.current:[]),...term.items.flatMap(item=>item.code?[item.code]:[])]);
-    const context: RuleContext = {passed,registered,concurrent,approvals:new Set(input.approvals),courses,resolved,future:term.term!==input.currentTerm};
+    const context: RuleContext = {passed,registered,concurrent,approvals:new Set(input.approvals),courses,resolved,future:term.term!==input.currentTerm,planningStage:stageContext(policy,passed,resolved,courses,term.term,regional)};
     for (const code of concurrent) {
-      const check = checkEligibility(code,resolved.rules,context,term.term);
+      const check = checkEligibility(code,resolved.rules,input.current.includes(code)?{...context,planningStage:undefined}:context,term.term);
       if (!check.eligible || check.conditions.some(condition=>!originalItems.get(code)?.conditions?.includes(condition))) return original;
     }
     for (const code of concurrent) { passed.add(code);registered.add(code); }
@@ -138,6 +148,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const courses = new Map(input.courses.map(c => [c.code,c]));
   const regional = input.regionalCodes ? new Set(input.regionalCodes) : undefined;
   const resolved = resolveRequirements(input.programme, input.track, input.selections, input.minors, courses);
+  const policy=createStagePolicy(input,resolved,courses);
   const freeRank = freeElectiveRank(resolved,courses);
   const passed = new Set(input.passed), current = new Set(input.current.filter(c => !passed.has(c)));
   const actual = allocate(resolved, passed, courses, regional);
@@ -222,9 +233,10 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     const existing = term === input.currentTerm ? current : new Set<string>();
     const chosen = new Set(existing), usedExams = new Set([...existing].flatMap(c => published?.exams[c] ? [published.exams[c]] : []));
     const initialLoad = creditsOf(existing,courses);
+    const planningStage=stageContext(policy,done,resolved,courses,term,regional);
     const items: CurriculumItem[] = []; let load = initialLoad;
     // Prior-registration thresholds cannot be reached by merely suggesting more courses now.
-    const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set(registered), approvals, courses, resolved, future: term !== input.currentTerm });
+    const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set(registered), approvals, courses, resolved, future: term !== input.currentTerm,planningStage });
     const fitsOffering = (code: string) => {
       if (offered) return offered.has(code);
       if (summerPlacement.has(code)) return kind === 'S';
@@ -336,11 +348,11 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         ...(planned.term === input.currentTerm ? current : []),
         ...planned.items.flatMap(item => item.code && item.code !== code ? [item.code] : []),
       ]);
-      const ctx: RuleContext = { passed:completed, concurrent, registered:new Set(registrations), approvals,courses,resolved,future:planned.term !== input.currentTerm };
+      const ctx: RuleContext = { passed:completed, concurrent, registered:new Set(registrations), approvals,courses,resolved,future:planned.term !== input.currentTerm,planningStage:stageContext(policy,completed,resolved,courses,planned.term,regional) };
       // Existing registrations are not repeated in items, but may depend on an
       // automatic co-requisite suggested for this same term.
       if (planned.term === input.currentTerm) {
-        for (const existing of current) if (!checkEligibility(existing,resolved.rules,ctx,planned.term).eligible) return false;
+        for (const existing of current) if (!checkEligibility(existing,resolved.rules,{...ctx,planningStage:undefined},planned.term).eligible) return false;
       }
       for (const item of planned.items) {
         if (!item.code || item.code === code) continue;
@@ -401,8 +413,8 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         if (exam && exams.has(exam)) return false;
         if (exam) exams.add(exam);
       }
-      const context: RuleContext = {passed:completed,concurrent,registered:new Set(registrations),approvals,courses,resolved,future:planned.term!==input.currentTerm};
-      for (const code of current) if (planned.term===input.currentTerm && !checkEligibility(code,resolved.rules,context,planned.term).eligible) return false;
+      const context: RuleContext = {passed:completed,concurrent,registered:new Set(registrations),approvals,courses,resolved,future:planned.term!==input.currentTerm,planningStage:stageContext(policy,completed,resolved,courses,planned.term,regional)};
+      for (const code of current) if (planned.term===input.currentTerm && !checkEligibility(code,resolved.rules,{...context,planningStage:undefined},planned.term).eligible) return false;
       for (const item of planned.items) {
         if (!item.code || completed.has(item.code) || !offeringFits(item.code,planned) || regional && !regional.has(item.code)) return false;
         const check = checkEligibility(item.code,resolved.rules,context,planned.term);
@@ -512,7 +524,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     item.conditions?.forEach(condition => conditional.add(condition));
   }
   const finishTerm = after.complete ? (terms.at(-1)?.term ?? input.currentTerm) : null;
-  const finalContext:RuleContext={passed:done,concurrent:new Set(),registered,approvals,courses,resolved,future:true};
+  const finalContext:RuleContext={passed:done,concurrent:new Set(),registered,approvals,courses,resolved,future:true,planningStage:stageContext(policy,done,resolved,courses,term,regional)};
   const unplaced=after.groups.filter(g=>!g.complete).map(g=>{
     const pending=resolved.pending.some(r=>r.id===g.id);
     const candidates=(g.missingCodes.length?g.missingCodes:g.allowed).filter(c=>!done.has(c));
@@ -536,6 +548,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     pace:max,terms,unplaced,recorded,
     conditional:[...conditional],extraCourses:[...supplementary],groups:actual.groups,choices:resolved.choices,
     unallocatedPassed:actual.unallocated,requirementsComplete:actual.complete,
+    planningPolicy:finalYearPlanningPolicy(input.entryYear,policy.requiredCredits),
     mandatorySummer: expected.groups.some(g=>{
       if(g.complete)return false;
       const onlySummer=(code:string)=>summerOnly.has(code)||resolved.rules.some(r=>r.code===code&&r.offeredTerms?.length===1&&r.offeredTerms[0]==='S');

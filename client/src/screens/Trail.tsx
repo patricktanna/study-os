@@ -20,6 +20,8 @@ import CurriculumControls, { CurriculumProgress, ProgrammeSettings, curriculumCa
 import TermLoadEditor from "../components/TermLoadEditor.tsx";
 import { termLimitsEqual, termOrder, type TermLimits } from "../termLoads.ts";
 import { announcePlanningChanged, usePlanningChanged } from "../planningChanges.ts";
+import { CreditAllocationNotice } from "../components/CreditWarnings.tsx";
+import type { CreditAllocation } from "../choiceQuotas.ts";
 
 type Category = "GE" | "CORE" | "PROFESSIONAL" | "MAJOR_REQ" | "MAJOR_ELEC" | "MINOR" | "FACULTY_ELEC" | "FREE" | "NON_CREDIT";
 type Item = {
@@ -52,6 +54,8 @@ type TrailData =
         earliestTerm: string | null;
         target: string;
         credits: { total: number; done: number; thisTerm: number; left: number };
+        creditAllocation?: CreditAllocation;
+        planningPolicy?: { kind: "final_year"; entryYear: number | null; minimumEarnedCredits: number; note: { th: string; en: string } };
         pace: number;
         terms: Term[];
         unplaced: { code: string | null; category: Category; label?: string; details?: string[]; reason?: string }[];
@@ -306,7 +310,7 @@ export default function Trail() {
       ? `${c.days.map((d) => weekdayName(d, lang).slice(0, lang === "en" ? 3 : undefined)).join(lang === "en" ? ", " : " ")} ${timeRange(c.start, c.end)}${c.kind ? ` (${c.kind.replace(/\.$/, "")})` : ""}${c.room ? ` · ${c.room}` : ""}`
       : c.text;
   const kindName = (k: "1" | "2" | "S") => t(k === "S" ? "trail.kindS" : k === "1" ? "trail.kind1" : "trail.kind2");
-  const pct = (n: number) => `${Math.round((n / Math.max(1, trail.credits.total)) * 100)}%`;
+  const pct = (n: number) => `${Math.min(100, Math.max(0, Math.round((n / Math.max(1, trail.credits.total)) * 100)))}%`;
   const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
 
   return (
@@ -376,6 +380,8 @@ export default function Trail() {
           {loadsSaved && <p role="status" className="text-sm mt-2" style={{ color: "var(--success)" }}>{t("trail.termLoadSaved")}</p>}
         </div>
       </Card>
+
+      {trail.planningPolicy && <p data-planning-policy className="text-xs leading-relaxed" style={{ color: "var(--text-tertiary)" }}>{trail.planningPolicy.note[lang]}</p>}
 
       <div className="space-y-4 transition-opacity" style={{ opacity: saving ? 0.55 : 1 }} aria-busy={saving}>
 
@@ -454,18 +460,19 @@ export default function Trail() {
           <span style={{ width: pct(trail.credits.thisTerm), backgroundColor: "var(--accent)" }} />
         </div>
         <p className="text-sm mt-2" style={{ color: "var(--text-secondary)" }}>
-          {t("trail.progress", { done: trail.credits.done, now: trail.credits.thisTerm, left: trail.credits.left, total: trail.credits.total })}
+          {t("trail.progress", { done: Math.max(0, trail.credits.done), now: Math.max(0, trail.credits.thisTerm), left: Math.max(0, trail.credits.left), total: trail.credits.total })}
         </p>
+        <CreditAllocationNotice allocation={trail.creditAllocation} phase="passed" courses={data.names} />
         {/* Passed credits in each part of the curriculum */}
         <div className="mt-4 space-y-2">
           {data.curriculum ? <CurriculumProgress view={data.curriculum} /> : data.categories.map((c) => (
             <div key={c.category}>
               <div className="flex justify-between text-xs" style={{ color: "var(--text-tertiary)" }}>
                 <span>{categoryName(c.category)}</span>
-                <span>{c.passed}/{c.required}</span>
+                <span>{Math.max(0, c.passed)}/{c.required}</span>
               </div>
               <div className="h-1.5 rounded-full overflow-hidden mt-0.5" style={{ backgroundColor: "var(--border-light)" }}>
-                <div className="h-full rounded-full" style={{ width: `${c.required > 0 ? Math.min((c.passed / c.required) * 100, 100) : 0}%`, backgroundColor: "var(--success)" }} />
+                <div className="h-full rounded-full" style={{ width: `${c.required > 0 ? Math.min(Math.max(0, c.passed / c.required) * 100, 100) : 0}%`, backgroundColor: "var(--success)" }} />
               </div>
             </div>
           ))}
@@ -487,6 +494,7 @@ export default function Trail() {
         <p className="text-xs mt-1 mb-3" style={{ color: "var(--text-tertiary)" }}>
           {nowCourses.length === 0 ? t("trail.nowHintEmpty") : anyOn ? t("trail.nowHint") : t("trail.nowHintNone")}
         </p>
+        {!ticking && <CreditAllocationNotice allocation={trail.creditAllocation} phase="current" courses={data.names} />}
         <div className="mb-3 flex flex-wrap gap-x-3 items-center justify-between">
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{anyOn ? t("trail.termLoadRegistered") : t("trail.termLoadApplied", { courses: planNow?.items.length ?? 0, credits: planNow?.credits ?? suggestedCredits, max: planNow?.max ?? termLimits[data.currentTerm] ?? (data.currentTerm.startsWith("S/") ? data.limits.summer : goal.maxPerTerm) })}</p>
           {!anyOn && <button disabled={busy} onClick={() => setLoadEditor(data.currentTerm)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>}

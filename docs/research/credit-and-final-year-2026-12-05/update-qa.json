@@ -1,0 +1,12 @@
+{
+  "old": "6134cedd1acb5aeb13f7",
+  "next": "629edc3bf28d580353d9",
+  "sourceBundle": "index-CHrojtrR.js",
+  "checks": [
+    "en: update prompts without reload; unsaved modal preserved",
+    "en: normal reload updates bundle, retains login and saved draft, no prompt loop",
+    "th: update prompts without reload; unsaved modal preserved",
+    "th: normal reload updates bundle, retains login and saved draft, no prompt loop"
+  ],
+  "passed": true
+}

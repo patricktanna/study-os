@@ -14,6 +14,7 @@
  * This file is the engine: a pure function with no database in it (see
  * trailRoutes.ts for the routes), so it can be tested with made-up curricula.
  */
+import { finalYearPlanningPolicy, finalYearStanding, lateStageSignals } from "./planningStage.js";
 
 export type TermKind = "1" | "2" | "S";
 export type Category = "GE" | "CORE" | "MAJOR_REQ" | "MAJOR_ELEC" | "FREE";
@@ -69,6 +70,7 @@ export type TrailCourse = {
   group: string | null;
   /** For matching an elective place that names a kind of elective. */
   name_en?: string | null;
+  name_th?: string | null;
 };
 export type TrailSlot = { kind: "MAJOR_ELEC" | "FREE"; planYear: number; planSem: number; label: string };
 
@@ -87,7 +89,13 @@ export type TrailInput = {
   current: string[];
   /** Credits of passed or current courses that are outside the major's lists (they count as free electives). */
   otherCredits: number;
+  /** Exact metadata for outside-major courses, so passed and current credit remain separate.
+   * When omitted, otherCredits is the older aggregate of completed free-elective credit.
+   */
+  otherCourses?: Array<{ code: string; credits: number }>;
   currentTerm: string;
+  /** Used only for automatic planning order, never as a registration prerequisite. */
+  entryYear?: number | null;
   /**
    * The first term to plan. The term after the current one once this term's courses are
    * chosen; the current term itself while they are not (the plan then says what to take now).
@@ -134,6 +142,9 @@ export type Trail = {
   earliestTerm: string | null;
   target: string;
   credits: { total: number; done: number; thisTerm: number; left: number };
+  /** Degree allocation is separate from the raw registered workload. */
+  creditAllocation: TrailCreditAllocation;
+  planningPolicy: ReturnType<typeof finalYearPlanningPolicy>;
   /** Credits per regular term the plan is paced at. */
   pace: number;
   terms: TrailTerm[];
@@ -142,6 +153,55 @@ export type Trail = {
   /** Kinds of term the past lists cover, e.g. { "1": 3, "2": 2, "S": 2 }. */
   recorded: Record<TermKind, number>;
 };
+
+export type TrailCreditAllocation = {
+  passed: { registered: number; applied: number; excess: number };
+  current: { registered: number; applied: number; excess: number };
+  byCategory: Record<Category, { passed: number; current: number }>;
+  excess: Array<{ code: string | null; credits: number; phase: "passed" | "current"; category: Category; group: string | null; reason: "GROUP_QUOTA" | "CATEGORY_QUOTA" }>;
+};
+
+/** Allocate earned work before in-progress work. A choose-one group never creates a
+ * second degree place just because both alternatives were registered. Overflow from
+ * a named requirement is reported; the legacy data does not authorize moving it to FREE.
+ */
+export function allocateTrailCredits(input: Pick<TrailInput, "required" | "courses" | "groups" | "passed" | "current" | "otherCredits" | "otherCourses">): TrailCreditAllocation {
+  const byCode = new Map(input.courses.map(course => [course.code, course]));
+  const other = new Map(input.otherCourses?.map(course => [course.code, course.credits]));
+  const byCategory = Object.fromEntries((["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[])
+    .map(category => [category, { passed: 0, current: 0 }])) as TrailCreditAllocation["byCategory"];
+  const result: TrailCreditAllocation = {
+    passed: { registered: 0, applied: 0, excess: 0 }, current: { registered: 0, applied: 0, excess: 0 },
+    byCategory, excess: [],
+  };
+  const seen = new Set<string>(), groupCounts = new Map<string, number>();
+  const apply = (phase: "passed" | "current", code: string | null, credits: number, category: Category, group: string | null) => {
+    result[phase].registered += credits;
+    const groupFull = group !== null && (groupCounts.get(group) ?? 0) >= (input.groups[group] ?? 1);
+    const remaining = Math.max(0, (input.required[category] ?? 0) - byCategory[category].passed - byCategory[category].current);
+    const applied = groupFull ? 0 : Math.min(credits, remaining);
+    if (group !== null && !groupFull) groupCounts.set(group, (groupCounts.get(group) ?? 0) + 1);
+    byCategory[category][phase] += applied;
+    result[phase].applied += applied;
+    const excess = credits - applied;
+    result[phase].excess += excess;
+    if (excess > 0) result.excess.push({ code, credits: excess, phase, category, group, reason: groupFull ? "GROUP_QUOTA" : "CATEGORY_QUOTA" });
+  };
+  for (const phase of ["passed", "current"] as const) {
+    // Stable ordering makes an unchanged set allocate identically after reload.
+    for (const code of [...new Set(input[phase])].sort()) {
+      if (seen.has(code)) continue;
+      seen.add(code);
+      const course = byCode.get(code);
+      if (course) apply(phase, code, course.credits, course.category, course.category === "GE" ? course.group : null);
+      else if (other.has(code)) apply(phase, code, other.get(code)!, "FREE", null);
+    }
+    if (phase === "passed" && input.otherCourses === undefined && input.otherCredits > 0) {
+      apply(phase, null, input.otherCredits, "FREE", null);
+    }
+  }
+  return result;
+}
 
 type Unit = {
   type: TrailItem["type"];
@@ -157,7 +217,9 @@ const HORIZON = 24; // terms to look ahead when working out the earliest finish
 
 export function buildTrail(input: TrailInput): Trail {
   const done = new Set([...input.passed, ...input.current]);
-  const byCode = new Map(input.courses.map((c) => [c.code, c]));
+  const byCode = new Map(input.courses.map(course => [course.code, course]));
+  const creditAllocation = allocateTrailCredits(input);
+  const lateStage = new Set(input.courses.filter(course => lateStageSignals(course).length > 0).map(course => course.code));
   const recorded: Record<TermKind, number> = { "1": 0, "2": 0, S: 0 };
   for (const t of input.historyTerms) recorded[parseTerm(t).kind]++;
   const offeredIn = (code: string, kind: TermKind) => (input.history[code] ?? []).filter((t) => parseTerm(t).kind === kind).length;
@@ -168,8 +230,7 @@ export function buildTrail(input: TrailInput): Trail {
 
   // ---------- what is still to do ----------
   const units: Unit[] = [];
-  const credit = (codes: Iterable<string>, cat: Category) =>
-    [...codes].reduce((n, c) => n + (byCode.get(c)?.category === cat ? byCode.get(c)!.credits : 0), 0);
+  const credit = (category: Category) => creditAllocation.byCategory[category].passed + creditAllocation.byCategory[category].current;
 
   for (const c of input.courses) {
     if ((c.category === "CORE" || c.category === "MAJOR_REQ") && !done.has(c.code)) {
@@ -196,7 +257,7 @@ export function buildTrail(input: TrailInput): Trail {
   }
   // Major electives: enough places to make up the credits required; each offers the courses still open.
   const electives = input.courses.filter((c) => c.category === "MAJOR_ELEC");
-  const electiveLeft = Math.max(0, input.required.MAJOR_ELEC - credit(done, "MAJOR_ELEC"));
+  const electiveLeft = Math.max(0, input.required.MAJOR_ELEC - credit("MAJOR_ELEC"));
   const electiveSlots = input.slots.filter((s) => s.kind === "MAJOR_ELEC").sort((a, b) => a.planYear - b.planYear || a.planSem - b.planSem);
   const electivePlaces = Math.ceil(electiveLeft / 3);
   // The places already "used" by electives passed are the earliest ones in the plan.
@@ -208,23 +269,23 @@ export function buildTrail(input: TrailInput): Trail {
     const wantsLanguage = slot ? /Foreign Language/i.test(slot.label) : null;
     const pool = electives.filter((c) => !done.has(c.code) && (wantsLanguage === null || !electiveSlots.some((s) => /Foreign Language/i.test(s.label)) || language(c) === wantsLanguage));
     units.push({
-      type: "choice", category: "MAJOR_ELEC", credits: 3, label: slot?.label,
+      type: "choice", category: "MAJOR_ELEC", credits: Math.min(3, electiveLeft - i * 3), label: slot?.label,
       rank: slot ? rankOf(slot.planYear, slot.planSem) : 42, candidates: pool.map((c) => c.code),
     });
   }
   // Free electives: any course of the university. Courses taken outside the major's lists count.
-  const freeLeft = Math.max(0, input.required.FREE - input.otherCredits);
+  const freeLeft = Math.max(0, input.required.FREE - credit("FREE"));
   const freeSlots = input.slots.filter((s) => s.kind === "FREE").sort((a, b) => a.planYear - b.planYear || a.planSem - b.planSem);
   const freePlaces = Math.ceil(freeLeft / 3);
   for (let i = 0; i < freePlaces; i++) {
     const slot = freeSlots[Math.max(0, freeSlots.length - freePlaces) + i];
-    units.push({ type: "free", category: "FREE", credits: 3, label: slot?.label, rank: slot ? rankOf(slot.planYear, slot.planSem) : 42, candidates: [] });
+    units.push({ type: "free", category: "FREE", credits: Math.min(3, freeLeft - i * 3), label: slot?.label, rank: slot ? rankOf(slot.planYear, slot.planSem) : 42, candidates: [] });
   }
   units.sort((a, b) => a.rank - b.rank || (a.candidates[0] ?? "~").localeCompare(b.candidates[0] ?? "~"));
 
   const total = Object.values(input.required).reduce((a, b) => a + b, 0);
   const left = units.reduce((n, u) => n + u.credits, 0);
-  const thisTerm = input.current.reduce((n, c) => n + (byCode.get(c)?.credits ?? 3), 0);
+  const thisTerm = creditAllocation.current.registered;
 
   // ---------- placing it, term by term ----------
   const regularLimit = Math.min(CREDIT_LIMITS.regular, Math.max(3, input.maxPerTerm ?? CREDIT_LIMITS.regular));
@@ -242,6 +303,7 @@ export function buildTrail(input: TrailInput): Trail {
     let remaining = strategy === "order" ? [...units] : [...units].sort((a, b) => freedom(a) - freedom(b) || a.rank - b.rank);
     const used = new Set<string>();
     const terms: TrailTerm[] = [];
+    let plannedDegreeCredits = 0;
     let term = input.firstTerm ?? nextTerm(input.currentTerm, input.summers);
     if (!input.summers && parseTerm(term).kind === 'S') term = nextTerm(term, false);
     for (let n = 0; n < HORIZON && remaining.length > 0; n++) {
@@ -252,7 +314,13 @@ export function buildTrail(input: TrailInput): Trail {
       const onList = list ? new Set(list.offered) : null;
       const examsTaken = new Set<string>(term === input.currentTerm ? input.current.flatMap(code => list?.exams[code] ? [list.exams[code]] : []) : []);
       const max = termCreditLimit(term, cap, input.termLimits);
+      // Only work completed before this term establishes standing. Courses added
+      // earlier in this same term must not unlock a capstone alongside them.
+      const standing = finalYearStanding({ entryYear: input.entryYear, termYear: parseTerm(term).year,
+        earnedCredits: creditAllocation.passed.applied + plannedDegreeCredits
+          + (termIndex(term) > termIndex(input.currentTerm) ? creditAllocation.current.applied : 0), requiredCredits: total });
       const items: TrailItem[] = [];
+      let degreeCreditsThisTerm = 0;
       const initialLoad = term === input.currentTerm ? thisTerm : 0;
       let load = initialLoad;
       if (max === 0) { terms.push({ term, kind, max, credits: 0, items }); continue; }
@@ -267,6 +335,7 @@ export function buildTrail(input: TrailInput): Trail {
           // course), a regular term is assumed and the plan says so.
           const open = u.candidates.filter((c) => !used.has(c));
           const fits = open
+            .filter(c => (standing.eligible || !lateStage.has(c)) && load + (byCode.get(c)?.credits ?? u.credits) <= max)
             .filter((c) => (onList ? onList.has(c) && !(list!.exams[c] && examsTaken.has(list!.exams[c])) : offeredIn(c, kind) > 0 || (!everOffered(c) && kind !== "S")))
             .sort((a, b) => offeredIn(b, kind) - offeredIn(a, kind) || a.localeCompare(b));
           if (fits.length > 0) {
@@ -275,14 +344,15 @@ export function buildTrail(input: TrailInput): Trail {
             if (list?.exams[code]) examsTaken.add(list.exams[code]);
             item = {
               type: u.type, code, credits: byCode.get(code)?.credits ?? u.credits, category: u.category, label: u.label,
-              ...(u.type === "choice" ? { alternatives: open.filter((c) => c !== code && (!onList || onList.has(c))) } : {}),
+              ...(u.type === "choice" ? { alternatives: open.filter((c) => c !== code && (standing.eligible || !lateStage.has(c)) && (!onList || onList.has(c))) } : {}),
               offered: everOffered(code) ? offeredIn(code, kind) : null, of: recorded[kind],
               ...(onList ? { confirmed: true } : {}),
             };
           }
         }
-        if (item) { items.push(item); load += item.credits; } else later.push(u);
+        if (item) { items.push(item); load += item.credits; degreeCreditsThisTerm += u.credits; } else later.push(u);
       }
+      plannedDegreeCredits += degreeCreditsThisTerm;
       remaining = later;
       if (items.length > 0) terms.push({ term, kind, max, credits: load - initialLoad, items });
     }
@@ -314,7 +384,9 @@ export function buildTrail(input: TrailInput): Trail {
     finishTerm,
     earliestTerm,
     target: input.targetTerm,
-    credits: { total, done: total - left - thisTerm, thisTerm, left },
+    credits: { total, done: creditAllocation.passed.applied, thisTerm: creditAllocation.current.applied, left },
+    creditAllocation,
+    planningPolicy: finalYearPlanningPolicy(input.entryYear, total),
     pace,
     terms: chosen.terms,
     unplaced: chosen.unplaced.map((u) => ({ code: u.candidates.length === 1 ? u.candidates[0] : null, category: u.category, reason: "NEVER_IN_THESE_TERMS" as const })),

@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "baselineCommit": "8b73721",
+  "previousBundle": "index-CHrojtrR.js",
+  "newBundle": "index-YrwAyJyS.js",
+  "newAppVersion": "629edc3bf28d580353d9",
+  "tests": {
+    "files": 142,
+    "passed": 1721,
+    "failed": 0
+  },
+  "build": "passed",
+  "typecheck": "passed",
+  "originalReproduction": {
+    "programmesChecked": 10,
+    "beforeHistoricalPass": {
+      "total": 132,
+      "done": 0,
+      "thisTerm": 18,
+      "left": 114,
+      "registeredCurrent": 21,
+      "excessCurrent": 3
+    },
+    "afterHistoricalMKT2101": {
+      "total": 132,
+      "done": 3,
+      "thisTerm": 18,
+      "left": 111,
+      "registeredCurrent": 21,
+      "excessCurrent": 3
+    },
+    "note": "Displayed132-credit example is bus-mkt; every BBA programme retains its own official total. Actual registrations and academic records are unchanged."
+  },
+  "fixedGoalMatrix": {
+    "cases": 664,
+    "programmes": 57,
+    "tracks": 83,
+    "errors": 0,
+    "unfinished": 4,
+    "goalMisses": 0,
+    "earlyLateStage": 0
+  },
+  "individualTermLimitMatrix": {
+    "cases": 498,
+    "errors": 0,
+    "warnings": 3,
+    "unfinished": 3,
+    "catalogueMismatches": 0
+  },
+  "scope": "57 programmes and83 programme/track configurations. Entry2569 term1 uses the fixed pre-fix default goals at default/18/21/22 credit settings and summer on/off (664cases). Separate entry-term2 matrix covers saved individual-term limits (498cases). One recorded coherent named-choice configuration per track; not every possible elective/minor combination.",
+  "expectedExceptions": "Environment plans without mandatory summer fieldwork remain unfinished, as in the baseline:4 fixed-goal cases and3 mixed-limit cases. No new incompletion, early final-stage placements, term-cap violations, curriculum mismatch or missed original goal was found.",
+  "sourceCorrections": "GEO4900 andCCS4508 are printed in year3, semester2; source plan metadata is preserved and the user-requested advanced-work planning policy applies separately.",
+  "policyLimit": "No official universal RU numeric Senior Standing threshold was verified. Academic year4 or75% degree-earned credit is explicitly labelled automatic-planning guidance; legal registration and stronger published prerequisites remain separate.",
+  "browserChecks": [
+    "browser-qa.json",
+    "update-qa.json"
+  ],
+  "sourceAudit": "final-year-source-audit.json",
+  "reproduceFixedGoalAudit": "npx tsx server/test/audits/finalYearPlans.ts --baseline docs/research/credit-and-final-year-2026-12-05/baseline-goals.json --output /private/tmp/final-year-matrix.json",
+  "reproduceMixedAudit": "npx tsx server/test/audits/programmePlans.ts --mixed-term-limits --output /private/tmp/mixed-term-matrix.json"
+}
