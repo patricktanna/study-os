@@ -24,6 +24,7 @@ import { readLectureLink } from "../lectureLink.ts";
 import { inNativeApp } from "../native.ts";
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import ReportAiButton from "../components/ReportAiButton.tsx";
+import { OfficialStudyNotes } from "../components/OfficialStudyNotes.tsx";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
 import { SavedLecture, LectureShortcuts, loadLectureCourses, loadLectureList, type OpenLecture, type LectureCourse, type UnrecordedCourse } from "../components/SavedLecture.tsx";
@@ -117,6 +118,7 @@ function LibraryContents() {
       )}
 
       {view === "list" && <LectureLinks initialCourse={transcript?.code} onRead={(tr) => { setTranscript(tr); setView("transcript"); }} />}
+      {view === "list" && <OfficialStudyNotes />}
       {view === "transcript" && transcript && (
         <SavedLecture which={transcript} onDeleted={() => { setView("list"); setTranscript(null); }} />
       )}

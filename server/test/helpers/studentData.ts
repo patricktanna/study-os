@@ -10,7 +10,7 @@ import type { DB } from "../../src/db.js";
 
 /** Tables that hold no student's data: the catalogue, the university's terms, shared lectures… */
 export const SHARED = new Set([
-  "on_demand_state", "on_demand_entries",
+  "on_demand_state", "on_demand_entries", "official_study_notes",
   "_migrations", "sqlite_sequence", "app_secrets", "settings", "sessions", "users",
   "courses", "course_groups", "prerequisites", "plan_terms", "class_sessions", "exams",
   "faculties", "programs", "program_credit_requirements", "program_courses", "program_plan_slots",
@@ -42,6 +42,7 @@ export function studentData(db: DB, uploads: string) {
   let sharedQuestion = 0, paper = 0;
   /** Shared rows a student's attempts point at: a shared transcript, its quiz bank, a mock paper. */
   function shared() {
+    db.prepare("INSERT INTO official_study_notes VALUES ('RAM1111', 'https://www.ru.ac.th/', 'Shared document', ?, 'Edition unspecified', 1, '[]', datetime('now'))").run("a".repeat(64));
     db.prepare("INSERT INTO shared_lecture_transcripts (id, course_code, session_no, source_url, cues, cue_count, duration_ms, collected_at) VALUES (1, 'ACC1101', 1, 'https://example.test/1', '[]', 0, 1000, datetime('now'))").run();
     db.prepare("INSERT INTO shared_lecture_summaries (transcript_id, summary_md, model, prompt_version, created_at) VALUES (1, 'shared', 'm', 'v', datetime('now'))").run();
     const bank = Number(db.prepare("INSERT INTO lecture_quiz_banks (shared_transcript_id, source_hash, generator_model, prompt_version) VALUES (1, 'h', 'deepseek-v4-pro', 'v')").run().lastInsertRowid);
