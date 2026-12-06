@@ -14,7 +14,7 @@
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useT, LanguageToggle } from "../i18n.tsx";
+import { useT, LanguageToggle, LanguageScope } from "../i18n.tsx";
 import { getJSON, postJSON, putJSON, type ApiError } from "../api.ts";
 import { ConfirmDialog, ErrorBox, Loading, ThemeToggle } from "./ui.tsx";
 import Icon from "./Icon.tsx";
@@ -27,13 +27,19 @@ import { AI_NOTICE_VERSION } from "./AiConsent.tsx";
 
 type Who = { id: string; email: string };
 
-export default function PrivacyNotice({ user, seen, onDone, layer = false }: {
+type PrivacyNoticeProps = {
   user: Who;
   /** The newest version she acknowledged before (null: she has never seen the notice). */
   seen: string | null;
   onDone: () => void;
   layer?: boolean;
-}) {
+};
+
+export default function PrivacyNotice(props: PrivacyNoticeProps) {
+  return <LanguageScope initialLang="th"><PrivacyNoticeContent {...props} /></LanguageScope>;
+}
+
+function PrivacyNoticeContent({ user, seen, onDone, layer = false }: PrivacyNoticeProps) {
   const { t, lang } = useT();
   const notice = useLegalText("notice");
   // She acknowledged an older version: the policy has changed since (and says what, when there is a text for it).
@@ -97,7 +103,7 @@ export default function PrivacyNotice({ user, seen, onDone, layer = false }: {
           {notice.failed ? <ErrorBox onRetry={() => window.location.reload()}>{t("legal.loadFailed")}</ErrorBox>
             : notice.blocks ? <LegalBlocks blocks={notice.blocks} />
             : <Loading>{t("status.connecting")}</Loading>}
-          <PolicyLink doc="privacy" className="w-full flex items-center justify-center gap-2 rounded-xl border min-h-11 px-4 text-sm font-medium" style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}>
+          <PolicyLink doc="privacy" initialLang={lang} className="w-full flex items-center justify-center gap-2 rounded-xl border min-h-11 px-4 text-sm font-medium" style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}>
             <Icon name="fileText" size={16} />
             {t("notice.readFull")}
           </PolicyLink>
@@ -129,9 +135,9 @@ export default function PrivacyNotice({ user, seen, onDone, layer = false }: {
     </div>
   );
 
-  if (!layer) return <main aria-labelledby={titleId}>{page}</main>;
+  if (!layer) return <main lang={lang} aria-labelledby={titleId}>{page}</main>;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-[55] overflow-y-auto" style={{ backgroundColor: "var(--bg-base)" }}>
+    <div role="dialog" lang={lang} aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-[55] overflow-y-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       {page}
     </div>,
     document.body,

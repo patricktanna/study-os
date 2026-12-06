@@ -11,7 +11,7 @@
  */
 import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useT } from "../i18n.tsx";
+import { useT, LanguageScope, LanguageToggle, type Lang } from "../i18n.tsx";
 import { withBase } from "../base.ts";
 import Icon from "./Icon.tsx";
 import { ErrorBox, Loading, isTopDialog } from "./ui.tsx";
@@ -71,7 +71,7 @@ export function LegalBlocks({ blocks, onLegalLink }: { blocks: Block[]; onLegalL
   );
 }
 
-/** Load a legal text in the app's language; `blocks` is null while loading, `failed` when it could not be read. */
+/** Load a legal text in the surrounding language scope; `blocks` is null while loading. */
 export function useLegalText(doc: LegalDocId): { blocks: Block[] | null; failed: boolean; retry: () => void } {
   const { lang } = useT();
   const [state, setState] = useState<{ key: string; blocks: Block[] | null; failed: boolean }>({ key: "", blocks: null, failed: false });
@@ -96,8 +96,16 @@ const FALLBACK_TITLE: Record<LegalDocId, string> = {
 };
 
 /** A legal document in a sheet over the app. Escape, the backdrop and × close it; focus returns where it was. */
-export function LegalSheet({ doc, onClose }: { doc: LegalDocId; onClose: () => void }) {
-  const { t } = useT();
+export function LegalSheet({ doc, onClose, initialLang }: { doc: LegalDocId; onClose: () => void; initialLang?: Lang }) {
+  const { lang } = useT();
+  // Privacy starts in Thai even when the app is English. An explicit choice in the notice carries through.
+  return <LanguageScope initialLang={initialLang ?? (doc === "delete-account" ? lang : "th")}>
+    <LegalSheetContent doc={doc} onClose={onClose} />
+  </LanguageScope>;
+}
+
+function LegalSheetContent({ doc, onClose }: { doc: LegalDocId; onClose: () => void }) {
+  const { t, lang } = useT();
   const [current, setCurrent] = useState<LegalDocId>(doc);
   const { blocks, failed, retry } = useLegalText(current);
   const sheet = useRef<HTMLDivElement>(null);
@@ -115,7 +123,7 @@ export function LegalSheet({ doc, onClose }: { doc: LegalDocId; onClose: () => v
     return () => { window.removeEventListener("keydown", onKey); before?.focus?.(); };
   }, []);
   // Another document opened from a link inside: start at its top.
-  useEffect(() => { body.current?.scrollTo?.(0, 0); }, [current]);
+  useEffect(() => { body.current?.scrollTo?.(0, 0); }, [current, lang]);
 
   const title = (blocks && docTitle(blocks)) || t(FALLBACK_TITLE[current]);
   return createPortal(
@@ -124,6 +132,7 @@ export function LegalSheet({ doc, onClose }: { doc: LegalDocId; onClose: () => v
       <div
         ref={sheet}
         role="dialog"
+        lang={lang}
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
@@ -133,9 +142,12 @@ export function LegalSheet({ doc, onClose }: { doc: LegalDocId; onClose: () => v
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-2">
           <h2 id={titleId} className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{title}</h2>
-          <button type="button" onClick={onClose} aria-label={t("uni.close")} className="w-11 h-11 -mr-2 -mt-2 shrink-0 flex items-center justify-center rounded-full" style={{ color: "var(--text-secondary)" }}>
-            <Icon name="x" size={20} />
-          </button>
+          <div className="flex items-center shrink-0 -mr-2 -mt-2">
+            <LanguageToggle />
+            <button type="button" onClick={onClose} aria-label={t("uni.close")} className="w-11 h-11 flex items-center justify-center rounded-full" style={{ color: "var(--text-secondary)" }}>
+              <Icon name="x" size={20} />
+            </button>
+          </div>
         </div>
         <div ref={body} className="flex-1 overflow-y-auto px-5 pt-1" style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}>
           {failed ? <ErrorBox onRetry={retry}>{t("legal.loadFailed")}</ErrorBox>
@@ -152,16 +164,17 @@ export function LegalSheet({ doc, onClose }: { doc: LegalDocId; onClose: () => v
  * A link to the privacy policy or the delete-account page: the real public address, opened in a
  * sheet on an ordinary tap so she keeps her place in the app.
  */
-export function PolicyLink({ doc, className = "", style, children }: { doc: PublicDocId; className?: string; style?: CSSProperties; children: ReactNode }) {
+export function PolicyLink({ doc, initialLang, className = "", style, children }: { doc: PublicDocId; initialLang?: Lang; className?: string; style?: CSSProperties; children: ReactNode }) {
   const { lang } = useT();
+  const policyLang = initialLang ?? (doc === "privacy" ? "th" : lang);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <a href={withBase(legalPath(doc, lang))} className={className} style={style}
+      <a href={withBase(legalPath(doc, policyLang))} className={className} style={style}
         onClick={(e) => { if (plainClick(e)) { e.preventDefault(); setOpen(true); } }}>
         {children}
       </a>
-      {open && <LegalSheet doc={doc} onClose={() => setOpen(false)} />}
+      {open && <LegalSheet doc={doc} initialLang={policyLang} onClose={() => setOpen(false)} />}
     </>
   );
 }

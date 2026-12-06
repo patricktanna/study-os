@@ -592,7 +592,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                   rather than a 44 px row, so the card leaves Termie her place (see the section above). */}
               <div className="mt-1 md:mt-0 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 md:gap-x-2">
                 <a
-                  href={withBase(legalPath("privacy", lang))}
+                  href={withBase(legalPath("privacy", "th"))}
                   className="tap-area inline-flex items-center justify-center md:min-h-11 md:px-2 font-semibold underline underline-offset-2"
                   style={{ color: "#fff" }}
                 >

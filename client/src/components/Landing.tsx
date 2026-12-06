@@ -240,7 +240,7 @@ export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn
         <p>{t("land.footer")}</p>
         <p className="mt-1 text-balance">{t("legal.independent")}</p>
         <nav aria-label={t("legal.links")} className="mt-2 flex flex-wrap justify-center gap-x-4">
-          <a href={withBase(legalPath("privacy", lang))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.privacy")}</a>
+          <a href={withBase(legalPath("privacy", "th"))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.privacy")}</a>
           <a href={withBase(legalPath("delete-account", lang))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.deletePage")}</a>
           <a href={withBase(lang === "en" ? "/support/en/" : "/support/")} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("support.link")}</a>
           <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{CONTACT_EMAIL}</a>

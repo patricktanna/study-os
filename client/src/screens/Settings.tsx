@@ -345,6 +345,9 @@ function AiSettings() {
       )}
       <p className="text-sm" aria-live="polite" style={{ color: "var(--text-primary)" }}>{status}</p>
       <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ai.settings.body")}</p>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ai.settings.purposes")}</p>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ai.settings.when")}</p>
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ai.settings.control")}</p>
       {failed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{t("ai.settings.failed")}</p>}
       <PolicyLink doc="privacy" className="inline-flex items-center min-h-11 text-sm underline underline-offset-2" style={{ color: "var(--accent-text)" }}>
         {t("ai.consent.policy")}

@@ -1342,7 +1342,10 @@ const STRINGS: Record<Lang, Dict> = {
     "ai.dialog.failed": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
     "ai.settings.title": "AI ช่วยเรียน",
     "ai.settings.switch": "ใช้ AI",
-    "ai.settings.body": "เมื่อเปิด {app} ส่งโน้ต รูป ลายมือ หมึกบนคำบรรยาย เอกสาร และคำตอบที่ให้ AI ตรวจ ไปให้ DeepSeek (บริษัทในประเทศจีน เซิร์ฟเวอร์อยู่นอกประเทศไทย) เมื่อปิด จะไม่ส่งอะไรไปอีก: โน้ตจะไม่ถูกสรุป ลายมือ รูป และหน้าที่สแกนไว้จะไม่ถูกอ่าน และคำตอบที่เขียนเองจะไม่ถูกตรวจ สิ่งที่ส่งไปให้ DeepSeek แล้วเรียกคืนไม่ได้ สิ่งที่ AI ทำไว้แล้วยังอยู่จนกว่าคุณจะลบ",
+    "ai.settings.body": "เมื่อเปิด AI ข้อมูลของคุณที่ส่งให้ DeepSeek คือเนื้อหาการเรียนที่คุณสร้าง เพิ่ม หรือเลือกใช้ใน {app}: โน้ต รูป ลายมือ หมึกบนคำบรรยายหรือสรุป สรุปที่คุณแก้ เอกสารที่อัปโหลด และคำตอบแบบเขียนที่ให้ AI ตรวจ เราไม่แนบชื่อ อีเมล หรือรหัสบัญชีไปด้วย และไม่ส่งรูปหรือไฟล์อื่นในเครื่องที่คุณไม่ได้เพิ่มในแอป",
+    "ai.settings.purposes": "{app} ส่งเนื้อหาเหล่านี้เพื่อสรุปโน้ตและเนื้อหาวิชา อ่านรูป ลายมือ และหน้าที่สแกนเป็นข้อความ จัดโน้ตไว้ข้างสรุป สร้างแผนผังความคิดและวาดแผนภาพจากลายมือ แนะนำการแบ่งบท แปลงข้อสอบเก่าเป็นคำถาม รวมถึงสร้างคำถาม คำอธิบาย และตรวจคำตอบแบบเขียน",
+    "ai.settings.when": "ขณะเปิด AI โน้ตใหม่จะถูกสรุปเมื่อบันทึก และหมึก รูป และโน้ตที่เพิ่มในคำบรรยายจะถูกอ่านเมื่อบันทึก แม้ไม่ได้กดปุ่ม AI แยกต่างหาก คำตอบแบบเลือกตอบตรวจในเซิร์ฟเวอร์ของเรา ไม่ส่งให้ DeepSeek",
+    "ai.settings.control": "DeepSeek เป็นบริษัทในประเทศจีนและมีเซิร์ฟเวอร์อยู่นอกประเทศไทย เมื่อปิด AI จะไม่ส่งข้อมูลเพิ่ม: โน้ตจะไม่ถูกสรุป รูปและลายมือจะไม่ถูกอ่าน และคำตอบแบบเขียนจะไม่ถูกตรวจ สิ่งที่ AI ทำไว้แล้วยังอยู่จนกว่าคุณจะลบ สิ่งที่ส่งไปแล้วเรียกคืนไม่ได้ และอยู่ภายใต้กฎของ DeepSeek",
     "ai.settings.on": "เปิดอยู่ ตั้งแต่ {date}",
     "ai.settings.off": "ปิดอยู่ ไม่มีอะไรถูกส่งไปให้ AI",
     "ai.settings.ask": "ยังไม่ได้เลือก ไม่มีอะไรถูกส่งไปให้ AI จนกว่าคุณจะเปิด",
@@ -2666,7 +2669,10 @@ const STRINGS: Record<Lang, Dict> = {
     "ai.dialog.failed": "Couldn't save. Try again.",
     "ai.settings.title": "AI study help",
     "ai.settings.switch": "Use AI",
-    "ai.settings.body": "When on, {app} sends your notes, photos, handwriting, ink on lectures, documents and answers you ask AI to mark to DeepSeek (a company in China, servers outside Thailand). When off, nothing more is sent: notes aren't summarised, handwriting, photos and scanned pages aren't read, and written answers aren't marked. What was already sent to DeepSeek can't be called back. What AI has already made stays until you delete it.",
+    "ai.settings.body": "When AI is on, your information sent to DeepSeek is study content you create, add or select in {app}: notes, photos, handwriting, ink on lectures or summaries, summaries you edit, uploaded documents, and written answers you ask AI to mark. We do not attach your name, email address or account ID, or send other photos or files on your device that you haven't added to the app.",
+    "ai.settings.purposes": "{app} sends this content to summarise notes and course material, read photos, handwriting and scanned pages as text, place notes beside summaries, create mind maps and redraw handwritten diagrams, suggest chapters, turn old exams into questions, and create questions and explanations and mark written answers.",
+    "ai.settings.when": "While AI is on, new notes are summarised when saved, and ink, photos and notes added to lectures are read when saved, without a separate AI button. Multiple-choice answers are marked on our server and are not sent to DeepSeek.",
+    "ai.settings.control": "DeepSeek is a company in China with servers outside Thailand. Turning AI off stops further sending: notes aren't summarised, photos and handwriting aren't read, and written answers aren't marked. What AI already made stays until you delete it. Content already sent cannot be called back and is subject to DeepSeek's own rules.",
     "ai.settings.on": "On since {date}",
     "ai.settings.off": "Off. Nothing is sent to AI.",
     "ai.settings.ask": "Not chosen yet. Nothing is sent to AI until you turn it on.",
@@ -2704,6 +2710,26 @@ function readStoredLang(): Lang {
   return "th";
 }
 
+function translator(lang: Lang): Translate {
+  return (key, vars) => {
+    let s = STRINGS[lang][key] ?? STRINGS.th[key] ?? key;
+    if (vars) {
+      for (const [k, val] of Object.entries(vars)) {
+        s = s.replace(`{${k}}`, String(val));
+      }
+    }
+    // The product's name is filled in from brand.ts.
+    return s.includes("{app}") ? s.replaceAll("{app}", appName(lang)) : s;
+  };
+}
+
+/** A document's own language, without changing the app preference or global error messages. */
+export function LanguageScope({ initialLang, children }: { initialLang: Lang; children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(initialLang);
+  const value = useMemo<I18nValue>(() => ({ lang, setLang, t: translator(lang) }), [lang]);
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readStoredLang);
 
@@ -2718,16 +2744,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const value = useMemo<I18nValue>(() => {
-    const t: Translate = (key, vars) => {
-      let s = STRINGS[lang][key] ?? STRINGS.th[key] ?? key;
-      if (vars) {
-        for (const [k, val] of Object.entries(vars)) {
-          s = s.replace(`{${k}}`, String(val));
-        }
-      }
-      // The product's name is never typed into a string: {app} is filled in from brand.ts.
-      return s.includes("{app}") ? s.replaceAll("{app}", appName(lang)) : s;
-    };
+    const t = translator(lang);
     setErrorText((key) => t(key)); // errors made outside React (api.ts) in her language
     return { lang, setLang: setLangState, t };
   }, [lang]);
