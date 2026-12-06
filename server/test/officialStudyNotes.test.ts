@@ -8,7 +8,7 @@ import { markReviewAccount } from "../src/storeConfig.js";
 
 const db = openDb(":memory:");
 const oldAccess = process.env.SHARED_LECTURE_USERS;
-const section = { title: "Verbs", page_from: 1, page_to: 2, summary_md: "## Verbs\n" + "A grounded explanation. ".repeat(8), limitations: [], review: { pass: true, issues: [] } };
+const section = { title: "Verbs", page_from: 1, page_to: 2, summary_md: "## Verbs [หน้า PDF 1–2]\n" + "A grounded explanation. ".repeat(8), limitations: [], review: { pass: true, issues: [] } };
 const note = { course_code: "RAM1111", source_url: "https://drive.google.com/file/d/official/view", source_title: "RU teaching document", source_sha256: "a".repeat(64), edition_note: "Edition not stated", page_count: 2, reviewed_at: "2026-12-06T12:00:00Z", sections: [section] };
 let server: Server, base: string;
 beforeAll(async () => {
@@ -35,6 +35,8 @@ describe("official document notes", () => {
       { ...note, sections: [{ ...section, review: { pass: false, issues: ["unsupported claim"] } }] },
       { ...note, page_count: 3 },
       { ...note, sections: [section, section] },
+      { ...note, sections: [{ ...section, summary_md: section.summary_md.replace("1–2", "1–99") }] },
+      { ...note, sections: [{ ...section, summary_md: "Uncited explanation. ".repeat(10) }] },
       { ...note, source_url: "https://ru.ac.th.evil.test/book" },
       { ...note, source_url: "javascript:alert(1)" },
     ]) expect(() => importOfficialStudyNotes(db, [{ ...note, course_code: "RAM1112" }, invalid])).toThrow();

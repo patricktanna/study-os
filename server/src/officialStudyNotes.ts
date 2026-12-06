@@ -11,7 +11,17 @@ const Section = z.object({
   title: z.string().min(1), page_from: z.number().int().positive(), page_to: z.number().int().positive(),
   summary_md: z.string().min(100), limitations: z.array(z.string()),
   review: z.object({ pass: z.literal(true), issues: z.array(z.string()).length(0) }),
-}).refine(s => s.page_to >= s.page_from);
+}).superRefine((s, ctx) => {
+  if (s.page_to < s.page_from) ctx.addIssue({ code: "custom", message: "Invalid page range" });
+  const citations = [...s.summary_md.matchAll(/\[หน้า PDF ([^\]]+)\]/g)];
+  if (!citations.length) ctx.addIssue({ code: "custom", message: "PDF page references are required" });
+  for (const citation of citations) {
+    const pages = citation[1].match(/\d+/g)?.map(Number) ?? [];
+    if (!pages.length || pages.some(page => page < s.page_from || page > s.page_to)) {
+      ctx.addIssue({ code: "custom", message: "A reference points outside the reviewed source pages" });
+    }
+  }
+});
 export const OfficialStudyNote = z.object({
   course_code: z.string().regex(/^[A-Z]{3}\d{4}$/), source_url: SourceUrl,
   source_title: z.string().min(1), source_sha256: z.string().regex(/^[a-f0-9]{64}$/),
