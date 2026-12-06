@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 
 export type BankQuestion = { options: string[]; correct_index: number; stem?: string; explanation?: string };
 type RandomBelow = (max: number) => number;
-const positional = /(?:ทั้ง\s*(?:ข้อ\s*)?[กขคงจ]\s*(?:และ|กับ|หรือ)\s*(?:ข้อ\s*)?[กขคงจ])|(?:ข้อ|ตัวเลือก|คำตอบ)\s*[กขคงจA-E]\s*(?:[.)、,]|และ|กับ|หรือ|$)|\b(?:both\s+[a-e]\s+and\s+[a-e]|(?:option|choice|answer)\s+[a-e](?:\b|[.)])|(?:first|second|third|fourth|fifth)\s+(?:option|choice|answer))\b/iu;
+const positional = /(?:ทั้ง\s*(?:ข้อ\s*)?[กขคงจ]\s*(?:และ|กับ|หรือ)\s*(?:ข้อ\s*)?[กขคงจ])|(?<![\p{L}\p{N}])(?:ข้อ|ตัวเลือก|คำตอบ)\s*[กขคงจA-E]\s*(?:[.)、,]|และ|กับ|หรือ|$)|\b(?:both\s+[a-e]\s+and\s+[a-e]|(?:option|choice|answer)\s+[a-e](?:\b|[.)])|(?:first|second|third|fourth|fifth)\s+(?:option|choice|answer))\b/iu;
 const aggregate = /^(?:ถูกทุกข้อ|ทุกข้อถูก(?:ต้อง)?|ทุกข้อข้างต้น|ทั้งหมด(?:ที่กล่าวมา|ข้างต้น)|ไม่มีข้อใด(?:ถูก(?:ต้อง)?|ข้างต้น)|ไม่ถูกทุกข้อ|all(?:\s+of)?\s+(?:the\s+)?(?:above|these)|none(?:\s+of)?\s+(?:the\s+)?(?:above|these))[.!\s]*$/iu;
 
 /** Explicit letter/number references need editorial review. Runtime preserves their

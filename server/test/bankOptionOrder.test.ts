@@ -12,6 +12,9 @@ describe('persistable bank option permutations',()=>{
   const question={...q,options:['one','two','three',last]};
   for(let i=0;i<20;i++)expect(safeOptionOrder(question)[3]).toBe(3);
  });
+ it('does not mistake Thai words such as เกี่ยวข้องกับ for an option reference',()=>{
+  expect(optionOrderPolicy({...q,options:['ความเกี่ยวข้องกับการตัดสินใจ','one','two','three']}).mode).toBe('shuffle');
+ });
  it('preserves explicit references and rejects them for new publications',()=>{
   const question={...q,options:['one','two','three','ทั้ง ก และ ข']};
   expect(optionOrderPolicy(question).mode).toBe('fixed');
