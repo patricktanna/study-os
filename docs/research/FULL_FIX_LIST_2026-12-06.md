@@ -47,4 +47,8 @@ MTT3901's junior-summer/final-stage scheduling fix was already deployed. Its exi
 - Thai mobile browser checks passed for Law 2567 history/editing and the exact Law 2568 accounting-history case. The ACC2133 pre-selection warning, save, no-lecture list and faculty-arranged exam were observed in the UI. Saving it left the three passed records intact: nine recorded credits, six degree credits and 134 remaining.
 - Local screenshots: `native/build/law-2567-qa/law-2568-acc2133-warning.jpg`, `no-scheduled-lecture.jpg`; Apple setup evidence: `native/build/store-blockers-qa/apple-relay-registered.jpg`.
 
+## Deployment
+
+Application commit **e79e119** was pushed to the owner's fork and deployed successfully on the production Mac mini at approximately 14:29 Bangkok on 6 December. The host repeated all **1,960 tests / 162 files** successfully before restarting. Public health is healthy and the live page loads **`index-Koswa62z.js`**. Both `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` return **404, `application/json`, `Cache-Control: no-store`**, consistent with the apps not declaring these link systems. Public auth configuration still reports Apple native/web, review and AI reports as false before the owner-approved 7 December activation. No early activation or policy-date change occurred.
+
 Physical iPhone Apple/Hide My Email/deletion tests and production report receipt still require activation. The iPhone is connected; no Android device was listed by the device tools during this check. No real student's account was used or deleted. Google Play app creation/review notes remain blocked by identity verification.
