@@ -25,108 +25,10 @@ one; keywords are counted in bytes, and a Thai character is 3 bytes in UTF-8):
 | `whatsnew` | What's New in This Version | 4,000 characters |
 | `review-notes` | App Review Information → Notes (English only) | 4,000 bytes |
 
-Keywords never name a university, Apple, iPhone, Google or another app (guideline 2.3.7). No text
-says the app is unfinished or for a limited test period (guideline 2.2); where it matters, say
-"invitation-only".
-
-## English (U.K.), `en-GB`
-
-<!-- store:en-GB:name -->
-```text
-Termtrail
-```
-
-<!-- store:en-GB:subtitle -->
-```text
-Plan your degree, term by term
-```
-
-<!-- store:en-GB:promotional -->
-```text
-Plan every term to your degree, around your exams, classes and the rest of your life.
-```
-
-<!-- store:en-GB:keywords -->
-```text
-study planner,timetable,exam,degree,student,university,flashcards,quiz,notes,semester,thai
-```
-
-<!-- store:en-GB:description -->
-```text
-Termtrail plans your degree around your life.
-
-Tell it when you'd like to graduate and how many credits you can take each term: it tells you whether the goal can be met and lays out which courses to take, term by term, following your faculty's own study plan. Change the goal or switch summer terms on or off and the plan updates at once.
-
-It also plans your study day by day before each exam, in the hours you set, with less on days full of your own commitments, such as work shifts, and each exam's last week booked first.
-
-• Timetable and exam dates for the courses you choose, from the university's published schedules
-• A preview of the term before you register: classes, finals and clashes with your own commitments
-• Reminders the evening before each exam, and early reminders for e-Testing registration
-• Campus map with walking directions to the building of each class
-• Notes by typing, dictation or handwriting with Apple Pencil
-• Flashcards with spaced repetition, practice quizzes and mock exams
-• Optional AI study help that summarises your notes and writes practice questions. AI can be wrong: check with your textbooks. Every AI result can be reported.
-
-Termtrail is free, with no ads and no tracking, in Thai and English.
-
-Course data is currently available for students of Ramkhamhaeng University's Faculty of Business Administration.
-
-Termtrail is an independent app made by Patrick Tanna and is not affiliated with Ramkhamhaeng University.
-```
-
-<!-- store:en-GB:whatsnew -->
-```text
-The first release of Termtrail on the App Store.
-```
-
-### Notes for App Review
-
-The **Sign-In Information** fields (user name and password) hold the review account's details:
-the owner types them into App Store Connect only (`docs/APPLE_SIGN_IN.md`, section 9). They are
-never written here.
-
-The notes below assume new accounts are open to everyone while the build is in review (owner step
-8 in the store launch spec: `ALLOWED_EMAILS`, `SIGNUPS_CLOSED` and `BETA_OPENS` unset on the live
-server). **If new accounts are invitation-only when you submit**, replace the sentence "Sign in with
-Apple and Sign in with Google also work with your own accounts." with this one, and record that you
-accept the likely rejection under guidelines 2.1 and 4.8:
-
-```text
-Sign in with Apple and Google currently work only for invited addresses; the review account above is invited.
-```
-
-<!-- store:en-GB:review-notes -->
-```text
-Termtrail is a free study planner for university students in Thailand. It plans a student's degree term by term, builds a day-by-day study plan towards each exam around the student's own commitments, and offers notes, flashcards and practice quizzes. It has no purchases, subscriptions or ads.
-
-SIGNING IN FOR REVIEW
-Please use the review account:
-1. The app opens in Thai. To read it in English, tap "ไทย" at the top right of the sign-in screen.
-2. At the bottom of the sign-in card, tap "App Review sign-in" (in Thai: "เข้าสู่ระบบสำหรับผู้ตรวจแอป (App Review)").
-3. Enter the email address and password given in the Sign-In Information fields of this submission and tap "Sign in".
-4. Read the short privacy notice and tap "I've read this, continue".
-5. The review account includes a Marketing programme, three current courses, and three labelled synthetic lecture notes. Open Notes to inspect the sample summaries and Review to practise the sample questions. Settings and the course picker can be changed normally.
-The dedicated App Review sign-in bypasses the invitation list and closed public sign-ups. Google and Apple sign-in require invited addresses. The review account can be deleted in Settings > Delete account; signing in again with the same details creates a new sample account.
-
-SIGN IN WITH APPLE
-Sign in with Apple is offered next to Google on the sign-in screen and uses the system Apple ID sheet (AuthenticationServices). We ask Apple for the email address only, never the name. When an account is deleted, the app revokes its Sign in with Apple token through Apple's REST API straight away.
-
-FEATURES THAT USE THE DEVICE
-- Handwriting with Apple Pencil or a finger: Study > Notes > "+ Add note" > "Pen" opens a PencilKit canvas with the system tool picker.
-- Dictation: Study > Notes > "+ Add note" > "Speak" uses the Speech framework, on the device when the device supports it.
-- Busy times: Settings > Calendars > "Use the iPhone's calendars" reads only when events start and end, and whether each makes the user busy, from the Calendar (EventKit), to show clashes with classes in the term preview. Nothing is uploaded.
-- Google sign-in uses ASWebAuthenticationSession.
-- Without a connection the app shows its own offline screen with a "Try again" button.
-Each permission is asked the first time its feature is used, never at launch.
-
-AI STUDY HELP
-AI features (note summaries, practice questions, marking written answers) are optional. The first use asks for consent; until the user agrees nothing is sent. To see one: Study > Notes > "+ Add note", type a few lines and tap "Save note". The AI notice appears: choose "I am 20 or older" and tap "Use AI". The note is saved with its AI summary and a "Report this AI result" button. (If AI was declined, open the note and tap "Summarise this note with AI".) Every AI result has a "Report this AI result" button (a summary the user has edited is her own text and has none); a report carries the AI output only and goes to us, not to the AI provider.
-
-OTHER NOTES
-- Termtrail is not affiliated with Ramkhamhaeng University. Timetables and exam dates come from the university's public documents. Recorded-lecture links open the university's own website, which needs a student login.
-- Privacy policy: https://termtrail.com/privacy/en/ - Support: https://termtrail.com/support/en/
-- Contact: hello@termtrail.com
-```
+Keywords never name a university, Apple, iPhone, Google or another app (guideline 2.3.7).
+Public copy describes the release available to students; it does not promise access to every
+cohort or lecture. Provider-specific sign-in claims are confined to the review notes below,
+which must be verified before submission.
 
 ## Thai, `th`
 
@@ -142,7 +44,7 @@ Termtrail
 
 <!-- store:th:promotional -->
 ```text
-วางแผนทุกเทอมจนจบปริญญา ให้เข้ากับวันสอบ ตารางเรียน และชีวิตส่วนอื่นของคุณ
+ใส่วิชาที่ผ่านแล้ว ปรับหน่วยกิตแต่ละเทอม และดูวิชาที่ยังเหลือ พร้อมตารางเรียน วันสอบ โน้ต และควิซในที่เดียว
 ```
 
 <!-- store:th:keywords -->
@@ -152,35 +54,155 @@ Termtrail
 
 <!-- store:th:description -->
 ```text
-Termtrail วางแผนเรียนจนจบให้เข้ากับชีวิตคุณ
+Termtrail ช่วยนักศึกษารามคำแหงวางแผนแต่ละเทอม จัดเวลาอ่าน และเก็บโน้ตไว้ในที่เดียว
 
-บอกว่าอยากจบเมื่อไร และลงเรียนได้เทอมละกี่หน่วยกิต แล้ว Termtrail จะบอกว่าจบทันหรือไม่ และวางวิชาทีละเทอมจนครบหน่วยกิตที่ต้องใช้จบ ตามแผนการเรียนของคณะ เปลี่ยนเป้าหมาย หรือเปิดปิดภาคฤดูร้อน แผนจะปรับให้ทันที
+เป็นแอปอิสระที่ Patrick Tanna จัดทำ ไม่มีส่วนเกี่ยวข้องกับมหาวิทยาลัยรามคำแหง และมหาวิทยาลัยไม่ได้จัดทำหรือรับรองแอปนี้
 
-แบ่งการอ่าน ควิซ และข้อสอบจำลองเป็นงานรายวันก่อนวันสอบแต่ละวิชา ในเวลาที่คุณมีจริง วันที่มีนัดของคุณเองเยอะ เช่น วันเข้ากะทำงาน จะเบาลง และจัดสัปดาห์สุดท้ายก่อนสอบแต่ละวิชาให้ก่อน
+วางเส้นทางสู่ปริญญา
+มีข้อมูล 57 หลักสูตร ทั้งส่วนกลางและส่วนภูมิภาค เลือกหลักสูตร วิชาเอกหรือแผนการเรียน และปีที่เข้าเรียน เพื่อดูแผนที่ตรงกับข้อมูลที่ระบบรองรับ การวางแผนจบขึ้นกับหลักสูตร แขนง และปีที่เข้าเรียน หากยังไม่มีแผนสำหรับรุ่นของคุณ ยังเลือกวิชาที่เปิดในเทอมเพื่อดูตารางเรียนและตารางสอบได้
 
-• ตารางเรียนและวันสอบของวิชาที่คุณเลือก จากเอกสารที่มหาวิทยาลัยประกาศ
-• ดูตัวอย่างเทอมก่อนลงทะเบียน: เวลาเรียน วันสอบปลายภาค และเวลาที่ชนกับนัดของคุณเอง
-• เตือนคืนก่อนสอบทุกวิชา และเตือนล่วงหน้าก่อนเปิดลงทะเบียนสอบ e-Testing
-• แผนที่มหาวิทยาลัย ดูว่าแต่ละวิชาเรียนที่ตึกไหน พร้อมเส้นทางเดินไปถึง
-• จดโน้ตด้วยการพิมพ์ พูด หรือเขียนด้วย Apple Pencil
-• บัตรทวนแบบทบทวนเป็นระยะ ควิซฝึก และข้อสอบจำลอง
-• AI ช่วยเรียน จะใช้หรือไม่ก็ได้ ช่วยสรุปโน้ตและออกคำถามฝึก AI อาจผิดได้ ยึดตำราเป็นหลัก และรายงานผลลัพธ์ AI ได้ทุกอัน
+เริ่มจากสิ่งที่เรียนผ่านมาแล้ว
+เพิ่มวิชาที่สอบผ่านพร้อมระบุปีและภาคเรียน รวมถึงภาคฤดูร้อน กลับมาแก้ไขและบันทึกใหม่ได้ ระบบนำหน่วยกิตที่นับเข้าหลักสูตรไปช่วยคำนวณวิชาที่ยังเหลือ
 
-Termtrail ใช้ฟรี ไม่มีโฆษณา ไม่มีการติดตาม ใช้ได้ทั้งภาษาไทยและภาษาอังกฤษ
+ปรับแผนให้เข้ากับแต่ละเทอม
+ตั้งเป้าหมายภาคเรียนที่อยากจบ เลือกว่าจะเรียนภาคฤดูร้อนหรือไม่ และกำหนดหน่วยกิตแต่ละเทอมแยกกัน เมื่อยืนยันและบันทึก ระบบจะคำนวณวิชาแนะนำที่เหลือใหม่ แผนเป็นแนวทาง ไม่ใช่การรับประกันวันจบ โปรดตรวจระเบียบและประกาศของมหาวิทยาลัยก่อนลงทะเบียน
 
-ตอนนี้มีข้อมูลรายวิชาสำหรับนักศึกษาคณะบริหารธุรกิจ มหาวิทยาลัยรามคำแหง
+รู้ตารางเรียนและวันสอบ
+เลือกวิชาของเทอมนี้เพื่อดูเวลาเรียน ห้องเรียน และวันสอบตามข้อมูลที่มหาวิทยาลัยประกาศ ดูเวลาที่ชนกันก่อนตัดสินใจ และแยกวิชาที่ยังรอประกาศวันสอบไว้ให้เห็น
 
-Termtrail เป็นแอปอิสระที่ Patrick Tanna ทำขึ้น และไม่มีส่วนเกี่ยวข้องกับมหาวิทยาลัยรามคำแหง
+จัดเวลาอ่านก่อนสอบ
+แบ่งการอ่าน ควิซ และการทบทวนเป็นงานรายวัน ตามวันสอบและเวลาที่คุณตั้งไว้ ปรับแผนให้เข้ากับวันทำงานและวันที่อยากพัก
+
+โน้ตเลกเชอร์ของคุณ
+พิมพ์ พูด หรือเขียนโน้ตด้วยนิ้วหรือ Apple Pencil แนบรูปและค้นหาโน้ตแยกตามวิชาได้ ขอให้ AI ช่วยสรุปเนื้อหาจากโน้ตของคุณเมื่อคุณเลือกใช้
+
+ลิงก์วิดีโอ RU On Demand
+เมื่อมีวิดีโอของวิชา แอปแสดงลิงก์ไปยัง RU On Demand พร้อมภาคเรียนของวิดีโอ คุณเข้าสู่ระบบของมหาวิทยาลัยบนเว็บไซต์นั้นเอง วิดีโอที่มีให้ดูแตกต่างกันตามวิชาและภาคเรียน
+
+ฝึกและติดตามความคืบหน้า
+ทำควิซจากโน้ตหรือเอกสาร ทบทวนด้วยบัตรทวน ฝึกข้อสอบจำลอง และดูผลการฝึกเพื่อเลือกหัวข้อที่ควรกลับไปอ่าน เพิ่มเกรดเพื่อดู GPA และจัดสิ่งที่ต้องทำในหน้าวันนี้
+
+AI เป็นทางเลือกและใช้ DeepSeek ระบบขอความยินยอมก่อนส่งเนื้อหาของคุณไปช่วยสรุปหรือสร้างคำถาม ปิด AI ได้ในการตั้งค่า คำตอบอาจผิดได้ ควรตรวจเทียบกับตำราและเอกสารการเรียน
+
+ใช้ภาษาไทยเป็นค่าเริ่มต้นและสลับเป็นภาษาอังกฤษได้ ใช้ข้อมูลที่บันทึกไว้ต่อในบัญชีเดียวกันได้ทั้งในแอปและบน termtrail.com
 ```
 
 <!-- store:th:whatsnew -->
 ```text
-Termtrail รุ่นแรกบน App Store
+Termtrail รุ่นแรก: แผนการเรียนตามหลักสูตรที่รองรับ ประวัติวิชาที่ผ่าน หน่วยกิตแยกแต่ละเทอม ตารางเรียนและสอบ โน้ต ควิซ และลิงก์ RU On Demand
 ```
 
-The Thai description says what the English one says, in the words of the front page where they say
-the same thing (`land.featuresIntro`, `land.f.trail.body`, `land.f.studyplan.body`,
-`land.f.map.body`, `land.f.exams.body` in `client/src/i18n.tsx`).
+
+## English (U.K.), `en-GB`
+
+<!-- store:en-GB:name -->
+```text
+Termtrail
+```
+
+<!-- store:en-GB:subtitle -->
+```text
+Plan your degree, term by term
+```
+
+<!-- store:en-GB:promotional -->
+```text
+Add passed courses, adjust credits for each term and see what remains. Keep your timetable, exams, notes and practice together.
+```
+
+<!-- store:en-GB:keywords -->
+```text
+study planner,timetable,exam,degree,student,university,flashcards,quiz,notes,semester,thai
+```
+
+<!-- store:en-GB:description -->
+```text
+Termtrail helps Ramkhamhaeng students plan each term, organise study time and keep their notes together.
+
+It is an independent app made by Patrick Tanna, not affiliated with Ramkhamhaeng University. The university does not make or endorse it.
+
+Plan your path to a degree
+Explore data for 57 programmes across the central and regional campuses. Choose your programme, track and entry year to see the plans supported by the available curriculum data. Degree planning depends on your programme, track and entry year. If your cohort is not yet supported, you can still choose courses offered this term and use their timetable and exam schedule.
+
+Start with the courses you have passed
+Add passed courses to their academic year and term, including summer terms. Edit and save your history whenever needed. Credits that count towards your curriculum help determine what remains.
+
+Set a different load for each term
+Choose a target graduation term, decide whether to include summers and set the credit limit for each term independently. Confirm and save your changes to recalculate the remaining course suggestions. Plans are guidance, not a guarantee of graduation. Check the university's requirements and announcements before registering.
+
+See classes and exams together
+Choose this term's courses to see class times, rooms and exams from the university's published information. Check for clashes before deciding, and see which courses are still awaiting exam announcements.
+
+Make time to study
+Break reading, quizzes and revision into daily tasks around your exam dates and the time you set aside. Adjust your study plan around work and days off.
+
+Keep your own lecture notes
+Type, dictate or handwrite notes with a finger or Apple Pencil, attach photos and find notes by course. Ask AI to help summarise your own notes when you choose to use it.
+
+Find RU On Demand videos
+When a matching course has videos, follow its RU On Demand link and see which term the recordings are from. You sign in on the university's own website. Availability varies by course and term.
+
+Practise and follow your progress
+Take quizzes based on notes or documents, revise with flashcards and practise with mock exams. Use your results to find topics to revisit. Add grades to see your GPA and organise to-dos on the Today page.
+
+AI help is optional and uses DeepSeek. The app asks for consent before sending your content for summaries or practice questions. Turn AI off in Settings whenever you want. AI can make mistakes, so check its answers against your textbooks and course materials.
+
+Thai is the default language, with English available. Continue with the same saved study data through your account in the app and on termtrail.com.
+```
+
+<!-- store:en-GB:whatsnew -->
+```text
+First release: plans for supported curricula, passed-course history, credit limits for individual terms, timetables and exams, notes, quizzes and RU On Demand links.
+```
+
+### Notes for App Review
+
+The **Sign-In Information** fields (user name and password) hold the review account's details:
+the owner types them into App Store Connect only (`docs/APPLE_SIGN_IN.md`, section 9). They are
+never written here.
+
+**Release prerequisites for these review notes:** public sign-ups and the public Google OAuth
+flow must be enabled; Sign in with Apple must be configured and tested; reviewer login and AI
+reports must be live. The agreed 7 December gate does not supply missing Apple credentials or
+open public sign-ups. Confirm the live settings and real-device flows before pasting these
+notes. They describe the submitted release, not the currently restricted server.
+
+<!-- store:en-GB:review-notes -->
+```text
+Termtrail helps university students in Thailand plan courses and study time, keep notes and practise with quizzes. It has no purchases, subscriptions or ads.
+
+SIGNING IN FOR REVIEW
+Use the email and password supplied in this submission's Sign-In Information fields.
+1. The app opens in Thai. Tap "ไทย" at the top right of the sign-in screen to switch to English.
+2. At the bottom of the sign-in card, tap "App Review sign-in".
+3. Enter the supplied credentials and tap "Sign in".
+4. The privacy notice starts in Thai independently of the app language. Tap its "ไทย" button to read it in English, then "I've read this, continue".
+5. The review account has a Marketing programme, three current courses and three clearly labelled synthetic lecture notes. Open Notes for sample summaries and Review for sample questions. Settings and the course picker can be changed normally.
+The review account can be deleted in Settings > Delete account. Signing in again with the supplied credentials creates fresh sample data. It never exposes another student's data or the restricted shared lecture collection.
+Google and Apple sign-in also work with your own accounts for this submitted release.
+
+SIGN IN WITH APPLE
+The Apple button uses the system Apple ID sheet. The app requests email, not name, and supports Hide My Email. Account deletion requests token revocation through Apple's REST API.
+
+DEVICE FEATURES
+- Study > Notes > "+ Add note" > "Pen" opens PencilKit for a finger or Apple Pencil.
+- "Speak" uses the Speech framework, on-device when supported.
+- Settings > Calendars > "Use the iPhone's calendars" reads busy times locally to show clashes. It does not upload calendar entries.
+- Google sign-in uses ASWebAuthenticationSession.
+- Without a connection, the app shows an offline screen with "Try again".
+Permissions are requested when the relevant feature is used.
+
+AI STUDY HELP
+AI is optional and uses DeepSeek. Before the first send, the app asks for consent. To test: Study > Notes > "+ Add note", enter a few lines and tap "Save note". In the AI notice, select the applicable age/guardian option and tap "Use AI". If AI was previously declined, open the note and tap "Summarise this note with AI".
+Use "Report this AI result" on the summary, a quiz question or a revealed explanation. Reports contain the result reference, reason and optional comment and go to the developer. User-edited summaries are the user's own text and do not have that action. AI can be disabled in Settings.
+
+CONTENT AND COVERAGE
+Termtrail is independent of Ramkhamhaeng University. Degree planning covers supported programme/track/entry-year combinations; other cohorts can use current offered courses, timetables and exams. Recorded-lecture links open the university's own website, where students sign in themselves. Video availability varies by course and term.
+
+Privacy: https://termtrail.com/privacy/
+Support: https://termtrail.com/support/
+Both pages offer English. Contact: hello@termtrail.com
+```
 
 ## Addresses
 
@@ -190,9 +212,9 @@ the same thing (`land.featuresIntro`, `land.f.trail.body`, `land.f.studyplan.bod
 | Support URL | https://termtrail.com/support/ | https://termtrail.com/support/en/ |
 | Marketing URL (optional) | https://termtrail.com/ | https://termtrail.com/ |
 
-All four pages are plain public pages of the site (no sign-in, nothing from another site). The
-privacy pages are live once `POLICY_STATUS` is `"final"` and deployed; the support pages with the
-store build's deploy. Open each in a private window before submitting.
+All four pages are plain public pages of the site (no sign-in, nothing from another site).
+The policy is final. Thai URLs are the defaults; the English
+localisation may use the explicit English URLs. Open each in a private window before submitting.
 
 ## Category, price and availability
 

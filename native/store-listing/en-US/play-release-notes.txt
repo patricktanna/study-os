@@ -1,0 +1,5 @@
+First release of Termtrail.
+• Plan with supported programs, tracks and entry years.
+• Add passed courses and set credits for individual terms.
+• View classes, exams and daily study tasks.
+• Keep notes, practice with quizzes and open available RU On Demand links.

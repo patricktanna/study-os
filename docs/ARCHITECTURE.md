@@ -1107,3 +1107,11 @@ Sign in with Apple ยังต้องมีคีย์ที่ถูกต�
 หน้าเว็บแสดง App Store และ Google Play ว่าเร็ว ๆ นี้ พร้อมคำอธิบายร่วมใต้ปุ่มทั้งคู่ วันและเวลาที่พร้อมดาวน์โหลดขึ้นอยู่กับ Apple และ Google ตามลำดับ ระหว่างรอให้สร้างบัญชีบนเว็บไซต์เมื่อเปิดรับสมัคร ไม่มีลิงก์สโตร์ที่ยังไม่อนุมัติ และส่วนนี้ไม่แสดงในแอปโทรศัพท์
 
 เจ้าของยืนยันให้อธิบาย AI แบบเดียวกับหน้าตั้งค่าในนโยบายทั้งไทยและอังกฤษด้วย ก่อนฉบับแรกมีผลวันที่ 7 ธันวาคม 2569: เนื้อหาที่สร้าง เพิ่ม หรือเลือกในแอป รวมถึงเอกสาร คำตอบแบบเขียน และการสร้างแผนภาพ ไม่มีการเพิ่มข้อมูลหรือวัตถุประสงค์ใหม่ในการประมวลผล อัปเดตลายนิ้วมือของข้อความทั้งฝั่งแอปและเซิร์ฟเวอร์ เพื่อไม่ให้การรับทราบข้อความเดิมนับเป็นการอ่านข้อความใหม่ ข้อความเรื่องข้อมูลจาก Google ยังคงอยู่ในนโยบาย แต่นำประโยคแยกออกจากหน้าเข้าสู่ระบบตามที่ขอ
+
+## Thai-primary store listings and screenshots — 6 December 2026
+
+`native/ios/store/APP_STORE.md` and `native/android/store/LISTING.md` are the public-copy sources. Marker-based fields export through `scripts/export-store-listings.mjs` into `native/store-listing/`; its `--check` verifies the generated text. Listing tests enforce store length limits and coverage/AI-consent qualifications. Thai is the primary listing language; English remains secondary.
+
+Current screenshots are real application UI rendered with fictional student data, using the current client build and the normal local APIs. `native/scripts/store-demo.mts` creates a separate database/uploads/build copy under `/private/tmp`, blanks external-provider credentials, binds localhost only, and disables service-worker registration in the copied build. It does not automate a browser or modify production. Privacy acknowledgement is performed through the UI. Authored sample notes are original synthetic content; screenshots do not expose real students or the restricted RU lecture bank. The four Thai sets are 1206×2622, 1320×2868, 2064×2752 and 1080×1920 JPEGs; previous Android PNGs are archived separately and excluded from the upload pack.
+
+The App Store text and screenshot uploads are draft product-page materials, not a review submission. Google Play app creation remains blocked by account identity verification. The prepared listing does not establish that Apple sign-in, reviewer access or physical-device release checks have passed.

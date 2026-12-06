@@ -1,0 +1,371 @@
+{
+  "primaryLocale": "th",
+  "screenshotSets": [
+    {
+      "platform": "apple",
+      "device": "iphone",
+      "locale": "th",
+      "images": [
+        {
+          "order": 1,
+          "title": "วางเส้นทางสู่ปริญญา",
+          "source": "native/ios/store/screenshots/th/iphone/01-trail.jpg",
+          "archive": "screenshots/apple/th/iphone/01-trail.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "16e82303e27e585e5710f188eb493e08453e1c88ba239a13d91cfa28e613da2e"
+        },
+        {
+          "order": 2,
+          "title": "ปรับหน่วยกิตแต่ละเทอม",
+          "source": "native/ios/store/screenshots/th/iphone/02-term-credits.jpg",
+          "archive": "screenshots/apple/th/iphone/02-term-credits.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "b9b1b8d3622dcfbb7bf24cd5a88f16cdc32551d01e2ef739ce9966d17a89b5e1"
+        },
+        {
+          "order": 3,
+          "title": "เพิ่มวิชาที่ผ่านแล้ว",
+          "source": "native/ios/store/screenshots/th/iphone/03-passed-courses.jpg",
+          "archive": "screenshots/apple/th/iphone/03-passed-courses.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "276fe181a52f6872a2eb90b17b4fce7aeaadf0795ad50457c1cb701c15c9bbf9"
+        },
+        {
+          "order": 4,
+          "title": "จัดเวลาอ่านก่อนสอบ",
+          "source": "native/ios/store/screenshots/th/iphone/04-study-plan.jpg",
+          "archive": "screenshots/apple/th/iphone/04-study-plan.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "bfa2cfafa6593a52ab1cf5f31e84b60724a7ccd643170d8e3756b6c2c799769a"
+        },
+        {
+          "order": 5,
+          "title": "ดูตารางเรียน",
+          "source": "native/ios/store/screenshots/th/iphone/05-timetable.jpg",
+          "archive": "screenshots/apple/th/iphone/05-timetable.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "cd7b2f99a73a7154817ec3e83d7cc2e9a88edb7518dc8a4d9c952b77334b9309"
+        },
+        {
+          "order": 6,
+          "title": "รู้วันสอบ",
+          "source": "native/ios/store/screenshots/th/iphone/06-exams.jpg",
+          "archive": "screenshots/apple/th/iphone/06-exams.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "ccf996bd79fb20749d778eb908446184e10d11e0730061f8dc5a79cb51d0f43d"
+        },
+        {
+          "order": 7,
+          "title": "เก็บโน้ตเลกเชอร์",
+          "source": "native/ios/store/screenshots/th/iphone/07-notes.jpg",
+          "archive": "screenshots/apple/th/iphone/07-notes.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "c688c2a4983df064494e4b8e1c6bff05d56cc5363a536bc7207990eb0aeb72a8"
+        },
+        {
+          "order": 8,
+          "title": "ดูวิชาที่ยังเหลือ",
+          "source": "native/ios/store/screenshots/th/iphone/08-remaining-courses.jpg",
+          "archive": "screenshots/apple/th/iphone/08-remaining-courses.jpg",
+          "width": 1206,
+          "height": 2622,
+          "kind": "screenshot",
+          "sha256": "27717cca3d34058cd06c57ba8e4eaf59710b26769db7c7c3cdc8be7c9178b06b"
+        }
+      ]
+    },
+    {
+      "platform": "apple",
+      "device": "iphone-large",
+      "locale": "th",
+      "images": [
+        {
+          "order": 1,
+          "title": "วางเส้นทางสู่ปริญญา",
+          "source": "native/ios/store/screenshots/th/iphone-large/01-trail.jpg",
+          "archive": "screenshots/apple/th/iphone-large/01-trail.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "f6ae789434d4c8483eff38fca636a4d5ab88b7f63a8a26790e6b3a965ff52cce"
+        },
+        {
+          "order": 2,
+          "title": "ปรับหน่วยกิตแต่ละเทอม",
+          "source": "native/ios/store/screenshots/th/iphone-large/02-term-credits.jpg",
+          "archive": "screenshots/apple/th/iphone-large/02-term-credits.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "8dfbe02c7c60928b6a2c26235c870e0638b38a44f7309bbfc15327009927ab26"
+        },
+        {
+          "order": 3,
+          "title": "เพิ่มวิชาที่ผ่านแล้ว",
+          "source": "native/ios/store/screenshots/th/iphone-large/03-passed-courses.jpg",
+          "archive": "screenshots/apple/th/iphone-large/03-passed-courses.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "e6784192e2ea8c74d1d4f79eb5929583c87b625c6291f4ca1dd59f037fb18e7f"
+        },
+        {
+          "order": 4,
+          "title": "จัดเวลาอ่านก่อนสอบ",
+          "source": "native/ios/store/screenshots/th/iphone-large/04-study-plan.jpg",
+          "archive": "screenshots/apple/th/iphone-large/04-study-plan.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "d4cff1171009b5214e67699412a3ce5b49d2d6d6cb9fddaa62c9bf10d89802a8"
+        },
+        {
+          "order": 5,
+          "title": "ดูตารางเรียน",
+          "source": "native/ios/store/screenshots/th/iphone-large/05-timetable.jpg",
+          "archive": "screenshots/apple/th/iphone-large/05-timetable.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "68e86d40cb2a3569b57d216bf31a4ea0b4b230986f2b7f6c41abdeb92850a566"
+        },
+        {
+          "order": 6,
+          "title": "รู้วันสอบ",
+          "source": "native/ios/store/screenshots/th/iphone-large/06-exams.jpg",
+          "archive": "screenshots/apple/th/iphone-large/06-exams.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "45bc4bb1836245f6c46e2cc9d7ba600b0c485b3ba6817f519531f10215578571"
+        },
+        {
+          "order": 7,
+          "title": "เก็บโน้ตเลกเชอร์",
+          "source": "native/ios/store/screenshots/th/iphone-large/07-notes.jpg",
+          "archive": "screenshots/apple/th/iphone-large/07-notes.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "ea46e1db5cf74f7418cb48674a1ff2dbf1df5cb7e1ed4847adc6bc6658e41329"
+        },
+        {
+          "order": 8,
+          "title": "ดูวิชาที่ยังเหลือ",
+          "source": "native/ios/store/screenshots/th/iphone-large/08-remaining-courses.jpg",
+          "archive": "screenshots/apple/th/iphone-large/08-remaining-courses.jpg",
+          "width": 1320,
+          "height": 2868,
+          "kind": "screenshot",
+          "sha256": "ea29b8a3d5c706b02ff2be75620f34acfd769a0f824069f5906feac283ff4cf4"
+        }
+      ]
+    },
+    {
+      "platform": "apple",
+      "device": "ipad",
+      "locale": "th",
+      "images": [
+        {
+          "order": 1,
+          "title": "วางเส้นทางสู่ปริญญา",
+          "source": "native/ios/store/screenshots/th/ipad/01-trail.jpg",
+          "archive": "screenshots/apple/th/ipad/01-trail.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "df891140c3150b9a45e806f257363e4c2d8aecf2d54b5eb530a089cc8b09b7a3"
+        },
+        {
+          "order": 2,
+          "title": "ปรับหน่วยกิตแต่ละเทอม",
+          "source": "native/ios/store/screenshots/th/ipad/02-term-credits.jpg",
+          "archive": "screenshots/apple/th/ipad/02-term-credits.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "bfc220b6e976500d122988ecd6636cf685c2e9f914397803fb4138489a3d9966"
+        },
+        {
+          "order": 3,
+          "title": "เพิ่มวิชาที่ผ่านแล้ว",
+          "source": "native/ios/store/screenshots/th/ipad/03-passed-courses.jpg",
+          "archive": "screenshots/apple/th/ipad/03-passed-courses.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "55fbc9710784f9ace82202e75c9fd62f7a86c1fcae823390c0cdbdeeb81b250a"
+        },
+        {
+          "order": 4,
+          "title": "จัดเวลาอ่านก่อนสอบ",
+          "source": "native/ios/store/screenshots/th/ipad/04-study-plan.jpg",
+          "archive": "screenshots/apple/th/ipad/04-study-plan.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "32ae599f8d6dfdc11ec642064a4caa0cf0703d95a053ec0c07950772e8cce0e9"
+        },
+        {
+          "order": 5,
+          "title": "ดูตารางเรียน",
+          "source": "native/ios/store/screenshots/th/ipad/05-timetable.jpg",
+          "archive": "screenshots/apple/th/ipad/05-timetable.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "b2f2e32c3c07ac12f3230e35398faae89134a928b77bdf860f2f4c868ce8664e"
+        },
+        {
+          "order": 6,
+          "title": "รู้วันสอบ",
+          "source": "native/ios/store/screenshots/th/ipad/06-exams.jpg",
+          "archive": "screenshots/apple/th/ipad/06-exams.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "3e8af09ff93abf6fe5f6efa8e36be5112f2e0ca8a1af7b3eed27f95a737c0239"
+        },
+        {
+          "order": 7,
+          "title": "เก็บโน้ตเลกเชอร์",
+          "source": "native/ios/store/screenshots/th/ipad/07-notes.jpg",
+          "archive": "screenshots/apple/th/ipad/07-notes.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "775208fef2258b662a69ddd65f544a3f9eaf714c2df0b08d02ee0e46b7ee7995"
+        },
+        {
+          "order": 8,
+          "title": "ดูวิชาที่ยังเหลือ",
+          "source": "native/ios/store/screenshots/th/ipad/08-remaining-courses.jpg",
+          "archive": "screenshots/apple/th/ipad/08-remaining-courses.jpg",
+          "width": 2064,
+          "height": 2752,
+          "kind": "screenshot",
+          "sha256": "b70bb49f75cfab79bc3476b9543b53a607bd91912743b0686dc03c30a2e7bb76"
+        }
+      ]
+    },
+    {
+      "platform": "play",
+      "device": "phone",
+      "locale": "th",
+      "images": [
+        {
+          "order": 1,
+          "title": "วางเส้นทางสู่ปริญญา",
+          "source": "native/android/store/screenshots/th/01-trail.jpg",
+          "archive": "screenshots/play/th/phone/01-trail.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "8b4ac6caecfbb7712f3f399862b36b0e9fbeb5a08c94d04d5beb19f5dc06fd21"
+        },
+        {
+          "order": 2,
+          "title": "ปรับหน่วยกิตแต่ละเทอม",
+          "source": "native/android/store/screenshots/th/02-term-credits.jpg",
+          "archive": "screenshots/play/th/phone/02-term-credits.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "641f81969cdf8079a44146a3b05f8037f38ec50919ee949f7ecaa261b47b4620"
+        },
+        {
+          "order": 3,
+          "title": "เพิ่มวิชาที่ผ่านแล้ว",
+          "source": "native/android/store/screenshots/th/03-passed-courses.jpg",
+          "archive": "screenshots/play/th/phone/03-passed-courses.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "e247d3d51a6abcf8df86d9b45b05c10575363f66195d2594d3f9ff90876e59cd"
+        },
+        {
+          "order": 4,
+          "title": "จัดเวลาอ่านก่อนสอบ",
+          "source": "native/android/store/screenshots/th/04-study-plan.jpg",
+          "archive": "screenshots/play/th/phone/04-study-plan.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "def1ff6580d0bb68d2bb9bfde6e13c20e6aea52725f849b256953f834a56c574"
+        },
+        {
+          "order": 5,
+          "title": "ดูตารางเรียน",
+          "source": "native/android/store/screenshots/th/05-timetable.jpg",
+          "archive": "screenshots/play/th/phone/05-timetable.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "ba53af9779b26ab8623480d98ff44eb26d769c1b1e846506c407ae520a5f0bbe"
+        },
+        {
+          "order": 6,
+          "title": "รู้วันสอบ",
+          "source": "native/android/store/screenshots/th/06-exams.jpg",
+          "archive": "screenshots/play/th/phone/06-exams.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "9d3ae7f627220b5f64312749760e1822acaa79f7e80746328e6770afcb6175fd"
+        },
+        {
+          "order": 7,
+          "title": "เก็บโน้ตเลกเชอร์",
+          "source": "native/android/store/screenshots/th/07-notes.jpg",
+          "archive": "screenshots/play/th/phone/07-notes.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "3b63c3aef7d6bfddc506bd7321307e6594d282632e256481aa0a13b3702fcb2e"
+        },
+        {
+          "order": 8,
+          "title": "ดูวิชาที่ยังเหลือ",
+          "source": "native/android/store/screenshots/th/08-remaining-courses.jpg",
+          "archive": "screenshots/play/th/phone/08-remaining-courses.jpg",
+          "width": 1080,
+          "height": 1920,
+          "kind": "screenshot",
+          "sha256": "6e1d1d4b6438ad72412cc4c5400bae1ee077f4b6076d7590cc9457271b98cd34"
+        }
+      ]
+    }
+  ],
+  "listingImages": [
+    {
+      "source": "native/android/store/feature-graphic-th.png",
+      "archive": "images/play/feature-graphic-th.png",
+      "width": 1024,
+      "height": 500,
+      "kind": "feature-graphic",
+      "sha256": "b4a61731d1450349b39956fc2fcc43885e8daf422358fa7b942a7c7e2c8eac73"
+    },
+    {
+      "source": "native/android/store/play-icon-512.png",
+      "archive": "images/play/play-icon-512.png",
+      "width": 512,
+      "height": 512,
+      "kind": "store-icon",
+      "sha256": "6c157bd8a7d7b19be48038fb06e1cd215d4b8a1975c416ff4490ef68f8e5f2ac"
+    }
+  ]
+}

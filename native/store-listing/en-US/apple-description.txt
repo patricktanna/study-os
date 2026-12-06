@@ -1,0 +1,31 @@
+Termtrail helps Ramkhamhaeng students plan each term, organise study time and keep their notes together.
+
+It is an independent app made by Patrick Tanna, not affiliated with Ramkhamhaeng University. The university does not make or endorse it.
+
+Plan your path to a degree
+Explore data for 57 programmes across the central and regional campuses. Choose your programme, track and entry year to see the plans supported by the available curriculum data. Degree planning depends on your programme, track and entry year. If your cohort is not yet supported, you can still choose courses offered this term and use their timetable and exam schedule.
+
+Start with the courses you have passed
+Add passed courses to their academic year and term, including summer terms. Edit and save your history whenever needed. Credits that count towards your curriculum help determine what remains.
+
+Set a different load for each term
+Choose a target graduation term, decide whether to include summers and set the credit limit for each term independently. Confirm and save your changes to recalculate the remaining course suggestions. Plans are guidance, not a guarantee of graduation. Check the university's requirements and announcements before registering.
+
+See classes and exams together
+Choose this term's courses to see class times, rooms and exams from the university's published information. Check for clashes before deciding, and see which courses are still awaiting exam announcements.
+
+Make time to study
+Break reading, quizzes and revision into daily tasks around your exam dates and the time you set aside. Adjust your study plan around work and days off.
+
+Keep your own lecture notes
+Type, dictate or handwrite notes with a finger or Apple Pencil, attach photos and find notes by course. Ask AI to help summarise your own notes when you choose to use it.
+
+Find RU On Demand videos
+When a matching course has videos, follow its RU On Demand link and see which term the recordings are from. You sign in on the university's own website. Availability varies by course and term.
+
+Practise and follow your progress
+Take quizzes based on notes or documents, revise with flashcards and practise with mock exams. Use your results to find topics to revisit. Add grades to see your GPA and organise to-dos on the Today page.
+
+AI help is optional and uses DeepSeek. The app asks for consent before sending your content for summaries or practice questions. Turn AI off in Settings whenever you want. AI can make mistakes, so check its answers against your textbooks and course materials.
+
+Thai is the default language, with English available. Continue with the same saved study data through your account in the app and on termtrail.com.

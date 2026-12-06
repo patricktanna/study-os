@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { APP_NAME } from "../src/brand.js";
 
 const LISTING = new URL("../../native/ios/store/APP_STORE.md", import.meta.url);
+const PLAY_LISTING = new URL("../../native/android/store/LISTING.md", import.meta.url);
 
 const LOCALES = ["en-GB", "th"] as const;
 type Locale = (typeof LOCALES)[number];
@@ -21,11 +22,11 @@ const EN_ONLY = ["review-notes"] as const;
 type Block = { locale: string; field: string; text: string };
 
 /** Every marked block, in file order. A marker must be followed (after blank lines only) by a ```text fence. */
-function parseListing(source: string): Block[] {
+function parseListing(source: string, platform = "store"): Block[] {
   const lines = source.split("\n");
   const blocks: Block[] = [];
   for (let i = 0; i < lines.length; i++) {
-    const m = /^<!-- store:([A-Za-z-]+):([a-z-]+) -->\s*$/.exec(lines[i]);
+    const m = new RegExp(`^<!-- ${platform}:([A-Za-z-]+):([a-z-]+) -->\\s*$`).exec(lines[i]);
     if (!m) continue;
     let j = i + 1;
     while (j < lines.length && lines[j].trim() === "") j++;
@@ -40,7 +41,15 @@ function parseListing(source: string): Block[] {
   return blocks;
 }
 
-const blocks = parseListing(readFileSync(LISTING, "utf8"));
+const appleSource = readFileSync(LISTING, "utf8");
+const playSource = readFileSync(PLAY_LISTING, "utf8");
+const blocks = parseListing(appleSource);
+const playBlocks = parseListing(playSource, "play");
+const playGet = (locale: string, field: string): string => {
+  const found = playBlocks.filter((b) => b.locale === locale && b.field === field);
+  if (found.length !== 1) throw new Error(`expected one play:${locale}:${field} block, found ${found.length}`);
+  return found[0].text;
+};
 const get = (locale: Locale, field: string): string => {
   const found = blocks.filter((b) => b.locale === locale && b.field === field);
   if (found.length !== 1) throw new Error(`expected one store:${locale}:${field} block, found ${found.length}`);
@@ -131,5 +140,73 @@ describe("the App Store listing file", () => {
     for (const field of [...FIELDS, ...EN_ONLY]) {
       expect(get("en-GB", field), `en-GB:${field}`).not.toMatch(/\b(summariz\w*|organiz\w*|personaliz\w*|color\w*|favorite\w*|centers?\b|licenses?\b|catalog\b)/i);
     }
+  });
+});
+
+describe("Thai-primary public release copy for both stores", () => {
+  it("puts Thai fields first and uses Thai support and privacy URLs by default", () => {
+    expect(blocks[0].locale).toBe("th");
+    expect(playBlocks[0].locale).toBe("th");
+    expect(playSource).toContain("| Default language | Thai (`th`) |");
+    expect(playSource).toContain("| Contact website | https://termtrail.com/support/ |");
+    expect(playSource).toContain("| Privacy policy | https://termtrail.com/privacy/ |");
+    expect(playSource).toContain("| Account deletion | https://termtrail.com/delete-account/ |");
+    expect(get("en-GB", "review-notes")).toContain("https://termtrail.com/privacy/\n");
+    expect(get("en-GB", "review-notes")).toContain("https://termtrail.com/support/\n");
+  });
+
+  it("provides each Play field exactly once in Thai and English within its character limit", () => {
+    const limits = { name: 30, "short-description": 80, description: 4000, "release-notes": 500 };
+    const expected: string[] = [];
+    for (const locale of ["th", "en-US"]) {
+      for (const [field, limit] of Object.entries(limits)) {
+        expected.push(`${locale}:${field}`);
+        const text = playGet(locale, field);
+        expect(text.trim()).not.toBe("");
+        expect(chars(text), `${locale}:${field}`).toBeLessThanOrEqual(limit);
+      }
+      expect(playGet(locale, "name")).toBe(APP_NAME);
+    }
+    expect(playBlocks.map((block) => `${block.locale}:${block.field}`).sort()).toEqual(expected.sort());
+  });
+
+  it("keeps combined Play release notes identical to the individual language fields", () => {
+    for (const locale of ["th", "en-US"]) {
+      const pasted = new RegExp(`<${locale}>\\n([\\s\\S]*?)\\n</${locale}>`).exec(playSource)?.[1];
+      expect(pasted, locale).toBe(playGet(locale, "release-notes"));
+    }
+  });
+
+  it("qualifies programme coverage by track and cohort and describes passed courses and per-term loads", () => {
+    for (const text of [get("th", "description"), playGet("th", "description")]) {
+      for (const phrase of ["57 หลักสูตร", "ส่วนกลาง", "ส่วนภูมิภาค", "แขนง", "ปีที่เข้าเรียน", "รองรับ", "สอบผ่าน", "ภาคฤดูร้อน", "หน่วยกิตแต่ละเทอมแยกกัน"]) expect(text).toContain(phrase);
+      expect(text).toContain("ไม่ใช่การรับประกันวันจบ");
+      expect(text).toContain("ยังเลือกวิชาที่เปิดในเทอม");
+    }
+    for (const text of [get("en-GB", "description"), playGet("en-US", "description")]) {
+      for (const phrase of ["57 program", "central and regional", "track and entry year", "not yet supported", "passed courses", "summer terms", "each term independently", "not a guarantee of graduation"]) expect(text).toContain(phrase);
+    }
+  });
+
+  it("describes personal notes and optional DeepSeek use, with availability-qualified external video links", () => {
+    for (const text of [get("th", "description"), playGet("th", "description")]) {
+      for (const phrase of ["โน้ตของคุณ", "AI เป็นทางเลือก", "DeepSeek", "ความยินยอม", "ลิงก์", "RU On Demand", "แตกต่างกันตามวิชาและภาคเรียน"]) expect(text).toContain(phrase);
+    }
+    for (const text of [get("en-GB", "description"), playGet("en-US", "description")]) {
+      for (const phrase of ["your own notes", "AI help is optional", "DeepSeek", "consent", "RU On Demand link", "Availability varies by course and term"]) expect(text).toContain(phrase);
+    }
+  });
+
+  it("does not publish old BBA-only, internal-test, provider-availability or background-notification promises", () => {
+    const publicBlocks = [...blocks.filter((block) => block.field !== "review-notes"), ...playBlocks];
+    for (const { locale, field, text } of publicBlocks) {
+      expect(text, `${locale}:${field}`).not.toMatch(/Faculty of Business Administration|คณะบริหารธุรกิจ|first test build|internal test|รุ่นทดสอบ|invitation.only|ได้รับเชิญ|\bbeta\b|\btrial\b/i);
+      expect(text, `${locale}:${field}`).not.toMatch(/sign in with (?:Google|Apple)|เข้าสู่ระบบด้วยบัญชี (?:Google|Apple)|notifications? while|เตือนคืนก่อนสอบ/i);
+    }
+    expect(appleSource).toContain("Release prerequisites for these review notes");
+    expect(playGet("en-US", "description")).toContain("not affiliated with Ramkhamhaeng University");
+    expect(playGet("th", "description")).toContain("ไม่มีส่วนเกี่ยวข้องกับมหาวิทยาลัยรามคำแหง");
+    expect(playGet("en-US", "short-description")).toContain("unofficial");
+    expect(playGet("th", "short-description")).toContain("ไม่ใช่แอปของมหาวิทยาลัย");
   });
 });

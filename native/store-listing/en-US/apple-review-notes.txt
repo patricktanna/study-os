@@ -1,0 +1,33 @@
+Termtrail helps university students in Thailand plan courses and study time, keep notes and practise with quizzes. It has no purchases, subscriptions or ads.
+
+SIGNING IN FOR REVIEW
+Use the email and password supplied in this submission's Sign-In Information fields.
+1. The app opens in Thai. Tap "ไทย" at the top right of the sign-in screen to switch to English.
+2. At the bottom of the sign-in card, tap "App Review sign-in".
+3. Enter the supplied credentials and tap "Sign in".
+4. The privacy notice starts in Thai independently of the app language. Tap its "ไทย" button to read it in English, then "I've read this, continue".
+5. The review account has a Marketing programme, three current courses and three clearly labelled synthetic lecture notes. Open Notes for sample summaries and Review for sample questions. Settings and the course picker can be changed normally.
+The review account can be deleted in Settings > Delete account. Signing in again with the supplied credentials creates fresh sample data. It never exposes another student's data or the restricted shared lecture collection.
+Google and Apple sign-in also work with your own accounts for this submitted release.
+
+SIGN IN WITH APPLE
+The Apple button uses the system Apple ID sheet. The app requests email, not name, and supports Hide My Email. Account deletion requests token revocation through Apple's REST API.
+
+DEVICE FEATURES
+- Study > Notes > "+ Add note" > "Pen" opens PencilKit for a finger or Apple Pencil.
+- "Speak" uses the Speech framework, on-device when supported.
+- Settings > Calendars > "Use the iPhone's calendars" reads busy times locally to show clashes. It does not upload calendar entries.
+- Google sign-in uses ASWebAuthenticationSession.
+- Without a connection, the app shows an offline screen with "Try again".
+Permissions are requested when the relevant feature is used.
+
+AI STUDY HELP
+AI is optional and uses DeepSeek. Before the first send, the app asks for consent. To test: Study > Notes > "+ Add note", enter a few lines and tap "Save note". In the AI notice, select the applicable age/guardian option and tap "Use AI". If AI was previously declined, open the note and tap "Summarise this note with AI".
+Use "Report this AI result" on the summary, a quiz question or a revealed explanation. Reports contain the result reference, reason and optional comment and go to the developer. User-edited summaries are the user's own text and do not have that action. AI can be disabled in Settings.
+
+CONTENT AND COVERAGE
+Termtrail is independent of Ramkhamhaeng University. Degree planning covers supported programme/track/entry-year combinations; other cohorts can use current offered courses, timetables and exams. Recorded-lecture links open the university's own website, where students sign in themselves. Video availability varies by course and term.
+
+Privacy: https://termtrail.com/privacy/
+Support: https://termtrail.com/support/
+Both pages offer English. Contact: hello@termtrail.com
