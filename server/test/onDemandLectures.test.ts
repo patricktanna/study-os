@@ -72,6 +72,10 @@ describe("on-demand lecture import", () => {
     writeFileSync(join(root, course, "2569/2/session-02/transcript-reviewed.txt"), "[00:00] changed after review\n");
     expect("blocked" in readyCourse(root, course)).toBe(true);
     session(2);
+    // Older review records name the hash reviewed_draft_sha256 and the time reviewed_unix.
+    const old = join(root, course, "2569/2/session-01/summary-review.json");
+    const r = JSON.parse(readFileSync(old, "utf8"));
+    writeFileSync(old, JSON.stringify({ status: r.status, transcript_sha256: r.transcript_sha256, reviewed_draft_sha256: r.reviewed_sha256, reviewed_unix: 1796574615 }));
     const ready = readyCourse(root, course);
     expect("lectures" in ready && ready.lectures.map((l) => l.session)).toEqual([1, 2]);
     if (!("lectures" in ready)) return;

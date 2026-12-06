@@ -68,7 +68,7 @@ export function readyCourse(root: string, course: string): { lectures: ReadyLect
       blocked.push(`${folder}: approval does not match the transcript`); continue;
     }
     if (review.status !== "summary_reviewed_ready_to_publish_not_published" || review.transcript_sha256 !== transcriptSha ||
-        review.reviewed_sha256 !== sha256(join(folder, "summary-draft.md"))) {
+        (review.reviewed_sha256 ?? review.reviewed_draft_sha256) !== sha256(join(folder, "summary-draft.md"))) {
       blocked.push(`${folder}: summary not reviewed, or changed since review`); continue;
     }
     if (manifest.source_url !== source.source_url || manifest.session !== source.session) {
@@ -78,7 +78,8 @@ export function readyCourse(root: string, course: string): { lectures: ReadyLect
     const cues = paragraphsToCues(readFileSync(join(folder, "transcript-reviewed.txt"), "utf8"));
     if (!summary || !cues.length) { blocked.push(`${folder}: empty summary or transcript`); continue; }
     if (lectures.some((l) => l.session === source.session)) { blocked.push(`${folder}: two central recordings for session ${source.session}`); continue; }
-    lectures.push({ course, session: source.session, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: String(review.reviewed_at) });
+    lectures.push({ course, session: source.session, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
+      : new Date(Number(review.reviewed_unix) * 1000).toISOString() });
   }
   if (!lectures.length && !blocked.length) blocked.push(`${course}: no recordings`);
   return blocked.length ? { blocked } : { lectures: lectures.sort((a, b) => a.session - b.session) };
