@@ -23,6 +23,19 @@ beforeAll(async () => {
 });
 afterAll(() => { server.close(); db.close(); if (oldAccess === undefined) delete process.env.SHARED_LECTURE_USERS; else process.env.SHARED_LECTURE_USERS = oldAccess; });
 describe("official document notes", () => {
+  it("keeps each handout's original links and page numbers when a course has multiple PDFs", () => {
+    const first = { url: "https://www.ru.ac.th/part1.pdf", title: "Part 1", pages: 2, sha256: "b".repeat(64) };
+    const second = { ...first, url: "https://www.ru.ac.th/part2.pdf", title: "Part 2", sha256: "c".repeat(64) };
+    const multi = { ...note, course_code: "LAW1106", page_count: 4, sections: [{ ...section, document: first }, { ...section, document: second }] };
+    expect(importOfficialStudyNotes(db, [multi])).toBe(1);
+    for (const invalid of [
+      { ...multi, page_count: 5 },
+      { ...multi, sections: [multi.sections[0]] },
+      { ...multi, sections: [multi.sections[0], { ...multi.sections[1], document: { ...second, pages: 3 } }] },
+      { ...multi, sections: [multi.sections[0], { ...multi.sections[1], document: { ...second, url: "https://example.test/book.pdf" } }] },
+    ]) expect(() => importOfficialStudyNotes(db, [invalid])).toThrow();
+    db.prepare("DELETE FROM official_study_notes WHERE course_code='LAW1106'").run();
+  });
   it("imports reviewed notes idempotently without creating lecture records", () => {
     const count = db.prepare("SELECT count(*) FROM course_lectures").pluck().get();
     expect(importOfficialStudyNotes(db, [note])).toBe(1);
