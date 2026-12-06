@@ -657,6 +657,16 @@ def generate(source, out, repairs):
     raise RuntimeError(f"{label}: remaining slots {todo}")
 
 
+def assert_answer_balance(questions, label):
+    """Build/import gate: every course must keep each answer position <=35%."""
+    counts = {}
+    for question in questions:
+        key = question["correct_index"]
+        counts[key] = counts.get(key, 0) + 1
+    if not questions or any(n / len(questions) > .35 for n in counts.values()):
+        raise ValueError(f"{label}: one answer position exceeds 35%: {counts}")
+
+
 def checked_banks(folder, sources):
     ready = []
     seen = {}
@@ -689,6 +699,11 @@ def checked_banks(folder, sources):
                     )
             course_stems.append((label, q["slot"], stem, grams))
         ready.append((source, bank))
+    pools = {}
+    for source, bank in ready:
+        pools.setdefault(source["course_code"], []).extend(bank["questions"])
+    for course, questions in pools.items():
+        assert_answer_balance(questions, course)
     return ready
 
 

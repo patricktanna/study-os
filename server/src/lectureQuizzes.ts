@@ -4,6 +4,7 @@ import { z } from "zod";
 import { hasCatalog } from "./api.js";
 import type { DB } from "./db.js";
 import { canReadSharedLectures, lectureFilter } from "./savedLectures.js";
+import { attemptOptionOrders, type BankQuestion } from "./bankOptionOrder.js";
 
 type Bank = { bank_id: number; code: string; name_th: string; name_en: string | null; no: number };
 type Attempt = { id: number; course_code: string; session_no: number; slot: number; score: number | null };
@@ -317,7 +318,12 @@ function startAttempt(db: DB, user: string, request: z.infer<typeof startSchema>
   const add = db.prepare(
     "INSERT INTO lecture_quiz_items(attempt_id,question_id,position,option_order) VALUES(?,?,?,?)"
   );
-  ids.forEach((q, i) => add.run(id, q, i, JSON.stringify(shuffled([0, 1, 2, 3]))));
+  const question = db.prepare("SELECT options,correct_index,stem,explanation FROM lecture_quiz_questions WHERE id=?");
+  const orders = attemptOptionOrders(ids.map(q => {
+    const row = question.get(q) as Omit<BankQuestion, "options"> & { options: string };
+    return { ...row, options: JSON.parse(row.options) as string[] };
+  }));
+  ids.forEach((q, i) => add.run(id, q, i, JSON.stringify(orders[i])));
   return present(
     { id, course_code: request.course_code, session_no: session, slot: request.slot, score: null },
     itemsFor(db, id),

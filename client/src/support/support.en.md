@@ -23,6 +23,8 @@ Email [hello@termtrail.com](mailto:hello@termtrail.com) from the email address y
 
 - AI study help is optional. {app} asks you before anything is sent to AI, and you can turn AI off at any time in Settings.
 - AI can be wrong. Check what it says against your textbooks.
+- To report a result, choose **Report this AI result**, select **It's wrong**, **It's inappropriate or harmful**, or **Something else**, add a comment if you wish, then choose **Send report**. You can do this inside the app. After a quiz, open its explanation or review to report the question or explanation.
+- The confirmation means your report has been saved for the developer to review. Reporting does not send an email or contact the AI service. If saving fails, keep the report open and try again.
 - If an AI result is wrong or inappropriate, press "Report this AI result" beside it. The report sends the AI's result as you saw it, the reason you choose and your comment to us, the {app} team, not to DeepSeek. It does not copy text you typed or your answers. A reading of your handwriting, ink or a photo is your note's words as the AI read them, and an AI result made from your notes may quote them. A lecture summary you have edited, or a reading of your handwriting or ink you have checked or corrected, is no longer the AI's, so it has no report button.
 
 ## The university's own services

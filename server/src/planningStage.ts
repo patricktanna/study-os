@@ -3,13 +3,16 @@
  * RU's published plans identify advanced work but do not establish one universal
  * numerical definition of Senior Standing. Keep that distinction explicit.
  */
-export type LateStageSignal = 'source_plan_year4' | 'source_senior_standing' | 'advanced_capstone' | 'advanced_49xx';
+export type LateStageSignal = 'source_plan_year4' | 'source_senior_standing' | 'advanced_capstone' | 'advanced_49xx' | 'source_industrial_training';
 export type StageCourse = { code: string; name_th?: string | null; name_en?: string | null; planYear?: number | null; seniorStanding?: boolean };
 
 export function lateStageSignals(course: StageCourse): LateStageSignal[] {
   const reasons: LateStageSignal[] = [];
   if (course.planYear !== undefined && course.planYear !== null && course.planYear >= 4) reasons.push('source_plan_year4');
   if (course.seniorStanding) reasons.push('source_senior_standing');
+  // Industrial placements may use a 3xxx code (e.g. the science handbook's
+  // summer after Junior Year). Do not confuse these with early teaching practice.
+  if ((course.planYear ?? 0) >= 3 && /\bindustrial training\b|ฝึกงานในอุตสาหกรรม/i.test(`${course.name_en ?? ''} ${course.name_th ?? ''}`)) reasons.push('source_industrial_training');
   // A code is a scheduling clue, never evidence of an official prerequisite.
   if (/^[A-Z]{3}49\d{2}$/.test(course.code)) reasons.push('advanced_49xx');
   const capstone = [course.name_en??'',course.name_th??''].some(name=>/\b(seminar|internship|practicum|capstone|senior project|research project|special problem|independent study|cooperative education)\b|\bproject\s*(?:[1-9iv]+)?\s*$|สัมมนา|โครงงาน|ฝึกงาน|ฝึกประสบการณ์|สหกิจ|ปัญหาพิเศษ|ศึกษาอิสระ/i.test(name));

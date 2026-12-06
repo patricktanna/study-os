@@ -679,3 +679,20 @@ Settings and in the account menu; fonts served from termtrail.com.
 | Google Account linked apps: https://support.google.com/accounts/answer/13533235 | Removing Sign in with Google does not delete the app's data. |
 | Cloudflare Privacy Policy: https://www.cloudflare.com/privacypolicy/ | Processor for customer content. |
 | DeepSeek Open Platform Terms: https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html | Developer is the controller; delegation of processing; no retention or location stated. |
+
+
+## 6 December release preparation
+
+Activation is scheduled for **7 December,00:00Bangkok**, at the owner's request. Do not submit
+until the live config shows reviewer access and AI reports enabled and the device checks pass.
+The native App Review sign-in uses the same fixed credentials on iOS and Android and bypasses
+closed public sign-ups. With `REVIEW_SAMPLE_DATA=on`, its first login supplies a Marketing profile,
+three courses, labelled synthetic lecture notes/summaries and practice cards. Notes shows summaries;
+Review shows the sample questions. Deleting the account and signing in again restores fresh samples.
+No student's data or shared RU transcripts are exposed to reviewers.
+
+AI-generated-content declaration: users can report summaries, quiz questions, revealed explanations,
+mock questions and handwriting results from within the app. The report contains the result reference,
+reason and optional comment; it is stored for the developer to review without opening an external app.
+The support page explains this path. Confirm a summary, question and explanation report in production
+after activation before marking the declaration verified.

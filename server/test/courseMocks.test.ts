@@ -106,6 +106,9 @@ async function list(user = student, allForms = false) {
   return (await (await api(allForms ? "/catalog?forms=all" : "/catalog", "GET", undefined, user)).json()) as { courses: Course[]; history: { id: number; form_key: string; score: number; expired: boolean }[] };
 }
 function progress(id: number, data: unknown) { return api("/attempts/" + id + "/progress", "PUT", data); }
+function choice(a: Detail, position: number, original: number) {
+  return a.questions[position-1].options!.indexOf(["First response","Second response","Third response","Fourth response","Fifth response"][original]);
+}
 async function get(id: number) { return (await (await api("/attempts/" + id)).json()) as Detail; }
 
 describe("private transcript course mock exams", () => {
@@ -169,11 +172,11 @@ describe("private transcript course mock exams", () => {
     const a = await start("POL1101");
     expect(a.questions[4].options).toHaveLength(5);
     // Question 5 is keyed on the fifth choice; question 1 on the first.
-    expect((await progress(a.id, { revision: 0, changes: [{ position: 5, choice: 4 }, { position: 1, choice: 4 }] })).status).toBe(200);
+    expect((await progress(a.id, { revision: 0, changes: [{ position: 5, choice: choice(a,5,4) }, { position: 1, choice: choice(a,1,4) }] })).status).toBe(200);
     expect((await (await api("/attempts/" + a.id + "/finish", "POST", { revision: 1 })).json() as Detail).score).toBe(1);
     const done = await get(a.id);
-    expect(done.questions[4]).toMatchObject({ choice: 4, correct_index: 4 });
-    expect(done.questions[0]).toMatchObject({ choice: 4, correct_index: 0 });
+    expect(done.questions[4]).toMatchObject({ choice: choice(a,5,4), correct_index: choice(a,5,4) });
+    expect(done.questions[0]).toMatchObject({ choice: choice(a,1,4), correct_index: choice(a,1,0) });
     // A four-choice paper still refuses a fifth answer.
     const acc = await start("ACC1103");
     expect(acc.questions[0].options).toHaveLength(4);
@@ -229,7 +232,7 @@ describe("private transcript course mock exams", () => {
       }
     }
     expect(a.deadline_ms - a.started_ms).toBe(150 * 60000);
-    const saved = await progress(a.id,{ revision:0,position:2,changes:[{position:1,choice:0},{position:2,choice:1,flagged:true}] });
+    const saved = await progress(a.id,{ revision:0,position:2,changes:[{position:1,choice:choice(a,1,0)},{position:2,choice:choice(a,2,1),flagged:true}] });
     expect(await saved.json()).toMatchObject({ status:"in_progress", revision:1 });
     expect((await progress(a.id,{ revision:0, changes:[{position:1,choice:3}] })).status).toBe(409);
     expect((await api("/attempts/" + a.id + "/finish","POST",{revision:0})).status).toBe(409);
@@ -237,7 +240,7 @@ describe("private transcript course mock exams", () => {
     now = a.deadline_ms - 1;
     const resumed = await start();
     expect(resumed).toMatchObject({ id:a.id, deadline_ms:a.deadline_ms, revision:1, current_position:2 });
-    expect(resumed.questions[1]).toMatchObject({ choice:1, flagged:true });
+    expect(resumed.questions[1]).toMatchObject({ choice:choice(a,2,1), flagged:true });
     expect((await list()).courses[0].active_attempt_id).toBe(a.id);
     now = a.deadline_ms;
     const late = await progress(a.id,{ revision:1, changes:[{position:3,choice:2}] });
@@ -245,7 +248,7 @@ describe("private transcript course mock exams", () => {
     now += 60000;
     const done = await get(a.id);
     expect(done).toMatchObject({ status:"completed", expired:true, finished_ms:a.deadline_ms, score:2 });
-    expect(done.questions[0]).toMatchObject({ choice:0, correct_index:0, explanation:expect.any(String), evidence_ms:100 });
+    expect(done.questions[0]).toMatchObject({ choice:choice(a,1,0), correct_index:choice(a,1,0), explanation:expect.any(String), evidence_ms:100 });
     expect(done.questions[2].choice).toBeNull();
     expect(await start()).toMatchObject({id:a.id,status:"completed"});
     expect((await list()).history).toMatchObject([{id:a.id,score:2,expired:true}]);
@@ -262,7 +265,7 @@ describe("private transcript course mock exams", () => {
     const papers = fixtures();
     importCourseMocks(db,papers);
     const a = await start();
-    await progress(a.id,{ revision:0, changes:[{position:1,choice:0},{position:2,choice:2}] });
+    await progress(a.id,{ revision:0, changes:[{position:1,choice:choice(a,1,0)},{position:2,choice:choice(a,2,2)}] });
     papers[0].questions[0].stem = "A new question in the revised edition";
     papers[0].questions[0].correct_index = 2;
     papers[0].version = edition(papers[0].questions);
@@ -307,7 +310,7 @@ describe("private transcript course mock exams", () => {
     const a = fixtures();
     importCourseMocks(db, a);
     const first = await start();
-    await progress(first.id, {revision: 0, changes: [{position: 1, choice: 0}]});
+    await progress(first.id, {revision: 0, changes: [{position: 1, choice: choice(first,1,0)}]});
     now += 60000;
     importCourseMocks(db, secondForms(a));
     const courses = (await list(student, true)).courses;
@@ -319,7 +322,7 @@ describe("private transcript course mock exams", () => {
     expect(second).toMatchObject({form_key:"B", started_ms:now, deadline_ms: first.deadline_ms+60000});
     expect(second.questions[0]).toMatchObject({stem:"Fresh scenario 1", choice:null});
     expect(second.questions[0]).not.toHaveProperty("correct_index");
-    await progress(second.id, {revision:0, changes:[{position:1, choice:1, flagged:true}]});
+    await progress(second.id, {revision:0, changes:[{position:1, choice:choice(second,1,1), flagged:true}]});
     expect((await start()).id).toBe(first.id);
     expect((await start("ACC1103", undefined, "B")).id).toBe(second.id);
     const [ca, cb] = (await list(student,true)).courses;
@@ -348,14 +351,16 @@ describe("private transcript course mock exams", () => {
     db.prepare("DELETE FROM _migrations WHERE name='057_course_mock_forms.sql'").run();
     const papers = fixtures();
     importCourseMocks(db, papers);
-    const first = await start();
-    await progress(first.id,{revision:0, changes:[{position:1, choice:0}]});
-    await api("/attempts/"+first.id+"/finish","POST",{revision:1});
-    const open = await start("ACC1103",first.id);
-    await progress(open.id,{revision:0,position:4,changes:[{position:3,choice:1,flagged:true}]});
+    const paperId = (db.prepare("SELECT id FROM course_mock_papers WHERE course_code='ACC1101'").get() as {id:number}).id;
+    db.prepare(`INSERT INTO course_mock_attempts(user_id,paper_id,started_ms,deadline_ms,finished_ms,score,responses)
+      VALUES(?,?,?,?,?,1,?)`).run(student,paperId,now,now+9000000,now,JSON.stringify({1:{choice:0,flagged:false}}));
+    db.prepare(`INSERT INTO course_mock_attempts(user_id,paper_id,started_ms,deadline_ms,responses)
+      VALUES(?,?,?,?,?)`).run(student,paperId,now,now+9000000,JSON.stringify({3:{choice:1,flagged:true}}));
+    db.prepare("DELETE FROM _migrations WHERE name='082_mock_attempt_option_orders.sql'").run();
     const tables = ["course_mock_papers", "course_mock_sources", "course_mock_attempts"];
     const snapshot = (database: DB) => tables.map(t => database.prepare("SELECT * FROM "+t+" ORDER BY rowid").all());
     const before = snapshot(db);
+    before[2] = before[2].map(row => ({...(row as object),option_orders:"{}"}));
     const temp = mkdtempSync(join(tmpdir(),"course-mock-migration-"));
     try {
       const path = join(temp,"before.sqlite");

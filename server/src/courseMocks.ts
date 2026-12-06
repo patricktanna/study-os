@@ -4,6 +4,7 @@ import { hasCatalog } from "./api.js";
 import type { DB } from "./db.js";
 import type { CourseMockQuestion } from "./importCourseMocks.js";
 import { canReadSharedLectures, lectureFilter } from "./savedLectures.js";
+import { attemptOptionOrders } from "./bankOptionOrder.js";
 
 type Paper = {
   id: number; course_code: string; code: string; name_th: string; name_en: string | null;
@@ -12,6 +13,7 @@ type Paper = {
 type Attempt = {
   id: number; paper_id: number; started_ms: number; deadline_ms: number; finished_ms: number | null;
   expired: number; score: number | null; revision: number; current_position: number; responses: string;
+  option_orders: string;
 };
 type ResponseState = { choice: number | null; flagged: boolean };
 
@@ -48,8 +50,10 @@ function visiblePapers(db: DB, user: string): Paper[] {
 // positions have a NULL choice and therefore never compare equal to the key.
 const scoreSql = `(SELECT COUNT(*) FROM course_mock_papers p,json_each(p.questions) item
   WHERE p.id=course_mock_attempts.paper_id
-    AND json_extract(item.value,'$.correct_index')=json_extract(course_mock_attempts.responses,
-      '$."' || json_extract(item.value,'$.position') || '".choice'))`;
+    AND json_extract(item.value,'$.correct_index')=COALESCE(
+      json_extract(course_mock_attempts.option_orders,'$."' || json_extract(item.value,'$.position') || '"[' ||
+        json_extract(course_mock_attempts.responses,'$."' || json_extract(item.value,'$.position') || '".choice') || ']'),
+      json_extract(course_mock_attempts.responses,'$."' || json_extract(item.value,'$.position') || '".choice')))`;
 
 /** The periodic sweep runs while the app is closed; each request also enforces the exact deadline. */
 export function expireCourseMocks(db: DB, now = Date.now()) {
@@ -67,16 +71,18 @@ function fullAttempt(db: DB, a: Attempt, p: Paper, now: number) {
   const completed = a.finished_ms !== null;
   const row = db.prepare("SELECT questions FROM course_mock_papers WHERE id=?").get(p.id) as { questions: string };
   const answers = JSON.parse(a.responses) as Record<string, ResponseState>;
+  const orders = JSON.parse(a.option_orders) as Record<string, number[]>;
   return {
     id: a.id, course_code: p.code, form_key: p.form_key, question_count: p.question_count, duration_min: p.duration_min,
     status: completed ? "completed" : "in_progress", started_ms: a.started_ms, deadline_ms: a.deadline_ms, server_now_ms: now,
     finished_ms: a.finished_ms, expired: Boolean(a.expired), score: a.score, revision: a.revision, current_position: a.current_position,
-    questions: (JSON.parse(row.questions) as CourseMockQuestion[]).map((q) => ({
-      position: q.position, stem: q.stem, options: q.options, stimulus: q.stimulus,
+    questions: (JSON.parse(row.questions) as CourseMockQuestion[]).map((q) => {
+      const order = orders[q.position] ?? q.options.map((_, i) => i);
+      return { position: q.position, stem: q.stem, options: order.map(i => q.options[i]), stimulus: q.stimulus,
       choice: answers[q.position]?.choice ?? null, flagged: answers[q.position]?.flagged ?? false,
-      ...(completed && { correct_index: q.correct_index, explanation: q.explanation, session_no: q.session_no,
+      ...(completed && { correct_index: order.indexOf(q.correct_index), explanation: q.explanation, session_no: q.session_no,
         source_url: q.source_url, evidence_ms: q.evidence_ms, evidence_quote: q.evidence_quote }),
-    })),
+    }; }),
   };
 }
 function guardRevision(a: Attempt, expected: number | undefined) {
@@ -135,8 +141,11 @@ export function createCourseMockRouter(db: DB, clock = Date.now) {
         return fullAttempt(db, latest, versions.find((p) => p.id === latest.paper_id)!, now);
       }
       if (!latest && data.previous_attempt_id != null) throw missing();
-      const a = db.prepare(`INSERT INTO course_mock_attempts(user_id,paper_id,started_ms,deadline_ms) VALUES(?,?,?,?) RETURNING *`)
-        .get(user, paper.id, now, now + paper.duration_min * 60000) as Attempt;
+      const questions = JSON.parse((db.prepare("SELECT questions FROM course_mock_papers WHERE id=?").get(paper.id) as { questions: string }).questions) as CourseMockQuestion[];
+      const orders = attemptOptionOrders(questions);
+      const optionOrders = Object.fromEntries(questions.map((q, i) => [q.position, orders[i]]));
+      const a = db.prepare(`INSERT INTO course_mock_attempts(user_id,paper_id,started_ms,deadline_ms,option_orders) VALUES(?,?,?,?,?) RETURNING *`)
+        .get(user, paper.id, now, now + paper.duration_min * 60000, JSON.stringify(optionOrders)) as Attempt;
       return fullAttempt(db, a, paper, now);
     }).immediate();
     res.json(result);

@@ -262,9 +262,6 @@ function AttemptForm({ attempt, title, busy, onBusy, onGraded }: {
         {t(question.correct ? "quiz.correct" : "quiz.incorrect")}
       </p>
       <QuestionExplanation key={question.id} attempt={saved} question={question}/>
-      <ReportAiButton key={`report-${question.id}`} kind="lecture_quiz"
-        excerpt={() => [question.stem, ...question.options.map((o, i) => `${i + 1}. ${o}`)].join("\n")}
-        ref={`lq:${question.id}`}/>
     </div>}
     {failed && <ErrorBox/>}
     {draftFailed && <p role="alert" className={subtle}>{t("quiz.draftUnavailable")}</p>}
@@ -313,6 +310,12 @@ function QuestionExplanation({ attempt, question }: { attempt: Attempt; question
           target="_blank" rel="noopener noreferrer">{t("quiz.openPassage", { n: question.session_no, time })}</a></footer>
       </blockquote>
     </div>}
+    {/* Shared by the answered question and final review. Only include an answer/explanation
+        after the student has requested and received it; reporting never fetches hidden answers. */}
+    <ReportAiButton key={`report-${question.id}-${details ? 'explanation' : 'question'}`} kind="lecture_quiz"
+      excerpt={() => [details?.explanation, details ? question.options[details.correct_index] : null,
+        question.stem, ...question.options.map((option, index) => `${index + 1}. ${option}`)].filter(Boolean).join("\n")}
+      ref={`lq:${question.id}`}/>
   </div>;
 }
 

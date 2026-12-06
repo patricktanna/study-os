@@ -124,6 +124,20 @@ describe("with AI_REPORTS=on", () => {
     expect((await report(valid, (await signIn("other-reporter@example.com")).cookie)).status).toBe(201);
   });
 
+  it.each([
+    { kind: "note_summary", reason: "wrong", excerpt: "Synthetic AI summary: four marketing principles.", ref: "note:43" },
+    { kind: "quiz_question", reason: "harmful", excerpt: "Synthetic AI question\nChoice one\nChoice two\nExplanation shown after answering.", ref: "question:44" },
+    { kind: "lecture_quiz", reason: "wrong", excerpt: "Synthetic explanation shown on final review.\nCorrect option\nQuestion", ref: "lq:45" },
+    { kind: "quiz_marking", reason: "other", excerpt: "↳ answer to question:46\n---\n1/2\nSynthetic feedback only; student answer is not copied.", ref: "question:46" },
+  ])("persists the $kind report for developer review without an external delivery step", async body => {
+    const { cookie, id } = await signIn(`${body.kind}-coverage@example.test`);
+    expect((await report(body, cookie)).status).toBe(201);
+    expect(db.prepare("SELECT kind,reason,excerpt,ref FROM ai_reports WHERE user_id=?").all(id)).toEqual([body]);
+    const listed = runAiReportsCli(["list"], db);
+    expect(listed).toContain(body.excerpt.replace(/\s+/g, " ").slice(0, 30));
+    expect(listed).not.toContain(`${body.kind}-coverage@example.test`);
+  });
+
   it("is 401 without a session", async () => {
     const r = await report(valid);
     expect(r.status).toBe(401);

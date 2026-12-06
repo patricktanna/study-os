@@ -22,6 +22,7 @@ import { signIn } from "./auth.js";
 import { codeGuard } from "./env.js";
 import { SESSION_USER } from "./sessionStore.js";
 import { markReviewAccount, reviewLoginConfig, storeSignInLog, type ReviewLogin } from "./storeConfig.js";
+import { seedReviewSamples } from "./reviewSamples.js";
 
 const maxmem = (N: number, r: number) => 128 * N * r * 2 + 1_048_576;
 
@@ -135,6 +136,7 @@ export function reviewRoutes(router: Router, db: DB): void {
     if ("refused" in result) return fail(res, 500, "SIGNIN_FAILED");
     markReviewAccount(result.userId);
     db.prepare("INSERT INTO app_secrets (name, value) VALUES (?, ?) ON CONFLICT(name) DO NOTHING").run(reviewRow(result.userId), result.userId);
+    if (process.env.REVIEW_SAMPLE_DATA === "on") seedReviewSamples(db, result.userId);
     req.logIn({ id: result.userId } as Express.User, (err) => {
       storeSignInLog(req, err ? "review: failed (no session)" : "review: signed in");
       return err ? fail(res, 500, "SIGNIN_FAILED") : res.json({ ok: true });

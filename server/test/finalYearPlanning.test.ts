@@ -43,6 +43,7 @@ describe('automatic final-year planning policy',()=>{
   expect(lateStageSignals({code:'CAE3000',name_en:'Teaching Practicum in Art Education',planYear:3})).toEqual([]);
   expect(lateStageSignals({code:'CMA3112',name_en:'Mathematical Activities and Projects',name_th:'กิจกรรมและโครงงานคณิตศาสตร์',planYear:3})).toEqual([]);
   expect(lateStageSignals({code:'VEM3302',name_en:'Technology for Training and Seminars',planYear:3})).toEqual([]);
+  expect(lateStageSignals({code:'MTT3901',name_en:'Materials Industrial Training',planYear:3})).toEqual(['source_industrial_training']);
   expect(lateStageSignals({code:'CAE3000',name_en:'Teaching Practicum in Art Education',planYear:4})).toEqual(['source_plan_year4']);
  });
  it('does not use concurrent proposals or unrelated earned credits for accelerated standing',()=>{
@@ -87,7 +88,7 @@ describe('automatic final-year planning policy',()=>{
 
 let db:DB,seq=0;
 beforeAll(()=>{db=openDb(':memory:');seedDatabase(db,{reset:false});});afterAll(()=>db.close());
-const programmes=['central-science-computerscience','central-science-biology','central-science-chemistry','central-science-electronics','central-science-cosmetics','central-education-geography'];
+const programmes=['central-science-computerscience','central-science-biology','central-science-chemistry','central-science-electronics','central-science-cosmetics','central-education-geography','central-science-materials'];
 describe('verified final-stage examples in actual programmes',()=>{
  it.each(programmes.flatMap(programme=>[18,21,22].map(cap=>({programme,cap}))))('$programme at$cap keeps every advanced course out of the first three terms and preserves degree completion',({programme,cap})=>{
   const id=findOrCreateUser(db,{email:`final-year-${++seq}@test`});

@@ -30,6 +30,29 @@ function guardOf(src: string, kind: string): string {
 }
 
 describe("a report holds the AI's output, never her own words", () => {
+  it("lecture question and final review both report the explanation after it has been loaded", () => {
+    const src = withoutComments(read("client/src/components/LectureQuizzes.tsx"));
+    const body = functionBody(src, "QuestionExplanation");
+    expect(body).toContain('kind="lecture_quiz"');
+    expect(body).toContain("details?.explanation");
+    expect(body).toContain("details ? question.options[details.correct_index] : null");
+    expect(body).toContain('details ? \'explanation\' : \'question\'');
+    expect(functionBody(src, "Results")).toContain("<QuestionExplanation attempt={attempt} question={q}");
+    expect(src.match(/kind="lecture_quiz"/g)).toHaveLength(1);
+    const report = body.slice(body.indexOf("<ReportAiButton"));
+    expect(report).not.toContain("question.choice");
+    expect(report).not.toContain("getJSON");
+  });
+
+  it("graded course mock reports include the shown explanation and correct option, never the student's chosen answer", () => {
+    const src = withoutComments(read("client/src/components/CourseMockExams.tsx"));
+    const at = src.indexOf('<ReportAiButton kind="mock_question"');
+    const report = src.slice(at, src.indexOf("/>", at));
+    expect(report).toContain("q.explanation");
+    expect(report).toContain("q.correct_index !== undefined ? q.options[q.correct_index] : null");
+    expect(report).not.toContain("q.choice");
+    expect(functionBody(src, "PaperReview")).toContain(report);
+  });
   it("combined lecture notes: each summary line with a reference to her passage, never its text", () => {
     const src = withoutComments(read("client/src/components/CreateLectureNotes.tsx"));
     const body = functionBody(src, "placementText");

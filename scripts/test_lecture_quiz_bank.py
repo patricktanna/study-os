@@ -20,6 +20,14 @@ SPEC.loader.exec_module(quiz)
 
 
 class QuizBankTest(unittest.TestCase):
+    def test_pool_build_rejects_more_than_35_percent_in_one_position(self):
+        questions = [{"correct_index": i % 4} for i in range(20)]
+        quiz.assert_answer_balance(questions, "sample-course")
+        for q in questions[:8]:
+            q["correct_index"] = 0
+        with self.assertRaisesRegex(ValueError, "35%"):
+            quiz.assert_answer_balance(questions, "sample-course")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

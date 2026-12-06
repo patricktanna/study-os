@@ -1078,3 +1078,15 @@ Source plan years previously affected ordering only; future approvals also treat
 Versioned and legacy planners apply that guidance without changing legal registration validation. Source prerequisites, stronger credit gates and conditional AND/OR rules remain binding. Only actual source-permitted instructor consent or confirmed Senior Standing can override the maturity guidance; hypothetical future approval or unrelated lab/placement consent cannot. Prior completed degree allocations establish standing; concurrent proposals and unrelated excess credits do not. Existing current registrations remain protected. Optimizer pruning, substitutions and bounded rebuilds recheck the policy, including zero-credit requirements. Original PDFs show GEO4900 and CCS4508 in year three, semester two; their source metadata remains unchanged, with advanced-work planning handled separately.
 
 Tests reproduce all ten BBA majors, historical MKT2101 adding exactly three passed credits, quota warnings and retained excess courses. The final-year audit compares all programmes and tracks with fixed pre-fix goals at default/18/21/22 credits, with and without summers; a separate matrix covers individual-term limits. Browser checks cover Thai mobile/English desktop, live warnings, history saves, and the exact old production bundle upgrading through the existing new-version banner while preserving drafts and login. Source pages, test results and release evidence are recorded in `docs/research/credit-and-final-year-2026-12-05/`. The client source change automatically produces a new deterministic bundle/version marker; no manual cache clearing or extra service-worker change is needed.
+
+
+## เตรียมส่งขึ้นสโตร์ — 6 ธันวาคม2569
+
+แบบทดสอบบันทึกลำดับตัวเลือกไว้ตอนเริ่มทำ เปิดใหม่แล้วไม่สลับอีก เฉลย คะแนน และสถิติอ้างอิงลำดับเดียวกัน
+ข้อสอบจำลองเก่าคงลำดับเดิม ส่วนการปรับคลังข้อสอบมีสำเนาข้อเดิมให้ประวัติที่ทำแล้ว
+ตรวจการกระจายเฉลยไม่ให้ตำแหน่งใดเกิน35% ตอนสร้างและนำเข้าคลัง
+
+ปุ่มรายงานแสดงคู่กับคำอธิบายและหน้าทบทวนด้วย ตั้ง `AI_REPORTS=on` เพื่อเปิดใช้
+`STORE_FEATURES_FROM=2026-12-07` รอถึงเที่ยงคืนวันที่7ตามเวลาไทยก่อนเปิดรายงานและช่องทางเข้าสู่ระบบสำหรับสโตร์
+บัญชีผู้ตรวจแอปมีตัวอย่างสมมติส่วนตัวเมื่อเปิด `REVIEW_SAMPLE_DATA=on` และยังต้องอ่านประกาศความเป็นส่วนตัวเอง
+Sign in with Apple ยังต้องมีคีย์ที่ถูกต้องจาก Apple และผ่านการทดสอบบนเครื่องจริงก่อนส่งตรวจ

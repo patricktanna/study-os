@@ -22,6 +22,16 @@ const APPLE_ID_PART = /^[A-Z0-9]{10}$/;
 const APPLE_CLIENT_ID = /^[A-Za-z0-9.-]{1,255}$/;
 const APPLE_VARIABLES = ["APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY_FILE", "APPLE_BUNDLE_ID", "APPLE_SERVICES_ID"] as const;
 
+/** Optional Bangkok activation date. Invalid dates fail closed; evaluated per request,
+ * so staging credentials never enables collection before the agreed policy date. */
+export function storeFeaturesActive(env: NodeJS.ProcessEnv = process.env, now = Date.now()): boolean {
+  const day = env.STORE_FEATURES_FROM;
+  if (!day) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const start = Date.parse(`${day}T00:00:00+07:00`);
+  return Number.isFinite(start) && new Date(start + 7 * 3600_000).toISOString().slice(0, 10) === day && now >= start;
+}
+
 /** The repository's root, real-pathed (the same root env.ts resolves the data paths from). */
 const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const real = (path: string): string => {
@@ -89,13 +99,13 @@ export function appleConfig(env: NodeJS.ProcessEnv = process.env): AppleConfig |
     key,
     bundleId: clientId(env.APPLE_BUNDLE_ID),
     servicesId: clientId(env.APPLE_SERVICES_ID),
-    signInOff: env.APPLE_SIGNIN_OFF === "true",
+    signInOff: env.APPLE_SIGNIN_OFF === "true" || !storeFeaturesActive(env),
   };
 }
 
 /** AI_REPORTS=on (exactly): "Report this AI result" is on (aiReports.ts). */
 export function aiReportsOn(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.AI_REPORTS === "on";
+  return env.AI_REPORTS === "on" && storeFeaturesActive(env);
 }
 
 /** What /api/auth/config tells the sign-in page (auth.ts): which store sign-ins and features are on. */
@@ -139,6 +149,7 @@ const reviewEmailOf = (env: NodeJS.ProcessEnv): string | null => {
 
 /** The App Review sign-in (reviewLogin.ts): on only with an address AND a valid hash. */
 export function reviewLoginConfig(env: NodeJS.ProcessEnv = process.env): ReviewLogin | null {
+  if (!storeFeaturesActive(env)) return null;
   const email = reviewEmailOf(env);
   const hash = parseScryptHash(env.REVIEW_LOGIN_PASSWORD_HASH ?? "");
   return email && hash ? { email, hash } : null;
@@ -164,6 +175,7 @@ const listOf = (value: string | undefined) => (value ?? "").split(/[\s,;]+/).map
 /** Start-up warnings about the store settings, by variable name only (storePublic.ts prints them). */
 export function storeStartupWarnings(production: boolean, env: NodeJS.ProcessEnv = process.env): string[] {
   const out: string[] = [];
+  if (!storeFeaturesActive(env)) out.push("Store features await STORE_FEATURES_FROM (Bangkok date): Apple sign-in, App Review sign-in and AI reports stay off.");
   const someApple = APPLE_VARIABLES.some((name) => (env[name] ?? "").trim() !== "");
   const apple = appleConfig(env);
   if (someApple && !apple) {

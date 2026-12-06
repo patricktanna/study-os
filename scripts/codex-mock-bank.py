@@ -658,6 +658,7 @@ def publish(args, plans):
             range(1, size + 1)
         ):
             raise ValueError("Incomplete course " + code)
+        bank.assert_answer_balance(questions, code)
         paper = {
             "course_code": code,
             "form_key": "B",

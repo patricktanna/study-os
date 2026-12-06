@@ -997,6 +997,7 @@ def publish(args, plans):
             )
         if any(x["model"] != MODEL or not x["response_id"] for x in receipts.values()):
             raise ValueError("wrong/unconfirmed provider model")
+        bank.assert_answer_balance(published, code)
         payload = {
             "course_code": code,
             "form_key": args.form,

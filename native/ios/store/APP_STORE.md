@@ -105,8 +105,8 @@ Please use the review account:
 2. At the bottom of the sign-in card, tap "App Review sign-in" (in Thai: "เข้าสู่ระบบสำหรับผู้ตรวจแอป (App Review)").
 3. Enter the email address and password given in the Sign-In Information fields of this submission and tap "Sign in".
 4. Read the short privacy notice and tap "I've read this, continue".
-5. Set up: choose Ramkhamhaeng University, a faculty, a program, and this year and semester as the entry year and semester (a new student), then tap "Get started". The course picker then opens: tick a few courses and tap "Save N courses".
-Sign in with Apple and Sign in with Google also work with your own accounts. The review account can be deleted in the app (Settings, the gear at the top, > Delete account); signing in again with the same details makes a fresh, empty account.
+5. The review account includes a Marketing programme, three current courses, and three labelled synthetic lecture notes. Open Notes to inspect the sample summaries and Review to practise the sample questions. Settings and the course picker can be changed normally.
+The dedicated App Review sign-in bypasses the invitation list and closed public sign-ups. Google and Apple sign-in require invited addresses. The review account can be deleted in Settings > Delete account; signing in again with the same details creates a new sample account.
 
 SIGN IN WITH APPLE
 Sign in with Apple is offered next to Google on the sign-in screen and uses the system Apple ID sheet (AuthenticationServices). We ask Apple for the email address only, never the name. When an account is deleted, the app revokes its Sign in with Apple token through Apple's REST API straight away.

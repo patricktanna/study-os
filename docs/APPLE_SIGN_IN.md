@@ -18,6 +18,21 @@ code disagree, the code and its tests win, and this guide is corrected.
 Never paste the key, the review password or its hash into a chat, an email, an issue or a file in
 the repository. Settings are typed at `deploy/set-env.sh`'s hidden prompt on the Mac mini.
 
+## Activation agreed on 6 December 2026
+
+The owner chose **7 December**, keeping the published initial policy date. Production can stage
+`STORE_FEATURES_FROM=2026-12-07`; Apple sign-in, reviewer login and AI reports remain off until
+midnight Bangkok (6 December17:00UTC), then their configured features activate without a restart.
+An invalid date fails closed. Revocation processing is never disabled by this date.
+`AI_REPORTS=on` and the two review-login settings are still required. Apple additionally requires
+its actual Sign in with Apple key; an App Store Connect upload key is not a replacement.
+
+`REVIEW_SAMPLE_DATA=on` fills a new review account with a marketing profile, three current courses,
+three clearly labelled synthetic lecture notes/summaries and practice cards. It does not accept
+privacy notices/AI consent, read RU transcripts, or change other students. Later sign-ins preserve
+reviewer edits; deletion followed by sign-in creates new examples. Credentials belong in the
+store consoles/password manager, not this document.
+
 ## 0. The order: the privacy policy first
 
 Apple sign-in, the review login and AI reports collect things the privacy policy must describe

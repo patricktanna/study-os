@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { openDb, type DB } from "../src/db.js";
 import { createLectureQuizRouter } from "../src/lectureQuizzes.js";
+import {rebalanceQuizBanks} from '../src/rebalanceQuizBanks.js';
 
 type Question = {
   id: number;
@@ -151,6 +152,26 @@ async function grade(quiz: Quiz, missed: number[] = []) {
 const ids = (quiz: Quiz) => quiz.questions.map((q) => q.id);
 
 describe("lecture and course transcript quizzes", () => {
+  it('balances a first-option pool without changing saved attempts, explanations or statistics',async()=>{
+    shared('MGT3204',1);
+    db.prepare('UPDATE lecture_quiz_questions SET correct_index=0').run();
+    const round=await start(1,1),submitted=answers(round);
+    const oldItems=db.prepare('SELECT * FROM lecture_quiz_items WHERE attempt_id=?').all(round.id);
+    const report=rebalanceQuizBanks(db,true);
+    expect(report[0]).toMatchObject({before:[25,0,0,0],changed:true});
+    expect(Math.max(...report[0].after)-Math.min(...report[0].after)).toBeLessThanOrEqual(1);
+    expect(db.prepare('SELECT * FROM lecture_quiz_items WHERE attempt_id=?').all(round.id)).toEqual(oldItems);
+    const resumed=await (await request('/attempts/'+round.id)).json() as Quiz;
+    expect(resumed.questions).toEqual(round.questions);
+    const done=await (await request('/attempts/'+round.id+'/submit',{answers:submitted})).json() as Quiz;
+    expect(done.score).toBe(5);
+    for(const q of done.questions){
+      const explanation=await (await request(`/attempts/${round.id}/questions/${q.id}/explanation`)).json() as Question;
+      expect(q.options[explanation.correct_index!]).toBe('a');
+    }
+    expect(rebalanceQuizBanks(db,true)[0].changed).toBe(false);
+    expect((await list())[0].lectures[0].quizzes[0].stats.correct_questions).toBe(5);
+  });
   it("spreads exhibits across the first five sets and draws each available format in course practice", async () => {
     const id = shared("MGT3204", 1);
     shared("MGT3204", 2);

@@ -29,6 +29,7 @@ export { AiConsentRequired, AI_CONSENT_REQUIRED };
 export const SYSTEM_PROMPT = [
   "You are a study coach for a Thai university Marketing (B.B.A.) student at Ramkhamhaeng University.",
   "Use simple Thai.",
+  "When addressing the learner, use a consistent polite Thai voice with ค่ะ, not ครับ. Do not change quoted source text, technical terms or answer choices to add politeness.",
   "Use ONLY the provided note content.",
   "If you add anything not in the note, label it [นอกโน้ต — ตรวจกับตำราก่อน].",
   "Never reveal answers before the student attempts.",
@@ -467,6 +468,7 @@ export const GeneratedQuestionSchema = z.object({
   type: z.enum(["short", "mcq"]),
   choices: z.array(z.string().trim()).default([]),
   model_answer: z.string().trim().min(1),
+  explanation: z.string().trim().max(1000).optional(),
 }).superRefine((question, ctx) => {
   if (question.type !== "mcq") return;
   if (question.choices.length !== 4 || question.choices.some(choice => !choice) || new Set(question.choices).size !== 4) {
@@ -496,10 +498,11 @@ export function quizModelCall(who: AiUser, input: { sourceText: string; count: n
   const instruction = `สร้างชุดคำถามทบทวน ${input.count} ข้อ จากเนื้อหาด้านล่าง
 ผสมแบบอัตนัยสั้น (type "short") และปรนัย 4 ตัวเลือก (type "mcq")
 ตัวเลือกปรนัยต้องไม่ซ้ำกัน ไม่ใส่อักษรหรือเลขกำกับตัวเลือก และห้ามอ้างตำแหน่งตัวเลือก เช่น "ข้อ ก" หรือ "ทั้งหมดข้างต้น" เพราะระบบจะสลับลำดับตัวเลือก
+เพิ่ม explanation ภาษาไทยสั้น ๆ 1 ประโยค อธิบายเหตุผลที่คำตอบถูกจากเนื้อหาที่ให้ ใช้น้ำเสียงสุภาพลงท้ายค่ะเมื่อตอบนักศึกษา ระบบจะแสดงหลังตอบแล้วเท่านั้น
 ตอบกลับเป็น JSON เท่านั้น:
 { "questions": [
   {"topic":"หัวข้อ","question":"คำถาม","type":"short","choices":[],"model_answer":"คำตอบที่ถูก"},
-  {"topic":"หัวข้อ","question":"คำถาม","type":"mcq","choices":["ตัวเลือก1","ตัวเลือก2","ตัวเลือก3","ตัวเลือก4"],"model_answer":"ข้อความตัวเลือกที่ถูก (ต้องตรงกับใน choices ข้อใดข้อหนึ่ง)"}
+  {"topic":"หัวข้อ","question":"คำถาม","type":"mcq","choices":["ตัวเลือก1","ตัวเลือก2","ตัวเลือก3","ตัวเลือก4"],"model_answer":"ข้อความตัวเลือกที่ถูก (ต้องตรงกับใน choices ข้อใดข้อหนึ่ง)","explanation":"เหตุผลสั้น ๆ ที่อ้างอิงเนื้อหาค่ะ"}
 ]}
 ใช้เฉพาะเนื้อหาที่ให้ ถ้าออกนอกเนื้อหาให้ใส่ [นอกโน้ต — ตรวจกับตำราก่อน]`;
   return async (extra?: string) => {

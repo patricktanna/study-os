@@ -139,8 +139,12 @@ describe("generated quiz routes keep the answer on the server until submission",
     expect(JSON.parse(stored.choices_json)).toEqual(shown.choices); expect(stored.model_answer).toBe("Bangkok");
     const correct = await post("/quiz/answer", { question_id: shown.id, my_answer: shown.choices[3] });
     expect(correct.body).toMatchObject({ score: 2, modelAnswer: "Bangkok", flashcardCreated: false });
+    expect(correct.body.explanation).toBe("Explanation revealed after submission.");
+    expect(correct.body.feedback).toContain("ค่ะ");
     const wrong = await post("/quiz/answer", { question_id: shown.id, my_answer: shown.choices[0] });
     expect(wrong.body).toMatchObject({ score: 0, modelAnswer: "Bangkok", flashcardCreated: true });
+    expect(wrong.body.explanation).toBe("Explanation revealed after submission.");
+    expect(wrong.body.feedback).toContain("ค่ะ");
   });
   it.each(["/quiz/generate", "/quiz/generate-from-material"])("does not persist positional MCQs from %s after retries", async path => {
     model.questions = [{ ...question, choices: ["One", "Two", "Three", "All of the above"], model_answer: "All of the above" }];

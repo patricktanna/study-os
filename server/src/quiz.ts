@@ -32,8 +32,8 @@ const QUESTION_COUNT = 10;
 export function gradeMcq(modelAnswer: string, myAnswer: string): { score: 0 | 2; feedback: string } {
   const correct = myAnswer.trim() === modelAnswer.trim();
   return correct
-    ? { score: 2, feedback: "ถูกต้อง 🎉" }
-    : { score: 0, feedback: `ยังไม่ถูก เฉลยคือ: ${modelAnswer}` };
+    ? { score: 2, feedback: "ถูกต้องค่ะ 🎉" }
+    : { score: 0, feedback: `ยังไม่ถูกค่ะ เฉลยคือ: ${modelAnswer}` };
 }
 
 /** Create a box-1 flashcard for a question, or reset an existing one to box 1. */
@@ -127,8 +127,8 @@ export function createQuizRouter(db: DB): Router {
       );
 
       const insert = db.prepare(
-        `INSERT INTO questions (user_id, note_id, course_code, topic, question, model_answer, type, choices_json)
-         VALUES (@user_id, @note_id, @course_code, @topic, @question, @model_answer, @type, @choices_json)`,
+        `INSERT INTO questions (user_id, note_id, course_code, topic, question, model_answer, type, choices_json, explanation_th)
+         VALUES (@user_id, @note_id, @course_code, @topic, @question, @model_answer, @type, @choices_json, @explanation_th)`,
       );
       const saved = generated.questions.map(q => shuffleQuizChoices(q)).map((q) => {
         const info = insert.run({
@@ -140,6 +140,7 @@ export function createQuizRouter(db: DB): Router {
           model_answer: q.model_answer,
           type: q.type,
           choices_json: q.choices.length ? JSON.stringify(q.choices) : null,
+          explanation_th: q.explanation || null,
         });
         return {
           id: Number(info.lastInsertRowid),
@@ -220,7 +221,7 @@ export function createQuizRouter(db: DB): Router {
 ${typeInstruction}
 ${diffInstruction}
 ตัวเลือกปรนัยต้องมี 4 ข้อที่ไม่ซ้ำกัน model_answer ต้องตรงกับข้อความตัวเลือกที่ถูก ไม่ใส่อักษรหรือเลขกำกับตัวเลือก และห้ามอ้างตำแหน่งตัวเลือก เพราะระบบจะสลับลำดับตัวเลือก
-ทุกข้อต้องมี source_page ระบุหน้าที่เนื้อหาอ้างอิงอยู่ (ถ้ารู้) และ explanation ที่อธิบายว่าทำไมคำตอบถึงถูก
+ทุกข้อต้องมี source_page ระบุหน้าที่เนื้อหาอ้างอิงอยู่ (ถ้ารู้) และ explanation ภาษาไทยสั้น ๆ 1 ประโยคที่อธิบายว่าทำไมคำตอบถึงถูกจากเนื้อหา ใช้น้ำเสียงสุภาพลงท้ายค่ะเมื่อตอบนักศึกษา
 ตอบกลับเป็น JSON เท่านั้น:
 { "questions": [
   {"topic":"หัวข้อ","question":"คำถาม","type":"short","choices":[],"model_answer":"คำตอบ","difficulty":${difficulty || 2},"explanation":"คำอธิบาย","source_page":null}

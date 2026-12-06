@@ -290,7 +290,8 @@ function PaperReview({ attempt, course, exit }: {attempt: Attempt; course?: Cour
           {t("paper.source", {n: q.session_no, time: clock(Math.floor(q.evidence_ms / 1000))})}</a>}
         {/* Only here, in the graded review: never while the paper's clock runs (PaperRunner). */}
         <ReportAiButton kind="mock_question"
-          excerpt={() => [q.stem, ...q.options.map((o, i) => `${i + 1}. ${o}`)].join("\n")}
+          excerpt={() => [q.explanation, q.correct_index !== undefined ? q.options[q.correct_index] : null,
+            q.stem, ...q.options.map((o, i) => `${i + 1}. ${o}`)].filter(Boolean).join("\n")}
           ref={`mock:${attempt.course_code}-${attempt.form_key}:${q.position}`}/>
       </div>
     </details>)}<p className={quiet}>{t("quiz.disclaimer")}</p></div>}

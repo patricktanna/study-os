@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import type { DB } from "./db.js";
+import { assertBankBalance } from "./bankOptionOrder.js";
 
 const counts = { ACC1101: 80, MGT3204: 100, RAM1103: 120, RAM1132: 120, CDM1101: 100, CDM2103: 100, POL1101: 100, POL2106: 100 } as const;
 type Code = keyof typeof counts;
@@ -118,6 +119,7 @@ function validatePaper(db: DB, raw: unknown) {
       stimuli.set(s.id, JSON.stringify(s));
     }
   }
+  assertBankBalance(paper.questions, code + "/" + paper.form_key);
   if (!linkedFormats[code].every((kind) => sharedFormats.has(kind))) {
     throw new Error(code + ": incomplete course-specific linked question formats");
   }
