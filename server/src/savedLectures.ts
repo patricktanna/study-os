@@ -1,5 +1,6 @@
 import type { DB } from "./db.js";
 import { hasCatalog, programFilter } from "./api.js";
+import { campusOf } from "./curriculum/service.js";
 import { isReviewAccountId } from "./storeConfig.js";
 
 export type LectureNoteMode = "separate" | "combined";
@@ -28,12 +29,24 @@ export function ownCoursesOnly(userId: string) {
 }
 
 /** One listing per preloaded recording. Prefer the student's programme code when a recording has aliases. */
+/**
+ * On-demand recordings exist per campus. A regional student gets the regional recording of a
+ * lecture where one exists (else the central one); everyone else never sees regional rows.
+ */
+function campusSql(db: DB, userId: string) {
+  return campusOf(db, userId) === "regional"
+    ? ` AND NOT (cl.source = 'ru-ondemand' AND EXISTS (SELECT 1 FROM course_lectures r
+         WHERE r.course_code = cl.course_code AND r.session_no = cl.session_no AND r.source = 'ru-ondemand-regional'))`
+    : ` AND cl.source <> 'ru-ondemand-regional'`;
+}
+
 export function lectureFilter(db: DB, userId: string) {
   const mine = programFilter(db, userId, "cl.course_code");
-  if (!canReadSharedLectures(userId)) return mine;
+  const campus = campusSql(db, userId);
+  if (!canReadSharedLectures(userId)) return { sql: mine.sql + campus, params: mine.params };
   const program = mine.params[0] ?? null;
   return {
-    sql: ` AND ((cl.shared_transcript_id IS NULL${mine.sql}) OR cl.id = (
+    sql: campus + ` AND ((cl.shared_transcript_id IS NULL${mine.sql}) OR cl.id = (
       SELECT alias.id FROM course_lectures alias WHERE alias.shared_transcript_id = cl.shared_transcript_id
       ORDER BY EXISTS (SELECT 1 FROM program_courses pc WHERE pc.course_code = alias.course_code AND pc.program_id = ?) DESC,
                (alias.id = alias.shared_transcript_id) DESC, alias.id LIMIT 1
@@ -47,7 +60,7 @@ export function getLecture(db: DB, userId: string, code: string, no: number) {
   const mine = lectureFilter(db, userId);
   return db.prepare(
     `SELECT id, shared_transcript_id FROM course_lectures cl
-     WHERE course_code = ? AND session_no = ? AND source IN ('ru-vod-subtitle', 'ru-ondemand')${mine.sql}
+     WHERE course_code = ? AND session_no = ? AND source IN ('ru-vod-subtitle', 'ru-ondemand', 'ru-ondemand-regional')${mine.sql}
      ORDER BY source = 'ru-vod-subtitle' DESC LIMIT 1`,
   ).get(code, no, ...mine.params) as { id: number; shared_transcript_id: number | null } | undefined;
 }

@@ -10,11 +10,13 @@ import { openDb, type DB } from "./db.js";
  * that is not cancelled must have an approved transcript and a reviewed summary whose hashes match.
  */
 export const ON_DEMAND_SOURCE = "ru-ondemand";
+export type Campus = "central" | "regional";
+export const sourceOf = (campus: Campus) => (campus === "regional" ? "ru-ondemand-regional" : ON_DEMAND_SOURCE);
 
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
 type Source = { course: string; session: number; status: string; campus?: string; source_url: string };
-export type ReadyLecture = { course: string; session: number; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
+export type ReadyLecture = { course: string; campus: Campus; session: number; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
 type Cue = { startMs: number; endMs: number; text: string };
 
 /** `[mm:ss]` or `[h:mm:ss]` paragraphs → cues, each running to the next paragraph's start. */
@@ -44,8 +46,8 @@ function sessionFolders(courseDir: string): string[] {
   return out;
 }
 
-/** Every recording of the course's central offering, or why the course is not ready. */
-export function readyCourse(root: string, course: string): { lectures: ReadyLecture[] } | { blocked: string[] } {
+/** Every recording of the course's offering on one campus, or why the course is not ready. */
+export function readyCourse(root: string, course: string, campus: Campus = "central"): { lectures: ReadyLecture[] } | { blocked: string[] } {
   const blocked: string[] = [];
   const lectures: ReadyLecture[] = [];
   const dir = join(root, course);
@@ -54,7 +56,7 @@ export function readyCourse(root: string, course: string): { lectures: ReadyLect
     const sourcePath = join(folder, "source.json");
     if (!existsSync(sourcePath)) { blocked.push(`${folder}: no source.json`); continue; }
     const source = JSON.parse(readFileSync(sourcePath, "utf8")) as Source;
-    if ((source.campus ?? "central") !== "central" || source.course !== course) continue;
+    if ((source.campus ?? "central") !== campus || source.course !== course) continue;
     if (source.status === "cancelled") continue;
     const need = (file: string) => existsSync(join(folder, file)) || (blocked.push(`${folder}: no ${file}`), false);
     if (!["approval.json", "transcript-reviewed.txt", "summary-draft.md", "summary-review.json", "summary-manifest.json"].every(need)) continue;
@@ -77,8 +79,8 @@ export function readyCourse(root: string, course: string): { lectures: ReadyLect
     const summary = readFileSync(join(folder, "summary-draft.md"), "utf8").trim();
     const cues = paragraphsToCues(readFileSync(join(folder, "transcript-reviewed.txt"), "utf8"));
     if (!summary || !cues.length) { blocked.push(`${folder}: empty summary or transcript`); continue; }
-    if (lectures.some((l) => l.session === source.session)) { blocked.push(`${folder}: two central recordings for session ${source.session}`); continue; }
-    lectures.push({ course, session: source.session, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
+    if (lectures.some((l) => l.session === source.session)) { blocked.push(`${folder}: two ${campus} recordings for session ${source.session}`); continue; }
+    lectures.push({ course, campus, session: source.session, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
       : new Date(Number(review.reviewed_unix) * 1000).toISOString() });
   }
   if (!lectures.length && !blocked.length) blocked.push(`${course}: no recordings`);
@@ -103,24 +105,27 @@ export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collected
   return db.transaction(() => {
     for (const l of lectures) {
       if (!db.prepare("SELECT 1 FROM courses WHERE code = ?").get(l.course)) throw new Error(`${l.course} is not in the catalogue`);
-      const { id } = addLecture.get(l.course, l.session, l.url, ON_DEMAND_SOURCE) as { id: number };
+      const { id } = addLecture.get(l.course, l.session, l.url, sourceOf(l.campus)) as { id: number };
       save.run(id, l.course, l.session, l.url, JSON.stringify(l.cues), l.cues.length, Math.max(...l.cues.map((c) => c.endMs)), collectedAt);
       saveSummary.run(id, l.summary, l.model, l.reviewedAt);
       link.run(id, id);
     }
-    return { course: lectures[0]?.course, recordings: lectures.length };
+    return { course: lectures[0]?.course, campus: lectures[0]?.campus, recordings: lectures.length };
   })();
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const [root, database, ...courses] = process.argv.slice(2);
   if (!root || !database || !existsSync(database) || !courses.length) {
-    throw new Error("Usage: tsx src/importOnDemandLectures.ts <lectures root> <existing SQLite database> <COURSE> [COURSE…]");
+    throw new Error("Usage: tsx src/importOnDemandLectures.ts <lectures root> <existing SQLite database> <COURSE[@regional]> […]");
   }
   const db = openDb(database);
   try {
-    for (const course of courses) {
-      const ready = readyCourse(root, course);
+    for (const arg of courses) {
+      // COURSE for the central offering, COURSE@regional for the regional one.
+      const [course, campus = "central"] = arg.split("@") as [string, Campus?];
+      if (campus !== "central" && campus !== "regional") throw new Error(`Unknown campus in ${arg}`);
+      const ready = readyCourse(root, course, campus);
       if ("blocked" in ready) { console.log({ course, blocked: ready.blocked }); continue; }
       console.log(importOnDemandCourse(db, ready.lectures));
     }

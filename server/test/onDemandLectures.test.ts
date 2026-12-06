@@ -79,8 +79,8 @@ describe("on-demand lecture import", () => {
     const ready = readyCourse(root, course);
     expect("lectures" in ready && ready.lectures.map((l) => l.session)).toEqual([1, 2]);
     if (!("lectures" in ready)) return;
-    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, recordings: 2 });
-    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, recordings: 2 });
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2 });
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2 });
     expect(db.prepare("SELECT count(*) n FROM course_lectures WHERE course_code=? AND source='ru-ondemand'").get(course)).toEqual({ n: 2 });
   });
 
@@ -92,5 +92,29 @@ describe("on-demand lecture import", () => {
     expect((await req(`/lectures/summaries/${course}/1`, other)).status).toBe(404);
     const list = await (await req("/lectures", other)).json() as { courses: { code: string; lectures: { url: string }[] }[] };
     expect(list.courses.find((c) => c.code === course)?.lectures.map((l) => l.url)).toEqual([url(1), url(2)]);
+  });
+
+  it("shows a regional student the regional recording and keeps it from everyone else", async () => {
+    const dir = join(root, course, "2569/2/regional/off/session-01");
+    mkdirSync(dir, { recursive: true });
+    const regionalUrl = "https://ondemand.ru.ac.th/lessons/regional-1/?course_offering_id=r";
+    for (const f of ["approval.json", "transcript-reviewed.txt", "summary-draft.md", "summary-review.json"])
+      writeFileSync(join(dir, f), readFileSync(join(root, course, "2569/2/session-01", f)));
+    writeFileSync(join(dir, "summary-draft.md"), readFileSync(join(root, course, "2569/2/session-01/summary-draft.md")));
+    writeFileSync(join(dir, "source.json"), JSON.stringify({ course, session: 1, status: "available", campus: "regional", source_url: regionalUrl }));
+    writeFileSync(join(dir, "summary-manifest.json"), JSON.stringify({ source_url: regionalUrl, session: 1, model: "deepseek-flash" }));
+    const ready = readyCourse(root, course, "regional");
+    expect("lectures" in ready && ready.lectures.map((l) => [l.session, l.url])).toEqual([[1, regionalUrl]]);
+    if (!("lectures" in ready)) return;
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "regional", recordings: 1 });
+    const urls = async (user: string) => ((await (await req("/lectures", user)).json()) as { courses: { code: string; lectures: { no: number; url: string }[] }[] })
+      .courses.find((c) => c.code === course)?.lectures.map((l) => [l.no, l.url]);
+    expect(await urls(other)).toEqual([[1, url(1)], [2, url(2)]]);
+    db.prepare("UPDATE programs SET campus='regional' WHERE id='bus-mkt'").run();
+    try {
+      expect(await urls(other)).toEqual([[1, regionalUrl], [2, url(2)]]);
+      expect(await urls(trial)).toEqual([[1, regionalUrl], [2, url(2)]]);
+      expect((await (await req(`/lectures/summaries/${course}/1`)).json())).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
+    } finally { db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run(); }
   });
 });
