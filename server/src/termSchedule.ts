@@ -84,3 +84,19 @@ export function offering(db: DB, termId: string, code: string, campus: Campus = 
     (Omit<Offering, "sessions"> & { sessions: string }) | undefined;
   return row && { ...row, sessions: JSON.parse(row.sessions) as Offering["sessions"] };
 }
+
+/** Only an explicit registrar statement means no lecture; missing data stays unknown. */
+export function noScheduledLectures(db: DB, userId: string, termId: string, campus: Campus = 'central') {
+  const profile = db.prepare('SELECT university_id FROM user_profiles WHERE user_id=?').get(userId) as { university_id: string | null } | undefined;
+  if (profile?.university_id && profile.university_id !== 'ru') return [];
+  if (lectureStatus(db, termId, campus) !== 'verified') return [];
+  const table = campus === 'regional' ? 'regional_term_offerings' : 'term_offerings';
+  const rows = db.prepare(`SELECT DISTINCT c.code AS course_code,c.name_th,c.name_en,o.sessions
+    FROM plan_items p JOIN courses c ON c.code=p.course_code
+    JOIN ${table} o ON o.course_code=p.course_code AND o.term_id=p.term_id
+    WHERE p.user_id=? AND p.term_id=? ORDER BY c.code`).all(userId, termId) as { course_code: string; name_th: string; name_en: string | null; sessions: string }[];
+  return rows.flatMap(({ sessions, ...course }) => {
+    const parsed = JSON.parse(sessions) as Offering['sessions'];
+    return parsed.some(session => session.text?.includes('ไม่มีบรรยาย')) && !parsed.some(session => session.weekday !== null && session.start && session.end) ? [course] : [];
+  });
+}

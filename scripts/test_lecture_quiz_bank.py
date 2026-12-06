@@ -17,9 +17,31 @@ MARKER = "PRIVATE-TRANSCRIPT-MARKER"
 SPEC = importlib.util.spec_from_file_location("lecture_quiz_bank", SOURCE)
 quiz = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(quiz)
+MOCK_SPEC = importlib.util.spec_from_file_location("mock_exam_bank", SOURCE.with_name("mock-exam-bank.py"))
+mock_bank = importlib.util.module_from_spec(MOCK_SPEC)
+MOCK_SPEC.loader.exec_module(mock_bank)
 
 
 class QuizBankTest(unittest.TestCase):
+    def test_authoring_rejects_positional_options_before_any_shuffle(self):
+        for text in ["ถูกทุกข้อข้างต้น", "ถูกต้องทุกข้อ", "ทั้งหมดที่กล่าวมาข้างต้น", "ไม่มีข้อใดข้างต้นถูกต้อง", "ทั้ง ก และ ข", "ข้อ 1 และ 2", "Both 1 and 2"]:
+            for n in [4, 5]:
+                options = [f"ตัวอย่างคำตอบ {i}" for i in range(n - 1)] + [text]
+                with self.subTest(text=text, choices=n), self.assertRaises(ValueError):
+                    mock_bank.options_ok(options, n)
+
+    def test_authoring_keeps_ordinary_numbers_and_legal_references(self):
+        quiz.options_ok(["1.5", "2.5", "3.5", "4.5"])
+        quiz.options_ok(["ข้อ 1 ของระเบียบ", "ข้อ 2 ของระเบียบ", "ข้อ 3 ของระเบียบ", "ข้อ 4 ของระเบียบ"])
+        quiz.options_ok(["All of the above-average students", "Some students", "Most students", "One student"])
+
+    def test_authoring_rejects_positional_stems_and_explanations(self):
+        for field in ["stem", "explanation"]:
+            bank = copy.deepcopy(self.banks[0])
+            bank["questions"][0][field] = "ตัวอย่างนี้อ้างอิง ข้อ 1 และ 2 ของตัวเลือก"
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "positional"):
+                quiz.validate(bank, self.sources[0])
+
     def test_pool_build_rejects_more_than_35_percent_in_one_position(self):
         questions = [{"correct_index": i % 4} for i in range(20)]
         quiz.assert_answer_balance(questions, "sample-course")

@@ -545,7 +545,7 @@ function CourseStatusCard({ status }: { status: CourseStatus }) {
     <Card>
       <div className="flex justify-between items-center">
         <div className="min-w-0">
-          <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}><CourseTitle code={status.course_code} name_th={status.name_th} inline /></p>
+          <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}><CourseTitle code={status.course_code} name_th={status.name_th} name_en={status.name_en} inline /></p>
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.daysLeft").replace("{n}", String(status.days_left))} · {status.done_tasks}/{status.total_tasks} {t("sp.tasksDone")}
           </p>

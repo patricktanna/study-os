@@ -89,7 +89,7 @@ describe("the faculty's majors", () => {
 
   it("leaves no placement pointing at a missing course, and no course without a name", () => {
     expect(count("SELECT COUNT(*) n FROM program_courses WHERE course_code NOT IN (SELECT code FROM courses)")).toBe(0);
-    expect(count("SELECT COUNT(*) n FROM courses WHERE name_th IS NULL OR name_th = ''")).toBe(0);
+    expect(count("SELECT COUNT(*) n FROM courses WHERE COALESCE(NULLIF(name_th,''),NULLIF(name_en,'')) IS NULL")).toBe(0);
     expect(count("SELECT COUNT(*) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central')")).toBe(819);
     expect(count("SELECT COUNT(DISTINCT course_code) n FROM program_courses WHERE program_id IN (SELECT id FROM programs WHERE faculty_id = 'fac-bus' AND campus = 'central')")).toBe(322);
   });

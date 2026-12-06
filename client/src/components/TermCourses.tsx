@@ -32,6 +32,9 @@ type Option = {
   code: string; name_th: string; name_en: string | null; category: string | null; credits?: number; group_id?: string | null; classes: string | null; note?: string | null; offering_status?: "listed" | "not_listed";
   // The final as the registrar prints it, and whether it can be taken early by e-Testing (server/src/termExams.ts).
   exam_date: string | null; exam_slot: "A" | "B" | null; exam_note: string | null; etesting: boolean; etesting_essay?: boolean;
+  class_status?: 'known' | 'none' | 'unknown' | 'unverified';
+  registration_warnings?: { kind: 'cohort' | 'programme'; name_th: string; name_en: string }[];
+  degree_eligibility?: 'unverified';
 };
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
 type Data = { term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
@@ -39,9 +42,9 @@ type PickerGroup = { id: string; category: string; items: Option[]; name_th?: st
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
 
-function CohortPlanningNotice() {
+export function CohortPlanningNotice({ chosen = 0 }: { chosen?: number }) {
   const { t } = useT();
-  return <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('tc.cohortPlanningUnavailable')}</p>;
+  return <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t(chosen > 0 ? 'tc.cohortPlanningOnly' : 'tc.cohortPlanningUnavailable')}</p>;
 }
 
 function TrackRequiredNotice({ onOpen = openTrackSelection }: { onOpen?: ()=>void }) {
@@ -53,13 +56,8 @@ function TrackRequiredNotice({ onOpen = openTrackSelection }: { onOpen?: ()=>voi
   </div>;
 }
 
-/**
- * Most courses carry the same one-line note: "for students with ID 65 onwards". The
- * lists in the app ARE that curriculum, so on its own the line says nothing and, repeated
- * on every row, hides the notes that matter. Any other note is shown as printed.
- */
-const worthShowing = (note?: string | null): note is string =>
-  !!note && !/^สำหรับนักศึกษา\s*รหัส\s*65[\s.]*เป็นต้นไป\s*ลงทะเบียนเรียน$/.test(note.trim());
+/** Retain the source wording even when an advisory cannot interpret its conditions. */
+const worthShowing = (note?: string | null): note is string => !!note?.trim();
 const DAY_KEYS = ["", "cal.mon", "cal.tue", "cal.wed", "cal.thu", "cal.fri", "cal.sat", "cal.sun"];
 
 type FailEffect = {
@@ -263,7 +261,7 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
                     </span>
                     <span className="flex-1 min-w-0 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                       <CourseChip code={c.code} className="mr-1.5" />
-                      {lang === "en" && c.name_en ? c.name_en : c.name_th}
+                      {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
                     </span>
                   </button>
                 </li>
@@ -289,7 +287,7 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
   return (
     <>
       {!state.planningAvailable && <Card>
-        <CohortPlanningNotice />
+        <CohortPlanningNotice chosen={state.chosen} />
         <div className="mt-3"><EditCoursesButton count={state.chosen} onClick={()=>setChoosing(true)} /></div>
       </Card>}
       {state.planningAvailable && state.chosen === 0 ? (
@@ -411,7 +409,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
       const own = data.groups.map(group => ({ ...group, items: list.filter(o => o.group_id === group.id) }));
       const outside = list.filter(o => !data.groups!.some(group => group.id === o.group_id));
       return [...own,
-        { id: "OTHER", category: "OTHER", items: outside.filter(o=>o.offering_status!=='not_listed') },
+        { id: "OTHER", category: "OTHER", name_th: 'วิชาอื่นที่เปิดสอน', name_en: 'Other offered courses', items: outside.filter(o=>o.offering_status!=='not_listed') },
         { id: "UNLISTED", category: "UNLISTED", name_th:'วิชาที่เคยเลือก แต่ไม่พบในประกาศเปิดสอนเทอมนี้', name_en:'Previously selected, not listed this term', items: outside.filter(o=>o.offering_status==='not_listed') },
       ].filter(group => group.items.length > 0);
     }
@@ -435,15 +433,15 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
   /** "1 08:30-11:00;3 13:00-15:00" -> "Mon 08:30–11:00, Wed 13:00–15:00" */
   /** "1 08:30-11:00|SEC. 1;3 13:00-15:00|" -> "Mon 08:30–11:00 (SEC. 1), Wed 13:00–15:00" */
-  const when = (classes: string | null) =>
-    classes
-      ? classes.split(";").map((c) => {
+  const when = (course: Option) =>
+    course.classes
+      ? course.classes.split(";").map((c) => {
           const [slot, kind = ""] = c.split("|");
           const [day, time] = slot.split(" ");
           const [start, end] = time.split("-");
           return `${t(DAY_KEYS[Number(day)] ?? "")} ${timeRange(start, end)}${/^SEC\b/i.test(kind) ? ` (${kind})` : ""}`;
         }).join(", ")
-      : t("tc.examOnly");
+      : t(course.class_status === 'none' ? 'week.noScheduledLecture' : 'tc.lectureUnknown');
 
   async function save() {
     if(data?.planningState==='CHOOSE_TRACK')return;
@@ -493,7 +491,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </div>
         )}
 
-        {data?.planningState==='UNSUPPORTED_COHORT' && <div className="px-5 pt-3"><CohortPlanningNotice /></div>}
+        {data?.planningState==='UNSUPPORTED_COHORT' && <div className="px-5 pt-3"><CohortPlanningNotice chosen={picked.size} /></div>}
         {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 pt-3 pb-2 flex gap-2">
           <input
             type="search"
@@ -544,7 +542,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                 </div>
               ) : (
                 <h3 className="sticky top-0 px-2 py-1.5 text-xs font-semibold" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-tertiary)" }}>
-                  {g.name_th ? lang === "en" && g.name_en ? g.name_en : g.name_th : g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {g.items.length}
+                  {g.name_th ? lang === "en" && g.name_en ? g.name_en : (g.name_th || g.name_en) : g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {g.items.length}
                 </h3>
               )}
               <ul className="pick-list">
@@ -571,11 +569,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                         <span className="flex-1 min-w-0">
                           <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                             <CourseChip code={o.code} className="mr-1.5" />
-                            {lang === "en" && o.name_en ? o.name_en : o.name_th}
+                            {lang === "en" && o.name_en ? o.name_en : (o.name_th || o.name_en)}
                             {data?.groups && suggested.includes(o.code) && <span className="block text-xs mt-1" style={{ color: "var(--accent-text)" }}>{t("tc.fromTrail")}</span>}
                           </span>
                           <span className="block text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
-                            {when(o.classes)}
+                            {when(o)}
                             {/* Its final, as the registrar prints it; and, quietly, whether e-Testing is possible. */}
                             {" · "}
                             {o.exam_date && o.exam_slot ? t("tc.final", { date: formatDate(o.exam_date, lang), slot: o.exam_slot }) : o.exam_note ? t("tc.finalFaculty") : ""}
@@ -585,6 +583,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                           </span>
                           {/* The registrar's own note on who may register, as printed. */}
                           {worthShowing(o.note) && <span className="block text-xs mt-0.5 whitespace-pre-line" style={{ color: "var(--text-secondary)" }}>{o.note}</span>}
+                          {o.degree_eligibility === 'unverified' && <span className="block text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>{lang === 'th' ? 'วิชานี้เปิดสอน แต่ยังไม่ยืนยันการนับหน่วยกิตในหลักสูตรของคุณ ตรวจสอบกับคณะได้ และยังบันทึกวิชาที่ลงทะเบียนจริงได้' : 'This course is offered, but its degree credit has not been verified for your programme. Check with your faculty; you can still save an actual registration.'}</span>}
+                          {o.registration_warnings?.map(warning => <span key={warning.kind} className="block text-xs mt-1 rounded-lg px-2 py-1" style={{ color: 'var(--amber-text)', backgroundColor: 'var(--warning-bg, var(--bg-base))' }}>{lang === 'en' ? warning.name_en : warning.name_th}</span>)}
                           {o.offering_status === "not_listed" && <span className="block text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "วิชาที่บันทึกไว้เดิม ยังไม่อยู่ในประกาศเปิดสอนของส่วนที่เลือกในเทอมนี้" : "Previously saved course; not listed for this campus and term."}</span>}
                         </span>
                       </button>

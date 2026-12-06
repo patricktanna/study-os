@@ -111,7 +111,7 @@ function ResultsTab({ data, onSetStatus }: { data: PlanData; onSetStatus: SetSta
           <div className="font-semibold">{t("plan.blocked")}</div>
           {data.blocked.map((b) => (
             <div key={`b${b.course_code}`}>
-              {t("plan.blockedDueTo", { course: b.name_th ?? b.course_code, due: b.dueTo.join(", ") })}
+              {t("plan.blockedDueTo", { course: b.name_th || b.name_en || b.course_code, due: b.dueTo.join(", ") })}
             </div>
           ))}
         </div>

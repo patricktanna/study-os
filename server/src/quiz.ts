@@ -231,7 +231,6 @@ ${diffInstruction}
       const EnhancedQuestionsSchema = z.object({
         questions: z.array(GeneratedQuestionSchema.safeExtend({
           difficulty: z.number().int().min(1).max(3).default(2),
-          explanation: z.string().default(""),
           source_page: z.number().nullable().default(null),
         })).min(1),
       });

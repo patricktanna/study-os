@@ -40,6 +40,8 @@ const STRINGS: Record<Lang, Dict> = {
     "sw.finishEditing": "บันทึกงานและปิดหน้าที่กำลังแก้ไขก่อน แล้วกดโหลดใหม่อีกครั้ง",
     "sw.retry": "ยังโหลดเวอร์ชันใหม่ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง งานของคุณยังอยู่ในหน้านี้",
     "tc.cohortPlanningUnavailable": "เลือกวิชาที่เปิดสอนเทอมนี้เพื่อใช้ตารางเรียน ตารางสอบ และแผนอ่านหนังสือได้ แผนจบการศึกษาสำหรับปีที่คุณเข้ายังอยู่ระหว่างตรวจสอบ",
+    "tc.cohortPlanningOnly": "แผนจบการศึกษาสำหรับปีที่คุณเข้ายังอยู่ระหว่างตรวจสอบ ตารางเรียน ตารางสอบ และแผนอ่านหนังสือใช้วิชาที่คุณเลือกไว้ได้ตามปกติ",
+    "tc.lectureUnknown": "ยังไม่มีข้อมูลเวลาบรรยายที่ยืนยัน",
     // Programme track selection, shared by setup, Settings and course picking.
     "track.label": "วิชาเอก / แผนการเรียน",
     "track.placeholder": "เลือกวิชาเอก / แผนการเรียน",
@@ -877,6 +879,7 @@ const STRINGS: Record<Lang, Dict> = {
     "quiz.format.short": "อัตนัย",
     "quiz.count": "จำนวนข้อ",
     "quiz.explanation": "คำอธิบาย",
+    "quiz.explanationUnavailable": "คำถามเดิมข้อนี้ยังไม่มีคำอธิบายที่บันทึกไว้",
     "quiz.source": "อ้างอิง",
     "quiz.sourceChapter": "บท: {name}",
     "quiz.sourcePage": "หน้า {page}",
@@ -1252,6 +1255,8 @@ const STRINGS: Record<Lang, Dict> = {
     // week screen
     "week.title": "ตารางเรียนทั้งสัปดาห์",
     "week.empty": "ยังไม่มีตารางเรียน",
+    "week.noScheduledLecture": "วิชาที่ไม่มีบรรยายตามตาราง",
+    "week.noScheduledLectureHint": "ประกาศมหาวิทยาลัยระบุว่าไม่มีบรรยาย วิชาเหล่านี้ยังอยู่ในวิชาที่คุณเลือก ตรวจสอบกำหนดสอบได้ในตารางสอบ",
     "week.chooseFirst": "เลือกวิชาที่ลงทะเบียนก่อน แล้วตารางเรียนของคุณจะแสดงที่นี่",
     // exams screen
     "exams.title": "ตารางสอบ",
@@ -1386,6 +1391,8 @@ const STRINGS: Record<Lang, Dict> = {
     "sw.finishEditing": "Save your work and close the editor, then choose Reload again.",
     "sw.retry": "The update is not ready yet. Check your connection and try again. Your work is still on this page.",
     "tc.cohortPlanningUnavailable": "Choose this term’s offered courses to use your timetable, exams and reading plan. Graduation planning for your entry year is not available yet.",
+    "tc.cohortPlanningOnly": "Graduation planning for your entry year is not available yet. Your chosen courses still appear in your timetable, exams and reading plan.",
+    "tc.lectureUnknown": "Lecture times have not been confirmed",
     // Programme track selection, shared by setup, Settings and course picking.
     "track.label": "Major / study track",
     "track.placeholder": "Choose your major / study track",
@@ -2220,6 +2227,7 @@ const STRINGS: Record<Lang, Dict> = {
     "quiz.format.short": "Short answer",
     "quiz.count": "Number of questions",
     "quiz.explanation": "Explanation",
+    "quiz.explanationUnavailable": "No explanation was saved for this older question.",
     "quiz.source": "Source",
     "quiz.sourceChapter": "Chapter: {name}",
     "quiz.sourcePage": "Page {page}",
@@ -2583,6 +2591,8 @@ const STRINGS: Record<Lang, Dict> = {
     "cal.sun": "Sun",
     "week.title": "Weekly class schedule",
     "week.empty": "No classes scheduled",
+    "week.noScheduledLecture": "No scheduled lecture",
+    "week.noScheduledLectureHint": "The university lists these courses as having no lecture. They remain in your chosen courses; check their exams on the Exams page.",
     "week.chooseFirst": "Choose your courses first, and your classes will appear here.",
     "exams.title": "Exam schedule",
     "exams.chooseFirst": "Choose your courses first, and your exams will appear here.",

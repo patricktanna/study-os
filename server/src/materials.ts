@@ -175,7 +175,7 @@ export function createMaterialsRouter(db: DB): Router {
     } else {
       rows = db
         .prepare(
-          `SELECT m.id, m.course_code, c.name_th AS course_name, m.filename, m.file_type,
+          `SELECT m.id, m.course_code, COALESCE(NULLIF(c.name_th,''),c.name_en) AS course_name, m.filename, m.file_type,
                   m.material_kind, m.file_size, m.total_pages, m.pages_done,
                   m.upload_status, m.created_at
            FROM materials m JOIN courses c ON c.code = m.course_code

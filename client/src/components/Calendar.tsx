@@ -493,7 +493,7 @@ function EventRow({
           onClick={onToggle}
           role="checkbox"
           aria-checked={!!ev.done}
-          aria-label={`${t(ev.done ? "rem.markUndone" : "rem.markDone")}: ${ev.name_th}`}
+          aria-label={`${t(ev.done ? "rem.markUndone" : "rem.markDone")}: ${ev.name_th || ev.name_en || ""}`}
           className="shrink-0 -ml-2 -my-1.5 w-11 h-11 flex items-center justify-center"
         >
           <span
@@ -534,7 +534,7 @@ function EventRow({
         ) : (
           <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
             {/* The university's own entries (e-Testing) carry both languages; a student's reminder has one. */}
-            {lang === "en" && ev.name_en ? ev.name_en : ev.name_th}
+            {lang === "en" && ev.name_en ? ev.name_en : (ev.name_th || ev.name_en)}
           </span>
         )}
 

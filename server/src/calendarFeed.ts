@@ -46,7 +46,8 @@ const weekdayOf = (iso: string) => ((new Date(`${iso}T00:00:00Z`).getUTCDay() + 
 const RRULE_DAY = ["", "MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 
 /** Where her own exam timetable (rooms and seats) is: the registrar's e-Service (client/src/ruLinks.ts). */
-const EXAM_TIMETABLE = "http://e-service.ru.ac.th/search/index.php";
+// The old HTTP exam-search URL redirects to this official HTTPS portal (6 Dec 2569).
+const EXAM_TIMETABLE = "https://beta-e-service.ru.ac.th/";
 const WORDS = {
   th: { calendar: `${APP_NAME_TH} · ภาคเรียน`, finalNote: `ห้องและที่นั่งสอบ: ตารางสอบไล่ของคุณใน e-Service ${EXAM_TIMETABLE}`, oneOf: "ตอนเรียนหนึ่งใน {n} ตอน", final: "สอบไล่", period: "ช่วง", seat: "ห้องและที่นั่ง", own: "สอบ (วันที่คุณบันทึก)", etBooked: "สอบ e-Testing", etPeriod: "คาบ", etReg: "ลงทะเบียนสอบ e-Testing (E-SERVICE)", opens: "เปิด", closes: "ปิดวันสุดท้าย", huamak: "หัวหมาก", regional: "ศูนย์ส่วนภูมิภาค" },
   en: { calendar: `${APP_NAME} · this term`, finalNote: `Room and seat: your exam timetable in e-Service ${EXAM_TIMETABLE}`, oneOf: "one of {n} sections", final: "Final", period: "period", seat: "Room and seat", own: "Exam (the date you entered)", etBooked: "e-Testing", etPeriod: "period", etReg: "e-Testing registration (E-SERVICE)", opens: "opens", closes: "closes on the last day", huamak: "Hua Mak", regional: "regional centre" },
@@ -61,7 +62,7 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
   const stamp = `${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
   const codes = termCourses(db, userId, term);
   const names = new Map((codes.length ? db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${codes.map(() => "?").join(",")})`).all(...codes) as { code: string; name_th: string; name_en: string | null }[] : [])
-    .map((c) => [c.code, lang === "en" && c.name_en ? c.name_en : c.name_th]));
+    .map((c) => [c.code, lang === "en" && c.name_en ? c.name_en : c.name_th || c.name_en]));
   const title = (code: string) => `${code} ${names.get(code) ?? ""}`.trim();
   const windows = termExamWindows(db, term);
   const termId = term.replace("/", "-");

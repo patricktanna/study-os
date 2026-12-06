@@ -58,6 +58,7 @@ import { createPushRouter, loadVapidKeys, startPushScheduler } from "./push.js";
 import { parseOldAddresses, movedMiddleware } from "./moved.js";
 import { httpsOnly } from "./transport.js";
 import { startOnDemandScheduler } from "./onDemand.js";
+import { clientFallback } from "./clientFallback.js";
 
 const app = express();
 const db = openDb(env.dbPath);
@@ -252,15 +253,8 @@ if (isProd) {
     next();
   });
   app.use(express.static(env.clientDist));
-  app.use((req, res) => {
-    // A file of the build that is not here (an old page asking for a part of its own, older build)
-    // is "not found", never the app's page: the page then knows to load again (PrivacyNotice.tsx).
-    if (req.method === "GET" && !req.path.startsWith("/api") && !req.path.startsWith("/assets/")) {
-      res.sendFile(join(env.clientDist, "index.html"));
-    } else {
-      res.status(404).json({ error: "not found" });
-    }
-  });
+  // Missing build assets and association files must never receive the app's HTML shell.
+  app.use(clientFallback(join(env.clientDist, "index.html")));
 }
 
 // Under a sub-path (BASE_PATH=/termtrail) the whole app is mounted there: every route

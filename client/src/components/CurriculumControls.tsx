@@ -101,7 +101,7 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
     }).catch(() => { if (active) setCourseNames({}); });
     return () => { active = false; };
   }, [view.programme.id, view.trackId, view.selections]);
-  const name = (item: { name_th: string; name_en: string | null }) => lang === "en" && item.name_en ? item.name_en : item.name_th;
+  const name = (item: { name_th: string; name_en: string | null }) => lang === "en" && item.name_en ? item.name_en : item.name_th || item.name_en || "";
   async function save(change: Partial<Pick<CurriculumView, "trackId" | "selections" | "approvals" | "preferences">>) {
     if (busy || disabled || !current.cohortSupported) return;
     setBusy(true); onBusyChange?.(true); setError(false);

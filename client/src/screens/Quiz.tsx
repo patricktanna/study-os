@@ -167,7 +167,7 @@ function Setup({
 
   const courses = useMemo(() => {
     const map = new Map<string, string>();
-    for (const n of notes ?? []) if (n.course_code) map.set(n.course_code, n.course_name ?? n.course_code);
+    for (const n of notes ?? []) if (n.course_code) map.set(n.course_code, n.course_name || n.course_name_en || n.course_code);
     return [...map.entries()];
   }, [notes]);
 
@@ -250,7 +250,7 @@ function Setup({
             <option value="">{t("quiz.selectNote")}</option>
             {(notes ?? []).map((n) => (
               <option key={n.id} value={n.id}>
-                {n.title || n.course_name || `#${n.id}`}
+                {n.title || n.course_name || n.course_name_en || `#${n.id}`}
               </option>
             ))}
           </select>
@@ -282,7 +282,7 @@ function Setup({
             >
               <option value="">{t("quiz.selectCourse")}</option>
               {allCourses.map((c) => (
-                <option key={c.code} value={c.code}>{c.code} {c.name_th}</option>
+                <option key={c.code} value={c.code}>{c.code} {c.name_th || c.name_en}</option>
               ))}
             </select>
             {chapters.length > 0 && (
@@ -492,11 +492,13 @@ function Runner({
               <span className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>{t("quiz.modelAnswer")}: </span>
               <span style={{ color: "var(--text-primary)" }}>{result.modelAnswer}</span>
             </div>
-            {result.explanation && (
+            {result.explanation?.trim() ? (
               <div className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "var(--accent-light)" }}>
                 <span className="text-xs font-medium" style={{ color: "var(--accent-text)" }}>{t("quiz.explanation")}: </span>
                 <span style={{ color: "var(--text-primary)" }}>{result.explanation}</span>
               </div>
+            ) : q.type === "mcq" && (
+              <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("quiz.explanationUnavailable")}</p>
             )}
             {result.sourceRef && (
               <div className="text-xs" style={{ color: "var(--text-tertiary)" }}>

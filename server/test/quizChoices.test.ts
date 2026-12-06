@@ -21,10 +21,20 @@ import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 
 const question = { topic: "Capital", question: "What is Thailand’s capital?", type: "mcq" as const,
-  choices: ["Bangkok", "Chiang Mai", "Phuket", "Khon Kaen"], model_answer: "Bangkok" };
+  choices: ["Bangkok", "Chiang Mai", "Phuket", "Khon Kaen"], model_answer: "Bangkok", explanation: "The supplied note identifies Bangkok as Thailand’s capital." };
 const raw = (overrides: Record<string, unknown>) => JSON.stringify({ questions: [{ ...question, ...overrides }] });
 
 describe("note and material MCQ integrity", () => {
+  it.each([undefined, "", "   "])("rejects a new MCQ without a model-supplied explanation: %j", explanation => {
+    expect(() => parseQuestions(raw({ explanation }))).toThrow(/explanation/);
+  });
+  it("retries a missing explanation without inventing one or changing short-answer generation", async () => {
+    const call = vi.fn().mockResolvedValueOnce({ text: raw({ explanation: undefined }), usage: {} })
+      .mockResolvedValueOnce({ text: raw({ explanation: `  ${question.explanation}  ` }), usage: {} });
+    expect((await generateQuestions(call)).questions[0].explanation).toBe(question.explanation);
+    expect(call).toHaveBeenCalledTimes(2);
+    expect(parseQuestions(raw({ type: "short", choices: [], explanation: undefined })).questions[0].explanation).toBeUndefined();
+  });
   it("accepts harmless surrounding whitespace and preserves an exact answer after trimming", () => {
     const parsed = parseQuestions(raw({ choices: [" Bangkok ", "Chiang Mai", "Phuket", "Khon Kaen"], model_answer: "\nBangkok\t" })).questions[0];
     expect(parsed.model_answer).toBe("Bangkok");
@@ -125,6 +135,26 @@ describe("generated quiz routes keep the answer on the server until submission",
     const response = await fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     return { status: response.status, body: await response.json() as any };
   };
+  it.each(["note", "course", "material"].flatMap(source => [undefined, "", "   "].map(explanation => ({ source, explanation }))))(
+    "does not save any $source MCQs when an explanation remains missing: $explanation", async ({ source, explanation }) => {
+      model.questions = [{ ...question }, { ...question, question: "Another synthetic question?", explanation }];
+      const before = db.prepare("SELECT count(*) AS n FROM questions").get();
+      const response = source === "material"
+        ? await post("/quiz/generate-from-material", { course_code: "ACC1101", type: "mcq" })
+        : await post("/quiz/generate", source === "note" ? { source, note_id: noteId } : { source, course_code: "ACC1101" });
+      expect(response.status).toBe(502);
+      expect(db.prepare("SELECT count(*) AS n FROM questions").get()).toEqual(before);
+      expect(response.body).not.toHaveProperty("questions");
+    },
+  );
+  it("keeps historical MCQs usable without manufacturing missing explanations", async () => {
+    const id = Number(db.prepare("INSERT INTO questions(user_id,note_id,course_code,question,model_answer,type,choices_json,explanation_th) VALUES (?,?,'ACC1101',?,?, 'mcq',?,NULL)")
+      .run(user, noteId, question.question, question.model_answer, JSON.stringify(question.choices)).lastInsertRowid);
+    const response = await post("/quiz/answer", { question_id: id, my_answer: "Phuket" });
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ score: 0, modelAnswer: "Bangkok", explanation: null });
+    expect(db.prepare("SELECT explanation_th FROM questions WHERE id=?").get(id)).toEqual({ explanation_th: null });
+  });
   it.each(["note", "course", "material"])("shuffles and persists %s questions with correct hidden grading", async source => {
     model.questions = [{ ...question, choices: [" Bangkok ", ...question.choices.slice(1)], model_answer: " Bangkok ", explanation: "Explanation revealed after submission.", source_page: 1 }];
     const generated = source === "material"

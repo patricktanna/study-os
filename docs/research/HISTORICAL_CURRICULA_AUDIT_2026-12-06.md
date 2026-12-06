@@ -1,6 +1,6 @@
 # Historical curriculum and course-history audit — 6 December 2026
 
-All 57 published programmes have source-backed coverage for admission years 2565–2569. Of the 285 programme/year combinations, 283 cover the whole year; two revised Education programmes begin at **term 2/2567**. Their term 1/2567 graduation rules remain unverified. Their current courses, timetables, exams and saved history remain usable.
+All 57 published programmes have source-backed coverage for admission years 2565–2569. Of the 285 programme/year combinations, 283 cover the whole year; two revised Education programmes begin at **term 2/2567**. Term 1/2567 is not enabled: the original handbook explicitly closed those intakes, before the later term-2 addendum reopened them. Their current courses, timetables, exams and saved history remain usable.
 
 ## Validation
 
@@ -26,7 +26,9 @@ The planner consumes all seven imported central offering terms: 1/2567,2/2567,S/
 
 Biology 2565 is a separate, verified difference: the original prerequisite for CMS3507 requires CMS2207 **and** CMS2208 and CMS3501. Its required preparatory chain already uses the six free-elective credits, leaving the one-creditCMS2207 laboratory outside the135-credit degree allocation. Later cohorts use the revised alternative-laboratory rule. The original requirement is preserved, rather than trimming a necessary prerequisite to make the displayed study-credit sum135.
 
-The term-2 boundary comes from the [official 2/2567 supplementary handbook](https://www.ru.ac.th/th/Center_study_plan/19/1730781984_nsertV3-2-67.pdf.pdf), which explicitly opens the Health/Physical and Industrial/Agriculture programmes from that intake.
+The term-2 boundary is explicit in two official documents. The [main 2567 Education admission handbook](https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf), **PDF page 25 / printed page 252**, lists both สุขศึกษาและพลศึกษา and เทคโนโลยีอุตสาหกรรมและเกษตรศึกษา with “ไม่เปิดปี 2567”. The later [official 2/2567 supplementary handbook](https://www.ru.ac.th/th/Center_study_plan/19/1730781984_nsertV3-2-67.pdf.pdf), **page 16**, opens these two programmes for term 2/2567; pages 18–22 and 25–28 provide the revised 2567 requirements of 151 and 152 credits. This does not establish an old-curriculum intake in term 1/2567. The main PDF was visually checked, with SHA-256 `465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229` recorded in the [source evidence](education-term2-2567-evidence.json).
+
+Existing entrants from **2565 and 2566 are already covered by their full 2562-revision curricula**: Health/Physical Education is 160 credits and Industrial Technology/Agricultural Education is 157 credits. Those older students keep their original requirements; an admission-year closure does not remove their support. No official exception admitting new term-1/2567 students under that older revision has been verified.
 
 ## Programme coverage
 

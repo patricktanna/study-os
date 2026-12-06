@@ -141,7 +141,7 @@ function Flashcard({ card, onRate }: { card: DueCard; onRate: (confidence: numbe
         >
           <div className="text-xs mb-3 flex justify-between gap-2" style={{ color: "var(--text-tertiary)" }}>
             <span>
-              {card.course_name ? (
+              {card.course_name || card.course_name_en ? (
                 <CourseTitle
                   inline
                   code={card.course_code}

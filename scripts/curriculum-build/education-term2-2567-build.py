@@ -68,7 +68,18 @@ for pid, page_map, chapter in [
         'uniquePublishedCourseCodes':len(add_codes),'allPublishedCodesExactlyMatchDefinition':True,
         'differenceFrom2568':'HED3505 is explicitly present in the 2567 required list; 2568 omits its row but includes it in the recommended plan. All requirements/quotas/course credits are otherwise identical.' if expected_extra else 'All degree requirements, course codes, credits, pools and plan placements are identical; only wording/typesetting corrections differ.',
         'visualChecks':'Addendum pages 16,20,26–28 visually inspected: admission scope, explicit health required course, Industrial professional/major rows, elective footnote. Corequisite HED3701/HED3702 preserved.',
-        'source':source([4,16]+sorted(set(page_map.values())))})
+        'source':source([4,16]+sorted(set(page_map.values()))),
+        'mainHandbookAdmissionEvidence': {
+            'url':MAIN_URL, 'pdfPage':25, 'printedPage':252,
+            'sha256':'465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229',
+            'visuallyVerified':True,
+            'finding':'The main 2567 admission handbook explicitly marks both programmes as not open in 2567. This is affirmative intake evidence, not a conclusion drawn from an absent chapter. The subsequent official term-2/2567 addendum reopens them under the revised 2567 curricula.',
+            'decision':'Do not apply the older 2562 curriculum to a new term-1/2567 entrant. No official term-1 admission exception has been established.',
+            'text_th':'สาขาวิชาสุขศึกษาและพลศึกษา (ไม่เปิดปี 2567)' if pid.endswith('health-physical') else 'สาขาวิชาเทคโนโลยีอุตสาหกรรมและเกษตรศึกษา (ไม่เปิดปี 2567)',
+        },
+        'earlierEntrants': {'entryYears':[2565,2566], 'curriculumYear':2562,
+            'totalCredits':160 if pid.endswith('health-physical') else 157, 'alreadyEnabled':True,
+            'note':'Students admitted in 2565/2566 keep their complete original requirements; the 2567 intake closure does not remove their curriculum support.'}})
 (ROOT/'docs/research/education-term2-2567-variants.json').write_text(json.dumps(variants,ensure_ascii=False,indent=2)+'\n')
 (ROOT/'docs/research/education-term2-2567-evidence.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n')
 print('Wrote 2 verified term-2/2567 variants; all published course codes match.')

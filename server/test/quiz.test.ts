@@ -15,7 +15,7 @@ const usage = { input_tokens: 5, output_tokens: 5 };
 const QUESTIONS_JSON = JSON.stringify({
   questions: [
     { topic: "บทนำ", question: "จิตวิทยาคืออะไร", type: "short", choices: [], model_answer: "การศึกษาพฤติกรรมและจิตใจ" },
-    { topic: "บทนำ", question: "ข้อใดถูก", type: "mcq", choices: ["ก", "ข", "ค", "ง"], model_answer: "ก" },
+    { topic: "บทนำ", question: "ข้อใดถูก", type: "mcq", choices: ["ก", "ข", "ค", "ง"], model_answer: "ก", explanation: "ตัวอย่างเนื้อหากำหนดให้ ก เป็นคำตอบที่ถูกค่ะ" },
   ],
 });
 

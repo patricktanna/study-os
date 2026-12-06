@@ -36,6 +36,26 @@
         22
       ],
       "note": "Official term-2/2567 admission addendum; PDF pages. SHA-256 7e2b5a55d92d37fa4921287d3669d5875a79f0c5348476f79cbac334cc25d434. "
+    },
+    "mainHandbookAdmissionEvidence": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "pdfPage": 25,
+      "printedPage": 252,
+      "sha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "visuallyVerified": true,
+      "finding": "The main 2567 admission handbook explicitly marks both programmes as not open in 2567. This is affirmative intake evidence, not a conclusion drawn from an absent chapter. The subsequent official term-2/2567 addendum reopens them under the revised 2567 curricula.",
+      "decision": "Do not apply the older 2562 curriculum to a new term-1/2567 entrant. No official term-1 admission exception has been established.",
+      "text_th": "สาขาวิชาสุขศึกษาและพลศึกษา (ไม่เปิดปี 2567)"
+    },
+    "earlierEntrants": {
+      "entryYears": [
+        2565,
+        2566
+      ],
+      "curriculumYear": 2562,
+      "totalCredits": 160,
+      "alreadyEnabled": true,
+      "note": "Students admitted in 2565/2566 keep their complete original requirements; the 2567 intake closure does not remove their curriculum support."
     }
   },
   {
@@ -75,6 +95,26 @@
         28
       ],
       "note": "Official term-2/2567 admission addendum; PDF pages. SHA-256 7e2b5a55d92d37fa4921287d3669d5875a79f0c5348476f79cbac334cc25d434. "
+    },
+    "mainHandbookAdmissionEvidence": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "pdfPage": 25,
+      "printedPage": 252,
+      "sha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "visuallyVerified": true,
+      "finding": "The main 2567 admission handbook explicitly marks both programmes as not open in 2567. This is affirmative intake evidence, not a conclusion drawn from an absent chapter. The subsequent official term-2/2567 addendum reopens them under the revised 2567 curricula.",
+      "decision": "Do not apply the older 2562 curriculum to a new term-1/2567 entrant. No official term-1 admission exception has been established.",
+      "text_th": "สาขาวิชาเทคโนโลยีอุตสาหกรรมและเกษตรศึกษา (ไม่เปิดปี 2567)"
+    },
+    "earlierEntrants": {
+      "entryYears": [
+        2565,
+        2566
+      ],
+      "curriculumYear": 2562,
+      "totalCredits": 157,
+      "alreadyEnabled": true,
+      "note": "Students admitted in 2565/2566 keep their complete original requirements; the 2567 intake closure does not remove their curriculum support."
     }
   }
 ]

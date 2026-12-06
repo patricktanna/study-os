@@ -305,7 +305,7 @@ export function createFlashcardsRouter(db: DB): Router {
     const weakTopics = db
       .prepare(
         `SELECT cm.course_code, cm.topic, cm.mastery_score, cm.total_attempts, cm.correct_attempts,
-                ch.name AS chapter_name, c.name_th AS course_name
+                ch.name AS chapter_name, COALESCE(NULLIF(c.name_th,''),c.name_en) AS course_name
          FROM chapter_mastery cm
          LEFT JOIN chapters ch ON ch.id = cm.chapter_id
          JOIN courses c ON c.code = cm.course_code

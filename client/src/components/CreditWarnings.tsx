@@ -9,12 +9,12 @@ export function ChoiceQuotaWarnings({ groups, selected, courses }: { groups: Cho
   const { t, lang } = useT();
   const warnings = choiceQuotaWarnings(groups, selected);
   if (!warnings.length) return null;
-  const names = new Map(courses.map(course => [course.code, lang === 'en' && course.name_en ? course.name_en : course.name_th]));
+  const names = new Map(courses.map(course => [course.code, lang === 'en' && course.name_en ? course.name_en : (course.name_th || course.name_en)]));
   const courseList = (codes: string[]) => codes.map(code => `${code}${names.has(code) ? ` ${names.get(code)}` : ''}`).join(' · ');
   return <div data-choice-quota-warning role="status" aria-live="polite" className="mb-3 rounded-xl border p-3 space-y-2 overflow-y-auto" style={{ ...warningStyle, maxHeight: 'min(15rem, 30dvh)' }}>
     <p className="text-sm font-semibold" style={{ color: 'var(--amber-text)' }}>{t('tc.choiceQuotaTitle')}</p>
     {warnings.map(group => <div key={group.id} data-choice-group={group.id} className="text-xs space-y-1">
-      <p className="font-semibold">{lang === 'en' && group.name_en ? group.name_en : group.name_th}</p>
+      <p className="font-semibold">{lang === 'en' && group.name_en ? group.name_en : (group.name_th || group.name_en)}</p>
       <p>{t(group.maxCourses === 1 ? group.limitCredits == null ? 'tc.choiceQuotaOne' : group.limitCredits === 1 ? 'tc.choiceQuotaOneCredit' : 'tc.choiceQuotaOneCredits' : group.limitCredits == null ? 'tc.choiceQuotaCount' : 'tc.choiceQuotaCredits', { n: group.maxCourses, credits: group.limitCredits ?? 0 })}</p>
       {group.alreadyPassedCodes.length > 0 && <p>{t('tc.choiceQuotaPassed', { courses: courseList(group.alreadyPassedCodes) })}</p>}
       <p>{t('tc.choiceQuotaSelected', { courses: courseList(group.selectedCodes) })}</p>
@@ -28,7 +28,7 @@ export function CreditAllocationNotice({ allocation, phase, courses }: { allocat
   if (!allocation || allocation[phase].excess <= 0) return null;
   const credits = allocation[phase];
   const excess = allocation.excess.filter(row => row.phase === phase && row.credits > 0);
-  const names = new Map(courses.map(course => [course.code, lang === 'en' && course.name_en ? course.name_en : course.name_th]));
+  const names = new Map(courses.map(course => [course.code, lang === 'en' && course.name_en ? course.name_en : (course.name_th || course.name_en)]));
   return <div data-credit-excess={phase} className="mt-3 rounded-xl border p-3 text-sm space-y-2" style={warningStyle}>
     <p className="font-semibold" style={{ color: 'var(--amber-text)' }}>{t(phase === 'current' ? 'trail.currentCreditExcess' : 'trail.passedCreditExcess', { registered: Math.max(0, credits.registered), applied: Math.max(0, credits.applied), excess: Math.max(0, credits.excess) })}</p>
     <p className="text-xs">{t(phase === 'current' ? 'trail.currentCreditExcessHint' : 'trail.passedCreditExcessHint')}</p>

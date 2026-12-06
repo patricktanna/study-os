@@ -8,7 +8,6 @@ Use the email and password supplied in this submission's Sign-In Information fie
 4. The privacy notice starts in Thai independently of the app language. Tap its "ไทย" button to read it in English, then "I've read this, continue".
 5. The review account has a Marketing programme, three current courses and three clearly labelled synthetic lecture notes. Open Notes for sample summaries and Review for sample questions. Settings and the course picker can be changed normally.
 The review account can be deleted in Settings > Delete account. Signing in again with the supplied credentials creates fresh sample data. It never exposes another student's data or the restricted shared lecture collection.
-Google and Apple sign-in also work with your own accounts for this submitted release.
 
 SIGN IN WITH APPLE
 The Apple button uses the system Apple ID sheet. The app requests email, not name, and supports Hide My Email. Account deletion requests token revocation through Apple's REST API.

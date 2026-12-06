@@ -32,7 +32,15 @@ describe("the privacy notice in the app", () => {
     expect(app).toMatch(/const noticeDue = \(u: User\) => u\.notice_ok === 0;/); // an older server (no notice_ok) never shows it
   });
   it("a missing file of the build is 'not found', never the app's page", () => {
-    expect(read("server/src/index.ts")).toMatch(/!req\.path\.startsWith\("\/api"\) && !req\.path\.startsWith\("\/assets\/"\)/);
+    const server = read("server/src/index.ts");
+    expect(server).toContain('import { clientFallback } from "./clientFallback.js";');
+    expect(server).toContain('app.use(clientFallback(join(env.clientDist, "index.html")));');
+    const fallback = read("server/src/clientFallback.ts");
+    expect(fallback).toMatch(/!association && !req\.path\.startsWith\("\/api"\) && !req\.path\.startsWith\("\/assets\/"\)/);
+    expect(fallback).toContain('req.path.startsWith("/.well-known/")');
+    expect(fallback).toContain('res.status(404).json({ error: "not found" });');
+    // clientFallback.test.ts exercises these responses through HTTP, including association
+    // files and sub-path hosting. Keep this wiring assertion so production uses that handler.
   });
   it("links in the legal texts have a 44 px touch area", () => {
     expect(read("client/src/components/LegalDoc.tsx")).toMatch(/const linkClass = "[^"]*\btap-area\b[^"]*";/);

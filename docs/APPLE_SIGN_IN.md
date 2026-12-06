@@ -20,6 +20,8 @@ the repository. Settings are typed at `deploy/set-env.sh`'s hidden prompt on the
 
 ## Activation agreed on 6 December 2026
 
+**Setup completed later on 6 December:** the owner reconfirmed the 7 December date and approved creation of the dedicated Sign in with Apple key. The key is installed privately on the production host, both native and web client credentials pass Apple's non-user provider check, and the native App ID, Services ID, domain and callback were checked in Apple Developer. `termtrail.com` and `hello@termtrail.com` are registered for Private Email Relay with green SPF checks. Reviewer credentials and instructions are saved in App Store Connect; Google Play still blocks app creation while identity verification is pending. Real-phone Apple/relay/deletion and production report-receipt tests remain for activation. Details: `docs/research/FULL_FIX_LIST_2026-12-06.md`.
+
 The owner chose **7 December**, keeping the published initial policy date. Production can stage
 `STORE_FEATURES_FROM=2026-12-07`; Apple sign-in, reviewer login and AI reports remain off until
 midnight Bangkok (6 December, 17:00 UTC), then their configured features activate without a restart.

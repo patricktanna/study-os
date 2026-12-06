@@ -111,7 +111,7 @@ export function gradesFor(db: DB, userId: string) {
     if (notPassed.has(p.requires_code)) blockedMap.set(p.course_code, [...(blockedMap.get(p.course_code) ?? []), p.requires_code]);
   }
   const blocked = [...blockedMap].map(([course_code, dueTo]) => ({
-    course_code, name_th: (names.get(course_code) as { name_th: string } | undefined)?.name_th ?? course_code, dueTo,
+    course_code, ...(names.get(course_code) as { name_th: string; name_en: string | null } | undefined ?? { name_th: course_code, name_en: null }), dueTo,
   }));
 
   return { terms, before, blocked, gpa: calculateGpa(passedWithGrades(results), scale), gradeScale: scale };

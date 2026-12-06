@@ -11,8 +11,9 @@ import { myExams } from "./myExams.js";
 import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
 import { campusOf, curriculumState, offeringTable, validateRegistration } from "./curriculum/service.js";
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
-import { lectureStatus } from "./termSchedule.js";
+import { lectureStatus, noScheduledLectures } from "./termSchedule.js";
 import { courseChoiceGroups } from "./courseChoices.js";
+import { offeringWarnings } from "./offeringWarnings.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
 const TZ = "Asia/Bangkok";
@@ -402,6 +403,8 @@ export function createApiRouter(db: DB): Router {
     const term = currentTermId(db);
     if (!hasCatalog(db, userId)) return res.json({ term, chosen: [], options: [] });
     const campus = campusOf(db, userId);
+    const registrationProfile = db.prepare('SELECT entry_year,program_id FROM user_profiles WHERE user_id=?').get(userId) as { entry_year: string | null; program_id: string | null } | undefined;
+    const warnings = (note?: string | null) => offeringWarnings(note, registrationProfile?.entry_year, registrationProfile?.program_id);
     const state = curriculumState(db, userId);
     if (state?.cohortSupported && !state.track) {
       return res.json({ term, campus, chosen: termCourses(db,userId,term), options: [], groups: [],
@@ -418,17 +421,21 @@ export function createApiRouter(db: DB): Router {
       const chosen = termCourses(db, userId, term);
       const table = offeringTable(campus);
       const status = lectureStatus(db, term, campus);
-      const options = db.prepare(`SELECT c.code, c.name_th, c.name_en, c.category, c.credits,
+      const options = db.prepare(`SELECT c.code, c.name_th, c.name_en, c.category, c.credits, c.catalogue_only,
         o.notes AS note, COALESCE(o.sessions, '[]') AS sessions, o.course_code AS offered_code,
         (SELECT GROUP_CONCAT(json_extract(s.value, '$.weekday') || ' ' || json_extract(s.value, '$.start') || '-' || json_extract(s.value, '$.end') || '|' || COALESCE(json_extract(s.value, '$.kind'), ''), ';')
          FROM json_each(o.sessions) s WHERE json_extract(s.value, '$.weekday') IS NOT NULL AND json_extract(s.value, '$.start') IS NOT NULL AND json_extract(s.value, '$.end') IS NOT NULL) AS classes
         FROM courses c LEFT JOIN ${table} o ON c.code = o.course_code AND o.term_id = ?
         WHERE o.course_code IS NOT NULL OR c.code IN (SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ?)
-        ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null }[];
+        ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null; catalogue_only: number }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
-      return res.json({ term, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
+      // Current registrar offerings remain selectable even without degree-pool evidence.
+      // Do not broaden the curriculum catalogue or relabel these as free electives.
+      return res.json({ term, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => ({ ...o,
+        registration_warnings: warnings((o as { note?: string | null }).note),
         ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
         ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
+        ...(catalogue && !byCode.has(o.code) && catalogue_only === 1 && offered_code ? { degree_eligibility: 'unverified' } : {}),
         ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
         ...(!offered_code ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),
         offering_status: offered_code ? "listed" : "not_listed",
@@ -441,7 +448,8 @@ export function createApiRouter(db: DB): Router {
         `SELECT c.code, c.name_th, c.name_en, c.credits, COALESCE(pc.category, c.category) AS category,
                 (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
                    FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = @term) AS classes,
-                (SELECT o.notes FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS note
+                (SELECT o.notes FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS note,
+                (SELECT o.sessions FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS offering_sessions
          FROM courses c
          LEFT JOIN program_courses pc ON pc.course_code = c.code
               AND pc.program_id = (SELECT program_id FROM user_profiles WHERE user_id = @user)
@@ -451,11 +459,11 @@ export function createApiRouter(db: DB): Router {
            ${mine.sql.replace("?", "@program")}
          ORDER BY c.code`,
       )
-      .all({ term, user: userId, program: mine.params[0] ?? null }) as { code: string }[];
+      .all({ term, user: userId, program: mine.params[0] ?? null }) as { code: string; classes: string | null; offering_sessions: string | null }[];
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
-    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map((o) => ({ ...o, ...exams[o.code] })), windows: termExamWindows(db, term, campus) });
+    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, ...o }) => ({ ...o, ...exams[o.code], class_status: o.classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) })), windows: termExamWindows(db, term, campus) });
   });
 
   // Replace the student's courses for the current term. Placeholders in the plan are kept.
@@ -490,7 +498,8 @@ export function createApiRouter(db: DB): Router {
   router.get("/schedule/week", (req, res) => {
     const term = currentTermId(db);
     // `chosen` lets the screen tell "pick your courses first" from "no class this week".
-    res.json({ term, campus: campusOf(db, req.user!.id), lectureStatus: lectureStatus(db, term, campusOf(db, req.user!.id)), classes: weekClasses(db, term, req.user!.id), chosen: termCourses(db, req.user!.id, term).length > 0 });
+    const campus = campusOf(db, req.user!.id);
+    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), classes: weekClasses(db, term, req.user!.id), noScheduledLectures: noScheduledLectures(db, req.user!.id, term, campus), chosen: termCourses(db, req.user!.id, term).length > 0 });
   });
 
   router.get("/calendar", (req, res) => {

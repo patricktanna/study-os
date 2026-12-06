@@ -5,6 +5,17 @@ import { getJSON, type WeekData, type ClassSession } from "../api.ts";
 import { weekdayName } from "../format.ts";
 import ClassRows from "../components/ClassRows.tsx";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { CourseTitle } from "../components/CourseTitle.tsx";
+
+export function NoScheduledLectures({ courses }: { courses: NonNullable<WeekData['noScheduledLectures']> }) {
+  const { t } = useT();
+  if (!courses.length) return null;
+  return <section className="span-all"><Card>
+    <h2 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{t('week.noScheduledLecture')}</h2>
+    <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t('week.noScheduledLectureHint')}</p>
+    <ul className="space-y-3 mt-3">{courses.map(course => <li key={course.course_code}><CourseTitle code={course.course_code} name_th={course.name_th} name_en={course.name_en} /></li>)}</ul>
+  </Card></section>;
+}
 
 export default function Week() {
   const { t, lang } = useT();
@@ -34,7 +45,7 @@ export default function Week() {
     <div className="wide-grid space-y-4">
       <h1 className="span-all text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("week.title")}</h1>
 
-      {days.length === 0 ? (
+      {days.length === 0 && !data.noScheduledLectures?.length ? (
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t(data.chosen === false ? "week.chooseFirst" : "week.empty")}</p>
       ) : (
         days.map((wd) => (
@@ -44,6 +55,7 @@ export default function Week() {
           </Card>
         ))
       )}
+      <NoScheduledLectures courses={data.noScheduledLectures ?? []} />
     </div>
   );
 }

@@ -25,11 +25,13 @@ import Icon from "./Icon.tsx";
 import { CourseChip } from "./CourseTitle.tsx";
 import { ConfirmDialog, isTopDialog } from "./ui.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
+import { inNativeApp } from "../native.ts";
 
-/** A link to one of the university's own pages (ruLinks.ts): opens outside the app. */
+/** Native main-frame navigation invokes Capacitor's external-browser handler, including HTTP.
+ * Ordinary browsers keep the student's page open and launch RU in a new tab. */
 export function RuLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="tap-area inline-flex items-center gap-1 text-sm underline-offset-2 hover:underline" style={{ color: "var(--accent-text)" }}>
+    <a href={href} target={inNativeApp() ? "_self" : "_blank"} rel="noopener noreferrer" className="tap-area inline-flex items-center gap-1 text-sm underline-offset-2 hover:underline" style={{ color: "var(--accent-text)" }}>
       {children} <span aria-hidden="true">↗</span>
     </a>
   );
@@ -253,7 +255,7 @@ function EtestingBookings({ courses, canBook }: { courses: FitCourse[]; canBook:
   // Not registered yet (the picker, or the trail before any tick): one line on where to record later.
   if (!canBook) return <p className="text-xs">{t("et.notYet")}</p>;
   if (!data) return null;
-  const nameOf = (c: FitCourse) => (lang === "en" && c.name_en ? c.name_en : c.name_th);
+  const nameOf = (c: FitCourse) => (lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en));
   // "Sat 16 Jan 2027": the weekday matters, since period 4 is weekends only.
   const dayLabel = (iso: string) => `${t(`fit.dow${new Date(`${iso}T00:00:00Z`).getUTCDay() || 7}`)} ${formatDate(iso, lang)}`;
   const days = data.days[form.centre];
@@ -493,7 +495,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
   // Her own events on those days too (work shifts entered as events): a final in one is as stuck.
   const finalsOwn = useCommitments(finalsDates);
   const finalClashes = useMemo(() => (finalsDates.length ? finalsInBusyTime(exams, (d) => [...ownBusy(finalsOwn?.[d]), ...(finalsBusy.byDay[d] ?? [])]) : []), [exams, finalsDates, finalsOwn, finalsBusy.byDay]);
-  const nameOf = (code: string) => { const c = courses.find((x) => x.code === code); return c ? (lang === "en" && c.name_en ? c.name_en : c.name_th) : code; };
+  const nameOf = (code: string) => { const c = courses.find((x) => x.code === code); return c ? (lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)) : code; };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && isTopDialog(sheet.current)) onClose(); };
@@ -513,7 +515,7 @@ export default function TermPreview({ courses, windows, onClose, canBook = false
       // A course taught in sections: each section drawn, named, so she can see which suits her.
       ...d.choices.map((m): CalEvent => {
         const c = courses.find((x) => x.code === m.code)!;
-        return { type: "class", course_code: m.code, name_th: `${c.name_th} · ${m.kind}`, name_en: c.name_en ? `${c.name_en} · ${m.kind}` : null, start_time: m.start, end_time: m.end };
+        return { type: "class", course_code: m.code, name_th: c.name_th ? `${c.name_th} · ${m.kind}` : '', name_en: c.name_en ? `${c.name_en} · ${m.kind}` : null, start_time: m.start, end_time: m.end };
       }),
       ...d.commitments.map((c): CalEvent => ({ type: c.kind === "event" || c.kind === "busy" ? "event" : "reminder", course_code: "", name_th: c.title, name_en: null, start_time: c.time ?? undefined, end_time: c.end_time ?? undefined })),
     ];

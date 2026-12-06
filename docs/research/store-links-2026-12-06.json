@@ -1,0 +1,65 @@
+{
+  "checkedAt": "2026-12-06",
+  "scope": "Store readiness A4/A5/A6; public links and native web associations only. No student database, passwords or sign-in sessions used.",
+  "nativeAssociations": {
+    "androidApplicationId": "com.patrick.termtrail",
+    "iosBundleId": "com.patrick.termtrail",
+    "returnUrl": "com.patrick.termtrail://signin?code=<one-time-code>",
+    "androidAppLinksConfigured": false,
+    "iosAssociatedDomainsConfigured": false,
+    "evidence": [
+      "native/capacitor.config.json",
+      "native/android/app/src/main/AndroidManifest.xml",
+      "native/ios/App/App/App.entitlements",
+      "native/ios/App/App/AppSignIn.swift",
+      "server/src/appSignIn.ts"
+    ],
+    "finding": "HTTPS OAuth provider callbacks terminate at the server; the native return uses the application custom scheme. No assetlinks.json or apple-app-site-association declaration is required by the configured capabilities.",
+    "fix": "Missing /.well-known and root apple-app-site-association requests return a non-cached 404 instead of SPA HTML; the offline navigation fallback excludes those paths too."
+  },
+  "links": [
+    {
+      "name": "Registrar",
+      "httpUrl": "http://www.regis.ru.ac.th/",
+      "httpStatus": 200,
+      "httpContentType": "text/html; charset=utf-8",
+      "httpsUrl": "https://www.regis.ru.ac.th/",
+      "httpsResult": "Web tool unavailable; curl TLS handshake failed (SSL_ERROR_SYSCALL, certificate verification not disabled).",
+      "action": "Retain working official HTTP URL; native top-level navigation leaves the WebView for the external browser."
+    },
+    {
+      "name": "Registration guide",
+      "httpUrl": "http://www.regis.ru.ac.th/document/20231206_AppRegisManual.pdf",
+      "httpStatus": 200,
+      "httpContentType": "application/pdf",
+      "httpsUrl": "https://www.regis.ru.ac.th/document/20231206_AppRegisManual.pdf",
+      "httpsResult": "Web tool unavailable; curl TLS handshake failed (SSL_ERROR_SYSCALL, certificate verification not disabled).",
+      "action": "Retain working official HTTP URL; native top-level navigation leaves the WebView for the external browser."
+    },
+    {
+      "name": "Individual exam timetable",
+      "oldUrl": "http://e-service.ru.ac.th/search/index.php",
+      "observedRedirectDestination": "https://beta-e-service.ru.ac.th/",
+      "finalStatus": 200,
+      "directHttpsStatus": 200,
+      "action": "Use the verified HTTPS redirect destination directly in the app and calendar feeds."
+    }
+  ],
+  "externalBrowserCodeEvidence": {
+    "ios": "Installed Capacitor WebViewDelegationHandler.swift cancels external top-level navigation and calls UIApplication.shared.open; no allowNavigation override is configured.",
+    "android": "Installed Capacitor BridgeWebViewClient delegates to Bridge.launchIntent, which starts ACTION_VIEW for external hosts; no allowNavigation override is configured.",
+    "change": "RuLink uses target=_self in native shells to invoke that top-level handler, and target=_blank in normal browsers. No webview cleartext exception, proxy, password collection or embedded RU site is added.",
+    "limitation": "This check validates code and isolated UI rendering. A physical-phone tap test is not claimed."
+  },
+  "stores": {
+    "apple": {
+      "checkedUrl": "https://apps.apple.com/th/app/id6835044878",
+      "status": 404
+    },
+    "google": {
+      "checkedUrl": "https://play.google.com/store/apps/details?id=com.patrick.termtrail&hl=th&gl=TH",
+      "status": 404
+    },
+    "action": "Both store URL constants remain null; the existing two Coming soon badges and shared release-timing caption remain unchanged. No unapproved public listing link is published."
+  }
+}

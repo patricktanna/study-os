@@ -101,8 +101,6 @@ DESIGN["POL2106"] = "Introduction to political philosophy. The lecturer names th
 CHOICES = {"POL1101": 5, "POL2106": 5}
 # Exam length in minutes where it is not 150: POL2106 lecture 1 03:46 ("เวลาสอบสองชั่วโมง").
 DURATIONS = {"POL2106": 120}
-LABEL = re.compile(r"^(?:[กขคงจ][.)]|[A-E][.)]|[1-5][.)]\s)")
-GIVEAWAY = re.compile(r"^(?:ถูกทุกข้อ|ไม่มีข้อใดถูก|ถูกทั้งข้อ|all of the above|none of the above)$", re.IGNORECASE)
 
 
 def choices(code):
@@ -110,15 +108,8 @@ def choices(code):
 
 
 def options_ok(options, n=4):
-    """bank.options_ok, which is fixed at four choices, for n choices."""
-    if n == 4:
-        return bank.options_ok(options)
-    if not isinstance(options, list) or len(options) != n:
-        raise ValueError(f"need {n} distinct answer options")
-    if len({re.sub(r"\s+", " ", bank.plain(o, 1, 600)).casefold() for o in options}) != n:
-        raise ValueError(f"need {n} distinct answer options")
-    if any(LABEL.match(o) or GIVEAWAY.search(o) for o in options):
-        raise ValueError("option label or giveaway answer")
+    """Use the same authoring guard for four- and five-choice mock papers."""
+    return bank.options_ok(options, n)
 
 
 def adapt(text, n):
@@ -227,6 +218,7 @@ def context(src):
 def question_from_raw(form, src, raw, slot):
     st = bank.plain(raw["stem"], 10, 1200)
     exp = bank.plain(raw["explanation"], 10, 1400)
+    bank.question_text_ok(st, exp)
     concept = bank.plain(raw["concept"], 2, 220)
     n = choices(src["course_code"])
     options = [raw["correct"], *raw["distractors"]]
@@ -973,6 +965,7 @@ def publish(args, plans):
                         + str(q["slot"])
                     )
                 options_ok(q["options"], width)
+                bank.question_text_ok(q["stem"], q["explanation"])
                 fp = fingerprint(q["stem"])
                 for other, prev in excluded + signatures:
                     if near(fp, prev):

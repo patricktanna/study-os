@@ -45,8 +45,13 @@ describe('programme-owned picker groups', () => {
     }
     for (const option of picker.options) {
       const course = catalogue.find((c: any) => c.code === option.code);
-      expect(option.category).toBe(course.category);
-      expect(option.group_id).toBe(course.group_id);
+      if (course) {
+        expect(option.category).toBe(course.category);
+        expect(option.group_id).toBe(course.group_id);
+      } else {
+        expect(option).toMatchObject({ category: 'OTHER', group_id: null, curriculum_groups: [], degree_eligibility: 'unverified', offering_status: 'listed' });
+        expect(db.prepare('SELECT catalogue_only FROM courses WHERE code=?').get(option.code)).toEqual({ catalogue_only: 1 });
+      }
     }
     // The fix must not alter the registrar's exam fields.
     const exams = courseExams(db, picker.term, picker.options.map((o: any) => o.code), id.startsWith('reg-') ? 'regional' : 'central');

@@ -78,7 +78,7 @@ describe("what the feed holds (term 2/2569)", () => {
     expect((unfolded.match(/^URL:/gm) ?? []).length).toBe(events);
   });
   it("says where the exam room and seat are given", () => {
-    expect(unfolded).toMatch(/SUMMARY:Final ACC1101[^\r]*\r\nDESCRIPTION:Room and seat: your exam timetable in e-Service http:\/\/e-service\.ru\.ac\.th\/search\/index\.php/);
+    expect(unfolded).toMatch(/SUMMARY:Final ACC1101[^\r]*\r\nDESCRIPTION:Room and seat: your exam timetable in e-Service https:\/\/beta-e-service\.ru\.ac\.th\//);
   });
   it("shows a course's sections as free time, each named as one of them", () => {
     const u = student("sections@test", ["LAW2116"]);

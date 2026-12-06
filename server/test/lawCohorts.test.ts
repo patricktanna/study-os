@@ -6,6 +6,7 @@ import { seedDatabase } from '../src/seed.js';
 import { findOrCreateUser } from '../src/auth.js';
 import { buildCurriculumTrail } from '../src/curriculum/engine.js';
 import { allocate } from '../src/curriculum/requirements.js';
+import { courseHistory, saveCourseHistory } from '../src/courseHistory.js';
 import { curriculumInput, curriculumState, curriculumSupport, curriculumView, programmeDefinition } from '../src/curriculum/service.js';
 
 const migrationDirectory = new URL('../migrations/', import.meta.url);
@@ -69,5 +70,22 @@ describe('central Law admission handbooks for 2567–2569', () => {
 
   it('does not infer an unverified earlier or future cohort from the audited admission years', () => {
     for (const entry_year of ['64','2570']) expect(curriculumSupport(db, { program_id: 'law', entry_year }).status).toBe('unsupported_cohort');
+  });
+
+  it('preserves all nine passed Accounting credits for Law2568 while allocating only the six allowed free credits', () => {
+    const user = findOrCreateUser(db, { email: 'law-2568-passed-accounting@test.invalid' });
+    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id='fac-law',program_id='law',entry_year='2568',entry_term='1',trail_target='2/80',trail_max=22 WHERE user_id=?").run(user);
+    const entries = ['ACC1101','ACC1103','ACC1130'].map(code => ({ code, term_id: code === 'ACC1130' ? null : '2/68' }));
+    const history = saveCourseHistory(db, user, { entries, revision: courseHistory(db, user).revision });
+    expect(history.summary).toMatchObject({ count: 3, credits: 9, undatedCount: 1 });
+    expect(history.entries).toEqual(entries);
+    const state = curriculumState(db, user)!, input = curriculumInput(db, user)!;
+    const allocation = allocate(state.resolved!, new Set(input.passed), state.courses);
+    expect(allocation.groups.find(group => group.id === 'free')).toMatchObject({ required: 6, earned: 6, allocatedCredits: 6, complete: true });
+    expect(allocation.unallocated).toEqual(['ACC1130']);
+    const plan = buildCurriculumTrail(input);
+    expect(plan.credits).toEqual({ total: 140, done: 6, thisTerm: 0, left: 134 });
+    expect(plan.terms.flatMap(term => term.items).some(item => item.code && input.passed.includes(item.code))).toBe(false);
+    expect(courseHistory(db, user).summary).toMatchObject({ count: 3, credits: 9 });
   });
 });

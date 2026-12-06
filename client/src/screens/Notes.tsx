@@ -1039,7 +1039,7 @@ function AddNote({
               <option value="">{t("notes.selectCourse")}</option>
               {noteCourses.map((c) => (
                 <option key={c.code} value={c.code}>
-                  {c.code} {c.name_th}
+                  {c.code} {c.name_th || c.name_en}
                 </option>
               ))}
             </select>

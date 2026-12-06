@@ -133,7 +133,7 @@ function Numbers({ data }: { data: Everything }) {
               <li key={c.course_code} className="flex items-center justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate" style={{ color: "var(--text-secondary)" }}>
                   <CourseChip code={c.course_code} className="mr-1.5" />
-                  {lang === "en" && c.name_en ? c.name_en : c.name_th}
+                  {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
                 </span>
                 <span className="font-medium" style={{ color: masteryColour(c.avg_mastery) }}>{Math.round(c.avg_mastery)}%</span>
               </li>
@@ -229,7 +229,7 @@ function Pomodoro() {
         <option value="">{t("pomo.selectCourse")}</option>
         {courses.map((c) => (
           <option key={c.code} value={c.code}>
-            {c.code} {c.name_th}
+            {c.code} {c.name_th || c.name_en}
           </option>
         ))}
       </select>

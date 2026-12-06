@@ -1,5 +1,6 @@
 import { useT } from "../i18n.tsx";
 import { DOT_COLORS, DotMark, type DotType } from "./marks.tsx";
+import { courseName } from "../courseNames.ts";
 
 type Props = {
   code?: string | null;
@@ -39,7 +40,7 @@ export function CourseTitle({ code, name_th, name_en, className, secondaryClassN
   const { lang } = useT();
   const th = name_th ?? "";
   const en = name_en ?? "";
-  const primary = lang === "en" ? en || th : th;
+  const primary = courseName({ name_th: th, name_en: en }, lang);
   const secondary = lang === "en" ? th : en;
   const prefix = code ? <CourseChip code={code} className="mr-1.5" kind={kind} noIcon={noIcon} /> : null;
 

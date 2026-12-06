@@ -402,6 +402,7 @@ function tasksToICS(
 type CourseStatus = {
   course_code: string;
   name_th: string;
+  name_en: string | null;
   exam_date: string;
   days_left: number;
   total_tasks: number;
@@ -417,7 +418,7 @@ function getCourseStatuses(db: DB, userId: string, planId: number, today: string
   // Each course's next exam (a booked e-Test before the final), else its final.
   const examOf = new Map(myExams(db, userId, undefined, today).map((e) => [e.course_code, e.next?.date ?? e.final?.date ?? e.own?.date ?? null]));
   const rows = db.prepare(
-    `SELECT st.course_code, c.name_th,
+    `SELECT st.course_code, c.name_th, c.name_en,
             NULL AS exam_date,
             COUNT(*) AS total_tasks,
             SUM(CASE WHEN st.done = 1 THEN 1 ELSE 0 END) AS done_tasks,
@@ -429,7 +430,7 @@ function getCourseStatuses(db: DB, userId: string, planId: number, today: string
      WHERE st.plan_id = ?
      GROUP BY st.course_code`,
   ).all(today, planId) as Array<{
-    course_code: string; name_th: string; exam_date: string;
+    course_code: string; name_th: string; name_en: string | null; exam_date: string;
     total_tasks: number; done_tasks: number; total_minutes: number;
     done_minutes: number; overdue_tasks: number;
   }>;
@@ -458,6 +459,7 @@ function getCourseStatuses(db: DB, userId: string, planId: number, today: string
     return {
       course_code: r.course_code,
       name_th: r.name_th,
+      name_en: r.name_en,
       exam_date: r.exam_date,
       days_left: daysLeft,
       total_tasks: r.total_tasks,
@@ -598,7 +600,7 @@ export function createStudyPlanRouter(db: DB): Router {
 
     const today = bangkokToday();
     const tasks = db.prepare(
-      `SELECT st.*, ch.name AS chapter_name, c.name_th AS course_name
+      `SELECT st.*, ch.name AS chapter_name, COALESCE(NULLIF(c.name_th,''),c.name_en) AS course_name
        FROM study_tasks st
        LEFT JOIN chapters ch ON ch.id = st.chapter_id
        JOIN courses c ON c.code = st.course_code

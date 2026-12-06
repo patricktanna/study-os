@@ -239,7 +239,7 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
           <span className="flex-1 min-w-0">
             <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
               <CourseChip code={c.code} className="mr-1.5" />
-              {lang === "en" && c.name_en ? c.name_en : c.name_th}
+              {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
             </span>
             <span className="block text-xs" style={{ color: "var(--text-tertiary)" }}>
               {t("lib.lectureCount", { n: c.lectures.length })}
@@ -312,7 +312,7 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
           <li key={c.code} className="rounded-xl border px-3 py-3" style={{ borderColor: "var(--border-light)" }}>
             <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
               <CourseChip code={c.code} className="mr-1.5" />
-              {lang === "en" && c.name_en ? c.name_en : c.name_th}
+              {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
             </span>
             <span className="block text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>{t("onDemand.noSavedNotes")}</span>
             <OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/>
@@ -561,7 +561,7 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
           <option value="">{t("lib.selectCourse")}</option>
           {courses.map((c) => (
             <option key={c.code} value={c.code}>
-              {c.code} {c.name_th}
+              {c.code} {c.name_th || c.name_en}
             </option>
           ))}
         </select>

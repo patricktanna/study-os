@@ -152,7 +152,7 @@ export default function Trail() {
   const names = useMemo(() => new Map((data?.available ? data.names : []).map((n) => [n.code, n])), [data]);
   const nameOf = (code: string) => {
     const n = names.get(code);
-    return n ? (lang === "en" && n.name_en ? n.name_en : n.name_th) : "";
+    return n ? (lang === "en" && n.name_en ? n.name_en : (n.name_th || n.name_en)) : "";
   };
 
   if (error) return <ErrorBox onRetry={() => load()} />;
@@ -516,7 +516,7 @@ export default function Trail() {
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                       <CourseChip code={c.code} className="mr-1.5" />
-                      {lang === "en" && c.name_en ? c.name_en : c.name_th}
+                      {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
                     </span>
                     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
                       {/* What it is now, in words as well as the tick. Registered; or, before

@@ -66,7 +66,7 @@ export type ClassSession = {
   room: string | null;
 };
 
-export type WeekData = { term: string; classes: ClassSession[]; /** False until the student has chosen their courses for the term. */ chosen?: boolean };
+export type WeekData = { term: string; classes: ClassSession[]; noScheduledLectures?: { course_code: string; name_th: string; name_en: string | null }[]; /** False until the student has chosen their courses for the term. */ chosen?: boolean };
 
 export type Exam = {
   course_code: string;
@@ -441,7 +441,7 @@ export type PlanData = {
   terms: PlanTerm[];
   /** Courses passed before she used the app: no term. */
   before: { course_code: string; name_th: string; name_en: string | null; credits: number; grade: string | null }[];
-  blocked: { course_code: string; name_th: string; dueTo: string[] }[];
+  blocked: { course_code: string; name_th: string; name_en?: string | null; dueTo: string[] }[];
   gpa: GpaResult;
   gradeScale: PlanGradeScale[];
 };
@@ -581,6 +581,7 @@ export type StudyTask = {
 export type CourseStatus = {
   course_code: string;
   name_th: string;
+  name_en?: string | null;
   exam_date: string;
   days_left: number;
   total_tasks: number;

@@ -193,11 +193,11 @@ export default function TimeGrid({ dates, eventsOn, today, now, onPickDay, onTog
                         style={{ textDecoration: p.ev.done ? "line-through" : undefined }}
                       >
                         {week && p.ev.course_code ? (
-                          p.ev.name_th
+                          lang === "en" && p.ev.name_en ? p.ev.name_en : p.ev.name_th || p.ev.name_en
                         ) : (
                           <>
                             {p.ev.course_code && <CourseChip code={p.ev.course_code} className="mr-1" />}
-                            {lang === "en" && p.ev.name_en ? p.ev.name_en : p.ev.name_th}
+                            {lang === "en" && p.ev.name_en ? p.ev.name_en : (p.ev.name_th || p.ev.name_en)}
                           </>
                         )}
                       </span>
@@ -229,7 +229,7 @@ export default function TimeGrid({ dates, eventsOn, today, now, onPickDay, onTog
                     className={cls}
                     style={style}
                     onClick={() => (editable ? onOpen!(p.ev) : onPickDay?.(d.date))}
-                    aria-label={`${formatTime(p.ev.start_time!)} ${p.ev.course_code} ${p.ev.name_th}`}
+                    aria-label={`${formatTime(p.ev.start_time!)} ${p.ev.course_code} ${p.ev.name_th || p.ev.name_en || ""}`}
                   >
                     {/* A button centres its content; this keeps the label at the top. */}
                     <span className="block h-full">
@@ -293,7 +293,7 @@ function AllDayChip({ ev, week, onToggle }: { ev: CalEvent; week: boolean; onTog
     textDecoration: ev.done ? "line-through" : undefined,
   };
   const cls = `block w-full rounded-md truncate text-left ${week ? "px-1 text-xs" : "px-2 py-1.5 text-xs"}`;
-  const name = lang === "en" && ev.name_en ? ev.name_en : ev.name_th;
+  const name = lang === "en" && ev.name_en ? ev.name_en : (ev.name_th || ev.name_en);
   // Day view: the course code as a chip, like everywhere else. A week column is too narrow, so it keeps plain text.
   const label = ev.course_code ? (
     week ? `${ev.course_code} ${name}` : <><CourseChip code={ev.course_code} className="mr-1" kind={dotOf(ev)} />{name}</>

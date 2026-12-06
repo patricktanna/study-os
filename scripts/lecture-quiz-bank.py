@@ -288,25 +288,41 @@ def clean_stimulus(raw, kind, name=None):
     }
 
 
-def options_ok(options):
-    if not isinstance(options, list) or len(options) != 4:
-        raise ValueError("need four distinct answer options")
-    if len({re.sub(r"\s+", " ", plain(o, 1, 600)).casefold() for o in options}) != 4:
-        raise ValueError("need four distinct answer options")
+POSITIONAL_REFERENCE = re.compile(
+    r"(?:ทั้ง\s*(?:ข้อ\s*)?[กขคงจA-E1-5๑-๕]\s*(?:และ|กับ|หรือ)\s*(?:ข้อ\s*)?[กขคงจA-E1-5๑-๕])"
+    r"|(?<!\w)(?:ข้อ|ตัวเลือก|คำตอบ)\s*[กขคงจA-E1-5๑-๕]\s*(?:[.)、,]|และ|กับ|หรือ|$)"
+    r"|\b(?:both\s+[a-e1-5]\s+and\s+[a-e1-5]|(?:option|choice|answer)\s+[a-e1-5](?:\b|[.)])"
+    r"|(?:first|second|third|fourth|fifth)\s+(?:option|choice|answer))\b", re.IGNORECASE,
+)
+AGGREGATE_OPTION = re.compile(
+    r"^(?:ถูก(?:ต้อง)?ทุกข้อ(?:ข้างต้น|ที่กล่าวมา(?:ข้างต้น)?)?|ทุกข้อถูก(?:ต้อง)?|ทุกข้อ(?:ที่กล่าวมา)?ข้างต้น"
+    r"|ทั้งหมด(?:ที่กล่าวมา(?:ข้างต้น)?|ข้างต้น)|ไม่มีข้อใด(?:ข้างต้น)?ถูก(?:ต้อง)?|ไม่มีข้อใดข้างต้น|ไม่ถูกทุกข้อ|ถูกทั้งข้อ"
+    r"|all(?:\s+of)?\s+(?:the\s+)?(?:above|these)|none(?:\s+of)?\s+(?:the\s+)?(?:above|these))[.!ฯ\s]*$", re.IGNORECASE,
+)
+
+
+def question_text_ok(*texts):
+    if any(POSITIONAL_REFERENCE.search(text) for text in texts):
+        raise ValueError("positional option reference needs editorial review")
+
+
+def options_ok(options, n=4):
+    if not isinstance(options, list) or len(options) != n:
+        raise ValueError(f"need {n} distinct answer options")
+    if len({re.sub(r"\s+", " ", plain(o, 1, 600)).casefold() for o in options}) != n:
+        raise ValueError(f"need {n} distinct answer options")
     for option in options:
         plain(option, 1, 600)
-        if re.match(r"^(?:[กขคง][.)]|[A-D][.)]|[1-4][.)]\s)", option) or re.search(
-            r"^(?:ถูกทุกข้อ|ไม่มีข้อใดถูก|ถูกทั้งข้อ|all of the above|none of the above)$",
-            option,
-            re.IGNORECASE,
-        ):
+        if re.match(r"^(?:[กขคงจ][.)]|[A-E][.)]|[1-5][.)]\s)", option) or AGGREGATE_OPTION.search(option):
             raise ValueError("option label or giveaway answer")
+        question_text_ok(option)
 
 
 def make_question(candidate, source, slot):
     stem = plain(candidate.get("stem"), 15, 1250)
     concept = plain(candidate.get("concept"), 2, 180)
     explanation = plain(candidate.get("explanation"), 15, 1100)
+    question_text_ok(stem, explanation)
     if not re.search("[ก-๙]", stem) or not re.search("[ก-๙]", explanation):
         raise ValueError("question and explanation must be in Thai")
     if not isinstance(candidate.get("distractors"), list):
@@ -435,6 +451,7 @@ def validate(bank, source):
         plain(q["concept"], 2, 180)
         plain(q["stem"], 15, 1250)
         plain(q["explanation"], 15, 1100)
+        question_text_ok(q["stem"], q["explanation"])
         quote = plain(q["evidence_quote"], 8, 500)
         if not any(quote in text for text in cues.get(q["evidence_ms"], [])):
             raise ValueError(f"unverified citation in slot {i + 1}")

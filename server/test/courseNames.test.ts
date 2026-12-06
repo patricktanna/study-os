@@ -6,7 +6,7 @@ describe("course names (migration 031)", () => {
   const db = openDb(":memory:");
   seedDatabase(db, { reset: false });
   const nameOf = (code: string) => db.prepare("SELECT name_th, name_en FROM courses WHERE code = ?").get(code);
-  const unnamed = db.prepare("SELECT code FROM courses WHERE name_th IS NULL OR name_th = '' ORDER BY code").all() as { code: string }[];
+  const unnamed = db.prepare("SELECT code FROM courses WHERE COALESCE(NULLIF(name_th,''),NULLIF(name_en,'')) IS NULL ORDER BY code").all() as { code: string }[];
 
   it("names the retired courses found in the university's older guides", () => {
     expect(nameOf("INB4105")).toEqual({ name_th: "การทำธุรกิจในเอเชีย", name_en: "Doing Business in Asia" });
@@ -24,7 +24,7 @@ describe("course names (migration 031)", () => {
 
   it("has no unnamed course in the timetable or the exam list, so students never see a bare code there", () => {
     const shown = db.prepare(
-      `SELECT COUNT(*) n FROM courses c WHERE (c.name_th IS NULL OR c.name_th = '')
+      `SELECT COUNT(*) n FROM courses c WHERE COALESCE(NULLIF(c.name_th,''),NULLIF(c.name_en,'')) IS NULL
          AND (EXISTS (SELECT 1 FROM class_sessions s WHERE s.course_code = c.code) OR EXISTS (SELECT 1 FROM exams e WHERE e.course_code = c.code))`,
     ).get() as { n: number };
     expect(shown.n).toBe(0);

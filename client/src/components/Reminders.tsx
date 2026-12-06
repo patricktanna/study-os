@@ -370,7 +370,7 @@ export function ReminderForm({ item, today, preset, onSaved, onCancel }: FormPro
           {/* Keep a course that is no longer in the student's list selectable. */}
           {course && !courses.some((c) => c.code === course) && <option value={course}>{course}</option>}
           {courses.map((c) => (
-            <option key={c.code} value={c.code}>{c.code} · {lang === "en" && c.name_en ? c.name_en : c.name_th}</option>
+            <option key={c.code} value={c.code}>{c.code} · {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}</option>
           ))}
         </select>
       </div>

@@ -254,7 +254,7 @@ export default function CampusMap() {
                   {here.map((c, i) => (
                     <li key={i} className="text-sm" style={{ color: "var(--text-primary)" }}>
                       <CourseChip code={c.course_code} className="mr-1.5" />
-                      {lang === "en" && c.name_en ? c.name_en : c.name_th}
+                      {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
                       <span className="block text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
                         {weekdayName(c.weekday, lang)} {timeRange(c.start_time, c.end_time)} · {c.room}
                       </span>

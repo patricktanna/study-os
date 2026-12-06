@@ -94,7 +94,7 @@ describe('current-term enrollment is independent of historical degree verificati
   it('includes formerly uncatalogued official offerings without widening verified degree pools',async()=>{
     const older=student('law','64'),picker=(await request(older,'/term-courses')).body;
     const added=picker.options.find((o:any)=>o.code==='ANT4068');
-    expect(added).toMatchObject({credits:3,name_en:'BUSINESS ANTHROPOLOGY',category:'OFFERED'});
+    expect(added).toMatchObject({credits:3,name_en:'Business Anthropology',category:'OFFERED'});
     const dated=picker.options.find((o:any)=>o.classes&&o.exam_date&&db.prepare('SELECT 1 FROM courses WHERE code=? AND catalogue_only=1').get(o.code));
     expect(dated).toBeTruthy();expect((await request(older,'/term-courses',{codes:[dated.code]})).status).toBe(200);
     expect((await request(older,'/schedule/week')).body.classes.some((c:any)=>c.course_code===dated.code)).toBe(true);

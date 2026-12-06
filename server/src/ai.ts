@@ -471,6 +471,9 @@ export const GeneratedQuestionSchema = z.object({
   explanation: z.string().trim().max(1000).optional(),
 }).superRefine((question, ctx) => {
   if (question.type !== "mcq") return;
+  if (!question.explanation?.trim()) {
+    ctx.addIssue({ code: "custom", path: ["explanation"], message: "MCQs require a nonempty explanation based on the supplied source; explain briefly why the answer is correct" });
+  }
   if (question.choices.length !== 4 || question.choices.some(choice => !choice) || new Set(question.choices).size !== 4) {
     ctx.addIssue({ code: "custom", path: ["choices"], message: "MCQs require four nonempty, distinct choices" });
   }

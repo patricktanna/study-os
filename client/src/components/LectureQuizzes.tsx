@@ -133,7 +133,7 @@ export default function LectureQuizzes({ onTaking, onEmpty }: { onTaking: (takin
         <select id="lecture-quiz-course" value={course.code} className={select} disabled={busy} onChange={e => {
           setCourseCode(e.target.value); setScope(""); setActionFailed(false);
         }}>
-          {courses.map(c => <option key={c.code} value={c.code}>{c.code} · {lang === "en" ? c.name_en || c.name_th : c.name_th}</option>)}
+          {courses.map(c => <option key={c.code} value={c.code}>{c.code} · {lang === "en" ? c.name_en || c.name_th : c.name_th || c.name_en}</option>)}
         </select>
       </div>
       <div>
