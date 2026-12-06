@@ -7,7 +7,7 @@ import { describe, it, expect, afterAll } from "vitest";
 import { generateKeyPairSync, verify } from "node:crypto";
 import {
   APPLE_ISSUER, AppleError, appleClientSecret, codeHashMatches, createAppleKeys, exchangeAppleCode, isRelayAddress,
-  revokeAppleToken, verifyAppleIdToken, verifyAppleJwt,
+  revokeAppleToken, verifyAppleIdToken, verifyAppleJwt, appleSignInAvailable,
 } from "../src/appleId.js";
 import type { AppleKeyConfig } from "../src/storeConfig.js";
 import { appleFake, BUNDLE_ID, ISSUER, KEY_ID, SERVICES_ID, TEAM_ID } from "./helpers/appleFake.js";
@@ -17,6 +17,23 @@ afterAll(() => fake.cleanup());
 
 const cfg: AppleKeyConfig = { teamId: TEAM_ID, keyId: KEY_ID, key: fake.ecPrivateKey };
 const sec = (ms: number) => Math.floor(ms / 1000);
+
+describe('Apple-only account access checks',()=>{
+  it('accepts only verified client credentials, and never sends a student token',async()=>{
+    const restore=fake.withAppleEnv();
+    const calls:Record<string,string>[]=[];
+    try{
+      const net={...fake.net,postForm:async(_url:string,form:Record<string,string>)=>{calls.push(form);return{status:400,body:{error:'invalid_grant'}};}};
+      expect(await appleSignInAvailable('https://termtrail.com',net)).toBe(true);
+      expect(calls.map(c=>c.client_id)).toEqual([BUNDLE_ID,SERVICES_ID]);
+      expect(calls.every(c=>c.code==='termtrail-site-check-invalid-code'&&!('refresh_token'in c))).toBe(true);
+      for(const error of ['invalid_client','unauthorized_client','invalid_request'])expect(await appleSignInAvailable('https://termtrail.com',{...net,postForm:async()=>({status:400,body:{error}})})).toBe(false);
+      expect(await appleSignInAvailable('https://termtrail.com',{...net,postForm:async()=>{throw new Error('offline');}})).toBe(false);
+    }finally{restore();}
+    const off=fake.withAppleEnv({APPLE_SIGNIN_OFF:'true'});
+    try{expect(await appleSignInAvailable('https://termtrail.com',fake.net)).toBe(false);}finally{off();}
+  });
+});
 
 /** The error a promise rejects with (or a failure of the test when it resolves). */
 async function errorOf(p: Promise<unknown>): Promise<AppleError> {

@@ -410,6 +410,23 @@ describe("it does nothing when it must not", () => {
     expect(row(db, a)?.delete_after).toBe(new Date(Date.parse("2027-03-07T17:00:00.000Z") + at(80).getTime() - at(60 + 5 / 24).getTime()).toISOString());
   });
 
+  it('holds Apple-only accounts while Apple is off or refuses access, adding every blocked interval to their deadline',async()=>{
+    const {db,ids:[a]}=setup(['apple-only@example.com']);
+    db.prepare("UPDATE users SET apple_sub='test-apple-only',google_id=NULL WHERE id=?").run(a);
+    const {mailer,sent}=fakeMailer();
+    await run(db,START,mailer,{appleProbe:async()=>false});
+    expect(await run(db,at(60),mailer,{appleProbe:async()=>false})).toMatchObject({emailed:0,deleted:0,providerUnavailable:1});
+    expect(sent).toHaveLength(0);
+    await run(db,at(61),mailer,{appleProbe:async()=>true});
+    expect(sent).toHaveLength(1);
+    const before=Date.parse(row(db,a)!.delete_after!);
+    for(let m=5;m<=180;m+=5)await run(db,new Date(at(61).getTime()+m*60000),mailer,{appleProbe:async()=>false,check:true},{hourly:false});
+    expect(Date.parse(row(db,a)!.delete_after!)-before).toBe(3*3600000);
+    await run(db,at(100),mailer,{appleProbe:async()=>false});
+    expect(exists(db,a)).toBe(true);
+    expect(sent).toHaveLength(1);
+  });
+
   it("an emailed account taken off the invite list keeps its time: its date moves later while it cannot sign in", async () => {
     const { db, ids: [a] } = setup(["listed@example.com"]);
     const { mailer } = fakeMailer();

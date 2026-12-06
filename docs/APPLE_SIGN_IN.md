@@ -22,7 +22,7 @@ the repository. Settings are typed at `deploy/set-env.sh`'s hidden prompt on the
 
 The owner chose **7 December**, keeping the published initial policy date. Production can stage
 `STORE_FEATURES_FROM=2026-12-07`; Apple sign-in, reviewer login and AI reports remain off until
-midnight Bangkok (6 December17:00UTC), then their configured features activate without a restart.
+midnight Bangkok (6 December, 17:00 UTC), then their configured features activate without a restart.
 An invalid date fails closed. Revocation processing is never disabled by this date.
 `AI_REPORTS=on` and the two review-login settings are still required. Apple additionally requires
 its actual Sign in with Apple key; an App Store Connect upload key is not a replacement.
@@ -45,14 +45,13 @@ to draft"); the privacy work owns `client/src/legal/*` and makes the change.
    they need a new `POLICY_HISTORY` version, announced in the app at least 7 days ahead.
 2. Only then set the variables below. Until then leave every `APPLE_*`, `REVIEW_LOGIN_*` and
    `AI_REPORTS` unset: the buttons do not show, the routes answer "off", and nothing is stored.
-3. **Not before this is fixed (review, 2026-12-03, open):** the unread-notice job
-   (`server/src/noticeFollowUp.ts`, `siteProbe.ts`, `signInHealth.ts`) checks only that Google
-   sign-in works. An account made with Sign in with Apple and Share My Email (a real address, no
-   Google account) can sign in only with Apple, so while Apple sign-in is off (section 8) or Apple
-   refuses the client, she could be emailed on day 60 and deleted without being able to act, and the
-   time she could not act is not added to her date (policy section 6 says it is). Treat such an
-   account like one off the invite list whenever Apple sign-in cannot be used: no email, no deletion,
-   and her date moved later by every gap. Add tests, then set the `APPLE_*` variables.
+3. The unread-notice job now checks Apple separately for Apple-only accounts (6 December fix).
+   When Apple sign-in is disabled, its client credentials are rejected, or the health check cannot
+   confirm access, no notice email or unread-notice deletion runs for those accounts. Every blocked
+   interval extends an already-sent deadline. Google-linked accounts retain the existing Google
+   check. The Apple probe sends only the server's client credentials and a deliberately invalid
+   code, never a student's email, token or account ID. Tests cover disabled/refused/offline Apple
+   access and deadline preservation.
 
 ## 1. What is already done at Apple
 

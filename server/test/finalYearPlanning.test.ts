@@ -106,6 +106,7 @@ describe('verified final-stage examples in actual programmes',()=>{
    concurrent.forEach(code=>{passed.add(code);registered.add(code);});
   }
   expect(plan.unplaced).toEqual([]);expect(plan.finishTerm).not.toBeNull();expect(allocate(state.resolved!,passed,state.courses).complete).toBe(true);
+  if(programme==='central-science-materials')expect(plan.terms.find(t=>t.items.some(i=>i.code==='MTT3901'))?.term).toBe('S/71');
   expect(plan.planningPolicy).toMatchObject({kind:'final_year',entryYear:2569,minimumEarnedCredits:Math.ceil(plan.credits.total*.75)});
   if(programme==='central-science-computerscience')expect(validateRegistration(db,id,['COS4104'])).toEqual([]);
  });

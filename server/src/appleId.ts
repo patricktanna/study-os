@@ -10,7 +10,7 @@
  * logged and never put into an error message (AppleError messages are fixed words).
  */
 import { createHash, createPublicKey, sign, timingSafeEqual, verify, type KeyObject } from "node:crypto";
-import type { AppleKeyConfig } from "./storeConfig.js";
+import { appleConfig, type AppleKeyConfig } from "./storeConfig.js";
 
 export const APPLE_ISSUER = "https://appleid.apple.com";
 const KEYS_URL = `${APPLE_ISSUER}/auth/keys`;
@@ -259,6 +259,25 @@ const clientRefused = (status: number, body: unknown) => {
   const e = errorWord(body);
   return status === 401 || (status === 400 && (e === "invalid_client" || e === "unauthorized_client"));
 };
+
+/** Provider health for the unread-notice job. No student's token or address is
+ * sent. A deliberately nonexistent code must be rejected as invalid_grant;
+ * disabled/misconfigured clients and ambiguous/unreachable answers fail closed. */
+export async function appleSignInAvailable(appUrl:string, net:AppleNet=appleNet):Promise<boolean> {
+  const cfg=appleConfig();
+  if(!cfg||cfg.signInOff)return false;
+  const clients=[cfg.bundleId,cfg.servicesId].filter((id):id is string=>!!id);
+  if(!clients.length)return false;
+  try{
+    for(const clientId of clients){
+      const form:Record<string,string>={client_id:clientId,client_secret:appleClientSecret(cfg,clientId),grant_type:'authorization_code',code:'termtrail-site-check-invalid-code'};
+      if(clientId===cfg.servicesId)form.redirect_uri=`${appUrl.replace(/\/+$/,'')}/api/auth/apple/callback`;
+      const r=await net.postForm(TOKEN_URL,form);
+      if(r.status!==400||errorWord(r.body)!=='invalid_grant')return false;
+    }
+    return true;
+  }catch{return false;}
+}
 
 /** The account ID in the id_token Apple returns from /auth/token (straight from Apple over TLS: decoded, not verified). */
 function subOf(idToken: unknown): string | null {

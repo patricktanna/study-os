@@ -75,6 +75,7 @@ import { APP_NAME } from "./brand.js";
 import { RESTORE_HOLD_KEY, recordNoticeMail } from "./deletionJournal.js";
 import { isRelayAddress, sendsTo, type Mailer, type SendOutcome } from "./mail.js";
 import { googleSignInRefused } from "./signInHealth.js";
+import {appleSignInAvailable} from './appleId.js';
 import { CLOCK_TOLERANCE_MS, type SiteProbe } from "./siteProbe.js";
 
 export const FOLLOW_UP = {
@@ -291,6 +292,8 @@ export function followUpEmail(lastDay: string, firstLang: "th" | "en", appUrl: s
 }
 
 export interface FollowUpReport {
+  /** Apple-only accounts held because their provider is unavailable or not verified. */
+  providerUnavailable?:number;
   /**
    * Why nothing was done this run, if so: "clock", it looks wrong; "unchecked", Cloudflare's time could
    * not be read; "unreachable", students could not reach the site or start a Google sign-in;
@@ -328,6 +331,7 @@ export interface FollowUpReport {
 }
 
 type Candidate = {
+  apple_only:number;
   id: string;
   email: string;
   ui_lang: string | null;
@@ -361,6 +365,8 @@ export async function runNoticeFollowUp(db: DB, opts: {
    * written; null: the run does nothing (production passes the real one, tests a stand-in).
    */
   probe: SiteProbe | null;
+  /** Tests may supply provider health; production checks Apple's own token endpoint. */
+  appleProbe?:()=>Promise<boolean>;
   /** Only check that students can reach the site, and add the time they could not (every FOLLOW_UP.checkMinutes): no email, no deletion. */
   check?: boolean;
   /** The first check or run since the server started: the whole gap since the last one counts, however short. */
@@ -391,7 +397,7 @@ export async function runNoticeFollowUp(db: DB, opts: {
   const list = opts.invited ?? allowedEmails();
 
   const neverRead = () => db.prepare(
-    `SELECT u.id, u.email, p.ui_lang, f.status, f.started_at, f.sent_at, f.delete_after,
+    `SELECT u.id, u.email, (u.apple_sub IS NOT NULL AND u.google_id IS NULL) AS apple_only, p.ui_lang, f.status, f.started_at, f.sent_at, f.delete_after,
             MAX(julianday(@start), COALESCE(julianday(u.created_at), julianday(@start))) AS day0,
             (SELECT COUNT(*) FROM users t WHERE lower(t.email) = lower(u.email)) AS same_address
      FROM users u
@@ -404,6 +410,12 @@ export async function runNoticeFollowUp(db: DB, opts: {
     !db.prepare("SELECT 1 FROM privacy_notice_acks WHERE user_id = ?").get(id) && !!db.prepare("SELECT 1 FROM users WHERE id = ?").get(id);
 
   let candidates = neverRead();
+  let appleAvailable=true;
+  if(candidates.some(c=>c.apple_only)){
+    try{appleAvailable=await (opts.appleProbe??(()=>appleSignInAvailable(opts.appUrl)))();}catch{appleAvailable=false;}
+  }
+  const providerAvailable=(c:Candidate)=>!c.apple_only||appleAvailable;
+  if(!appleAvailable)report.providerUnavailable=candidates.filter(c=>c.apple_only).length;
 
   // Time she could not act does not count: a late check or run (or the first since the server
   // started) moves every date not yet reached later by the whole gap; an emailed account off the
@@ -418,7 +430,7 @@ export async function runNoticeFollowUp(db: DB, opts: {
     const move = db.prepare("UPDATE notice_follow_ups SET delete_after = ? WHERE user_id = ? AND status = 'sent'");
     for (const c of candidates) {
       if (c.status !== "sent" || !c.delete_after || !(Date.parse(c.delete_after) > last)) continue;
-      if (!late && isInvited(c.email, list)) continue;
+      if (!late && isInvited(c.email, list) && providerAvailable(c)) continue;
       c.delete_after = new Date(Date.parse(c.delete_after) + gap).toISOString();
       move.run(c.delete_after, c.id);
       if (late) { movedRows.push(c); report.moved++; } else offList.push(c);
@@ -446,6 +458,7 @@ export async function runNoticeFollowUp(db: DB, opts: {
 
   report.notInvited = candidates.filter((c) => !isInvited(c.email, list)).length;
   candidates = candidates.filter((c) => isInvited(c.email, list));
+  candidates = candidates.filter(providerAvailable);
   report.twins = candidates.filter((c) => c.same_address > 1).length;
   candidates = candidates.filter((c) => c.same_address <= 1);
 
