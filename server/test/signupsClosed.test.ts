@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 import { openDb } from "../src/db.js";
 import { accountForSignIn, findOrCreateUser } from "../src/auth.js";
 import { signupState } from "../src/env.js";
@@ -6,7 +6,10 @@ import { signupState } from "../src/env.js";
 // Before the beta the live site takes no new accounts (owner 2026-12-02): SIGNUPS_CLOSED=true
 // lets only existing accounts sign in, and the sign-in page says when sign-ups open (BETA_OPENS).
 describe("sign-ups closed", () => {
+  afterEach(() => vi.useRealTimers());
   it("tells the sign-in page whether new accounts may be made, and from when", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-06T16:59:59Z"));
     expect(signupState({ signupsClosed: false, betaOpens: "2026-12-07" })).toEqual({ signupsOpen: true, betaOpens: null });
     expect(signupState({ signupsClosed: true, betaOpens: "2026-12-07" })).toEqual({ signupsOpen: false, betaOpens: "2026-12-07" });
     // A date that is not a real YYYY-MM-DD is left out rather than shown wrong.
