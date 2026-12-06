@@ -11,6 +11,7 @@
  * own build plugin and their own test (server/test/supportPage.test.ts).
  * Pure: imports only the legal renderer.
  */
+import { SUPPORT_STYLE, supportContactHtml } from "./supportContact.ts";
 import type { PublicDocId } from "../legal/legalDoc.ts";
 import { renderLegalPage } from "../legal/legalHtml.ts";
 
@@ -35,6 +36,6 @@ export function supportPath(lang: "th" | "en"): string {
 export function supportPageFiles({ base, read, appName }: { base: string; read: (fileName: string) => string; appName: (lang: "th" | "en") => string }): { fileName: string; html: string }[] {
   return SUPPORT_LANGS.map((lang) => ({
     fileName: `${supportPath(lang).slice(1)}index.html`,
-    html: renderLegalPage({ doc: "support" as unknown as PublicDocId, lang, base, appName: appName(lang), source: read(`support.${lang}.md`) }),
+    html: renderLegalPage({ doc: "support" as unknown as PublicDocId, lang, base, appName: appName(lang), source: read(`support.${lang}.md`) }).replace("</style>", `${SUPPORT_STYLE}</style>`).replace(/(<h1[^>]*>.*?<\/h1>)/, `$1\n${supportContactHtml(lang, base, false)}`),
   }));
 }

@@ -433,7 +433,7 @@ describe("the links are where the owner asked for them (decision 4(h))", () => {
 
   it("in the front page's footer, with the independence line, the delete page and the contact address", () => {
     const footer = src("components/Landing.tsx").slice(src("components/Landing.tsx").indexOf("<footer"));
-    for (const s of ['legalPath("privacy"', 'legalPath("delete-account"', 't("legal.independent")', "mailto:${CONTACT_EMAIL}"]) expect(footer, s).toContain(s);
+    for (const s of ['legalPath("privacy"', 'legalPath("delete-account"', 't("legal.independent")', "mailto:${SUPPORT_EMAIL}"]) expect(footer, s).toContain(s);
   });
 
   it("in the account menu, in Settings, in onboarding and on the notice", () => {

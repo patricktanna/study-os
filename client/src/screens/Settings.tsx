@@ -13,6 +13,7 @@ import { UNIVERSITIES } from "../data/universities.ts";
 import { formatDate, formatTime, getClock, setClock, subscribeClock, type Clock } from "../format.ts";
 import { useAiConsent } from "../components/AiConsent.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
+import SupportContact from "../components/SupportContact.tsx";
 import PrivacySettings from "../components/PrivacySettings.tsx";
 import { ProgrammeSettings } from "../components/CurriculumControls.tsx";
 import { PALETTES, DEFAULT_SWATCH, forcedMode, FONTS, FONT_SAMPLE, fontStack, loadFontPreviews } from "../theme.ts";
@@ -261,6 +262,7 @@ export default function Settings() {
 
       <AiSettings />
       {/* Privacy: the notice she read, the policy, the delete-account page (components/PrivacySettings.tsx). */}
+      <SupportContact />
       <PrivacySettings />
       <ResetAccount />
       <DeleteAccount />

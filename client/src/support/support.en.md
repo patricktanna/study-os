@@ -2,10 +2,6 @@
 
 {app} is a free study planner for university students in Thailand, made by Patrick Tanna. {app} is an independent app. It is not affiliated with Ramkhamhaeng University or any other university.
 
-## Contact
-
-Email [hello@termtrail.com](mailto:hello@termtrail.com) from the email address you sign in with, so we can find your account. If you signed in with Apple and chose Hide My Email, please say so in your email. You can write in Thai or English.
-
 ## Signing in
 
 - You sign in with your Google account or your Apple Account.

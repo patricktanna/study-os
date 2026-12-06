@@ -95,15 +95,9 @@ describe("the support texts", () => {
     }
   });
 
-  it("give one contact: hello@termtrail.com, the address the privacy policy already publishes", () => {
+  it("keep the privacy contact separate from the public support channel", () => {
     expect(policy.CONTACT_EMAIL).toBe("hello@termtrail.com");
-    for (const lang of LANGS) {
-      const text = source(lang);
-      const addresses = [...text.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)].map((m) => m[0]);
-      expect(addresses.length, lang).toBeGreaterThan(0);
-      expect(new Set(addresses), lang).toEqual(new Set([policy.CONTACT_EMAIL]));
-      expect(text, lang).toContain(`[${policy.CONTACT_EMAIL}](mailto:${policy.CONTACT_EMAIL})`);
-    }
+    for (const lang of LANGS) expect(source(lang)).not.toContain("mailto:hello@termtrail.com");
   });
 
   it("give no phone number, never name Android or Google Play, and never say beta or trial (D28)", () => {
@@ -145,13 +139,14 @@ describe("the support pages", () => {
     }
   });
 
-  it("load nothing from another site: no script, no image, nothing fetched from an outside address", () => {
+  it("load nothing from another site: no script and no resources fetched from another site", () => {
     for (const p of pages) {
       expect(p.html, p.fileName).not.toContain("<script");
       expect(p.html, p.fileName).not.toContain('src="http');
-      expect(p.html, p.fileName).not.toMatch(/<img|<iframe|<object|<embed|@import|url\(/i);
+      expect(p.html, p.fileName).not.toMatch(/<iframe|<object|<embed|@import|url\(/i);
+      expect(p.html).toContain('src="/support/line-qr.png"');
       for (const m of p.html.matchAll(/\b(src|href)="([^"]*)"/g)) {
-        expect(m[1], p.fileName).toBe("href");
+        if (m[1] === "src") expect(m[2]).toBe("/support/line-qr.png");
         expect(/^\/|^mailto:|^https:/.test(m[2]!), `${p.fileName}: ${m[2]}`).toBe(true);
       }
     }
@@ -162,7 +157,7 @@ describe("the support pages", () => {
     expect(byName["support/index.html"]).toContain('href="/delete-account/"');
     expect(byName["support/en/index.html"]).toContain('href="/privacy/en/"');
     expect(byName["support/en/index.html"]).toContain('href="/delete-account/en/"');
-    expect(byName["support/en/index.html"]).toContain('href="mailto:hello@termtrail.com"');
+    expect(byName["support/en/index.html"]).toContain('href="mailto:support@termtrail.com"');
   });
 
   it("keep every address inside a sub-path when the site is served under one", () => {

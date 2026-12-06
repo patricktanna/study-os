@@ -13,6 +13,7 @@
 import { useT } from "../i18n.tsx";
 import { inNativeApp, APP_STORE_URL, GOOGLE_PLAY_URL } from "../native.ts";
 import { withBase } from "../base.ts";
+import SupportContact from "./SupportContact.tsx";
 import Icon from "./Icon.tsx";
 import { PhoneDemo, type NotesDemo } from "./LandingNotesDemo.tsx";
 import { TrailFriend } from "./TrailFriend.tsx";
@@ -20,7 +21,7 @@ import { NongTerm, SpeechBubble } from "./NongTerm.tsx";
 import type { NongTermPose } from "../landing/nongTerm.ts";
 import type { FriendId } from "../landing/trailFriends.js";
 import { legalPath } from "../legal/legalDoc.ts";
-import { CONTACT_EMAIL } from "../legal/policy.ts";
+import { SUPPORT_EMAIL } from "../support/supportContact.ts";
 
 /**
  * The features with a screenshot, in the order they are shown. The planning comes first (owner
@@ -256,6 +257,8 @@ export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn
         </button>
       </section>
 
+      <div className="relative z-[2] max-w-5xl mx-auto px-6 pb-12"><SupportContact landing /></div>
+
       {/* Who makes it, that the university does not, the privacy, delete-account and support pages (owner
           2026-12-02, decisions 4(h), 15). The browser front page only: inside the apps the sign-in card
           shows only the privacy and support links (STORE_FIX_SPEC D20), and Settings has Delete account. */}
@@ -266,7 +269,7 @@ export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn
           <a href={withBase(legalPath("privacy", "th"))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.privacy")}</a>
           <a href={withBase(legalPath("delete-account", lang))} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("legal.deletePage")}</a>
           <a href={withBase(lang === "en" ? "/support/en/" : "/support/")} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{t("support.link")}</a>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{CONTACT_EMAIL}</a>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex items-center min-h-11 px-2 underline underline-offset-2" style={{ color: "#fff" }}>{SUPPORT_EMAIL}</a>
         </nav>
       </footer>
     </div>
