@@ -25,7 +25,10 @@ describe("LINE-first support", () => {
       expect(html.indexOf("https://line.me/")).toBeLessThan(html.indexOf("mailto:support@termtrail.com"));
       expect(html).not.toContain("termtrail.support@gmail.com");
       expect(html).toContain("OTP");
-      expect(html).toMatch(/9:00–21:00|09:00–21:00/);
+      expect(html).toContain(lang === "en" ? "volunteers" : "อาสาสมัคร");
+      expect(html).toContain(lang === "en" ? "24 hours" : "24 ชั่วโมง");
+      expect(html).toContain(lang === "en" ? "not guaranteed" : "ไม่สามารถรับประกัน");
+      expect(html).not.toMatch(/9:00|21:00|We reply daily/);
     }
   });
   it("serves the QR locally and respects deployments beneath a path", () => {
