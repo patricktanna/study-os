@@ -11,7 +11,7 @@ import { withBase } from "../base.ts";
 import { inNativeApp, canGoogleSignInInApp, googleSignInInApp } from "../native.ts";
 import { appleMode, appleInApp, finishAppleWeb, startAppleWeb, takeAppleReturn } from "../appleSignIn.ts";
 import AppleSignInButton from "../components/AppleSignInButton.tsx";
-import LandingMore, { AppStoreButton, PhoneShot } from "../components/Landing.tsx";
+import LandingMore, { StoreButtons, PhoneShot } from "../components/Landing.tsx";
 import { TermieCallout } from "../components/NongTerm.tsx";
 import { TrailPath } from "../components/Trail.tsx";
 import { DAY_LOOK, clockSceneTime, sceneTimeFor } from "../landing/sceneTime.ts";
@@ -327,8 +327,8 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
     {/* The first screen, the summit: signing in or creating an account, with room below it for
         the mountain (pb-56), so the mountain never sits behind the text. On a phone the column is
         tighter (less space at the top, a 56 px logo tile, a tighter card whose privacy and help
-        links are one line of text, one row for the university and the App Store), so Termie fits
-        beside it above the browser's bars with the sign-in card's privacy lines in it (owner
+        links are one line of text), with the theme picker and store availability below it. Termie
+        keeps clear of the column with the sign-in card's privacy lines in it (owner
         2026-12-03, "Deploy now, fix after"), and the screen is at least as tall as the browser shows with those
         bars out (svh), so it does not grow and move the column when they slide away. Inside the apps
         there is no mountain and no Termie (pb-10). Below, what the app does (Landing.tsx). */}
@@ -662,15 +662,12 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
           </div>
         </div>
 
-        {/* University theme picker, and the iPhone app (the front page only). On a phone side by side,
-            one row less, so Termie fits beside the column above the browser's bars; where the two do not
-            fit on one line (a narrow phone in English) the badge goes under the picker. From md one under
-            the other. */}
-        {!inApp && <div className="mt-2.5 md:mt-4 flex flex-wrap items-center justify-center gap-3 md:block">
+        {/* Website only: university theme, then both store buttons with one shared availability note. */}
+        {!inApp && <div data-store-promo className="mt-2.5 md:mt-4 space-y-3">
           <button
             type="button"
             onClick={() => setPicking(true)}
-            className="grow basis-40 md:w-full flex items-center justify-center gap-2 text-sm px-3 py-3 rounded-2xl transition-all active:scale-[0.98] min-h-11"
+            className="w-full flex items-center justify-center gap-2 text-sm px-3 py-3 rounded-2xl transition-all active:scale-[0.98] min-h-11"
             style={{
               color: soft(0.75),
               border: "1px solid rgba(255,255,255,0.1)",
@@ -680,9 +677,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             <Icon name="graduationCap" size={18} />
             {uni ? t("uni.change") : t("uni.choose")}
           </button>
-          <div className="shrink-0 flex justify-center md:mt-5 empty:hidden">
-            <AppStoreButton compact />
-          </div>
+          <StoreButtons compact signupsOpen={signupsOpen} />
         </div>}
         {/* On a phone too short for Termie beside the column (termieLow) she stands below the fold:
             a small link in the column says the same and does the same. */}

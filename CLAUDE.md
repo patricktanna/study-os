@@ -45,6 +45,9 @@ Starts semester 2/2569 (Nov 2026), target graduation ~Oct 2573.
   study purposes (including diagrams and written-answer marking), automatic save
   processing and the off switch. This clarification does not change AI features,
   the approved policy text or the consent notice (owner 2026-12-06).
+  The website shows both store buttons with one shared availability caption:
+  Apple/Google determine release timing; visitors can register on the website
+  when signups are open. Both store URLs stay null until approved (owner 2026-12-06).
 - Seed = full official catalog (87 courses, including ones not in the plan) with
   `choose_group` ("pick N of" groups in the `course_groups` table). The plan is
   the courses that carry a `term` (+ elective/free placeholders) = 132 credits.

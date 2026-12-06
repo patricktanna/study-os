@@ -1,6 +1,6 @@
 /**
  * The front page's lower half, under the sign-in card (screens/Login.tsx): what the app does,
- * shown with screenshots of the app itself, the iPhone app, and a last button to sign in or
+ * shown with screenshots of the app itself, the phone apps, and a last button to sign in or
  * create an account.
  *
  * Every claim here describes a screen the app has. Keep it that way: no feature that is only
@@ -11,7 +11,7 @@
  * a screen they show changes.
  */
 import { useT } from "../i18n.tsx";
-import { inNativeApp, APP_STORE_URL } from "../native.ts";
+import { inNativeApp, APP_STORE_URL, GOOGLE_PLAY_URL } from "../native.ts";
 import { withBase } from "../base.ts";
 import Icon from "./Icon.tsx";
 import { PhoneDemo, type NotesDemo } from "./LandingNotesDemo.tsx";
@@ -72,30 +72,53 @@ export function PhoneShot({ shot, className = "" }: { shot: string; className?: 
   );
 }
 
-/** The App Store button. Until the app is released it says "coming soon" and goes nowhere. */
-export function AppStoreButton({ compact = false }: { compact?: boolean }) {
+/** A store badge stays a non-link until its verified public listing is available. */
+function StoreBadge({ store, compact = false }: { store: "apple" | "google"; compact?: boolean }) {
   const { t } = useT();
-  if (inNativeApp()) return null; // already in the app
-  const live = APP_STORE_URL !== null;
+  const url = store === "apple" ? APP_STORE_URL : GOOGLE_PLAY_URL;
+  const live = url !== null;
   const body = (
     <>
-      <Icon name="download" size={compact ? 18 : 22} />
-      <span className="flex flex-col items-start leading-tight text-left">
+      <span className="hidden sm:block shrink-0"><Icon name="download" size={compact ? 18 : 22} /></span>
+      <span className="flex min-w-0 flex-col items-start leading-tight text-left">
         <span className="text-xs opacity-75">{live ? t("land.appStoreSmall") : t("land.appSoonSmall")}</span>
-        <span className={compact ? "text-sm font-semibold" : "text-base font-semibold"}>App Store</span>
+        <span className={compact ? "text-sm font-semibold" : "text-sm sm:text-base font-semibold"}>{store === "apple" ? "App Store" : "Google Play"}</span>
       </span>
     </>
   );
-  const cls = `inline-flex items-center gap-2.5 rounded-xl border px-4 ${compact ? "min-h-11" : "min-h-14"}`;
+  const cls = `inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border px-2 sm:px-4 ${compact ? "min-h-11" : "min-h-14"}`;
   const style = { backgroundColor: "#000", borderColor: "rgba(255,255,255,0.28)", color: "#fff" };
   return live ? (
-    <a href={APP_STORE_URL!} target="_blank" rel="noopener noreferrer" className={cls} style={style} aria-label={t("land.appStore")}>
+    <a href={url!} target="_blank" rel="noopener noreferrer" className={cls} style={style} aria-label={t(store === "apple" ? "land.appStore" : "land.googlePlay")}>
       {body}
     </a>
   ) : (
-    <span className={cls} style={{ ...style, opacity: 0.7 }}>
+    <span className={cls} style={{ ...style, opacity: 0.7 }} aria-disabled="true">
       {body}
     </span>
+  );
+}
+
+/** Kept for callers that need the single badge. The landing page uses the paired stores below. */
+export function AppStoreButton({ compact = false }: { compact?: boolean }) {
+  return inNativeApp() ? null : <StoreBadge store="apple" compact={compact} />;
+}
+
+/** Both stores share one availability caption, across the width of the two badges. */
+export function StoreButtons({ compact = false, signupsOpen = true }: { compact?: boolean; signupsOpen?: boolean }) {
+  const { t } = useT();
+  if (inNativeApp()) return null;
+  const waiting = APP_STORE_URL === null || GOOGLE_PLAY_URL === null;
+  return (
+    <div className="w-full max-w-md" data-store-buttons>
+      <div className="grid grid-cols-2 gap-2">
+        <StoreBadge store="apple" compact={compact} />
+        <StoreBadge store="google" compact={compact} />
+      </div>
+      {waiting && <p className="mt-2 text-xs leading-relaxed text-center" style={{ color: "rgba(255,255,255,0.68)" }}>
+        {t("land.storeTiming")} {t(signupsOpen ? "land.storeRegister" : "land.storeRegisterLater")}
+      </p>}
+    </div>
   );
 }
 
@@ -194,14 +217,14 @@ export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn
       {!native && (
         <section data-trail-row className="relative z-[2] max-w-5xl mx-auto px-9 md:px-6 py-12 text-center">
           <Milestone icon="download" friend="porter" nth={SHOWN.length + 2} centred />
-          <div className="mt-4 rounded-3xl border p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5 text-left" style={SOLID}>
+          <div className="mt-4 rounded-3xl border p-4 sm:p-6 md:p-8 flex flex-col lg:flex-row lg:items-center gap-5 text-left" style={SOLID}>
             {/* The app's own icon, as it looks on the Home Screen. */}
             <img src={withBase("/apple-touch-icon.png")} alt="" width={56} height={56} className="w-14 h-14 rounded-2xl shrink-0" />
             <div className="flex-1">
-              <h2 className="text-lg font-bold">{t(APP_STORE_URL ? "land.appTitle" : "land.appSoonTitle")}</h2>
-              <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.68)" }}>{t(APP_STORE_URL ? "land.appBody" : "land.appSoonBody")}</p>
+              <h2 className="text-lg font-bold">{t(APP_STORE_URL && GOOGLE_PLAY_URL ? "land.appTitle" : "land.appSoonTitle")}</h2>
+              <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.68)" }}>{t(APP_STORE_URL && GOOGLE_PLAY_URL ? "land.appBody" : "land.appSoonBody")}</p>
             </div>
-            <AppStoreButton />
+            <StoreButtons signupsOpen={signupsOpen} />
           </div>
         </section>
       )}

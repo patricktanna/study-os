@@ -256,7 +256,7 @@ describe("the login page inside the apps", () => {
   /** Each line holding `marker`, with the three lines before it (where its guard must be). */
   const around = (marker: string) => lines.flatMap((line, i) => (line.includes(marker) ? [lines.slice(Math.max(0, i - 3), i + 1).join("\n")] : []));
 
-  it("hides the front page: trail, Termie, App Store button, screenshots, the rest of the page, the picker, orbs and grid", () => {
+  it("hides the front page: trail, Termie, store buttons, screenshots, the rest of the page, the picker, orbs and grid", () => {
     const markers = [
       "<TrailPath", "<TermieCallout", "<PhoneShot", "<LandingMore", "<UniversityPicker",
       "ref={cue}", "radial-gradient(circle, ${primary}", 'backgroundSize: "60px 60px"',
@@ -266,13 +266,12 @@ describe("the login page inside the apps", () => {
       expect(found.length, marker).toBeGreaterThan(0);
       for (const block of found) expect(block, marker).toContain("!inApp");
     }
-    // The theme picker and the App Store badge share one row (so Termie fits above a phone browser's
-    // bars), and the row is hidden as a whole: the badge's only use is inside it.
-    const row = lines.findIndex((l) => l.includes("gap-3 md:block"));
+    // The website's theme picker and both store badges/caption are hidden together in native apps.
+    const row = lines.findIndex((l) => l.includes("data-store-promo"));
     expect(row).toBeGreaterThan(-1);
     expect(lines[row]).toContain("{!inApp && <div");
     const rowEnd = lines.findIndex((l, i) => i > row && l.trim() === "</div>}");
-    const badges = lines.flatMap((l, i) => (l.includes("<AppStoreButton") ? [i] : []));
+    const badges = lines.flatMap((l, i) => (l.includes("<StoreButtons") ? [i] : []));
     expect(badges).toHaveLength(1);
     expect(badges[0]).toBeGreaterThan(row);
     expect(badges[0]).toBeLessThan(rowEnd);

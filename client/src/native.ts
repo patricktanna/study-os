@@ -5,6 +5,9 @@
  */
 export const APP_STORE_URL: string | null = null;
 
+/** The verified public Google Play listing, once approved and available. */
+export const GOOGLE_PLAY_URL: string | null = null;
+
 /** The two apps in native/: the iPhone and iPad app, and the Android app. */
 export type NativePlatform = "ios" | "android";
 
