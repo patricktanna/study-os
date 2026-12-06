@@ -43,10 +43,10 @@ describe("official document notes", () => {
     expect(db.prepare("SELECT count(*) FROM official_study_notes").pluck().get()).toBe(1);
   });
   it("returns source links and page ranges to authorised readers", async () => {
-    const list = await fetch(base + "/study-notes", { headers: { "x-user": "reader" } }).then(r => r.json());
+    const list = await fetch(base + "/study-notes", { headers: { "x-user": "reader" } }).then(r => r.json()) as { notes: Record<string, unknown>[] };
     expect(list.notes[0]).toMatchObject({ course_code: "RAM1111", section_count: 1, source_url: note.source_url });
     expect(list.notes[0].sections_json).toBeUndefined();
-    const detail = await fetch(base + "/study-notes/RAM1111", { headers: { "x-user": "reader" } }).then(r => r.json());
+    const detail = await fetch(base + "/study-notes/RAM1111", { headers: { "x-user": "reader" } }).then(r => r.json()) as { note: { sections: unknown[] } };
     expect(detail.note.sections[0]).toMatchObject({ page_from: 1, page_to: 2 });
   });
   it("preserves shared-content access boundaries including reviewer exclusion", async () => {
