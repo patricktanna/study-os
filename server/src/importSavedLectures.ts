@@ -28,6 +28,14 @@ const Metadata = z.object({
   model: z.string().min(1), prompt: z.string().min(1), cues: z.number().int(),
 });
 
+// Later collections are optional in older notes folders; when present they must pass
+// the same complete manifest, source-link and catalogue-alias checks as the first batch.
+const additionalSources: typeof sources = [
+  ["subject-16_LAW1003_LAW1103.json", ["LAW1003", "LAW1103"], "LAW1103"],
+  ["subject-17_LAW2002_LAW2102.json", ["LAW2002", "LAW2102"], "LAW2102"],
+  ["subject-18_LAW3001_LAW3101.json", ["LAW3001", "LAW3101"], "LAW3101"],
+];
+
 export function importSavedLectures(db: DB, folder: string) {
   const summaries = join(folder, "lecture-summary/summaries");
   const manifest = JSON.parse(readFileSync(join(summaries, "manifest.json"), "utf8")) as Record<string, unknown>;
@@ -46,7 +54,8 @@ export function importSavedLectures(db: DB, folder: string) {
   return db.transaction(() => {
     let links = 0;
     const imported = new Set<string>();
-    for (const [file, codes, primary] of sources) {
+    const availableSources = [...sources, ...additionalSources.filter(([file]) => existsSync(join(folder, "transcripts/raw", file)))];
+    for (const [file, codes, primary] of availableSources) {
       const lead = codes.indexOf(primary);
       if (lead < 0) throw new Error(`Primary ${primary} is not among the codes of ${file}`);
       const bundle = Bundle.extend({ collected_at: z.string().min(1) }).parse(

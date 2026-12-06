@@ -216,6 +216,32 @@ describe("saved lectures", () => {
     expect((await request(path, outside)).status).toBe(404);
     expect((await request("/lectures/MGT3204/99/personal-notes", a)).status).toBe(404);
   });
+  it("imports additional Law collections under current codes with exact source links and shared aliases", async () => {
+    const extra = [["16", "LAW1003", "LAW1103"], ["17", "LAW2002", "LAW2102"], ["18", "LAW3001", "LAW3101"]];
+    const expanded = { ...manifest };
+    for (const [subject, oldCode, code] of extra) {
+      const url = `https://sub-demo.ru.ac.th/student/watch.php?session_id=${9000 + Number(subject)}`;
+      for (const alias of [oldCode, code]) db.prepare("INSERT INTO course_lectures(course_code,session_no,url,source) VALUES (?,1,?,'ru-vod-subtitle')").run(alias,url);
+      const file = `${oldCode}_L01.md`;
+      expanded[file] = {course_codes:[oldCode,code],session_no:1,source_url:url,cues:1,model:"model",prompt:"v3"};
+      writeFileSync(join(root,"lecture-summary/summaries",file),"Law summary [00:02]");
+      writeFileSync(join(root,"transcripts/raw",`subject-${subject}_${oldCode}_${code}.json`),JSON.stringify({format:"studyos-lecture-transcripts",version:1,source:"ru-vod-subtitle",collected_at:"2026-12-06T00:00:00Z",course_codes:[oldCode,code],sessions:[{no:1,url,cues:[{startMs:2000,endMs:5000,text:"Law source"}]}]}));
+    }
+    writeFileSync(join(root,"lecture-summary/summaries/manifest.json"),JSON.stringify(expanded));
+    try {
+      expect(importSavedLectures(db,root)).toEqual({recordings:115,catalogueLinks:163});
+      for (const [,oldCode,code] of extra) {
+        const rows = db.prepare("SELECT shared_transcript_id FROM course_lectures WHERE course_code IN (?,?)").all(oldCode,code) as {shared_transcript_id:number}[];
+        expect(rows).toHaveLength(2);
+        expect(rows[0].shared_transcript_id).toBe(rows[1].shared_transcript_id);
+        expect(db.prepare("SELECT course_code FROM shared_lecture_transcripts WHERE id=?").get(rows[0].shared_transcript_id)).toEqual({course_code:code});
+        expect(await (await request(`/lectures/summaries/${code}/1`)).json()).toMatchObject({summary_md:"Law summary [00:02]"});
+      }
+    } finally {
+      writeFileSync(join(root,"lecture-summary/summaries/manifest.json"),JSON.stringify(manifest));
+      for (const [subject,oldCode,code] of extra) rmSync(join(root,"transcripts/raw",`subject-${subject}_${oldCode}_${code}.json`));
+    }
+  });
   it("rolls back a partial re-import when the last catalogue bundle has no summary", () => {
     writeFileSync(join(root,"lecture-summary/summaries/ACC1101_L01.md"),"Replacement");
     writeFileSync(join(root,"lecture-summary/summaries/RAM1132_L01.md"),"");
