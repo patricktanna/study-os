@@ -210,7 +210,7 @@ export function storeStartupWarnings(production: boolean, env: NodeJS.ProcessEnv
   const review = reviewLoginConfig(env);
   if ((env.REVIEW_LOGIN_PASSWORD_HASH ?? "").trim() && !parseScryptHash(env.REVIEW_LOGIN_PASSWORD_HASH ?? "")) {
     out.push("REVIEW_LOGIN_PASSWORD_HASH is not a valid hash: App Review sign-in is OFF (make one with npm run review-login-hash --workspace server).");
-  } else if (!review && ((env.REVIEW_LOGIN_PASSWORD_HASH ?? "").trim() || (env.REVIEW_LOGIN_EMAIL ?? "").trim())) {
+  } else if ((!reviewEmailOf(env) || !parseScryptHash(env.REVIEW_LOGIN_PASSWORD_HASH ?? "")) && ((env.REVIEW_LOGIN_PASSWORD_HASH ?? "").trim() || (env.REVIEW_LOGIN_EMAIL ?? "").trim())) {
     out.push("App Review sign-in is OFF: it needs both REVIEW_LOGIN_EMAIL (an address) and REVIEW_LOGIN_PASSWORD_HASH.");
   }
   const reviewEmail = reviewEmailOf(env);
