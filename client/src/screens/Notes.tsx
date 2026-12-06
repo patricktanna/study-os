@@ -1,4 +1,5 @@
 import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { lectureLabel } from "../lectureLabel";
 import { useT } from "../i18n.tsx";
 import {
   getJSON,
@@ -1026,7 +1027,7 @@ function AddNote({
         )}
 
         {lecture ? <p className="text-sm">
-          <CourseChip code={courseCode} className="mr-2"/>{t("lib.lectureNo", { n: lecture.sessionNo })}
+          <CourseChip code={courseCode} className="mr-2"/>{lectureLabel(t, lecture.sessionNo)}
         </p> : <>
           <label className="block text-xs">
             <span style={{ color: "var(--text-tertiary)" }}>{t("notes.course")}</span>

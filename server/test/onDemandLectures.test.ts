@@ -79,8 +79,8 @@ describe("on-demand lecture import", () => {
     const ready = readyCourse(root, course);
     expect("lectures" in ready && ready.lectures.map((l) => l.session)).toEqual([1, 2]);
     if (!("lectures" in ready)) return;
-    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2 });
-    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2 });
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2, numbering: "plain" });
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2, numbering: "plain" });
     expect(db.prepare("SELECT count(*) n FROM course_lectures WHERE course_code=? AND source='ru-ondemand'").get(course)).toEqual({ n: 2 });
   });
 
@@ -106,7 +106,7 @@ describe("on-demand lecture import", () => {
     const ready = readyCourse(root, course, "regional");
     expect("lectures" in ready && ready.lectures.map((l) => [l.session, l.url])).toEqual([[1, regionalUrl]]);
     if (!("lectures" in ready)) return;
-    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "regional", recordings: 1 });
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "regional", recordings: 1, numbering: "plain" });
     const urls = async (user: string) => ((await (await req("/lectures", user)).json()) as { courses: { code: string; lectures: { no: number; url: string }[] }[] })
       .courses.find((c) => c.code === course)?.lectures.map((l) => [l.no, l.url]);
     expect(await urls(other)).toEqual([[1, url(1)], [2, url(2)]]);
@@ -116,5 +116,28 @@ describe("on-demand lecture import", () => {
       expect(await urls(trial)).toEqual([[1, regionalUrl], [2, url(2)]]);
       expect((await (await req(`/lectures/summaries/${course}/1`)).json())).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
     } finally { db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run(); }
+  });
+
+  it("numbers this term's recordings from 101 when the course already has older recordings, and by section", async () => {
+    const older = "ACC1103";
+    expect(db.prepare("SELECT count(*) n FROM course_lectures WHERE course_code=? AND source='ru-vod-subtitle'").get(older)).toMatchObject({ n: expect.any(Number) });
+    const make = (offering: string, n: number) => {
+      const dir = join(root, older, "2569/2/central", offering, `session-0${n}`);
+      mkdirSync(dir, { recursive: true });
+      const u = `https://ondemand.ru.ac.th/lessons/${offering}-${n}/?course_offering_id=${offering}`;
+      for (const f of ["approval.json", "transcript-reviewed.txt", "summary-draft.md", "summary-review.json"])
+        writeFileSync(join(dir, f), readFileSync(join(root, course, "2569/2/session-01", f)));
+      writeFileSync(join(dir, "source.json"), JSON.stringify({ course: older, session: n, status: "available", campus: "central", source_url: u, offering_id: offering }));
+      writeFileSync(join(dir, "summary-manifest.json"), JSON.stringify({ source_url: u, session: n, model: "deepseek-flash" }));
+    };
+    make("aaa", 1); make("aaa", 2); make("bbb", 1);
+    const ready = readyCourse(root, older);
+    expect("lectures" in ready && ready.lectures.map((l) => [l.section, l.session])).toEqual([[1, 1], [1, 2], [2, 1]]);
+    if (!("lectures" in ready)) return;
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course: older, campus: "central", recordings: 3, numbering: "term" });
+    const nos = (db.prepare("SELECT session_no FROM course_lectures WHERE course_code=? AND source='ru-ondemand' ORDER BY session_no").all(older) as { session_no: number }[]).map((r) => r.session_no);
+    expect(nos).toEqual([101, 102, 201]);
+    expect(db.prepare("SELECT shared_transcript_id IS NOT NULL ok FROM course_lectures WHERE course_code=? AND session_no=1 AND source='ru-vod-subtitle'").get(older)).toBeDefined();
+    expect((await (await req(`/lectures/summaries/${older}/102`)).json())).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
   });
 });

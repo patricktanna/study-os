@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { lectureLabel } from "../lectureLabel";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import {
@@ -257,7 +258,7 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
             {c.lectures.map((l) => (
               <li key={l.no} className="flex flex-wrap items-center gap-2">
                 <span className="basis-full sm:basis-auto sm:flex-1 min-w-0 text-sm" style={{ color: "var(--text-primary)" }}>
-                  {t("lib.lectureNo", { n: l.no })}
+                  {lectureLabel(t, l.no)}
                   {l.transcript && (
                     <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
                       {" · "}{t("lib.minutes", { n: l.transcript.minutes })}

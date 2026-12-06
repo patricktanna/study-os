@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { lectureLabel } from "../lectureLabel";
 import { getJSON, putJSON, deleteJSON, type ApiError } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { LectureNoteTray } from "./LectureNoteTray.tsx";
@@ -199,7 +200,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   </div>;
   return <div ref={container} data-lecture-reader="">
     <fieldset disabled={writingAnnotation || !!editor} className="min-w-0 border-0 p-0 space-y-3">
-    <h2 className="text-lg font-bold"><CourseChip code={code} className="mr-2"/>{t("lib.lectureNo", { n: lecture.no })}</h2>
+    <h2 className="text-lg font-bold"><CourseChip code={code} className="mr-2"/>{lectureLabel(t, lecture.no)}</h2>
     <div className="flex flex-wrap items-center gap-2">
       {(["notes", "transcript"] as const).filter(v => v === "notes" || lecture.transcript).map(v =>
         <button key={v} aria-pressed={tab === v} onClick={() => switchTab(v)} aria-label={v === "transcript" ? t("lec.transcript") : undefined}
@@ -310,7 +311,7 @@ export function LecturePicker({ lectures, value, onChange, disabled }: {
     <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}
       className="w-full rounded-lg border px-3 py-2 mt-1 min-h-11" style={{ background: "var(--bg-surface)", borderColor: "var(--border)" }}>
       <option value="">{t("lec.unspecified")}</option>
-      {lectures.map((l) => <option key={l.no} value={l.no}>{t("lib.lectureNo", { n: l.no })}</option>)}
+      {lectures.map((l) => <option key={l.no} value={l.no}>{lectureLabel(t, l.no)}</option>)}
     </select>
   </label>;
 }

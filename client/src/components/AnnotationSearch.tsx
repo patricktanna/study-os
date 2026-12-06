@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { lectureLabel } from "../lectureLabel";
 import { getJSON } from "../api.ts";
 import { useT } from "../i18n.tsx";
 
@@ -63,7 +64,7 @@ export function AnnotationSearch({ onOpen }: { onOpen: (code: string, no: number
                 className="min-h-11 text-left text-sm w-full"
               >
                 <span className="font-semibold" style={{ color: "var(--accent-text)" }}>
-                    {m.course_code} · {t("lib.lectureNo", { n: m.session_no })} · {t(m.source === "transcript" ? "lec.transcript" : "lec.summary")}
+                    {m.course_code} · {lectureLabel(t, m.session_no)} · {t(m.source === "transcript" ? "lec.transcript" : "lec.summary")}
                 </span>
                 <span className="block line-clamp-2">{m.transcription || m.quote}</span>
               </button>

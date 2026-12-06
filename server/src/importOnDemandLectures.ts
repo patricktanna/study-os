@@ -10,13 +10,15 @@ import { openDb, type DB } from "./db.js";
  * that is not cancelled must have an approved transcript and a reviewed summary whose hashes match.
  */
 export const ON_DEMAND_SOURCE = "ru-ondemand";
+/** Kept equal to client/src/lectureLabel.ts. */
+export const TERM_BASE = 100;
 export type Campus = "central" | "regional";
 export const sourceOf = (campus: Campus) => (campus === "regional" ? "ru-ondemand-regional" : ON_DEMAND_SOURCE);
 
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
-type Source = { course: string; session: number; status: string; campus?: string; source_url: string };
-export type ReadyLecture = { course: string; campus: Campus; session: number; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
+type Source = { course: string; session: number; status: string; campus?: string; source_url: string; offering_id?: string };
+export type ReadyLecture = { course: string; campus: Campus; session: number; offering: string; section: number; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
 type Cue = { startMs: number; endMs: number; text: string };
 
 /** `[mm:ss]` or `[h:mm:ss]` paragraphs → cues, each running to the next paragraph's start. */
@@ -79,12 +81,16 @@ export function readyCourse(root: string, course: string, campus: Campus = "cent
     const summary = readFileSync(join(folder, "summary-draft.md"), "utf8").trim();
     const cues = paragraphsToCues(readFileSync(join(folder, "transcript-reviewed.txt"), "utf8"));
     if (!summary || !cues.length) { blocked.push(`${folder}: empty summary or transcript`); continue; }
-    if (lectures.some((l) => l.session === source.session)) { blocked.push(`${folder}: two ${campus} recordings for session ${source.session}`); continue; }
-    lectures.push({ course, campus, session: source.session, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
+    const offering = source.offering_id ?? "";
+    if (lectures.some((l) => l.session === source.session && l.offering === offering)) { blocked.push(`${folder}: two ${campus} recordings for session ${source.session}`); continue; }
+    lectures.push({ course, campus, session: source.session, offering, section: 0, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
       : new Date(Number(review.reviewed_unix) * 1000).toISOString() });
   }
   if (!lectures.length && !blocked.length) blocked.push(`${course}: no recordings`);
-  return blocked.length ? { blocked } : { lectures: lectures.sort((a, b) => a.session - b.session) };
+  // Sections of this term's offering, in a fixed order (offering id), numbered from 1.
+  const offerings = [...new Set(lectures.map((l) => l.offering))].sort();
+  for (const l of lectures) l.section = offerings.indexOf(l.offering) + 1;
+  return blocked.length ? { blocked } : { lectures: lectures.sort((a, b) => a.section - b.section || a.session - b.session) };
 }
 
 export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collectedAt = new Date().toISOString()) {
@@ -102,15 +108,24 @@ export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collected
        model = excluded.model, prompt_version = excluded.prompt_version, created_at = excluded.created_at
      WHERE summary_md <> excluded.summary_md OR model <> excluded.model`);
   const link = db.prepare("UPDATE course_lectures SET shared_transcript_id = ? WHERE id = ?");
+  // A course that already has recordings from another source (an older term), or several sections
+  // this term, gets this term's numbered section × 100 + session (101, 102…; 201…), so lecture numbers
+  // never collide and older lectures, with students' notes on them, are left alone. Display: lectureLabel.ts.
+  const course = lectures[0]?.course;
+  const older = course !== undefined && !!db.prepare(
+    "SELECT 1 FROM course_lectures WHERE course_code = ? AND source NOT LIKE 'ru-ondemand%' LIMIT 1").get(course);
+  const offset = older || lectures.some((l) => l.section > 1);
+  const numberOf = (l: ReadyLecture) => (offset ? l.section * TERM_BASE + l.session : l.session);
   return db.transaction(() => {
     for (const l of lectures) {
+      if (l.session >= TERM_BASE) throw new Error(`${l.course} session ${l.session} is too large to number`);
       if (!db.prepare("SELECT 1 FROM courses WHERE code = ?").get(l.course)) throw new Error(`${l.course} is not in the catalogue`);
-      const { id } = addLecture.get(l.course, l.session, l.url, sourceOf(l.campus)) as { id: number };
-      save.run(id, l.course, l.session, l.url, JSON.stringify(l.cues), l.cues.length, Math.max(...l.cues.map((c) => c.endMs)), collectedAt);
+      const { id } = addLecture.get(l.course, numberOf(l), l.url, sourceOf(l.campus)) as { id: number };
+      save.run(id, l.course, numberOf(l), l.url, JSON.stringify(l.cues), l.cues.length, Math.max(...l.cues.map((c) => c.endMs)), collectedAt);
       saveSummary.run(id, l.summary, l.model, l.reviewedAt);
       link.run(id, id);
     }
-    return { course: lectures[0]?.course, campus: lectures[0]?.campus, recordings: lectures.length };
+    return { course, campus: lectures[0]?.campus, recordings: lectures.length, numbering: offset ? "term" : "plain" };
   })();
 }
 
