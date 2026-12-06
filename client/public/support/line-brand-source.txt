@@ -1,0 +1,6 @@
+Official LINE Brand icon, supplied unchanged.
+Source: https://www.line.me/static/logo/top/LINE_Brand_icon.zip
+Guidelines: https://www.line.me/en/logo
+Retrieved: 2026-12-06
+Copyright: LY Corporation
+Displayed at 24px on desktop and 40px on touch devices, with at least half-icon clear space.

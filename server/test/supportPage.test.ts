@@ -146,7 +146,7 @@ describe("the support pages", () => {
       expect(p.html, p.fileName).not.toMatch(/<iframe|<object|<embed|@import|url\(/i);
       expect(p.html).toContain('src="/support/line-qr.png"');
       for (const m of p.html.matchAll(/\b(src|href)="([^"]*)"/g)) {
-        if (m[1] === "src") expect(m[2]).toBe("/support/line-qr.png");
+        if (m[1] === "src") expect(["/support/line-qr.png", "/support/line-brand.png"]).toContain(m[2]);
         expect(/^\/|^mailto:|^https:/.test(m[2]!), `${p.fileName}: ${m[2]}`).toBe(true);
       }
     }
