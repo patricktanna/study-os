@@ -181,8 +181,8 @@ function sameText(a: string, b: string): boolean {
 
 export function setupAuth(
   db: DB,
-  // Read once at start-up, like onlyInvited's list. Tests pass their own and may change it.
-  rules: SignInRules = { signupsClosed: env.signupsClosed, invited: allowedEmails() },
+  // Resolve the scheduled beta transition on each sign-in; tests may supply fixed rules.
+  rules: SignInRules = { get signupsClosed() { return !signupState(env).signupsOpen; }, get invited() { return allowedEmails(); } },
 ): Router {
   const google = googleSignInSettings();
   if (google.clientId) {

@@ -143,9 +143,14 @@ The live site takes no new accounts until the beta opens on 7 December 2026 (own
 Two settings in `~/termtrail/termtrail.env` do it: `SIGNUPS_CLOSED=true` and
 `BETA_OPENS=2026-12-07`. Existing accounts sign in as before; a Google account with no account
 here is refused without anything being created, and the sign-in page says when sign-ups open.
-To open sign-ups, remove `SIGNUPS_CLOSED` (or set it to anything but `true`) and restart the
-service (`launchctl kickstart -k gui/$(id -u)/com.amsima.termtrail`). Note that while the Google
-project is in Testing, only its listed test users can get through Google at all.
+As of the 6 December recheck, `BETA_OPENS` is an automatic midnight-Bangkok switch.
+The public configuration, Google/Apple sign-in and invitation middleware reevaluate it per
+request; no restart is needed. Before the date, the existing restrictions stay in force.
+To close registration again, clear `BETA_OPENS` and set `SIGNUPS_CLOSED=true`, then restart.
+Install `bash ~/termtrail/app/deploy/beta-opening-setup.sh` on the host after deployment.
+Its date-guarded midnight job removes the obsolete invitation list from the environment at
+opening, as the policy promises, without logging addresses or other settings. While the Google project is in Testing, only its listed test users can get
+through Google at all.
 
 ## How long things are kept (2026-12-02)
 
@@ -869,8 +874,9 @@ read: `grep -o '^[A-Z_]*=' ~/termtrail/termtrail.env`, never the values.
 
 **On 7 December 2026 (the policy's first day):**
 
-17. Open sign-ups: remove `SIGNUPS_CLOSED` AND `ALLOWED_EMAILS` (the policy, section 6, says the
-    invite list is deleted when sign-ups open to everyone), then restart. The ~806 accounts made on
+17. Verify the automatic Bangkok opening and `com.termtrail.beta-opening` cleanup job.
+    It sets SIGNUPS_CLOSED=false and removes ALLOWED_EMAILS from the private settings file.
+    The per-request date gate opens access without a restart. The ~806 accounts made on
     1–2 December can then sign in; each sees the notice at her next visit.
 18. Owner and lawyer decisions still open (`docs/PRIVACY_POLICY_DRAFT.md`): DeepSeek's written answer
     on where and how long it keeps API data and whether it trains on it; whether to email the ~806

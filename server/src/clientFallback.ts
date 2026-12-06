@@ -4,7 +4,8 @@ import type { RequestHandler } from "express";
 export function clientFallback(indexHtml: string): RequestHandler {
   return (req, res) => {
     const association = req.path === "/.well-known" || req.path.startsWith("/.well-known/")
-      || /^\/apple-app-site-association(?:\/|$)/.test(req.path);
+      || /^\/apple-app-site-association(?:\/|$)/.test(req.path)
+      || ["/robots.txt", "/sitemap.xml"].includes(req.path);
     if (req.method === "GET" && !association && !req.path.startsWith("/api") && !req.path.startsWith("/assets/")) {
       res.sendFile(indexHtml);
     } else {

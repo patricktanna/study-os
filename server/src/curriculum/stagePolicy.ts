@@ -16,9 +16,10 @@ export type StagePolicy = {
   entryYear:number|null;
   requiredCredits:number;
   lateCourses:Map<string,LateStageSignal[]>;
+  earlierRequired:Map<string,string[]>;
   confirmedOverrides:Set<string>;
 };
-export type StageContext = StagePolicy & {earnedCredits:number;standing:ReturnType<typeof finalYearStanding>};
+export type StageContext = StagePolicy & {earnedCredits:number;standing:ReturnType<typeof finalYearStanding>;remainingEarlier:Map<string,string[]>};
 
 /** Derived planning guidance, kept separate from the source's registration rules. */
 export function createStagePolicy(input:{entryYear?:number|null;track:CurriculumTrack;selections:Record<string,string>;approvals:string[]},resolved:Resolved,courses:Map<string,CourseDefinition>):StagePolicy {
@@ -51,11 +52,18 @@ export function createStagePolicy(input:{entryYear?:number|null;track:Curriculum
     // sufficient (Senior Standing AND CI remains an AND, for example).
     if(permissions.some(permission=>approvals.has(permission.id)&&(isSeniorApproval(permission)||/^ci(?:-|$)/i.test(permission.id)||/^(?:instructor approval|consent of (?:the )?instructor)$/i.test(permission.name_en.trim()))))confirmedOverrides.add(rule.code);
   }
+  const required=new Set(resolved.leaves.filter(r=>r.kind==='required').flatMap(r=>r.codes??[]));
+  const earlierRequired=new Map<string,string[]>();
+  for(const code of lateCourses.keys()){
+    const year=years.get(code);
+    if(year!==undefined)earlierRequired.set(code,[...required].filter(c=>c!==code&&years.has(c)&&years.get(c)!<year));
+  }
   const empty=allocate(resolved,new Set(),courses);
-  return {entryYear:input.entryYear??null,requiredCredits:empty.groups.reduce((sum,group)=>sum+group.required,0),lateCourses,confirmedOverrides};
+  return {entryYear:input.entryYear??null,requiredCredits:empty.groups.reduce((sum,group)=>sum+group.required,0),lateCourses,earlierRequired,confirmedOverrides};
 }
 
 export function stageContext(policy:StagePolicy,passed:Set<string>,resolved:Resolved,courses:Map<string,CourseDefinition>,term:string,regional?:Set<string>):StageContext {
   const earnedCredits=allocate(resolved,passed,courses,regional).credits;
-  return {...policy,earnedCredits,standing:finalYearStanding({entryYear:policy.entryYear,termYear:Number(term.split('/')[1]),earnedCredits,requiredCredits:policy.requiredCredits})};
+  const remainingEarlier=new Map([...policy.earlierRequired].map(([code,earlier])=>[code,earlier.filter(c=>!passed.has(c))]));
+  return {...policy,earnedCredits,remainingEarlier,standing:finalYearStanding({entryYear:policy.entryYear,termYear:Number(term.split('/')[1]),earnedCredits,requiredCredits:policy.requiredCredits})};
 }

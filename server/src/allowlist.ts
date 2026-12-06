@@ -1,3 +1,4 @@
+import { betaHasOpened } from "./signupSchedule.js";
 /**
  * Invite-only trial (owner 2026-11-16: "lock down the webapp to just these emails").
  * ALLOWED_EMAILS on the server (comma- or space-separated, any case) lists the addresses that may
@@ -16,7 +17,12 @@
 import type { RequestHandler } from "express";
 import { isReviewEmail } from "./storeConfig.js";
 
-export function allowedEmails(raw = process.env.ALLOWED_EMAILS ?? ""): Set<string> {
+export function allowedEmails(raw?: string): Set<string> {
+  if (raw === undefined && betaHasOpened(process.env.BETA_OPENS)) {
+    delete process.env.ALLOWED_EMAILS; // Discard the expired in-process copy as well as the launch job’s file cleanup.
+    return new Set();
+  }
+  raw ??= process.env.ALLOWED_EMAILS ?? "";
   return new Set(raw.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean));
 }
 
@@ -25,8 +31,9 @@ export function isInvited(email: string, list: Set<string> = allowedEmails()): b
   return list.size === 0 || list.has(String(email ?? "").trim().toLowerCase());
 }
 
-export function onlyInvited(list: Set<string> = allowedEmails()): RequestHandler {
+export function onlyInvited(fixedList?: Set<string>): RequestHandler {
   return (req, res, next) => {
+    const list = fixedList ?? allowedEmails();
     if (!list.size || !req.user) return next();
     const email = String((req.user as { email?: string }).email ?? "");
     if (isInvited(email, list) || isReviewEmail(email)) return next();

@@ -1,3 +1,4 @@
+import { betaHasOpened } from "./signupSchedule.js";
 /**
  * Loads and validates environment variables in ONE place.
  * Everything else in the server imports `env` from here.
@@ -156,7 +157,8 @@ export function signInMethods(config: { nodeEnv: string; googleClientId: string;
  */
 export function signupState(config: { signupsClosed: boolean; betaOpens: string }): { signupsOpen: boolean; betaOpens: string | null } {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(config.betaOpens) && !Number.isNaN(Date.parse(config.betaOpens)) ? config.betaOpens : null;
-  return { signupsOpen: !config.signupsClosed, betaOpens: config.signupsClosed ? date : null };
+  const open = !config.signupsClosed || betaHasOpened(date ?? undefined);
+  return { signupsOpen: open, betaOpens: open ? null : date };
 }
 
 /**

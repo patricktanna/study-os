@@ -10,7 +10,7 @@
  */
 import { Router } from "express";
 import type { DB } from "./db.js";
-import { env, isProd } from "./env.js";
+import { env, isProd, signupState } from "./env.js";
 import { allowedEmails } from "./allowlist.js";
 import { appleConfig, reviewLoginConfig, storeSignInConfig, storeStartupWarnings } from "./storeConfig.js";
 import { appleNet, createAppleKeys } from "./appleId.js";
@@ -46,8 +46,8 @@ export function createStorePublicRouter(db: DB, deps: StoreDeps = {}): Router {
     net: appleNet,
     keys: createAppleKeys(deps.apple?.net ?? appleNet),
     now: Date.now,
-    // Read once here, as setupAuth reads them. Tests pass their own.
-    rules: { signupsClosed: env.signupsClosed, invited: allowedEmails() },
+    // Evaluate the Bangkok beta transition per sign-in; tests may supply fixed rules.
+    rules: { get signupsClosed() { return !signupState(env).signupsOpen; }, get invited() { return allowedEmails(); } },
     secret: env.sessionSecret,
     ...deps.apple,
   };

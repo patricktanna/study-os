@@ -12841,16 +12841,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -12874,7 +12880,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -12888,7 +12894,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -17195,7 +17204,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -17209,7 +17218,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -22383,16 +22395,54 @@
                 },
                 {
                   "code": "CCH4403",
-                  "blockedReason": {
-                    "en": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically.",
-                    "th": "ตารางบุพวิชา 2567 มีรหัสวิชาที่ยังยืนยันไม่ได้ (CHI2105/CHI3401 กับ CCH2105/CCH3401 หรือ CMA2016 กับ CMA2106) กรุณายืนยันกับคณะก่อน ระบบไม่เปลี่ยนเป็นรหัสในคู่มือใหม่ให้อัตโนมัติ"
-                  },
                   "source": {
                     "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
                     "pages": [
                       64
                     ],
-                    "note": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically. Official admission handbook SHA256 465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229"
+                    "note": "Code erratum checked against the same handbook course list and 2569 prerequisite table (6 December 2026). Original printed typo is retained in the audit. No course-history substitution or automatic credit transfer."
+                  },
+                  "prerequisite": {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "course": "CHI1001"
+                          },
+                          {
+                            "course": "CHI1002"
+                          },
+                          {
+                            "course": "CHI2001"
+                          },
+                          {
+                            "course": "CHI2002"
+                          },
+                          {
+                            "course": "CHI3101"
+                          },
+                          {
+                            "course": "CHI3102"
+                          },
+                          {
+                            "course": "CHI3113"
+                          },
+                          {
+                            "course": "CCH2105"
+                          },
+                          {
+                            "course": "CCH3401"
+                          }
+                        ]
+                      },
+                      {
+                        "approval": {
+                          "id": "education-bed-admission",
+                          "name_th": "ผ่านการทดสอบวัดแววความเป็นครูและการสัมภาษณ์ตามเกณฑ์รับเข้า ศษ.บ.",
+                          "name_en": "B.Ed. teaching-aptitude assessment and admission interview completed"
+                        }
+                      }
+                    ]
                   }
                 },
                 {
@@ -25541,30 +25591,97 @@
                 },
                 {
                   "code": "CMA2201",
-                  "blockedReason": {
-                    "en": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically.",
-                    "th": "ตารางบุพวิชา 2567 มีรหัสวิชาที่ยังยืนยันไม่ได้ (CHI2105/CHI3401 กับ CCH2105/CCH3401 หรือ CMA2016 กับ CMA2106) กรุณายืนยันกับคณะก่อน ระบบไม่เปลี่ยนเป็นรหัสในคู่มือใหม่ให้อัตโนมัติ"
-                  },
                   "source": {
                     "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
                     "pages": [
                       65
                     ],
-                    "note": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically. Official admission handbook SHA256 465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229"
+                    "note": "Code erratum checked against the same handbook course list and 2569 prerequisite table (6 December 2026). Original printed typo is retained in the audit. No course-history substitution or automatic credit transfer."
+                  },
+                  "prerequisite": {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "course": "CMA1201"
+                          },
+                          {
+                            "course": "CMA2104"
+                          },
+                          {
+                            "course": "CMA2105"
+                          },
+                          {
+                            "course": "CMA2106"
+                          }
+                        ]
+                      },
+                      {
+                        "approval": {
+                          "id": "education-bed-admission",
+                          "name_th": "ผ่านการทดสอบวัดแววความเป็นครูและการสัมภาษณ์ตามเกณฑ์รับเข้า ศษ.บ.",
+                          "name_en": "B.Ed. teaching-aptitude assessment and admission interview completed"
+                        }
+                      }
+                    ]
                   }
                 },
                 {
                   "code": "CMA3311",
-                  "blockedReason": {
-                    "en": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically.",
-                    "th": "ตารางบุพวิชา 2567 มีรหัสวิชาที่ยังยืนยันไม่ได้ (CHI2105/CHI3401 กับ CCH2105/CCH3401 หรือ CMA2016 กับ CMA2106) กรุณายืนยันกับคณะก่อน ระบบไม่เปลี่ยนเป็นรหัสในคู่มือใหม่ให้อัตโนมัติ"
-                  },
                   "source": {
                     "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
                     "pages": [
                       65
                     ],
-                    "note": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically. Official admission handbook SHA256 465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229"
+                    "note": "Code erratum checked against the same handbook course list and 2569 prerequisite table (6 December 2026). Original printed typo is retained in the audit. No course-history substitution or automatic credit transfer."
+                  },
+                  "prerequisite": {
+                    "all": [
+                      {
+                        "all": [
+                          {
+                            "course": "EDU1202"
+                          },
+                          {
+                            "course": "EDU2103"
+                          },
+                          {
+                            "course": "EDU2505"
+                          },
+                          {
+                            "course": "EDU2604"
+                          },
+                          {
+                            "course": "CMA1201"
+                          },
+                          {
+                            "course": "CMA2104"
+                          },
+                          {
+                            "course": "CMA2105"
+                          },
+                          {
+                            "course": "CMA2106"
+                          },
+                          {
+                            "course": "CMA2107"
+                          },
+                          {
+                            "course": "CMA2201"
+                          }
+                        ]
+                      },
+                      {
+                        "approval": {
+                          "id": "education-bed-admission",
+                          "name_th": "ผ่านการทดสอบวัดแววความเป็นครูและการสัมภาษณ์ตามเกณฑ์รับเข้า ศษ.บ.",
+                          "name_en": "B.Ed. teaching-aptitude assessment and admission interview completed"
+                        }
+                      }
+                    ]
+                  },
+                  "corequisite": {
+                    "course": "CMA3000"
                   }
                 },
                 {
@@ -28079,7 +28196,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -28093,7 +28210,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -28124,44 +28244,149 @@
             },
             {
               "code": "CCH4403",
-              "blockedReason": {
-                "en": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically.",
-                "th": "ตารางบุพวิชา 2567 มีรหัสวิชาที่ยังยืนยันไม่ได้ (CHI2105/CHI3401 กับ CCH2105/CCH3401 หรือ CMA2016 กับ CMA2106) กรุณายืนยันกับคณะก่อน ระบบไม่เปลี่ยนเป็นรหัสในคู่มือใหม่ให้อัตโนมัติ"
-              },
               "source": {
                 "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
                 "pages": [
                   64
                 ],
-                "note": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically. Official admission handbook SHA256 465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229"
+                "note": "Code erratum checked against the same handbook course list and 2569 prerequisite table (6 December 2026). Original printed typo is retained in the audit. No course-history substitution or automatic credit transfer."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "all": [
+                      {
+                        "course": "CHI1001"
+                      },
+                      {
+                        "course": "CHI1002"
+                      },
+                      {
+                        "course": "CHI2001"
+                      },
+                      {
+                        "course": "CHI2002"
+                      },
+                      {
+                        "course": "CHI3101"
+                      },
+                      {
+                        "course": "CHI3102"
+                      },
+                      {
+                        "course": "CHI3113"
+                      },
+                      {
+                        "course": "CCH2105"
+                      },
+                      {
+                        "course": "CCH3401"
+                      }
+                    ]
+                  },
+                  {
+                    "approval": {
+                      "id": "education-bed-admission",
+                      "name_th": "ผ่านการทดสอบวัดแววความเป็นครูและการสัมภาษณ์ตามเกณฑ์รับเข้า ศษ.บ.",
+                      "name_en": "B.Ed. teaching-aptitude assessment and admission interview completed"
+                    }
+                  }
+                ]
               }
             },
             {
               "code": "CMA2201",
-              "blockedReason": {
-                "en": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically.",
-                "th": "ตารางบุพวิชา 2567 มีรหัสวิชาที่ยังยืนยันไม่ได้ (CHI2105/CHI3401 กับ CCH2105/CCH3401 หรือ CMA2016 กับ CMA2106) กรุณายืนยันกับคณะก่อน ระบบไม่เปลี่ยนเป็นรหัสในคู่มือใหม่ให้อัตโนมัติ"
-              },
               "source": {
                 "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
                 "pages": [
                   65
                 ],
-                "note": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically. Official admission handbook SHA256 465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229"
+                "note": "Code erratum checked against the same handbook course list and 2569 prerequisite table (6 December 2026). Original printed typo is retained in the audit. No course-history substitution or automatic credit transfer."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "all": [
+                      {
+                        "course": "CMA1201"
+                      },
+                      {
+                        "course": "CMA2104"
+                      },
+                      {
+                        "course": "CMA2105"
+                      },
+                      {
+                        "course": "CMA2106"
+                      }
+                    ]
+                  },
+                  {
+                    "approval": {
+                      "id": "education-bed-admission",
+                      "name_th": "ผ่านการทดสอบวัดแววความเป็นครูและการสัมภาษณ์ตามเกณฑ์รับเข้า ศษ.บ.",
+                      "name_en": "B.Ed. teaching-aptitude assessment and admission interview completed"
+                    }
+                  }
+                ]
               }
             },
             {
               "code": "CMA3311",
-              "blockedReason": {
-                "en": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically.",
-                "th": "ตารางบุพวิชา 2567 มีรหัสวิชาที่ยังยืนยันไม่ได้ (CHI2105/CHI3401 กับ CCH2105/CCH3401 หรือ CMA2016 กับ CMA2106) กรุณายืนยันกับคณะก่อน ระบบไม่เปลี่ยนเป็นรหัสในคู่มือใหม่ให้อัตโนมัติ"
-              },
               "source": {
                 "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
                 "pages": [
                   65
                 ],
-                "note": "The 2567 PR appendix contains an unresolved course-code discrepancy (CHI2105/CHI3401 versus CCH2105/CCH3401, or CMA2016 versus CMA2106). Faculty clarification is required; newer codes are not substituted automatically. Official admission handbook SHA256 465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229"
+                "note": "Code erratum checked against the same handbook course list and 2569 prerequisite table (6 December 2026). Original printed typo is retained in the audit. No course-history substitution or automatic credit transfer."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "all": [
+                      {
+                        "course": "EDU1202"
+                      },
+                      {
+                        "course": "EDU2103"
+                      },
+                      {
+                        "course": "EDU2505"
+                      },
+                      {
+                        "course": "EDU2604"
+                      },
+                      {
+                        "course": "CMA1201"
+                      },
+                      {
+                        "course": "CMA2104"
+                      },
+                      {
+                        "course": "CMA2105"
+                      },
+                      {
+                        "course": "CMA2106"
+                      },
+                      {
+                        "course": "CMA2107"
+                      },
+                      {
+                        "course": "CMA2201"
+                      }
+                    ]
+                  },
+                  {
+                    "approval": {
+                      "id": "education-bed-admission",
+                      "name_th": "ผ่านการทดสอบวัดแววความเป็นครูและการสัมภาษณ์ตามเกณฑ์รับเข้า ศษ.บ.",
+                      "name_en": "B.Ed. teaching-aptitude assessment and admission interview completed"
+                    }
+                  }
+                ]
+              },
+              "corequisite": {
+                "course": "CMA3000"
               }
             }
           ]
@@ -38093,7 +38318,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -38107,7 +38332,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -41100,16 +41328,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -41133,7 +41367,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -41147,7 +41381,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -43216,7 +43453,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -43230,7 +43467,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -45595,7 +45835,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -45609,7 +45849,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -47281,7 +47524,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -47295,7 +47538,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -50108,16 +50354,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -50141,7 +50393,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -50155,7 +50407,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -52044,7 +52299,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -52058,7 +52313,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -54216,7 +54474,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -54230,7 +54488,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -55795,7 +56056,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -55809,7 +56070,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -59139,16 +59403,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -59172,7 +59442,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -59186,7 +59456,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -61427,7 +61700,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -61441,7 +61714,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -64114,7 +64390,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -64128,7 +64404,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -66055,7 +66334,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -66069,7 +66348,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -69975,16 +70257,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -70008,7 +70296,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -70022,7 +70310,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -72872,7 +73163,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -72886,7 +73177,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -75857,7 +76151,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -75871,7 +76165,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -77912,7 +78209,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -77926,7 +78223,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -82009,16 +82309,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -82042,7 +82348,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -82056,7 +82362,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -86199,7 +86508,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -86213,7 +86522,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -90614,7 +90926,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -90628,7 +90940,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -94064,7 +94379,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -94078,7 +94393,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -98327,16 +98645,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -98360,7 +98684,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -98374,7 +98698,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -102704,7 +103031,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -102718,7 +103045,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -107204,7 +107534,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -107218,7 +107548,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -109469,7 +109802,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -109483,7 +109816,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -111557,16 +111893,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -111590,7 +111932,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -111604,7 +111946,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -113020,7 +113365,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -113034,7 +113379,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -116331,7 +116679,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -116345,7 +116693,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -119532,7 +119883,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -119546,7 +119897,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -123420,16 +123774,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -123453,7 +123813,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -123467,7 +123827,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -124300,7 +124663,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -124314,7 +124677,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -125147,7 +125513,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -125161,7 +125527,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -125884,7 +126253,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -125898,7 +126267,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -128517,16 +128889,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -128550,7 +128928,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -128564,7 +128942,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -130421,7 +130802,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -130435,7 +130816,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -132469,7 +132853,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -132483,7 +132867,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -133903,7 +134290,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -133917,7 +134304,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -136566,16 +136956,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -136599,7 +136995,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -136613,7 +137009,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -138532,7 +138931,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -138546,7 +138945,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -140595,7 +140997,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -140609,7 +141011,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -142020,7 +142425,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -142034,7 +142439,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -145720,16 +146128,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -145753,7 +146167,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -145767,7 +146181,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -149487,7 +149904,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -149501,7 +149918,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -153350,7 +153770,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -153364,7 +153784,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -155312,7 +155735,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -155326,7 +155749,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -156711,16 +157137,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -156744,7 +157176,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -156758,7 +157190,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -157720,7 +158155,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -157734,7 +158169,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -158676,7 +159114,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -158690,7 +159128,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -159522,7 +159963,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -159536,7 +159977,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -161126,16 +161570,22 @@
             },
             {
               "code": "CMS3207",
-              "blockedReason": {
-                "en": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned.",
-                "th": "ตารางบุพวิชา พ.ศ. 2565 ระบุรหัสบุพวิชาที่ขัดแย้งหรือยังยืนยันไม่ได้ กรุณายืนยันกับคณะก่อนวางแผนวิชานี้"
-              },
               "source": {
-                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+                "url": "http://www.regis.ru.ac.th/document/6_regis_examSV/MorLor30/20260904_mr30_269.pdf",
                 "pages": [
-                  39
+                  33
                 ],
-                "note": "The 2565 PR table requires CMS3304, which is not defined in the verified catalogue. Faculty clarification is required before this course can be planned. Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Current 2/2569 registration requirements, visually verified 6 December 2026, corroborated by the 2569 Science guide p39 and 1/2569 MR30 p33. These explicit current requirements supersede the ambiguous 2565 appendix CR CMS3304 for planning; the historical discrepancy is preserved in the audit. No pass-equivalence substitution."
+              },
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "CMS2202"
+                  },
+                  {
+                    "course": "CMS2207"
+                  }
+                ]
               }
             },
             {
@@ -161159,7 +161609,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -161173,7 +161623,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -162082,7 +162535,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -162096,7 +162549,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -163005,7 +163461,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -163019,7 +163475,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",
@@ -163818,7 +164277,7 @@
                 "pages": [
                   59
                 ],
-                "note": "Official admission handbook SHA256 ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+                "note": "Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained."
               },
               "prerequisite": {
                 "all": [
@@ -163832,7 +164291,10 @@
                     "course": "MTT3401"
                   }
                 ]
-              }
+              },
+              "plannedTerms": [
+                "S"
+              ]
             },
             {
               "code": "MTT3401",

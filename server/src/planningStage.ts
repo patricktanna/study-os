@@ -30,17 +30,17 @@ export function finalYearStanding(input: { entryYear: number | null | undefined;
   const studyYear = entryYear !== null && termYear !== null ? termYear - entryYear + 1 : null;
   const minimumEarnedCredits = Math.ceil(Math.max(0,input.requiredCredits) * .75);
   const byCredits = minimumEarnedCredits > 0 && input.earnedCredits >= minimumEarnedCredits;
-  return { eligible: studyYear !== null && studyYear >= 4 || byCredits, studyYear, minimumEarnedCredits, byCredits };
+  return { eligible: byCredits, studyYear, minimumEarnedCredits, byCredits };
 }
 
 export function finalYearPlanningReason(minimumEarnedCredits: number) {
-  return `แผนจะแนะนำวิชาช่วงท้ายเมื่อถึงปีการศึกษาที่ 4 หรือผ่านแล้วอย่างน้อย ${minimumEarnedCredits} หน่วยกิตของหลักสูตร (แนวทางจัดแผน ไม่ใช่เงื่อนไขลงทะเบียนของมหาวิทยาลัย)`;
+  return `แผนจะแนะนำวิชาช่วงท้ายเมื่อผ่านแล้วหรือคาดว่าจะผ่านก่อนภาคเรียนนั้นอย่างน้อย ${minimumEarnedCredits} หน่วยกิตของหลักสูตร (แนวทางจัดแผน ไม่ใช่เงื่อนไขลงทะเบียนของมหาวิทยาลัย)`;
 }
 
 export function finalYearPlanningPolicy(entryYear:number|null|undefined,requiredCredits:number) {
   const minimumEarnedCredits=Math.ceil(Math.max(0,requiredCredits)*.75);
   return {kind:'final_year' as const,entryYear:academicYear(entryYear),minimumEarnedCredits,note:{
     th:finalYearPlanningReason(minimumEarnedCredits),
-    en:`The plan places advanced courses from academic year 4 or after at least ${minimumEarnedCredits} degree credits are earned. This is planning guidance; university registration requirements still apply.`,
+    en:`The plan places advanced courses after at least ${minimumEarnedCredits} degree credits are earned or projected from earlier terms. This is planning guidance; university registration requirements still apply.`,
   }};
 }

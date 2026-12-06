@@ -127,11 +127,6 @@ describe('official Science/Education entry-year requirements',()=>{
     expect(JSON.stringify(thai.track!.rules.filter(r=>r.code==='CTH3129'))).toContain('CTH2125');
     expect(JSON.stringify(thai.track!.rules.filter(r=>r.code==='CTH3129'))).not.toContain('CTH2124');
     for(const [programme,year,track,code] of [
-      ['central-science-materials',2568,'standard','MTT3401'],
-      ['central-science-cosmetics',2565,'standard','CCS2104'],
-      ['central-science-chemistry',2565,'standard','CMS3203'],
-      ['central-education-education',2567,'mathematics','CMA3311'],
-      ['central-education-education',2567,'chinese','CCH4403'],
       ['central-education-education',2568,'elementary','CCE3110'],
     ] as const) {
       const state=curriculumState(db,userFor(programme,year,track))!;

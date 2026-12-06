@@ -74,13 +74,13 @@ describe("advanced work is suggested only after final-year standing", () => {
     expect(t.terms[0].items.some(i => i.code === "COR1001")).toBe(false);
     expect(t.terms[1].items.map(i => i.code)).toContain("COR1001");
   });
-  it("allows a first-year entrant with enough actual passed credit, or an actual fourth-year entrant", () => {
+  it("allows enough actual passed credit but not elapsed calendar years alone", () => {
     const passed = ["GEN1001", "ELE3001", "OUT1001"];
     const fast = buildTrail(advanced({ passed, otherCourses: [{ code: "OUT1001", credits: 3 }] }));
     expect(fast.terms[0].term).toBe("2/69");
     expect(fast.terms[0].items.map(i => i.code)).toContain("COR1001");
     const fourth = buildTrail(advanced({ entryYear: 66 }));
-    expect(fourth.terms[0].items.map(i => i.code)).toContain("COR1001");
+    expect(fourth.terms[0].items.map(i => i.code)).not.toContain("COR1001");
   });
   it("waits for current courses to finish before using their credit to unlock a future capstone", () => {
     const t = buildTrail(advanced({ current: ["GEN1001", "ELE3001", "OUT1001"], otherCourses: [{ code: "OUT1001", credits: 3 }] }));

@@ -200,7 +200,7 @@ describe('Automatic electives use a valid whole-course combination without surpl
   it('keeps Chemistry’s eight successive prerequisite terms at the 21-credit pace', () => {
     const { trail, courses, codes, resolved } = completedPlan(inputFor('central-science-chemistry', 'standard', {}, { maxPerTerm: 21, summers: false }));
     const chain = ['CMS1101', 'CMS1102', 'CMS2201', 'CMS2202', 'CMS3501', 'CMS3502', 'CMS4900', 'CMS4903'];
-    expect(trail.terms.map(t => t.credits)).toEqual([21, 21, 20, 21, 21, 21, 5, 2]);
+    expect(trail.terms.map(t => t.credits)).toEqual([21, 21, 20, 21, 21, 12, 14, 2]);
     expect(chain.map(code => trail.terms.find(t => t.items.some(i => i.code === code))?.term)).toEqual(['2/69', '1/70', '2/70', '1/71', '2/71', '1/72', '2/72', '1/73']);
     expect(trail.finishTerm).toBe('1/73');
     expect(creditsOf(codes, courses)).toBe(132);

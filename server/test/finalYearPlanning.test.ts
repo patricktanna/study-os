@@ -29,7 +29,7 @@ describe('automatic final-year planning policy',()=>{
   expect(academicYear(69)).toBe(2569);expect(academicYear(2026)).toBe(2569);
   expect(finalYearStanding({entryYear:2569,termYear:2571,earnedCredits:89,requiredCredits:120}).eligible).toBe(false);
   expect(finalYearStanding({entryYear:2569,termYear:2571,earnedCredits:90,requiredCredits:120}).eligible).toBe(true);
-  expect(finalYearStanding({entryYear:2569,termYear:2572,earnedCredits:0,requiredCredits:120}).eligible).toBe(true);
+  expect(finalYearStanding({entryYear:2569,termYear:2572,earnedCredits:0,requiredCredits:120}).eligible).toBe(false);
   expect(finalYearStanding({entryYear:2569,termYear:2570,earnedCredits:98,requiredCredits:132})).toMatchObject({eligible:false,minimumEarnedCredits:99});
   expect(finalYearStanding({entryYear:null,termYear:2572,earnedCredits:0,requiredCredits:120}).eligible).toBe(false);
  });

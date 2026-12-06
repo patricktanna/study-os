@@ -102,7 +102,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
   return {programme,track,courses:state.courseRows,minors:state.minors,selections:state.selections,approvals:state.approvals,preferences:state.preferences,
     entryYear:profileEntryYear(profile),
     passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),published,history,
-    ...(programme.campus==='regional'?{regionalCodes:(db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as {course_code:string}[]).map(r=>r.course_code)}:{})};
+    ...(programme.campus==='regional'?{regionalCodes:[...new Set([...(db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as {course_code:string}[]).map(r=>r.course_code), ...track.requirements.flatMap(explicitRegionalCodes)])]}:{})};
 }
 export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumState>>) {
   if(!state.cohortSupported)return [];
@@ -170,4 +170,8 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
   const load=wanted.reduce((n,c)=>n+(s.courses.get(c)?.credits??0),0);
   if(load>max)issues.push({code:'',reasons:[`เกิน ${max} หน่วยกิตต่อภาคเรียน — ต้องให้คณะอนุมัติเป็นกรณีพิเศษ`]});
   return issues;
+}
+
+function explicitRegionalCodes(r: import('./types.js').Requirement): string[] {
+  return [...(r.codes??[]), ...(r.children??[]).flatMap(explicitRegionalCodes), ...(r.options??[]).flatMap(o=>o.requirements.flatMap(explicitRegionalCodes))];
 }

@@ -567,7 +567,10 @@ for p in PROGRAMMES:
    rr.update({c:consent(c,34,'ปรึกษาภาควิชาหรือผู้สอนสำหรับกลุ่มวิทยาการจัดการข้อมูล','Department or instructor approval for Data Science Management students') for c in ['SDM2403','SDM3303']})
   if key=='computerscience':rr['COS3110']=copy.deepcopy(COS3110_REGISTRAR_RULE)
   # MTT3901 is offered in regular term 1/2569 (MR30 p131), with CI.
-  # Its recommended summer plan entry is not a registration restriction.
+  # Preserve summer in automatic plans without restricting manual registrations.
+  if key=='materials':
+   rr['MTT3901']['plannedTerms']=['S']
+   rr['MTT3901']['source']['note']='Summer placement follows the Materials study plan, between Junior and Senior years. Existing cohort PR/CI retained.'
   if key=='environment':rr['ENV3901']={'code':'ENV3901','offeredTerms':['S'],'consent':{'id':'env3901-150h-placement','name_th':'ยืนยันสถานที่ฝึกงานและระยะเวลาอย่างน้อย 150 ชั่วโมง','name_en':'Confirm the placement and at least 150 fieldwork hours'},'source':src(74)}
   if key=='cosmetics':rr['CCS4802']={'code':'CCS4802','finalTermOnly':True,'source':src(19,85,note='Final semester in the recommended plan; six-credit occupational practicum.')}
   t['rules']=list(rr.values())

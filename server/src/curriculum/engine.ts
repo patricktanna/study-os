@@ -54,6 +54,7 @@ export function checkEligibility(code: string, rules: CourseRule[], context: Rul
   const results: Eligibility[] = [];
   const stage=context.planningStage;
   if(stage?.lateCourses.has(code)&&!stage.confirmedOverrides.has(code)&&!stage.standing.eligible)results.push({eligible:false,reasons:[finalYearPlanningReason(stage.standing.minimumEarnedCredits)],conditions:[]});
+  if(stage?.lateCourses.has(code)&&!stage.confirmedOverrides.has(code)&&(stage.remainingEarlier.get(code)?.length??0)>0)results.push({eligible:false,reasons:[`แผนจะจัดหลังวิชาบังคับจากชั้นปีก่อนหน้า: ${stage.remainingEarlier.get(code)!.join(', ')}`],conditions:[]});
   for (const r of rules.filter(r => r.code === code && ruleAppliesToRequirements(r, context.resolved))) {
     if (r.blockedReason) results.push({ eligible: false, reasons: [r.blockedReason.th], conditions: [] });
     if (r.prerequisite) results.push(expression(r.prerequisite, context));
@@ -170,7 +171,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     return p ? p.year*3 + (p.semester === 'S' ? 2 : Number(p.semester)-1) : 99;
   };
   const recommendedSummer = new Set(plan.filter(p => p.semester === 'S' && p.code).map(p => p.code!));
-  const summerOnly = new Set(resolved.rules.filter(r=>r.offeredTerms?.length===1&&r.offeredTerms[0]==='S').map(r=>r.code));
+  const summerOnly = new Set(resolved.rules.filter(r=>(r.plannedTerms??r.offeredTerms)?.length===1&&(r.plannedTerms??r.offeredTerms)![0]==='S').map(r=>r.code));
   const summerPlacement = new Set([...summerOnly,...(input.summers?recommendedSummer:[])]);
   const summerPools = plan.filter(p => p.semester === 'S' && p.requirementId).reduce<Record<string,number>>((a,p)=>{a[p.requirementId!]=(a[p.requirementId!]??0)+(p.credits??0);return a;},{});
   const dependencyCodes = new Set<string>();
@@ -238,6 +239,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     // Prior-registration thresholds cannot be reached by merely suggesting more courses now.
     const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set(registered), approvals, courses, resolved, future: term !== input.currentTerm,planningStage });
     const fitsOffering = (code: string) => {
+      if (summerPlacement.has(code) && kind !== 'S') return false;
       if (offered) return offered.has(code);
       if (summerPlacement.has(code)) return kind === 'S';
       const history = input.history[code] ?? [];
@@ -529,7 +531,8 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     const pending=resolved.pending.some(r=>r.id===g.id);
     const candidates=(g.missingCodes.length?g.missingCodes:g.allowed).filter(c=>!done.has(c));
     const details=pending?[`เลือก ${g.name_th} ก่อน จึงจะจัดรายวิชาในกลุ่มนี้ได้`]:candidates.flatMap(code=>{
-      const reasons=placementBlockers.get(code)??checkEligibility(code,resolved.rules,finalContext,term).reasons;
+      // Preserve source/eligibility blockers even when the final attempted term was an unavailable summer.
+      const reasons=[...new Set([...checkEligibility(code,resolved.rules,finalContext,term).reasons,...(placementBlockers.get(code)??[])])];
       return reasons.map(reason=>reason.startsWith(`${code}:`)?reason:`${code}: ${reason}`);
     });
     if(!details.length){
@@ -551,7 +554,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     planningPolicy:finalYearPlanningPolicy(input.entryYear,policy.requiredCredits),
     mandatorySummer: expected.groups.some(g=>{
       if(g.complete)return false;
-      const onlySummer=(code:string)=>summerOnly.has(code)||resolved.rules.some(r=>r.code===code&&r.offeredTerms?.length===1&&r.offeredTerms[0]==='S');
+      const onlySummer=(code:string)=>summerOnly.has(code)||resolved.rules.some(r=>r.code===code&&(r.plannedTerms??r.offeredTerms)?.length===1&&(r.plannedTerms??r.offeredTerms)![0]==='S');
       const remaining=g.allowed.filter(c=>!passed.has(c)&&!current.has(c));
       return g.missingCodes.length?g.missingCodes.some(onlySummer):remaining.length>0&&remaining.every(onlySummer);
     }),

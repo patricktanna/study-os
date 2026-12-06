@@ -109,10 +109,10 @@ describe('verified historical regional and Political Science requirements', () =
     expect(updated.terms.flatMap(t=>t.items).some(i=>i.code==='RAM1111')).toBe(false);
   });
 
-  it('keeps unoffered 2565 CDM requirements visible, but can count actual historical passes without inventing substitutions', () => {
+  it('plans verified historical regional CDM electives conditionally and counts historical passes without substitutions', () => {
     const id = student('reg-cdm',2565,'standard',{minor:'reg-minor-pol'});
     const before = buildCurriculumTrail(curriculumInput(db,id)!);
-    expect(before.unplaced.some(r=>r.requirementId==='major_elec')).toBe(true);
+    expect(before.unplaced).toEqual([]);
     const history=courseHistory(db,id);
     for (const code of oldCdm) expect(history.courses.find(c=>c.code===code)).toMatchObject({credits:3,inProgramme:true});
     saveCourseHistory(db,id,{entries:oldCdm.map(code=>({code,term_id:'1/66'})),revision:history.revision});

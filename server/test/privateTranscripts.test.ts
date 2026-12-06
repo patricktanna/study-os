@@ -27,6 +27,7 @@ const TEST_FILE = join("scripts", "test_lecture_quiz_bank.py");
 const GENERATOR = join("scripts", "lecture-quiz-bank.py");
 const CURRICULUM = join("scripts", "import-ru-curriculum.mjs");
 const MEMORY_BUILDER = join("scripts", "curriculum-build", "science-education-cohorts-build.py");
+const CORRECTION_BUILDER = join("scripts", "curriculum-build", "launch-recheck-corrections.py");
 const MEMORY_BUILDER_HELPER = join("scripts", "curriculum-build", "historical_education_2565.py");
 
 describe("no script can read a student's transcript", () => {
@@ -44,14 +45,14 @@ describe("no script can read a student's transcript", () => {
   it("the generator opens a database only through its guarded connect()", () => {
     const python = code.filter((f) => f.endsWith(".py"));
     const connects = python.flatMap((f) => (text(f).match(/sqlite3\.connect\(/g) ?? []).map(() => f));
-    expect(connects.sort()).toEqual([GENERATOR, MEMORY_BUILDER].sort());
+    expect(connects.sort()).toEqual([GENERATOR, MEMORY_BUILDER, CORRECTION_BUILDER].sort());
     expect(text(MEMORY_BUILDER).match(/sqlite3\.connect\([^)]*\)/g)).toEqual(["sqlite3.connect(':memory:')"]);
     expect(text(GENERATOR)).toMatch(/def connect\(database, mode\):[\s\S]*?sqlite3\.connect\([\s\S]*?db\.set_authorizer\(_guard\)/);
     for (const f of code) expect(/better-sqlite3|openDb\b|from "node:sqlite"/.test(text(f)), f).toBe(false);
   });
 
   it("the named curriculum builder has only a literal memory connection, offline imports, and an active ATTACH guard", () => {
-    const sources = { builder:text(MEMORY_BUILDER), helper:text(MEMORY_BUILDER_HELPER) };
+    const sources = { builder:text(MEMORY_BUILDER), correction:text(CORRECTION_BUILDER), helper:text(MEMORY_BUILDER_HELPER) };
     for (const source of Object.values(sources)) expect(/deepseek|aiClient|sharedContentAiClient|chat\/completions|urllib|requests|httpx|aiohttp|socket|subprocess|load_extension/i.test(source)).toBe(false);
     // Parse without importing or running either builder. An exact import allowlist also covers
     // its sole local dependency, so this exception cannot acquire network/model/DB clients.
@@ -61,6 +62,7 @@ sources = json.load(sys.stdin)
 allowed = {
     'builder': {'pathlib','copy','hashlib','json','os','re','sqlite3','historical_education_2565'},
     'helper': {'pathlib','copy','re','fitz'},
+    'correction': {'pathlib','copy','json','sqlite3'},
 }
 for name, source in sources.items():
     tree = ast.parse(source)
@@ -89,8 +91,8 @@ for name, source in sources.items():
                 assert isinstance(parents[node],ast.Call) and parents[node].func is node
         if isinstance(node,ast.Attribute) and isinstance(node.value,ast.Name) and node.value.id == 'os':
             assert node.attr == 'environ'
-    assert len(connects) == (1 if name == 'builder' else 0)
-    if name == 'builder':
+    assert len(connects) == (1 if name in {'builder','correction'} else 0)
+    if name in {'builder','correction'}:
         connection_index = next(i for i,node in enumerate(tree.body) if isinstance(node,ast.Assign) and node.value is connects[0])
         setup = tree.body[connection_index+1]
         assert isinstance(setup,ast.Expr) and ast.unparse(setup.value) == 'db.set_authorizer(_memory_only_guard)'

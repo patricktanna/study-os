@@ -32,7 +32,6 @@ function setup(input: CurriculumInput) {
 describe('Registrar-backed practicum terms', () => {
   it.each([
     { programme: 'central-science-computerscience', code: 'COS3110', credits: 0 },
-    { programme: 'central-science-materials', code: 'MTT3901', credits: 1 },
   ].flatMap(p => [18, 21, 22].map(cap => ({ ...p, cap }))))('$programme completes without summer at $cap credits', ({ programme, code, credits, cap }) => {
     const input = inputFor(programme, cap);
     const { courses, resolved } = setup(input);
@@ -77,6 +76,8 @@ describe('Registrar-backed practicum terms', () => {
     const mtt = materials.track.rules.find(r => r.code === 'MTT3901')!;
     expect(mtt.consent?.id).toBe('ci-mtt3901');
     expect(mtt.offeredTerms).toBeUndefined();
+    expect(mtt.plannedTerms).toEqual(['S']);
+    expect(buildCurriculumTrail(materials).mandatorySummer).toBe(true);
     const environment = inputFor('central-science-environment');
     expect(environment.track.rules.find(r => r.code === 'ENV3901')?.offeredTerms).toEqual(['S']);
     const trail = buildCurriculumTrail(environment);

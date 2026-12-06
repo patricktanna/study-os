@@ -45,6 +45,8 @@ export type CourseRule = {
   /** Prerequisite credits within an explicit subject pool, separate from total earned credits. */
   subjectCredits?: { codes?: string[]; prefixes?: string[]; credits: number };
   offeredTerms?: ("1" | "2" | "S")[];
+  /** Mandatory automatic-plan season; does not prohibit published manual registration. */
+  plannedTerms?: ("1" | "2" | "S")[];
   finalTermOnly?: boolean;
   source?: Source;
 };

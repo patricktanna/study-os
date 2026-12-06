@@ -22,7 +22,7 @@ beforeAll(async()=>{
 });
 afterAll(()=>{server?.close();rmSync(dir,{recursive:true,force:true});});
 
-const associationPaths=['/.well-known','/.well-known/assetlinks.json','/.well-known/apple-app-site-association','/apple-app-site-association'];
+const associationPaths=['/robots.txt','/sitemap.xml','/.well-known','/.well-known/assetlinks.json','/.well-known/apple-app-site-association','/apple-app-site-association'];
 describe('the public app shell fallback',()=>{
   it.each(['','/termtrail'])('never serves HTML for missing association files under %s',async prefix=>{
     for(const path of associationPaths){
