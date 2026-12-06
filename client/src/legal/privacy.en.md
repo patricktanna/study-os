@@ -97,8 +97,8 @@ Legal basis: your consent (section 19), given in your phone's permission prompt 
 
 Nothing of yours is sent to AI until you say yes. The first time a feature would send something, the app tells you what is sent, to whom and why, and asks. Before you say yes, you tell us whether you are 20 or older, or under 20 with a parent's or guardian's agreement. We keep each answer you give, with the version of the notice you saw, your age answer and the time.
 
-- What is sent: the text, photos and handwriting in your notes, ink you write on lecture summaries or transcripts, lecture summaries you edited, documents you upload, and answers you ask AI to mark.
-- Why: to summarise your notes, read photos, handwriting and scanned pages, place your notes beside lecture summaries, suggest chapters, turn an old exam into questions, and make and mark practice questions.
+- What is sent: study content you create, add or select in {app}: the text, photos and handwriting in your notes, ink you write on lecture summaries or transcripts, lecture summaries you edited, documents you upload, and written answers you ask AI to mark. We do not send other photos or files on your device that you have not added to the app.
+- Why: to summarise notes and course material, read photos, handwriting and scanned pages as text, place your notes beside lecture summaries, create mind maps and redraw handwritten diagrams, suggest chapters, turn old exams into questions, create practice questions and explanations, and mark written answers.
 - When: when you press an AI button or Extract text on a picture or scanned document, and, while AI is on, by itself for a few steps: summarising a new note when you save it, and reading the ink, photos and notes you add to a lecture.
 - To whom: DeepSeek, a company in China whose servers are outside Thailand. The law there may not protect personal information as well as Thai law does. Everything goes through our server. We do not attach your name, email address or account ID, and pictures leave without their hidden details.
 - Never sent: lecture transcripts you import, and multiple-choice answers, which our server marks itself.

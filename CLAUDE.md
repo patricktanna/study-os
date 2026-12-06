@@ -48,6 +48,10 @@ Starts semester 2/2569 (Nov 2026), target graduation ~Oct 2573.
   The website shows both store buttons with one shared availability caption:
   Apple/Google determine release timing; visitors can register on the website
   when signups are open. Both store URLs stay null until approved (owner 2026-12-06).
+  Owner 2026-12-06: removed the standalone Google-data sentence from Login (TH/EN),
+  retaining its disclosure in the policy. Also authorised the same AI clarification in
+  both initial policy texts before their 7 December effective date; update their exact
+  fingerprint, with no changes to AI processing or the separate consent notice.
 - Seed = full official catalog (87 courses, including ones not in the plan) with
   `choose_group` ("pick N of" groups in the `course_groups` table). The plan is
   the courses that carry a `term` (+ elective/free placeholders) = 132 credits.

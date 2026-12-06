@@ -42,7 +42,10 @@ export type PolicyVersion = {
 export const POLICY_STATUS: "interim" | "final" = "final";
 
 export const POLICY_HISTORY: readonly PolicyVersion[] = [
-  { version: "2026-12-07", announced: null, sha256: "5023d069748dbac16e52c44ce909639e3fa00085b3e0e795b9c57124f619dc62" },
+  // Owner 2026-12-06: clarified existing AI inputs/purposes in the initial policy before its
+  // effective date, matching Settings. No processing change; keep 7 December and update the
+  // fingerprint so an earlier acknowledgement never stands for this clarified text.
+  { version: "2026-12-07", announced: null, sha256: "8f2f647bd31a3b88487328a4a32b29f4c5d63b0dab4a15ac23d516f79f8a08ce" },
 ];
 
 /** The version in force: the last entry. */

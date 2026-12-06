@@ -583,10 +583,9 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
               </form>
             )}
 
-            {/* What signing in shares, and the privacy policy, beside the sign-in buttons (owner
-                2026-12-02, decision 4(h)): a plain link to the public page, readable before signing in. */}
+            {/* Apple information and links readable before signing in. The owner removed the separate
+                Google-data sentence on 2026-12-06; its details remain in the privacy policy. */}
             <div className="text-center text-xs text-balance" style={{ color: soft(0.75) }}>
-              {methods?.google && <p>{t("land.signinData")}</p>}
               {mode && <p className="mt-1">{t("land.signinDataApple")}</p>}
               {/* On a phone the two links are one line of text with a 44 px touch area each (tap-area)
                   rather than a 44 px row, so the card leaves Termie her place (see the section above). */}

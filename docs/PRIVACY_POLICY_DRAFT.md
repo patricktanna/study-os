@@ -20,7 +20,19 @@ The reviewed draft that used to be here (2 December 2026) was written against th
 branch, before the privacy work. Its policy text is replaced by the published files above, which
 describe the code on the `privacy` branch as it is now.
 
-## Where it stands (2026-12-03, after the review of the policy against the code)
+## Owner-approved clarification (2026-12-06)
+
+The owner requested that section 4 match the clearer AI Settings explanation in Thai and English:
+content created, added or selected in the app, no other device photos/files, and all existing study
+uses, including diagrams, questions, explanations and written-answer marking. This clarifies the
+initial policy before its 7 December effective date; it adds no processing, recipient or purpose.
+The current fingerprint is `8f2f647bd31a3b88487328a4a32b29f4c5d63b0dab4a15ac23d516f79f8a08ce` in both
+`client/src/legal/policy.ts` and `server/src/privacyNotice.ts`. Earlier acknowledgements remain tied
+to their original text and do not count for this clarified wording. The separate AI consent notice
+is unchanged. The owner also removed the standalone Google-data sentence from Login; the policy's
+Google disclosure remains. The dated review below records the earlier wording and review history.
+
+## Where it stood (2026-12-03, after the review of the policy against the code)
 
 - The final wording is written, in Thai and English, and the fingerprint is updated
   (`POLICY_HISTORY` in `client/src/legal/policy.ts` and `POLICY_SHA256` in

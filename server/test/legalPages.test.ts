@@ -108,6 +108,19 @@ describe("the legal texts are complete", () => {
 });
 
 describe("what the texts promise is what the code does", () => {
+  it("the policy and AI Settings name app-added content and the full set of existing AI uses", () => {
+    for (const lang of LANGS) {
+      const settings = ["ai.settings.body", "ai.settings.purposes"].map((key) => inLang(key, lang)).join("\n");
+      const text = readLegal(`privacy.${lang}.md`).split("## 4.")[1]!.split("## 5.")[0]!;
+      const concepts = lang === "en"
+        ? [/create, add or select/, /photos/, /documents/, /handwriting/, /scanned pages/, /mind maps/, /handwritten diagrams/, /chapters/, /old exams/, /questions/, /explanations/, /written answers/]
+        : [/สร้าง เพิ่ม หรือเลือกใช้/, /รูป/, /เอกสาร/, /ลายมือ/, /หน้าที่สแกน/, /แผนผังความคิด/, /วาดแผนภาพ/, /แบ่งบท/, /ข้อสอบเก่า/, /คำถาม/, /คำอธิบาย/, /คำตอบแบบเขียน/];
+      for (const concept of concepts) {
+        expect(settings, `${lang} Settings: ${concept}`).toMatch(concept);
+        expect(text, `${lang} policy: ${concept}`).toMatch(concept);
+      }
+    }
+  });
   const raw = (doc: string, lang: Lang) => readLegal(`${doc}.${lang}.md`);
   const mail = `[${policy.CONTACT_EMAIL}](mailto:${policy.CONTACT_EMAIL})`;
 
@@ -411,10 +424,11 @@ describe("the public pages", () => {
 describe("the links are where the owner asked for them (decision 4(h))", () => {
   const src = (rel: string) => read(`client/src/${rel}`);
 
-  it("beside the sign-in buttons, with what Google sends at sign-in", () => {
+  it("keeps the policy beside sign-in without the removed Google-data sentence", () => {
     const login = src("screens/Login.tsx");
     expect(login).toContain('legalPath("privacy"');
-    expect(login).toContain('t("land.signinData")');
+    expect(login).not.toContain('t("land.signinData")');
+    expect(i18n).not.toContain('"land.signinData":');
   });
 
   it("in the front page's footer, with the independence line, the delete page and the contact address", () => {
@@ -457,13 +471,13 @@ describe("the links are where the owner asked for them (decision 4(h))", () => {
   });
 
   it("every new text is there in Thai and English, with {app} for the name", () => {
-    const keys = [...new Set([...i18n.matchAll(/"((?:legal|notice|privacy|policy)\.[\w.]+|land\.signinData)":/g)].map((m) => m[1]!))];
+    const keys = [...new Set([...i18n.matchAll(/"((?:legal|notice|privacy|policy)\.[\w.]+)":/g)].map((m) => m[1]!))];
     expect(keys.length).toBeGreaterThanOrEqual(20);
     for (const k of keys) {
       expect(i18n.split(`"${k}":`).length - 1, k).toBe(2);
       expect(values(k).every((v) => v.trim().length > 0), k).toBe(true);
     }
-    for (const k of ["legal.independent", "land.signinData", "notice.title", "notice.titleChanged"]) for (const v of values(k)) expect(v, k).toContain("{app}");
+    for (const k of ["legal.independent", "notice.title", "notice.titleChanged"]) for (const v of values(k)) expect(v, k).toContain("{app}");
     // Every key the legal components use exists.
     const used = ["components/LegalDoc.tsx", "components/PrivacyNotice.tsx", "components/PrivacySettings.tsx", "components/PolicyBanner.tsx"]
       .flatMap((f) => [...src(f).matchAll(/\bt\("([\w.]+)"/g)].map((m) => m[1]!));

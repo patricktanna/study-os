@@ -31,7 +31,7 @@ export const POLICY_VERSION = "2026-12-07"; // @policy-version
  * is stored WITH it and counts only while it matches: any change to the wording, even under the same
  * version, asks everyone again, so the record never says she read a text she was not shown.
  */
-export const POLICY_SHA256 = "5023d069748dbac16e52c44ce909639e3fa00085b3e0e795b9c57124f619dc62"; // @policy-sha256
+export const POLICY_SHA256 = "8f2f647bd31a3b88487328a4a32b29f4c5d63b0dab4a15ac23d516f79f8a08ce"; // @policy-sha256
 
 /**
  * A copy of POLICY_STATUS in client/src/legal/policy.ts (the same test keeps them equal): while it is
