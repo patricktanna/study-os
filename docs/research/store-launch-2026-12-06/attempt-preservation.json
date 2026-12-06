@@ -1,0 +1,16 @@
+{
+  "lecture_effective_items": {
+    "rows": 25,
+    "unchanged": true
+  },
+  "lecture_attempts": {
+    "rows": 5,
+    "unchanged": true
+  },
+  "mock_attempts": {
+    "rows": 1,
+    "unchanged": true
+  },
+  "mock_papers_all_versions_pass": 36,
+  "foreign_key_errors": 0
+}

@@ -1,0 +1,405 @@
+{
+  "apply": true,
+  "pools": [
+    {
+      "kind": "lecture",
+      "course": "ACC1101",
+      "questions": 250,
+      "before": [
+        70,
+        60,
+        60,
+        60
+      ],
+      "after": [
+        63,
+        63,
+        62,
+        62
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "CDM1101",
+      "questions": 300,
+      "before": [
+        84,
+        72,
+        72,
+        72
+      ],
+      "after": [
+        75,
+        75,
+        75,
+        75
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "CDM2103",
+      "questions": 250,
+      "before": [
+        70,
+        60,
+        60,
+        60
+      ],
+      "after": [
+        63,
+        62,
+        62,
+        63
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "LAW1101",
+      "questions": 300,
+      "before": [
+        84,
+        72,
+        72,
+        72
+      ],
+      "after": [
+        75,
+        75,
+        75,
+        75
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "LAW1102",
+      "questions": 325,
+      "before": [
+        91,
+        78,
+        78,
+        78
+      ],
+      "after": [
+        81,
+        81,
+        82,
+        81
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "MGT3204",
+      "questions": 250,
+      "before": [
+        70,
+        60,
+        60,
+        60
+      ],
+      "after": [
+        62,
+        63,
+        62,
+        63
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "POL1101",
+      "questions": 325,
+      "before": [
+        91,
+        78,
+        78,
+        78
+      ],
+      "after": [
+        81,
+        82,
+        81,
+        81
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "POL2106",
+      "questions": 250,
+      "before": [
+        70,
+        60,
+        60,
+        60
+      ],
+      "after": [
+        62,
+        62,
+        63,
+        63
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "RAM1103",
+      "questions": 250,
+      "before": [
+        70,
+        60,
+        60,
+        60
+      ],
+      "after": [
+        63,
+        62,
+        63,
+        62
+      ],
+      "changed": true
+    },
+    {
+      "kind": "lecture",
+      "course": "RAM1132",
+      "questions": 300,
+      "before": [
+        84,
+        72,
+        72,
+        72
+      ],
+      "after": [
+        75,
+        75,
+        75,
+        75
+      ],
+      "changed": true
+    },
+    {
+      "kind": "mock",
+      "course": "ACC1101/A",
+      "questions": 80,
+      "before": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "after": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "ACC1101/B",
+      "questions": 80,
+      "before": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "after": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "CDM1101/A",
+      "questions": 100,
+      "before": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "after": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "CDM2103/A",
+      "questions": 100,
+      "before": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "after": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "MGT3204/A",
+      "questions": 100,
+      "before": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "after": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "MGT3204/B",
+      "questions": 100,
+      "before": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "after": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "POL1101/A",
+      "questions": 100,
+      "before": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "after": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "POL2106/A",
+      "questions": 100,
+      "before": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "after": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "RAM1103/A",
+      "questions": 120,
+      "before": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "after": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "RAM1103/B",
+      "questions": 120,
+      "before": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "after": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "RAM1132/A",
+      "questions": 120,
+      "before": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "after": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "changed": false
+    },
+    {
+      "kind": "mock",
+      "course": "RAM1132/B",
+      "questions": 120,
+      "before": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "after": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "changed": false
+    }
+  ]
+}
