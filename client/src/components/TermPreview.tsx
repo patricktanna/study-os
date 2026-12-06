@@ -147,7 +147,8 @@ export function FitSummary({ courses, windows, onPreview }: { courses: FitCourse
   if (courses.length === 0) return null;
   const etOver = etRegistrationOver(windows.etesting);
   const parts = [
-    windows.lecture_status && windows.lecture_status !== "verified" ? (lang === "th" ? "ตารางบรรยายยังไม่ยืนยัน" : "Lecture timetable awaiting verification") : t("fit.classDays", { n: week.classDays, h: week.hours }),
+    windows.lecture_status && windows.lecture_status !== "verified" ? (lang === "th" ? "ตารางบรรยายยังไม่ยืนยัน" : "Lecture timetable awaiting verification") : week.sectioned.length && !week.classDays ? (lang === "th" ? "มีหลายกลุ่มเรียน — ดูเวลาในตัวอย่าง" : "Alternative class sections — see preview") : t("fit.classDays", { n: week.classDays, h: week.hours }),
+    week.sectioned.length && week.classDays ? (lang === "th" ? "ยังไม่รวมวิชาที่มีหลายกลุ่มเรียน" : "Excludes courses with alternative sections") : "",
     week.overlaps.length ? t("fit.overlaps", { n: week.overlaps.length }) : "",
     t("fit.examDays", { n: exams.examDays }),
     exams.clashes.length ? t("fit.clashes", { n: exams.clashes.length }) : "",

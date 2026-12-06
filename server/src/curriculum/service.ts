@@ -5,54 +5,76 @@ import { allocate, resolveRequirements, allowedCodes, ruleAppliesToRequirements 
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
 import { readTermLimits } from '../termLimits.js';
 
-type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string };
+type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
 export function campusOf(db: DB,userId:string):Campus {
   if(!hasSchema(db))return 'central';
   const p=db.prepare('SELECT p.campus FROM user_profiles u JOIN programs p ON p.id=u.program_id WHERE u.user_id=?').get(userId) as {campus:Campus}|undefined;
   return p?.campus??'central';
 }
-export function programmeDefinition(db:DB,id:string):CurriculumProgram|null {
+export function programmeDefinition(db:DB,id:string,entryYear?:number|null,entryTerm?:string|null):CurriculumProgram|null {
   if(!hasSchema(db))return null;
   const r=db.prepare('SELECT definition_json FROM curriculum_programs WHERE program_id=?').get(id) as {definition_json:string}|undefined;
-  return r?JSON.parse(r.definition_json):null;
+  if(!r)return null;
+  const programme=JSON.parse(r.definition_json) as CurriculumProgram;
+  // A newer handbook is not a substitute for the student's original degree rules.
+  return entryYear == null ? programme : programme.cohortVariants?.find(variant=>supportsCohort(variant,entryYear,entryTerm))??programme;
 }
-type CurriculumProfile = { program_id: string|null; university_id?: string|null; entry_year: string|null };
-const profileEntryYear = (profile: CurriculumProfile) => {
+type CurriculumProfile = { program_id: string|null; university_id?: string|null; entry_year: string|null; entry_term?: string|null };
+export const profileEntryYear = (profile: Pick<CurriculumProfile,'entry_year'>) => {
   if (!profile.entry_year) return null;
   const year = Number(profile.entry_year);
   return Number.isFinite(year) ? (year < 100 ? year + 2500 : year < 2100 ? year + 543 : year) : null;
 };
-const supportsCohort = (programme: CurriculumProgram, year: number|null) => year !== null && year >= programme.cohort.entryFrom && (programme.cohort.entryTo === undefined || year <= programme.cohort.entryTo);
+const termOrder = (term?:string|null) => term === 'S' ? 3 : term === '2' ? 2 : 1;
+const supportsCohort = ({cohort}: Pick<CurriculumProgram,'cohort'>, year: number|null, term?:string|null) => year !== null
+  && year >= cohort.entryFrom && (cohort.entryTo === undefined || year <= cohort.entryTo)
+  && (year !== cohort.entryFrom || termOrder(term) >= termOrder(cohort.entryFromTerm))
+  && (year !== cohort.entryTo || termOrder(term) <= termOrder(cohort.entryToTerm ?? 'S'));
+export function courseOverridesForUser(db:DB,userId:string):Map<string,CourseDefinition> {
+  if(!hasSchema(db))return new Map();
+  const profile=db.prepare('SELECT university_id,program_id,entry_year,entry_term FROM user_profiles WHERE user_id=?').get(userId) as CurriculumProfile|undefined;
+  if(!profile?.program_id||(profile.university_id&&profile.university_id!=='ru'))return new Map();
+  const year=profileEntryYear(profile),programme=programmeDefinition(db,profile.program_id,year,profile.entry_term);
+  return new Map(programme&&supportsCohort(programme,year,profile.entry_term)?programme.courseOverrides?.map(course=>[course.code,course])??[]:[]);
+}
 export function curriculumSupport(db: DB, profile: CurriculumProfile) {
   const entryYear = profileEntryYear(profile);
   if (profile.university_id && profile.university_id !== 'ru') return { status: 'not_applicable' as const, entryYear };
-  const programme = profile.program_id ? programmeDefinition(db, profile.program_id) : null;
+  const programme = profile.program_id ? programmeDefinition(db, profile.program_id, entryYear, profile.entry_term) : null;
   if (!programme) return { status: 'unversioned' as const, entryYear };
-  return { status: supportsCohort(programme, entryYear) ? 'verified' as const : 'unsupported_cohort' as const,
-    entryYear, entryFrom: programme.cohort.entryFrom, entryTo: programme.cohort.entryTo ?? null };
+  return { status: supportsCohort(programme, entryYear, profile.entry_term) ? 'verified' as const : 'unsupported_cohort' as const,
+    entryYear, entryFrom: programme.cohort.entryFrom, entryTo: programme.cohort.entryTo ?? null,
+    ...(programme.cohort.entryFromTerm ? {entryFromTerm:programme.cohort.entryFromTerm} : {}) };
 }
 export function curriculumState(db:DB,userId:string,previewProgrammeId?:string) {
   if(!hasSchema(db))return null;
   const stored=db.prepare('SELECT * FROM user_profiles WHERE user_id=?').get(userId) as Profile|undefined;
   const preview=previewProgrammeId&&previewProgrammeId!==stored?.program_id?programmeDefinition(db,previewProgrammeId):null;
   // An explicit catalogue preview must not inherit another degree's track or minor.
-  const profile=preview?{...stored,university_id:'ru',program_id:preview.id,entry_year:String(preview.cohort.entryFrom),curriculum_track:null,curriculum_selections:'{}',curriculum_approvals:'[]',curriculum_preferences:'[]'} as Profile:stored;
+  const profile=preview?{...stored,university_id:'ru',program_id:preview.id,entry_year:String(preview.cohort.entryFrom),entry_term:preview.cohort.entryFromTerm??'1',curriculum_track:null,curriculum_selections:'{}',curriculum_approvals:'[]',curriculum_preferences:'[]'} as Profile:stored;
   if(!profile?.program_id||(profile.university_id&&profile.university_id!=='ru'))return null;
-  const programme=programmeDefinition(db,profile.program_id);if(!programme)return null;
+  const programme=programmeDefinition(db,profile.program_id,profileEntryYear(profile),profile.entry_term);if(!programme)return null;
   const tracks=programme.tracks;
   const track=tracks.find(t=>t.id===profile.curriculum_track)??(tracks.length===1?tracks[0]:null);
-  const minors=(db.prepare('SELECT definition_json FROM curriculum_minors ORDER BY id').all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as MinorDefinition);
+  const minorRegistry=(db.prepare('SELECT definition_json FROM curriculum_minors ORDER BY id').all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as MinorDefinition);
+  const entryYear=profileEntryYear(profile);
+  const versionedMinors=minorRegistry.map(minor=>minor.cohortVariants?.find(variant=>supportsCohort(variant,entryYear))?.definition??minor);
+  const minors=[...new Map([...versionedMinors,...(programme.minorOverrides??[])].map(minor=>[minor.id,minor])).values()];
+  const courseOverrides=new Map(supportsCohort(programme,entryYear,profile.entry_term)?programme.courseOverrides?.map(course=>[course.code,course]):[]);
   const courseRows:CourseDefinition[]=(db.prepare('SELECT code,name_th,name_en,credits,catalogue_only FROM courses').all() as (CourseDefinition & {catalogue_only:number})[])
-    .map(({catalogue_only,...course})=>({...course,catalogueOnly:catalogue_only===1}));
+    .map(({catalogue_only,...course})=>({...course,catalogueOnly:catalogue_only===1,...courseOverrides.get(course.code)}));
   const courses=new Map(courseRows.map(c=>[c.code,c]));
   const selections=JSON.parse(profile.curriculum_selections||'{}') as Record<string,string>;
   const approvals=JSON.parse(profile.curriculum_approvals||'[]') as string[];
   const preferences=JSON.parse(profile.curriculum_preferences||'[]') as string[];
-  const globalRules=(db.prepare('SELECT definition_json FROM curriculum_global_rules').all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as CourseRule);
-  const withGlobal=track?{...track,rules:[...track.rules,...globalRules]}:null;
+  const globalRules=(db.prepare('SELECT id,definition_json FROM curriculum_global_rules').all() as {id:string;definition_json:string}[]).map(r=>({id:r.id,rule:JSON.parse(r.definition_json) as CourseRule}));
+  const overriddenCodes=new Set(programme.globalRuleOverrides?.map(rule=>rule.code));
+  // Current registrar conditions remain binding even when an older handbook differs.
+  const applicableRules=[...globalRules.filter(({id,rule})=>id.startsWith('registrar-')||!overriddenCodes.has(rule.code)).map(({rule})=>rule),...(programme.globalRuleOverrides??[])];
+  const withGlobal=track?{...track,rules:[...track.rules,...applicableRules]}:null;
   const resolved=withGlobal?resolveRequirements(programme,withGlobal,selections,minors,courses):null;
-  const cohortSupported=supportsCohort(programme,profileEntryYear(profile));
+  const cohortSupported=supportsCohort(programme,profileEntryYear(profile),profile.entry_term);
   return {profile,programme,track:withGlobal,minors,courseRows,courses,selections,approvals,preferences,resolved,cohortSupported};
 }
 export const offeringTable = (campus:Campus) => campus==='regional'?'regional_term_offerings':'term_offerings';
@@ -69,7 +91,10 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
   const table=offeringTable(programme.campus);
   const listed=db.prepare(`SELECT course_code,exam_date,exam_slot FROM ${table} WHERE term_id=?`).all(currentTerm) as {course_code:string;exam_date:string|null;exam_slot:string|null}[];
   const history:Record<string,string[]>={};
-  for(const r of db.prepare(`SELECT course_code,term_id FROM ${table}`).all() as {course_code:string;term_id:string}[])(history[r.course_code]??=[]).push(r.term_id);
+  const historySql=programme.campus==='central'
+    ? 'SELECT course_code,term_id FROM term_offerings UNION SELECT course_code,term_id FROM course_offering_history'
+    : 'SELECT course_code,term_id FROM regional_term_offerings';
+  for(const r of db.prepare(historySql).all() as {course_code:string;term_id:string}[])(history[r.course_code]??=[]).push(r.term_id);
   const published=listed.length?{term:currentTerm,offered:listed.map(r=>r.course_code),exams:Object.fromEntries(listed.filter(r=>r.exam_date).map(r=>[r.course_code,`${r.exam_date} ${r.exam_slot}`]))}:undefined;
   let defaultTarget=currentTerm;for(let i=0;i<7;i++)defaultTarget=nextTerm(defaultTarget,false);
   const storedMax=profile.trail_max??Math.min(22,Math.ceil(programme.totalCredits/8/3)*3);
@@ -105,7 +130,7 @@ export function curriculumView(db:DB,userId:string) {
   const s=curriculumState(db,userId);if(!s)return null;
   const progress=curriculumProgress(db,userId);
   return {programme:{id:s.programme.id,name_th:s.programme.name_th,name_en:s.programme.name_en,campus:s.programme.campus,totalCredits:s.programme.totalCredits,cohort:s.programme.cohort,sources:s.programme.sources},
-    tracks:s.cohortSupported?s.programme.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en})):[],trackId:s.cohortSupported?s.track?.id??null:null,cohortSupported:s.cohortSupported,entryYear:profileEntryYear(s.profile),
+    tracks:s.cohortSupported?s.programme.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en})):[],trackId:s.cohortSupported?s.track?.id??null:null,cohortSupported:s.cohortSupported,entryYear:profileEntryYear(s.profile),entryTerm:s.profile.entry_term??'1',
     selections:s.cohortSupported?s.selections:{},choices:s.cohortSupported?s.resolved?.choices??[]:[],approvals:s.cohortSupported?s.approvals:[],approvalOptions:approvalOptions(s),preferences:s.cohortSupported?s.preferences:[],
     groups:progress?.groups??[],notes:s.cohortSupported?s.track?.notes??[]:[],unallocatedPassed:progress?.unallocated??[]};
 }

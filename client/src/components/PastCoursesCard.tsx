@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { getJSON } from "../api.ts";
+import { shouldOfferPastCourses } from "../entryHistoryFlow.ts";
+import { usePlanningChanged } from "../planningChanges.ts";
 import { useT } from "../i18n.tsx";
 import { Card } from "./ui.tsx";
 import Icon from "./Icon.tsx";
 
-export type HistorySummary = { count: number; credits: number; undatedCount: number; terms: { term_id: string | null; count: number; credits: number }[] };
+export type HistorySummary = { entryYear: number | null; entryTerm: string; currentTerm: string; count: number; credits: number; undatedCount: number; terms: { term_id: string | null; count: number; credits: number }[] };
 
 /** The same saved history remains accessible even before an entry-year curriculum is ready. */
 export default function PastCoursesCard({ onOpen, revision = 0, disabled = false, planningAvailable = true }: {
@@ -13,23 +15,33 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
   const { lang, t } = useT();
   const [summary, setSummary] = useState<HistorySummary | null>(null);
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const reload = () => { setLoading(true); setAttempt(value => value + 1); };
+  usePlanningChanged(reload);
   useEffect(() => {
     let active = true;
     setFailed(false);
+    setLoading(true);
     getJSON<HistorySummary>("/api/trail/history/summary").then(value => { if (active) setSummary(value); })
-      .catch(() => { if (active) setFailed(true); });
+      .catch(() => { if (active) setFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [revision]);
+  }, [revision, attempt]);
+  const canOpenHistory = summary !== null && shouldOfferPastCourses(summary.entryYear, summary.entryTerm, summary.currentTerm, summary.count);
+  // Wait for the entry term before suggesting history to a new student. Recorded courses
+  // remain accessible while a refresh is pending or fails, including after a profile change.
+  if ((!summary && !failed) || (summary && !canOpenHistory) || (loading && !summary?.count)) return null;
   return <Card>
     <div className="flex items-start gap-3">
       <span className="mt-1" style={{ color: "var(--accent-text)" }}><Icon name="check" size={22} /></span>
       <div className="min-w-0 flex-1">
         <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "วิชาที่ผ่านแล้ว" : "Courses already passed"}</h2>
-        <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-          {summary?.count
+        {summary && <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
+          {summary.count
             ? lang === "th" ? `บันทึกไว้ ${summary.count} วิชา · ${summary.credits} หน่วยกิต` : `${summary.count} ${summary.count === 1 ? "course" : "courses"} recorded · ${summary.credits} ${summary.credits === 1 ? "credit" : "credits"}`
             : lang === "th" ? "เพิ่มวิชาที่ผ่านในเทอมก่อน รวมถึงซัมเมอร์ แล้วกลับมาแก้ไขได้ทุกเมื่อ" : "Add courses passed in earlier terms, including summers. You can edit them anytime."}
-        </p>
+        </p>}
         {summary && summary.undatedCount > 0 && <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
           {t("history.undatedCount", { n: summary.undatedCount })}
         </p>}
@@ -38,10 +50,11 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
             ? lang === "th" ? "แผนด้านล่างนับเฉพาะหน่วยกิตที่ตรงกับข้อกำหนดของหลักสูตรคุณ" : "Your degree progress counts the credits that meet your curriculum requirements."
             : lang === "th" ? "เก็บประวัติไว้ได้แล้ว การนับเข้าหมวดหลักสูตรจะแสดงเมื่อข้อมูลหลักสูตรและทางเลือกการเรียนของคุณพร้อม" : "Your history is saved. Degree allocation will appear when your curriculum and study choices are ready."}
         </p>}
-        {failed && <p className="text-sm mt-1" role="status" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "โหลดจำนวนวิชาไม่สำเร็จ เปิดประวัติเพื่อลองอีกครั้ง" : "Could not load the summary. Open your history to try again."}</p>}
-        <button type="button" onClick={onOpen} disabled={disabled} className="mt-3 rounded-xl border px-4 min-h-11 text-sm font-semibold disabled:opacity-50" style={{ color: "var(--accent-text)", borderColor: "var(--border)" }}>
+        {failed && <p className="text-sm mt-1" role="status" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "โหลดจำนวนวิชาไม่สำเร็จ กรุณาลองอีกครั้ง" : "Could not load the summary. Please try again."}</p>}
+        {failed && <button type="button" onClick={reload} disabled={loading} className="mt-2 block min-h-11 text-sm underline disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{lang === "th" ? "ลองอีกครั้ง" : "Try again"}</button>}
+        {canOpenHistory && <button type="button" onClick={onOpen} disabled={disabled} className="mt-3 rounded-xl border px-4 min-h-11 text-sm font-semibold disabled:opacity-50" style={{ color: "var(--accent-text)", borderColor: "var(--border)" }}>
           {summary?.count ? lang === "th" ? "เพิ่มหรือแก้ไขวิชาที่ผ่านแล้ว" : "Add or edit past courses" : lang === "th" ? "เพิ่มวิชาที่ผ่านแล้ว" : "Add past courses"}
-        </button>
+        </button>}
       </div>
     </div>
   </Card>;

@@ -158,6 +158,10 @@ for i, (id, th, en, pages) in enumerate(descriptors):
     ]})
 economics = program('economics', 'fac-eco', 'เศรษฐศาสตร์', 'Economics', 'เศรษฐศาสตร์', 'Economics', 'B.Econ.', 120,
                     [source('economics', [2, 3, 4, 5, 6, 7, 8, 9, 14, 24])], tracks)
+japanese['sources'].extend(json.loads((ROOT/'docs/research/japanese-cohort-sources-2565-2568.json').read_text()))
+economics_evidence = json.loads((ROOT/'docs/research/economics-cohorts-2565-2569.json').read_text())
+economics['cohort'] = economics_evidence['cohort']
+economics['sources'].extend(economics_evidence['sources'])
 bundle = {'programmes': [japanese, economics], 'courses': [], 'minors': []}
 
 def all_requirements(rs):

@@ -878,6 +878,9 @@ for m in MINORS:
 GLOBAL_RULES=list({r['code']:copy.deepcopy(r) for r in FOUNDATION_RULES+CMS_RULES+COS_RULES+FDT_FOUNDATION+STA_RULES+BIO_RULES+MAT_RULES+ELT_RULES+BIT_RULES+ENV_RULES+CCS_RULES+MTH_RULES if r['code']!='CMS2401'}.values())
 GLOBAL_RULES.append(copy.deepcopy(COS3110_REGISTRAR_RULE))
 BUNDLE={'programmes':PROGRAMMES,'courses':COURSES,'minors':MINORS,'globalRules':GLOBAL_RULES}
-out=ROOT/'server/data/curricula/science.json';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(BUNDLE,ensure_ascii=False,indent=2)+'\n')
+out=ROOT/'server/data/curricula/science.json';out.parent.mkdir(parents=True,exist_ok=True)
+from preserve_historical_cohorts import preserve_historical_cohorts
+preserve_historical_cohorts(BUNDLE,out)
+out.write_text(json.dumps(BUNDLE,ensure_ascii=False,indent=2)+'\n')
 (ROOT/'scripts/curriculum-build/science-validation.json').write_text(json.dumps({'source':URL,'verified':summary,'minorCount':len(MINORS),'courseCorrections':len(COURSES),'checks':['degree and nested group credits','explicit pool capacity','all compulsory course credits','all compulsory plan entries','all plan slot references','no duplicate course entries','fixed-course PR/CR ordering','excluded broad programmes absent']},ensure_ascii=False,indent=2)+'\n')
 print(json.dumps({'output':str(out),'programmes':len(PROGRAMMES),'tracks':len(summary),'minors':len(MINORS),'corrections':len(COURSES),'totalRules':sum(s['rules'] for s in summary)},indent=2))

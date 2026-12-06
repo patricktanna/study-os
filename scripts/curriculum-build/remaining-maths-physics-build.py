@@ -217,6 +217,9 @@ physics={'id':'central-science-physics','facultyId':'fac-sci','facultyName_th':'
 # None of the supported versioned cohorts can use these old-cohort registrations,
 # including through another degree's free pool. Physics-major exclusions stay local.
 bundle={'programmes':[programme,physics],'courses':added_courses,'globalRules':physics_rules+physics_optional_blocks+[r for r in physics_local_blocks if r['code'] in ['ENG1001','ENG1002','PHY4503']],'globalRuleReplacements':[new_rules[0],*lab_replacements]}
-output=ROOT/'server/data/curricula/remaining-maths-physics.json';output.write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
+output=ROOT/'server/data/curricula/remaining-maths-physics.json'
+from preserve_historical_cohorts import preserve_historical_cohorts
+preserve_historical_cohorts(bundle,output)
+output.write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
 summary={'programmes':2,'tracks':4,'total_credits_each':129,'held_programmes':[],'blocked_optional_courses':{'mathematics':['MTH3506','MTH4607'],'physics':['PHY3308','PHY4401','PHY4503','ENG1001','ENG1002']},'resolved_prerequisite':{'MTH3610':'MTH2206','PHY1103':'PHY1101','PHY1104':'PHY1102','PHY4900':'PHY3508'},'elective_pool_counts':{**{k:len(v) for k,v in electives.items()},'physics':len(physics_electives)},'mandatory_counts':{k:len(v) for k,v in mandatory.items()},'integration_required':'Apply MTH3610 and PHY1103/PHY1104 global/minor rule replacements; retain other explicit option blocks.'}
 (ROOT/'scripts/curriculum-build/remaining-maths-physics-validation.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n');print(json.dumps(summary,ensure_ascii=False,indent=2))

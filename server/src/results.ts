@@ -8,7 +8,7 @@
  * grades page, the "courses passed" list and the new-term question always agree.
  */
 import type { DB } from "./db.js";
-import { curriculumState } from "./curriculum/service.js";
+import { curriculumState, courseOverridesForUser } from "./curriculum/service.js";
 import { allocate } from "./curriculum/requirements.js";
 import { termIndex } from "./trail.js";
 
@@ -33,7 +33,17 @@ export function courseResults(db: DB, userId: string): CourseResult[] {
   for (const row of [...inTerm, ...earlier].filter(r => r.status === "PASSED").sort((a, b) => order(b) - order(a))) {
     if (!passes.has(row.course_code)) passes.set(row.course_code, row);
   }
-  return [...inTerm.filter(r => r.status === "FAILED"), ...passes.values()];
+  const overrides=courseOverridesForUser(db,userId);
+  return [...inTerm.filter(r => r.status === "FAILED"), ...passes.values()].map(row=>({...row,credits:overrides.get(row.course_code)?.credits??row.credits}));
+}
+
+/** The saved plan uses the same entry-year course credits as the results ledger. */
+export function plannedCredits(db: DB, userId: string): number {
+  const overrides = courseOverridesForUser(db, userId);
+  const rows = db.prepare(`SELECT pi.course_code, COALESCE(c.credits, 3) AS credits
+    FROM plan_items pi LEFT JOIN courses c ON c.code = pi.course_code WHERE pi.user_id = ?`)
+    .all(userId) as { course_code: string | null; credits: number }[];
+  return rows.reduce((total, row) => total + (row.course_code ? overrides.get(row.course_code)?.credits ?? row.credits : row.credits), 0);
 }
 
 /** The courses the student has passed. */

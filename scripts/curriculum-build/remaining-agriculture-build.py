@@ -79,5 +79,8 @@ for t in TRACKS:
    walk(r.get('children',[]))
    for o in r.get('options',[]):walk(o['requirements'])
  walk(t['requirements'])
-(ROOT/'server/data/curricula/remaining-agriculture.json').write_text(json.dumps({'programmes':[p],'courses':[]},ensure_ascii=False,indent=2)+'\n')
+from preserve_historical_cohorts import preserve_historical_cohorts
+output=ROOT/'server/data/curricula/remaining-agriculture.json'
+bundle=preserve_historical_cohorts({'programmes':[p],'courses':[]},output)
+output.write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
 print('Agriculture: 2 verified tracks, 125 credits each; Animal withheld.')

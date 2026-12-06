@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { entryYearOf } from "./trailRoutes.js";
-import { campusOf, curriculumSupport, offeringTable, programmeDefinition } from "./curriculum/service.js";
+import { campusOf, curriculumSupport, offeringTable, programmeDefinition, profileEntryYear, courseOverridesForUser } from "./curriculum/service.js";
 import { getSetting } from "./api.js";
 import { parseTerm } from "./trail.js";
 import { testingDays } from "./etestingBookings.js";
@@ -21,7 +21,7 @@ const profileChange = z.object({
   finish_onboarding: z.boolean().optional(),
 });
 
-type StoredProfile = { program_id: string | null; faculty_id: string | null; entry_year: string | null; university_id: string | null; curriculum_track: string | null };
+type StoredProfile = { program_id: string | null; faculty_id: string | null; entry_year: string | null; entry_term?: string | null; university_id: string | null; curriculum_track: string | null };
 type Program = { id: string; faculty_id: string; campus: Campus };
 
 export function entryYearChoices(db: DB) {
@@ -58,13 +58,15 @@ export function createProfileCatalogRouter(db: DB): Router {
         p.total_credits, p.campus,
         json_extract(cp.definition_json, '$.cohort.entryFrom') AS entry_from,
         json_extract(cp.definition_json, '$.cohort.entryTo') AS entry_to,
-        json_extract(cp.definition_json, '$.tracks') AS tracks_json
+        cp.definition_json
       FROM programs p LEFT JOIN curriculum_programs cp ON cp.program_id = p.id
       WHERE (? IS NULL OR p.faculty_id = ?) AND (? IS NULL OR p.campus = ?)
       ORDER BY p.rowid`).all(faculty ?? null, faculty ?? null, campus ?? null, campus ?? null);
-    return res.json((rows as (Record<string, unknown> & { tracks_json: string | null })[]).map(({ tracks_json, ...programme }) => ({
-      ...programme, tracks: tracks_json ? (JSON.parse(tracks_json) as { id: string; name_th: string; name_en: string }[]).map(({ id, name_th, name_en }) => ({ id, name_th, name_en })) : [],
-    })));
+    return res.json((rows as (Record<string, unknown> & { definition_json: string | null })[]).map(({ definition_json, ...programme }) => {
+      const definition=definition_json?JSON.parse(definition_json) as import('./curriculum/types.js').CurriculumProgram:null;
+      const describe=(version:NonNullable<typeof definition>)=>({entry_from:version.cohort.entryFrom,entry_to:version.cohort.entryTo??null,entry_from_term:version.cohort.entryFromTerm,entry_to_term:version.cohort.entryToTerm,total_credits:version.totalCredits,tracks:version.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en}))});
+      return {...programme,...(definition?describe(definition):{tracks:[]}),cohort_variants:definition?.cohortVariants?.map(describe)??[]};
+    }));
   });
 
   router.get("/catalog/courses", (req, res) => {
@@ -111,7 +113,8 @@ export function createProfileCatalogRouter(db: DB): Router {
         : db.prepare(`SELECT ec.course_code, ec.fee_central, ec.fee_regional, ec.has_essay, c.name_th, c.name_en, c.credits
             FROM etesting_courses ec LEFT JOIN courses c ON c.code = ec.course_code
             WHERE ec.term_id = ? ORDER BY ec.course_code`).all(term);
-    return res.json({ schedule, courses, campus });
+    const overrides=courseOverridesForUser(db,userId);
+    return res.json({ schedule, courses:(courses as {course_code:string}[]).map(course=>({...course,...overrides.get(course.course_code)})), campus });
   });
 
   router.get("/profile", (req, res) => {
@@ -129,7 +132,7 @@ export function createProfileCatalogRouter(db: DB): Router {
     if (!parsed.success) return res.status(400).json({ code: "BAD_PROFILE", error: "ข้อมูลการศึกษาไม่ถูกต้อง" });
     const body = parsed.data;
     const userId = req.user!.id;
-    const previous = db.prepare("SELECT program_id, faculty_id, entry_year, university_id, curriculum_track FROM user_profiles WHERE user_id = ?").get(userId) as StoredProfile | undefined;
+    const previous = db.prepare("SELECT program_id, faculty_id, entry_year, entry_term, university_id, curriculum_track FROM user_profiles WHERE user_id = ?").get(userId) as StoredProfile | undefined;
     if (!previous) return res.status(404).json({ error: "Profile not found" });
     const programId = body.program_id ?? previous.program_id;
     const program = programId ? db.prepare("SELECT id, faculty_id, campus FROM programs WHERE id = ?").get(programId) as Program | undefined : undefined;
@@ -158,8 +161,9 @@ export function createProfileCatalogRouter(db: DB): Router {
       return res.status(400).json({ code: "BAD_ENTRY_YEAR", error: "ระบุปีที่เข้าศึกษาจริงก่อนเริ่มใช้งาน" });
     }
     const changed = programId !== previous.program_id;
-    const support = curriculumSupport(db, { program_id: programId, university_id: university, entry_year: entry });
-    const definition = programId ? programmeDefinition(db, programId) : null;
+    const entryTerm = body.entry_term ?? previous.entry_term ?? '1';
+    const support = curriculumSupport(db, { program_id: programId, university_id: university, entry_year: entry, entry_term: entryTerm });
+    const definition = programId ? programmeDefinition(db, programId, profileEntryYear({entry_year:entry}), entryTerm) : null;
     const applicable = ruProfile && support.status === 'verified';
     if (body.curriculum_track && (!applicable || !definition?.tracks.some(track => track.id === body.curriculum_track))) {
       return res.status(400).json({ code: applicable ? 'BAD_TRACK' : 'UNSUPPORTED_COHORT', error: applicable ? 'แผนการเรียนไม่อยู่ในหลักสูตรที่เลือก' : 'ยังไม่ได้ตรวจสอบแผนการเรียนสำหรับปีที่คุณเข้าศึกษา บันทึกปีที่เข้าจริงและประวัติวิชาที่ผ่านได้โดยไม่ต้องเลือกแผน' });
@@ -169,7 +173,11 @@ export function createProfileCatalogRouter(db: DB): Router {
     if ((body.finish_onboarding ?? true) && applicable && definition!.tracks.length > 1 && !validTrack) {
       return res.status(400).json({ code: 'TRACK_REQUIRED', error: 'เลือกวิชาเอก / แผนการเรียนก่อนเริ่มใช้งาน' });
     }
-    const curriculumChanged = changed || validTrack !== previous.curriculum_track;
+    const previousDefinition = previous.program_id ? programmeDefinition(db, previous.program_id, profileEntryYear(previous), previous.entry_term) : null;
+    const termChangedRules = entryTerm !== (previous.entry_term ?? '1') && (
+      JSON.stringify(previousDefinition?.cohort) !== JSON.stringify(definition?.cohort) || curriculumSupport(db, previous).status !== support.status
+    );
+    const curriculumChanged = changed || validTrack !== previous.curriculum_track || entry !== entryYearOf(previous.entry_year) || termChangedRules;
     db.prepare(`UPDATE user_profiles SET
         university_id = COALESCE(?, university_id), faculty_id = COALESCE(?, faculty_id),
         program_id = COALESCE(?, program_id), entry_year = COALESCE(?, entry_year),

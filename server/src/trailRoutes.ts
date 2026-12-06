@@ -11,7 +11,7 @@ import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, type Categor
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
-import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinition } from "./curriculum/service.js";
+import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
 import { buildCurriculumTrail } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
@@ -243,10 +243,11 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
   ).all(term, userId, ...codes) as Omit<ThisTermCourse, "registered" | "suggested" | keyof CourseExam>[];
   const mine = new Set(registered), plan = new Set(suggested);
   const exams = courseExams(db, term, rows.map((r) => r.code));
+  const overrides=courseOverridesForUser(db,userId);
   return {
     term,
     courses: rows
-      .map((r) => ({ ...r, ...exams[r.code], registered: mine.has(r.code), suggested: plan.has(r.code) }))
+      .map((r) => ({ ...r, ...overrides.get(r.code), ...exams[r.code], registered: mine.has(r.code), suggested: plan.has(r.code) }))
       .sort((a, b) => a.code.localeCompare(b.code)),
   };
 }
@@ -413,7 +414,8 @@ export function createTrailRouter(db: DB): Router {
     // A planning preference cannot silently undo an actual course selection.
     const previous = db.prepare("SELECT trail_term_limits FROM user_profiles WHERE user_id=?").get(req.user!.id) as { trail_term_limits: string } | undefined;
     const previousCurrentLimit = readTermLimits(previous?.trail_term_limits, now)[now];
-    const registeredCredits = (db.prepare("SELECT COALESCE(SUM(c.credits),0) AS n FROM courses c WHERE c.code IN (SELECT course_code FROM plan_items WHERE user_id=? AND term_id=?)").get(req.user!.id, now) as { n: number }).n;
+    const overrides=courseOverridesForUser(db,req.user!.id);
+    const registeredCredits=(db.prepare('SELECT code,credits FROM courses WHERE code IN (SELECT course_code FROM plan_items WHERE user_id=? AND term_id=?)').all(req.user!.id,now) as {code:string;credits:number}[]).reduce((n,c)=>n+(overrides.get(c.code)?.credits??c.credits),0);
     // A later manual registration may exceed an earlier planning preference. Keep
     // that unchanged preference from blocking edits to unrelated future terms.
     if (termLimits[now] !== undefined && termLimits[now] !== previousCurrentLimit && termLimits[now] < registeredCredits) {

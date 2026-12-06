@@ -1,0 +1,80 @@
+[
+  {
+    "programmeId": "central-education-health-physical",
+    "cohort": {
+      "entryFrom": 2567,
+      "entryFromTerm": "2",
+      "entryTo": 2567,
+      "curriculumYear": 2567,
+      "note": "Verified from the official term-2/2567 admission addendum (pages 4 and 16). These two programmes open for admission in term 2/2567; entry term 1 is not inferred or enabled. The published full requirements and plans match the subsequent 2568 curriculum."
+    },
+    "totalCredits": 151,
+    "publishedRequirementPages": [
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "publishedPlanPages": [
+      17
+    ],
+    "uniquePublishedCourseCodes": 92,
+    "allPublishedCodesExactlyMatchDefinition": true,
+    "differenceFrom2568": "HED3505 is explicitly present in the 2567 required list; 2568 omits its row but includes it in the recommended plan. All requirements/quotas/course credits are otherwise identical.",
+    "visualChecks": "Addendum pages 16,20,26–28 visually inspected: admission scope, explicit health required course, Industrial professional/major rows, elective footnote. Corequisite HED3701/HED3702 preserved.",
+    "source": {
+      "url": "https://www.ru.ac.th/th/Center_study_plan/19/1730781984_nsertV3-2-67.pdf.pdf",
+      "pages": [
+        4,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "note": "Official term-2/2567 admission addendum; PDF pages. SHA-256 7e2b5a55d92d37fa4921287d3669d5875a79f0c5348476f79cbac334cc25d434. "
+    }
+  },
+  {
+    "programmeId": "central-education-industrial-agriculture",
+    "cohort": {
+      "entryFrom": 2567,
+      "entryFromTerm": "2",
+      "entryTo": 2567,
+      "curriculumYear": 2567,
+      "note": "Verified from the official term-2/2567 admission addendum (pages 4 and 16). These two programmes open for admission in term 2/2567; entry term 1 is not inferred or enabled. The published full requirements and plans match the subsequent 2568 curriculum."
+    },
+    "totalCredits": 152,
+    "publishedRequirementPages": [
+      25,
+      26,
+      27,
+      28
+    ],
+    "publishedPlanPages": [
+      23,
+      24
+    ],
+    "uniquePublishedCourseCodes": 80,
+    "allPublishedCodesExactlyMatchDefinition": true,
+    "differenceFrom2568": "All degree requirements, course codes, credits, pools and plan placements are identical; only wording/typesetting corrections differ.",
+    "visualChecks": "Addendum pages 16,20,26–28 visually inspected: admission scope, explicit health required course, Industrial professional/major rows, elective footnote. Corequisite HED3701/HED3702 preserved.",
+    "source": {
+      "url": "https://www.ru.ac.th/th/Center_study_plan/19/1730781984_nsertV3-2-67.pdf.pdf",
+      "pages": [
+        4,
+        16,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "note": "Official term-2/2567 admission addendum; PDF pages. SHA-256 7e2b5a55d92d37fa4921287d3669d5875a79f0c5348476f79cbac334cc25d434. "
+    }
+  }
+]

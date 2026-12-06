@@ -37,7 +37,11 @@ function summarize(rows: CourseResult[]) {
     terms: [...groups.values()].sort((a, b) => (a.term_id === null ? Infinity : termIndex(a.term_id)) - (b.term_id === null ? Infinity : termIndex(b.term_id))),
   };
 }
-export function courseHistorySummary(db: DB, userId: string) { return summarize(state(db, userId).editable); }
+export function courseHistorySummary(db: DB, userId: string) {
+  const history = state(db, userId);
+  return { ...summarize(history.editable), entryYear: entryYear(history.profile?.entry_year),
+    entryTerm: history.profile?.entry_term ?? '1', currentTerm: history.currentTerm };
+}
 
 function entryYear(raw: string | null | undefined): number | null {
   const s = String(raw ?? "").trim().replace(/[๐-๙]/g, d => String(d.charCodeAt(0) - 0x0e50));
@@ -66,7 +70,7 @@ function courses(db: DB, userId: string, profile: Profile | undefined): HistoryC
     for (const row of programme) if (row.choice_group) sizes.set(row.choice_group, (sizes.get(row.choice_group) ?? 0) + 1);
     for (const row of programme) if (row.category !== "FREE") suggested.set(row.course_code, { category: row.category, planYear: row.plan_year, required: !row.choice_group || (choose.get(row.choice_group) ?? 1) >= (sizes.get(row.choice_group) ?? 1) });
   }
-  return rows.map(row => ({ ...row, ...(suggested.get(row.code) ?? { category: "OTHER", required: false, planYear: null }), inProgramme: suggested.has(row.code) }));
+  return rows.map(row => ({ ...row, ...(curriculum?.courses.get(row.code)??{}), ...(suggested.get(row.code) ?? { category: "OTHER", required: false, planYear: null }), inProgramme: suggested.has(row.code) }));
 }
 
 export function courseHistory(db: DB, userId: string) {

@@ -22,6 +22,7 @@ import { createAiConsentRouter } from "./aiConsent.js";
 import { createStorePublicRouter } from "./storePublic.js";
 import { createAiReportsRouter } from "./aiReports.js";
 import { createApiRouter } from "./api.js";
+import { plannedCredits } from "./results.js";
 import { createAutomaticLectureNotes, createLectureNotesRouter } from "./createdLectureNotes.js";
 import { createSketchRouter } from "./sketchRoutes.js";
 import { createUploadsRouter } from "./uploads.js";
@@ -168,16 +169,7 @@ app.get("/api/stats", (req, res) => {
   const userId = req.user!.id;
   const courses = (db.prepare("SELECT COUNT(*) n FROM courses").get() as { n: number }).n;
   const terms = (db.prepare("SELECT COUNT(*) n FROM plan_terms").get() as { n: number }).n;
-  const plannedCredits = (
-    db
-      .prepare(
-        `SELECT COALESCE(SUM(COALESCE(c.credits, 3)), 0) AS credits
-         FROM plan_items pi LEFT JOIN courses c ON c.code = pi.course_code
-         WHERE pi.user_id = ?`,
-      )
-      .get(userId) as { credits: number }
-  ).credits;
-  res.json({ courses, terms, plannedCredits });
+  res.json({ courses, terms, plannedCredits: plannedCredits(db, userId) });
 });
 
 app.use("/api", createProfileCatalogRouter(db));

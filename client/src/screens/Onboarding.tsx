@@ -8,6 +8,8 @@ import { PolicyLink } from "../components/LegalDoc.tsx";
 import { CampusField, ProgrammeTrackField, programmeTrackRequired, programmeTrackValid, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import type { HistorySummary } from "../components/PastCoursesCard.tsx";
+import { programmeForYear } from "../trackSelection.ts";
+import { shouldOfferPastCourses } from "../entryHistoryFlow.ts";
 
 // Only this university has a course catalogue (faculties, programs, schedules).
 const CATALOG_UNIVERSITY = "ru";
@@ -27,7 +29,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [programId, setProgramId] = useState("");
   const [trackId,setTrackId]=useState('');
   const [entryYear, setEntryYear] = useState("");
-  const [entryTerm, setEntryTerm] = useState("1");
+  const [entryTerm, setEntryTerm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -39,12 +41,14 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [existingYear, setExistingYear] = useState("");
   const restoredProgram = useRef<string | null>(null);
   const profileLoaded = useRef(false);
-  const selectedProgramme = programs.find(p => p.id === programId);
+  const selectedProgramme = programmeForYear(programs.find(p => p.id === programId),entryYearBE(entryYear),entryTerm);
   const yearOK = !hasCatalog || entryYearAllowed(entryYear, yearChoices, existingYear);
-  const curriculumReady = programmeYearSupported(selectedProgramme, entryYear);
-  const needsTrack=hasCatalog&&programmeTrackRequired(selectedProgramme,entryYear);
-  const trackOK=programmeTrackValid(selectedProgramme,entryYear,trackId);
-  const canContinue = !loadingProfile && !profileError && !!universityId && (!hasCatalog || (!!facultyId && !!selectedProgramme && yearOK && trackOK));
+  const curriculumReady = programmeYearSupported(selectedProgramme, entryYear, entryTerm);
+  const needsTrack=hasCatalog&&programmeTrackRequired(selectedProgramme,entryYear,entryTerm);
+  const trackOK=programmeTrackValid(selectedProgramme,entryYear,trackId,entryTerm);
+  const termOK = entryTerm === "1" || entryTerm === "2" || entryTerm === "S";
+  const offerPastHistory = hasCatalog && shouldOfferPastCourses(entryYear, entryTerm, yearChoices?.currentTerm, historyCount);
+  const canContinue = !loadingProfile && !profileError && !!universityId && (!hasCatalog || (!!facultyId && !!selectedProgramme && yearOK && termOK && trackOK));
 
   useEffect(() => {
     let active = true;
@@ -63,7 +67,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         setTrackId(profile.curriculum_track??'');
         const savedYear = profile.entry_year ? String(entryYearBE(profile.entry_year) ?? profile.entry_year) : "";
         setEntryYear(savedYear); setExistingYear(savedYear);
-        if (profile.entry_term) setEntryTerm(profile.entry_term);
+        if (savedYear && profile.entry_term) setEntryTerm(profile.entry_term);
       }).catch(() => { if (active) setProfileError(true); })
       .finally(() => { if (active) setLoadingProfile(false); });
     return () => { active = false; };
@@ -108,7 +112,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   }, [facultyId, campus, retry, loadingProfile]);
 
   async function saveProfile(finish: boolean) {
-    if (!canContinue || busy) return;
+    if (!canContinue || busy || (!finish && !offerPastHistory)) return;
     setBusy(true); setError(false);
     try {
       await putJSON("/api/profile", {
@@ -118,7 +122,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       curriculum_track: hasCatalog && curriculumReady ? trackId||null : null,
       campus: hasCatalog ? campus : undefined,
       entry_year: entryYear || undefined,
-      entry_term: entryTerm,
+      entry_term: entryTerm || undefined,
       finish_onboarding: finish,
       });
       rememberUni(universityId);
@@ -229,7 +233,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               <option value="">{t("onboard.select_program")}</option>
               {programs.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {name(p)} ({p.degree}{entryYear && programmeYearSupported(p, entryYear) ? `, ${p.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
+                  {name(p)} ({p.degree}{entryYear && programmeYearSupported(p, entryYear, entryTerm) ? `, ${programmeForYear(p,entryYearBE(entryYear),entryTerm)?.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
                 </option>
               ))}
             </select>
@@ -273,6 +277,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               <select id="ob-term"
                 value={entryTerm}
                 onChange={(e) => setEntryTerm(e.target.value)}
+                required={hasCatalog}
                 disabled={busy || loadingProfile}
                 className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
                 style={{
@@ -281,6 +286,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                   color: "var(--text-primary)",
                 }}
               >
+                <option value="">{lang === "th" ? "เลือกภาคที่เข้า" : "Choose term"}</option>
                 <option value="1">{lang === "th" ? "เทอม 1" : "Sem 1"}</option>
                 <option value="2">{lang === "th" ? "เทอม 2" : "Sem 2"}</option>
                 <option value="S">{lang === "th" ? "ซัมเมอร์" : "Summer"}</option>
@@ -288,10 +294,10 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </div>
           </div>
 
-          {hasCatalog && yearOK && !curriculumReady && <p role="status" className="text-sm rounded-xl p-3" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-secondary)" }}>
+          {hasCatalog && yearOK && termOK && !curriculumReady && <p role="status" className="text-sm rounded-xl p-3" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-secondary)" }}>
             {lang === "th" ? "สร้างบัญชีและบันทึกวิชาที่ผ่านแล้วได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ จึงยังไม่แสดงแผนจบการศึกษาอัตโนมัติ" : "You can continue and save your passed courses. Graduation planning for your entry year will become available once its curriculum requirements are verified."}
           </p>}
-          {hasCatalog && <div className="rounded-2xl border p-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}>
+          {offerPastHistory && <div className="rounded-2xl border p-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}>
             <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "เคยผ่านวิชามาแล้ว?" : "Already earned some credits?"}</h2>
             <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
               {historyCount > 0

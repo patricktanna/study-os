@@ -1,0 +1,170 @@
+[
+  {
+    "code": "CHI3103",
+    "name_th": "หลักภาษาจีนสมัยปัจจุบัน",
+    "name_en": "Modern Mandarin Chinese Structure",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        33
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CHI3403",
+    "name_th": "คอมพิวเตอร์ภาษาจีน",
+    "name_en": "Computers in Chinese",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        33
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH2401",
+    "name_th": "การสอนทักษะการฟังการพูดภาษาจีน",
+    "name_en": "Teaching Listening and Speaking of Chinese",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        33
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CHI3107",
+    "name_th": "การอ่านหนังสือพิมพ์จีน",
+    "name_en": "Reading Chinese Newspaper",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH3404",
+    "name_th": "วรรกรรมจีนสำหรับครู",
+    "name_en": "Chinese Literature for Teachers",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH2103",
+    "name_th": "ภาษาจีนสำหรับครูปฐมวัย",
+    "name_en": "Chinese for Early Childhood Teachers",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH3101",
+    "name_th": "ศิลปะการเขียนภาษาจีนสำหรับครู",
+    "name_en": "Chinese Writing for Teacher",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH3103",
+    "name_th": "ภาษาจีนเพื่อการสื่อสารสำหรับครูประถมศึกษา",
+    "name_en": "Chinese for Communication for Elementary Teachers",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH3104",
+    "name_th": "กิจกรรมภาษาจีนสำหรับเด็กประถมศึกษา",
+    "name_en": "Chinese Language Activities for Elementary Children",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH4404",
+    "name_th": "สื่อการศึกษาการจัดแหล่งการเรียนรู้และสิ่งแวดล้อมเพื่อการเรียนรู้ภาษาจีน",
+    "name_en": "Educational Media, Learning Resources and Learning Chinese Environment Management",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "CCH4405",
+    "name_th": "การสอนภาษาจีนเพื่อการสื่อสารข้ามวัฒนธรรม",
+    "name_en": "Teaching Chinese - Thai Cross-Cultural Communication",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        34
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  },
+  {
+    "code": "ECT3206",
+    "name_th": "การผลิตภาพแอนิเมชั่น",
+    "name_en": "Animation Production",
+    "credits": 3,
+    "catalogueOnly": true,
+    "source": {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "pages": [
+        37
+      ],
+      "note": "Official 2565 admission handbook, 2562 B.Ed. revision. Historical requirement; do not infer equivalence to a newer code. SHA256 62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    }
+  }
+]

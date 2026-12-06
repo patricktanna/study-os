@@ -1,0 +1,5802 @@
+{
+  "checkedOn": "2026-12-06",
+  "method": [
+    "Compared complete degree structures, compulsory/choice pools, published credits and prerequisite/corequisite tables across all five official annual admission handbooks; SHA256 hashes below bind the inspected files.",
+    "Whitespace/footer differences and course-title spelling changes do not create a new requirement. Actual code/PR/CR differences are preserved. Unresolved prerequisite source codes are explicitly blocked with a reason.",
+    "Where unchanged full requirements are reused, current recommended-plan templates remain recommendations; older PR/CR overrides govern eligibility. Older degree revisions use their own column-inspected plans. Cosmetics seminar retains its older fourth-year placement.",
+    "Current-term registrar restrictions remain additive. No automatic transfer-credit equivalence or missing degree requirements are invented.",
+    "The shared historical minor registry includes separately audited Humanities/Economics definitions; Science/Education minor snapshots preserve their own verified older sources."
+  ],
+  "documents": [
+    {
+      "faculty": "education",
+      "year": 2565,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2565",
+      "archiveFile": "center-2565-5.pdf",
+      "sha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6"
+    },
+    {
+      "faculty": "science",
+      "year": 2565,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2565",
+      "archiveFile": "center-2565-6.pdf",
+      "sha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+    },
+    {
+      "faculty": "education",
+      "year": 2566,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2566",
+      "archiveFile": "center-2566-3.pdf",
+      "sha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9"
+    },
+    {
+      "faculty": "science",
+      "year": 2566,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2566",
+      "archiveFile": "center-2566-4.pdf",
+      "sha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c"
+    },
+    {
+      "faculty": "education",
+      "year": 2567,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2567",
+      "archiveFile": "center-2567-3.pdf",
+      "sha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229"
+    },
+    {
+      "faculty": "science",
+      "year": 2567,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2567",
+      "archiveFile": "center-2567-4.pdf",
+      "sha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49"
+    },
+    {
+      "faculty": "education",
+      "year": 2568,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2568",
+      "archiveFile": "center-2568-3.pdf",
+      "sha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1"
+    },
+    {
+      "faculty": "science",
+      "year": 2568,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2568",
+      "archiveFile": "center-2568-4.pdf",
+      "sha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6"
+    },
+    {
+      "faculty": "education",
+      "year": 2569,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2569",
+      "archiveFile": "center-2569-3.pdf",
+      "sha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb"
+    },
+    {
+      "faculty": "science",
+      "year": 2569,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "indexUrl": "https://ram.ru.ac.th/studyplans/?division=center&year=2569",
+      "archiveFile": "center-2569-4.pdf",
+      "sha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e"
+    },
+    {
+      "faculty": "education",
+      "year": 2567,
+      "term": "2",
+      "url": "https://www.ru.ac.th/th/Center_study_plan/19/1730781984_nsertV3-2-67.pdf.pdf",
+      "sha256": "7e2b5a55d92d37fa4921287d3669d5875a79f0c5348476f79cbac334cc25d434",
+      "archiveFile": "1730781984_nsertV3-2-67.pdf.pdf"
+    }
+  ],
+  "matrix": [
+    {
+      "programme": "central-science-mathematics",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "A",
+        "B",
+        "C"
+      ],
+      "totalCredits": 129,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        2,
+        3,
+        4,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        87
+      ],
+      "heldCoursesByTrack": {
+        "A": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "B": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "C": [
+          "MTH3506",
+          "MTH4607"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "A",
+        "B",
+        "C"
+      ],
+      "totalCredits": 129,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        2,
+        3,
+        4,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        87
+      ],
+      "heldCoursesByTrack": {
+        "A": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "B": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "C": [
+          "MTH3506",
+          "MTH4607"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "A",
+        "B",
+        "C"
+      ],
+      "totalCredits": 129,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        2,
+        3,
+        4,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        87
+      ],
+      "heldCoursesByTrack": {
+        "A": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "B": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "C": [
+          "MTH3506",
+          "MTH4607"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "A",
+        "B",
+        "C"
+      ],
+      "totalCredits": 129,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        2,
+        3,
+        4,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        87
+      ],
+      "heldCoursesByTrack": {
+        "A": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "B": [
+          "MTH3506",
+          "MTH4607"
+        ],
+        "C": [
+          "MTH3506",
+          "MTH4607"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-mathematics",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "A",
+        "B",
+        "C"
+      ],
+      "totalCredits": 129,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        2,
+        3,
+        4,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        87
+      ]
+    },
+    {
+      "programme": "central-science-statistics",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "statistics",
+        "data-management"
+      ],
+      "totalCredits": 121,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        5,
+        6,
+        30,
+        31,
+        32,
+        33,
+        34,
+        87
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-statistics",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "statistics",
+        "data-management"
+      ],
+      "totalCredits": 121,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        5,
+        6,
+        30,
+        31,
+        32,
+        33,
+        34,
+        87
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-statistics",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "statistics",
+        "data-management"
+      ],
+      "totalCredits": 121,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        5,
+        6,
+        30,
+        31,
+        32,
+        33,
+        34,
+        87
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-statistics",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "statistics",
+        "data-management"
+      ],
+      "totalCredits": 121,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        5,
+        6,
+        30,
+        31,
+        32,
+        33,
+        34,
+        87
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-science-statistics",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "statistics",
+        "data-management"
+      ],
+      "totalCredits": 121,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        5,
+        6,
+        30,
+        31,
+        32,
+        33,
+        34,
+        87
+      ]
+    },
+    {
+      "programme": "central-science-chemistry",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        7,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "heldCoursesByTrack": {
+        "standard": [
+          "CMS4303",
+          "CMS3207",
+          "CMS3203"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        7,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        7,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        7,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-chemistry",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        7,
+        35,
+        36,
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "programme": "central-science-physics",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 129,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        8,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-physics",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 129,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        8,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-physics",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 129,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        8,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-physics",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 129,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        8,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-physics",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 129,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        8,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    {
+      "programme": "central-science-biology",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        9,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "additionalPrerequisiteCredits": {
+        "credits": 1,
+        "course": "CMS2207",
+        "degreeCredits": 135,
+        "studyCreditsWithoutPriorPasses": 136,
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+          "pages": [
+            39,
+            48,
+            50
+          ],
+          "note": "Official admission handbook SHA256 4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76"
+        },
+        "reason": "The older CMS3507 prerequisite requires both CMS2207 and CMS2208. CMS2201 and CMS2202 already fill the six free-elective credits. This is necessary preparation beyond the degree allocation, not an overfilled degree group."
+      },
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biology",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        9,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biology",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        9,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biology",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        9,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biology",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        9,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ]
+    },
+    {
+      "programme": "central-science-computerscience",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        10,
+        52,
+        53,
+        54,
+        55
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        10,
+        52,
+        53,
+        54,
+        55
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        10,
+        52,
+        53,
+        54,
+        55
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        10,
+        52,
+        53,
+        54,
+        55
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-computerscience",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        10,
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "programme": "central-science-materials",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 121,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        11,
+        56,
+        57,
+        58,
+        59
+      ],
+      "heldCoursesByTrack": {
+        "standard": [
+          "MTT3401"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-materials",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 121,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        11,
+        56,
+        57,
+        58,
+        59
+      ],
+      "heldCoursesByTrack": {
+        "standard": [
+          "MTT3401"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-materials",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 121,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        11,
+        56,
+        57,
+        58,
+        59
+      ],
+      "heldCoursesByTrack": {
+        "standard": [
+          "MTT3401"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-materials",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 121,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        11,
+        56,
+        57,
+        58,
+        59
+      ],
+      "heldCoursesByTrack": {
+        "standard": [
+          "MTT3401"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-materials",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 121,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        11,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    {
+      "programme": "central-science-electronics",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        13,
+        64,
+        65,
+        66,
+        67
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-electronics",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        13,
+        64,
+        65,
+        66,
+        67
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-electronics",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        13,
+        64,
+        65,
+        66,
+        67
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-electronics",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        13,
+        64,
+        65,
+        66,
+        67
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-electronics",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        13,
+        64,
+        65,
+        66,
+        67
+      ]
+    },
+    {
+      "programme": "central-science-biotech",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 124,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        14,
+        68,
+        69,
+        70,
+        71
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biotech",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 124,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        14,
+        68,
+        69,
+        70,
+        71
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biotech",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 124,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        14,
+        68,
+        69,
+        70,
+        71
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biotech",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 124,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        14,
+        68,
+        69,
+        70,
+        71
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-biotech",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 124,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        14,
+        68,
+        69,
+        70,
+        71
+      ]
+    },
+    {
+      "programme": "central-science-environment",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 137,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        15,
+        72,
+        73,
+        74,
+        75
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-environment",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 137,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        15,
+        72,
+        73,
+        74,
+        75
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-environment",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 137,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        15,
+        72,
+        73,
+        74,
+        75
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-environment",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 137,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        15,
+        72,
+        73,
+        74,
+        75
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-environment",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 137,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        15,
+        72,
+        73,
+        74,
+        75
+      ]
+    },
+    {
+      "programme": "central-science-agriculture",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "plant",
+        "pests"
+      ],
+      "totalCredits": 125,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        16,
+        18,
+        29,
+        44,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "heldCoursesByTrack": {
+        "plant": [
+          "ATH4201",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910",
+          "ATM4908",
+          "ATM4909",
+          "ATM4910"
+        ],
+        "pests": [
+          "ATH4201",
+          "ATF4908",
+          "ATF4909",
+          "ATF4910",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "plant",
+        "pests"
+      ],
+      "totalCredits": 125,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        16,
+        18,
+        29,
+        44,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "heldCoursesByTrack": {
+        "plant": [
+          "ATH4201",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910",
+          "ATM4908",
+          "ATM4909",
+          "ATM4910"
+        ],
+        "pests": [
+          "ATH4201",
+          "ATF4908",
+          "ATF4909",
+          "ATF4910",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "plant",
+        "pests"
+      ],
+      "totalCredits": 125,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        16,
+        18,
+        29,
+        44,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "heldCoursesByTrack": {
+        "plant": [
+          "ATH4201",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910",
+          "ATM4908",
+          "ATM4909",
+          "ATM4910"
+        ],
+        "pests": [
+          "ATH4201",
+          "ATF4908",
+          "ATF4909",
+          "ATF4910",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "plant",
+        "pests"
+      ],
+      "totalCredits": 125,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        16,
+        18,
+        29,
+        44,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "heldCoursesByTrack": {
+        "plant": [
+          "ATH4201",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910",
+          "ATM4908",
+          "ATM4909",
+          "ATM4910"
+        ],
+        "pests": [
+          "ATH4201",
+          "ATF4908",
+          "ATF4909",
+          "ATF4910",
+          "ATH4908",
+          "ATH4909",
+          "ATH4910"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-agriculture",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "plant",
+        "pests"
+      ],
+      "totalCredits": 125,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        16,
+        18,
+        29,
+        44,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ]
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "faculty": "science",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/08_65.pdf",
+      "sourceSha256": "4e7d9a2532a652089e1c9cdc86e830d89ef988aad8d7161ad1f548ade9d5bd76",
+      "checkedPdfPages": [
+        19,
+        83,
+        84,
+        85,
+        86
+      ],
+      "heldCoursesByTrack": {
+        "standard": [
+          "CCS2104"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "faculty": "science",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/07.pdf",
+      "sourceSha256": "408735bd005c3f639c25adc55d08584c9d509318492dfac6099452d6fe2f045c",
+      "checkedPdfPages": [
+        19,
+        83,
+        84,
+        85,
+        86
+      ],
+      "heldCoursesByTrack": {
+        "standard": [
+          "CCS2104"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "faculty": "science",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/08.pdf",
+      "sourceSha256": "601531d121337024b4985d6f56e988274d6d86cd3843dc7930ccee346034bc49",
+      "checkedPdfPages": [
+        19,
+        83,
+        84,
+        85,
+        86
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "faculty": "science",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269392_08_68.pdf",
+      "sourceSha256": "ca81cd37b854e4b5a2495009e38faaf27c1c33586e2255e8a38b88638b5ddad6",
+      "checkedPdfPages": [
+        19,
+        83,
+        84,
+        85,
+        86
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-science-cosmetics",
+      "faculty": "science",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 127,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/08_69.pdf",
+      "sourceSha256": "ac8366ee79be0d6431f8339854f81317a1a832edf07a2d5bf99945d5fb04bb5e",
+      "checkedPdfPages": [
+        19,
+        83,
+        84,
+        85,
+        86
+      ]
+    },
+    {
+      "programme": "central-education-education",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "elementary",
+        "english",
+        "chinese",
+        "social",
+        "mathematics",
+        "computer"
+      ],
+      "totalCredits": 149,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        48,
+        49,
+        95
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDU4001",
+        "EDU4002",
+        "EDU4003",
+        "CEE2304",
+        "CEE2305",
+        "CEE2306",
+        "CEE2307",
+        "CEE3301",
+        "CEE3302",
+        "CEE3303",
+        "CEE3304",
+        "CEE3305",
+        "CEE3401",
+        "CEE3209",
+        "CEN3310",
+        "CEN2301",
+        "CEN3304",
+        "CEN3305",
+        "CEN4302",
+        "CCH3301",
+        "CCH2102",
+        "CCH2401",
+        "CCH4403",
+        "CSO3301",
+        "CSO3213",
+        "CSO3214",
+        "CSO4112",
+        "CMA3301",
+        "CCE2107",
+        "CCE3104",
+        "CCE3108",
+        "CCE3109",
+        "CCE4205",
+        "CCE4107",
+        "CCE4108",
+        "ENG1001",
+        "ENG1002"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-education",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "elementary",
+        "english",
+        "chinese",
+        "social",
+        "mathematics",
+        "computer"
+      ],
+      "totalCredits": 149,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        48,
+        49,
+        100
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDU4001",
+        "EDU4002",
+        "EDU4003",
+        "CEE2304",
+        "CEE2305",
+        "CEE2306",
+        "CEE2307",
+        "CEE3301",
+        "CEE3302",
+        "CEE3303",
+        "CEE3304",
+        "CEE3305",
+        "CEE3401",
+        "CEE3209",
+        "CEN3310",
+        "CEN2301",
+        "CEN3304",
+        "CEN3305",
+        "CEN4302",
+        "CCH3301",
+        "CCH2102",
+        "CCH2401",
+        "CCH4403",
+        "CSO3301",
+        "CSO3213",
+        "CSO3214",
+        "CSO4112",
+        "CMA3301",
+        "CCE2107",
+        "CCE3104",
+        "CCE3108",
+        "CCE3109",
+        "CCE4205",
+        "CCE4107",
+        "CCE4108",
+        "ENG1001",
+        "ENG1002"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-education",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "elementary",
+        "english",
+        "chinese",
+        "social",
+        "mathematics",
+        "computer"
+      ],
+      "totalCredits": 141,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        64,
+        65
+      ],
+      "heldCoursesByTrack": {
+        "elementary": [
+          "CCE3110"
+        ],
+        "chinese": [
+          "CCH4403"
+        ],
+        "mathematics": [
+          "CMA2201",
+          "CMA3311"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101",
+        "CCH4403",
+        "CMA2201",
+        "CMA3311"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-education",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "elementary",
+        "english",
+        "chinese",
+        "social",
+        "mathematics",
+        "computer"
+      ],
+      "totalCredits": 141,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        67,
+        68
+      ],
+      "heldCoursesByTrack": {
+        "elementary": [
+          "CCE3110"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-education",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "elementary",
+        "english",
+        "chinese",
+        "social",
+        "mathematics",
+        "computer"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        67,
+        68
+      ]
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        11,
+        37,
+        38,
+        39,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "CAE3226",
+        "CCH2103",
+        "EDU3308",
+        "CEC3103",
+        "CEC3111",
+        "EDU2505",
+        "EDA3153",
+        "CEC2107",
+        "ENG1002",
+        "EDU2606",
+        "CEC3108",
+        "CEC3116",
+        "RPE3303",
+        "CEC2101",
+        "CEC3107",
+        "EDA3124",
+        "CCH2104",
+        "CEC3117",
+        "EDA3137",
+        "CEC3413",
+        "EDU3607",
+        "EDU4003",
+        "CEC3110",
+        "CEC3113",
+        "CEC3115",
+        "EDU4002",
+        "EDU1202",
+        "CEC3102",
+        "EDU1401",
+        "EDU2103",
+        "CEC3105",
+        "CEC4405",
+        "EDS2306",
+        "CEC2104",
+        "CEC3114",
+        "CEC3412",
+        "EDU2604",
+        "CEC3106",
+        "CEC3112",
+        "ENG1001",
+        "CEC3001",
+        "CEC2102",
+        "EDU4001",
+        "EDU4309",
+        "CEC3101",
+        "CEC2105",
+        "CEC3415",
+        "EDA2123"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        11,
+        37,
+        38,
+        39,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "CAE3226",
+        "CCH2103",
+        "EDU3308",
+        "CEC3103",
+        "CEC3111",
+        "EDU2505",
+        "EDA3153",
+        "CEC2107",
+        "ENG1002",
+        "EDU2606",
+        "CEC3108",
+        "CEC3116",
+        "RPE3303",
+        "CEC2101",
+        "CEC3107",
+        "EDA3124",
+        "CCH2104",
+        "CEC3117",
+        "EDA3137",
+        "CEC3413",
+        "EDU3607",
+        "EDU4003",
+        "CEC3110",
+        "CEC3113",
+        "CEC3115",
+        "EDU4002",
+        "EDU1202",
+        "CEC3102",
+        "EDU1401",
+        "EDU2103",
+        "CEC3105",
+        "CEC4405",
+        "EDS2306",
+        "CEC2104",
+        "CEC3114",
+        "CEC3412",
+        "EDU2604",
+        "CEC3106",
+        "CEC3112",
+        "ENG1001",
+        "CEC3001",
+        "CEC2102",
+        "EDU4001",
+        "EDU4309",
+        "CEC3101",
+        "CEC2105",
+        "CEC3415",
+        "EDA2123"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 138,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        10,
+        49,
+        50,
+        51,
+        52,
+        64
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 138,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        10,
+        52,
+        53,
+        54,
+        55,
+        67
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-early-childhood",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 138,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        10,
+        52,
+        53,
+        54,
+        55,
+        67
+      ]
+    },
+    {
+      "programme": "central-education-art",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 149,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        12,
+        40,
+        41,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDU3308",
+        "CAE3227",
+        "CAE3210",
+        "EDU2505",
+        "ENG1002",
+        "CAE3315",
+        "EDU2606",
+        "CAE3284",
+        "CAE2308",
+        "CAE3213",
+        "CAE3308",
+        "CAE3216",
+        "CAE3231",
+        "CAE3212",
+        "CAE2309",
+        "CAE3429",
+        "CAE3241",
+        "CAE3424",
+        "EDU3607",
+        "EDU4003",
+        "CAE3214",
+        "CAE3317",
+        "EDU4002",
+        "EDU1202",
+        "CAE1306",
+        "EDU1401",
+        "CAE4219",
+        "CAE3425",
+        "EDU2103",
+        "CAE3430",
+        "CAE1202",
+        "EDU2604",
+        "ENG1001",
+        "CAE3318",
+        "EDU4001",
+        "CAE3434",
+        "CAE3435",
+        "EDU4309",
+        "CAE2204",
+        "CAE3226",
+        "CAE2205",
+        "CAE2302",
+        "CAE3228"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-art",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 149,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        12,
+        40,
+        41,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDU3308",
+        "CAE3227",
+        "CAE3210",
+        "EDU2505",
+        "ENG1002",
+        "CAE3315",
+        "EDU2606",
+        "CAE3284",
+        "CAE2308",
+        "CAE3213",
+        "CAE3308",
+        "CAE3216",
+        "CAE3231",
+        "CAE3212",
+        "CAE2309",
+        "CAE3429",
+        "CAE3241",
+        "CAE3424",
+        "EDU3607",
+        "EDU4003",
+        "CAE3214",
+        "CAE3317",
+        "EDU4002",
+        "EDU1202",
+        "CAE1306",
+        "EDU1401",
+        "CAE4219",
+        "CAE3425",
+        "EDU2103",
+        "CAE3430",
+        "CAE1202",
+        "EDU2604",
+        "ENG1001",
+        "CAE3318",
+        "EDU4001",
+        "CAE3434",
+        "CAE3435",
+        "EDU4309",
+        "CAE2204",
+        "CAE3226",
+        "CAE2205",
+        "CAE2302",
+        "CAE3228"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-art",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        11,
+        53,
+        54,
+        55,
+        64,
+        65
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-art",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        11,
+        56,
+        57,
+        58,
+        67,
+        68
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-art",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        11,
+        56,
+        57,
+        58,
+        67,
+        68
+      ]
+    },
+    {
+      "programme": "central-education-thai",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 143,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        13,
+        42,
+        43,
+        44,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "CTH3112",
+        "EDU3308",
+        "THA4104",
+        "THA2201",
+        "CTH4116",
+        "EDU2505",
+        "THA3101",
+        "ENG1002",
+        "CTH2106",
+        "CTH4114",
+        "EDU2606",
+        "THA2205",
+        "THA2108",
+        "CTH2105",
+        "CTH4113",
+        "CTH3113",
+        "CTH2107",
+        "THA3105",
+        "THA2106",
+        "THA2107",
+        "THA3205",
+        "THA3201",
+        "CTH3114",
+        "THA3106",
+        "EDU3607",
+        "EDU4003",
+        "THA3212",
+        "CTH3109",
+        "CTH3106",
+        "EDU4002",
+        "EDU1202",
+        "THA3211",
+        "EDU1401",
+        "EDU2103",
+        "THA2202",
+        "CTH3107",
+        "THA4201",
+        "CTH2104",
+        "THA3102",
+        "EDU2604",
+        "CTH3108",
+        "ENG1001",
+        "CTH2102",
+        "THA2204",
+        "EDU4001",
+        "THA4106",
+        "CTH2101",
+        "THA3202",
+        "CTH4119",
+        "EDU4309",
+        "THA3103",
+        "THA3113"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-thai",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 143,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        13,
+        42,
+        43,
+        44,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "CTH3112",
+        "EDU3308",
+        "THA4104",
+        "THA2201",
+        "CTH4116",
+        "EDU2505",
+        "THA3101",
+        "ENG1002",
+        "CTH2106",
+        "CTH4114",
+        "EDU2606",
+        "THA2205",
+        "THA2108",
+        "CTH2105",
+        "CTH4113",
+        "CTH3113",
+        "CTH2107",
+        "THA3105",
+        "THA2106",
+        "THA2107",
+        "THA3205",
+        "THA3201",
+        "CTH3114",
+        "THA3106",
+        "EDU3607",
+        "EDU4003",
+        "THA3212",
+        "CTH3109",
+        "CTH3106",
+        "EDU4002",
+        "EDU1202",
+        "THA3211",
+        "EDU1401",
+        "EDU2103",
+        "THA2202",
+        "CTH3107",
+        "THA4201",
+        "CTH2104",
+        "THA3102",
+        "EDU2604",
+        "CTH3108",
+        "ENG1001",
+        "CTH2102",
+        "THA2204",
+        "EDU4001",
+        "THA4106",
+        "CTH2101",
+        "THA3202",
+        "CTH4119",
+        "EDU4309",
+        "THA3103",
+        "THA3113"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-thai",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        12,
+        56,
+        57,
+        58,
+        59,
+        64,
+        65
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101",
+        "CTH3129"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-thai",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        12,
+        59,
+        60,
+        61,
+        62,
+        67,
+        68
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CTH3129"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-thai",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        12,
+        59,
+        60,
+        61,
+        62,
+        67,
+        68
+      ]
+    },
+    {
+      "programme": "central-education-general-science",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 149,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        14,
+        45,
+        46,
+        47,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "CMS3103",
+        "EDU3308",
+        "ZOO3401",
+        "ZOO2101",
+        "CSC2101",
+        "CSC3902",
+        "EDU2505",
+        "ENG1002",
+        "CSC3204",
+        "CMS2401",
+        "MIC3201",
+        "EDU2606",
+        "CSC3234",
+        "PHY2306",
+        "ZOO3802",
+        "BIO2201",
+        "PHY2301",
+        "CSC2103",
+        "BOT3501",
+        "PHY1101",
+        "CMS2303",
+        "CSC3203",
+        "PHY1102",
+        "CSC3254",
+        "EDU3607",
+        "EDU4003",
+        "PHY3406",
+        "PHY1103",
+        "PHY3501",
+        "MTH1102",
+        "CSC3224",
+        "CSC3244",
+        "ZOO3201",
+        "EDU4002",
+        "EDU1202",
+        "CMS1107",
+        "EDU1401",
+        "EDU2103",
+        "PHY1104",
+        "CSC2602",
+        "BOT2101",
+        "CMS1108",
+        "BIO1105",
+        "EDU2604",
+        "CSC3901",
+        "GLY1103",
+        "PHY1002",
+        "MTH1101",
+        "ENG1001",
+        "BIO1106",
+        "CMS2201",
+        "EDU4001",
+        "ZOO3402",
+        "CSC3233",
+        "CMS1101",
+        "CMS1102",
+        "EDU4309",
+        "CSC3214",
+        "CSC3216",
+        "BOT3804"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-general-science",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 149,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        14,
+        45,
+        46,
+        47,
+        48
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "CMS3103",
+        "EDU3308",
+        "ZOO3401",
+        "ZOO2101",
+        "CSC2101",
+        "CSC3902",
+        "EDU2505",
+        "ENG1002",
+        "CSC3204",
+        "CMS2401",
+        "MIC3201",
+        "EDU2606",
+        "CSC3234",
+        "PHY2306",
+        "ZOO3802",
+        "BIO2201",
+        "PHY2301",
+        "CSC2103",
+        "BOT3501",
+        "PHY1101",
+        "CMS2303",
+        "CSC3203",
+        "PHY1102",
+        "CSC3254",
+        "EDU3607",
+        "EDU4003",
+        "PHY3406",
+        "PHY1103",
+        "PHY3501",
+        "MTH1102",
+        "CSC3224",
+        "CSC3244",
+        "ZOO3201",
+        "EDU4002",
+        "EDU1202",
+        "CMS1107",
+        "EDU1401",
+        "EDU2103",
+        "PHY1104",
+        "CSC2602",
+        "BOT2101",
+        "CMS1108",
+        "BIO1105",
+        "EDU2604",
+        "CSC3901",
+        "GLY1103",
+        "PHY1002",
+        "MTH1101",
+        "ENG1001",
+        "BIO1106",
+        "CMS2201",
+        "EDU4001",
+        "ZOO3402",
+        "CSC3233",
+        "CMS1101",
+        "CMS1102",
+        "EDU4309",
+        "CSC3214",
+        "CSC3216",
+        "BOT3804"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-general-science",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        13,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-general-science",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        13,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-general-science",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        13,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ]
+    },
+    {
+      "programme": "central-education-physical",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 152,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        18,
+        48,
+        49,
+        61,
+        62,
+        63,
+        64
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "ART1003",
+        "EDU1202",
+        "EDU1401",
+        "EDU2103",
+        "EDU2505",
+        "EDU2604",
+        "EDU2606",
+        "EDU3308",
+        "EDU3607",
+        "EDU4101",
+        "EDU4201",
+        "EDU4202",
+        "EDU4309",
+        "ENG1001",
+        "ENG1002",
+        "HED1101",
+        "LAW1104",
+        "LIS1001",
+        "MSA1003",
+        "PSY1001",
+        "RAM1000",
+        "RED1002",
+        "RED3101",
+        "RHE2410",
+        "RHE3401",
+        "RHE3405",
+        "RHE3406",
+        "RHE4404",
+        "RPE2201",
+        "RPE2301",
+        "RPE2306",
+        "RPE2601",
+        "RPE2602",
+        "RPE2603",
+        "RPE2604",
+        "RPE2611",
+        "RPE2612",
+        "RPE2621",
+        "RPE2622",
+        "RPE2701",
+        "RPE2702",
+        "RPE2711",
+        "RPE2712",
+        "RPE2721",
+        "RPE2722",
+        "RPE2801",
+        "RPE2802",
+        "RPE2803",
+        "RPE2804",
+        "RPE3301",
+        "RPE3302",
+        "RPE3303",
+        "RPE3401",
+        "RPE3501",
+        "RPE3502",
+        "RPE3503",
+        "RPE3504",
+        "RPE3505",
+        "RPE3510",
+        "RPE3601",
+        "RPE3602",
+        "RPE3603",
+        "RPE3701",
+        "RPE3702",
+        "RPE3703",
+        "RPE3704",
+        "RPE3705",
+        "RPE3801",
+        "RPE4301",
+        "RPE4302",
+        "RPE4305",
+        "RPE4401",
+        "RPE4601",
+        "RPE4602",
+        "RPE4603",
+        "RPE4604",
+        "RPE4605",
+        "RPE4701",
+        "RPE4802",
+        "RPE4803",
+        "RPE4804",
+        "RPE4805",
+        "SCI1002",
+        "THA1001"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-physical",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 152,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        18,
+        48,
+        49,
+        61,
+        62,
+        63,
+        64
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "ART1003",
+        "EDU1202",
+        "EDU1401",
+        "EDU2103",
+        "EDU2505",
+        "EDU2604",
+        "EDU2606",
+        "EDU3308",
+        "EDU3607",
+        "EDU4101",
+        "EDU4201",
+        "EDU4309",
+        "EDU4702",
+        "ENG1001",
+        "ENG1002",
+        "HED1101",
+        "LAW1104",
+        "LIS1001",
+        "MSA1003",
+        "PSY1001",
+        "RAM1000",
+        "RED1002",
+        "RED3101",
+        "RHE2410",
+        "RHE3401",
+        "RHE3405",
+        "RHE3406",
+        "RHE4404",
+        "RPE2201",
+        "RPE2301",
+        "RPE2306",
+        "RPE2601",
+        "RPE2602",
+        "RPE2603",
+        "RPE2604",
+        "RPE2611",
+        "RPE2612",
+        "RPE2621",
+        "RPE2622",
+        "RPE2701",
+        "RPE2702",
+        "RPE2711",
+        "RPE2712",
+        "RPE2721",
+        "RPE2722",
+        "RPE2801",
+        "RPE2802",
+        "RPE2803",
+        "RPE2804",
+        "RPE3301",
+        "RPE3302",
+        "RPE3303",
+        "RPE3401",
+        "RPE3501",
+        "RPE3502",
+        "RPE3503",
+        "RPE3504",
+        "RPE3505",
+        "RPE3510",
+        "RPE3601",
+        "RPE3602",
+        "RPE3603",
+        "RPE3701",
+        "RPE3702",
+        "RPE3703",
+        "RPE3704",
+        "RPE3705",
+        "RPE3801",
+        "RPE4301",
+        "RPE4302",
+        "RPE4305",
+        "RPE4401",
+        "RPE4601",
+        "RPE4602",
+        "RPE4603",
+        "RPE4604",
+        "RPE4605",
+        "RPE4701",
+        "RPE4802",
+        "RPE4803",
+        "RPE4804",
+        "RPE4805",
+        "SCI1002",
+        "THA1001"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-physical",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 145,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        2,
+        3,
+        17,
+        64,
+        65,
+        66,
+        74,
+        75,
+        76,
+        77
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101",
+        "EDU1202",
+        "EDU1401",
+        "EDU2103",
+        "EDU2505",
+        "EDU2604",
+        "EDU2606",
+        "EDU3308",
+        "EDU3607",
+        "EDU4309",
+        "EDU4705",
+        "EDU4706",
+        "EDU4707",
+        "EDU4708",
+        "HED2502",
+        "HED2504",
+        "HED2603",
+        "HED3505",
+        "PED1101",
+        "PED1501",
+        "PED1601",
+        "PED2203",
+        "PED2302",
+        "PED2304",
+        "PED2401",
+        "PED2402",
+        "PED2403",
+        "PED2404",
+        "PED2405",
+        "PED2501",
+        "PED2502",
+        "PED2503",
+        "PED2504",
+        "PED2505",
+        "PED2506",
+        "PED2507",
+        "PED2508",
+        "PED2509",
+        "PED2510",
+        "PED2511",
+        "PED2512",
+        "PED2513",
+        "PED2514",
+        "PED2515",
+        "PED2516",
+        "PED2517",
+        "PED2519",
+        "PED2521",
+        "PED2522",
+        "PED2523",
+        "PED2524",
+        "PED2525",
+        "PED2526",
+        "PED2527",
+        "PED2528",
+        "PED2529",
+        "PED2530",
+        "PED2601",
+        "PED2602",
+        "PED2603",
+        "PED2604",
+        "PED2605",
+        "PED2606",
+        "PED3101",
+        "PED3102",
+        "PED3103",
+        "PED3204",
+        "PED3205",
+        "PED3206",
+        "PED3207",
+        "PED3601",
+        "PED3701",
+        "PED3702",
+        "RAM1101",
+        "RAM1103",
+        "RAM1111",
+        "RAM1112",
+        "RAM1113",
+        "RAM1122",
+        "RAM1124",
+        "RAM1126",
+        "RAM1127",
+        "RAM1131",
+        "RAM1132",
+        "RAM1141",
+        "RAM1201",
+        "RAM1203",
+        "RAM1211",
+        "RAM1213",
+        "RAM1301",
+        "RAM1302",
+        "RAM1303",
+        "RAM1312"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-physical",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 145,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        14,
+        70,
+        71,
+        72,
+        73,
+        74
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-physical",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 145,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        14,
+        70,
+        71,
+        72,
+        73,
+        74
+      ]
+    },
+    {
+      "programme": "central-education-health-physical",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 160,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        19,
+        48,
+        49,
+        65,
+        66,
+        67,
+        68
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "ART1003",
+        "EDU1202",
+        "EDU1401",
+        "EDU2103",
+        "EDU2505",
+        "EDU2604",
+        "EDU2606",
+        "EDU3308",
+        "EDU3607",
+        "EDU4101",
+        "EDU4201",
+        "EDU4202",
+        "EDU4309",
+        "ENG1001",
+        "ENG1002",
+        "HED1101",
+        "LAW1104",
+        "LIS1001",
+        "MSA1003",
+        "PSY1001",
+        "RAM1000",
+        "RED1002",
+        "RED3101",
+        "RHE1401",
+        "RHE2401",
+        "RHE2402",
+        "RHE2403",
+        "RHE2404",
+        "RHE2405",
+        "RHE2406",
+        "RHE2407",
+        "RHE2410",
+        "RHE3401",
+        "RHE3402",
+        "RHE3403",
+        "RHE3404",
+        "RHE3405",
+        "RHE3406",
+        "RHE3407",
+        "RHE3408",
+        "RHE3409",
+        "RHE3410",
+        "RHE3411",
+        "RHE3412",
+        "RHE3413",
+        "RHE3414",
+        "RHE3501",
+        "RHE4401",
+        "RHE4402",
+        "RHE4403",
+        "RHE4404",
+        "RHE4406",
+        "RHE4407",
+        "RPE2201",
+        "RPE2301",
+        "RPE2306",
+        "RPE2601",
+        "RPE2602",
+        "RPE2603",
+        "RPE2604",
+        "RPE2611",
+        "RPE2621",
+        "RPE2701",
+        "RPE2702",
+        "RPE2711",
+        "RPE2712",
+        "RPE2721",
+        "RPE2722",
+        "RPE2801",
+        "RPE2802",
+        "RPE2803",
+        "RPE3301",
+        "RPE3401",
+        "RPE3501",
+        "RPE3503",
+        "RPE3504",
+        "RPE3601",
+        "RPE3603",
+        "RPE3702",
+        "RPE3705",
+        "RPE3801",
+        "RPE4401",
+        "RPE4601",
+        "RPE4605",
+        "RPE4701",
+        "RPE4803",
+        "RPE4805",
+        "SCI1002",
+        "THA1001"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 160,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        19,
+        48,
+        49,
+        65,
+        66,
+        67,
+        68
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "ART1003",
+        "EDU1202",
+        "EDU1401",
+        "EDU2103",
+        "EDU2505",
+        "EDU2604",
+        "EDU2606",
+        "EDU3308",
+        "EDU3607",
+        "EDU4101",
+        "EDU4201",
+        "EDU4309",
+        "EDU4702",
+        "ENG1001",
+        "ENG1002",
+        "HED1101",
+        "LAW1104",
+        "LIS1001",
+        "MSA1003",
+        "PSY1001",
+        "RAM1000",
+        "RED1002",
+        "RED3101",
+        "RHE1401",
+        "RHE2401",
+        "RHE2402",
+        "RHE2403",
+        "RHE2404",
+        "RHE2405",
+        "RHE2406",
+        "RHE2407",
+        "RHE2410",
+        "RHE3401",
+        "RHE3402",
+        "RHE3403",
+        "RHE3404",
+        "RHE3405",
+        "RHE3406",
+        "RHE3407",
+        "RHE3408",
+        "RHE3409",
+        "RHE3410",
+        "RHE3411",
+        "RHE3412",
+        "RHE3413",
+        "RHE3414",
+        "RHE3501",
+        "RHE4401",
+        "RHE4402",
+        "RHE4403",
+        "RHE4404",
+        "RHE4406",
+        "RHE4407",
+        "RPE2201",
+        "RPE2301",
+        "RPE2306",
+        "RPE2601",
+        "RPE2602",
+        "RPE2603",
+        "RPE2604",
+        "RPE2611",
+        "RPE2621",
+        "RPE2701",
+        "RPE2702",
+        "RPE2711",
+        "RPE2712",
+        "RPE2721",
+        "RPE2722",
+        "RPE2801",
+        "RPE2802",
+        "RPE2803",
+        "RPE3301",
+        "RPE3401",
+        "RPE3501",
+        "RPE3503",
+        "RPE3504",
+        "RPE3601",
+        "RPE3603",
+        "RPE3702",
+        "RPE3705",
+        "RPE3801",
+        "RPE4401",
+        "RPE4601",
+        "RPE4605",
+        "RPE4701",
+        "RPE4803",
+        "RPE4805",
+        "SCI1002",
+        "THA1001"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 151,
+      "status": "verified",
+      "source": "https://www.ru.ac.th/th/Center_study_plan/19/1730781984_nsertV3-2-67.pdf.pdf",
+      "sourceSha256": "7e2b5a55d92d37fa4921287d3669d5875a79f0c5348476f79cbac334cc25d434",
+      "checkedPdfPages": [
+        2,
+        3,
+        4,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "entryFromTerm": "2",
+      "term1Status": "unsupported_cohort",
+      "admissionBoundary": "Official2/2567addendum opens this programme fromterm2; requirements are not backdated toterm1.",
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 151,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        15,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-health-physical",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 151,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        15,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    {
+      "programme": "central-education-sport-science",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "applied",
+        "management"
+      ],
+      "totalCredits": 130,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        26,
+        27,
+        87,
+        88,
+        89,
+        90
+      ],
+      "heldCoursesByTrack": {
+        "management": [
+          "SPR3306",
+          "SPR3307"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "SRM2306",
+        "SRM2306"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "applied",
+        "management"
+      ],
+      "totalCredits": 130,
+      "status": "verified_requirements_with_prerequisite_holds",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        26,
+        27,
+        91,
+        92,
+        93,
+        94
+      ],
+      "heldCoursesByTrack": {
+        "management": [
+          "SPR3306",
+          "SPR3307"
+        ]
+      },
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "SRM2306",
+        "SRM2306"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "applied",
+        "management"
+      ],
+      "totalCredits": 130,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        15,
+        16,
+        100,
+        101,
+        102,
+        103
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101",
+        "SRM2306",
+        "SRM2306"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "applied",
+        "management"
+      ],
+      "totalCredits": 130,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        16,
+        17,
+        80,
+        81,
+        82,
+        83
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-sport-science",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "applied",
+        "management"
+      ],
+      "totalCredits": 130,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        16,
+        17,
+        80,
+        81,
+        82,
+        83
+      ]
+    },
+    {
+      "programme": "central-education-measurement",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        15,
+        48,
+        50,
+        51,
+        52
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "MER3006",
+        "MER4106",
+        "EDU3308",
+        "MER3701",
+        "MER3003",
+        "MER4204",
+        "EDU2505",
+        "ENG1002",
+        "MER4006",
+        "MER3903",
+        "EDU2606",
+        "EDU4502",
+        "EDU4501",
+        "MER3207",
+        "EDU4503",
+        "MER4907",
+        "MER4906",
+        "MER4004",
+        "MER3005",
+        "MER3203",
+        "MER3905",
+        "MER4104",
+        "MER3204",
+        "MER3906",
+        "MER4105",
+        "EDU3607",
+        "MER3103",
+        "MER3104",
+        "EDU1202",
+        "MER3102",
+        "MER3205",
+        "MER4904",
+        "EDU1401",
+        "EDU2103",
+        "MER3101",
+        "MER3803",
+        "MER3208",
+        "MER4005",
+        "MER3702",
+        "MER4908",
+        "EDU2604",
+        "ENG1001",
+        "MER2003",
+        "MER4103",
+        "EDU4309",
+        "MER3206"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-measurement",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 126,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        15,
+        50,
+        51,
+        52,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-education-measurement",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 126,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        17,
+        67,
+        68,
+        69,
+        104,
+        105,
+        106,
+        107,
+        108
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-education-measurement",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 126,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        18,
+        84,
+        85,
+        86,
+        117,
+        118,
+        119,
+        120,
+        121
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "Verified historical minor registry; Science/Education snapshots plus separately audited Humanities/Economics cohorts"
+    },
+    {
+      "programme": "central-education-measurement",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 126,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        18,
+        84,
+        85,
+        86,
+        117,
+        118,
+        119,
+        120,
+        121
+      ]
+    },
+    {
+      "programme": "central-education-digital",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        16,
+        53,
+        54,
+        55,
+        56
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-digital",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        16,
+        53,
+        54,
+        55,
+        56
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-digital",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        18,
+        70,
+        71,
+        72,
+        73
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-digital",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        19,
+        87,
+        88,
+        89,
+        90
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-digital",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 123,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        19,
+        87,
+        88,
+        89,
+        90
+      ]
+    },
+    {
+      "programme": "central-education-lifelong",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        20,
+        48,
+        69,
+        70,
+        71
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDL3203",
+        "EDL3109",
+        "EDU3308",
+        "EDL2102",
+        "EDU2505",
+        "ENG1002",
+        "EDL2105",
+        "EDL3112",
+        "EDU2606",
+        "EDL3115",
+        "EDL3209",
+        "EDL4101",
+        "EDL3208",
+        "EDL2108",
+        "EDL2101",
+        "EDL3205",
+        "EDL2106",
+        "EDU4413",
+        "EDL3114",
+        "EDL3113",
+        "EDL3201",
+        "EDU3607",
+        "EDL3116",
+        "EDL3206",
+        "EDU1202",
+        "EDL3117",
+        "EDU1401",
+        "EDL3110",
+        "EDU2103",
+        "EDL3210",
+        "EDL3204",
+        "EDU4412",
+        "EDL3202",
+        "EDL2103",
+        "EDL2104",
+        "EDU2604",
+        "ENG1001",
+        "EDL3111",
+        "EDL3207",
+        "EDU4309",
+        "EDL2107",
+        "EDU4411"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        20,
+        48,
+        69,
+        70,
+        71
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDL3203",
+        "EDL3109",
+        "EDU3308",
+        "EDL2102",
+        "EDU2505",
+        "ENG1002",
+        "EDL2105",
+        "EDL3112",
+        "EDU2606",
+        "EDL3115",
+        "EDL3209",
+        "EDL4101",
+        "EDL3208",
+        "EDL2108",
+        "EDL2101",
+        "EDL3205",
+        "EDL2106",
+        "EDU4413",
+        "EDL3114",
+        "EDL3113",
+        "EDL3201",
+        "EDU3607",
+        "EDL3116",
+        "EDL3206",
+        "EDU1202",
+        "EDL3117",
+        "EDU1401",
+        "EDL3110",
+        "EDU2103",
+        "EDL3210",
+        "EDL3204",
+        "EDU4412",
+        "EDL3202",
+        "EDL2103",
+        "EDL2104",
+        "EDU2604",
+        "ENG1001",
+        "EDL3111",
+        "EDL3207",
+        "EDU4309",
+        "EDL2107",
+        "EDU4411"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        19,
+        78,
+        79,
+        80
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        20,
+        91,
+        92,
+        93
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-lifelong",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        20,
+        91,
+        92,
+        93
+      ]
+    },
+    {
+      "programme": "central-education-special",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        21,
+        48,
+        72,
+        73,
+        74
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDS4319",
+        "EDU4309",
+        "EDU3308",
+        "EDS4427",
+        "CEC3111",
+        "EDU2505",
+        "ENG1002",
+        "EDS2304",
+        "EDU2606",
+        "EDS3310",
+        "RPE3303",
+        "EDS4426",
+        "EDS2308",
+        "EDS2301",
+        "EDU4413",
+        "EDS3313",
+        "EDS4422",
+        "EDS4424",
+        "EDU3607",
+        "EDS4423",
+        "EDS3314",
+        "EDS4421",
+        "EDU1202",
+        "EDS3315",
+        "EDS3311",
+        "EDU1401",
+        "EDU2103",
+        "EDS4420",
+        "EDS4317",
+        "EDS4425",
+        "EDS2306",
+        "EDU4412",
+        "EDS4316",
+        "EDU2604",
+        "EDS2307",
+        "ENG1001",
+        "EDS2302",
+        "EDS2303",
+        "EDS3312",
+        "EDS4318",
+        "EDS2305",
+        "EDA2123",
+        "EDS2309",
+        "EDU4411"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-special",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 140,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        21,
+        48,
+        72,
+        73,
+        74
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "EDS4319",
+        "EDU4309",
+        "EDU3308",
+        "EDS4427",
+        "CEC3111",
+        "EDU2505",
+        "ENG1002",
+        "EDS2304",
+        "EDU2606",
+        "EDS3310",
+        "RPE3303",
+        "EDS4426",
+        "EDS2308",
+        "EDS2301",
+        "EDU4413",
+        "EDS3313",
+        "EDS4422",
+        "EDS4424",
+        "EDU3607",
+        "EDS4423",
+        "EDS3314",
+        "EDS4421",
+        "EDU1202",
+        "EDS3315",
+        "EDS3311",
+        "EDU1401",
+        "EDU2103",
+        "EDS4420",
+        "EDS4317",
+        "EDS4425",
+        "EDS2306",
+        "EDU4412",
+        "EDS4316",
+        "EDU2604",
+        "EDS2307",
+        "ENG1001",
+        "EDS2302",
+        "EDS2303",
+        "EDS3312",
+        "EDS4318",
+        "EDS2305",
+        "EDA2123",
+        "EDS2309",
+        "EDU4411"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-special",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 138,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        20,
+        81,
+        82,
+        83
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-special",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 138,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        21,
+        94,
+        95,
+        96
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-special",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 138,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        21,
+        94,
+        95,
+        96
+      ]
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "dual"
+      ],
+      "totalCredits": 157,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        2,
+        3,
+        17,
+        48,
+        49,
+        57,
+        58,
+        59,
+        60
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "ART1003",
+        "ATS1003",
+        "ATS3104",
+        "CTL1001",
+        "EDU1202",
+        "EDU1401",
+        "EDU2103",
+        "EDU2505",
+        "EDU2604",
+        "EDU2606",
+        "EDU3308",
+        "EDU3607",
+        "EDU4309",
+        "EDU4601",
+        "EDU4602",
+        "EDU4603",
+        "ENG1001",
+        "ENG1002",
+        "GAS1001",
+        "HED1101",
+        "LAW1104",
+        "LIS1001",
+        "MSA1003",
+        "PHI1003",
+        "POL1101",
+        "PSY1001",
+        "RAM1000",
+        "SCI1002",
+        "THA1001",
+        "VAG2001",
+        "VAG2002",
+        "VAG2003",
+        "VAG2004",
+        "VAG3001",
+        "VAG3201",
+        "VAG3202",
+        "VAG3303",
+        "VAG3304",
+        "VAG3305",
+        "VAG3306",
+        "VAG4201",
+        "VAG4202",
+        "VAG4305",
+        "VAG4306",
+        "VAG4307",
+        "VAG4308",
+        "VEM1002",
+        "VEM3011",
+        "VEM3301",
+        "VEM3302",
+        "VEM3303",
+        "VEM3304",
+        "VEM3305",
+        "VEM3306",
+        "VEM3308",
+        "VID2001",
+        "VID2002",
+        "VID2003",
+        "VID2004",
+        "VID3001",
+        "VID3201",
+        "VID3202",
+        "VID3301",
+        "VID3303",
+        "VID3304",
+        "VID3305",
+        "VID4201",
+        "VID4202",
+        "VID4305",
+        "VID4306",
+        "VID4307",
+        "VID4308",
+        "VID4309",
+        "VID4310",
+        "VID4311"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "dual"
+      ],
+      "totalCredits": 157,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        2,
+        3,
+        17,
+        48,
+        49,
+        57,
+        58,
+        59,
+        60
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "ART1003",
+        "ATS1003",
+        "ATS3104",
+        "CTL1001",
+        "EDU1202",
+        "EDU1401",
+        "EDU2103",
+        "EDU2505",
+        "EDU2604",
+        "EDU2606",
+        "EDU3308",
+        "EDU3607",
+        "EDU4309",
+        "EDU4601",
+        "EDU4602",
+        "EDU4603",
+        "ENG1001",
+        "ENG1002",
+        "GAS1001",
+        "HED1101",
+        "LAW1104",
+        "LIS1001",
+        "MSA1003",
+        "PHI1003",
+        "POL1101",
+        "PSY1001",
+        "RAM1000",
+        "SCI1002",
+        "THA1001",
+        "VAG2001",
+        "VAG2002",
+        "VAG2003",
+        "VAG2004",
+        "VAG3001",
+        "VAG3201",
+        "VAG3202",
+        "VAG3303",
+        "VAG3304",
+        "VAG3305",
+        "VAG3306",
+        "VAG4201",
+        "VAG4202",
+        "VAG4305",
+        "VAG4306",
+        "VAG4307",
+        "VAG4308",
+        "VEM1002",
+        "VEM3011",
+        "VEM3301",
+        "VEM3302",
+        "VEM3303",
+        "VEM3304",
+        "VEM3305",
+        "VEM3306",
+        "VEM3308",
+        "VID2001",
+        "VID2002",
+        "VID2003",
+        "VID2004",
+        "VID3001",
+        "VID3201",
+        "VID3202",
+        "VID3301",
+        "VID3303",
+        "VID3304",
+        "VID3305",
+        "VID4201",
+        "VID4202",
+        "VID4305",
+        "VID4306",
+        "VID4307",
+        "VID4308",
+        "VID4309",
+        "VID4310",
+        "VID4311"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "dual"
+      ],
+      "totalCredits": 152,
+      "status": "verified",
+      "source": "https://www.ru.ac.th/th/Center_study_plan/19/1730781984_nsertV3-2-67.pdf.pdf",
+      "sourceSha256": "7e2b5a55d92d37fa4921287d3669d5875a79f0c5348476f79cbac334cc25d434",
+      "checkedPdfPages": [
+        2,
+        3,
+        4,
+        16,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "entryFromTerm": "2",
+      "term1Status": "unsupported_cohort",
+      "admissionBoundary": "Official2/2567addendum opens this programme fromterm2; requirements are not backdated toterm1.",
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "dual"
+      ],
+      "totalCredits": 152,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        22,
+        23,
+        97,
+        98,
+        99,
+        100
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-industrial-agriculture",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "dual"
+      ],
+      "totalCredits": 152,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        22,
+        23,
+        97,
+        98,
+        99,
+        100
+      ]
+    },
+    {
+      "programme": "central-education-home",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 141,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        22,
+        75,
+        76,
+        77
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802",
+        "ENG1001",
+        "ENG1002"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-home",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        22,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-home",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        21,
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-home",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        24,
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-home",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 132,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        24,
+        101,
+        102,
+        103,
+        104,
+        105
+      ]
+    },
+    {
+      "programme": "central-education-geography",
+      "faculty": "education",
+      "entryYear": 2565,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/07_65.pdf",
+      "sourceSha256": "62be954a824248211871993e8b5b484e6358793c4344436e1a9ec3b91d91afa6",
+      "checkedPdfPages": [
+        25,
+        84,
+        85,
+        86
+      ],
+      "historicalRuleOverrides": [
+        "COS4106",
+        "ELT4405",
+        "CMS3208",
+        "CMS3507",
+        "CMS3203",
+        "CMS3207",
+        "CMS4303",
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-geography",
+      "faculty": "education",
+      "entryYear": 2566,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/06.pdf",
+      "sourceSha256": "343240206b1cc3aa85aebbe38bcee269aa23960ca675fd448b1cdab8de5320b9",
+      "checkedPdfPages": [
+        25,
+        88,
+        89,
+        90
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS2104",
+        "CCS2106",
+        "CCS2111",
+        "CCS3101",
+        "CCS3105",
+        "CCS4101",
+        "CCS4508",
+        "CCS4509",
+        "CCS4802"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-geography",
+      "faculty": "education",
+      "entryYear": 2567,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/07.pdf",
+      "sourceSha256": "465a14a9b88896f575bc0c7e84047db62d8f9846dbd1d6882cd773936cfac229",
+      "checkedPdfPages": [
+        24,
+        97,
+        98,
+        99
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401",
+        "CCS4101"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-geography",
+      "faculty": "education",
+      "entryYear": 2568,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269308_07_68.pdf",
+      "sourceSha256": "3471823a86d5ab7178ac7b6e3624610962704fcf8143b5cdb4c4c03feff685f1",
+      "checkedPdfPages": [
+        27,
+        114,
+        115,
+        116
+      ],
+      "historicalRuleOverrides": [
+        "MTT3901",
+        "MTT3401"
+      ],
+      "minorScope": "No compulsory minor"
+    },
+    {
+      "programme": "central-education-geography",
+      "faculty": "education",
+      "entryYear": 2569,
+      "tracks": [
+        "standard"
+      ],
+      "totalCredits": 135,
+      "status": "verified",
+      "source": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/1774407882_07_69_v2.pdf",
+      "sourceSha256": "8c9b1f11899eeb181061a843d0cbf2ae67398b69a2e5bbfdba3be834ec35d0bb",
+      "checkedPdfPages": [
+        27,
+        114,
+        115,
+        116
+      ]
+    }
+  ],
+  "historicalProgrammeCohortDefinitions": 108,
+  "remainingProgrammeCohorts": 0,
+  "notes": [
+    "Materials oldCMS2104, Chemistry2565 self/unknownPR, Cosmetics oldCCS1104, and Education2567 Chinese/Mathematics PR discrepancies are preserved as explicit holds rather than fabricated equivalences.",
+    "Statistics2565–66 plansPDF5–6 explicitly print four3-credit slots from the cross-group union; they resolve the2566three-course typo. Home2566 has nine distinct compulsory courses and complete four45-credit elective pools. SportScience2565–67 lists both KAS4203 and KAS4301 across a page break; no course is duplicated or replaced.",
+    "Digital Technology2566–68 language pool excludes RAM1127, which is absent from those faculty requirement lists; it remains allowed in the2565 source.",
+    "All complete older degree revisions are separately imported. Any remaining gap or term-specific admission boundary is described in its matrix row."
+  ]
+}

@@ -1,0 +1,579 @@
+{
+  "scope": "Complete regional degree requirement groups for new-entry cohorts. Transfer approval remains separate. Historical admission guides are not historical term offerings.",
+  "reviewedAt": "2026-12-06",
+  "programmes": [
+    {
+      "id": "reg-law",
+      "cohort": {
+        "entryFrom": 2565,
+        "entryTo": 2569,
+        "note": "Full degree groups, credits and free/minor conditions verified against official regional admission handbooks for 2565–2569. Transfer or central-to-regional substitutions still require faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%95%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official regional 2565 admission handbook; PDF pages. SHA-256 ac28239c4e5bc59fbc057de44c6169853e56ad209d290a4a1de06b7314dfd564."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%95%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official regional 2566 admission handbook; PDF pages. SHA-256 cca20d41425fbed78317da4a056eb9a9bdb441430067c0e08b1e245a0c03eb41."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/regional_2567_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%95%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official regional 2567 admission handbook; PDF pages. SHA-256 393b4cd2fb971211ae158e970fa8bf11b0daa43b6144b81574bb9bf09486181b. Scanned original: page 2 course groups, credits and rules verified visually."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1_LAW_2568.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official regional 2568 admission handbook; PDF pages. SHA-256 74a8f938ef0af5378443f7b5025303d78f085fc08a764c55f774a1e982b9746f."
+        },
+        {
+          "url": "https://iregis2s1.ru.ac.th/rbenroll/pdf/campus_169_3.pdf?sid=01102568",
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "note": "Official regional 2569 curriculum extract; PDF pages. SHA-256 f24f880812b9e15ab9e106227a31ab9c29e0f31636518e149a9652dd1e1399d1."
+        }
+      ],
+      "notes": [
+        {
+          "th": "ตรวจสอบโครงสร้างหลักสูตรสำหรับปีเข้า 2565–2569 จากคู่มือสมัครส่วนภูมิภาคแล้ว การเทียบโอนและการย้ายระบบต้องได้รับอนุมัติจากคณะ",
+          "en": "Degree requirements verified against regional admission guides for entry years 2565–2569. Transfer credit and campus-change substitutions require faculty approval."
+        }
+      ],
+      "degreeCredits": 140,
+      "groups": [
+        {
+          "id": "ge",
+          "credits": 30,
+          "codes": [
+            "RAM1103",
+            "RAM1111",
+            "RAM1112",
+            "RAM1132",
+            "RAM1141",
+            "RAM1203",
+            "RAM1213",
+            "RAM1301",
+            "RAM1303",
+            "RAM1312"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_req",
+          "credits": 92,
+          "codes": [
+            "LAW1101",
+            "LAW3104",
+            "LAW1102",
+            "LAW3105",
+            "LAW1103",
+            "LAW3106",
+            "LAW1106",
+            "LAW3107",
+            "LAW2101",
+            "LAW3108",
+            "LAW2102",
+            "LAW3109",
+            "LAW2103",
+            "LAW3110",
+            "LAW2104",
+            "LAW3111",
+            "LAW2105",
+            "LAW3112",
+            "LAW2106",
+            "LAW3117",
+            "LAW2107",
+            "LAW4101",
+            "LAW2108",
+            "LAW4102",
+            "LAW2109",
+            "LAW4103",
+            "LAW2110",
+            "LAW4104",
+            "LAW2111",
+            "LAW4105",
+            "LAW2112",
+            "LAW4106",
+            "LAW2113",
+            "LAW4107",
+            "LAW3101",
+            "LAW4108",
+            "LAW3102",
+            "LAW4109",
+            "LAW3103",
+            "LAW4110"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_elec",
+          "credits": 12,
+          "codes": [
+            "LAW3133",
+            "LAW3138",
+            "LAW4134",
+            "LAW4156"
+          ],
+          "kind": "pool"
+        },
+        {
+          "id": "free",
+          "credits": 6,
+          "codes": [],
+          "kind": "pool"
+        }
+      ]
+    },
+    {
+      "id": "reg-mgt",
+      "cohort": {
+        "entryFrom": 2565,
+        "entryTo": 2569,
+        "note": "Full degree groups, credits and free/minor conditions verified against official regional admission handbooks for 2565–2569. Transfer or central-to-regional substitutions still require faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%9A%E0%B8%A3%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%98%E0%B8%A3%E0%B8%81%E0%B8%88.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2565 admission handbook; PDF pages. SHA-256 83cc174bdb5e757d157d0ddb96c5f80f3d9cd59f5dbf072275e91fc2599230c0."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%9A%E0%B8%A3%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%98%E0%B8%A3%E0%B8%81%E0%B8%88.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2566 admission handbook; PDF pages. SHA-256 46059c85de06ea6b7a2bd0184bae1a81a218bdd3bef5c3290a0c22c2ad01245a."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/regional_2567_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%9A%E0%B8%A3%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%98%E0%B8%A3%E0%B8%81%E0%B8%88.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2567 admission handbook; PDF pages. SHA-256 41b451a86cb07fbbf8beb26d3283603aeb5aafe16a1e19d63e6277c6b3e67d2a. Scanned original: page 2 course groups, credits and rules verified visually."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/2_BUS_2568.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2568 admission handbook; PDF pages. SHA-256 13e841af50c3ee714493cb125bf4ffecdaffcfa8b1dbd47b99fdc3569941c371."
+        },
+        {
+          "url": "https://iregis2s1.ru.ac.th/rbenroll/pdf/campus_169_3.pdf?sid=01102568",
+          "pages": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "note": "Official regional 2569 curriculum extract; PDF pages. SHA-256 f24f880812b9e15ab9e106227a31ab9c29e0f31636518e149a9652dd1e1399d1."
+        }
+      ],
+      "notes": [
+        {
+          "th": "ตรวจสอบโครงสร้างหลักสูตรสำหรับปีเข้า 2565–2569 จากคู่มือสมัครส่วนภูมิภาคแล้ว การเทียบโอนและการย้ายระบบต้องได้รับอนุมัติจากคณะ",
+          "en": "Degree requirements verified against regional admission guides for entry years 2565–2569. Transfer credit and campus-change substitutions require faculty approval."
+        }
+      ],
+      "degreeCredits": 132,
+      "groups": [
+        {
+          "id": "ge",
+          "credits": 30,
+          "codes": [
+            "RAM1101",
+            "RAM1111",
+            "RAM1112",
+            "RAM1132",
+            "RAM1142",
+            "RAM1204",
+            "RAM1213",
+            "RAM1301",
+            "RAM1302",
+            "RAM1311"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "core",
+          "credits": 42,
+          "codes": [
+            "ACC1103",
+            "ACC1104",
+            "DBC2101",
+            "ECO1121",
+            "ECO1122",
+            "FIN2101",
+            "HRM2101",
+            "LAW2116",
+            "MGT2101",
+            "MGT2102",
+            "MGT3101",
+            "MGT3102",
+            "MKT2101",
+            "STA2016"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_req",
+          "credits": 27,
+          "codes": [
+            "MGT2201",
+            "MGT2202",
+            "MGT3203",
+            "MGT3204",
+            "MGT3205",
+            "MGT4206",
+            "MGT4207",
+            "MGT4208",
+            "MGT4209"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_elec",
+          "credits": 27,
+          "codes": [
+            "MGT3303",
+            "MGT3401",
+            "MGT3402",
+            "MGT3403",
+            "MGT3404",
+            "MGT3405",
+            "MGT3408",
+            "MGT3409",
+            "MGT3411"
+          ],
+          "kind": "pool"
+        },
+        {
+          "id": "free",
+          "credits": 6,
+          "codes": [],
+          "kind": "pool"
+        }
+      ]
+    },
+    {
+      "id": "reg-pa",
+      "cohort": {
+        "entryFrom": 2565,
+        "entryTo": 2569,
+        "note": "Full degree groups, credits and free/minor conditions verified against official regional admission handbooks for 2565–2569. Transfer or central-to-regional substitutions still require faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%A3%E0%B8%90%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2565 admission handbook; PDF pages. SHA-256 6fdb351cc64226f5dd62e009150d2635c68e786b80f6e13aa0c1840e9f823fa6."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%A3%E0%B8%90%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2566 admission handbook; PDF pages. SHA-256 b9eee34409294cb317381cc23351277dbf18f5f61db91476699254b192b4a423."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/regional_2567_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%A3%E0%B8%90%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2567 admission handbook; PDF pages. SHA-256 0176f6a5260d45ebb2b0482e4dc3e606058c17c959e7e05311aa57c349277541. Scanned original: page 2 course groups, credits and rules verified visually."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/3_POL_2568.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2568 admission handbook; PDF pages. SHA-256 d67ac029970e39f48933b92e0a4c4c05c434569b1e368320600fa22a53771fa0."
+        },
+        {
+          "url": "https://iregis2s1.ru.ac.th/rbenroll/pdf/campus_169_3.pdf?sid=01102568",
+          "pages": [
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "note": "Official regional 2569 curriculum extract; PDF pages. SHA-256 f24f880812b9e15ab9e106227a31ab9c29e0f31636518e149a9652dd1e1399d1."
+        }
+      ],
+      "notes": [
+        {
+          "th": "ตรวจสอบโครงสร้างหลักสูตรสำหรับปีเข้า 2565–2569 จากคู่มือสมัครส่วนภูมิภาคแล้ว การเทียบโอนและการย้ายระบบต้องได้รับอนุมัติจากคณะ",
+          "en": "Degree requirements verified against regional admission guides for entry years 2565–2569. Transfer credit and campus-change substitutions require faculty approval."
+        }
+      ],
+      "degreeCredits": 126,
+      "groups": [
+        {
+          "id": "ge",
+          "credits": 30,
+          "codes": [
+            "RAM1103",
+            "RAM1111",
+            "RAM1112",
+            "RAM1131",
+            "RAM1141",
+            "RAM1201",
+            "RAM1211",
+            "RAM1301",
+            "RAM1302",
+            "RAM1311"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "core",
+          "credits": 18,
+          "codes": [
+            "POL1101",
+            "POL2106",
+            "POL2107",
+            "POL2200",
+            "POL2300",
+            "POL4100"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_req",
+          "credits": 24,
+          "codes": [
+            "POL2108",
+            "POL2301",
+            "POL2302",
+            "POL2303",
+            "POL3300",
+            "POL3301",
+            "POL3302",
+            "POL3311"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_elec",
+          "credits": 24,
+          "codes": [
+            "POL3313",
+            "POL3316",
+            "POL3329",
+            "POL4310",
+            "POL4312",
+            "POL4348",
+            "POL4349",
+            "POL4350"
+          ],
+          "kind": "pool"
+        },
+        {
+          "id": "faculty_elec",
+          "credits": 18,
+          "codes": [
+            "POL2100",
+            "POL2102",
+            "POL2109",
+            "POL2203",
+            "POL3330",
+            "POL4128"
+          ],
+          "kind": "pool"
+        },
+        {
+          "id": "free",
+          "credits": 12,
+          "codes": [],
+          "kind": "pool"
+        }
+      ],
+      "historicalNotes": [
+        "The 2565 recommendation places POL2109 in year 2 term 1; 2566–69 place it in year 2 term 2. This is a recommended plan, not a prerequisite.",
+        "The 2565–67 guides prohibit registering POL2103 after POL2109. POL2103 is not in the degree groups or current regional offering catalogue."
+      ]
+    },
+    {
+      "id": "reg-cdm",
+      "cohort": {
+        "entryFrom": 2567,
+        "entryTo": 2569,
+        "note": "Full degree groups, credits and free/minor conditions verified against official regional admission handbooks for 2567–2569. Transfer or central-to-regional substitutions still require faculty approval."
+      },
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/regional_2567_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2567 admission handbook; PDF pages. SHA-256 962ed56fd86b43fe7de076938549a8fae9f493e69e386cd4cf4060bd202060e0. Scanned original: page 2 course groups, credits and rules verified visually."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/4_MCS_2568.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official regional 2568 admission handbook; PDF pages. SHA-256 56f2b68fe15875c0317bcc4150d96dec7d699f97de15429d54caa00fe03df0c8."
+        },
+        {
+          "url": "https://iregis2s1.ru.ac.th/rbenroll/pdf/campus_169_3.pdf?sid=01102568",
+          "pages": [
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+          ],
+          "note": "Official regional 2569 curriculum extract; PDF pages. SHA-256 f24f880812b9e15ab9e106227a31ab9c29e0f31636518e149a9652dd1e1399d1."
+        }
+      ],
+      "notes": [
+        {
+          "th": "ตรวจสอบโครงสร้างหลักสูตรสำหรับปีเข้า 2567–2569 จากคู่มือสมัครส่วนภูมิภาคแล้ว การเทียบโอนและการย้ายระบบต้องได้รับอนุมัติจากคณะ",
+          "en": "Degree requirements verified against regional admission guides for entry years 2567–2569. Transfer credit and campus-change substitutions require faculty approval."
+        }
+      ],
+      "degreeCredits": 126,
+      "groups": [
+        {
+          "id": "ge",
+          "credits": 30,
+          "codes": [
+            "RAM1103",
+            "RAM1111",
+            "RAM1112",
+            "RAM1132",
+            "RAM1141",
+            "RAM1203",
+            "RAM1212",
+            "RAM1301",
+            "RAM1302",
+            "RAM1312"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_req",
+          "credits": 18,
+          "codes": [
+            "CDM1101",
+            "CDM2102",
+            "CDM2103",
+            "CDM2104",
+            "CDM2105",
+            "CDM3106"
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "major_elec",
+          "credits": 57,
+          "codes": [
+            "CDM2203",
+            "CDM2204",
+            "CDM2301",
+            "CDM2304",
+            "CDM2402",
+            "CDM2403",
+            "CDM3205",
+            "CDM3208",
+            "CDM3209",
+            "CDM3210",
+            "CDM3306",
+            "CDM3405",
+            "CDM3406",
+            "CDM3407",
+            "CDM4211",
+            "CDM4212",
+            "CDM4312",
+            "CDM4313",
+            "CDM4410"
+          ],
+          "kind": "pool"
+        },
+        {
+          "id": "minor",
+          "credits": 15,
+          "codes": [],
+          "kind": "minor"
+        },
+        {
+          "id": "free",
+          "credits": 6,
+          "codes": [],
+          "kind": "pool"
+        }
+      ],
+      "historicalDifferences": {
+        "2565": "Six different major-elective course codes, and Politics minor allows any POL courses.",
+        "2566": "Major requirements match, but the Politics minor allows any 15 credits of POL; current minor instead requires POL2106/POL2200/POL2300 plus 6 upper-level POL credits."
+      },
+      "historicalVariants": "regional-cdm-cohort-variants.json supplies separate fully verified2565 and2566 definitions."
+    }
+  ]
+}

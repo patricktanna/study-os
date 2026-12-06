@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import re,json,csv,copy,hashlib
 from display_labels import apply_display_labels
+from historical_humanities import apply_historical_humanities
 ROOT=Path(__file__).resolve().parents[2]
 ZIP=Path(os.environ.get('RU_SOURCE_ROOT', str(Path.home()/'Downloads/ข้อมูลราม-ส่วนกลางและภูมิภาค')))/'ส่วนกลาง'
 AUDIT=ROOT/'docs/research'
@@ -68,6 +69,11 @@ def program(id,tracks):
  p={'id':id,'facultyId':fac,'facultyName_th':a['faculty']['name_th'],'facultyName_en':{'humanities':'Humanities','law':'Law','political-science':'Political Science','mass-communication':'Mass Communication','hrd':'Human Resource Development'}[fac],'name_th':a['name_th'],'name_en':a['name_en'],'degree':'LL.B.' if id=='law' else 'B.Pol.Sc.' if id=='political-science' else 'B.A.','campus':'central','totalCredits':a['total_credits'],'cohort':{'entryFrom':fromyear,'entryTo':2569,'curriculumYear':2565,'note':'Validated through official2569 guide; historical/transfer equivalences must be reviewed separately.'},'sources':[source(fac,sorted(set(a['plan_pages']+a['requirements_pages']+a['checks'].get('worksheet_pages',[]))))],'tracks':tracks}
  if id.startswith('hum-') or id in ['political-science','hrd']:p['cohort'].pop('curriculumYear')
  if id=='hum-sociology-anthropology':p['cohort']['note']='Original worksheet69 explicitly identifies student IDs68–69.'
+ if id=='law':
+  evidence=json.loads((AUDIT/'law-cohorts-2567-2569.json').read_text())
+  p['cohort'].update(evidence['cohort'])
+  p['sources'].extend(evidence['historicalSources'])
+ if id=='political-science':p['cohortVariants']=json.loads((AUDIT/'political-science-cohort-variants.json').read_text())
  BUNDLE['programmes'].append(p);return p
 H=TEXT['humanities']
 anchors=['2.1 วิชาเอกภาษาอังกฤษ','2.2 สาขาวิชาภาษาไทย','2.3 วิชาเอกประวัติศาสตร','2.4 สาขาวิชาภาษาตะวันตก','2.5 สาขาวิชาปรัชญา','2.6 วิชาเอกสังคมวิทยา','2.7 วิชาเอกสารสนเทศศาสตร์','2.8 วิชาเอกภาษาจีน','2.9 สาขาวิชาประวัติศาสตร์เพื่อการท่องเที่ยว','2.10 วิชาเอกภาษาญี่ปุ่น','2.11 วิชาเอกภาษาและวัฒนธรรมตะวันออก','3. หมวดวิชาโท 18 หน่วยกิต']
@@ -350,5 +356,6 @@ for p in BUNDLE['programmes']:
     fr=next(x for x in r['children'] if x['id']=='free');fr['filter']['credits']=[3];fr['minCourses']=2;fr['maxCourses']=2
 for m in BUNDLE['minors']:m.pop('rules',None)
 apply_display_labels(BUNDLE)
+apply_historical_humanities(BUNDLE)
 OUT=ROOT/'server/data/curricula/humanities-other.json';OUT.write_text(json.dumps(BUNDLE,ensure_ascii=False,indent=2)+'\n')
 print('Wrote',OUT,len(BUNDLE['programmes']),'programmes',len(BUNDLE['minors']),'minors')

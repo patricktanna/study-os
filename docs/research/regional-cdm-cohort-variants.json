@@ -1,0 +1,848 @@
+[
+  {
+    "id": "reg-cdm",
+    "facultyId": "fac-mass",
+    "facultyName_th": "สื่อสารมวลชน",
+    "facultyName_en": "Mass Communication",
+    "name_th": "นิเทศศาสตร์และสื่อดิจิทัล",
+    "name_en": "Communication Arts and Digital Media",
+    "degree": "BA",
+    "campus": "regional",
+    "totalCredits": 126,
+    "cohort": {
+      "entryFrom": 2565,
+      "entryTo": 2565,
+      "note": "Complete 2565 regional CDM degree, including the historical Politics minor, verified from the official admission handbook."
+    },
+    "sources": [
+      {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+        "pages": [
+          2,
+          3,
+          4
+        ],
+        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+      }
+    ],
+    "tracks": [
+      {
+        "id": "standard",
+        "name_th": "นิเทศศาสตร์และสื่อดิจิทัล",
+        "name_en": "Communication Arts and Digital Media",
+        "requirements": [
+          {
+            "id": "ge",
+            "name_th": "ศึกษาทั่วไป",
+            "name_en": "General education",
+            "category": "GE",
+            "credits": 30,
+            "kind": "required",
+            "codes": [
+              "RAM1103",
+              "RAM1111",
+              "RAM1112",
+              "RAM1132",
+              "RAM1141",
+              "RAM1203",
+              "RAM1212",
+              "RAM1301",
+              "RAM1302",
+              "RAM1312"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+            }
+          },
+          {
+            "id": "major_req",
+            "name_th": "เอกบังคับ",
+            "name_en": "Major required",
+            "category": "MAJOR_REQ",
+            "credits": 18,
+            "kind": "required",
+            "codes": [
+              "CDM1101",
+              "CDM2102",
+              "CDM2103",
+              "CDM2104",
+              "CDM2105",
+              "CDM3106"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+            }
+          },
+          {
+            "id": "major_elec",
+            "name_th": "เอกเลือก",
+            "name_en": "Major elective",
+            "category": "MAJOR_ELEC",
+            "credits": 57,
+            "kind": "pool",
+            "codes": [
+              "CDM2201",
+              "CDM2203",
+              "CDM2204",
+              "CDM2302",
+              "CDM2303",
+              "CDM2304",
+              "CDM2402",
+              "CDM2403",
+              "CDM3206",
+              "CDM3208",
+              "CDM3209",
+              "CDM3305",
+              "CDM3404",
+              "CDM3405",
+              "CDM3406",
+              "CDM3407",
+              "CDM4211",
+              "CDM4212",
+              "CDM4313"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+            }
+          },
+          {
+            "id": "minor",
+            "name_th": "วิชาโท",
+            "name_en": "Minor",
+            "category": "MINOR",
+            "credits": 15,
+            "kind": "minor",
+            "allowedMinorIds": [
+              "reg-minor-law",
+              "reg-minor-mgt",
+              "reg-minor-pol"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+            }
+          },
+          {
+            "id": "free",
+            "name_th": "เลือกเสรี",
+            "name_en": "Free electives",
+            "category": "FREE",
+            "credits": 6,
+            "kind": "pool",
+            "filter": {
+              "campus": "regional"
+            },
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+            }
+          }
+        ],
+        "rules": [],
+        "plan": [
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1103"
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1111"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1112"
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1132"
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1141"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1203"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1212"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1301"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1302"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1312"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "requirementId": "minor",
+            "credits": 6
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "requirementId": "minor",
+            "credits": 6
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "requirementId": "minor",
+            "credits": 3
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "requirementId": "free",
+            "credits": 6
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "CDM1101"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2201"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2102"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2203"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2103"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2204"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2104"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM2302"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2105"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2303"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM3106"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2304"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2402"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2403"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM3206"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM3208"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM3209"
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "code": "CDM3305"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM3404"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM3405"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM3406"
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "code": "CDM3407"
+          },
+          {
+            "year": 4,
+            "semester": "2",
+            "code": "CDM4211"
+          },
+          {
+            "year": 4,
+            "semester": "2",
+            "code": "CDM4212"
+          },
+          {
+            "year": 4,
+            "semester": "2",
+            "code": "CDM4313"
+          }
+        ],
+        "notes": [
+          {
+            "th": "ใช้โครงสร้างหลักสูตรสำหรับปีเข้า 2565 ตามคู่มือสมัครส่วนภูมิภาค การเทียบโอนต้องได้รับอนุมัติจากคณะ",
+            "en": "Uses the verified 2565 regional admission requirements. Transfer credit requires faculty approval."
+          }
+        ]
+      }
+    ],
+    "minorOverrides": [
+      {
+        "id": "reg-minor-pol",
+        "name_th": "รัฐศาสตร์",
+        "name_en": "Political Science",
+        "facultyId": "fac-pol",
+        "campuses": [
+          "regional"
+        ],
+        "requirements": [
+          {
+            "id": "electives",
+            "name_th": "วิชาโทรัฐศาสตร์ตามคู่มือปีเข้า",
+            "name_en": "Political Science minor for this entry cohort",
+            "category": "MINOR",
+            "credits": 15,
+            "kind": "pool",
+            "filter": {
+              "prefixes": [
+                "POL"
+              ],
+              "campus": "regional"
+            },
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+            }
+          }
+        ],
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+        }
+      }
+    ]
+  },
+  {
+    "id": "reg-cdm",
+    "facultyId": "fac-mass",
+    "facultyName_th": "สื่อสารมวลชน",
+    "facultyName_en": "Mass Communication",
+    "name_th": "นิเทศศาสตร์และสื่อดิจิทัล",
+    "name_en": "Communication Arts and Digital Media",
+    "degree": "BA",
+    "campus": "regional",
+    "totalCredits": 126,
+    "cohort": {
+      "entryFrom": 2566,
+      "entryTo": 2566,
+      "note": "Complete 2566 regional CDM degree, including the historical Politics minor, verified from the official admission handbook."
+    },
+    "sources": [
+      {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+        "pages": [
+          2,
+          3,
+          4
+        ],
+        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+      }
+    ],
+    "tracks": [
+      {
+        "id": "standard",
+        "name_th": "นิเทศศาสตร์และสื่อดิจิทัล",
+        "name_en": "Communication Arts and Digital Media",
+        "requirements": [
+          {
+            "id": "ge",
+            "name_th": "ศึกษาทั่วไป",
+            "name_en": "General education",
+            "category": "GE",
+            "credits": 30,
+            "kind": "required",
+            "codes": [
+              "RAM1103",
+              "RAM1111",
+              "RAM1112",
+              "RAM1132",
+              "RAM1141",
+              "RAM1203",
+              "RAM1212",
+              "RAM1301",
+              "RAM1302",
+              "RAM1312"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+            }
+          },
+          {
+            "id": "major_req",
+            "name_th": "เอกบังคับ",
+            "name_en": "Major required",
+            "category": "MAJOR_REQ",
+            "credits": 18,
+            "kind": "required",
+            "codes": [
+              "CDM1101",
+              "CDM2102",
+              "CDM2103",
+              "CDM2104",
+              "CDM2105",
+              "CDM3106"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+            }
+          },
+          {
+            "id": "major_elec",
+            "name_th": "เอกเลือก",
+            "name_en": "Major elective",
+            "category": "MAJOR_ELEC",
+            "credits": 57,
+            "kind": "pool",
+            "codes": [
+              "CDM2203",
+              "CDM2204",
+              "CDM2301",
+              "CDM2304",
+              "CDM2402",
+              "CDM2403",
+              "CDM3205",
+              "CDM3208",
+              "CDM3209",
+              "CDM3210",
+              "CDM3306",
+              "CDM3405",
+              "CDM3406",
+              "CDM3407",
+              "CDM4211",
+              "CDM4212",
+              "CDM4312",
+              "CDM4313",
+              "CDM4410"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+            }
+          },
+          {
+            "id": "minor",
+            "name_th": "วิชาโท",
+            "name_en": "Minor",
+            "category": "MINOR",
+            "credits": 15,
+            "kind": "minor",
+            "allowedMinorIds": [
+              "reg-minor-law",
+              "reg-minor-mgt",
+              "reg-minor-pol"
+            ],
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+            }
+          },
+          {
+            "id": "free",
+            "name_th": "เลือกเสรี",
+            "name_en": "Free electives",
+            "category": "FREE",
+            "credits": 6,
+            "kind": "pool",
+            "filter": {
+              "campus": "regional"
+            },
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+            }
+          }
+        ],
+        "rules": [],
+        "plan": [
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1103"
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "CDM1101"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2203"
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1111"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2102"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2204"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1112"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2103"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM2301"
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1132"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM2104"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2304"
+          },
+          {
+            "year": 1,
+            "semester": "1",
+            "code": "RAM1141"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2105"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2402"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1203"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM3106"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM2403"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1212"
+          },
+          {
+            "year": 2,
+            "semester": "1",
+            "code": "CDM3205"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1301"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM3208"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1302"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM3209"
+          },
+          {
+            "year": 1,
+            "semester": "2",
+            "code": "RAM1312"
+          },
+          {
+            "year": 2,
+            "semester": "2",
+            "code": "CDM3210"
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "code": "CDM3306"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM3405"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM3406"
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "code": "CDM3407"
+          },
+          {
+            "year": 4,
+            "semester": "2",
+            "code": "CDM4211"
+          },
+          {
+            "year": 4,
+            "semester": "2",
+            "code": "CDM4212"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "code": "CDM4312"
+          },
+          {
+            "year": 4,
+            "semester": "2",
+            "code": "CDM4313"
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "code": "CDM4410"
+          },
+          {
+            "year": 3,
+            "semester": "1",
+            "requirementId": "minor",
+            "credits": 6
+          },
+          {
+            "year": 3,
+            "semester": "2",
+            "requirementId": "minor",
+            "credits": 6
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "requirementId": "minor",
+            "credits": 3
+          },
+          {
+            "year": 4,
+            "semester": "1",
+            "requirementId": "free",
+            "credits": 6
+          }
+        ],
+        "notes": [
+          {
+            "th": "ใช้โครงสร้างหลักสูตรสำหรับปีเข้า 2566 ตามคู่มือสมัครส่วนภูมิภาค การเทียบโอนต้องได้รับอนุมัติจากคณะ",
+            "en": "Uses the verified 2566 regional admission requirements. Transfer credit requires faculty approval."
+          }
+        ]
+      }
+    ],
+    "minorOverrides": [
+      {
+        "id": "reg-minor-pol",
+        "name_th": "รัฐศาสตร์",
+        "name_en": "Political Science",
+        "facultyId": "fac-pol",
+        "campuses": [
+          "regional"
+        ],
+        "requirements": [
+          {
+            "id": "electives",
+            "name_th": "วิชาโทรัฐศาสตร์ตามคู่มือปีเข้า",
+            "name_en": "Political Science minor for this entry cohort",
+            "category": "MINOR",
+            "credits": 15,
+            "kind": "pool",
+            "filter": {
+              "prefixes": [
+                "POL"
+              ],
+              "campus": "regional"
+            },
+            "source": {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+              "pages": [
+                2,
+                3,
+                4
+              ],
+              "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+            }
+          }
+        ],
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+        }
+      }
+    ]
+  }
+]

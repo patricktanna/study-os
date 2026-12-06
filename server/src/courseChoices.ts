@@ -20,7 +20,10 @@ export function courseChoiceGroups(db: DB, userId: string): CourseChoiceGroup[] 
     const regional = state.programme.campus === 'regional'
       ? new Set((db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as { course_code: string }[]).map(row => row.course_code)) : undefined;
     return state.resolved.leaves.flatMap(group => {
-      if (group.kind === 'required' || group.maxCourses === undefined) return [];
+      // Free electives are a fallback allocation pool. Counting every eligible code here
+      // would warn that required/GE courses already filling their own groups exceed FREE.
+      // Actual excess free credits are reported by the allocator after saving.
+      if (group.kind === 'required' || group.category === 'FREE' || group.maxCourses === undefined) return [];
       const codes = allowedCodes(group, state.courses, regional).sort();
       if (codes.length <= group.maxCourses) return [];
       const credits = codes.map(code => state.courses.get(code)!.credits);

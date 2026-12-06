@@ -1,0 +1,77 @@
+{
+  "cohort": {
+    "entryFrom": 2565,
+    "entryTo": 2569,
+    "curriculumYear": 2565,
+    "note": "Degree groups, pools and totals verified against official 2565–2569 admission handbooks. ECO4331 remains blocked because its prerequisite is unresolved; individual transfer decisions remain separate."
+  },
+  "sources": [
+    {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/10_65.pdf",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        24
+      ],
+      "note": "Official admission handbook; PDF pages. SHA-256 62ef943a44030a82e36f96e33373c4f35a2ecbe5dc794b320c366b7341abc3ee."
+    },
+    {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/09.pdf",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        24
+      ],
+      "note": "Official admission handbook; PDF pages. SHA-256 4aae84c6818eed5dccbd5261529fe86800fe2c98a6883a36658bad444f252e31."
+    },
+    {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/10.pdf",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        24
+      ],
+      "note": "Official admission handbook; PDF pages. SHA-256 2612fa2a7b7f84f80f18fb2b369fb38c6ae0a82634a5f86b2fe4f33c98a9cd83."
+    },
+    {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269515_10_68.pdf",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        24
+      ],
+      "note": "Official admission handbook; PDF pages. SHA-256 0df24a80348ca9bc6507eea42e8df17de8200b25dcaa742590f671b30db5a4df."
+    }
+  ],
+  "degreeCredits": 120,
+  "trackCount": 6,
+  "findings": [
+    "All required codes, all six specialisation pools, 30-credit GE choices, 39-credit core, 18-credit specialisation, 12 other Economics, 15 minor and 6 free-elective requirements agree across2565–2569.",
+    "2565–2567 PR table lists ECO4330 (outside the major pool) instead of ECO4331, while the degree pool lists ECO4331. The2568–69 PR table lists ECO4331 with ECO3320 and ACC1130. The existing unresolved-prerequisite block is retained, never inferred as no prerequisite.",
+    "Other textual differences are corrected course-name spelling and duplicate wording, not degree rules."
+  ]
+}

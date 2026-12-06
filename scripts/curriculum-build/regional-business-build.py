@@ -18,6 +18,7 @@ def req(id,cat,credits,kind='pool',codes=None,filter=None,source=None,**kw):
  if filter is not None:r['filter']=filter
  if source:r['source']=source
  return r
+cohort_evidence={p['id']:p for p in json.loads((ROOT/'docs/research/regional-cohorts-2565-2569.json').read_text())['programmes']}
 programmes=[]
 for row,v in zip(regional,validation):
  page=v['pdf_page'];src={'url':url,'pages':[page]};groups=collections.defaultdict(list);pl=[]
@@ -42,6 +43,11 @@ for row,v in zip(regional,validation):
  if page==82:pl += [{'year':3,'semester':'1','requirementId':'minor','credits':6},{'year':3,'semester':'2','requirementId':'minor','credits':6},{'year':4,'semester':'1','requirementId':'minor','credits':3},{'year':4,'semester':'1','requirementId':'free','credits':6}]
  fid,fth=faculty[row['faculty']]
  programme={'id':row['id'],'facultyId':fid,'facultyName_th':fth,'facultyName_en':row['faculty'],'name_th':row['name_th'],'name_en':row['name_en'],'degree':'LLB' if page==56 else 'BBA' if page==66 else 'BPolSc' if page==74 else 'BA','campus':'regional','totalCredits':row['total_credits'],'cohort':{'entryFrom':2569,'entryTo':2569,'note':'Verified regional 2569 entry guide; earlier-entry transfer rules need individual faculty approval.'},'sources':[{'url':url,'pages':[page,*row['plan_pages']]}],'tracks':[{'id':'standard','name_th':row['name_th'],'name_en':row['name_en'],'requirements':requirements,'rules':[],'plan':pl,'notes':[{'th':'แผนสำหรับนักศึกษาเข้าใหม่ 2569 การเทียบโอนต้องได้รับการอนุมัติจากคณะ ตารางบรรยายกำลังตรวจสอบ','en':'For new 2569 entrants. Transfer credit requires faculty approval. Lecture timetable verification is pending.'}]}]}
+ evidence=cohort_evidence[programme['id']]
+ programme['cohort']=evidence['cohort']
+ programme['sources']+=evidence['sources']
+ programme['tracks'][0]['notes']=evidence['notes']
+ if programme['id']=='reg-cdm':programme['cohortVariants']=json.loads((ROOT/'docs/research/regional-cdm-cohort-variants.json').read_text())
  assert sum(r['credits'] for r in requirements)==programme['totalCredits']
  programmes.append(programme)
 minors=[]

@@ -3,7 +3,8 @@
  * script or sent to AI (owner 2026-12-02, decision 8). Only the owner's shared transcripts are.
  * - Static: no script names that table except the quiz-bank generator's guard (and the curriculum
  *   importer, which only checks that no course it deletes is still in use, and has no AI); the
- *   generator opens databases only through connect(), which installs the guard.
+ *   generator opens databases only through connect(), which installs the guard. The one named
+ *   public-curriculum builder can only create a literal in-memory database, with ATTACH disabled.
  * - Runtime: the generator's own tests (scripts/test_lecture_quiz_bank.py) prove the guard refuses
  *   any read of the table, sources and bank files from it are refused before any model call, and an
  *   import still works under foreign keys.
@@ -25,6 +26,8 @@ const text = (rel: string) => readFileSync(join(root, rel), "utf8");
 const TEST_FILE = join("scripts", "test_lecture_quiz_bank.py");
 const GENERATOR = join("scripts", "lecture-quiz-bank.py");
 const CURRICULUM = join("scripts", "import-ru-curriculum.mjs");
+const MEMORY_BUILDER = join("scripts", "curriculum-build", "science-education-cohorts-build.py");
+const MEMORY_BUILDER_HELPER = join("scripts", "curriculum-build", "historical_education_2565.py");
 
 describe("no script can read a student's transcript", () => {
   const code = scripts().filter((f) => f !== TEST_FILE && /\.(py|mjs|js|cjs|ts|sh|swift)$/.test(f));
@@ -41,9 +44,73 @@ describe("no script can read a student's transcript", () => {
   it("the generator opens a database only through its guarded connect()", () => {
     const python = code.filter((f) => f.endsWith(".py"));
     const connects = python.flatMap((f) => (text(f).match(/sqlite3\.connect\(/g) ?? []).map(() => f));
-    expect(connects).toEqual([GENERATOR]);
+    expect(connects.sort()).toEqual([GENERATOR, MEMORY_BUILDER].sort());
+    expect(text(MEMORY_BUILDER).match(/sqlite3\.connect\([^)]*\)/g)).toEqual(["sqlite3.connect(':memory:')"]);
     expect(text(GENERATOR)).toMatch(/def connect\(database, mode\):[\s\S]*?sqlite3\.connect\([\s\S]*?db\.set_authorizer\(_guard\)/);
     for (const f of code) expect(/better-sqlite3|openDb\b|from "node:sqlite"/.test(text(f)), f).toBe(false);
+  });
+
+  it("the named curriculum builder has only a literal memory connection, offline imports, and an active ATTACH guard", () => {
+    const sources = { builder:text(MEMORY_BUILDER), helper:text(MEMORY_BUILDER_HELPER) };
+    for (const source of Object.values(sources)) expect(/deepseek|aiClient|sharedContentAiClient|chat\/completions|urllib|requests|httpx|aiohttp|socket|subprocess|load_extension/i.test(source)).toBe(false);
+    // Parse without importing or running either builder. An exact import allowlist also covers
+    // its sole local dependency, so this exception cannot acquire network/model/DB clients.
+    const result = execFileSync("python3", ["-I", "-c", String.raw`
+import ast, json, sqlite3, sys
+sources = json.load(sys.stdin)
+allowed = {
+    'builder': {'pathlib','copy','hashlib','json','os','re','sqlite3','historical_education_2565'},
+    'helper': {'pathlib','copy','re','fitz'},
+}
+for name, source in sources.items():
+    tree = ast.parse(source)
+    parents = {child:node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    connects = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            assert all(alias.name in allowed[name] and alias.asname is None for alias in node.names)
+        if isinstance(node, ast.ImportFrom):
+            assert node.level == 0 and node.module in allowed[name]
+            assert (node.module, [(alias.name,alias.asname) for alias in node.names]) in [
+                ('pathlib',[('Path',None)]), ('historical_education_2565',[('build','build_older_education')])]
+        if isinstance(node, ast.Call):
+            assert not (isinstance(node.func,ast.Name) and node.func.id in {'eval','exec','compile','__import__','getattr','setattr','globals','locals','vars'})
+            if isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name):
+                if node.func.value.id == 'sqlite3':
+                    assert node.func.attr == 'connect'
+                    assert len(node.args) == 1 and not node.keywords
+                    assert isinstance(node.args[0],ast.Constant) and node.args[0].value == ':memory:'
+                    connects.append(node)
+                if node.func.value.id == 'db':
+                    assert node.func.attr in {'execute','executescript','set_authorizer','close'}
+        if isinstance(node,ast.Attribute) and isinstance(node.value,ast.Name) and node.value.id == 'sqlite3':
+            assert node.attr in {'connect','SQLITE_DENY','SQLITE_ATTACH','SQLITE_OK'}
+            if node.attr == 'connect':
+                assert isinstance(parents[node],ast.Call) and parents[node].func is node
+        if isinstance(node,ast.Attribute) and isinstance(node.value,ast.Name) and node.value.id == 'os':
+            assert node.attr == 'environ'
+    assert len(connects) == (1 if name == 'builder' else 0)
+    if name == 'builder':
+        connection_index = next(i for i,node in enumerate(tree.body) if isinstance(node,ast.Assign) and node.value is connects[0])
+        setup = tree.body[connection_index+1]
+        assert isinstance(setup,ast.Expr) and ast.unparse(setup.value) == 'db.set_authorizer(_memory_only_guard)'
+        guard = next(node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name == '_memory_only_guard')
+        namespace = {'sqlite3':sqlite3}
+        # Execute only the extracted pure guard, never the builder or its file inputs.
+        exec(compile(ast.Module(body=[guard],type_ignores=[]),'<memory-guard>','exec'),namespace)
+        memory = sqlite3.connect(':memory:')
+        memory.set_authorizer(namespace['_memory_only_guard'])
+        memory.execute('CREATE TABLE public_course(code TEXT)')
+        try:
+            memory.execute("ATTACH DATABASE ':memory:' AS forbidden")
+        except sqlite3.DatabaseError as error:
+            assert 'not authorized' in str(error)
+        else:
+            raise AssertionError('The builder authorizer allowed ATTACH')
+        memory.close()
+print('memory-only builder guard passed')
+`], { input:JSON.stringify(sources), encoding:"utf8" });
+    expect(result).toContain("memory-only builder guard passed");
   });
 
   it("the review script uses the client meant for shared content only", () => {

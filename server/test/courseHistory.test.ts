@@ -43,6 +43,15 @@ function student(university = "ru") {
   setSetting(db,"grade_scale",JSON.stringify([{grade:"A",points:4},{grade:"B",points:3},{grade:"C",points:2}]),id);
   return id;
 }
+
+it('returns the saved admission period and server academic term for the history flow', async () => {
+  const id = student();
+  for (const [year, term] of [['67', '1'], ['2569', '2'], ['2026', 'S']] as const) {
+    db.prepare('UPDATE user_profiles SET entry_year=?,entry_term=? WHERE user_id=?').run(year, term, id);
+    const summary = (await request(id, 'trail/history/summary')).body;
+    expect(summary).toMatchObject({ count: 0, entryYear: year === '67' ? 2567 : 2569, entryTerm: term, currentTerm: NOW });
+  }
+});
 async function request(id: string, path = "trail/history", body?: unknown, method = "PUT") {
   const response = await fetch(`${base}/${path}`, { method: body === undefined ? "GET" : method, headers: {"content-type":"application/json", "x-student":id}, ...(body === undefined ? {} : {body:JSON.stringify(body)}) });
   return { status: response.status, body: await response.json() as any };
@@ -126,7 +135,7 @@ describe("historical passed courses", () => {
       expect.objectContaining({course_code:"RAM1101",term_id:NOW,status:"FAILED"}),
     ]));
     expect(db.prepare("SELECT * FROM plan_items WHERE user_id=?").all(id)).toEqual(registered);
-    expect((await request(id,"trail/history/summary")).body).toEqual({count:1,credits:3,undatedCount:0,terms:[{term_id:"S/65",count:1,credits:3}]});
+    expect((await request(id,"trail/history/summary")).body).toEqual({count:1,credits:3,undatedCount:0,terms:[{term_id:"S/65",count:1,credits:3}],entryYear:2565,entryTerm:'1',currentTerm:NOW});
     expect((await save(id,[])).status).toBe(200);
     expect(courseResults(db,id).filter(r=>r.course_code==="ACC1103")).toEqual([{course_code:"ACC1103",term_id:"2/68",status:"FAILED",grade:null,credits:3}]);
     expect(passedCourses(db,id).sort()).toEqual(["ECO1121","RAM1111"]);

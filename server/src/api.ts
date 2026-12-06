@@ -427,6 +427,7 @@ export function createApiRouter(db: DB): Router {
         ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
       return res.json({ term, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code)).map(({sessions, offered_code, ...o}) => ({ ...o,
+        ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
         ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
         ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
         ...(!offered_code ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),

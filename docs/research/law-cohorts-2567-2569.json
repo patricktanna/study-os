@@ -1,0 +1,121 @@
+{
+  "checkedAt": "2026-12-06",
+  "programmeId": "law",
+  "campus": "central",
+  "cohort": {
+    "entryFrom": 2567,
+    "entryTo": 2569,
+    "curriculumYear": 2565,
+    "note": "Verified against the official 2567, 2568 and 2569 central admission handbooks: identical 2565 LL.B. requirements. Transfer credit still requires the student’s actual accepted record."
+  },
+  "historicalSources": [
+    {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/04.pdf",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19
+      ],
+      "note": "Official 2567 central admission handbook; 2565 LL.B. revision. All 19 pages match the imported 2569 handbook except footer years. SHA256 2e8845b84080a05b16461acc76e14b2c0b6b66ce16e4168f93b85434dce50427"
+    },
+    {
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269015_04_68.pdf",
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19
+      ],
+      "note": "Official 2568 central admission handbook; 2565 LL.B. revision. All 19 pages match the imported 2569 handbook except footer years. SHA256 557022fe69998a5c91102dc57176674ffb899cd45dad07f283bb946d893baa53"
+    }
+  ],
+  "comparison": {
+    "method": "PyMuPDF page.get_text(sort=True), joined with form feed; compare all 19 pages after replacing only the admissions-handbook footer year. No course code, credit, name, pool, rule or other curriculum text was normalized.",
+    "normalizedTextSha256": "f69855f2db6c4af508fec707890c11196f83707b7ab3d82f543fa377ec8f7671",
+    "differences": "Exactly 19 admissions-handbook footer-year replacements per comparison (2567/2568 versus 2569); all other extracted text is identical.",
+    "source2569MatchesImportedPdfBytes": true,
+    "visuallyCheckedPdfPages": {
+      "2567": [
+        5,
+        19
+      ],
+      "2568": [
+        5
+      ]
+    },
+    "printedPageOffset": 62
+  },
+  "requirements": {
+    "totalCredits": 140,
+    "generalEducationCredits": 30,
+    "requiredLawCredits": 92,
+    "requiredLawCourseCount": 40,
+    "lawElectiveCredits": 12,
+    "lawElectiveCourseCount": 101,
+    "freeElectiveCredits": 6,
+    "freeElectiveExcludedCodes": [
+      "LAW1104",
+      "LAW1105",
+      "LAW2114",
+      "LAW2115",
+      "LAW2116",
+      "LAW3113",
+      "LAW3114",
+      "LAW3115",
+      "LAW3116"
+    ]
+  },
+  "scope": [
+    "Central Law only; no regional Law or other programme coverage change.",
+    "2566 and earlier remain unverified by this comparison.",
+    "Complete text comparison includes plan, GE choices, law course pools, credits, transfer provisions and checklist.",
+    "Existing requirement trees, plans, aliases and course data stay unchanged.",
+    "Equivalence/transfer clauses do not automatically award the student credits."
+  ],
+  "archiveIndex": "https://ram.ru.ac.th/studyplans/?division=center&year=2567",
+  "priorResearch": "docs/research/past-term-sources-2026-12-05.json",
+  "documents": [
+    {
+      "year": 2567,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/04.pdf",
+      "localArchivePath": "/private/tmp/curriculum-archive-2565-69/center-2567-0.pdf",
+      "sha256": "2e8845b84080a05b16461acc76e14b2c0b6b66ce16e4168f93b85434dce50427",
+      "pdfPages": 19
+    },
+    {
+      "year": 2568,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269015_04_68.pdf",
+      "localArchivePath": "/private/tmp/curriculum-archive-2565-69/center-2568-0.pdf",
+      "sha256": "557022fe69998a5c91102dc57176674ffb899cd45dad07f283bb946d893baa53",
+      "pdfPages": 19
+    },
+    {
+      "year": 2569,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/04_69.pdf",
+      "localArchivePath": "/private/tmp/curriculum-archive-2565-69/center-2569-0.pdf",
+      "sha256": "1a873464b81d3144e2ddf94bf34a904c0780fa8b69b460b487a193877624f8b4",
+      "pdfPages": 19
+    }
+  ]
+}

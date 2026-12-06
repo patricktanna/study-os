@@ -16,6 +16,9 @@ import PassedPicker from "./PassedPicker.tsx";
 import { openTrackSelection } from "../trackSelection.ts";
 import { ChoiceQuotaWarnings } from "./CreditWarnings.tsx";
 import type { ChoiceQuotaGroup } from "../choiceQuotas.ts";
+import { courseMatchesQuery, reconcileCourseDraft, isBackdropClick } from "../coursePickerDraft.ts";
+import { entryTermRelation, normalizeEntryYear, shouldOfferPastCourses } from "../entryHistoryFlow.ts";
+import type { HistorySummary } from "./PastCoursesCard.tsx";
 
 /** Open the trail planner. (The event the app shell listens for; destinations.tsx imports this file, so its helper cannot be imported here.) */
 const openTrail = () => window.dispatchEvent(new CustomEvent("studyos:navigate", { detail: "trail" }));
@@ -216,13 +219,9 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
             if (fresh) {
               getJSON<{ count: number }>("/api/trail/history/summary").then(history => {
                 if (history.count > 0) return;
-                // Stored as two digits since the server reads any form; older rows may hold "2567".
-                const raw = String(profile.entry_year ?? "").trim();
-                const entry = Number(/^25\d\d$/.test(raw) ? raw.slice(2) : raw);
-                const [nowKind, nowYear] = d.term.split("/");
-                // Compared term by term: entered in term 1 of this year and now in term 2 is returning too.
-                const order = (year: number, kind: string) => year * 3 + (kind === "2" ? 1 : kind === "S" ? 2 : 0);
-                if (raw && entry && order(entry, profile.entry_term ?? "1") < order(Number(nowYear), nowKind)) setReturning(entry <= 64 ? "older" : "earlier");
+                if (entryTermRelation(profile.entry_year, profile.entry_term, d.term) === 'prior') {
+                  setReturning((normalizeEntryYear(profile.entry_year) ?? 2565) < 2565 ? 'older' : 'earlier');
+                }
               }).catch(() => {});
             }
           }
@@ -359,6 +358,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const picksEdited = useRef(false);
   const loadedTrack=useRef<string|null>(null);
   const [markingPassed, setMarkingPassed] = useState(false);
+  const [historyAvailable, setHistoryAvailable] = useState(false);
   // The term preview (TermPreview.tsx): how the ticked courses' week and finals look.
   const [previewing, setPreviewing] = useState(false);
   const pickedCourses = useMemo(() => (data?.options ?? []).filter((o) => picked.has(o.code)), [data, picked]);
@@ -368,9 +368,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     Promise.all([
       getJSON<Data>("/api/term-courses"),
       getJSON<{ codes: string[] }>("/api/trail/suggested").catch(() => ({ codes: [] as string[] })),
+      getJSON<HistorySummary>("/api/trail/history/summary").catch(() => null),
     ])
-      .then(([d, s]) => {
+      .then(([d, s, history]) => {
         if (version !== loadVersion.current) return;
+        if (history) setHistoryAvailable(shouldOfferPastCourses(history.entryYear, history.entryTerm, history.currentTerm, history.count));
         const offered = new Set(d.options.map((o) => o.code));
         const mine = s.codes.filter((c) => offered.has(c));
         setData(d);
@@ -379,6 +381,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         if (!preservePicks || !hasLoaded.current || !picksEdited.current || loadedTrack.current!==trackKey) {
           setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine));
           picksEdited.current = false;
+        } else {
+          setPicked(previous => reconcileCourseDraft(previous, offered));
         }
         hasLoaded.current = true;
         loadedTrack.current=trackKey;
@@ -398,11 +402,10 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   }, [onClose]);
 
   const groups = useMemo<PickerGroup[]>(() => {
-    const q = query.trim().toLowerCase();
     const list = (data?.options ?? []).filter(
       (o) =>
         (!onlyPicked || picked.has(o.code)) &&
-        (!q || o.code.toLowerCase().includes(q) || o.name_th.toLowerCase().includes(q) || (o.name_en ?? "").toLowerCase().includes(q)),
+        courseMatchesQuery(o, query),
     );
     if (data?.groups) {
       const own = data.groups.map(group => ({ ...group, items: list.filter(o => o.group_id === group.id) }));
@@ -456,7 +459,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center" style={{ background: "rgba(0,0,0,0.5)" }} onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center" style={{ background: "rgba(0,0,0,0.5)" }} onClick={event => { if (isBackdropClick(event)) onClose(); }}>
       <div
         ref={sheet}
         role="dialog"
@@ -601,7 +604,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           <p className="text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>
             {picked.size === 0 ? t("tc.noneMeansEmpty") : t("tc.savedMeans")}{" "}
             {/* Suggestions are only right if the app knows what she has already passed. */}
-            <button onClick={() => setMarkingPassed(true)} className="tap-area underline" style={{ color: "var(--accent-text)" }}>{t("tc.markPassed")}</button>
+            {historyAvailable && <button onClick={() => setMarkingPassed(true)} className="tap-area underline" style={{ color: "var(--accent-text)" }}>{t("tc.markPassed")}</button>}
           </p>
 
           <div className="flex gap-2">
@@ -616,7 +619,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </div>
         </div>}
       </div>
-      {markingPassed && <PassedPicker onClose={() => { setMarkingPassed(false); load(); }} />}
+      {markingPassed && <PassedPicker onClose={() => { setMarkingPassed(false); load(true); }} />}
       {previewing && data && (
         <TermPreview
           courses={pickedCourses}

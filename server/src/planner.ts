@@ -9,6 +9,7 @@ import type { DB } from "./db.js";
 import { getSetting, setSetting } from "./api.js";
 import { courseResults, setResult, type CourseResult } from "./results.js";
 import { termIndex } from "./trail.js";
+import { courseOverridesForUser } from "./curriculum/service.js";
 
 type GradeScale = { grade: string; points: number };
 
@@ -54,6 +55,7 @@ type Item = {
 /** What the grades page shows: each term she has courses in, courses passed before the app, and the average. */
 export function gradesFor(db: DB, userId: string) {
   const results = courseResults(db, userId);
+  const overrides=courseOverridesForUser(db,userId);
   const scale = getGradeScale(db, userId);
   const inTerm = new Map(results.filter((r) => r.term_id).map((r) => [`${r.course_code} ${r.term_id}`, r]));
   const earlier = results.filter((r) => r.term_id === null);
@@ -79,7 +81,7 @@ export function gradesFor(db: DB, userId: string) {
       if (it.course_code) placed.add(it.course_code);
       // The result in THIS term; failing that, a course passed before the app shows as passed.
       const r = it.course_code ? inTerm.get(`${it.course_code} ${t.term_id}`) ?? earlierByCourse.get(it.course_code) : undefined;
-      return { ...it, credits: it.credits ?? 3, status: it.course_code ? r?.status ?? "PLANNED" : null, grade: r?.grade ?? null };
+      return { ...it, credits: (it.course_code?overrides.get(it.course_code)?.credits:undefined) ?? it.credits ?? 3, status: it.course_code ? r?.status ?? "PLANNED" : null, grade: r?.grade ?? null };
     });
     const placedHere = new Set(items.map(it => it.course_code));
     for (const result of [...results].sort((a, b) => Number(b.status === "PASSED") - Number(a.status === "PASSED"))) if (result.term_id === t.term_id && !placedHere.has(result.course_code)) {
@@ -148,9 +150,10 @@ export function createPlannerRouter(db: DB): Router {
     const currentGpa = calculateGpa(current, scale);
 
     const withHypo = [...current];
+    const overrides=courseOverridesForUser(db,userId);
     for (const h of hypothetical) {
       const course = db.prepare("SELECT credits FROM courses WHERE code = ?").get(h.course_code) as { credits: number } | undefined;
-      if (course) withHypo.push({ credits: course.credits, grade: h.grade });
+      if (course) withHypo.push({ credits: overrides.get(h.course_code)?.credits??course.credits, grade: h.grade });
     }
     const whatIfGpa = calculateGpa(withHypo, scale);
 

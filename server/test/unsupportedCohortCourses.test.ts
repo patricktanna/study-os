@@ -32,7 +32,7 @@ async function request(user:string,path:string,body?:unknown,method='PUT'){
   const r=await fetch(base+path,{method:body===undefined?'GET':method,headers:{'content-type':'application/json','x-student':user},...(body===undefined?{}:{body:JSON.stringify(body)})});
   return {status:r.status,body:await r.json() as any};
 }
-const personas=[['law','67',null],['political-science','68','international-relations'],['central-education-education','67','english']] as const;
+const personas=[['law','64',null],['political-science','64','international-relations'],['central-education-education','64','english']] as const;
 
 describe('current-term enrollment is independent of historical degree verification',()=>{
   it.each(personas)('%s older entrant can select courses, see lectures/exams and generate a reading plan',async(programme,year,track)=>{
@@ -60,7 +60,7 @@ describe('current-term enrollment is independent of historical degree verificati
     expect((await request(user,'/schedule/week')).body.classes).toEqual([]);
   });
   it.each(['reg-law','reg-mgt','reg-cdm','reg-pa'])('%s lists only its campus offerings and preserves regional exam clocks',async programme=>{
-    const user=student(programme);
+    const user=student(programme,'64');
     const offerings=db.prepare("SELECT course_code,exam_date,exam_start,exam_end FROM regional_term_offerings WHERE term_id='2/69' ORDER BY course_code").all() as any[];
     const picker=(await request(user,'/term-courses')).body;
     expect(picker.campus).toBe('regional');expect(picker.options.map((o:any)=>o.code)).toEqual(offerings.map(o=>o.course_code));
@@ -75,7 +75,7 @@ describe('current-term enrollment is independent of historical degree verificati
     expect(termCourses(db,user,'2/69')).toEqual([course.course_code]);
   });
   it('does not bypass known course validity, passed records or term limits, and invalid saves are atomic',async()=>{
-    const user=student('law');
+    const user=student('law','64');
     expect((await request(user,'/term-courses',{codes:['RAM1101']})).status).toBe(200);
     db.prepare("INSERT INTO passed_courses(user_id,course_code,term_id) VALUES (?,'RAM1111','1/67')").run(user);
     for(const codes of [['ZZZ9999'],['RAM1111']])expect((await request(user,'/term-courses',{codes})).status).toBe(400);
@@ -92,7 +92,7 @@ describe('current-term enrollment is independent of historical degree verificati
     expect((await request(politics,'/term-courses',{codes:['RAM1101']})).status).toBe(400);
   });
   it('includes formerly uncatalogued official offerings without widening verified degree pools',async()=>{
-    const older=student('law'),picker=(await request(older,'/term-courses')).body;
+    const older=student('law','64'),picker=(await request(older,'/term-courses')).body;
     const added=picker.options.find((o:any)=>o.code==='ANT4068');
     expect(added).toMatchObject({credits:3,name_en:'BUSINESS ANTHROPOLOGY',category:'OFFERED'});
     const dated=picker.options.find((o:any)=>o.classes&&o.exam_date&&db.prepare('SELECT 1 FROM courses WHERE code=? AND catalogue_only=1').get(o.code));

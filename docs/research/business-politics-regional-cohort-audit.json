@@ -1,0 +1,236 @@
+{
+  "checkedAt": "2026-12-06",
+  "scope": "Central Business, Economics and Political Science; all four regional programmes. Undergraduate admission years2565–2569.",
+  "programmes": [
+    {
+      "programme": "bus-acc",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 129
+    },
+    {
+      "programme": "bus-accfin",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 129
+    },
+    {
+      "programme": "bus-adpr",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "bus-fin",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "bus-tour",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "bus-hrm",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "bus-ib",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "bus-sbm",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "bus-mgt",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "bus-mkt",
+      "cohorts": {
+        "2565": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2566": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2567": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2568": "already enabled; verified by faculty65–69 checklist and annual handbook",
+        "2569": "already enabled; verified by faculty65–69 checklist and annual handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "economics",
+      "cohorts": {
+        "2565": "already enabled; six source-defined specialisations verified",
+        "2566": "already enabled; six source-defined specialisations verified",
+        "2567": "already enabled; six source-defined specialisations verified",
+        "2568": "already enabled; six source-defined specialisations verified",
+        "2569": "already enabled; six source-defined specialisations verified"
+      },
+      "tracks": 6,
+      "credits": 120,
+      "limits": [
+        "ECO4331 remains blocked pending prerequisite clarification. Other verified electives can satisfy every specialisation."
+      ]
+    },
+    {
+      "programme": "political-science",
+      "cohorts": {
+        "2565": "enabled with year-specific major/faculty elective pools",
+        "2566": "enabled with year-specific major/faculty elective pools",
+        "2567": "enabled with year-specific major/faculty elective pools",
+        "2568": "enabled with year-specific major/faculty elective pools",
+        "2569": "existing2569 definition preserved"
+      },
+      "tracks": 3,
+      "credits": 126
+    },
+    {
+      "programme": "reg-law",
+      "cohorts": {
+        "2565": "enabled from matching official handbook",
+        "2566": "enabled from matching official handbook",
+        "2567": "enabled from matching official handbook",
+        "2568": "enabled from matching official handbook",
+        "2569": "enabled from matching official handbook"
+      },
+      "tracks": 1,
+      "credits": 140
+    },
+    {
+      "programme": "reg-mgt",
+      "cohorts": {
+        "2565": "enabled from matching official handbook",
+        "2566": "enabled from matching official handbook",
+        "2567": "enabled from matching official handbook",
+        "2568": "enabled from matching official handbook",
+        "2569": "enabled from matching official handbook"
+      },
+      "tracks": 1,
+      "credits": 132
+    },
+    {
+      "programme": "reg-pa",
+      "cohorts": {
+        "2565": "enabled from matching official handbook",
+        "2566": "enabled from matching official handbook",
+        "2567": "enabled from matching official handbook",
+        "2568": "enabled from matching official handbook",
+        "2569": "enabled from matching official handbook"
+      },
+      "tracks": 1,
+      "credits": 126
+    },
+    {
+      "programme": "reg-cdm",
+      "cohorts": {
+        "2565": "enabled with historical major/minor requirements",
+        "2566": "enabled with historical major/minor requirements",
+        "2567": "enabled from matching official handbook",
+        "2568": "enabled from matching official handbook",
+        "2569": "enabled from matching official handbook"
+      },
+      "tracks": 1,
+      "credits": 126,
+      "limits": [
+        "For2565, six source-listed electives have no verified current regional offering: CDM2201,CDM2302,CDM2303,CDM3206,CDM3305,CDM3404. Actual past passes count. An incomplete history leaves18credits unplaced until official offerings/substitutions are established. Transfer-document parentheses are not treated as automatic approval."
+      ]
+    }
+  ],
+  "history": {
+    "cataloguePolicy": "All known catalogue courses are searchable for every programme and every supported signup year, independent of offering archives. Past1/2/S terms from1/65 through1/69 are available when current term is2/69.",
+    "testedProgrammeCount": 57,
+    "testedProgrammeYearPairs": 285,
+    "centralOfferingArchive": {
+      "1/67": 2982,
+      "2/67": 2923,
+      "S/67": 1001,
+      "1/68": 2927,
+      "S/68": 946,
+      "1/69": 2865,
+      "2/69": 2762
+    },
+    "regionalOfferingArchive": {
+      "2/69": 206
+    },
+    "missingOfferingArchives": [
+      "central2565/2566 and2/68",
+      "regional terms before2/69"
+    ],
+    "important": "Missing offering archives do not prevent recording truthful past courses; missing curricula must not be invented from newer-year requirements."
+  },
+  "evidenceFiles": [
+    "business-cohorts-2565-2569.json",
+    "economics-cohorts-2565-2569.json",
+    "political-science-cohort-differences.json",
+    "political-science-cohort-variants.json",
+    "regional-cohorts-2565-2569.json",
+    "regional-cdm-cohort-variants.json"
+  ],
+  "migration": "085_regional_verified_cohorts.sql",
+  "regressionTest": "server/test/regionalHistoricalCohorts.test.ts"
+}

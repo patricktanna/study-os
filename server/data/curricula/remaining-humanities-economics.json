@@ -47,6 +47,42 @@
             45
           ],
           "note": "Faculty-linked approved2565 full curriculum; SHA256 74dfaadfe1b51ef2b937052050da41f96c58f03fd7c2308930aab9ef2385fb61"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            18,
+            43,
+            44
+          ],
+          "note": "Official 2565 central admission handbook. Japanese major requirements match the current definition; shared historical minor versions apply separately. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            18,
+            43,
+            44
+          ],
+          "note": "Official 2566 central admission handbook. Japanese major requirements match the current definition; shared historical minor versions apply separately. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            18,
+            43,
+            44
+          ],
+          "note": "Official 2567 central admission handbook. Japanese major requirements match the current definition; shared historical minor versions apply separately. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            18,
+            43,
+            44
+          ],
+          "note": "Official 2568 central admission handbook. Japanese major requirements match the current definition; shared historical minor versions apply separately. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
         }
       ],
       "tracks": [
@@ -678,7 +714,7 @@
         "entryFrom": 2565,
         "entryTo": 2569,
         "curriculumYear": 2565,
-        "note": "Official65+ curriculum, verified against the2569 handbook. Individual transfer decisions remain separate."
+        "note": "Degree groups, pools and totals verified against official 2565–2569 admission handbooks. ECO4331 remains blocked because its prerequisite is unresolved; individual transfer decisions remain separate."
       },
       "sources": [
         {
@@ -696,6 +732,66 @@
             24
           ],
           "note": "SHA256 ae5619c0e97bf973b7f0fc9b7c96e2b037f80be2fb5ec90522b7f49616b5e70b"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/10_65.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            24
+          ],
+          "note": "Official admission handbook; PDF pages. SHA-256 62ef943a44030a82e36f96e33373c4f35a2ecbe5dc794b320c366b7341abc3ee."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/09.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            24
+          ],
+          "note": "Official admission handbook; PDF pages. SHA-256 4aae84c6818eed5dccbd5261529fe86800fe2c98a6883a36658bad444f252e31."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/10.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            24
+          ],
+          "note": "Official admission handbook; PDF pages. SHA-256 2612fa2a7b7f84f80f18fb2b369fb38c6ae0a82634a5f86b2fe4f33c98a9cd83."
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269515_10_68.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            24
+          ],
+          "note": "Official admission handbook; PDF pages. SHA-256 0df24a80348ca9bc6507eea42e8df17de8200b25dcaa742590f671b30db5a4df."
         }
       ],
       "tracks": [

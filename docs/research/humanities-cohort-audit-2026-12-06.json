@@ -1,0 +1,3293 @@
+{
+  "checkedAt": "2026-12-06",
+  "scope": "Central Law, Humanities, Human Resource Development and Mass Communication; entry years 2565–2569. Programme versions follow annual degree rules; current offering restrictions remain current.",
+  "method": [
+    "Compared every annual faculty chapter using PyMuPDF text extraction, normalizing only whitespace and known Thai font private-use characters for comparisons. Course codes, credits and grouping rules were compared separately.",
+    "Current imported definitions were kept except for the explicit source differences below. Later official worksheets explicitly addressed to student IDs65+ clarify earlier typography in Philosophy, so those current grouped requirements remain.",
+    "Visual checks: Law2567/2568 PDF5 and Law2567 PDF19; Humanities2565 PDF34,66,67,68; Humanities2566 PDF66,67; Humanities2567 PDF66,67.",
+    "No automatic course equivalence, transfer waiver or passed credit is inferred. Annual admission documents do not replace present-term class/exam offerings."
+  ],
+  "documents": [
+    {
+      "faculty": "law",
+      "year": 2565,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/04_65.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2565-2.pdf",
+      "sha256": "d30deb0a4f1ab1c8f3ecb76e06a0d983db439fe769b805ae5b3c1592ae1a3f55",
+      "pages": 19
+    },
+    {
+      "faculty": "law",
+      "year": 2566,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/03.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2566-0.pdf",
+      "sha256": "504591e1b19ee452ccf2b887a2fadb417e9de47313ba9a684cd964c4a338ee49",
+      "pages": 19
+    },
+    {
+      "faculty": "law",
+      "year": 2567,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/04.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2567-0.pdf",
+      "sha256": "2e8845b84080a05b16461acc76e14b2c0b6b66ce16e4168f93b85434dce50427",
+      "pages": 19
+    },
+    {
+      "faculty": "law",
+      "year": 2568,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269015_04_68.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2568-0.pdf",
+      "sha256": "557022fe69998a5c91102dc57176674ffb899cd45dad07f283bb946d893baa53",
+      "pages": 19
+    },
+    {
+      "faculty": "law",
+      "year": 2569,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/04_69.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2569-0.pdf",
+      "sha256": "1a873464b81d3144e2ddf94bf34a904c0780fa8b69b460b487a193877624f8b4",
+      "pages": 19
+    },
+    {
+      "faculty": "humanities",
+      "year": 2565,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2565-4.pdf",
+      "sha256": "068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf",
+      "pages": 87
+    },
+    {
+      "faculty": "humanities",
+      "year": 2566,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2566-2.pdf",
+      "sha256": "d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb",
+      "pages": 87
+    },
+    {
+      "faculty": "humanities",
+      "year": 2567,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2567-2.pdf",
+      "sha256": "f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc",
+      "pages": 87
+    },
+    {
+      "faculty": "humanities",
+      "year": 2568,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2568-2.pdf",
+      "sha256": "113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e",
+      "pages": 88
+    },
+    {
+      "faculty": "humanities",
+      "year": 2569,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/06_69.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2569-2.pdf",
+      "sha256": "f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9",
+      "pages": 88
+    },
+    {
+      "faculty": "mass",
+      "year": 2565,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/11_65.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2565-9.pdf",
+      "sha256": "5fdbf9f096e2baab38d48674269552d61a99cc032c38c629b2361be439de18c6",
+      "pages": 9
+    },
+    {
+      "faculty": "mass",
+      "year": 2566,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/10.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2566-7.pdf",
+      "sha256": "83fecb5313c0d06caccebc506c8925fcf286703fbd91389cfbbf3d990d24a839",
+      "pages": 9
+    },
+    {
+      "faculty": "mass",
+      "year": 2567,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/11.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2567-7.pdf",
+      "sha256": "08f4dedb1921f683ddbfc7fea9e816c77aaae83e16cd9b6400548201d96559db",
+      "pages": 9
+    },
+    {
+      "faculty": "mass",
+      "year": 2568,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269554_11_68.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2568-7.pdf",
+      "sha256": "02f278a8918b86a6c1a8c60193e5152c0432ad1bf4589fb7549c8600fb6e2dc1",
+      "pages": 9
+    },
+    {
+      "faculty": "mass",
+      "year": 2569,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/11_69.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2569-7.pdf",
+      "sha256": "4114cc766d55a81b4c449d0aaa03d90b393d18b6c0c7e884ca8451bec67b1f65",
+      "pages": 9
+    },
+    {
+      "faculty": "hrd",
+      "year": 2565,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/12_65.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2565-10.pdf",
+      "sha256": "ee74fa4f427e23050011d9403a7951b75a2d475d2dc66e9d3a39b1fdf8679e55",
+      "pages": 7
+    },
+    {
+      "faculty": "hrd",
+      "year": 2566,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/11.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2566-8.pdf",
+      "sha256": "de259f3e26ce8014c6473f993e24e40f2b954dbff51e9596e32420ffe677bbc7",
+      "pages": 7
+    },
+    {
+      "faculty": "hrd",
+      "year": 2567,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/12.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2567-8.pdf",
+      "sha256": "872bf85b242f2f1cf44a179763764cff595a2108a76be674457d530e20c760b9",
+      "pages": 7
+    },
+    {
+      "faculty": "hrd",
+      "year": 2568,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269590_12_68.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2568-8.pdf",
+      "sha256": "c0d133f4008d95c2d7a169ac0f5ebebc648a4e6db97c121e25fe616bfd5d7b33",
+      "pages": 7
+    },
+    {
+      "faculty": "hrd",
+      "year": 2569,
+      "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2569/12_69.pdf",
+      "file": "/private/tmp/curriculum-archive-2565-69/center-2569-8.pdf",
+      "sha256": "9f3d8710fa4207356a8bb68fd69332f0292e7baf633d4fb7f8a4e9f89d86f41d",
+      "pages": 7
+    }
+  ],
+  "programmes": {
+    "hum-english": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": []
+    },
+    "hum-thai": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": []
+    },
+    "hum-history": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": [
+        {
+          "cohort": {
+            "entryFrom": 2565,
+            "entryTo": 2565
+          },
+          "note": "Verified 2565 elective pool; preserve 120-credit degree requirements and current offering restrictions.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+              "pages": [
+                26,
+                27,
+                28
+              ],
+              "note": "Official 2565 central admission handbook. The 2565 History elective table does not list HIS3501; the 2566–2569 tables do. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "major-elective",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+                "pages": [
+                  26,
+                  27,
+                  28
+                ],
+                "note": "Official 2565 central admission handbook. The 2565 History elective table does not list HIS3501; the 2566–2569 tables do. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+              },
+              "removeCodes": [
+                "HIS3501"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hum-western-languages": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": [
+        {
+          "cohort": {
+            "entryFrom": 2565,
+            "entryTo": 2565
+          },
+          "note": "Verified 2565 German elective pool; the other language tracks have identical degree groups.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+              "pages": [
+                30,
+                31
+              ],
+              "note": "Official 2565 central admission handbook. The 2565 German elective table does not list GER1101, GER3102 or GER4102; the later tables do. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "major-elective",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+                "pages": [
+                  30,
+                  31
+                ],
+                "note": "Official 2565 central admission handbook. The 2565 German elective table does not list GER1101, GER3102 or GER4102; the later tables do. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+              },
+              "removeCodes": [
+                "GER1101",
+                "GER3102",
+                "GER4102"
+              ],
+              "track": "german"
+            }
+          ]
+        }
+      ]
+    },
+    "hum-philosophy": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": []
+    },
+    "hum-sociology-anthropology": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": [
+        {
+          "cohort": {
+            "entryFrom": 2565,
+            "entryTo": 2567
+          },
+          "note": "Verified 2565–2567 requirements: shared required45, nine required track courses27, major electives6, GE30, minor18, free6. The later thirteen-course choice is not applied backwards.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+              "pages": [
+                13,
+                14,
+                20,
+                21,
+                22,
+                37,
+                38,
+                49,
+                68
+              ],
+              "note": "Official 2565 central admission handbook.  SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+            },
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+              "pages": [
+                13,
+                14,
+                20,
+                21,
+                22,
+                37,
+                38,
+                49,
+                68
+              ],
+              "note": "Official 2566 central admission handbook.  SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+            },
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+              "pages": [
+                13,
+                14,
+                20,
+                21,
+                22,
+                37,
+                38,
+                49,
+                69
+              ],
+              "note": "Official 2567 central admission handbook.  SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "major-track",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+                "pages": [
+                  13,
+                  14,
+                  20,
+                  21,
+                  22,
+                  37,
+                  38,
+                  49,
+                  69
+                ],
+                "note": "Official 2567 central admission handbook. Each historical track has nine compulsory courses, not the 2568–2569 choice of nine from thirteen. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+              },
+              "set": {
+                "kind": "required",
+                "codes": [
+                  "ANT2013",
+                  "ANT3013",
+                  "ANT3027",
+                  "ANT4078",
+                  "SOC3069",
+                  "SOC3074",
+                  "SOC3076",
+                  "SOC4077",
+                  "SOC4095"
+                ]
+              },
+              "track": "plan-1",
+              "delete": [
+                "minCourses",
+                "maxCourses"
+              ]
+            },
+            {
+              "requirementId": "major-track",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+                "pages": [
+                  13,
+                  14,
+                  20,
+                  21,
+                  22,
+                  37,
+                  38,
+                  49,
+                  69
+                ],
+                "note": "Official 2567 central admission handbook. Each historical track has nine compulsory courses, not the 2568–2569 choice of nine from thirteen. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+              },
+              "set": {
+                "kind": "required",
+                "codes": [
+                  "SOC2044",
+                  "SOC2063",
+                  "SOC3035",
+                  "SOC3041",
+                  "SOC3059",
+                  "SOC3067",
+                  "SOC4062",
+                  "SOC4068",
+                  "SOC4096"
+                ]
+              },
+              "track": "plan-2",
+              "delete": [
+                "minCourses",
+                "maxCourses"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hum-information-library-science": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": []
+    },
+    "hum-chinese": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": []
+    },
+    "hum-history-tourism": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": []
+    },
+    "hum-oriental-languages-cultures": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269214_02_68.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 113b67c7517c0d1491cf7136c3daa021cef81d3694e9b8708fe3dc395ba83f5e"
+        }
+      ],
+      "variants": [
+        {
+          "cohort": {
+            "entryFrom": 2565,
+            "entryTo": 2567
+          },
+          "note": "Verified 2565–2567 pools retain 5/6/8 compulsory choices and seven electives in one language. Later extra options are not assumed.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+              "pages": [
+                44,
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "note": "Official 2565 central admission handbook.  SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+            },
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/05.pdf",
+              "pages": [
+                44,
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "note": "Official 2566 central admission handbook.  SHA256 d873f6df07789a661454067fc8ddd8052f9b582f7045ae758b3be25985b36ceb"
+            },
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+              "pages": [
+                44,
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "note": "Official 2567 central admission handbook.  SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "olc-general",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+                "pages": [
+                  44,
+                  45,
+                  46,
+                  47,
+                  48,
+                  49
+                ],
+                "note": "Official 2567 central admission handbook. The 2565–2567 Oriental compulsory-choice pools are identical; 2568 adds eleven options across general and language/culture groups. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+              },
+              "removeCodes": [
+                "ANT1013",
+                "ANT2078",
+                "FOL3302"
+              ]
+            },
+            {
+              "requirementId": "olc-culture",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/06.pdf",
+                "pages": [
+                  44,
+                  45,
+                  46,
+                  47,
+                  48,
+                  49
+                ],
+                "note": "Official 2567 central admission handbook. The 2565–2567 Oriental compulsory-choice pools are identical; 2568 adds eleven options across general and language/culture groups. SHA256 f87a4087873ca2e8a4ee6a707e071eb828c9539b210e888b49d8c4c7076adbdc"
+              },
+              "removeCodes": [
+                "ANT3053",
+                "ANT4053",
+                "JPN1201",
+                "SOC3059",
+                "THA2101",
+                "THA2102",
+                "THA3101",
+                "THA4201"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "law": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/04_65.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            16,
+            17,
+            18,
+            19
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 d30deb0a4f1ab1c8f3ecb76e06a0d983db439fe769b805ae5b3c1592ae1a3f55"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/03.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            16,
+            17,
+            18,
+            19
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 504591e1b19ee452ccf2b887a2fadb417e9de47313ba9a684cd964c4a338ee49"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/04.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            16,
+            17,
+            18,
+            19
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 2e8845b84080a05b16461acc76e14b2c0b6b66ce16e4168f93b85434dce50427"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269015_04_68.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            16,
+            17,
+            18,
+            19
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 557022fe69998a5c91102dc57176674ffb899cd45dad07f283bb946d893baa53"
+        }
+      ],
+      "variants": [],
+      "baseCohort": {
+        "entryFrom": 2565,
+        "entryTo": 2569,
+        "curriculumYear": 2565,
+        "note": "Verified ordinary LL.B. requirements in official 2565–2569 central admission handbooks. Transfer-award provisions differ in 2565; count only the student’s recorded accepted credits, never an automatic waiver."
+      }
+    },
+    "mass-communication": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/11_65.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            9
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 5fdbf9f096e2baab38d48674269552d61a99cc032c38c629b2361be439de18c6"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/10.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            9
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 83fecb5313c0d06caccebc506c8925fcf286703fbd91389cfbbf3d990d24a839"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/11.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            9
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 08f4dedb1921f683ddbfc7fea9e816c77aaae83e16cd9b6400548201d96559db"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269554_11_68.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            9
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 02f278a8918b86a6c1a8c60193e5152c0432ad1bf4589fb7549c8600fb6e2dc1"
+        }
+      ],
+      "variants": [
+        {
+          "cohort": {
+            "entryFrom": 2565,
+            "entryTo": 2565
+          },
+          "note": "Verified 2565 admission handbook: preserve its own elective pool, capstone alternatives, 126-credit total and actual passed records.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/11_65.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "note": "Official 2565 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 5fdbf9f096e2baab38d48674269552d61a99cc032c38c629b2361be439de18c6"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "major-elective",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/11_65.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2565 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 5fdbf9f096e2baab38d48674269552d61a99cc032c38c629b2361be439de18c6"
+              },
+              "removeCodes": [
+                "CDM2205",
+                "CDM2305",
+                "CDM4215",
+                "CDM4216",
+                "CDM4314",
+                "CDM4316",
+                "CDM4412"
+              ]
+            },
+            {
+              "requirementId": "capstone-regular",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/11_65.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2565 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 5fdbf9f096e2baab38d48674269552d61a99cc032c38c629b2361be439de18c6"
+              },
+              "removeCodes": [
+                "CDM2205",
+                "CDM2305",
+                "CDM4215",
+                "CDM4216",
+                "CDM4314",
+                "CDM4316",
+                "CDM4412"
+              ]
+            }
+          ]
+        },
+        {
+          "cohort": {
+            "entryFrom": 2566,
+            "entryTo": 2566
+          },
+          "note": "Verified 2566 admission handbook: preserve its own elective pool, capstone alternatives, 126-credit total and actual passed records.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/10.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "note": "Official 2566 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 83fecb5313c0d06caccebc506c8925fcf286703fbd91389cfbbf3d990d24a839"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "major-elective",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/10.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2566 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 83fecb5313c0d06caccebc506c8925fcf286703fbd91389cfbbf3d990d24a839"
+              },
+              "removeCodes": [
+                "CDM2205",
+                "CDM2305",
+                "CDM4215",
+                "CDM4216",
+                "CDM4314",
+                "CDM4316",
+                "CDM4412"
+              ]
+            },
+            {
+              "requirementId": "capstone-regular",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/10.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2566 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 83fecb5313c0d06caccebc506c8925fcf286703fbd91389cfbbf3d990d24a839"
+              },
+              "removeCodes": [
+                "CDM2205",
+                "CDM2305",
+                "CDM4215",
+                "CDM4216",
+                "CDM4314",
+                "CDM4316",
+                "CDM4412"
+              ]
+            }
+          ]
+        },
+        {
+          "cohort": {
+            "entryFrom": 2567,
+            "entryTo": 2567
+          },
+          "note": "Verified 2567 admission handbook: preserve its own elective pool, capstone alternatives, 126-credit total and actual passed records.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/11.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "note": "Official 2567 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 08f4dedb1921f683ddbfc7fea9e816c77aaae83e16cd9b6400548201d96559db"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "major-elective",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/11.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2567 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 08f4dedb1921f683ddbfc7fea9e816c77aaae83e16cd9b6400548201d96559db"
+              },
+              "removeCodes": [
+                "CDM4216",
+                "CDM4316",
+                "CDM4412"
+              ]
+            },
+            {
+              "requirementId": "capstone-regular",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/11.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2567 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 08f4dedb1921f683ddbfc7fea9e816c77aaae83e16cd9b6400548201d96559db"
+              },
+              "removeCodes": [
+                "CDM4216",
+                "CDM4316",
+                "CDM4412"
+              ]
+            }
+          ]
+        },
+        {
+          "cohort": {
+            "entryFrom": 2568,
+            "entryTo": 2568
+          },
+          "note": "Verified 2568 admission handbook: preserve its own elective pool, capstone alternatives, 126-credit total and actual passed records.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269554_11_68.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "note": "Official 2568 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 02f278a8918b86a6c1a8c60193e5152c0432ad1bf4589fb7549c8600fb6e2dc1"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "major-elective",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269554_11_68.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2568 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 02f278a8918b86a6c1a8c60193e5152c0432ad1bf4589fb7549c8600fb6e2dc1"
+              },
+              "removeCodes": [
+                "CDM4216",
+                "CDM4412"
+              ]
+            },
+            {
+              "requirementId": "capstone-regular",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269554_11_68.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "note": "Official 2568 central admission handbook. Original degree course pools and 126-credit structure; later additions are not assumed for this cohort. SHA256 02f278a8918b86a6c1a8c60193e5152c0432ad1bf4589fb7549c8600fb6e2dc1"
+              },
+              "removeCodes": [
+                "CDM4216",
+                "CDM4412"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hrd": {
+      "sources": [
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/12_65.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official 2565 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 ee74fa4f427e23050011d9403a7951b75a2d475d2dc66e9d3a39b1fdf8679e55"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/11.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official 2566 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 de259f3e26ce8014c6473f993e24e40f2b954dbff51e9596e32420ffe677bbc7"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/12.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official 2567 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 872bf85b242f2f1cf44a179763764cff595a2108a76be674457d530e20c760b9"
+        },
+        {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269590_12_68.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "note": "Official 2568 central admission handbook. Verified annual requirements; see cohort-specific variants where pools differ. SHA256 c0d133f4008d95c2d7a169ac0f5ebebc648a4e6db97c121e25fe616bfd5d7b33"
+        }
+      ],
+      "variants": [
+        {
+          "cohort": {
+            "entryFrom": 2565,
+            "entryTo": 2568
+          },
+          "note": "Verified 2565–2568 annual handbooks: 126 credits, with the historical GE choice pools; current offering rules retained.",
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/12_65.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "note": "Official 2565 central admission handbook.  SHA256 ee74fa4f427e23050011d9403a7951b75a2d475d2dc66e9d3a39b1fdf8679e55"
+            },
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/11.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "note": "Official 2566 central admission handbook.  SHA256 de259f3e26ce8014c6473f993e24e40f2b954dbff51e9596e32420ffe677bbc7"
+            },
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/12.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "note": "Official 2567 central admission handbook.  SHA256 872bf85b242f2f1cf44a179763764cff595a2108a76be674457d530e20c760b9"
+            },
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269590_12_68.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "note": "Official 2568 central admission handbook.  SHA256 c0d133f4008d95c2d7a169ac0f5ebebc648a4e6db97c121e25fe616bfd5d7b33"
+            }
+          ],
+          "patches": [
+            {
+              "requirementId": "ge-adaptation",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269590_12_68.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "note": "Official 2568 central admission handbook. All 2565–2568 chapters have the same degree pools; RAM1143 and RAM1215 first appear in the 2569 chapter. SHA256 c0d133f4008d95c2d7a169ac0f5ebebc648a4e6db97c121e25fe616bfd5d7b33"
+              },
+              "removeCodes": [
+                "RAM1143"
+              ]
+            },
+            {
+              "requirementId": "ge-entrepreneur",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269590_12_68.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "note": "Official 2568 central admission handbook. All 2565–2568 chapters have the same degree pools; RAM1143 and RAM1215 first appear in the 2569 chapter. SHA256 c0d133f4008d95c2d7a169ac0f5ebebc648a4e6db97c121e25fe616bfd5d7b33"
+              },
+              "removeCodes": [
+                "RAM1215"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "minorVariants": {
+    "mass-minor-communication": [
+      {
+        "cohort": {
+          "entryFrom": 2565,
+          "entryTo": 2565
+        },
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/11_65.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "note": "Official 2565 central admission handbook. Historical communication-minor course pool; same 15-credit floor. SHA256 5fdbf9f096e2baab38d48674269552d61a99cc032c38c629b2361be439de18c6"
+        },
+        "patches": [
+          {
+            "removeCodes": [
+              "CDM2205",
+              "CDM2305",
+              "CDM4215",
+              "CDM4216",
+              "CDM4314",
+              "CDM4316",
+              "CDM4412"
+            ]
+          }
+        ]
+      },
+      {
+        "cohort": {
+          "entryFrom": 2566,
+          "entryTo": 2566
+        },
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/10.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "note": "Official 2566 central admission handbook. Historical communication-minor course pool; same 15-credit floor. SHA256 83fecb5313c0d06caccebc506c8925fcf286703fbd91389cfbbf3d990d24a839"
+        },
+        "patches": [
+          {
+            "removeCodes": [
+              "CDM2205",
+              "CDM2305",
+              "CDM4215",
+              "CDM4216",
+              "CDM4314",
+              "CDM4316",
+              "CDM4412"
+            ]
+          }
+        ]
+      },
+      {
+        "cohort": {
+          "entryFrom": 2567,
+          "entryTo": 2567
+        },
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/11.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "note": "Official 2567 central admission handbook. Historical communication-minor course pool; same 15-credit floor. SHA256 08f4dedb1921f683ddbfc7fea9e816c77aaae83e16cd9b6400548201d96559db"
+        },
+        "patches": [
+          {
+            "removeCodes": [
+              "CDM4216",
+              "CDM4316",
+              "CDM4412"
+            ]
+          }
+        ]
+      },
+      {
+        "cohort": {
+          "entryFrom": 2568,
+          "entryTo": 2568
+        },
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1742269554_11_68.pdf",
+          "pages": [
+            6,
+            7
+          ],
+          "note": "Official 2568 central admission handbook. Historical communication-minor course pool; same 15-credit floor. SHA256 02f278a8918b86a6c1a8c60193e5152c0432ad1bf4589fb7549c8600fb6e2dc1"
+        },
+        "patches": [
+          {
+            "removeCodes": [
+              "CDM4216",
+              "CDM4412"
+            ]
+          }
+        ]
+      }
+    ],
+    "hum-minor-history": [
+      {
+        "cohort": {
+          "entryFrom": 2565,
+          "entryTo": 2565
+        },
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            26,
+            27,
+            28,
+            56
+          ],
+          "note": "Official 2565 central admission handbook. The minor draws from that year’s History programme pool; HIS3501 is added later. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        "patches": [
+          {
+            "removeCodes": [
+              "HIS3501"
+            ]
+          }
+        ]
+      }
+    ],
+    "hum-minor-history-tourism": [
+      {
+        "cohort": {
+          "entryFrom": 2565,
+          "entryTo": 2565
+        },
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            56,
+            57
+          ],
+          "note": "Official 2565 central admission handbook. HIT3306 is absent from the 2565 minor pool and appears from 2566. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        "patches": [
+          {
+            "removeCodes": [
+              "HIT3306"
+            ]
+          }
+        ]
+      }
+    ],
+    "hum-minor-culture-tourism": [
+      {
+        "cohort": {
+          "entryFrom": 2565,
+          "entryTo": 2565
+        },
+        "source": {
+          "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+          "pages": [
+            57,
+            58
+          ],
+          "note": "Official 2565 central admission handbook. The next handbook labels the replacement Culture for Tourism minor as revised2566; preserve the2565 core and elective pool. SHA256 068d1913f947da1b3d5bac618648f36495615e0d90c653aae8ab12a54a867baf"
+        },
+        "patches": [
+          {
+            "requirementId": "culture-fixed",
+            "set": {
+              "codes": [
+                "CRT1003",
+                "CRT2009",
+                "CRT3041"
+              ]
+            }
+          },
+          {
+            "requirementId": "culture-elective",
+            "set": {
+              "codes": [
+                "CRT2001",
+                "CRT2002",
+                "CRT2008",
+                "CRT2031",
+                "CRT2032",
+                "CRT2033",
+                "CRT3001",
+                "CRT3002",
+                "CRT3003",
+                "CRT3004",
+                "CRT3005",
+                "CRT3042",
+                "CRT4044",
+                "TOM2101"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "findings": [
+    {
+      "programme": "law",
+      "years": "2565–2569",
+      "result": "140 ordinary degree credits; identical required codes/credits, GE groups, law elective pool, free elective exclusions. 2567/68/69 texts differ only in handbook footer year; 2566 additionally has an older RAM1312 title. 2565 has older RAM1204/RAM1312 wording and different transfer-award clauses, not different ordinary degree requirements."
+    },
+    {
+      "programme": "hum-philosophy",
+      "years": "2565–2569",
+      "result": "Retain later official worksheets explicitly addressed to student IDs65 onwards. They clarify the two select-one groups. Do not turn missing early printing braces into16 compulsory courses or create an unsupported equivalence."
+    },
+    {
+      "programme": "hum-english,hum-thai,hum-information-library-science,hum-chinese,hum-history-tourism,hum-japanese",
+      "years": "2565–2569",
+      "result": "Degree credit groups and current course identities match. Changes are names/layout/current Chinese offering-term notes, not a new degree cohort. Preserve latest published offering restrictions."
+    },
+    {
+      "programme": "hum-sociology-anthropology",
+      "years": "2565–2567",
+      "result": "Two tracks: each has nine specific compulsory track courses; 2568–2569 expands each to choose9 of13. Historical variants restore the nine-course sets."
+    },
+    {
+      "programme": "hum-oriental-languages-cultures",
+      "years": "2565–2567",
+      "result": "Historical 5/6/8 compulsory-choice quotas unchanged, but eleven options are later additions; preserve the older pools in allfive language tracks."
+    },
+    {
+      "programme": "hrd",
+      "years": "2565–2568",
+      "result": "Same126-credit programme; remove later RAM1143/RAM1215 additions from the historical GE choice pools."
+    },
+    {
+      "programme": "mass-communication",
+      "years": "2565–2568",
+      "result": "Same126-credit structure, 100-earned-credit practice rules, capstone alternatives and15-credit minor; annual elective pools differ and are versioned."
+    },
+    {
+      "programme": "hum-minor-myanmar",
+      "years": "2565–2568",
+      "result": "Older minor printing uses MMR1101 and sometimes MMR2013 for the same names that the major and corrected latest minor show as MMR1011/MMR2103. Retain corrected current course identities; do not manufacture legacy equivalence or credits."
+    }
+  ],
+  "historicalCourses": [
+    {
+      "code": "CRT2001",
+      "name_th": "ศิลปะไทย",
+      "name_en": "Thai Arts",
+      "credits": 3,
+      "catalogueOnly": true,
+      "source": {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Official2565 historical minor table; available to explicit verified historical pools and course history, not added to unrelated open degree pools."
+      }
+    },
+    {
+      "code": "CRT2008",
+      "name_th": "วัฒนธรรมการบำบัดรักษาและการนวดแผนไทย",
+      "name_en": "Culture of Thai Therapy and Traditional Massage",
+      "credits": 3,
+      "catalogueOnly": true,
+      "source": {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Official2565 historical minor table; available to explicit verified historical pools and course history, not added to unrelated open degree pools."
+      }
+    },
+    {
+      "code": "CRT3001",
+      "name_th": "วัฒนธรรมเพื่อการท่องเที่ยวภาคเหนือ",
+      "name_en": "Culture for Tourism in the North",
+      "credits": 3,
+      "catalogueOnly": true,
+      "source": {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Official2565 historical minor table; available to explicit verified historical pools and course history, not added to unrelated open degree pools."
+      }
+    },
+    {
+      "code": "CRT3002",
+      "name_th": "วัฒนธรรมเพื่อการท่องเที่ยวภาคอีสาน",
+      "name_en": "Culture for Tourism in the North - East",
+      "credits": 3,
+      "catalogueOnly": true,
+      "source": {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Official2565 historical minor table; available to explicit verified historical pools and course history, not added to unrelated open degree pools."
+      }
+    },
+    {
+      "code": "CRT3003",
+      "name_th": "วัฒนธรรมเพื่อการท่องเที่ยวภาคใต้",
+      "name_en": "Culture for Tourism in the South",
+      "credits": 3,
+      "catalogueOnly": true,
+      "source": {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Official2565 historical minor table; available to explicit verified historical pools and course history, not added to unrelated open degree pools."
+      }
+    },
+    {
+      "code": "CRT4044",
+      "name_th": "วัฒนธรรมเพื่อการท่องเที่ยวยั่งยืน",
+      "name_en": "Culture for Sustainable Tourism",
+      "credits": 3,
+      "catalogueOnly": true,
+      "source": {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Official2565 historical minor table; available to explicit verified historical pools and course history, not added to unrelated open degree pools."
+      }
+    },
+    {
+      "code": "TOM2101",
+      "name_th": "อุตสาหกรรมการท่องเที่ยว",
+      "name_en": "Tourism Industry",
+      "credits": 3,
+      "catalogueOnly": true,
+      "source": {
+        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/06_65.pdf",
+        "pages": [
+          58
+        ],
+        "note": "Official2565 historical minor table; available to explicit verified historical pools and course history, not added to unrelated open degree pools."
+      }
+    }
+  ]
+}

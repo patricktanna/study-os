@@ -42,7 +42,7 @@ describe('picker choice quotas use the same programme rules as progress', () => 
     });
   });
   it('does not invent quota rules for unsupported cohorts or missing tracks', () => {
-    expect(courseChoiceGroups(db, student('law', '67'))).toEqual([]);
+    expect(courseChoiceGroups(db, student('law', '64'))).toEqual([]);
     expect(courseChoiceGroups(db, student('political-science'))).toEqual([]);
   });
   it('does not turn a minimum requirement into a maximum when the group has mixed course credits', () => {

@@ -65,8 +65,10 @@ describe('every published multi-track programme requires one coherent profile ch
   });
   it('keeps older unsupported cohorts usable for history without applying a current track',async()=>{
     student();const p=multi.find(p=>p.id==='central-science-mathematics')!;
-    expect((await request('/profile',{...details(p),entry_year:'2565'})).status).toBe(200);
-    expect(stored()).toMatchObject({onboarded:1,curriculum_track:null,entry_year:'65'});
+    // 2565 is now verified. Retain a genuine existing 2564 admission year instead.
+    db.prepare("UPDATE user_profiles SET entry_year='64' WHERE user_id=?").run(userId);
+    expect((await request('/profile',{...details(p),entry_year:'2564'})).status).toBe(200);
+    expect(stored()).toMatchObject({onboarded:1,curriculum_track:null,entry_year:'64'});
     expect((await request('/profile')).body.curriculum_support.status).toBe('unsupported_cohort');
     expect((await request('/curriculum')).body).toMatchObject({cohortSupported:false,tracks:[],trackId:null});
     const picker=(await request('/term-courses')).body;

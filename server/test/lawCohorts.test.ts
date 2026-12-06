@@ -1,0 +1,73 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import Database from 'better-sqlite3';
+import { readFileSync, readdirSync } from 'node:fs';
+import { openDb, type DB } from '../src/db.js';
+import { seedDatabase } from '../src/seed.js';
+import { findOrCreateUser } from '../src/auth.js';
+import { buildCurriculumTrail } from '../src/curriculum/engine.js';
+import { allocate } from '../src/curriculum/requirements.js';
+import { curriculumInput, curriculumState, curriculumSupport, curriculumView, programmeDefinition } from '../src/curriculum/service.js';
+
+const migrationDirectory = new URL('../migrations/', import.meta.url);
+const migration = readFileSync(new URL('083_law_cohorts_2567_2568.sql', migrationDirectory), 'utf8');
+let db: DB;
+beforeAll(() => { db = openDb(':memory:'); seedDatabase(db, { reset: false }); });
+afterAll(() => db.close());
+
+describe('central Law admission handbooks for 2567–2569', () => {
+  it('extends only the verified cohort boundary and source references, preserving all requirements and student records', () => {
+    const previous = new Database(':memory:');
+    try {
+      previous.pragma('foreign_keys=OFF');
+      for (const file of readdirSync(migrationDirectory).filter(f => f.endsWith('.sql') && f < '083_').sort()) previous.exec(readFileSync(new URL(file, migrationDirectory), 'utf8'));
+      previous.pragma('foreign_keys=ON');
+      seedDatabase(previous, { reset: false });
+      const user = findOrCreateUser(previous, { email: 'law-cohort-preservation@test.invalid' });
+      previous.prepare("UPDATE user_profiles SET program_id='law',entry_year='67',entry_term='1',onboarded=1 WHERE user_id=?").run(user);
+      previous.prepare("INSERT INTO passed_courses(user_id,course_code,grade,term_id) VALUES (?,'LAW1101','A','1/67')").run(user);
+      previous.prepare("INSERT INTO plan_items(user_id,course_code,term_id) VALUES (?,'LAW1102','2/69')").run(user);
+      const records = () => Object.fromEntries(['user_profiles','passed_courses','plan_items'].map(table => [table, previous.prepare(`SELECT * FROM ${table} WHERE user_id=?`).all(user)]));
+      const before = records(), lawBefore = programmeDefinition(previous, 'law')!;
+      const others = previous.prepare("SELECT * FROM curriculum_programs WHERE program_id<>'law' ORDER BY program_id").all();
+      previous.exec(migration);
+      const lawAfter = programmeDefinition(previous, 'law')!;
+      expect(lawAfter).toEqual({ ...lawBefore, cohort: { ...lawBefore.cohort, entryFrom: 2567, note: lawAfter.cohort.note }, sources: lawAfter.sources });
+      expect(lawAfter.sources).toHaveLength(lawBefore.sources.length + 2);
+      expect(lawAfter.sources.slice(0, lawBefore.sources.length)).toEqual(lawBefore.sources);
+      for (const year of [2567,2568]) expect(lawAfter.sources.some(source => source.url.includes(`/${year}/`) && source.pages.includes(19))).toBe(true);
+      expect(records()).toEqual(before);
+      expect(previous.prepare("SELECT * FROM curriculum_programs WHERE program_id<>'law' ORDER BY program_id").all()).toEqual(others);
+      expect(previous.pragma('foreign_key_check')).toEqual([]);
+    } finally { previous.close(); }
+  });
+
+  it.each(['67','2567','2024','68','69'])('provides the same complete 140-credit Law requirements and remaining plan for entry %s', year => {
+    const user = findOrCreateUser(db, { email: `law-cohort-${year}@test.invalid` });
+    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id='fac-law',program_id='law',entry_year=?,entry_term='1',trail_target='2/80',trail_max=22,onboarded=1 WHERE user_id=?").run(year, user);
+    const profile = { university_id: 'ru', program_id: 'law', entry_year: year };
+    expect(curriculumSupport(db, profile).status).toBe('verified');
+    const view = curriculumView(db, user)!;
+    expect(view).toMatchObject({ cohortSupported: true, trackId: 'standard', programme: { totalCredits: 140 } });
+    const state = curriculumState(db, user)!, input = curriculumInput(db, user)!;
+    const required = view.groups.find(group => group.id === 'law-required')!;
+    expect(required.required).toBe(92); expect(required.allowed).toHaveLength(40); expect(required.allowed).toContain('LAW1102');
+    expect(view.groups.filter(group => group.category === 'GE').reduce((total, group) => total + group.required, 0)).toBe(30);
+    expect(view.groups.find(group => group.category === 'MAJOR_ELEC')?.required).toBe(12);
+    expect(view.groups.find(group => group.category === 'FREE')?.required).toBe(6);
+    const plan = buildCurriculumTrail(input);
+    expect(plan.unplaced).toEqual([]); expect(plan.finishTerm).not.toBeNull();
+    expect(plan.credits).toEqual({ total: 140, done: 0, thisTerm: 0, left: 140 });
+    expect(plan.terms.reduce((total, term) => total + term.credits, 0)).toBe(140);
+    expect(plan.terms.every(term => term.credits <= term.max)).toBe(true);
+    const plannedCodes = new Set(plan.terms.flatMap(term => term.items.flatMap(item => item.code ? [item.code] : [])));
+    expect(allocate(state.resolved!, plannedCodes, state.courses).complete).toBe(true);
+    db.prepare("INSERT INTO passed_courses(user_id,course_code,grade,term_id) VALUES (?,'LAW1101','A','1/67')").run(user);
+    const after = buildCurriculumTrail(curriculumInput(db, user)!);
+    expect(after.credits).toEqual({ total: 140, done: 2, thisTerm: 0, left: 138 });
+    expect(after.terms.flatMap(term => term.items).some(item => item.code === 'LAW1101')).toBe(false);
+  });
+
+  it('does not infer an unverified earlier or future cohort from the audited admission years', () => {
+    for (const entry_year of ['64','2570']) expect(curriculumSupport(db, { program_id: 'law', entry_year }).status).toBe('unsupported_cohort');
+  });
+});

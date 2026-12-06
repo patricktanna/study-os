@@ -144,7 +144,10 @@ gas=[c for c in C if c.startswith('GAS') and c not in ['GAS2702','GAS3602']]
 assert sum(C[c]['credits'] for c in gas)>=28
 override_codes=['GAS2701','GAS2621','KSM2206','KSM3200']
 bundle={'programmes':[programme],'courses':[C[c] for c in override_codes],'globalRules':global_rules}
-(ROOT/'server/data/curricula/remaining-education.json').write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
+from preserve_historical_cohorts import preserve_historical_cohorts
+output=ROOT/'server/data/curricula/remaining-education.json'
+preserve_historical_cohorts(bundle,output)
+output.write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
 validation={'programme_count':1,'track_count':2,'withheld_programmes':['central-education-psychology'],'withheld_optional_courses':['SRM2306','GAS2702','GAS3602'],'current_guide_sha256':hashlib.sha256(PDF.read_bytes()).hexdigest(),'checks':proof,'verified_catalogue_GAS_credits':sum(C[c]['credits'] for c in gas),'course_overrides':override_codes}
 (ROOT/'scripts/curriculum-build/remaining-education-validation.json').write_text(json.dumps(validation,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps(validation,ensure_ascii=False))

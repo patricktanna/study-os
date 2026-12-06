@@ -59,11 +59,19 @@ export type CurriculumTrack = {
 export type CurriculumProgram = {
   id: string; facultyId: string; facultyName_th: string; facultyName_en: string;
   name_th: string; name_en: string; degree: string; campus: Campus; totalCredits: number;
-  cohort: { entryFrom: number; entryTo?: number; curriculumYear?: number; note?: string };
+  cohort: { entryFrom: number; entryTo?: number; entryFromTerm?: '1'|'2'|'S'; entryToTerm?: '1'|'2'|'S'; curriculumYear?: number; note?: string };
   sources: Source[];
   tracks: CurriculumTrack[];
+  /** Verified historical definitions, selected by the student's actual entry year. */
+  cohortVariants?: Omit<CurriculumProgram, 'cohortVariants'>[];
+  /** Historical minor rules replace the corresponding current registry entries. */
+  minorOverrides?: MinorDefinition[];
+  globalRuleOverrides?: CourseRule[];
+  /** Course metadata explicitly changed between curriculum revisions, never a global rewrite. */
+  courseOverrides?: CourseDefinition[];
 };
 export type MinorDefinition = {
+  cohortVariants?: { cohort: { entryFrom: number; entryTo?: number }; definition: Omit<MinorDefinition, 'cohortVariants'> }[];
   id: string; name_th: string; name_en: string; facultyId: string;
   campuses: Campus[]; requirements: Requirement[];
   rules?: CourseRule[];
