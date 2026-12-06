@@ -52,6 +52,12 @@ Starts semester 2/2569 (Nov 2026), target graduation ~Oct 2573.
   retaining its disclosure in the policy. Also authorised the same AI clarification in
   both initial policy texts before their 7 December effective date; update their exact
   fingerprint, with no changes to AI processing or the separate consent notice.
+  Native icon preparation (owner 2026-12-06): preserve the book logo; generate iOS
+  default/dark/tinted 1024px appearances, Android adaptive/themed layers and the sRGB
+  Play listing PNG from the shared vector source. Asset tests check actual geometry
+  and image format. App Store availability is saved as Thailand only, with automatic
+  future-country expansion off. Google Play app creation remains blocked by Google's
+  pending identity verification; never describe a local bundle as a published release.
 - Seed = full official catalog (87 courses, including ones not in the plan) with
   `choose_group` ("pick N of" groups in the `course_groups` table). The plan is
   the courses that carry a `term` (+ elective/free placeholders) = 132 credits.

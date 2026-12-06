@@ -35,6 +35,26 @@ from the logo), and `native/android/app/src/main/assets/` (`npm run sync:android
 kept in step with the web app by `node scripts/rename-app.mjs`; `server/test/brand.test.ts` fails
 if it, the icon drawing or the offline page's icon drifts.
 
+### Icon checks (6 December 2026)
+
+The existing book logo remains the source. Adaptive icons have separate 108dp background,
+colour foreground and monochrome layers. The centred 61.44dp design box preserves the mark's
+proportions; its visible artwork stays inside the central 66dp safe circle for launcher masks.
+Legacy square/round icons remain supplied at all five densities. The Play listing PNG is an
+unmasked 512×512, 32-bit sRGB image with fully opaque pixels and no external shadow.
+`server/test/androidIconAssets.test.ts` checks the rendered safe area and centring, resource
+wiring, legacy sizes and Play image format. Follow Google's [adaptive-icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive)
+and [Play listing specifications](https://developer.android.com/distribute/google-play/resources/icon-design-specifications).
+
+Play Console checked 6 December 2026: Google is still verifying the developer's identity;
+Create app is disabled until account verification completes. A signed local release is not
+an uploaded or published Play release.
+
+The icon release was built and installed on the connected OPPO on 6 December 2026:
+version 0.1.0 / 263400452. Signed Play bundle:
+`native/build/android/termtrail-0.1.0-263400452.aab`. Release unit tests and manifest
+checks passed; the complete application suite passed 1,761 tests across 147 files.
+
 ## The identity
 
 | | |

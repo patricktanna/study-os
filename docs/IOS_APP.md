@@ -36,6 +36,29 @@ the logo), `native/ios/App/App/public/` and `native/ios/App/App/capacitor.config
 The app's name is kept in step with the web app by `node scripts/rename-app.mjs`
 (`server/test/brand.test.ts` fails if it drifts).
 
+## App icon
+
+`node scripts/make-icons.mjs` generates the iOS icon assets and their `Contents.json` from
+`docs/brand/mark-cairn.svg`. All three use the same centered book drawing at **1024 × 1024**,
+as 8-bit PNGs with an embedded **sRGB** profile. They are square source images with no baked
+corner mask; iOS supplies the final shape.
+
+| Asset in `App/Assets.xcassets/AppIcon.appiconset/` | Appearance and handling |
+|---|---|
+| `AppIcon-512@2x.png` | Default and App Store: full-bleed indigo background, white and amber books, RGB with no alpha channel. |
+| `AppIcon-dark.png` | Dark: the same coloured books on a transparent background, RGBA. iOS supplies the background; the generator must not flatten this asset. |
+| `AppIcon-tinted.png` | Tinted: grayscale artwork on an opaque black background, RGB with equal red, green and blue values. iOS applies the user's selected tint. |
+
+The asset catalog selects dark and tinted through `luminosity` appearances. Both Debug and
+Release select `AppIcon`. Apple's current guidance permits bitmap asset catalogs; Icon Composer
+is an option for more control over Liquid Glass, not a requirement for these assets. See
+[Apple's app icon guidance](https://developer.apple.com/design/human-interface-guidelines/app-icons)
+and [asset catalog appearance guidance](https://developer.apple.com/documentation/xcode/configuring-your-app-icon).
+
+`server/test/iosIconAssets.test.ts` verifies the generated files' dimensions, profiles,
+opacity/transparency, grayscale pixels, appearance wiring and consistent centered silhouette.
+Run with `npm run test --workspace server -- --run test/iosIconAssets.test.ts test/brand.test.ts`.
+
 ## The identity
 
 | | |
@@ -56,6 +79,10 @@ On the developer account (2026-11-15), all made by Xcode's automatic signing:
 In App Store Connect (2026-11-15): the app **Termtrail**, Apple ID `6835044878`, iOS, primary
 language Thai, SKU `termtrail-ios`, all users of the account have access. The bundle identifier
 is therefore **permanent**. The first build, `0.1.0 (202611150853)`, is uploaded to TestFlight.
+
+App Store Connect availability was saved on **6 December 2026** as **Thailand only**.
+Automatic availability in future countries or regions is off; mainland China is excluded.
+These availability settings do not record App Review approval or a public release.
 
 TestFlight has one internal group, **Termtrail team**, with automatic distribution on (every
 build `testflight.sh` uploads goes to the group by itself; Apple does not let that be changed
@@ -299,6 +326,14 @@ In this order (owner steps of the store launch spec, section 5):
 9. App Store Connect: everything in `native/ios/store/APP_STORE.md`, then submit.
 
 ## Building
+
+Icon release check, 6 December 2026: archive and device Release builds succeeded;
+0.1.0 (202612060450) installed on the connected iPhone. All three appearances compiled
+into the asset catalog. The full application suite passed 1,761 tests across 147 files.
+App Store export uses the team's Apple Distribution identity (currently stored in the
+owner's `fangdai-signing` keychain); development signing success alone does not prove
+that keychain is unlocked for a distribution export. Store upload status must be
+verified separately from a local archive or phone installation.
 
 Xcode 27 is the selected toolchain on the development machine since 3 December 2026 (before
 that it was not, so commands set `DEVELOPER_DIR`; the script still does, which is harmless). To compile without signing, which touches nothing on
