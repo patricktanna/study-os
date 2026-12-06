@@ -47,7 +47,8 @@ export function getLecture(db: DB, userId: string, code: string, no: number) {
   const mine = lectureFilter(db, userId);
   return db.prepare(
     `SELECT id, shared_transcript_id FROM course_lectures cl
-     WHERE course_code = ? AND session_no = ? AND source = 'ru-vod-subtitle'${mine.sql}`,
+     WHERE course_code = ? AND session_no = ? AND source IN ('ru-vod-subtitle', 'ru-ondemand')${mine.sql}
+     ORDER BY source = 'ru-vod-subtitle' DESC LIMIT 1`,
   ).get(code, no, ...mine.params) as { id: number; shared_transcript_id: number | null } | undefined;
 }
 

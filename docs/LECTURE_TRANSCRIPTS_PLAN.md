@@ -25,3 +25,13 @@ Timestamps in a summary open the matching transcript line. Return chips link the
 The existing collector works in the student's signed-in RU tab. It reads the session list at `subject.php?subject_id=N`, visits each recording at `watch.php?session_id=N` with a pause, and saves the `CUES` as a bundle for import. StudyOS never handles RU credentials. A missing transcript is skipped and reported. Source links and the collector may need updating if RU moves its pilot site.
 
 Privately imported bundles remain account-scoped. The viewer prefers a shared transcript where the account has access and otherwise reads that account's own copy. Deleting a private copy never removes a shared original. Native in-app collection remains a possible convenience for courses without shared material.
+
+## On-demand recordings transcribed by the lecture pipeline (7 December 2026)
+
+RU's on-demand lessons (ondemand.ru.ac.th) are transcribed on the owner's machines (`E:\lectures`, handover `docs/HANDOVER_2026-12-06_TRANSCRIPTION_QUEUE.md`). `server/src/importOnDemandLectures.ts` publishes them:
+
+```sh
+node_modules/.bin/tsx server/src/importOnDemandLectures.ts /Volumes/pat-pc/lectures <database> RAM1102 [COURSE…]
+```
+
+A course is published only as a whole: every central recording that is not cancelled must have `approval.json` matching `transcript-reviewed.txt`, and `summary-review.json` marked ready whose hash matches `summary-draft.md`; otherwise the course is listed as blocked and nothing is written. Each recording becomes a `course_lectures` row with source `ru-ondemand` (its ondemand URL), a shared transcript (one cue per timestamped paragraph) and the reviewed summary. Re-running replaces the originals and keeps students' edits. Shared access stays limited by `SHARED_LECTURE_USERS`; the link itself is listed to the course's programme. Regional offerings are not imported yet.

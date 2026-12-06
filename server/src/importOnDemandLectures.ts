@@ -1,0 +1,127 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { openDb, type DB } from "./db.js";
+
+/**
+ * Publishes reviewed summaries of RU on-demand recordings (ondemand.ru.ac.th) transcribed by the
+ * lecture pipeline. A course is published only as a whole: every recording of its central offering
+ * that is not cancelled must have an approved transcript and a reviewed summary whose hashes match.
+ */
+export const ON_DEMAND_SOURCE = "ru-ondemand";
+
+const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
+
+type Source = { course: string; session: number; status: string; campus?: string; source_url: string };
+export type ReadyLecture = { course: string; session: number; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
+type Cue = { startMs: number; endMs: number; text: string };
+
+/** `[mm:ss]` or `[h:mm:ss]` paragraphs → cues, each running to the next paragraph's start. */
+export function paragraphsToCues(text: string, chunkMs = 20_000): Cue[] {
+  const starts: { ms: number; text: string }[] = [];
+  for (const line of text.split(/\n+/)) {
+    const m = line.match(/^\[(?:(\d+):)?(\d{1,2}):(\d{2})\]\s*(.*)$/);
+    if (!m) { if (line.trim()) throw new Error(`Paragraph without a timestamp: ${line.slice(0, 40)}`); continue; }
+    const ms = ((Number(m[1] ?? 0) * 60 + Number(m[2])) * 60 + Number(m[3])) * 1000;
+    if (starts.length && ms <= starts[starts.length - 1].ms) throw new Error(`Timestamps out of order at ${line.slice(0, 12)}`);
+    if (m[4].trim()) starts.push({ ms, text: m[4].trim() });
+  }
+  return starts.map((p, i) => ({ startMs: p.ms, endMs: starts[i + 1]?.ms ?? p.ms + chunkMs, text: p.text }));
+}
+
+function sessionFolders(courseDir: string): string[] {
+  const out: string[] = [];
+  const walk = (dir: string, depth: number) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (!statSync(path).isDirectory()) continue;
+      if (/^session-\d+$/.test(name)) out.push(path);
+      else if (depth < 4 && !/^(chunks|third-pass|editorial)/.test(name)) walk(path, depth + 1);
+    }
+  };
+  walk(courseDir, 0);
+  return out;
+}
+
+/** Every recording of the course's central offering, or why the course is not ready. */
+export function readyCourse(root: string, course: string): { lectures: ReadyLecture[] } | { blocked: string[] } {
+  const blocked: string[] = [];
+  const lectures: ReadyLecture[] = [];
+  const dir = join(root, course);
+  if (!existsSync(dir)) return { blocked: [`${course}: no folder`] };
+  for (const folder of sessionFolders(dir)) {
+    const sourcePath = join(folder, "source.json");
+    if (!existsSync(sourcePath)) { blocked.push(`${folder}: no source.json`); continue; }
+    const source = JSON.parse(readFileSync(sourcePath, "utf8")) as Source;
+    if ((source.campus ?? "central") !== "central" || source.course !== course) continue;
+    if (source.status === "cancelled") continue;
+    const need = (file: string) => existsSync(join(folder, file)) || (blocked.push(`${folder}: no ${file}`), false);
+    if (!["approval.json", "transcript-reviewed.txt", "summary-draft.md", "summary-review.json", "summary-manifest.json"].every(need)) continue;
+    if (existsSync(join(folder, "needs-decode-repair.json"))) { blocked.push(`${folder}: decode repair pending`); continue; }
+    const approval = JSON.parse(readFileSync(join(folder, "approval.json"), "utf8"));
+    const review = JSON.parse(readFileSync(join(folder, "summary-review.json"), "utf8"));
+    const manifest = JSON.parse(readFileSync(join(folder, "summary-manifest.json"), "utf8"));
+    const transcriptSha = sha256(join(folder, "transcript-reviewed.txt"));
+    if (approval.transcript_sha256 !== transcriptSha || approval.unresolved_items !== 0 ||
+        approval.boundaries_reviewed !== true || approval.technical_terms_reviewed !== true) {
+      blocked.push(`${folder}: approval does not match the transcript`); continue;
+    }
+    if (review.status !== "summary_reviewed_ready_to_publish_not_published" || review.transcript_sha256 !== transcriptSha ||
+        review.reviewed_sha256 !== sha256(join(folder, "summary-draft.md"))) {
+      blocked.push(`${folder}: summary not reviewed, or changed since review`); continue;
+    }
+    if (manifest.source_url !== source.source_url || manifest.session !== source.session) {
+      blocked.push(`${folder}: manifest does not match source.json`); continue;
+    }
+    const summary = readFileSync(join(folder, "summary-draft.md"), "utf8").trim();
+    const cues = paragraphsToCues(readFileSync(join(folder, "transcript-reviewed.txt"), "utf8"));
+    if (!summary || !cues.length) { blocked.push(`${folder}: empty summary or transcript`); continue; }
+    if (lectures.some((l) => l.session === source.session)) { blocked.push(`${folder}: two central recordings for session ${source.session}`); continue; }
+    lectures.push({ course, session: source.session, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: String(review.reviewed_at) });
+  }
+  if (!lectures.length && !blocked.length) blocked.push(`${course}: no recordings`);
+  return blocked.length ? { blocked } : { lectures: lectures.sort((a, b) => a.session - b.session) };
+}
+
+export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collectedAt = new Date().toISOString()) {
+  const addLecture = db.prepare(
+    `INSERT INTO course_lectures (course_code, session_no, url, source) VALUES (?, ?, ?, ?)
+     ON CONFLICT(course_code, session_no, source) DO UPDATE SET url = excluded.url RETURNING id`);
+  const save = db.prepare(
+    `INSERT INTO shared_lecture_transcripts (id, course_code, session_no, source_url, cues, cue_count, duration_ms, collected_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET cues = excluded.cues, cue_count = excluded.cue_count,
+       duration_ms = excluded.duration_ms, collected_at = excluded.collected_at, source_url = excluded.source_url`);
+  const saveSummary = db.prepare(
+    `INSERT INTO shared_lecture_summaries (transcript_id, summary_md, model, prompt_version, created_at)
+     VALUES (?, ?, ?, 'v3-ondemand-reviewed', ?) ON CONFLICT(transcript_id) DO UPDATE SET summary_md = excluded.summary_md,
+       model = excluded.model, prompt_version = excluded.prompt_version, created_at = excluded.created_at
+     WHERE summary_md <> excluded.summary_md OR model <> excluded.model`);
+  const link = db.prepare("UPDATE course_lectures SET shared_transcript_id = ? WHERE id = ?");
+  return db.transaction(() => {
+    for (const l of lectures) {
+      if (!db.prepare("SELECT 1 FROM courses WHERE code = ?").get(l.course)) throw new Error(`${l.course} is not in the catalogue`);
+      const { id } = addLecture.get(l.course, l.session, l.url, ON_DEMAND_SOURCE) as { id: number };
+      save.run(id, l.course, l.session, l.url, JSON.stringify(l.cues), l.cues.length, Math.max(...l.cues.map((c) => c.endMs)), collectedAt);
+      saveSummary.run(id, l.summary, l.model, l.reviewedAt);
+      link.run(id, id);
+    }
+    return { course: lectures[0]?.course, recordings: lectures.length };
+  })();
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const [root, database, ...courses] = process.argv.slice(2);
+  if (!root || !database || !existsSync(database) || !courses.length) {
+    throw new Error("Usage: tsx src/importOnDemandLectures.ts <lectures root> <existing SQLite database> <COURSE> [COURSE…]");
+  }
+  const db = openDb(database);
+  try {
+    for (const course of courses) {
+      const ready = readyCourse(root, course);
+      if ("blocked" in ready) { console.log({ course, blocked: ready.blocked }); continue; }
+      console.log(importOnDemandCourse(db, ready.lectures));
+    }
+  } finally { db.close(); }
+}

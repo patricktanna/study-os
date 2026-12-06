@@ -1,0 +1,92 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import express from "express";
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { openDb } from "../src/db.js";
+import { seedDatabase } from "../src/seed.js";
+import { importOnDemandCourse, paragraphsToCues, readyCourse } from "../src/importOnDemandLectures.js";
+import { createLecturesRouter } from "../src/lectures.js";
+
+const db = openDb(":memory:");
+const root = mkdtempSync(join(tmpdir(), "ondemand-"));
+const oldList = process.env.SHARED_LECTURE_USERS;
+const trial = "od-trial", other = "od-other";
+const course = "RAM1102";
+let server: Server, base = "";
+const sha = (p: string) => createHash("sha256").update(readFileSync(p)).digest("hex");
+const url = (n: number) => `https://ondemand.ru.ac.th/lessons/0000000${n}-0000-0000-0000-000000000000/?course_offering_id=x`;
+
+function session(n: number, opts: { status?: string; reviewed?: boolean; transcript?: string } = {}) {
+  const dir = join(root, course, "2569/2", `session-0${n}`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "source.json"), JSON.stringify({ course, session: n, status: opts.status ?? "available", campus: "central", source_url: url(n) }));
+  if (opts.status === "cancelled") return dir;
+  const t = join(dir, "transcript-reviewed.txt");
+  writeFileSync(t, opts.transcript ?? "[00:00] สวัสดีครับ\n\n[00:20] การตลาดคือ\n\n[1:00:00] จบ\n");
+  writeFileSync(join(dir, "summary-draft.md"), `สรุป ${n} [00:20]`);
+  writeFileSync(join(dir, "approval.json"), JSON.stringify({ transcript_sha256: sha(t), unresolved_items: 0, boundaries_reviewed: true, technical_terms_reviewed: true }));
+  writeFileSync(join(dir, "summary-manifest.json"), JSON.stringify({ source_url: url(n), session: n, model: "deepseek-flash" }));
+  writeFileSync(join(dir, "summary-review.json"), JSON.stringify({
+    status: opts.reviewed === false ? "draft" : "summary_reviewed_ready_to_publish_not_published",
+    transcript_sha256: sha(t), reviewed_sha256: sha(join(dir, "summary-draft.md")), reviewed_at: "2026-12-07T00:05:00+07:00" }));
+  return dir;
+}
+const req = (path: string, user = trial) => fetch(base + path, { headers: { "x-test-user": user } });
+
+beforeAll(async () => {
+  seedDatabase(db, { reset: false });
+  process.env.SHARED_LECTURE_USERS = trial;
+  for (const id of [trial, other]) {
+    db.prepare("INSERT INTO users (id,email,created_at,last_login_at) VALUES (?, ?, datetime('now'),datetime('now'))").run(id, id + "@example.test");
+    db.prepare("INSERT INTO user_profiles (user_id, university_id, program_id, onboarded) VALUES (?, 'ru', 'bus-mkt', 1)").run(id);
+  }
+  const app = express();
+  app.use((r, _res, next) => { r.user = { id: String(r.headers["x-test-user"]) } as Express.User; next(); });
+  app.use(createLecturesRouter(db));
+  server = app.listen(0, "127.0.0.1");
+  await new Promise<void>((done) => server.once("listening", done));
+  base = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+});
+afterAll(() => {
+  server?.close(); rmSync(root, { recursive: true, force: true });
+  if (oldList === undefined) delete process.env.SHARED_LECTURE_USERS; else process.env.SHARED_LECTURE_USERS = oldList;
+});
+
+describe("on-demand lecture import", () => {
+  it("turns timestamped paragraphs into cues, hours included", () => {
+    expect(paragraphsToCues("[00:00] a\n\n[00:20] b\n\n[1:00:00] c")).toEqual([
+      { startMs: 0, endMs: 20000, text: "a" }, { startMs: 20000, endMs: 3600000, text: "b" }, { startMs: 3600000, endMs: 3620000, text: "c" }]);
+    expect(() => paragraphsToCues("[00:20] a\n[00:00] b")).toThrow();
+    expect(() => paragraphsToCues("no stamp")).toThrow();
+  });
+
+  it("publishes a course only when every recording is reviewed", () => {
+    session(1); session(2, { reviewed: false }); session(3, { status: "cancelled" });
+    const blocked = readyCourse(root, course);
+    expect("blocked" in blocked && blocked.blocked.join()).toContain("session-02");
+    session(2);
+    writeFileSync(join(root, course, "2569/2/session-02/transcript-reviewed.txt"), "[00:00] changed after review\n");
+    expect("blocked" in readyCourse(root, course)).toBe(true);
+    session(2);
+    const ready = readyCourse(root, course);
+    expect("lectures" in ready && ready.lectures.map((l) => l.session)).toEqual([1, 2]);
+    if (!("lectures" in ready)) return;
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, recordings: 2 });
+    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, recordings: 2 });
+    expect(db.prepare("SELECT count(*) n FROM course_lectures WHERE course_code=? AND source='ru-ondemand'").get(course)).toEqual({ n: 2 });
+  });
+
+  it("serves the summary and transcript to shared-lecture accounts only, and lists the link to the programme", async () => {
+    const summary = await (await req(`/lectures/summaries/${course}/1`)).json();
+    expect(summary).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
+    const transcript = await (await req(`/lectures/transcripts/${course}/2`)).json();
+    expect(JSON.stringify(transcript)).toContain("การตลาดคือ");
+    expect((await req(`/lectures/summaries/${course}/1`, other)).status).toBe(404);
+    const list = await (await req("/lectures", other)).json() as { courses: { code: string; lectures: { url: string }[] }[] };
+    expect(list.courses.find((c) => c.code === course)?.lectures.map((l) => l.url)).toEqual([url(1), url(2)]);
+  });
+});
