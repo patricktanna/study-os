@@ -20,7 +20,7 @@ describe("LINE-first support", () => {
     for (const lang of ["th", "en"] as const) {
       const html = supportContactHtml(lang);
       const links = [...html.matchAll(/<a\b[^>]*href="https:\/\/line\.me\/[^>]+>/g)];
-      expect(links).toHaveLength(5);
+      expect(links).toHaveLength(3);
       for (const [a] of links) { expect(a).toContain('target="_blank"'); expect(a).toContain('rel="noopener noreferrer"'); }
       expect(html.indexOf("https://line.me/")).toBeLessThan(html.indexOf("mailto:support@termtrail.com"));
       expect(html).not.toContain("termtrail.support@gmail.com");
@@ -34,7 +34,7 @@ describe("LINE-first support", () => {
   it("serves the QR locally and respects deployments beneath a path", () => {
     const html = supportContactHtml("th", "/termtrail");
     expect(html).toContain('src="/termtrail/support/line-qr.png"');
-    expect(html.match(/class="support-line-logo"/g)).toHaveLength(4);
+    expect(html.match(/class="support-line-logo"/g)).toHaveLength(2);
     expect(html).toContain('src="/termtrail/support/line-brand.png"');
     expect(html).toContain('href="/termtrail/support/"');
     expect(supportContactHtml("en", "", false)).not.toContain('href="/support/en/"');
