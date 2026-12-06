@@ -330,10 +330,13 @@ In this order (owner steps of the store launch spec, section 5):
 Icon release check, 6 December 2026: archive and device Release builds succeeded;
 0.1.0 (202612060450) installed on the connected iPhone. All three appearances compiled
 into the asset catalog. The full application suite passed 1,761 tests across 147 files.
-App Store export uses the team's Apple Distribution identity (currently stored in the
-owner's `fangdai-signing` keychain); development signing success alone does not prove
-that keychain is unlocked for a distribution export. Store upload status must be
-verified separately from a local archive or phone installation.
+App Store upload completed in Xcode Organizer on 6 December 2026 for 0.1.0
+(202612060450). The owner made an unlocked Apple Distribution identity available in
+`fangdai-signing-2`; export logs confirm that identity signed the app. No certificate
+was created or revoked by this icon-update workflow. The first command-line attempts
+had stopped because the former `fangdai-signing` keychain was locked. Development
+signing success alone does not prove distribution-key access. Apple processing,
+TestFlight availability and public App Review approval remain separate from upload.
 
 Xcode 27 is the selected toolchain on the development machine since 3 December 2026 (before
 that it was not, so commands set `DEVELOPER_DIR`; the script still does, which is harmless). To compile without signing, which touches nothing on
