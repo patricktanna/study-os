@@ -14,6 +14,7 @@ import TermCoursesPicker, { ChooseCoursesCard, EditCoursesButton } from "../comp
 import Icon from "../components/Icon.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import PastCoursesCard from "../components/PastCoursesCard.tsx";
+import CreditTransfersCard from "../components/CreditTransfersCard.tsx";
 import TermPreview, { FitSummary, RuLink, etRegistrationOver, type ExamWindows } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
 import CurriculumControls, { CurriculumProgress, ProgrammeSettings, curriculumCategory, type CurriculumView } from "../components/CurriculumControls.tsx";
@@ -163,6 +164,7 @@ export default function Trail() {
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
         {data.curriculum && !data.curriculum.cohortSupported && <ChooseCoursesCard onChanged={()=>load()} />}
         {data.curriculum && <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} planningAvailable={false} />}
+        <CreditTransfersCard onChanged={() => { setHistoryRevision(n => n + 1); load(); }} />
         {data.curriculum ? <>
           <CurriculumControls view={data.curriculum} onChanged={() => load()} />
           <ProgrammeSettings showCurriculum={false} onSaved={() => load()} />
@@ -317,6 +319,7 @@ export default function Trail() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
       <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
+      <CreditTransfersCard onChanged={() => { setHistoryRevision(n => n + 1); load(); }} disabled={busy} />
       {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
       {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
 

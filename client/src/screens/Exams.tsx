@@ -1,7 +1,7 @@
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
-import { getJSON, putJSON, type ExamsData, type MyExam } from "../api.ts";
+import { deleteJSON, getJSON, patchJSON, postJSON, putJSON, type ExamsData, type MyExam, type RetakeExam } from "../api.ts";
 import { formatDate, timeRange } from "../format.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
@@ -105,6 +105,246 @@ function OwnDate({ exam, onSaved }: { exam: MyExam; onSaved: (all: MyExam[]) => 
     </div>
   ) : (
     <button onClick={() => setEditing(true)} className="mt-1 text-sm tap-area" style={{ color: "var(--accent-text)" }}>+ {t("exams.ownAdd")}</button>
+  );
+}
+
+/** Dedicated retake-exam tracker (สอบซ่อม), kept separate from regular final exam dates. */
+function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onChanged: () => void }) {
+  const { lang } = useT();
+  const [adding, setAdding] = useState(false);
+  const [courseCode, setCourseCode] = useState("");
+  const [originalTerm, setOriginalTerm] = useState("1/69");
+  const [retakeCycle, setRetakeCycle] = useState("ซ่อม 1/69");
+  const [examDate, setExamDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [seat, setSeat] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editDate, setEditDate] = useState("");
+  const [editStart, setEditStart] = useState("");
+  const [editEnd, setEditEnd] = useState("");
+  const [editSeat, setEditSeat] = useState("");
+  const [gradeInput, setGradeInput] = useState<Record<number, string>>({});
+
+  async function addRetake(e: React.FormEvent) {
+    e.preventDefault();
+    if (!courseCode.trim() || !originalTerm.trim() || !retakeCycle.trim()) return;
+    setBusy(true); setErr(null);
+    try {
+      await postJSON("/api/retake-exams", {
+        course_code: courseCode.trim().toUpperCase(),
+        original_term_id: originalTerm.trim(),
+        retake_cycle: retakeCycle.trim(),
+        exam_date: examDate || null,
+        start_time: examDate && startTime ? startTime : null,
+        end_time: examDate && endTime ? endTime : null,
+        seat: seat.trim() || null,
+      });
+      setCourseCode(""); setExamDate(""); setStartTime(""); setEndTime(""); setSeat("");
+      setAdding(false);
+      onChanged();
+    } catch (e2: unknown) {
+      const msg = (e2 as { error?: string })?.error;
+      setErr(msg ?? (lang === "th" ? "บันทึกการสอบซ่อมไม่สำเร็จ" : "Could not save retake exam"));
+    } finally { setBusy(false); }
+  }
+
+  async function saveEdit(r: RetakeExam) {
+    setBusy(true); setErr(null);
+    try {
+      await patchJSON(`/api/retake-exams/${r.id}`, {
+        exam_date: editDate || null,
+        start_time: editDate && editStart ? editStart : null,
+        end_time: editDate && editEnd ? editEnd : null,
+        seat: editSeat.trim() || null,
+      });
+      setEditingId(null);
+      onChanged();
+    } catch { setErr(lang === "th" ? "แก้ไขวันสอบซ่อมไม่สำเร็จ" : "Could not update retake exam"); }
+    finally { setBusy(false); }
+  }
+
+  async function markStatus(r: RetakeExam, status: "PENDING" | "PASSED" | "FAILED") {
+    setBusy(true); setErr(null);
+    try {
+      const grade = status === "PASSED" ? (gradeInput[r.id]?.trim().toUpperCase() || null) : null;
+      await patchJSON(`/api/retake-exams/${r.id}`, { status, ...(status === "PASSED" ? { grade } : {}) });
+      onChanged();
+    } catch { setErr(lang === "th" ? "อัปเดตผลสอบซ่อมไม่สำเร็จ" : "Could not update retake outcome"); }
+    finally { setBusy(false); }
+  }
+
+  async function remove(id: number) {
+    setBusy(true); setErr(null);
+    try {
+      await deleteJSON(`/api/retake-exams/${id}`);
+      onChanged();
+    } catch { setErr(lang === "th" ? "ลบรายการสอบซ่อมไม่สำเร็จ" : "Could not delete retake exam"); }
+    finally { setBusy(false); }
+  }
+
+  const statusLabel = (s: RetakeExam["status"]) =>
+    s === "PASSED" ? (lang === "th" ? "ผ่านแล้ว" : "Passed")
+      : s === "FAILED" ? (lang === "th" ? "ไม่ผ่าน" : "Not passed")
+      : (lang === "th" ? "รอสอบ / รอผล" : "Pending");
+
+  return (
+    <section className="space-y-2 pt-2">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          {lang === "th" ? "สอบซ่อม" : "Retake exams"}
+        </h2>
+        <button type="button" onClick={() => { setAdding((v) => !v); setErr(null); }}
+          className="rounded-lg border px-3 min-h-10 text-xs font-medium"
+          style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
+          {adding ? (lang === "th" ? "ปิดฟอร์ม" : "Close") : (lang === "th" ? "+ เพิ่มวิชาสอบซ่อม" : "+ Add retake")}
+        </button>
+      </div>
+      <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+        {lang === "th"
+          ? "ตารางสอบซ่อมแยกจากวันสอบไล่ปกติ ตรวจสอบวันสอบซ่อมจากประกาศของมหาวิทยาลัยแล้วบันทึกไว้ที่นี่ เพื่อแจ้งเตือนและเช็กเวลาชนโดยไม่ทับตารางสอบไล่ปกติ"
+          : "Retake exams follow a separate schedule from regular finals. Check RU's retake timetable and record your confirmed date here for countdowns, clash checks and reminders."}
+        {" "}
+        <RuLink href="https://www.ru.ac.th/RuCalendar/site/">{lang === "th" ? "ปฏิทินการศึกษา ม.รามฯ" : "RU calendar"}</RuLink>
+      </p>
+
+      {err && <p className="text-xs" style={{ color: "var(--danger)" }}>{err}</p>}
+
+      {adding && (
+        <Card>
+          <form onSubmit={addRetake} className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th" ? "รหัสวิชา (เช่น LAW1101)" : "Course code"}
+                <input required value={courseCode} onChange={(e) => setCourseCode(e.target.value)} maxLength={16} placeholder="LAW1101"
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10 uppercase" style={fieldStyle} />
+              </label>
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th" ? "ภาคเรียนเดิม (เช่น 1/69)" : "Original term (e.g. 1/69)"}
+                <input required value={originalTerm} onChange={(e) => setOriginalTerm(e.target.value)} maxLength={8} placeholder="1/69"
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+              </label>
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th" ? "รอบสอบซ่อม" : "Retake cycle"}
+                <input required value={retakeCycle} onChange={(e) => setRetakeCycle(e.target.value)} maxLength={40} placeholder={lang === "th" ? "ซ่อม 1/69" : "Retake 1/69"}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+              </label>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th" ? "วันสอบซ่อม (ถ้าประกาศแล้ว)" : "Confirmed date (optional)"}
+                <input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+              </label>
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th" ? "เริ่มสอบ" : "Start"}
+                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+              </label>
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th" ? "สิ้นสุด" : "End"}
+                <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+              </label>
+            </div>
+            <label className="block text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {lang === "th" ? "ห้องและที่นั่งสอบ (ไม่บังคับ)" : "Room & seat (optional)"}
+              <input value={seat} onChange={(e) => setSeat(e.target.value)} maxLength={80} placeholder={lang === "th" ? "เช่น VPB 401 แถว 3 เลขที่ 12" : "e.g. VPB 401 seat 12"}
+                className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+            </label>
+            <div className="flex gap-2">
+              <button type="submit" disabled={busy} className="px-4 rounded-lg text-sm min-h-10 disabled:opacity-50"
+                style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+                {lang === "th" ? "บันทึกวิชาสอบซ่อม" : "Save retake"}
+              </button>
+              <button type="button" onClick={() => setAdding(false)} className="px-3 text-sm min-h-10" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th" ? "ยกเลิก" : "Cancel"}
+              </button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {retakes.length > 0 && (
+        <ul className="wide-grid space-y-2">
+          {retakes.map((r) => (
+            <Card key={r.id}>
+              <div className="flex justify-between items-start gap-2">
+                <div>
+                  <CourseTitle code={r.course_code} name_th={r.name_th} name_en={r.name_en} className="font-medium text-sm" kind="exam" />
+                  <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                    {lang === "th" ? `รอบ ${r.retake_cycle} · วิชาจากภาคเรียน ${r.original_term_id}` : `Cycle ${r.retake_cycle} · from term ${r.original_term_id}`}
+                    {r.exam_date ? ` · ${formatDate(r.exam_date, lang)}` : ` · ${lang === "th" ? "ยังไม่ระบุวันสอบ" : "Date not set yet"}`}
+                    {r.start_time && r.end_time ? ` ${timeRange(r.start_time, r.end_time)}` : ""}
+                  </div>
+                  {r.seat && <div className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "ห้อง/ที่นั่ง" : "Room/seat"}: {r.seat}</div>}
+                </div>
+                <span className="text-xs font-semibold px-2 py-1 rounded-lg whitespace-nowrap"
+                  style={{
+                    backgroundColor: r.status === "PASSED" ? "var(--success-bg)" : r.status === "FAILED" ? "var(--danger-bg)" : "var(--bg-base)",
+                    color: r.status === "PASSED" ? "var(--success)" : r.status === "FAILED" ? "var(--danger)" : "var(--accent-text)",
+                  }}>
+                  {statusLabel(r.status)}{r.status === "PASSED" && r.grade ? ` (${r.grade})` : ""}
+                  {r.status === "PENDING" && r.daysLeft !== null && r.daysLeft >= 0 ? ` · ${r.daysLeft === 0 ? (lang === "th" ? "วันนี้" : "Today") : (lang === "th" ? `อีก ${r.daysLeft} วัน` : `in ${r.daysLeft}d`)}` : ""}
+                </span>
+              </div>
+
+              {editingId === r.id ? (
+                <div className="mt-2 space-y-2">
+                  <div className="grid grid-cols-3 gap-2">
+                    <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} className="rounded-lg border px-2 text-xs min-h-9" style={fieldStyle} />
+                    <input type="time" value={editStart} onChange={(e) => setEditStart(e.target.value)} className="rounded-lg border px-2 text-xs min-h-9" style={fieldStyle} />
+                    <input type="time" value={editEnd} onChange={(e) => setEditEnd(e.target.value)} className="rounded-lg border px-2 text-xs min-h-9" style={fieldStyle} />
+                  </div>
+                  <input value={editSeat} onChange={(e) => setEditSeat(e.target.value)} maxLength={80} placeholder={lang === "th" ? "ห้อง/ที่นั่งสอบ" : "Room/seat"}
+                    className="w-full rounded-lg border px-2 text-xs min-h-9" style={fieldStyle} />
+                  <div className="flex gap-2">
+                    <button type="button" disabled={busy} onClick={() => saveEdit(r)} className="px-3 rounded-lg text-xs min-h-9" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+                      {lang === "th" ? "บันทึก" : "Save"}
+                    </button>
+                    <button type="button" onClick={() => setEditingId(null)} className="px-2 text-xs min-h-9" style={{ color: "var(--text-tertiary)" }}>
+                      {lang === "th" ? "ยกเลิก" : "Cancel"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  <button type="button" onClick={() => { setEditingId(r.id); setEditDate(r.exam_date ?? ""); setEditStart(r.start_time ?? ""); setEditEnd(r.end_time ?? ""); setEditSeat(r.seat ?? ""); }}
+                    className="tap-area" style={{ color: "var(--accent-text)" }}>
+                    {lang === "th" ? "แก้วันสอบ/ที่นั่ง" : "Edit date/seat"}
+                  </button>
+                  {r.status !== "PASSED" && (
+                    <span className="inline-flex items-center gap-1">
+                      <input value={gradeInput[r.id] ?? ""} onChange={(e) => setGradeInput((m) => ({ ...m, [r.id]: e.target.value }))}
+                        placeholder={lang === "th" ? "เกรด (ถ้ามี)" : "Grade"} maxLength={4}
+                        className="w-20 rounded border px-1.5 py-0.5 text-xs" style={fieldStyle} />
+                      <button type="button" disabled={busy} onClick={() => markStatus(r, "PASSED")} className="tap-area font-medium" style={{ color: "var(--success)" }}>
+                        {lang === "th" ? "สอบผ่าน" : "Mark passed"}
+                      </button>
+                    </span>
+                  )}
+                  {r.status !== "FAILED" && (
+                    <button type="button" disabled={busy} onClick={() => markStatus(r, "FAILED")} className="tap-area" style={{ color: "var(--danger)" }}>
+                      {lang === "th" ? "ไม่ผ่าน" : "Not passed"}
+                    </button>
+                  )}
+                  {r.status !== "PENDING" && (
+                    <button type="button" disabled={busy} onClick={() => markStatus(r, "PENDING")} className="tap-area" style={{ color: "var(--text-secondary)" }}>
+                      {lang === "th" ? "ตั้งเป็นรอผล" : "Set pending"}
+                    </button>
+                  )}
+                  <button type="button" disabled={busy} onClick={() => remove(r.id)} className="tap-area ml-auto" style={{ color: "var(--text-tertiary)" }}>
+                    {lang === "th" ? "ลบ" : "Delete"}
+                  </button>
+                </div>
+              )}
+            </Card>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -218,6 +458,7 @@ export default function Exams() {
           </ul>
         </section>
       )}
+      <RetakeExamsSection retakes={data.retakes ?? []} onChanged={() => setAttempt((n) => n + 1)} />
     </div>
   );
 }

@@ -46,6 +46,8 @@ import { createTrailRouter } from "./trailRoutes.js";
 import { createProfileCatalogRouter } from "./profileCatalog.js";
 import { createCurriculumRouter } from "./curriculum/routes.js";
 import { createMyExamsRouter } from "./myExams.js";
+import { createRetakeExamsRouter } from "./retakeExams.js";
+import { createCreditTransfersRouter } from "./creditTransfers.js";
 import { createEtestingRouter } from "./etestingBookings.js";
 import { createCalendarFeedRouter, serveFeed } from "./calendarFeed.js";
 import { createAccountResetRouter } from "./accountReset.js";
@@ -211,6 +213,8 @@ app.use("/api", createTrailRouter(db));
 app.use("/api", createEtestingRouter(db));
 app.use("/api", createCalendarFeedRouter(db));
 app.use("/api", createMyExamsRouter(db));
+app.use("/api", createRetakeExamsRouter(db));
+app.use("/api", createCreditTransfersRouter(db));
 // Settings → Reset account: everything she made or chose, gone; her sign-in stays (accountReset.ts).
 app.use("/api", createAccountResetRouter(db));
 // Settings → Delete account: the account and everything of hers, gone; signed out everywhere (accountDelete.ts).

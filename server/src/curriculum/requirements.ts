@@ -135,7 +135,7 @@ export function resolveRequirements(programme: CurriculumProgram, track: Curricu
   out.rules = out.rules.filter(rule => ruleAppliesToRequirements(rule, out));
   return out;
 }
-export type RequirementProgress = { id: string; name_th: string; name_en: string; category: string; required: number; earned: number; allocatedCredits: number; codes: string[]; missingCodes: string[]; complete: boolean; remainingCourses: number; allowed: string[] };
+export type RequirementProgress = { id: string; name_th: string; name_en: string; category: string; required: number; earned: number; allocatedCredits: number; exemptCredits?: number; codes: string[]; missingCodes: string[]; complete: boolean; remainingCourses: number; allowed: string[] };
 type AllocationMetadata = { courses: Map<string, CourseDefinition>; regionalCodes?: Set<string>; eligibility: Map<string,string[]>; ordered: Requirement[]; scarcity: Map<string,number> };
 // A plan reuses the same immutable requirements/catalogue for every tentative course.
 // Only catalogue-derived metadata is cached; passed courses and allocations are always recomputed.
@@ -151,8 +151,8 @@ function metadataFor(resolved: Resolved, courses: Map<string,CourseDefinition>, 
   const result={courses,regionalCodes,eligibility,ordered,scarcity};allocationMetadata.set(resolved,result);return result;
 }
 
-/** Each passed course is consumed once. Compulsory and narrow pools take priority over free electives. */
-export function allocate(resolved: Resolved, done: Set<string>, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>): { groups: RequirementProgress[]; used: Set<string>; unallocated: string[]; complete: boolean; credits: number; remaining: number } {
+/** Each passed course is consumed once. Compulsory and narrow pools take priority over free electives. Category-level credit exemptions apply to remaining unfilled credits in that category without fabricating prerequisite course passes. */
+export function allocate(resolved: Resolved, done: Set<string>, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>, exemptions?: Record<string, number>): { groups: RequirementProgress[]; used: Set<string>; unallocated: string[]; complete: boolean; credits: number; remaining: number } {
   const {eligibility,ordered,scarcity}=metadataFor(resolved,courses,regionalCodes);
   const assignments: string[][] = ordered.map(() => []);
   const owner = new Map<string, number>();
@@ -216,12 +216,26 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
     repair(i,ordered[i].credits,ordered[i].minCourses ?? 0,new Set(),new Set());
   }
   const used = new Set(owner.keys());
+  const remainingExemption = new Map<string, number>(Object.entries(exemptions ?? {}).filter(([, cr]) => cr > 0));
   const groups: RequirementProgress[] = ordered.map((r,i) => {
-    const picked=assignments[i], earned=assignedCredits(i);
+    const picked=assignments[i], courseEarned=assignedCredits(i);
     const missingCodes = r.kind === 'required' ? (r.codes ?? []).filter(c => !picked.includes(c)) : [];
-    const complete = r.kind === 'required' ? missingCodes.length === 0 : earned >= r.credits && picked.length >= (r.minCourses ?? 0);
-    return { id:r.id,name_th:r.name_th,name_en:r.name_en,category:r.category,required:r.credits,earned:Math.min(earned,r.credits),allocatedCredits:earned,codes:picked,missingCodes,complete,remainingCourses:Math.max(0,(r.minCourses??0)-picked.length),allowed:eligibility.get(r.id)! };
+    const baseEarned = Math.min(courseEarned, r.credits);
+    const availExempt = remainingExemption.get(r.category) ?? 0;
+    const exemptUsed = availExempt > 0 && baseEarned < r.credits ? Math.min(availExempt, r.credits - baseEarned) : 0;
+    if (exemptUsed > 0) remainingExemption.set(r.category, availExempt - exemptUsed);
+    const earned = baseEarned + exemptUsed;
+    const complete = r.kind === 'required'
+      ? (missingCodes.length === 0 || (exemptUsed > 0 && earned >= r.credits))
+      : earned >= r.credits && (exemptUsed > 0 || picked.length >= (r.minCourses ?? 0));
+    const remainingCourses = complete ? 0 : Math.max(0, (r.minCourses ?? 0) - picked.length);
+    return { id:r.id,name_th:r.name_th,name_en:r.name_en,category:r.category,required:r.credits,earned,allocatedCredits:courseEarned,...(exemptUsed > 0 ? { exemptCredits: exemptUsed } : {}),codes:picked,missingCodes:complete ? [] : missingCodes,complete,remainingCourses,allowed:eligibility.get(r.id)! };
   });
-  for (const r of resolved.pending) groups.push({ id: r.id, name_th: r.name_th, name_en: r.name_en, category: r.category, required: r.credits, earned: 0, allocatedCredits: 0, codes: [], missingCodes: [], complete: false, remainingCourses: r.minCourses ?? 0, allowed: [] });
+  for (const r of resolved.pending) {
+    const availExempt = remainingExemption.get(r.category) ?? 0;
+    const exemptUsed = availExempt > 0 && r.credits > 0 ? Math.min(availExempt, r.credits) : 0;
+    if (exemptUsed > 0) remainingExemption.set(r.category, availExempt - exemptUsed);
+    groups.push({ id: r.id, name_th: r.name_th, name_en: r.name_en, category: r.category, required: r.credits, earned: exemptUsed, allocatedCredits: 0, ...(exemptUsed > 0 ? { exemptCredits: exemptUsed } : {}), codes: [], missingCodes: [], complete: exemptUsed >= r.credits && r.credits > 0, remainingCourses: exemptUsed >= r.credits ? 0 : (r.minCourses ?? 0), allowed: [] });
+  }
   return { groups, used, unallocated: [...done].filter(c => !used.has(c)), complete: groups.every(g => g.complete), credits: groups.reduce((n, g) => n + g.earned, 0), remaining: groups.reduce((n, g) => n + Math.max(0, g.required - g.earned), 0) };
 }

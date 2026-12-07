@@ -247,7 +247,7 @@ export default function Today() {
               <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
                 {formatDate(data.nextExam.date, lang)}
                 {data.nextExam.start && data.nextExam.end ? ` · ${timeRange(data.nextExam.start, data.nextExam.end)}` : ""}
-                {data.nextExam.kind === "etesting" ? ` · ${t("today.examEtesting")}` : data.nextExam.kind === "own" ? ` · ${t("today.examOwn")}` : ""}
+                {data.nextExam.kind === "etesting" ? ` · ${t("today.examEtesting")}` : data.nextExam.kind === "own" ? ` · ${t("today.examOwn")}` : data.nextExam.kind === "retake" ? ` · ${lang === "th" ? "สอบซ่อม" : "Retake exam"}` : ""}
               </div>
               {data.nextExam.seat && <div className="text-xs" style={{ color: "var(--text-secondary)" }}>{t("exam.seat")}: {data.nextExam.seat}</div>}
             </div>

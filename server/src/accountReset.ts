@@ -68,6 +68,9 @@ export const STEPS: readonly string[] = [
   "DELETE FROM reminder_sources WHERE user_id = ?",
   "DELETE FROM reminders WHERE user_id = ?",
   "DELETE FROM my_exams WHERE user_id = ?",
+  "DELETE FROM retake_exams WHERE user_id = ?",
+  "DELETE FROM credit_transfers WHERE user_id = ?",
+  "DELETE FROM credit_exemptions WHERE user_id = ?",
   "DELETE FROM etesting_bookings WHERE user_id = ?",
   "DELETE FROM push_subscriptions WHERE user_id = ?",
   // Her plan and her choices: the courses on her trail, settings, profile (onboarding), notifications.

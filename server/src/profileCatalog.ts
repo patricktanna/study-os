@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { entryYearOf } from "./trailRoutes.js";
-import { campusOf, curriculumSupport, offeringTable, programmeDefinition, profileEntryYear, courseOverridesForUser } from "./curriculum/service.js";
+import { campusOf, curriculumSupport, isPendingVerificationProgramme, offeringTable, programmeDefinition, profileEntryYear, courseOverridesForUser } from "./curriculum/service.js";
 import { getSetting } from "./api.js";
 import { parseTerm } from "./trail.js";
 import { testingDays } from "./etestingBookings.js";
@@ -27,7 +27,8 @@ type Program = { id: string; faculty_id: string; campus: Campus };
 export function entryYearChoices(db: DB) {
   const currentTerm = getSetting(db, "current_term_id", "2/69");
   const currentYear = 2500 + parseTerm(currentTerm).year;
-  return { years: Array.from({ length: 5 }, (_, i) => currentYear - i), currentTerm };
+  // RU allows up to 8 academic years for an undergraduate degree (e.g. 2562–2569 in 2/69).
+  return { years: Array.from({ length: 8 }, (_, i) => currentYear - i), currentTerm };
 }
 
 /** Published catalogues and profile choices; saving a programme never rewrites study records. */
@@ -98,9 +99,10 @@ export function createProfileCatalogRouter(db: DB): Router {
     const schedule = raw ? { ...raw, campus, exam_start: dates[0] ?? null, exam_end: dates.at(-1) ?? null,
       exam_dates: dates, ...(campus === "regional" ? { central_closed: "[]" } : {}) } : null;
     const versioned = programId ? programmeDefinition(db, programId) : null;
+    const pendingProgramme = programId ? isPendingVerificationProgramme(db, programId) : false;
     // Other-faculty minor/free courses are legitimate candidates. Offering availability comes
     // from the selected campus; actual registration is checked by the registration endpoint.
-    const courses = versioned || campus === "regional"
+    const courses = versioned || pendingProgramme || campus === "regional"
       ? db.prepare(`SELECT ec.course_code, ec.fee_central, ec.fee_regional, ec.has_essay,
           c.name_th, COALESCE(c.name_en, o.name_en) AS name_en, COALESCE(c.credits, o.credits) AS credits
         FROM etesting_courses ec JOIN ${offeringTable(campus)} o ON o.term_id = ec.term_id AND o.course_code = ec.course_code

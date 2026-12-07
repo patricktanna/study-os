@@ -49,16 +49,16 @@ const put = async(body:unknown) => fetch(base+"/api/profile",{method:"PUT",heade
 const stored = () => db.prepare("SELECT * FROM user_profiles WHERE user_id=?").get(userId) as any;
 
 describe("published campus catalogues",()=>{
-  it("derives the five entry years from the configured academic term, including summer",async()=>{
+  it("derives the eight entry years from the configured academic term, including summer (IDs 62–69 in 2/69)",async()=>{
     freshUser();
-    expect(await get("/api/catalog/entry-years")).toEqual({years:[2569,2568,2567,2566,2565],currentTerm:"2/69"});
+    expect(await get("/api/catalog/entry-years")).toEqual({years:[2569,2568,2567,2566,2565,2564,2563,2562],currentTerm:"2/69"});
     try {
       db.prepare("UPDATE settings SET value='S/69' WHERE key='current_term_id'").run();
-      expect(await get("/api/catalog/entry-years")).toEqual({years:[2569,2568,2567,2566,2565],currentTerm:"S/69"});
+      expect(await get("/api/catalog/entry-years")).toEqual({years:[2569,2568,2567,2566,2565,2564,2563,2562],currentTerm:"S/69"});
       db.prepare("UPDATE settings SET value='1/70' WHERE key='current_term_id'").run();
-      expect(await get("/api/catalog/entry-years")).toEqual({years:[2570,2569,2568,2567,2566],currentTerm:"1/70"});
+      expect(await get("/api/catalog/entry-years")).toEqual({years:[2570,2569,2568,2567,2566,2565,2564,2563],currentTerm:"1/70"});
       expect((await put({entry_year:"2570"})).status).toBe(200);
-      expect((await put({entry_year:"2565"})).status).toBe(400);
+      expect((await put({entry_year:"2562"})).status).toBe(400);
     } finally { db.prepare("UPDATE settings SET value='2/69' WHERE key='current_term_id'").run(); }
   });
   it("filters faculties/programmes by campus and faculty while exposing cohort metadata",async()=>{
@@ -138,17 +138,17 @@ describe("programme profile changes",()=>{
   it("rejects invalid/out-of-window years, campus/faculty mismatches and unknown programmes without changing the profile",async()=>{
     freshUser();const before=stored();
     for(const body of [
-      {program_id:centralId,entry_year:"2564"}, {program_id:centralId,entry_year:"2570"},
+      {program_id:centralId,entry_year:"2561"}, {program_id:centralId,entry_year:"2570"},
       {program_id:centralId,entry_year:""}, {finish_onboarding:"false"},
       {program_id:centralId,entry_year:"2569",campus:"regional"},
       {program_id:centralId,entry_year:"2569",faculty_id:"fac-bus"},
       {program_id:"unpublished-programme",entry_year:"2569"}, {program_id:centralId,entry_year:"bad"},
     ]) { expect((await put(body)).status).toBe(400);expect(stored()).toEqual(before); }
   });
-  it("accepts all five entry years without claiming an unverified curriculum applies",async()=>{
+  it("accepts all eight entry years (IDs 62–69) without claiming an unverified curriculum applies",async()=>{
     freshUser();
     db.prepare("INSERT INTO passed_courses(user_id,course_code,grade) VALUES(?,'ACC1101','A')").run(userId);
-    for(const year of [2565,2566,2567,2568,2569]) {
+    for(const year of [2562,2563,2564,2565,2566,2567,2568,2569]) {
       const response=await put({program_id:centralId,entry_year:String(year)});
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({ok:true,curriculum_support:{status:year===2569?"verified":"unsupported_cohort",entryYear:year,entryFrom:2569,entryTo:2569}});
@@ -175,12 +175,12 @@ describe("programme profile changes",()=>{
     expect(stored().onboarded).toBe(1);
   });
   it("preserves an existing older year but does not accept a different older year",async()=>{
-    freshUser();db.prepare("UPDATE user_profiles SET entry_year='64' WHERE user_id=?").run(userId);
-    expect((await put({program_id:centralId,entry_year:"2564"})).status).toBe(200);
+    freshUser();db.prepare("UPDATE user_profiles SET entry_year='61' WHERE user_id=?").run(userId);
+    expect((await put({program_id:centralId,entry_year:"2561"})).status).toBe(200);
     expect((await put({entry_term:"2"})).status).toBe(200);
-    expect(stored()).toMatchObject({entry_year:"64",entry_term:"2"});
+    expect(stored()).toMatchObject({entry_year:"61",entry_term:"2"});
     const before=stored();
-    expect((await put({entry_year:"2563"})).status).toBe(400);
+    expect((await put({entry_year:"2560"})).status).toBe(400);
     expect(stored()).toEqual(before);
   });
   it("stops serving a previous RU curriculum and implicit course catalogue after changing university",async()=>{

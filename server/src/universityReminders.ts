@@ -12,6 +12,7 @@
  */
 import type { DB } from "./db.js";
 import { myExams } from "./myExams.js";
+import { pendingDatedRetakes } from "./retakeExams.js";
 import { APP_NAME } from "./brand.js";
 
 type Lang = "th" | "en";
@@ -147,6 +148,18 @@ export function examReminders(db: DB, userId: string, today: string): University
         note: { th: `${day(e.own.date, "th")}${time}${time ? " น." : ""} (วันที่คุณบันทึก) · ${seat.th}`, en: `${day(e.own.date, "en")}${time} (the date you entered) · ${seat.en}` },
       });
     }
+  }
+  for (const r of pendingDatedRetakes(db, userId, today)) {
+    const time = r.start_time && r.end_time ? ` ${r.start_time}–${r.end_time}` : "";
+    const seat: Text = r.seat ? { th: `ห้องและที่นั่ง: ${r.seat}`, en: `room and seat: ${r.seat}` } : where;
+    out.push({
+      key: `retake:${r.id}:${r.exam_date}`, date: addDays(r.exam_date, -1), time: EVE,
+      title: { th: `พรุ่งนี้สอบซ่อม ${r.course_code}`, en: `Retake exam tomorrow: ${r.course_code}` },
+      note: {
+        th: `${day(r.exam_date, "th")}${time}${time ? " น." : ""} (สอบซ่อมรอบ ${r.retake_cycle} จากเทอม ${r.original_term_id}) · ${seat.th}`,
+        en: `${day(r.exam_date, "en")}${time} (retake cycle ${r.retake_cycle}, original term ${r.original_term_id}) · ${seat.en}`,
+      },
+    });
   }
   const finals = exams.filter((e) => e.final).sort((a, b) => a.final!.date.localeCompare(b.final!.date) || a.final!.start.localeCompare(b.final!.start));
   if (finals.length > 0) {

@@ -64,29 +64,57 @@ describe("on-demand lecture import", () => {
     expect(() => paragraphsToCues("no stamp")).toThrow();
   });
 
-  it("publishes a course only when every recording is reviewed", () => {
+  it("publishes ready recordings individually while withholding pending/invalid ones, and supports later idempotent additions preserving student edits", () => {
     session(1); session(2, { reviewed: false }); session(3, { status: "cancelled" });
-    const blocked = readyCourse(root, course);
-    expect("blocked" in blocked && blocked.blocked.join()).toContain("session-02");
+    // Partial mode (default): session 1 is ready; session 2 is withheld; session 3 is cancelled.
+    const partial = readyCourse(root, course);
+    expect(partial.lectures.map((l) => l.session)).toEqual([1]);
+    expect(partial.blocked.join()).toContain("session-02");
+    expect(partial.totalAvailable).toBe(2);
+
+    // Whole-course mode still blocks when any recording is unreviewed.
+    const wholeBlocked = readyCourse(root, course, "central", { partial: false });
+    expect(wholeBlocked.lectures).toEqual([]);
+    expect(wholeBlocked.blocked.join()).toContain("session-02");
+
+    // Import partial release (session 1 only) and record a student edit on session 1.
+    expect(importOnDemandCourse(db, partial.lectures)).toEqual({ course, campus: "central", recordings: 1, numbering: "plain" });
+    const l1 = db.prepare("SELECT id FROM course_lectures WHERE course_code=? AND session_no=1 AND source='ru-ondemand'").get(course) as { id: number };
+    db.prepare("INSERT INTO student_lecture_summaries (user_id, lecture_id, summary_md) VALUES (?, ?, ?)").run(trial, l1.id, "โน้ตส่วนตัวของฉัน");
+
+    // Tampered transcript after review is still withheld even in partial mode.
     session(2);
     writeFileSync(join(root, course, "2569/2/session-02/transcript-reviewed.txt"), "[00:00] changed after review\n");
-    expect("blocked" in readyCourse(root, course)).toBe(true);
+    const tampered = readyCourse(root, course);
+    expect(tampered.lectures.map((l) => l.session)).toEqual([1]);
+    expect(tampered.blocked.join()).toContain("session-02");
+
+    // Decode repair pending marker also withholds the session.
     session(2);
+    writeFileSync(join(root, course, "2569/2/session-02/needs-decode-repair.json"), "{}");
+    const repairPending = readyCourse(root, course);
+    expect(repairPending.lectures.map((l) => l.session)).toEqual([1]);
+    expect(repairPending.blocked.join()).toContain("decode repair pending");
+    rmSync(join(root, course, "2569/2/session-02/needs-decode-repair.json"));
+
     // Older review records name the hash reviewed_draft_sha256 and the time reviewed_unix.
     const old = join(root, course, "2569/2/session-01/summary-review.json");
     const r = JSON.parse(readFileSync(old, "utf8"));
     writeFileSync(old, JSON.stringify({ status: r.status, transcript_sha256: r.transcript_sha256, reviewed_draft_sha256: r.reviewed_sha256, reviewed_unix: 1796574615 }));
     const ready = readyCourse(root, course);
-    expect("lectures" in ready && ready.lectures.map((l) => l.session)).toEqual([1, 2]);
-    if (!("lectures" in ready)) return;
+    expect(ready.blocked).toEqual([]);
+    expect(ready.lectures.map((l) => l.session)).toEqual([1, 2]);
+    // Later re-import adds session 2 idempotently and preserves student edits on session 1.
     expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2, numbering: "plain" });
     expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "central", recordings: 2, numbering: "plain" });
     expect(db.prepare("SELECT count(*) n FROM course_lectures WHERE course_code=? AND source='ru-ondemand'").get(course)).toEqual({ n: 2 });
+    expect(db.prepare("SELECT summary_md FROM student_lecture_summaries WHERE user_id=? AND lecture_id=?").get(trial, l1.id)).toEqual({ summary_md: "โน้ตส่วนตัวของฉัน" });
   });
 
   it("serves the summary and transcript to shared-lecture accounts only, and lists the link to the programme", async () => {
     const summary = await (await req(`/lectures/summaries/${course}/1`)).json();
-    expect(summary).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
+    expect(summary).toMatchObject({ summary_md: "โน้ตส่วนตัวของฉัน", edited: true });
+    expect((await (await req(`/lectures/summaries/${course}/2`)).json())).toMatchObject({ summary_md: "สรุป 2 [00:20]", edited: false });
     const transcript = await (await req(`/lectures/transcripts/${course}/2`)).json();
     expect(JSON.stringify(transcript)).toContain("การตลาดคือ");
     expect((await req(`/lectures/summaries/${course}/1`, other)).status).toBe(404);
@@ -104,8 +132,8 @@ describe("on-demand lecture import", () => {
     writeFileSync(join(dir, "source.json"), JSON.stringify({ course, session: 1, status: "available", campus: "regional", source_url: regionalUrl }));
     writeFileSync(join(dir, "summary-manifest.json"), JSON.stringify({ source_url: regionalUrl, session: 1, model: "deepseek-flash" }));
     const ready = readyCourse(root, course, "regional");
-    expect("lectures" in ready && ready.lectures.map((l) => [l.session, l.url])).toEqual([[1, regionalUrl]]);
-    if (!("lectures" in ready)) return;
+    expect(ready.blocked).toEqual([]);
+    expect(ready.lectures.map((l) => [l.session, l.url])).toEqual([[1, regionalUrl]]);
     expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course, campus: "regional", recordings: 1, numbering: "plain" });
     const urls = async (user: string) => ((await (await req("/lectures", user)).json()) as { courses: { code: string; lectures: { no: number; url: string }[] }[] })
       .courses.find((c) => c.code === course)?.lectures.map((l) => [l.no, l.url]);
@@ -118,23 +146,34 @@ describe("on-demand lecture import", () => {
     } finally { db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run(); }
   });
 
-  it("numbers this term's recordings from 101 when the course already has older recordings, and by section", async () => {
+  it("keeps section numbering stable (101/201) across partial-course releases of multi-section courses", async () => {
     const older = "ACC1103";
     expect(db.prepare("SELECT count(*) n FROM course_lectures WHERE course_code=? AND source='ru-vod-subtitle'").get(older)).toMatchObject({ n: expect.any(Number) });
-    const make = (offering: string, n: number) => {
+    const make = (offering: string, n: number, readyNow = true) => {
       const dir = join(root, older, "2569/2/central", offering, `session-0${n}`);
       mkdirSync(dir, { recursive: true });
       const u = `https://ondemand.ru.ac.th/lessons/${offering}-${n}/?course_offering_id=${offering}`;
+      writeFileSync(join(dir, "source.json"), JSON.stringify({ course: older, session: n, status: "available", campus: "central", source_url: u, offering_id: offering }));
+      if (!readyNow) return;
       for (const f of ["approval.json", "transcript-reviewed.txt", "summary-draft.md", "summary-review.json"])
         writeFileSync(join(dir, f), readFileSync(join(root, course, "2569/2/session-01", f)));
-      writeFileSync(join(dir, "source.json"), JSON.stringify({ course: older, session: n, status: "available", campus: "central", source_url: u, offering_id: offering }));
       writeFileSync(join(dir, "summary-manifest.json"), JSON.stringify({ source_url: u, session: n, model: "deepseek-flash" }));
     };
-    make("aaa", 1); make("aaa", 2); make("bbb", 1);
-    const ready = readyCourse(root, older);
-    expect("lectures" in ready && ready.lectures.map((l) => [l.section, l.session])).toEqual([[1, 1], [1, 2], [2, 1]]);
-    if (!("lectures" in ready)) return;
-    expect(importOnDemandCourse(db, ready.lectures)).toEqual({ course: older, campus: "central", recordings: 3, numbering: "term" });
+    // Section 1 ("aaa") is still pending; section 2 ("bbb") is ready first.
+    make("aaa", 1, false); make("aaa", 2, false); make("bbb", 1, true);
+    const first = readyCourse(root, older);
+    expect(first.multiSection).toBe(true);
+    expect(first.lectures.map((l) => [l.section, l.session])).toEqual([[2, 1]]);
+    expect(first.blocked.length).toBe(2);
+    expect(importOnDemandCourse(db, first.lectures)).toEqual({ course: older, campus: "central", recordings: 1, numbering: "term" });
+    expect((db.prepare("SELECT session_no FROM course_lectures WHERE course_code=? AND source='ru-ondemand' ORDER BY session_no").all(older) as { session_no: number }[]).map((r) => r.session_no)).toEqual([201]);
+
+    // Later section 1 finishes; 201 stays 201 and section 1 lands at 101, 102.
+    make("aaa", 1, true); make("aaa", 2, true);
+    const second = readyCourse(root, older);
+    expect(second.blocked).toEqual([]);
+    expect(second.lectures.map((l) => [l.section, l.session])).toEqual([[1, 1], [1, 2], [2, 1]]);
+    expect(importOnDemandCourse(db, second.lectures)).toEqual({ course: older, campus: "central", recordings: 3, numbering: "term" });
     const nos = (db.prepare("SELECT session_no FROM course_lectures WHERE course_code=? AND source='ru-ondemand' ORDER BY session_no").all(older) as { session_no: number }[]).map((r) => r.session_no);
     expect(nos).toEqual([101, 102, 201]);
     expect(db.prepare("SELECT shared_transcript_id IS NOT NULL ok FROM course_lectures WHERE course_code=? AND session_no=1 AND source='ru-vod-subtitle'").get(older)).toBeDefined();

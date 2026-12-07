@@ -141,7 +141,7 @@ describe('verified historical regional and Political Science requirements', () =
   it.each([2565,2566,2567,2568,2569])('keeps past courses and regular/summer terms available for every programme entering in%i independently of offering archives', year => {
     const programmes=db.prepare("SELECT id FROM programs WHERE id IN (SELECT program_id FROM curriculum_programs) OR id LIKE 'bus-%' ORDER BY id").all() as {id:string}[];
     const count=(db.prepare('SELECT count(*) n FROM courses').get() as {n:number}).n;
-    const terms=['1/65','2/65','S/65','1/66','2/66','S/66','1/67','2/67','S/67','1/68','2/68','S/68','1/69'];
+    const terms=['1/62','2/62','S/62','1/63','2/63','S/63','1/64','2/64','S/64','1/65','2/65','S/65','1/66','2/66','S/66','1/67','2/67','S/67','1/68','2/68','S/68','1/69'];
     expect(programmes.length).toBeGreaterThan(50);
     for (const {id:programme} of programmes) {
       const id=student(programme,year),initial=courseHistory(db,id);

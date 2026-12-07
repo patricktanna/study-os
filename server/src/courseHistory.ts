@@ -77,7 +77,7 @@ export function courseHistory(db: DB, userId: string) {
   const s = state(db, userId);
   const now = parseTerm(s.currentTerm);
   const terms = new Map<string, { id: string; academicYear: number; term: TermKind }>();
-  for (let year = now.year - 4; year <= now.year; year++) for (const term of ["1", "2", "S"] as const) {
+  for (let year = now.year - 7; year <= now.year; year++) for (const term of ["1", "2", "S"] as const) {
     const id = `${term}/${String(year).padStart(2, "0")}`;
     if (termIndex(id) < termIndex(s.currentTerm)) terms.set(id, { id, academicYear: 2500 + year, term });
   }
@@ -113,15 +113,15 @@ export function saveCourseHistory(db: DB, userId: string, body: unknown) {
     const originals = new Map(s.editable.map(r => [r.course_code, r]));
     const known = new Set((db.prepare("SELECT code FROM courses").all() as { code: string }[]).map(r => r.code));
     const wanted = new Map<string, HistoryEntry>();
-    const floor = (parseTerm(s.currentTerm).year - 4) * 3;
+    const floor = (parseTerm(s.currentTerm).year - 7) * 3;
     for (const entry of entries) {
       if (wanted.has(entry.code)) bad("DUPLICATE_COURSE", "บันทึกแต่ละวิชาได้เพียงครั้งเดียว");
       if (!known.has(entry.code)) bad("UNKNOWN_COURSE", "ไม่พบรหัสวิชานี้ในรายการ");
       if (s.locked.has(entry.code)) bad("PROTECTED_RESULT", "แก้ไขผลของภาคเรียนปัจจุบันในหน้าผลการเรียน");
       if (!before(entry.term_id, s.currentTerm)) bad("NOT_PAST_TERM", "เลือกภาคเรียนที่ผ่านมาแล้ว");
-      // Pre-degree passes within the four-year window are valid student history. Older
-      // saved records remain editable/removable, but cannot become a new old-term claim.
-      if (entry.term_id && termIndex(entry.term_id) < floor && originals.get(entry.code)?.term_id !== entry.term_id) bad("TERM_OUT_OF_RANGE", "เลือกภาคเรียนภายในสี่ปีย้อนหลัง หรือคงภาคเรียนเดิมของวิชานี้");
+      // Pre-degree passes within the 8-year window (matching RU's 8-year study limit) are valid
+      // student history. Older saved records remain editable/removable, but cannot become a new old-term claim.
+      if (entry.term_id && termIndex(entry.term_id) < floor && originals.get(entry.code)?.term_id !== entry.term_id) bad("TERM_OUT_OF_RANGE", "เลือกภาคเรียนภายในแปดปีย้อนหลัง หรือคงภาคเรียนเดิมของวิชานี้");
       wanted.set(entry.code, entry);
     }
     const removeEarlier = (code: string) => {

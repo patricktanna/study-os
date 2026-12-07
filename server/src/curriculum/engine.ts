@@ -16,6 +16,7 @@ export type CurriculumInput = {
   published?: { term: string; offered: string[]; exams: Record<string, string> };
   history: Record<string, string[]>;
   regionalCodes?: string[];
+  exemptions?: Record<string, number>;
 };
 export type Eligibility = { eligible: boolean; reasons: string[]; conditions: string[] };
 export type RuleContext = {
@@ -96,14 +97,14 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   const policy=createStagePolicy(input,resolved,courses);
   const regional = input.regionalCodes?new Set(input.regionalCodes):undefined;
   let completed = new Set([...input.passed,...input.current,...originalItems.keys()]);
-  const allocation = allocate(resolved,completed,courses,regional);
+  const allocation = allocate(resolved,completed,courses,regional,input.exemptions);
   const overfilled = allocation.groups.filter(group=>group.allocatedCredits>group.required&&resolved.leaves.find(leaf=>leaf.id===group.id)?.kind!=='required').flatMap(group=>group.codes);
   const candidates = [...new Set([...original.extraCourses,...overfilled])].filter(code=>!protectedCodes.has(code)&&originalItems.has(code))
     .sort((a,b)=>(courses.get(a)?.credits??0)-(courses.get(b)?.credits??0)||a.localeCompare(b));
   const removable = new Set<string>();
   for(const code of candidates){
     const without=new Set([...completed].filter(c=>c!==code));
-    if(allocate(resolved,without,courses,regional).complete){removable.add(code);completed=without;}
+    if(allocate(resolved,without,courses,regional,input.exemptions).complete){removable.add(code);completed=without;}
   }
   if (!removable.size) return original;
   const retained = new Set([...originalItems.keys(), ...protectedCodes].filter(code => !removable.has(code)));
@@ -138,7 +139,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
     }
     for (const code of concurrent) { passed.add(code);registered.add(code); }
   }
-  if (!allocate(resolved,passed,courses,regional).complete) return original;
+  if (!allocate(resolved,passed,courses,regional,input.exemptions).complete) return original;
   // The restricted catalogue is private to the repair: keep the full published
   // choices and group metadata in the response and in each course's alternatives.
   for (const term of repaired.terms) for (const item of term.items) if (item.code) item.alternatives = originalItems.get(item.code)?.alternatives;
@@ -152,8 +153,8 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const policy=createStagePolicy(input,resolved,courses);
   const freeRank = freeElectiveRank(resolved,courses);
   const passed = new Set(input.passed), current = new Set(input.current.filter(c => !passed.has(c)));
-  const actual = allocate(resolved, passed, courses, regional);
-  const expected = allocate(resolved, new Set([...passed,...current]), courses, regional);
+  const actual = allocate(resolved, passed, courses, regional, input.exemptions);
+  const expected = allocate(resolved, new Set([...passed,...current]), courses, regional, input.exemptions);
   const approvals = new Set(input.approvals);
   const preference = new Set(input.preferences);
   const plan = input.track.plan;
@@ -225,7 +226,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   // whose missingCodes is intentionally empty (there is no one compulsory code).
   const placementBlockers = new Map<string, string[]>();
   for (let n=0;n<48;n++,term=nextTerm(term,input.summers)) {
-    let status = allocate(resolved,done,courses,regional);
+    let status = allocate(resolved,done,courses,regional,input.exemptions);
     if (status.complete) break;
     placementBlockers.clear();
     const kind = parseTerm(term).kind, cap = termCreditLimit(term,max,input.termLimits);
@@ -272,7 +273,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     }
     // Re-evaluate after each selection so a course cannot fill two pools or overfill a capped group.
     for (let loop=0;cap>0&&loop<150;loop++) {
-      status = allocate(resolved,new Set([...done,...chosen]),courses,regional);
+      status = allocate(resolved,new Set([...done,...chosen]),courses,regional,input.exemptions);
       const candidates = status.groups.filter(g => !g.complete).flatMap(g => {
         const source = resolved.leaves.find(r => r.id === g.id);
         const allowed = g.missingCodes.length ? g.missingCodes : g.allowed;
@@ -334,7 +335,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     if(items.length||cap===0)terms.push({term,kind,max:cap,credits:load-initialLoad,items});
     for(const c of chosen){done.add(c);registered.add(c);}
   }
-  let after = allocate(resolved,done,courses,regional);
+  let after = allocate(resolved,done,courses,regional,input.exemptions);
   // A small elective can fill a spare credit in an early term, then become redundant
   // when a later whole course completes the same pool. Remove only automatic
   // suggestions whose absence leaves every later registration valid as planned.
@@ -372,7 +373,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       for (const code of after.unallocated) {
         if (protectedCourses.has(code) || !terms.some(t => t.items.some(i => i.code === code)) || !canRemove(code)) continue;
         const reduced = new Set(done); reduced.delete(code);
-        const allocation = allocate(resolved,reduced,courses,regional);
+        const allocation = allocate(resolved,reduced,courses,regional,input.exemptions);
         if (allocation.groups.some(g => {
           const before = after.groups.find(previous => previous.id === g.id)!;
           return g.earned < before.earned || g.remainingCourses > before.remainingCourses || before.complete && !g.complete;
@@ -431,7 +432,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     if (--replacementBudget < 0) return false;
     const removedSet = new Set(removed), addedSet = new Set(added);
     const nextDone = new Set([...done].filter(c=>!removedSet.has(c)).concat(added));
-    const allocation = allocate(resolved,nextDone,courses,regional);
+    const allocation = allocate(resolved,nextDone,courses,regional,input.exemptions);
     if (!noProgressLost(allocation)) return false;
     const proposed = terms.map(t=>({...t,items:t.items.filter(i=>!i.code||!removedSet.has(i.code)).map(i=>({...i}))}));
     const place = (index: number): boolean => {

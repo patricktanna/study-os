@@ -16,6 +16,7 @@ import { env } from "./env.js";
 import { getSetting, termCourses } from "./api.js";
 import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
+import { pendingDatedRetakes } from "./retakeExams.js";
 import { ETESTING_PERIODS } from "./etestingBookings.js";
 import { EXAM_PERIODS } from "./termSchedule.js";
 import { recordFeedOff } from "./deletionJournal.js";
@@ -115,6 +116,21 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
         : [`DTSTART;VALUE=DATE:${ymd(m.own.date)}`, `DTEND;VALUE=DATE:${ymd(addDays(m.own.date, 1))}`]),
       `SUMMARY:${esc(`${w.own} ${title(m.course_code)}`)}`,
       ...(m.seat ? [`DESCRIPTION:${esc(`${w.seat}: ${m.seat}`)}`] : []),
+    ]);
+  }
+  for (const r of pendingDatedRetakes(db, userId)) {
+    const timed = r.start_time && r.end_time;
+    const retakePrefix = lang === "en" ? "Retake exam" : "สอบซ่อม";
+    const desc = [
+      lang === "en" ? `Retake cycle ${r.retake_cycle} (original term ${r.original_term_id})` : `สอบซ่อมรอบ ${r.retake_cycle} (จากภาคเรียน ${r.original_term_id})`,
+      ...(r.seat ? [`${w.seat}: ${r.seat}`] : []),
+    ].join(" · ");
+    event(`retake-${r.id}-${r.course_code}`, [
+      ...(timed
+        ? [`DTSTART;TZID=Asia/Bangkok:${ymd(r.exam_date)}T${hms(r.start_time!)}`, `DTEND;TZID=Asia/Bangkok:${ymd(r.exam_date)}T${hms(r.end_time!)}`]
+        : [`DTSTART;VALUE=DATE:${ymd(r.exam_date)}`, `DTEND;VALUE=DATE:${ymd(addDays(r.exam_date, 1))}`]),
+      `SUMMARY:${esc(`${retakePrefix} ${r.course_code} ${lang === "en" ? (r.name_en ?? r.name_th) : r.name_th}`)}`,
+      `DESCRIPTION:${esc(desc)}`,
     ]);
   }
   for (const code of codes) {

@@ -34,15 +34,15 @@ Open **This term’s courses** → **Edit courses**, select the courses RU has a
 
 ## Courses awaiting a retake exam
 
-Do not mark a course **passed** until you pass it. Exams shown for selected term courses are regular exams, not retake exams. Separate retake records are not supported yet. Check RU’s retake announcement and add a personal calendar event explicitly labelled “Retake”. Select the course in **This term’s courses** if you are registering to take the regular course again.
+Do not mark a course **passed** until you pass it. Exams shown for courses in **This term’s courses** are regular finals. For retake exams, open **Exams** and add your retake under **Retake exams** with the course code, original term, retake cycle, and the confirmed date from RU’s announcement. {app} tracks countdowns, clash checks, reminders, and retake results without double-counting degree credits. Select the course in **This term’s courses** only if you are registering to take the regular course again.
 
-## Transferred credits
+## Transferred credits and category exemptions
 
-Use **Add or edit past courses** only for RU course codes already approved as equivalent by the university. Leave the grade blank if those credits are excluded from GPA. Past courses saved without a grade do not enter GPA; allocation towards degree requirements depends on your curriculum. If approval exempts an entire category without specifying course codes, do not invent equivalent courses. Category-level transfer exemptions are not supported yet.
+Open **Trail** → **Credit transfers & category exemptions** to record RU course codes approved for transfer (separating external transfers excluded from GPA from internal RU transfers that retain grades) or approved block category exemptions (such as GE or free electives) without fabricating prerequisite passes.
 
 ## Missing programme or entry year
 
-Do not choose a different programme or entry year to get through onboarding. In particular, verified curriculum rules for student IDs 62–64 are not available yet. Contact the team with your faculty, programme, central or regional campus, and actual entry year and term so we can check the appropriate curriculum.
+Student IDs 62–69 can select their actual entry year (2562–2569), and central-campus Psychology (Counseling / I/O) students can select their programme while placement prerequisites await official clarification. You can use current-term courses, timetables, regular and retake exams, past courses, and transfers; automated graduation plans appear only for verified cohorts and curricula. Do not choose a different programme or entry year. Contact the team with your faculty, programme, central or regional campus, and actual entry year and term for further verification.
 
 ## Trouble signing in from LINE or TikTok
 

@@ -1,0 +1,252 @@
+import { useEffect, useState } from "react";
+import { deleteJSON, getJSON, postJSON, type CreditExemptionRecord, type CreditTransfersData } from "../api.ts";
+import { useT } from "../i18n.tsx";
+import { Card } from "./ui.tsx";
+import { curriculumCategory } from "./CurriculumControls.tsx";
+
+const CATEGORIES: CreditExemptionRecord["category"][] = [
+  "GE", "CORE", "PROFESSIONAL", "MAJOR_REQ", "MAJOR_ELEC", "MINOR", "FACULTY_ELEC", "FREE",
+];
+const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
+
+/** Dedicated credit-transfer and category-level exemption panel (การเทียบโอนและยกเว้นหมวดวิชา). */
+export default function CreditTransfersCard({ onChanged, disabled = false }: { onChanged?: () => void; disabled?: boolean }) {
+  const { lang } = useT();
+  const [data, setData] = useState<CreditTransfersData | null>(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  // Course transfer form
+  const [courseCode, setCourseCode] = useState("");
+  const [transferType, setTransferType] = useState<"external" | "internal">("external");
+  const [countsInGpa, setCountsInGpa] = useState(false);
+  const [grade, setGrade] = useState("");
+  const [sourceInst, setSourceInst] = useState("");
+  const [sourceCode, setSourceCode] = useState("");
+
+  // Category exemption form
+  const [exCategory, setExCategory] = useState<CreditExemptionRecord["category"]>("GE");
+  const [exCredits, setExCredits] = useState("6");
+  const [exSource, setExSource] = useState("");
+  const [exNote, setExNote] = useState("");
+
+  const load = () => getJSON<CreditTransfersData>("/api/credit-transfers").then(setData).catch(() => {});
+  useEffect(() => { load(); }, []);
+
+  async function addCourseTransfer(e: React.FormEvent) {
+    e.preventDefault();
+    if (!courseCode.trim()) return;
+    setBusy(true); setErr(null);
+    try {
+      const next = await postJSON<CreditTransfersData>("/api/credit-transfers/courses", {
+        course_code: courseCode.trim().toUpperCase(),
+        transfer_type: transferType,
+        counts_in_gpa: countsInGpa,
+        grade: grade.trim().toUpperCase() || null,
+        source_institution: sourceInst.trim() || null,
+        source_course_code: sourceCode.trim() || null,
+      });
+      setData(next);
+      setCourseCode(""); setGrade(""); setSourceCode("");
+      onChanged?.();
+    } catch (e2: unknown) {
+      setErr((e2 as { error?: string })?.error ?? (lang === "th" ? "บันทึกการเทียบโอนไม่สำเร็จ" : "Could not save transfer"));
+    } finally { setBusy(false); }
+  }
+
+  async function removeCourseTransfer(code: string) {
+    setBusy(true); setErr(null);
+    try {
+      const next = await deleteJSON<CreditTransfersData>(`/api/credit-transfers/courses/${encodeURIComponent(code)}`);
+      setData(next);
+      onChanged?.();
+    } catch { setErr(lang === "th" ? "ลบรายการเทียบโอนไม่สำเร็จ" : "Could not delete transfer"); }
+    finally { setBusy(false); }
+  }
+
+  async function addExemption(e: React.FormEvent) {
+    e.preventDefault();
+    const cr = Number(exCredits);
+    if (!Number.isInteger(cr) || cr <= 0) return;
+    setBusy(true); setErr(null);
+    try {
+      const next = await postJSON<CreditTransfersData>("/api/credit-transfers/exemptions", {
+        category: exCategory,
+        credits: cr,
+        source_institution: exSource.trim() || null,
+        note: exNote.trim() || null,
+      });
+      setData(next);
+      setExNote("");
+      onChanged?.();
+    } catch (e2: unknown) {
+      setErr((e2 as { error?: string })?.error ?? (lang === "th" ? "บันทึกการยกเว้นหมวดวิชาไม่สำเร็จ" : "Could not save exemption"));
+    } finally { setBusy(false); }
+  }
+
+  async function removeExemption(id: number) {
+    setBusy(true); setErr(null);
+    try {
+      const next = await deleteJSON<CreditTransfersData>(`/api/credit-transfers/exemptions/${id}`);
+      setData(next);
+      onChanged?.();
+    } catch { setErr(lang === "th" ? "ลบรายการยกเว้นไม่สำเร็จ" : "Could not delete exemption"); }
+    finally { setBusy(false); }
+  }
+
+  const summary = data?.summary;
+  return (
+    <Card>
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>
+              {lang === "th" ? "เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา" : "Credit transfers & category exemptions"}
+            </h2>
+            <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
+              {summary && summary.totalCredits > 0
+                ? (lang === "th"
+                    ? `เทียบโอนรายวิชา ${summary.transferCount} วิชา (${summary.transferCredits} นก.) · ยกเว้นรายหมวด ${summary.exemptionCredits} นก.`
+                    : `${summary.transferCount} transferred courses (${summary.transferCredits} cr.) · ${summary.exemptionCredits} cr. category exemptions`)
+                : (lang === "th"
+                    ? "บันทึกวิชาที่มหาวิทยาลัยอนุมัติเทียบโอน (แยกเทียบโอนต่างสถาบัน/ภายใน และกำหนดการคิด GPA) หรือบันทึกหน่วยกิตที่ได้รับการยกเว้นเป็นรายหมวด"
+                    : "Record approved course transfers (external vs internal, with explicit GPA rules) or block category exemptions (e.g. GE / free electives).")}
+            </p>
+          </div>
+          <button type="button" disabled={disabled} onClick={() => setOpen((v) => !v)}
+            className="rounded-xl border px-3 min-h-10 text-xs font-semibold shrink-0 disabled:opacity-50"
+            style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
+            {open ? (lang === "th" ? "ซ่อน" : "Hide") : (lang === "th" ? "จัดการ" : "Manage")}
+          </button>
+        </div>
+
+        {open && (
+          <div className="space-y-4 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
+            {err && <p className="text-xs" style={{ color: "var(--danger)" }}>{err}</p>}
+
+            {/* Course-level transfers */}
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+                {lang === "th" ? "1. เทียบโอนรายวิชา (รหัสวิชาของ ม.รามฯ ที่ได้รับอนุมัติ)" : "1. Course-level transfers (approved RU course code)"}
+              </h3>
+              <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th"
+                  ? "การเทียบโอนจากสถาบันอื่นจะไม่นำเกรดมาคำนวณ GPA สะสมโดยค่าเริ่มต้น ตามระเบียบ ม.รามฯ ส่วนการเทียบโอนภายในที่คงเกรดสามารถติ๊กให้นับเกรดใน GPA ได้"
+                  : "External transfers are excluded from cumulative GPA by default under RU rules; internal transfers that keep their RU grade can opt into GPA calculation."}
+              </p>
+              <form onSubmit={addCourseTransfer} className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input required value={courseCode} onChange={(e) => setCourseCode(e.target.value)} maxLength={16}
+                    placeholder={lang === "th" ? "รหัสวิชา ม.รามฯ (เช่น RAM1111)" : "RU course code"}
+                    className="rounded-lg border px-2 text-sm min-h-10 uppercase" style={fieldStyle} />
+                  <select value={transferType} onChange={(e) => {
+                    const next = e.target.value as "external" | "internal";
+                    setTransferType(next);
+                    setCountsInGpa(next === "internal");
+                  }} className="rounded-lg border px-2 text-sm min-h-10" style={fieldStyle}>
+                    <option value="external">{lang === "th" ? "เทียบโอนจากสถาบันอื่น" : "External institution"}</option>
+                    <option value="internal">{lang === "th" ? "เทียบโอนภายใน ม.รามฯ" : "Internal RU transfer"}</option>
+                  </select>
+                  <input value={grade} onChange={(e) => setGrade(e.target.value)} maxLength={4}
+                    placeholder={lang === "th" ? "เกรด (ไม่บังคับ)" : "Grade (optional)"}
+                    className="rounded-lg border px-2 text-sm min-h-10 uppercase" style={fieldStyle} />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input value={sourceInst} onChange={(e) => setSourceInst(e.target.value)} maxLength={160}
+                    placeholder={lang === "th" ? "สถาบันเดิม / แหล่งที่มา (ไม่บังคับ)" : "Prior institution (optional)"}
+                    className="rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+                  <input value={sourceCode} onChange={(e) => setSourceCode(e.target.value)} maxLength={40}
+                    placeholder={lang === "th" ? "รหัสวิชาเดิม (ไม่บังคับ)" : "Original course code (optional)"}
+                    className="rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+                </div>
+                <label className="flex items-center gap-2 text-xs" style={{ color: "var(--text-secondary)" }}>
+                  <input type="checkbox" checked={countsInGpa} onChange={(e) => setCountsInGpa(e.target.checked)} />
+                  {lang === "th" ? "นำเกรดวิชานี้ไปคำนวณ GPA สะสม (ตามผลอนุมัติเทียบโอน)" : "Include grade in cumulative GPA (per official transfer result)"}
+                </label>
+                <button type="submit" disabled={busy || disabled} className="px-4 rounded-lg text-sm min-h-10 disabled:opacity-50"
+                  style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+                  {lang === "th" ? "บันทึกวิชาเทียบโอน" : "Save course transfer"}
+                </button>
+              </form>
+
+              {(data?.transfers.length ?? 0) > 0 && (
+                <ul className="space-y-1.5 pt-1">
+                  {data!.transfers.map((tr) => (
+                    <li key={tr.id} className="flex items-center justify-between gap-2 text-xs rounded-lg px-2.5 py-2" style={{ backgroundColor: "var(--bg-base)" }}>
+                      <div className="min-w-0">
+                        <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{tr.course_code}</span>{" "}
+                        <span style={{ color: "var(--text-secondary)" }}>{lang === "en" && tr.name_en ? tr.name_en : tr.name_th} ({tr.credits} {lang === "th" ? "นก." : "cr."})</span>
+                        <div style={{ color: "var(--text-tertiary)" }}>
+                          {tr.transfer_type === "external" ? (lang === "th" ? "ต่างสถาบัน" : "External") : (lang === "th" ? "ภายใน ม.รามฯ" : "Internal RU")}
+                          {tr.counts_in_gpa ? (lang === "th" ? ` · คิด GPA${tr.grade ? ` (${tr.grade})` : ""}` : ` · In GPA${tr.grade ? ` (${tr.grade})` : ""}`) : (lang === "th" ? " · ไม่คิด GPA" : " · Excluded from GPA")}
+                          {tr.source_institution ? ` · ${tr.source_institution}` : ""}
+                          {tr.source_course_code ? ` (${tr.source_course_code})` : ""}
+                        </div>
+                      </div>
+                      <button type="button" disabled={busy} onClick={() => removeCourseTransfer(tr.course_code)} className="text-xs shrink-0" style={{ color: "var(--danger)" }}>
+                        {lang === "th" ? "ลบ" : "Remove"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Category-level / block exemptions */}
+            <div className="space-y-2 pt-3 border-t" style={{ borderColor: "var(--border)" }}>
+              <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+                {lang === "th" ? "2. ยกเว้นหน่วยกิตแบบเหมาหมวด / รายหมวดวิชา" : "2. Category-level / block credit exemptions"}
+              </h3>
+              <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {lang === "th"
+                  ? "สำหรับผู้ได้รับอนุมัติยกเว้นเป็นหมวดวิชา เช่น หมวดศึกษาทั่วไปหรือเลือกเสรี ระบบจะหักหน่วยกิตที่เหลือในหมวดนั้นให้โดยไม่สมมติรหัสวิชาบังคับก่อน"
+                  : "For approved block exemptions (e.g. GE or free electives), remaining credits in that category are reduced without fabricating prerequisite passes."}
+              </p>
+              <form onSubmit={addExemption} className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select value={exCategory} onChange={(e) => setExCategory(e.target.value as CreditExemptionRecord["category"])}
+                    className="rounded-lg border px-2 text-sm min-h-10" style={fieldStyle}>
+                    {CATEGORIES.map((c) => <option key={c} value={c}>{curriculumCategory(c, lang)}</option>)}
+                  </select>
+                  <input type="number" min={1} max={150} required value={exCredits} onChange={(e) => setExCredits(e.target.value)}
+                    placeholder={lang === "th" ? "จำนวนหน่วยกิต" : "Credits"}
+                    className="rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+                  <input value={exSource} onChange={(e) => setExSource(e.target.value)} maxLength={160}
+                    placeholder={lang === "th" ? "วุฒิ/สถาบันเดิม (ไม่บังคับ)" : "Prior degree/institution"}
+                    className="rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+                </div>
+                <input value={exNote} onChange={(e) => setExNote(e.target.value)} maxLength={300}
+                  placeholder={lang === "th" ? "หมายเหตุ (เช่น เทียบโอน ปวส. / ปริญญาตรีใบที่ 2)" : "Note (e.g. second degree / diploma block exemption)"}
+                  className="w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
+                <button type="submit" disabled={busy || disabled} className="px-4 rounded-lg text-sm min-h-10 disabled:opacity-50"
+                  style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+                  {lang === "th" ? "เพิ่มการยกเว้นหมวดวิชา" : "Add category exemption"}
+                </button>
+              </form>
+
+              {(data?.exemptions.length ?? 0) > 0 && (
+                <ul className="space-y-1.5 pt-1">
+                  {data!.exemptions.map((ex) => (
+                    <li key={ex.id} className="flex items-center justify-between gap-2 text-xs rounded-lg px-2.5 py-2" style={{ backgroundColor: "var(--bg-base)" }}>
+                      <div className="min-w-0">
+                        <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{curriculumCategory(ex.category, lang)}</span>{" "}
+                        <span style={{ color: "var(--accent-text)" }}>+{ex.credits} {lang === "th" ? "หน่วยกิต" : "credits"}</span>
+                        {(ex.source_institution || ex.note) && (
+                          <div style={{ color: "var(--text-tertiary)" }}>{[ex.source_institution, ex.note].filter(Boolean).join(" · ")}</div>
+                        )}
+                      </div>
+                      <button type="button" disabled={busy} onClick={() => removeExemption(ex.id)} className="text-xs shrink-0" style={{ color: "var(--danger)" }}>
+                        {lang === "th" ? "ลบ" : "Remove"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}

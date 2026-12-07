@@ -79,8 +79,8 @@ export function curriculumPayload(db: DB, userId: string) {
   const suggested = new Set(suggestedItems.flatMap(i => i.code ? [i.code] : []));
   const currentCodes = [...new Set([...registered, ...suggested])];
   const exams = courseExams(db, input.currentTerm, currentCodes, campus);
-  const progress = allocate(state.resolved!, new Set(input.passed), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined);
-  const withCurrent = allocate(state.resolved!, new Set([...input.passed, ...registered]), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined);
+  const progress = allocate(state.resolved!, new Set(input.passed), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined, input.exemptions);
+  const withCurrent = allocate(state.resolved!, new Set([...input.passed, ...registered]), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined, input.exemptions);
   const lecture_status = lectureStatus(db, input.currentTerm, campus);
   const thisTerm = { term: input.currentTerm, campus, lecture_status, courses: currentCodes.flatMap(code => {
     const course = state.courses.get(code); if (!course) return [];

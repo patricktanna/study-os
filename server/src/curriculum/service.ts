@@ -7,6 +7,21 @@ import { readTermLimits } from '../termLimits.js';
 
 type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
+const hasExemptionTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_exemptions'").get();
+export function creditExemptionsByCategory(db: DB, userId: string): Record<string, number> {
+  if (!hasExemptionTable(db)) return {};
+  const rows = db.prepare("SELECT category, SUM(credits) AS credits FROM credit_exemptions WHERE user_id = ? GROUP BY category").all(userId) as { category: string; credits: number }[];
+  return Object.fromEntries(rows.filter(r => r.credits > 0).map(r => [r.category, r.credits]));
+}
+/** A programme present in `programs` (so students can choose it) without verified degree rules yet (e.g. Psychology pending faculty clarification). */
+export function isPendingVerificationProgramme(db: DB, programId: string | null | undefined): boolean {
+  if (!programId) return false;
+  if (programmeDefinition(db, programId)) return false;
+  const exists = !!db.prepare("SELECT 1 FROM programs WHERE id = ?").get(programId);
+  if (!exists) return false;
+  const hasLegacy = !!db.prepare("SELECT 1 FROM program_credit_requirements WHERE program_id = ? LIMIT 1").get(programId);
+  return !hasLegacy;
+}
 export function campusOf(db: DB,userId:string):Campus {
   if(!hasSchema(db))return 'central';
   const p=db.prepare('SELECT p.campus FROM user_profiles u JOIN programs p ON p.id=u.program_id WHERE u.user_id=?').get(userId) as {campus:Campus}|undefined;
@@ -42,7 +57,12 @@ export function curriculumSupport(db: DB, profile: CurriculumProfile) {
   const entryYear = profileEntryYear(profile);
   if (profile.university_id && profile.university_id !== 'ru') return { status: 'not_applicable' as const, entryYear };
   const programme = profile.program_id ? programmeDefinition(db, profile.program_id, entryYear, profile.entry_term) : null;
-  if (!programme) return { status: 'unversioned' as const, entryYear };
+  if (!programme) {
+    if (isPendingVerificationProgramme(db, profile.program_id)) {
+      return { status: 'unsupported_cohort' as const, entryYear, entryFrom: null, entryTo: null, verificationPending: true as const };
+    }
+    return { status: 'unversioned' as const, entryYear };
+  }
   return { status: supportsCohort(programme, entryYear, profile.entry_term) ? 'verified' as const : 'unsupported_cohort' as const,
     entryYear, entryFrom: programme.cohort.entryFrom, entryTo: programme.cohort.entryTo ?? null,
     ...(programme.cohort.entryFromTerm ? {entryFromTerm:programme.cohort.entryFromTerm} : {}) };
@@ -99,8 +119,10 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false):Curricul
   let defaultTarget=currentTerm;for(let i=0;i<7;i++)defaultTarget=nextTerm(defaultTarget,false);
   const storedMax=profile.trail_max??Math.min(22,Math.ceil(programme.totalCredits/8/3)*3);
   const maxPerTerm=storedMax>=22?22:Math.max(9,Math.floor(storedMax/3)*3);
+  const exemptions = creditExemptionsByCategory(db, userId);
   return {programme,track,courses:state.courseRows,minors:state.minors,selections:state.selections,approvals:state.approvals,preferences:state.preferences,
     entryYear:profileEntryYear(profile),
+    ...(Object.keys(exemptions).length ? { exemptions } : {}),
     passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),published,history,
     ...(programme.campus==='regional'?{regionalCodes:[...new Set([...(db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as {course_code:string}[]).map(r=>r.course_code), ...track.requirements.flatMap(explicitRegionalCodes)])]}:{})};
 }
@@ -124,7 +146,7 @@ export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumSt
 export function curriculumProgress(db:DB,userId:string) {
   const input=curriculumInput(db,userId);if(!input)return null;
   const state=curriculumState(db,userId)!;
-  return allocate(state.resolved!,new Set(input.passed),state.courses,input.regionalCodes?new Set(input.regionalCodes):undefined);
+  return allocate(state.resolved!,new Set(input.passed),state.courses,input.regionalCodes?new Set(input.regionalCodes):undefined,input.exemptions);
 }
 export function curriculumView(db:DB,userId:string) {
   const s=curriculumState(db,userId);if(!s)return null;
@@ -140,7 +162,25 @@ export function curriculumSuggested(db:DB,userId:string) {
   return {term:input.currentTerm,codes:first?.items.flatMap(i=>i.code?[i.code]:[])??[],credits:first?.credits??0};
 }
 export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:string;reasons:string[];kind?:'credit_limit'}[] {
-  const s=curriculumState(db,userId);if(!s)return [];
+  const s=curriculumState(db,userId);
+  if(!s){
+    const profile=db.prepare('SELECT program_id FROM user_profiles WHERE user_id=?').get(userId) as {program_id:string|null}|undefined;
+    if(!isPendingVerificationProgramme(db,profile?.program_id))return [];
+    const term=(db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as {value:string}|undefined)?.value??'2/69';
+    const campus=campusOf(db,userId);
+    const offered=new Set((db.prepare(`SELECT course_code FROM ${offeringTable(campus)} WHERE term_id=?`).all(term) as {course_code:string}[]).map(r=>r.course_code));
+    const passed=new Set((db.prepare("SELECT course_code FROM passed_courses WHERE user_id=? UNION SELECT course_code FROM enrollments WHERE user_id=? AND status='PASSED'").all(userId,userId) as {course_code:string}[]).map(r=>r.course_code));
+    const credits=new Map((db.prepare('SELECT code,credits FROM courses').all() as {code:string;credits:number}[]).map(r=>[r.code,r.credits]));
+    const issues:{code:string;reasons:string[];kind?:'credit_limit'}[]=wanted.flatMap(code=>{
+      const reasons=[];
+      if(!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
+      if(passed.has(code))reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
+      return reasons.length?[{code,reasons}]:[];
+    });
+    const max=parseTerm(term).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;
+    if(wanted.reduce((n,c)=>n+(credits.get(c)??0),0)>max)issues.push({code:'',kind:'credit_limit',reasons:[`เกินเกณฑ์ปกติ ${max} หน่วยกิตต่อภาคเรียน หากมหาวิทยาลัยอนุมัติการลงทะเบียนแล้ว ยังบันทึกวิชาที่ลงทะเบียนจริงได้`]});
+    return issues;
+  }
   if(!s.cohortSupported){
     // Current campus offerings are facts independent of an unverified historical degree.
     // Do not apply another cohort's prerequisites, track, allocations or graduation requirements.

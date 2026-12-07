@@ -21,8 +21,8 @@ export type TodayData = {
     name_en: string | null;
     date: string;
     slot: string | null;
-    /** A booked e-Test (before the final), the final, or a faculty-arranged exam she dated. */
-    kind: "etesting" | "final" | "own";
+    /** A booked e-Test (before the final), the final, a faculty-arranged exam she dated, or a retake exam. */
+    kind: "etesting" | "final" | "own" | "retake";
     start: string | null;
     end: string | null;
     /** Her room and seat, as she copied them from e-Service. */
@@ -91,6 +91,56 @@ export type ExamsData = {
   chosen?: boolean;
   /** Her e-Testing bookings, dates she entered and seats, by course (server/src/myExams.ts). */
   mine?: MyExam[];
+  /** Dedicated retake exam tracking (server/src/retakeExams.ts). */
+  retakes?: RetakeExam[];
+};
+
+export type RetakeExam = {
+  id: number;
+  course_code: string;
+  name_th: string;
+  name_en: string | null;
+  credits: number;
+  original_term_id: string;
+  retake_cycle: string;
+  campus: "central" | "regional";
+  exam_date: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  seat: string | null;
+  status: "PENDING" | "PASSED" | "FAILED";
+  grade: string | null;
+  note: string | null;
+  daysLeft: number | null;
+};
+
+export type CreditTransferRecord = {
+  id: number;
+  course_code: string;
+  name_th: string;
+  name_en: string | null;
+  credits: number;
+  source_institution: string | null;
+  source_course_code: string | null;
+  transfer_type: "external" | "internal";
+  counts_in_gpa: boolean;
+  grade: string | null;
+  approved_term_id: string | null;
+  note: string | null;
+};
+
+export type CreditExemptionRecord = {
+  id: number;
+  category: "GE" | "CORE" | "PROFESSIONAL" | "MAJOR_REQ" | "MAJOR_ELEC" | "MINOR" | "FACULTY_ELEC" | "FREE";
+  credits: number;
+  source_institution: string | null;
+  note: string | null;
+};
+
+export type CreditTransfersData = {
+  transfers: CreditTransferRecord[];
+  exemptions: CreditExemptionRecord[];
+  summary: { transferCount: number; transferCredits: number; exemptionCount: number; exemptionCredits: number; totalCredits: number };
 };
 
 /** One of her courses' exams this term, from every source (server/src/myExams.ts). */
@@ -299,6 +349,20 @@ export async function postJSON<T>(url: string, body: unknown): Promise<T> {
 export async function putJSON<T>(url: string, body: unknown): Promise<T> {
   const r = await send(url, {
     method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({ error: "unknown" }));
+  if (!r.ok) throw data as ApiError;
+  const planningSource = planningMutationSource(url, "PUT");
+  if (planningSource) announcePlanningChanged(planningSource);
+  return data as T;
+}
+
+/** PATCH JSON; returns parsed JSON or throws. */
+export async function patchJSON<T>(url: string, body: unknown): Promise<T> {
+  const r = await send(url, {
+    method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });

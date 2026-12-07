@@ -8,8 +8,9 @@ import { env } from "./env.js";
 import { itemsForToday, occurrencesInRange } from "./reminders.js";
 import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
+import { listRetakeExams, pendingDatedRetakes } from "./retakeExams.js";
 import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
-import { campusOf, curriculumState, offeringTable, validateRegistration } from "./curriculum/service.js";
+import { campusOf, curriculumState, isPendingVerificationProgramme, offeringTable, validateRegistration } from "./curriculum/service.js";
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
 import { lectureStatus, noScheduledLectures } from "./termSchedule.js";
 import { courseChoiceGroups } from "./courseChoices.js";
@@ -320,6 +321,16 @@ export function findExamClashes(exams: ExamRow[]): Array<{ date: string; courses
   return clashes;
 }
 
+/** Her pending dated retake exams (retakeExams.ts), as exam rows for the clash check. */
+function retakeExamRows(db: DB, userId: string, today: string): ExamRow[] {
+  return pendingDatedRetakes(db, userId, today).map((r) => ({
+    course_code: r.course_code, name_th: r.name_th, name_en: r.name_en,
+    datetime_start: `${r.exam_date}T${r.start_time ?? "00:00"}:00+07:00`,
+    datetime_end: `${r.exam_date}T${r.end_time ?? "23:59"}:00+07:00`,
+    slot: null, location: null,
+  }));
+}
+
 /** Her faculty-arranged exams that she has dated (myExams.ts), as exam rows for the clash check. */
 function ownExamRows(db: DB, userId: string, termId: string): ExamRow[] {
   return myExams(db, userId, termId).filter((e) => e.own).map((e) => ({
@@ -355,11 +366,27 @@ export function createApiRouter(db: DB): Router {
     const allClasses = weekClasses(db, term, userId);
     const todayClasses = allClasses.filter((c) => c.weekday === weekday);
 
-    // Her next exam: a booked e-Test before its course's final, a faculty-arranged exam she dated (myExams.ts).
-    const upcoming = myExams(db, userId, term, today)
-      .filter((e) => e.next)
-      .map((e) => ({ ...e, next: e.next!, daysLeft: daysBetween(today, e.next!.date) }))
-      .sort((a, b) => a.daysLeft - b.daysLeft || (a.next.start ?? "").localeCompare(b.next.start ?? ""));
+    // Her next exam: a booked e-Test before its course's final, a faculty-arranged exam she dated (myExams.ts), or a pending dated retake exam (retakeExams.ts).
+    const upcoming = [
+      ...myExams(db, userId, term, today)
+        .filter((e) => e.next)
+        .map((e) => ({
+          course_code: e.course_code, name_th: e.name_th, name_en: e.name_en,
+          date: e.next!.date, slot: e.next!.kind === "final" ? e.final?.slot ?? null : null,
+          kind: e.next!.kind as "etesting" | "final" | "own" | "retake",
+          start: e.next!.start, end: e.next!.end,
+          seat: e.next!.kind === "etesting" ? null : e.seat,
+          daysLeft: daysBetween(today, e.next!.date),
+        })),
+      ...pendingDatedRetakes(db, userId, today)
+        .filter((r) => r.exam_date >= today)
+        .map((r) => ({
+          course_code: r.course_code, name_th: r.name_th, name_en: r.name_en,
+          date: r.exam_date, slot: null as string | null, kind: "retake" as const,
+          start: r.start_time, end: r.end_time, seat: r.seat,
+          daysLeft: daysBetween(today, r.exam_date),
+        })),
+    ].sort((a, b) => a.daysLeft - b.daysLeft || (a.start ?? "").localeCompare(b.start ?? ""));
     const nextExam = upcoming[0] ?? null;
 
     res.json({
@@ -376,13 +403,12 @@ export function createApiRouter(db: DB): Router {
             course_code: nextExam.course_code,
             name_th: nextExam.name_th,
             name_en: nextExam.name_en,
-            date: nextExam.next.date,
-            slot: nextExam.next.kind === "final" ? nextExam.final?.slot ?? null : null,
-            kind: nextExam.next.kind,
-            start: nextExam.next.start,
-            end: nextExam.next.end,
-            // Her seat is the one for her final: not shown for an e-Test (another centre).
-            seat: nextExam.next.kind === "etesting" ? null : nextExam.seat,
+            date: nextExam.date,
+            slot: nextExam.slot,
+            kind: nextExam.kind,
+            start: nextExam.start,
+            end: nextExam.end,
+            seat: nextExam.seat,
             daysLeft: nextExam.daysLeft,
           }
         : null,
@@ -413,10 +439,11 @@ export function createApiRouter(db: DB): Router {
         planningState: 'CHOOSE_TRACK', programmeId: state.programme.id, trackId: null,
         windows: termExamWindows(db,term,campus) });
     }
-    if (state || campus === "regional") {
+    const pendingProgramme = !state && isPendingVerificationProgramme(db, registrationProfile?.program_id);
+    if (state || pendingProgramme || campus === "regional") {
       // Published teaching/exams are usable even when this student's degree rules are unverified.
       // Never label those offerings with a different cohort's curriculum or legacy BBA categories.
-      const unsupported = state && !state.cohortSupported;
+      const unsupported = (state && !state.cohortSupported) || pendingProgramme;
       const catalogue = unsupported ? null : curriculumCatalogue(db, userId);
       const offeringGroup = { id: 'CURRENT_OFFERINGS', category: 'OFFERED', name_th: 'วิชาที่เปิดสอนเทอมนี้', name_en: 'Courses offered this term' };
       const byCode = new Map(catalogue?.courses.map(course => [course.code, course]));
@@ -433,7 +460,7 @@ export function createApiRouter(db: DB): Router {
       const exams = courseExams(db, term, options.map(o => o.code), campus);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.
-      return res.json({ term, creditLimit, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => ({ ...o,
+      return res.json({ term, creditLimit, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => ({ ...o,
         registration_warnings: warnings((o as { note?: string | null }).note),
         ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
         ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
@@ -484,7 +511,8 @@ export function createApiRouter(db: DB): Router {
     if (wanted.some((c) => !known.has(c))) return res.status(400).json({ error: "ไม่พบบางวิชา", code: "BAD_COURSES" });
     const registrationIssues = validateRegistration(db, userId, wanted);
     const warnings = registrationIssues.filter(issue => issue.kind === "credit_limit");
-    if (curriculumState(db, userId)) {
+    const regProfile = db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null } | undefined;
+    if (curriculumState(db, userId) || isPendingVerificationProgramme(db, regProfile?.program_id)) {
       // Record an approved real registration above the normal cap; planner caps remain unchanged.
       const issues = registrationIssues.filter(issue => issue.kind !== "credit_limit");
       if (issues.length) return res.status(400).json({ error: issues.map(i => `${i.code ? i.code + ': ' : ''}${i.reasons.join(' · ')}`).join('\n'), code: "CURRICULUM_ELIGIBILITY", issues });
@@ -723,12 +751,16 @@ export function createApiRouter(db: DB): Router {
     }));
     // `chosen` lets the screen tell "pick your courses first" from "no exam".
     const chosen = termCourses(db, userId, term).length > 0;
+    const retakes = listRetakeExams(db, userId, today);
+    const retakeRows = retakeExamRows(db, userId, today);
     res.json({
       term, today, campus: campusOf(db, userId), exams, chosen,
-      clashes: chosen ? findExamClashes([...termExams(db, term, userId), ...ownExamRows(db, userId, term)]) : [],
+      clashes: chosen || retakeRows.length > 0 ? findExamClashes([...(chosen ? termExams(db, term, userId) : []), ...(chosen ? ownExamRows(db, userId, term) : []), ...retakeRows]) : [],
       facultyArranged: facultyArrangedExams(db, term, userId),
       // Her e-Testing bookings, the dates she entered and her seats, by course (myExams.ts).
       mine: myExams(db, userId, term, today),
+      // Dedicated retake exam tracking (retakeExams.ts).
+      retakes,
     });
   });
 

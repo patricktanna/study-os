@@ -68,7 +68,7 @@ describe("historical passed courses", () => {
     expect(body.courses).toHaveLength((db.prepare("SELECT COUNT(*) n FROM courses").get() as {n:number}).n);
     expect(body.courses.find((c:any)=>c.code==="ACC1103")).toMatchObject({inProgramme:true,credits:3});
     expect(body.courses.find((c:any)=>c.code==="HST0000")).toMatchObject({inProgramme:false,credits:0});
-    expect(body.terms.map((t:any)=>t.id)).toEqual(["1/65","2/65","S/65","1/66","2/66","S/66","1/67","2/67","S/67","1/68","2/68","S/68","1/69"]);
+    expect(body.terms.map((t:any)=>t.id)).toEqual(["1/62","2/62","S/62","1/63","2/63","S/63","1/64","2/64","S/64","1/65","2/65","S/65","1/66","2/66","S/66","1/67","2/67","S/67","1/68","2/68","S/68","1/69"]);
     expect(body.entries).toEqual([]); expect(body.lockedEntries).toEqual([]);
   });
   it("does not present another cohort's required courses, and resolves guidance after a supported profile edit without changing history", async () => {
@@ -143,12 +143,12 @@ describe("historical passed courses", () => {
   it("keeps undated and older records, accepts truthful pre-entry passes, and never assigns a new course an out-of-window term", async () => {
     const id=student(); db.prepare("UPDATE user_profiles SET entry_year='68' WHERE user_id=?").run(id);
     setResult(db,id,"ACC1103","PASSED","A");
-    db.prepare("INSERT INTO passed_courses (user_id,course_code,grade,term_id) VALUES (?,'RAM1111','B','2/64')").run(id);
+    db.prepare("INSERT INTO passed_courses (user_id,course_code,grade,term_id) VALUES (?,'RAM1111','B','2/61')").run(id);
     const original=resultRecords(db,id);
-    const saved=await save(id,[{code:"ACC1103",term_id:null},{code:"RAM1111",term_id:"2/64"},{code:"ECO1121",term_id:"1/65"}]);
-    expect(saved.status).toBe(200); expect(saved.body.terms).toContainEqual({id:"2/64",academicYear:2564,term:"2"});
+    const saved=await save(id,[{code:"ACC1103",term_id:null},{code:"RAM1111",term_id:"2/61"},{code:"ECO1121",term_id:"1/62"}]);
+    expect(saved.status).toBe(200); expect(saved.body.terms).toContainEqual({id:"2/61",academicYear:2561,term:"2"});
     expect(resultRecords(db,id).passed_courses).toEqual(expect.arrayContaining(original.passed_courses));
-    const invalid=await save(id,[...saved.body.entries,{code:"RAM1101",term_id:"2/64"}],saved.body.revision);
+    const invalid=await save(id,[...saved.body.entries,{code:"RAM1101",term_id:"2/61"}],saved.body.revision);
     expect(invalid.status).toBe(400); expect(invalid.body.code).toBe("TERM_OUT_OF_RANGE");
     expect(courseHistory(db,id).entries).toEqual(saved.body.entries);
   });

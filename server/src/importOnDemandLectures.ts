@@ -6,8 +6,9 @@ import { openDb, type DB } from "./db.js";
 
 /**
  * Publishes reviewed summaries of RU on-demand recordings (ondemand.ru.ac.th) transcribed by the
- * lecture pipeline. A course is published only as a whole: every recording of its central offering
- * that is not cancelled must have an approved transcript and a reviewed summary whose hashes match.
+ * lecture pipeline. Per the 7 December 2026 release policy, individually approved and reviewed
+ * lectures can be published as soon as they pass every per-lecture quality, coverage and hash gate;
+ * pending, unreviewed or invalid sessions stay withheld and are reported alongside the import.
  */
 export const ON_DEMAND_SOURCE = "ru-ondemand";
 /** Kept equal to client/src/lectureLabel.ts. */
@@ -18,7 +19,8 @@ export const sourceOf = (campus: Campus) => (campus === "regional" ? "ru-ondeman
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
 type Source = { course: string; session: number; status: string; campus?: string; source_url: string; offering_id?: string };
-export type ReadyLecture = { course: string; campus: Campus; session: number; offering: string; section: number; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
+export type ReadyLecture = { course: string; campus: Campus; session: number; offering: string; section: number; multiSection?: boolean; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
+export type ReadyCourseResult = { lectures: ReadyLecture[]; blocked: string[]; totalAvailable: number; multiSection: boolean };
 type Cue = { startMs: number; endMs: number; text: string };
 
 /** `[mm:ss]` or `[h:mm:ss]` paragraphs → cues, each running to the next paragraph's start. */
@@ -48,18 +50,34 @@ function sessionFolders(courseDir: string): string[] {
   return out;
 }
 
-/** Every recording of the course's offering on one campus, or why the course is not ready. */
-export function readyCourse(root: string, course: string, campus: Campus = "central"): { lectures: ReadyLecture[] } | { blocked: string[] } {
+/**
+ * Validated, ready-to-publish lectures for one course/campus, plus every withheld/pending item.
+ * Section numbers are assigned across ALL non-cancelled offerings of the course/campus so partial
+ * releases never shift section numbers when other sections finish later.
+ */
+export function readyCourse(root: string, course: string, campus: Campus = "central", options: { partial?: boolean } = {}): ReadyCourseResult {
+  const partial = options.partial ?? true;
   const blocked: string[] = [];
   const lectures: ReadyLecture[] = [];
   const dir = join(root, course);
-  if (!existsSync(dir)) return { blocked: [`${course}: no folder`] };
+  if (!existsSync(dir)) return { lectures: [], blocked: [`${course}: no folder`], totalAvailable: 0, multiSection: false };
+
+  // First pass: discover all non-cancelled matching folders so section numbering stays stable
+  // across partial-course releases.
+  const matching: { folder: string; source: Source }[] = [];
   for (const folder of sessionFolders(dir)) {
     const sourcePath = join(folder, "source.json");
     if (!existsSync(sourcePath)) { blocked.push(`${folder}: no source.json`); continue; }
     const source = JSON.parse(readFileSync(sourcePath, "utf8")) as Source;
     if ((source.campus ?? "central") !== campus || source.course !== course) continue;
     if (source.status === "cancelled") continue;
+    matching.push({ folder, source });
+  }
+  const allOfferings = [...new Set(matching.map(({ source }) => source.offering_id ?? ""))].sort();
+  const multiSection = allOfferings.length > 1;
+  const totalAvailable = matching.length;
+
+  for (const { folder, source } of matching) {
     const need = (file: string) => existsSync(join(folder, file)) || (blocked.push(`${folder}: no ${file}`), false);
     if (!["approval.json", "transcript-reviewed.txt", "summary-draft.md", "summary-review.json", "summary-manifest.json"].every(need)) continue;
     if (existsSync(join(folder, "needs-decode-repair.json"))) { blocked.push(`${folder}: decode repair pending`); continue; }
@@ -83,17 +101,18 @@ export function readyCourse(root: string, course: string, campus: Campus = "cent
     if (!summary || !cues.length) { blocked.push(`${folder}: empty summary or transcript`); continue; }
     const offering = source.offering_id ?? "";
     if (lectures.some((l) => l.session === source.session && l.offering === offering)) { blocked.push(`${folder}: two ${campus} recordings for session ${source.session}`); continue; }
-    lectures.push({ course, campus, session: source.session, offering, section: 0, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
+    const section = allOfferings.indexOf(offering) + 1;
+    lectures.push({ course, campus, session: source.session, offering, section, multiSection, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
       : new Date(Number(review.reviewed_unix) * 1000).toISOString() });
   }
-  if (!lectures.length && !blocked.length) blocked.push(`${course}: no recordings`);
-  // Sections of this term's offering, in a fixed order (offering id), numbered from 1.
-  const offerings = [...new Set(lectures.map((l) => l.offering))].sort();
-  for (const l of lectures) l.section = offerings.indexOf(l.offering) + 1;
-  return blocked.length ? { blocked } : { lectures: lectures.sort((a, b) => a.section - b.section || a.session - b.session) };
+  if (!totalAvailable && !blocked.length) blocked.push(`${course}: no recordings`);
+  const sorted = lectures.sort((a, b) => a.section - b.section || a.session - b.session);
+  if (!partial && blocked.length) return { lectures: [], blocked, totalAvailable, multiSection };
+  return { lectures: sorted, blocked, totalAvailable, multiSection };
 }
 
 export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collectedAt = new Date().toISOString()) {
+  if (!lectures.length) return { course: undefined, campus: undefined, recordings: 0, numbering: "plain" as const };
   const addLecture = db.prepare(
     `INSERT INTO course_lectures (course_code, session_no, url, source) VALUES (?, ?, ?, ?)
      ON CONFLICT(course_code, session_no, source) DO UPDATE SET url = excluded.url RETURNING id`);
@@ -109,12 +128,16 @@ export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collected
      WHERE summary_md <> excluded.summary_md OR model <> excluded.model`);
   const link = db.prepare("UPDATE course_lectures SET shared_transcript_id = ? WHERE id = ?");
   // A course that already has recordings from another source (an older term), or several sections
-  // this term, gets this term's numbered section × 100 + session (101, 102…; 201…), so lecture numbers
-  // never collide and older lectures, with students' notes on them, are left alone. Display: lectureLabel.ts.
+  // this term (including across partial releases), gets this term's numbered section × 100 + session
+  // (101, 102…; 201…), so lecture numbers never collide and older lectures, with students' notes on
+  // them, are left alone. Display: lectureLabel.ts.
   const course = lectures[0]?.course;
+  const campus = lectures[0]?.campus ?? "central";
   const older = course !== undefined && !!db.prepare(
     "SELECT 1 FROM course_lectures WHERE course_code = ? AND source NOT LIKE 'ru-ondemand%' LIMIT 1").get(course);
-  const offset = older || lectures.some((l) => l.section > 1);
+  const alreadyTermNumbered = course !== undefined && !!db.prepare(
+    "SELECT 1 FROM course_lectures WHERE course_code = ? AND source = ? AND session_no >= ? LIMIT 1").get(course, sourceOf(campus), TERM_BASE);
+  const offset = older || alreadyTermNumbered || lectures.some((l) => l.section > 1 || l.multiSection);
   const numberOf = (l: ReadyLecture) => (offset ? l.section * TERM_BASE + l.session : l.session);
   return db.transaction(() => {
     for (const l of lectures) {
@@ -125,14 +148,17 @@ export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collected
       saveSummary.run(id, l.summary, l.model, l.reviewedAt);
       link.run(id, id);
     }
-    return { course, campus: lectures[0]?.campus, recordings: lectures.length, numbering: offset ? "term" : "plain" };
+    return { course, campus, recordings: lectures.length, numbering: offset ? "term" : "plain" };
   })();
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const [root, database, ...courses] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const wholeCourse = args.includes("--whole-course");
+  const positional = args.filter((a) => a !== "--whole-course");
+  const [root, database, ...courses] = positional;
   if (!root || !database || !existsSync(database) || !courses.length) {
-    throw new Error("Usage: tsx src/importOnDemandLectures.ts <lectures root> <existing SQLite database> <COURSE[@regional]> […]");
+    throw new Error("Usage: tsx src/importOnDemandLectures.ts [--whole-course] <lectures root> <existing SQLite database> <COURSE[@regional]> […]");
   }
   const db = openDb(database);
   try {
@@ -140,9 +166,9 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       // COURSE for the central offering, COURSE@regional for the regional one.
       const [course, campus = "central"] = arg.split("@") as [string, Campus?];
       if (campus !== "central" && campus !== "regional") throw new Error(`Unknown campus in ${arg}`);
-      const ready = readyCourse(root, course, campus);
-      if ("blocked" in ready) { console.log({ course, blocked: ready.blocked }); continue; }
-      console.log(importOnDemandCourse(db, ready.lectures));
+      const ready = readyCourse(root, course, campus, { partial: !wholeCourse });
+      const imported = ready.lectures.length ? importOnDemandCourse(db, ready.lectures) : null;
+      console.log({ course, campus, available: ready.totalAvailable, ready: ready.lectures.length, withheld: ready.blocked, imported });
     }
   } finally { db.close(); }
 }

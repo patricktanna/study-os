@@ -8,7 +8,7 @@
  * grades page, the "courses passed" list and the new-term question always agree.
  */
 import type { DB } from "./db.js";
-import { curriculumState, courseOverridesForUser } from "./curriculum/service.js";
+import { creditExemptionsByCategory, curriculumState, courseOverridesForUser } from "./curriculum/service.js";
 import { allocate } from "./curriculum/requirements.js";
 import { termIndex } from "./trail.js";
 
@@ -125,7 +125,7 @@ export function passedCreditsByCategory(db: DB, userId: string): Record<string, 
   if (curriculum) {
     if (!curriculum.resolved || !curriculum.cohortSupported) return {};
     const regional = curriculum.programme.campus === "regional" ? new Set((db.prepare("SELECT DISTINCT course_code FROM regional_term_offerings").all() as { course_code: string }[]).map(r => r.course_code)) : undefined;
-    const progress = allocate(curriculum.resolved, new Set(passedCourses(db, userId)), curriculum.courses, regional);
+    const progress = allocate(curriculum.resolved, new Set(passedCourses(db, userId)), curriculum.courses, regional, creditExemptionsByCategory(db, userId));
     const categories: Record<string, number> = {};
     for (const group of progress.groups) categories[group.category] = (categories[group.category] ?? 0) + group.earned;
     return categories;
@@ -139,6 +139,9 @@ export function passedCreditsByCategory(db: DB, userId: string): Record<string, 
     seen.add(r.course_code);
     const category = (categoryOf.get(programId, r.course_code) as { category: string } | undefined)?.category ?? "FREE";
     out[category] = (out[category] ?? 0) + r.credits;
+  }
+  for (const [category, credits] of Object.entries(creditExemptionsByCategory(db, userId))) {
+    out[category] = (out[category] ?? 0) + credits;
   }
   return out;
 }

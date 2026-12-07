@@ -18,6 +18,7 @@ export const SHARED = new Set([
   "course_lectures", "shared_lecture_transcripts", "shared_lecture_summaries",
   "curriculum_programs", "curriculum_minors", "curriculum_global_rules", "regional_term_offerings", "regional_terms",
   "course_mock_papers", "course_mock_sources", "calendar_feeds_revoked", "apple_revocations",
+  "site_stat_buckets", "ai_stat_dimensions",
 ]);
 
 export function studentData(db: DB, uploads: string) {
@@ -74,6 +75,11 @@ export function studentData(db: DB, uploads: string) {
     db.prepare("INSERT INTO enrollments (user_id, course_code, term_id, status, grade) VALUES (?, 'ACC1101', '2/69', 'PASSED', 'A')").run(u);
     db.prepare("INSERT INTO passed_courses (user_id, course_code, grade) VALUES (?, 'RAM1103', 'B')").run(u);
     db.prepare("INSERT INTO my_exams (user_id, term_id, course_code, seat) VALUES (?, '2/69', 'ACC1101', '12')").run(u);
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retake_exams'").get()) {
+      db.prepare("INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, seat, note) VALUES (?, 'ACC1101', '1/69', 'ซ่อม 1/69', 'central', '2027-02-01', '12', ?)").run(u, marker);
+      db.prepare("INSERT INTO credit_transfers (user_id, course_code, source_institution, transfer_type, counts_in_gpa, note) VALUES (?, 'RAM1103', ?, 'external', 0, ?)").run(u, marker, marker);
+      db.prepare("INSERT INTO credit_exemptions (user_id, category, credits, source_institution, note) VALUES (?, 'GE', 6, ?, ?)").run(u, marker, marker);
+    }
     db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, '2/69', 'ACC1101', 'central', '2027-01-12', 1)").run(u);
     db.prepare("INSERT INTO calendar_feeds (user_id, token) VALUES (?, ?)").run(u, `token-${tag}-0123456789abcdef`);
     // Notes with photos (one shared by both students' notes, one stored with a path that tries to leave the folder).

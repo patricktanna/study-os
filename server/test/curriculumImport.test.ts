@@ -61,7 +61,8 @@ describe("additive curriculum import",()=>{
     expect(stored).toEqual([...programmes].sort((a,b)=>a.id.localeCompare(b.id)));
     expect(stored.filter(p=>p.campus==="central")).toHaveLength(43);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
     expect(count(fresh,"SELECT count(*) n FROM curriculum_minors")).toBe(50);
-    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(57);
+    // 47 versioned curricula + 10 legacy BBA + 1 Psychology (selectable while PSY4299/PSY4298 & I/O electives await verification).
+    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(58);
     for(const p of stored) {
       expect(p.sources.length,p.id).toBeGreaterThan(0);
       for(const source of p.sources){expect(source.url,p.id).toMatch(/^https?:\/\//);expect(source.pages.length,p.id).toBeGreaterThan(0);}
