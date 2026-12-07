@@ -5,6 +5,8 @@
 1. The actual route is `PUT /api/term-courses`. `validateRegistration` used to return the normal regular/summer credit cap as an ordinary blocking issue, and the route rejected every issue. Credit-cap issues now have `kind: credit_limit`; the route returns them as warnings after saving all selected courses. The picker displays selected credits and the server's regular/summer advisory limit before Save. This does not raise automatic planner caps, grant faculty approval, or remove other prerequisite/unknown-course checks. Tests cover 12 courses / 24 credits, supported and unsupported Law cohorts, regional Law, reload, repeat-save, editing back below the cap, unknown-course rejection and summer registration.
 2. Google web sign-in had no embedded-browser detection. LINE and TikTok webviews now receive Thai/English external-browser instructions, a clean selectable site URL and a copy button. Known embedded Google sign-in links are withheld; Capacitor's existing system-authentication flow is unchanged. `?openExternalBrowser=1` also shows help without disabling Google in a regular browser. No user-agent spoofing or unsupported claim of forcing Safari/Chrome. Physical LINE/TikTok phone tests remain necessary.
 
+3. The public support page now explains actual-registration warnings, regular versus retake exams, approved transfer-code recording and GPA, missing cohorts, embedded-browser sign-in, current free use and store availability in Thai and English.
+
 ## Support guidance
 
 ### Counselling Psychology
@@ -56,3 +58,7 @@ Use this reply only after the production deployment is confirmed. It addresses t
 - Client build and both workspace typechecks passed before integration with the latest production branch.
 - Live auth config was read during this audit: signupsOpen, Apple native/web, reviewer access and AI reports are all true.
 - Four transcription workers were not stopped or reconfigured.
+
+### Release verification
+
+The first deployment attempt automatically rolled back because one older regression expected over-limit saves to be rejected and the new sign-in input label was not using i18n. The regression now checks warnings and retained registrations while still checking invalid-save atomicity; all browser-help strings use the existing translation system. The four targeted test files pass all 21 tests, and support-page tests pass all 15 tests. The production deployment still runs the full test suite and health checks before switching the live build. Confirm the deployment log and live bundle before sending the student the fixed message.
