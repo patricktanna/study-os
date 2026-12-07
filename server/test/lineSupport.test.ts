@@ -245,12 +245,16 @@ describe("LINE OA support webhook and owner triage API", () => {
     expect(isTrivialAckMessage("sticker", null)).toBe(true);
     expect(isTrivialAckMessage("text", "ขอบคุณค่ะ")).toBe(true);
     expect(isTrivialAckMessage("text", "ขอบคุณมากเลยนะคะ 🙏")).toBe(true);
+    expect(isTrivialAckMessage("text", "ขอบคุณมากนะครับพี่ทำให้ผมมีกำลังใจเรียนต่อ😭😭😭")).toBe(true);
+    expect(isTrivialAckMessage("text", "ขอบคุณครับ เว็บดีมากเลย ช่วยจัดตารางง่ายขึ้นเยอะครับ 🙏")).toBe(true);
     expect(isTrivialAckMessage("text", "โอเคได้แล้วครับ")).toBe(true);
     expect(isTrivialAckMessage("text", "ok thanks!")).toBe(true);
     expect(isTrivialAckMessage("text", "(bow) 🙏✨")).toBe(true);
     expect(isTrivialAckMessage("image", null)).toBe(false);
     expect(isTrivialAckMessage("text", "เทียบโอนวิชาเลือกเสรี 6 หน่วยกิตกรอกตรงไหนคะ")).toBe(false);
     expect(isTrivialAckMessage("text", "ขอบคุณครับ แต่ยังมีอีกคำถาม")).toBe(false);
+    expect(isTrivialAckMessage("text", "ขอบคุณครับ รบกวนสอบถามเรื่องเทียบโอนเพิ่มหน่อยครับ")).toBe(false);
+    expect(isTrivialAckMessage("text", "ขอบคุณมากครับ แล้วถ้าเปลี่ยนสาขาล่ะครับ")).toBe(false);
     expect(isTrivialAckMessage("text", "ได้แล้วไหมคะ?")).toBe(false);
   });
 

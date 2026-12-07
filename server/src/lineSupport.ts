@@ -134,15 +134,19 @@ const TRIVIAL_ACK_TOKENS = new Set([
 ]);
 
 const TRIVIAL_ACK_PARTS_RE =
-  /^(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks|thankyou|thank|you|thx|ty|tysm|โอเค|เค|okay|ok|kk|รับทราบ|ใช้ได้แล้ว|ได้แล้ว|เรียบร้อยแล้ว|เรียบร้อย|เข้าใจแล้ว|อ๋อ|อ่อ|เก็ทแล้ว|เยี่ยมเลย|เยี่ยม|ดีมาก|ดีเลย|สุดยอด|น่ารักมาก|น่ารัก|ยินดี|มาก|ๆ|เลย|นะ|ครับ|ค่ะ|คะ|คับ|ค่า|จ้า|จ๊ะ|งับ|น้า|า)+$/;
+  /^(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks|thankyou|thank|you|thx|ty|tysm|โอเค|เค|okay|ok|kk|รับทราบ|ใช้ได้แล้ว|ได้แล้ว|เรียบร้อยแล้ว|เรียบร้อย|เข้าใจแล้ว|อ๋อ|อ่อ|เก็ทแล้ว|เยี่ยมเลย|เยี่ยม|ดีมาก|ดีเลย|สุดยอด|น่ารักมาก|น่ารัก|ยินดี|มาก|ๆ|เลย|นะ|ครับ|ค่ะ|คะ|คับ|ค่า|จ้า|จ๊ะ|งับ|น้า|พี่|แอดมิน|แอด|า)+$/;
 
-/** Returns true for stickers, empty/emoji-only messages, or short thank-you/acknowledgment messages that should not trigger an auto-ack. */
+const GRATITUDE_OPENING_RE = /^(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks?|thx|tysm|โอเค|รับทราบ|ได้แล้ว|เรียบร้อย|เข้าใจแล้ว|เยี่ยม|สุดยอด|น่ารัก|ดีมาก|ใช้ดี|ช่วยได้เยอะ|เป็นกำลังใจ)/i;
+const GRATITUDE_ANYWHERE_RE = /(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks?|thx|tysm|มีกำลังใจ|เป็นกำลังใจ|ช่วยได้เยอะ|ใช้ดีมาก)/i;
+const QUESTION_OR_ISSUE_CUE_RE =
+  /[?？]|(?:ไหม|มั้ย|มั้ง|เหรอ|หรอ|หรือเปล่า|หรือยัง|ได้ป่าว|ได้ปะ|ยังไง|อย่างไร|ตรงไหน|ที่ไหน|อันไหน|ทำไม|เมื่อไหร่|เท่าไหร่|รบกวน|สอบถาม|ขอถาม|คำถาม|ถาม|ช่วยดู|ช่วยเช็ก|ช่วยเช็ค|ช่วยแก้|แก้ยังไง|ไม่ได้|ไม่ขึ้น|ไม่เจอ|ไม่ตรง|ไม่เห็น|ไม่ทราบ|ไม่รู้|หาย|ผิด|ค้าง|พัง|เด้ง|error|bug|แต่|อีกข้อ|อีกอย่าง|เพิ่มเติม|ฝาก|อยากให้|ขอเพิ่ม|เปลี่ยน|แล้วถ้า|ถ้า|ล่ะ|ต้อง|ควร|ปัญหา|แจ้ง|ติด)/i;
+
+/** Returns true for stickers, empty/emoji-only messages, or thank-you/praise/acknowledgment closings that should not trigger an auto-ack. */
 export function isTrivialAckMessage(type: string, text: string | null): boolean {
   if (type === "sticker") return true;
   if (type !== "text") return false;
   const trimmed = (text ?? "").trim();
   if (!trimmed) return true;
-  if (trimmed.length > 48) return false;
   if (/[?？]/.test(trimmed)) return false;
   const cleaned = trimmed
     .toLowerCase()
@@ -154,9 +158,19 @@ export function isTrivialAckMessage(type: string, text: string | null): boolean 
   const tokens = cleaned.split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return true;
   const joined = tokens.join("");
-  if (TRIVIAL_ACK_TOKENS.has(joined)) return true;
-  if (tokens.every((t) => TRIVIAL_ACK_TOKENS.has(t))) return true;
-  return TRIVIAL_ACK_PARTS_RE.test(joined);
+  if (trimmed.length <= 48) {
+    if (TRIVIAL_ACK_TOKENS.has(joined)) return true;
+    if (tokens.every((t) => TRIVIAL_ACK_TOKENS.has(t))) return true;
+    if (TRIVIAL_ACK_PARTS_RE.test(joined)) return true;
+  }
+  // Skip warm thank-you / appreciation closings (e.g. "ขอบคุณมากนะครับพี่ทำให้ผมมีกำลังใจเรียนต่อ😭😭😭")
+  // when there are zero question, follow-up, or problem cues.
+  if (cleaned.length <= 120 && !QUESTION_OR_ISSUE_CUE_RE.test(cleaned)) {
+    if (GRATITUDE_OPENING_RE.test(cleaned) || GRATITUDE_ANYWHERE_RE.test(cleaned)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 async function sendAutoAck(
