@@ -20,6 +20,10 @@ type PlanSettings = {
   blocked_dates: string[]; // YYYY-MM-DD[]
   /** Hours on a long day: one with LONG_DAY_HOURS or more of her own timed events (a work shift). */
   workday_hours: number;
+  /** Preferred start time (HH:MM) for Mon–Fri study sessions in exported calendar (.ics). */
+  weekday_start: string;
+  /** Preferred start time (HH:MM) for Sat–Sun study sessions in exported calendar (.ics). */
+  weekend_start: string;
 };
 /** Her own events adding up to this many hours make a "long day" (owner 2026-11-15: a working student's shift days). */
 export const LONG_DAY_HOURS = 6;
@@ -59,13 +63,19 @@ type TaskInsert = {
 
 // ---- helpers ----
 
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 function getSettings(db: DB, userId: string): PlanSettings {
+  const weekdayStart = getSetting(db, "sp_weekday_start", "19:00", userId);
+  const weekendStart = getSetting(db, "sp_weekend_start", "09:00", userId);
   return {
     weekday_hours: Number(getSetting(db, "sp_weekday_hours", "2", userId)),
     weekend_hours: Number(getSetting(db, "sp_weekend_hours", "5", userId)),
     reading_speed: Number(getSetting(db, "sp_reading_speed", "10", userId)),
     blocked_dates: JSON.parse(getSetting(db, "sp_blocked_dates", "[]", userId)) as string[],
     workday_hours: Number(getSetting(db, "sp_workday_hours", "1", userId)),
+    weekday_start: TIME_RE.test(weekdayStart) ? weekdayStart : "19:00",
+    weekend_start: TIME_RE.test(weekendStart) ? weekendStart : "09:00",
   };
 }
 
@@ -75,6 +85,8 @@ function saveSettings(db: DB, s: Partial<PlanSettings>, userId: string): void {
   if (s.reading_speed != null) setSetting(db, "sp_reading_speed", String(s.reading_speed), userId);
   if (s.blocked_dates != null) setSetting(db, "sp_blocked_dates", JSON.stringify(s.blocked_dates), userId);
   if (s.workday_hours != null) setSetting(db, "sp_workday_hours", String(s.workday_hours), userId);
+  if (s.weekday_start != null) setSetting(db, "sp_weekday_start", s.weekday_start, userId);
+  if (s.weekend_start != null) setSetting(db, "sp_weekend_start", s.weekend_start, userId);
 }
 
 /** Is the date a weekend (Sat=6, Sun=7)? */
@@ -369,9 +381,22 @@ function escapeICS(s: string): string {
   return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 }
 
+function toMinutes(hhmm: string, fallback: number): number {
+  if (!TIME_RE.test(hhmm)) return fallback;
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function formatIcsTime(totalMinutes: number): string {
+  const clamped = Math.max(0, Math.min(23 * 60 + 59, totalMinutes));
+  const h = String(Math.floor(clamped / 60)).padStart(2, "0");
+  const m = String(clamped % 60).padStart(2, "0");
+  return `${h}${m}00`;
+}
+
 function tasksToICS(
-  db: DB,
   tasks: Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string }>,
+  settings: Pick<PlanSettings, "weekday_start" | "weekend_start">,
 ): string {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
@@ -382,28 +407,28 @@ function tasksToICS(
     "X-WR-TIMEZONE:Asia/Bangkok",
   ];
 
-  // Group tasks by date, create one event per task
-  let startHour = 19; // default start at 19:00 on weekdays
-  for (const t of tasks) {
-    const isWE = isWeekend(t.date);
-    startHour = isWE ? 9 : 19;
+  const weekdayStart = toMinutes(settings.weekday_start, 19 * 60);
+  const weekendStart = toMinutes(settings.weekend_start, 9 * 60);
+  const nextMinuteByDate = new Map<string, number>();
 
+  for (let idx = 0; idx < tasks.length; idx++) {
+    const t = tasks[idx];
+    const baseStart = isWeekend(t.date) ? weekendStart : weekdayStart;
+    const rawStart = nextMinuteByDate.get(t.date) ?? baseStart;
+    const startMin = Math.min(23 * 60 + 58, rawStart);
+    const endMin = Math.min(23 * 60 + 59, startMin + Math.max(1, t.minutes));
     const dateClean = t.date.replace(/-/g, "");
-    const endMinutes = startHour * 60 + t.minutes;
-    const endH = String(Math.floor(endMinutes / 60)).padStart(2, "0");
-    const endM = String(endMinutes % 60).padStart(2, "0");
-    const startH = String(startHour).padStart(2, "0");
 
     lines.push(
       "BEGIN:VEVENT",
-      `DTSTART;TZID=Asia/Bangkok:${dateClean}T${startH}0000`,
-      `DTEND;TZID=Asia/Bangkok:${dateClean}T${endH}${endM}00`,
+      `DTSTART;TZID=Asia/Bangkok:${dateClean}T${formatIcsTime(startMin)}`,
+      `DTEND;TZID=Asia/Bangkok:${dateClean}T${formatIcsTime(endMin)}`,
       `SUMMARY:${escapeICS(t.description)}`,
       `DESCRIPTION:${escapeICS(`${t.course_code} · ${t.task_type}`)}`,
-      `UID:studyos-${t.date}-${t.course_code}-${startHour}@studyos`,
+      `UID:studyos-${t.date}-${t.course_code}-${idx}@studyos`,
       "END:VEVENT",
     );
-    startHour = Math.floor(endMinutes / 60);
+    nextMinuteByDate.set(t.date, endMin);
   }
 
   lines.push("END:VCALENDAR");
@@ -529,13 +554,15 @@ export function createStudyPlanRouter(db: DB): Router {
   // Update planner settings
   router.put("/studyplan/settings", (req, res) => {
     const userId = req.user!.id;
-    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours } = req.body;
+    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start } = req.body;
     const update: Partial<PlanSettings> = {};
     if (weekday_hours != null && weekday_hours >= 0.5 && weekday_hours <= 12) update.weekday_hours = weekday_hours;
     if (weekend_hours != null && weekend_hours >= 0.5 && weekend_hours <= 16) update.weekend_hours = weekend_hours;
     if (reading_speed != null && reading_speed >= 1 && reading_speed <= 100) update.reading_speed = reading_speed;
     if (Array.isArray(blocked_dates)) update.blocked_dates = [...new Set(blocked_dates.filter((d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(0, 366);
     if (workday_hours != null && workday_hours >= 0 && workday_hours <= 12) update.workday_hours = workday_hours;
+    if (typeof weekday_start === "string" && TIME_RE.test(weekday_start)) update.weekday_start = weekday_start;
+    if (typeof weekend_start === "string" && TIME_RE.test(weekend_start)) update.weekend_start = weekend_start;
     saveSettings(db, update, userId);
     res.json({ ok: true, ...getSettings(db, userId) });
   });
@@ -739,5 +766,5 @@ export function studyPlanIcs(db: DB, userId: string): string | null {
   const tasks = db.prepare(
     `SELECT date, description, minutes, course_code, task_type FROM study_tasks WHERE plan_id = ? AND done = 0 ORDER BY date, sort_order`,
   ).all(plan.id) as Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string }>;
-  return tasksToICS(db, tasks);
+  return tasksToICS(tasks, getSettings(db, userId));
 }

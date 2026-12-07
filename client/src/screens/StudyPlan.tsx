@@ -6,7 +6,7 @@ import {
   getJSON, postJSON, putJSON,
   type PlanSettings, type PlanCourse, type StudyPlanData, type StudyTask, type CourseStatus,
 } from "../api.ts";
-import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { ServerFileLink } from "../components/ServerFile.tsx";
 import { nativePlatform } from "../native.ts";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
@@ -116,7 +116,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
       await loadCourses();
     } catch { setSaveFailed(true); }
   };
-  const saveField = (field: keyof PlanSettings, value: number) => {
+  const saveField = <K extends keyof PlanSettings>(field: K, value: PlanSettings[K]) => {
     const updated = { ...settings, [field]: value };
     setSettings(updated);
     setSaving(true);
@@ -197,6 +197,26 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
               style={inputStyle}
             />
             <span className="block text-xs mt-1">{t("sp.workdayHint")}</span>
+          </label>
+          <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+            {t("sp.weekdayStart")}
+            <input
+              type="time"
+              value={settings.weekday_start ?? "19:00"}
+              onChange={(e) => saveField("weekday_start", e.target.value)}
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+              style={inputStyle}
+            />
+          </label>
+          <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+            {t("sp.weekendStart")}
+            <input
+              type="time"
+              value={settings.weekend_start ?? "09:00"}
+              onChange={(e) => saveField("weekend_start", e.target.value)}
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+              style={inputStyle}
+            />
           </label>
         </div>
         {saveFailed && <p role="alert" className="text-sm mt-3" style={{ color: "var(--danger)" }}>{t("exams.saveFailed")}</p>}
@@ -482,7 +502,79 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
 
       {/* In the Android app this saves through a one-time address, never her session (ServerFile.tsx).
           Not in the iPhone app: its web view cannot hand the file to the Calendar app (STORE_FIX_SPEC D20). */}
-      {nativePlatform() !== "ios" && <div className="flex gap-2">
+      {nativePlatform() !== "ios" && <IcsExportSection />}
+    </div>
+  );
+}
+
+function IcsExportSection() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const [weekdayStart, setWeekdayStart] = useState("19:00");
+  const [weekendStart, setWeekendStart] = useState("09:00");
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  useEffect(() => {
+    getJSON<PlanSettings>("/api/studyplan/settings")
+      .then((s) => {
+        if (s.weekday_start) setWeekdayStart(s.weekday_start);
+        if (s.weekend_start) setWeekendStart(s.weekend_start);
+      })
+      .catch(() => {});
+  }, []);
+
+  const updateTime = (field: "weekday_start" | "weekend_start", val: string) => {
+    if (field === "weekday_start") setWeekdayStart(val);
+    else setWeekendStart(val);
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(val)) return;
+    setSaveFailed(false);
+    putJSON("/api/studyplan/settings", { [field]: val }).catch(() => setSaveFailed(true));
+  };
+
+  const fieldStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="text-xs font-medium tap-area text-left"
+          style={{ color: "var(--accent-text)" }}
+        >
+          {t("sp.icsTimeToggle")} ({weekdayStart} / {weekendStart}) {open ? "▴" : "▾"}
+        </button>
+        <InfoTip label={t("sp.icsTimeInfoAria")}>{t("sp.icsTimeInfoBody")}</InfoTip>
+      </div>
+      {open && (
+        <Card>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {t("sp.weekdayStart")}
+              <input
+                type="time"
+                value={weekdayStart}
+                onChange={(e) => updateTime("weekday_start", e.target.value)}
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                style={fieldStyle}
+              />
+            </label>
+            <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {t("sp.weekendStart")}
+              <input
+                type="time"
+                value={weekendStart}
+                onChange={(e) => updateTime("weekend_start", e.target.value)}
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                style={fieldStyle}
+              />
+            </label>
+          </div>
+          {saveFailed && <p role="alert" className="text-xs mt-2" style={{ color: "var(--danger)" }}>{t("exams.saveFailed")}</p>}
+        </Card>
+      )}
+      <div className="flex gap-2">
         <ServerFileLink
           kind="studyplan.ics"
           href="/api/studyplan/ics"
@@ -492,7 +584,7 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
           className="w-full flex-1 inline-flex items-center justify-center text-sm font-medium border rounded-xl min-h-11"
           style={{ color: "var(--accent-text)", borderColor: "var(--accent-light)" }}
         />
-      </div>}
+      </div>
     </div>
   );
 }

@@ -234,4 +234,26 @@ describe("review fixes (Phase 73)", () => {
     expect((await call(u, "PUT", "/my-exams/ACC3250", { exam_date: "2027-02-10", start_time: "13:00" })).status).toBe(200);
     expect((await call(u, "PUT", "/my-exams/ACC3250", { end_time: "12:00" })).body.code).toBe("BAD_TIME");
   });
+
+  it("uses custom weekday/weekend start times in studyplan ICS export and stacks tasks sequentially", async () => {
+    const u = student("icstime@example.com", "bus-mkt", ["RAM1111"]);
+    chapters(u, "RAM1111", 2, 10);
+    await call(u, "PUT", "/studyplan/settings", { weekday_start: "20:30", weekend_start: "10:15" });
+    expect(await settingsOf(u)).toMatchObject({ weekday_start: "20:30", weekend_start: "10:15" });
+    await call(u, "POST", "/studyplan/generate");
+    const planId = (db.prepare("SELECT id FROM study_plans WHERE user_id = ? AND status = 'active'").get(u) as { id: number }).id;
+    db.prepare("DELETE FROM study_tasks WHERE plan_id = ?").run(planId);
+    // 2026-12-08 is Tuesday (weekday), 2026-12-12 is Saturday (weekend)
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, description, minutes, sort_order) VALUES (?, 'RAM1111', '2026-12-08', 'read', 'Task A', 30, 1), (?, 'RAM1111', '2026-12-08', 'quiz', 'Task B', 20, 2), (?, 'RAM1111', '2026-12-12', 'read', 'Task C', 45, 3)").run(planId, planId, planId);
+    as = u;
+    const icsRes = await fetch(`${base}/api/studyplan/ics`);
+    expect(icsRes.status).toBe(200);
+    const ics = await icsRes.text();
+    expect(ics).toContain("DTSTART;TZID=Asia/Bangkok:20261208T203000");
+    expect(ics).toContain("DTEND;TZID=Asia/Bangkok:20261208T210000");
+    expect(ics).toContain("DTSTART;TZID=Asia/Bangkok:20261208T210000");
+    expect(ics).toContain("DTEND;TZID=Asia/Bangkok:20261208T212000");
+    expect(ics).toContain("DTSTART;TZID=Asia/Bangkok:20261212T101500");
+    expect(ics).toContain("DTEND;TZID=Asia/Bangkok:20261212T110000");
+  });
 });

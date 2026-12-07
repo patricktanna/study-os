@@ -625,6 +625,10 @@ export type PlanSettings = {
   blocked_dates: string[];
   /** Hours on a long day (6 h or more of her own events, such as a work shift). */
   workday_hours: number;
+  /** Preferred start time (HH:MM) for Mon–Fri study sessions in exported calendar (.ics). */
+  weekday_start?: string;
+  /** Preferred start time (HH:MM) for Sat–Sun study sessions in exported calendar (.ics). */
+  weekend_start?: string;
 };
 
 export type PlanChapter = {
