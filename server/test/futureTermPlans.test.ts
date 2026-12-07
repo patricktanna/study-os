@@ -187,6 +187,10 @@ describe("future-term course planning (trail_term_plans)", () => {
     ];
     const programme = {
       id: "test-opt",
+      facultyId: "fac-test",
+      facultyName_th: "คณะทดสอบ",
+      facultyName_en: "Test Faculty",
+      degree: "B.A.",
       name_th: "ทดสอบ",
       name_en: "Test",
       campus: "central" as const,
