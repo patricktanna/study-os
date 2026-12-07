@@ -436,7 +436,12 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       if (summerPlacement.has(code)) return kind === 'S';
       const history = input.history[code] ?? [];
       // A source-mandated summer placement can be planned conditionally even without a future list.
-      if (kind === 'S') return recommendedSummer.has(code) || summerPoolCodes.has(code) || history.some(t => parseTerm(t).kind === kind) || summerRuleCodes.has(code);
+      // When a regional campus has no recorded summer offering history yet (recorded.S === 0),
+      // allow eligible regional courses conditionally (labelled unconfirmed), matching regular terms.
+      if (kind === 'S') {
+        if (recorded.S === 0 && regional) return true;
+        return recommendedSummer.has(code) || summerPoolCodes.has(code) || history.some(t => parseTerm(t).kind === kind) || summerRuleCodes.has(code);
+      }
       // Absence from one old list does not prove a course cannot run in another regular term.
       // Explicit term-only rules below remain binding; future offerings are labelled unconfirmed.
       return true;
@@ -677,6 +682,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const offeringFits = (code: string, planned: typeof terms[number]): boolean => {
     if (input.published?.term === planned.term) return publishedOfferedSet!.has(code);
     if (summerPlacement.has(code)) return planned.kind === 'S';
+    if (planned.kind === 'S' && recorded.S === 0 && regional) return true;
     return planned.kind !== 'S' || recommendedSummer.has(code) || summerPoolCodes.has(code) ||
       (input.history[code] ?? []).some(t => parseTerm(t).kind === 'S') || summerRuleCodes.has(code);
   };
