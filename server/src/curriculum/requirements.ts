@@ -246,34 +246,11 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
   const available = ordered.map(r => {
     if (done.size === 0) return [];
     const sorted = sortedEligibility.get(r.id)!;
+    if (sorted.length <= done.size * 4) return sorted.filter(c => done.has(c));
     const rankMap = eligibilityRank.get(r.id)!;
-    let matched: string[];
-    if (sorted.length <= done.size * 4) {
-      matched = sorted.filter(c => done.has(c));
-    } else {
-      matched = [];
-      for (const c of done) if (rankMap.has(c)) matched.push(c);
-      matched.sort((a, b) => rankMap.get(a)! - rankMap.get(b)!);
-    }
-    if (r.kind === 'pool' && r.category === 'FREE' && !r.codes) {
-      // A course the student actually completed or scheduled outside verified pools (such as an
-      // offering-only MR30 course like BIO1001) still counts toward Free Electives when it passes
-      // the pool's filters, without exposing unverified offerings to automatic suggestions.
-      const extraFree: string[] = [];
-      for (const c of done) {
-        if (rankMap.has(c)) continue;
-        const course = courses.get(c);
-        if (!course?.catalogueOnly) continue;
-        if (regionalCodes && !regionalCodes.has(c)) continue;
-        if (r.filter && !matchesFilter(c, r.filter)) continue;
-        if (r.filter?.credits && !r.filter.credits.includes(course.credits)) continue;
-        extraFree.push(c);
-      }
-      if (extraFree.length) {
-        extraFree.sort();
-        matched = [...matched, ...extraFree];
-      }
-    }
+    const matched: string[] = [];
+    for (const c of done) if (rankMap.has(c)) matched.push(c);
+    matched.sort((a, b) => rankMap.get(a)! - rankMap.get(b)!);
     return matched;
   });
   const assignedCredits = (i: number) => assignedCreditTotals[i];
