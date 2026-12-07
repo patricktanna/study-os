@@ -256,4 +256,13 @@ describe("review fixes (Phase 73)", () => {
     expect(ics).toContain("DTSTART;TZID=Asia/Bangkok:20261212T101500");
     expect(ics).toContain("DTEND;TZID=Asia/Bangkok:20261212T110000");
   });
+
+  it("warns when courses have no chapters yet so only pre-exam review is scheduled", async () => {
+    const u = student("nochapters@example.com", "bus-mkt", ["MKT2101"]);
+    const firstGen = (await call(u, "POST", "/studyplan/generate")).body;
+    expect(firstGen.warnings.some((w: string) => w.includes("MKT2101") && w.includes("7 วันก่อนสอบ"))).toBe(true);
+    chapters(u, "MKT2101", 3, 20);
+    const secondGen = (await call(u, "POST", "/studyplan/generate")).body;
+    expect(secondGen.warnings).toEqual([]);
+  });
 });

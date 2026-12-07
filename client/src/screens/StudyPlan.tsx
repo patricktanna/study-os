@@ -388,6 +388,7 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
     const diff = dates.indexOf(d) - (todayIdx >= 0 ? todayIdx : 0);
     return diff >= -2 && diff <= 14;
   });
+  const activeDate = visibleDates.includes(selectedDate) ? selectedDate : (visibleDates[0] ?? selectedDate);
 
   const toggleTask = async (taskId: number) => {
     try {
@@ -441,6 +442,11 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
           {data.plan.warnings.map((w, i) => <p key={i} className="text-xs mt-1">{w}</p>)}
         </div>
       )}
+      {data.plan && data.plan.feasibility === "ok" && data.plan.warnings.length > 0 && (
+        <div className="rounded-xl px-4 py-3 text-xs space-y-1" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
+          {data.plan.warnings.map((w, i) => <p key={i}>{w}</p>)}
+        </div>
+      )}
 
       <div className="space-y-2">
         {data.statuses.map((s) => (
@@ -482,7 +488,7 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
 
           let bg: string;
           let fg: string;
-          if (d === selectedDate) {
+          if (d === activeDate) {
             bg = "var(--accent)"; fg = "#fff";
           } else if (allDone) {
             bg = "var(--success-bg)"; fg = "var(--success)";
@@ -507,10 +513,10 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
       </div>
 
       <div className="space-y-2">
-        {(tasksByDate[selectedDate] || []).map((task) => (
+        {(tasksByDate[activeDate] || []).map((task) => (
           <TaskRow key={task.id} task={task} onToggle={toggleTask} />
         ))}
-        {!(tasksByDate[selectedDate]?.length) && (
+        {!(tasksByDate[activeDate]?.length) && (
           <Card><p className="text-sm text-center py-3" style={{ color: "var(--text-tertiary)" }}>{t("sp.noTasks")}</p></Card>
         )}
       </div>

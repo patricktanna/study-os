@@ -214,6 +214,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
   const keptReview = new Set(carried.filter((t) => t.chapter_id == null).map((t) => `${t.course_code}|${t.date}|${t.task_type}`));
   const allWork: WorkItem[] = [];
   const courseDeadlines: Record<string, string> = {}; // study deadline = exam_date - 8
+  const noChapterCourses: string[] = [];
 
   for (const course of courses) {
     const studyDeadline = addDaysISO(course.exam_date, -8);
@@ -222,6 +223,10 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
 
     if (daysAvailable <= 0) {
       warnings.push(`${course.course_code}: เหลือไม่ถึง 8 วัน → เข้าช่วงทบทวนแล้ว`);
+      continue;
+    }
+    if (course.chapters.length === 0) {
+      noChapterCourses.push(course.course_code);
       continue;
     }
 
@@ -272,6 +277,11 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
 
   // Sort work items: higher weight first (more urgent/weak chapters first)
   allWork.sort((a, b) => b.weight - a.weight);
+  if (noChapterCourses.length > 0) {
+    warnings.push(
+      `ยังไม่ได้ระบุจำนวนบทของ ${noChapterCourses.join(", ")} — ตอนนี้จึงจัดเฉพาะช่วงทบทวน 7 วันก่อนสอบ (ใส่จำนวนบทใน "ตั้งค่า" หรืออัปโหลดเอกสารใน "เนื้อหา" แล้วกดสร้างแผนใหม่เพื่อจัดตารางอ่านตั้งแต่พรุ่งนี้)`,
+    );
+  }
 
   // Her minutes for each day from tomorrow to the day before the last exam: shifts, days off and
   // a 20% buffer already taken off (dayCapacity). Every task below comes out of the same budget,
