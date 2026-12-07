@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import Database from 'better-sqlite3';
 import { readFileSync,readdirSync } from 'node:fs';
 import { seedDatabase } from '../src/seed.js';
-import { allowedCodes } from '../src/curriculum/requirements.js';
-import type { CourseDefinition, Requirement } from '../src/curriculum/types.js';
+import { allocate, allowedCodes, resolveRequirements } from '../src/curriculum/requirements.js';
+import type { CourseDefinition, CurriculumProgram, Requirement } from '../src/curriculum/types.js';
 
 const migrations=new URL('../migrations/',import.meta.url);
 describe('additive current offering catalogue',()=>{
@@ -42,5 +42,36 @@ describe('additive current offering catalogue',()=>{
     expect(allowedCodes({...pool,filter:{prefixes:['ANT']}},courses)).toEqual(['ANT2013']);
     // An explicit verified course requirement is separate evidence from a broad prefix/any pool.
     expect(allowedCodes({...pool,codes:['ANT4068']},courses)).toEqual(['ANT4068']);
+  });
+  it('counts completed catalogue-only courses toward open FREE pools without exposing them to non-FREE pools or suggestions',()=>{
+    const courses=new Map<string,CourseDefinition>([
+      ['ENG2001',{code:'ENG2001',name_th:'Reading',name_en:'Reading',credits:3}],
+      ['BIO1001',{code:'BIO1001',name_th:'',name_en:'Introduction to Biology',credits:3,catalogueOnly:true}],
+      ['SOC3068',{code:'SOC3068',name_th:'',name_en:'Perspectives on Death',credits:3,catalogueOnly:true}],
+      ['EXCL999',{code:'EXCL999',name_th:'Excluded',name_en:'Excluded',credits:3,catalogueOnly:true}],
+    ]);
+    const programme:CurriculumProgram={
+      id:'test-prog',facultyId:'fac-hum',facultyName_th:'มนุษยศาสตร์',facultyName_en:'Humanities',
+      name_th:'ทดสอบ',name_en:'Test',degree:'B.A.',campus:'central',totalCredits:9,
+      cohort:{entryFrom:2568,entryTo:2569},sources:[],
+      tracks:[{
+        id:'plan-1',name_th:'แผน 1',name_en:'Plan 1',
+        requirements:[
+          {id:'major-elec',name_th:'วิชาเอกเลือก',name_en:'Major elec',category:'MAJOR_ELEC',credits:3,kind:'pool',filter:{prefixes:['SOC']}},
+          {id:'free',name_th:'วิชาเลือกเสรี',name_en:'Free',category:'FREE',credits:6,kind:'pool',filter:{campus:'central',exclude:['EXCL999']}},
+        ],
+        plan:[],rules:[],notes:[],
+      }],
+    };
+    const resolved=resolveRequirements(programme,programme.tracks[0],{},[],courses);
+    // SOC3068 must not count toward MAJOR_ELEC (catalogueOnly), but BIO1001 counts toward FREE; EXCL999 stays excluded.
+    const alloc=allocate(resolved,new Set(['ENG2001','BIO1001','EXCL999']),courses);
+    expect(alloc.groups.find(g=>g.id==='free')?.codes).toEqual(['ENG2001','BIO1001']);
+    expect(alloc.groups.find(g=>g.id==='free')?.complete).toBe(true);
+    expect(alloc.unallocated).toEqual(['EXCL999']);
+    // Non-FREE pool still rejects catalogueOnly courses when FREE is already full.
+    const nonFree=allocate(resolved,new Set(['ENG2001','BIO1001','SOC3068']),courses);
+    expect(nonFree.groups.find(g=>g.id==='major-elec')?.codes).toEqual([]);
+    expect(nonFree.unallocated).toEqual(['SOC3068']);
   });
 });
