@@ -1,6 +1,6 @@
 # {app}: help and support
 
-{app} is a free study planner for university students in Thailand, made by Patrick Tanna. {app} is an independent app. It is not affiliated with Ramkhamhaeng University or any other university.
+{app} is currently a free study planner for university students in Thailand, made by Patrick Tanna. {app} is an independent app. It is not affiliated with Ramkhamhaeng University or any other university.
 
 ## Signing in
 
@@ -27,3 +27,27 @@
 
 - Registering for courses, paying fees and booking e-Testing are done on the university's own websites, not in {app}.
 - Choosing courses in {app} plans your studies. It is not registering with the university.
+
+## Actual registrations and credits
+
+Open **This term’s courses** → **Edit courses**, select the courses RU has accepted for registration, then **Save**. Above the normal credit limit, you will see a warning but can still save. This does not grant faculty approval or change the suggested plan’s credit limits.
+
+## Courses awaiting a retake exam
+
+Do not mark a course **passed** until you pass it. Exams shown for selected term courses are regular exams, not retake exams. Separate retake records are not supported yet. Check RU’s retake announcement and add a personal calendar event explicitly labelled “Retake”. Select the course in **This term’s courses** if you are registering to take the regular course again.
+
+## Transferred credits
+
+Use **Add or edit past courses** only for RU course codes already approved as equivalent by the university. Leave the grade blank if those credits are excluded from GPA. Past courses saved without a grade do not enter GPA; allocation towards degree requirements depends on your curriculum. If approval exempts an entire category without specifying course codes, do not invent equivalent courses. Category-level transfer exemptions are not supported yet.
+
+## Missing programme or entry year
+
+Do not choose a different programme or entry year to get through onboarding. In particular, verified curriculum rules for student IDs 62–64 are not available yet. Contact the team with your faculty, programme, central or regional campus, and actual entry year and term so we can check the appropriate curriculum.
+
+## Trouble signing in from LINE or TikTok
+
+Google may block sign-in in these apps’ browsers. Use the ⋯ menu to open Safari or Chrome, or copy the link into that browser. Never send your password or OTP to the support team.
+
+## Pricing and store availability
+
+{app} is free to use now. No date for introducing paid services has been announced. We will share the app download links when downloads are available. Meanwhile, use [termtrail.com](https://termtrail.com/). Apple and Google control the exact store availability date and time.
