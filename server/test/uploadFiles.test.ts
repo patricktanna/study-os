@@ -173,6 +173,7 @@ describe("one registry of every column that names an upload", () => {
     "sketch_pages.image_index": "a position in image_paths",
     "lecture_annotations.png": "a picture kept IN the row (cleaned on write: storedImages.ts)",
     "lecture_annotations.drawing": "Apple PencilKit data, not a picture",
+    "line_support_contacts.profile_fetched_at": "ISO timestamp of last LINE display-name lookup (not a file)",
   };
   it("every column whose name or type says file, path, image, photo or blob is listed", () => {
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").pluck().all() as string[];

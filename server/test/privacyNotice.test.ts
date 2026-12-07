@@ -291,6 +291,7 @@ describe("the gate in server/src/index.ts", () => {
     const before = [...head.matchAll(/\bapp\.(?:use|get|post|put|patch|delete|all)\(\s*("[^"]*"|[\w.]+)/g)].map((m) => m[1]);
     expect(before).toEqual([
       "encryptedOnly", // HSTS, and plain http sent on to https (transport.ts): answers nothing else
+      '"/api/line"', // LINE OA webhook: HMAC-SHA256 verified on raw body before express.json() (lineSupport.ts)
       "express.json", "cookieParser", "session", "passport.initialize", "passport.session",
       '"/api"', // markAccount: the X-Account header only (accountHeader.ts, decision 4(a)); answers nothing
       '"/api"', // onlyInvited
