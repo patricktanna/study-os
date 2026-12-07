@@ -46,8 +46,11 @@ export default function StudyPlan() {
     <div className="space-y-4">
       {/* A plan is built from the exams of the courses chosen for the term: ask for those first. */}
       <ChooseCoursesCard onChanged={() => loadPlan()} />
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("sp.title")}</h1>
+      <div className="flex justify-between items-center gap-2">
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("sp.title")}</h1>
+          <InfoTip label={t("sp.infoAria")} align="left">{t("sp.infoBody")}</InfoTip>
+        </div>
         {plan?.plan && (
           <button
             // Back to the plan: read it again, since a changed setting can make it out of date.
@@ -82,6 +85,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState<{ taskCount: number; feasibility: string; warnings: string[] } | null>(null);
+  const [hintDismissed, setHintDismissed] = useState(false);
   usePlanningChanged(change => { if (affectsCurrentCourses(change)) void loadCourses(); });
 
   useEffect(() => {
@@ -154,6 +158,14 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
 
   return (
     <div className="space-y-4">
+      {!hasPlan && !hintDismissed && courses.length > 0 && (
+        <div className="rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
+          <span>{t("sp.setupHint")}</span>
+          <button type="button" onClick={() => setHintDismissed(true)} aria-label={t("tc.dismissHint")} className="shrink-0 opacity-70 hover:opacity-100">
+            <Icon name="x" size={14} />
+          </button>
+        </div>
+      )}
       <Card>
         <h3 className="font-semibold mb-3" style={{ color: "var(--text-primary)" }}>{t("sp.availability")}</h3>
         <div className="grid grid-cols-2 gap-3">
