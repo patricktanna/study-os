@@ -168,8 +168,6 @@ type PreparedTrailContext = {
   programme: CurriculumProgram;
   track: CurriculumTrack;
   minors: MinorDefinition[];
-  selections: Choices;
-  approvals: string[];
   entryYear: number | null | undefined;
   regionalCodes: string[] | undefined;
   courses: Map<string, CourseDefinition>;
@@ -178,16 +176,20 @@ type PreparedTrailContext = {
   policy: ReturnType<typeof createStagePolicy>;
   freeRank: (code: string) => number;
 };
-const preparedTrailCache = new WeakMap<CourseDefinition[], PreparedTrailContext>();
+const PREPARED_VARIANTS_MAX = 64;
+const preparedTrailCache = new WeakMap<CourseDefinition[], Map<string, PreparedTrailContext>>();
 function prepareTrailContext(input: CurriculumInput): PreparedTrailContext {
-  const cached = preparedTrailCache.get(input.courses);
+  let byVariant = preparedTrailCache.get(input.courses);
+  const selKeys = Object.keys(input.selections).sort();
+  const selKey = selKeys.map(k => `${k}=${input.selections[k]}`).join('&');
+  const appKey = input.approvals.length ? [...input.approvals].sort().join(',') : '';
+  const variantKey = `${input.programme.id}|${input.track.id}|${input.entryYear ?? ''}|${selKey}|${appKey}`;
+  const cached = byVariant?.get(variantKey);
   if (
     cached &&
     cached.programme === input.programme &&
     cached.track === input.track &&
     cached.minors === input.minors &&
-    cached.selections === input.selections &&
-    cached.approvals === input.approvals &&
     cached.entryYear === input.entryYear &&
     cached.regionalCodes === input.regionalCodes
   ) {
@@ -202,8 +204,6 @@ function prepareTrailContext(input: CurriculumInput): PreparedTrailContext {
     programme: input.programme,
     track: input.track,
     minors: input.minors,
-    selections: input.selections,
-    approvals: input.approvals,
     entryYear: input.entryYear,
     regionalCodes: input.regionalCodes,
     courses,
@@ -212,7 +212,15 @@ function prepareTrailContext(input: CurriculumInput): PreparedTrailContext {
     policy,
     freeRank,
   };
-  preparedTrailCache.set(input.courses, prepared);
+  if (!byVariant) {
+    byVariant = new Map();
+    preparedTrailCache.set(input.courses, byVariant);
+  }
+  if (byVariant.size >= PREPARED_VARIANTS_MAX) {
+    const oldest = byVariant.keys().next().value;
+    if (oldest !== undefined) byVariant.delete(oldest);
+  }
+  byVariant.set(variantKey, prepared);
   return prepared;
 }
 

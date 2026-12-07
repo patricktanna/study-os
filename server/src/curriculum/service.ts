@@ -1,5 +1,5 @@
 import type { DB } from '../db.js';
-import type { Campus, CourseDefinition, CourseRule, CurriculumProgram, MinorDefinition, RuleExpression } from './types.js';
+import type { Campus, CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, RuleExpression } from './types.js';
 import { buildCurriculumTrail, checkEligibility, type CurriculumInput, type RuleContext } from './engine.js';
 import { allocate, resolveRequirements, allowedCodes, ruleAppliesToRequirements } from './requirements.js';
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
@@ -27,15 +27,21 @@ export function campusOf(db: DB,userId:string):Campus {
   const p=db.prepare('SELECT p.campus FROM user_profiles u JOIN programs p ON p.id=u.program_id WHERE u.user_id=?').get(userId) as {campus:Campus}|undefined;
   return p?.campus??'central';
 }
-const TRAIL_CACHE_MAX = 512;
+const TRAIL_CACHE_MAX = 4096;
+const RESOLVED_CACHE_MAX = 512;
 type CatalogueCache = {
   programmes: Map<string, CurriculumProgram | null>;
   minors: MinorDefinition[] | null;
   baseCourses: (CourseDefinition & { catalogue_only: number })[] | null;
   globalRules: { id: string; rule: CourseRule }[] | null;
+  programmeCourses: Map<string, { courseRows: CourseDefinition[]; courses: Map<string, CourseDefinition> }>;
+  programmeMinors: Map<string, MinorDefinition[]>;
+  tracksWithGlobal: Map<string, CurriculumTrack>;
+  resolved: Map<string, ReturnType<typeof resolveRequirements>>;
   history: Partial<Record<Campus, Record<string, string[]>>>;
   published: Map<string, { term: string; offered: string[]; exams: Record<string, string> } | undefined>;
   regionalOfferingCodes: string[] | null;
+  regionalCodesByTrack: Map<string, string[]>;
   trails: Map<string, ReturnType<typeof buildCurriculumTrail>>;
 };
 const dbCatalogueCaches = new WeakMap<DB, CatalogueCache>();
@@ -43,10 +49,30 @@ function catalogueCacheFor(db: DB): CatalogueCache | null {
   if (db.name === ':memory:') return null;
   let c = dbCatalogueCaches.get(db);
   if (!c) {
-    c = { programmes: new Map(), minors: null, baseCourses: null, globalRules: null, history: {}, published: new Map(), regionalOfferingCodes: null, trails: new Map() };
+    c = {
+      programmes: new Map(),
+      minors: null,
+      baseCourses: null,
+      globalRules: null,
+      programmeCourses: new Map(),
+      programmeMinors: new Map(),
+      tracksWithGlobal: new Map(),
+      resolved: new Map(),
+      history: {},
+      published: new Map(),
+      regionalOfferingCodes: null,
+      regionalCodesByTrack: new Map(),
+      trails: new Map(),
+    };
     dbCatalogueCaches.set(db, c);
   }
   return c;
+}
+function stableSelectionsKey(selections: Record<string, string>): string {
+  const keys = Object.keys(selections);
+  if (!keys.length) return '';
+  keys.sort();
+  return keys.map(k => `${k}=${selections[k]}`).join('&');
 }
 export function clearCurriculumCache(db: DB): void {
   dbCatalogueCaches.delete(db);
@@ -157,31 +183,69 @@ export function curriculumState(db:DB,userId:string,previewProgrammeId?:string) 
     return rows;
   })();
   const entryYear=profileEntryYear(profile);
-  const versionedMinors=minorRegistry.map(minor=>minor.cohortVariants?.find(variant=>supportsCohort(variant,entryYear))?.definition??minor);
-  const minors=[...new Map([...versionedMinors,...(programme.minorOverrides??[])].map(minor=>[minor.id,minor])).values()];
-  const courseOverrides=new Map(supportsCohort(programme,entryYear,profile.entry_term)?programme.courseOverrides?.map(course=>[course.code,course]):[]);
-  const baseCourses = cache?.baseCourses ?? (() => {
-    const rows = db.prepare('SELECT code,name_th,name_en,credits,catalogue_only FROM courses').all() as (CourseDefinition & {catalogue_only:number})[];
-    if (cache) cache.baseCourses = rows;
-    return rows;
-  })();
-  const courseRows:CourseDefinition[]=baseCourses
-    .map(({catalogue_only,...course})=>({...course,catalogueOnly:catalogue_only===1,...courseOverrides.get(course.code)}));
-  const courses=new Map(courseRows.map(c=>[c.code,c]));
+  const cohortSupported=supportsCohort(programme,entryYear,profile.entry_term);
+  const cohortKey=`${programme.id}:${programme.cohort.entryFrom}:${programme.cohort.entryTo??''}`;
+  const minorsKey=`${cohortKey}:${entryYear??''}`;
+  let minors=cache?.programmeMinors.get(minorsKey);
+  if(!minors){
+    const versionedMinors=minorRegistry.map(minor=>minor.cohortVariants?.find(variant=>supportsCohort(variant,entryYear))?.definition??minor);
+    minors=[...new Map([...versionedMinors,...(programme.minorOverrides??[])].map(minor=>[minor.id,minor])).values()];
+    cache?.programmeMinors.set(minorsKey,minors);
+  }
+  const coursesKey=`${cohortKey}:${cohortSupported?1:0}`;
+  let cachedCourses=cache?.programmeCourses.get(coursesKey);
+  if(!cachedCourses){
+    const courseOverrides=new Map(cohortSupported?programme.courseOverrides?.map(course=>[course.code,course]):[]);
+    const baseCourses = cache?.baseCourses ?? (() => {
+      const rows = db.prepare('SELECT code,name_th,name_en,credits,catalogue_only FROM courses').all() as (CourseDefinition & {catalogue_only:number})[];
+      if (cache) cache.baseCourses = rows;
+      return rows;
+    })();
+    const courseRows:CourseDefinition[]=baseCourses
+      .map(({catalogue_only,...course})=>({...course,catalogueOnly:catalogue_only===1,...courseOverrides.get(course.code)}));
+    const courses=new Map(courseRows.map(c=>[c.code,c]));
+    cachedCourses={courseRows,courses};
+    cache?.programmeCourses.set(coursesKey,cachedCourses);
+  }
+  const {courseRows,courses}=cachedCourses;
   const selections=JSON.parse(profile.curriculum_selections||'{}') as Record<string,string>;
   const approvals=JSON.parse(profile.curriculum_approvals||'[]') as string[];
   const preferences=JSON.parse(profile.curriculum_preferences||'[]') as string[];
-  const globalRules = cache?.globalRules ?? (() => {
-    const rows = (db.prepare('SELECT id,definition_json FROM curriculum_global_rules').all() as {id:string;definition_json:string}[]).map(r=>({id:r.id,rule:JSON.parse(r.definition_json) as CourseRule}));
-    if (cache) cache.globalRules = rows;
-    return rows;
-  })();
-  const overriddenCodes=new Set(programme.globalRuleOverrides?.map(rule=>rule.code));
-  // Current registrar conditions remain binding even when an older handbook differs.
-  const applicableRules=[...globalRules.filter(({id,rule})=>id.startsWith('registrar-')||!overriddenCodes.has(rule.code)).map(({rule})=>rule),...(programme.globalRuleOverrides??[])];
-  const withGlobal=track?{...track,rules:[...track.rules,...applicableRules]}:null;
-  const resolved=withGlobal?resolveRequirements(programme,withGlobal,selections,minors,courses):null;
-  const cohortSupported=supportsCohort(programme,profileEntryYear(profile),profile.entry_term);
+  let withGlobal: CurriculumTrack | null = null;
+  if(track){
+    const trackKey=`${cohortKey}:${track.id}`;
+    withGlobal=cache?.tracksWithGlobal.get(trackKey)??null;
+    if(!withGlobal){
+      const globalRules = cache?.globalRules ?? (() => {
+        const rows = (db.prepare('SELECT id,definition_json FROM curriculum_global_rules').all() as {id:string;definition_json:string}[]).map(r=>({id:r.id,rule:JSON.parse(r.definition_json) as CourseRule}));
+        if (cache) cache.globalRules = rows;
+        return rows;
+      })();
+      const overriddenCodes=new Set(programme.globalRuleOverrides?.map(rule=>rule.code));
+      // Current registrar conditions remain binding even when an older handbook differs.
+      const applicableRules=[...globalRules.filter(({id,rule})=>id.startsWith('registrar-')||!overriddenCodes.has(rule.code)).map(({rule})=>rule),...(programme.globalRuleOverrides??[])];
+      withGlobal={...track,rules:[...track.rules,...applicableRules]};
+      cache?.tracksWithGlobal.set(trackKey,withGlobal);
+    }
+  }
+  let resolved: ReturnType<typeof resolveRequirements> | null = null;
+  if(withGlobal){
+    const resKey=`${cohortKey}:${withGlobal.id}:${entryYear??''}:${cohortSupported?1:0}:${stableSelectionsKey(selections)}`;
+    resolved=cache?.resolved.get(resKey)??null;
+    if(resolved&&cache){
+      cache.resolved.delete(resKey);
+      cache.resolved.set(resKey,resolved);
+    }else{
+      resolved=resolveRequirements(programme,withGlobal,selections,minors,courses);
+      if(cache){
+        if(cache.resolved.size>=RESOLVED_CACHE_MAX){
+          const oldest=cache.resolved.keys().next().value;
+          if(oldest!==undefined)cache.resolved.delete(oldest);
+        }
+        cache.resolved.set(resKey,resolved);
+      }
+    }
+  }
   return {profile,programme,track:withGlobal,minors,courseRows,courses,selections,approvals,preferences,resolved,cohortSupported};
 }
 export const offeringTable = (campus:Campus) => campus==='regional'?'regional_term_offerings':'term_offerings';
@@ -226,11 +290,20 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
   const storedMax=profile.trail_max??Math.min(22,Math.ceil(programme.totalCredits/8/3)*3);
   const maxPerTerm=storedMax>=22?22:Math.max(9,Math.floor(storedMax/3)*3);
   const exemptions = creditExemptionsByCategory(db, userId);
+  let regionalCodes: string[] | undefined;
+  if (programme.campus === 'regional') {
+    const regKey = `${programme.id}:${programme.cohort.entryFrom}:${programme.cohort.entryTo ?? ''}:${track.id}`;
+    regionalCodes = cache?.regionalCodesByTrack.get(regKey);
+    if (!regionalCodes) {
+      regionalCodes = [...new Set([...regionalOfferingCodes!, ...track.requirements.flatMap(explicitRegionalCodes)])];
+      cache?.regionalCodesByTrack.set(regKey, regionalCodes);
+    }
+  }
   return {programme,track,courses:state.courseRows,minors:state.minors,selections:state.selections,approvals:state.approvals,preferences:state.preferences,
     entryYear:profileEntryYear(profile),
     ...(Object.keys(exemptions).length ? { exemptions } : {}),
     passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),published,history,
-    ...(programme.campus==='regional'?{regionalCodes:[...new Set([...regionalOfferingCodes!, ...track.requirements.flatMap(explicitRegionalCodes)])]}:{})};
+    ...(regionalCodes ? { regionalCodes } : {})};
 }
 export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumState>>) {
   if(!state.cohortSupported)return [];
