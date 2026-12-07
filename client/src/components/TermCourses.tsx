@@ -641,7 +641,23 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         <div className="flex-1 overflow-y-auto px-3 pb-2">
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
           {data?.planningState==='CHOOSE_TRACK' ? <div className="px-2 py-5"><TrackRequiredNotice onOpen={()=>{onClose();openTrackSelection();}} /></div>
-            : data && groups.length === 0 && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("tc.none")}</p>}
+            : data && groups.length === 0 && (
+              <div className="py-8 px-4 text-center space-y-2.5">
+                <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+                  {onlyPicked && query.trim() ? t("tc.noneInPicked") : t("tc.none")}
+                </p>
+                {onlyPicked && (
+                  <button
+                    type="button"
+                    onClick={() => setOnlyPicked(false)}
+                    className="inline-flex items-center justify-center rounded-xl border px-3.5 min-h-10 text-sm font-medium"
+                    style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
+                  >
+                    {t("tc.searchAll")}
+                  </button>
+                )}
+              </div>
+            )}
           {groups.map((g) => (
             <section key={g.id} className="mb-2">
               {g.category === "TRAIL" ? (
