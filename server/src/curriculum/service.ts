@@ -139,7 +139,7 @@ export function curriculumSuggested(db:DB,userId:string) {
   const trail=buildCurriculumTrail(input), first=trail.terms.find(t=>t.term===input.currentTerm);
   return {term:input.currentTerm,codes:first?.items.flatMap(i=>i.code?[i.code]:[])??[],credits:first?.credits??0};
 }
-export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:string;reasons:string[]}[] {
+export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:string;reasons:string[];kind?:'credit_limit'}[] {
   const s=curriculumState(db,userId);if(!s)return [];
   if(!s.cohortSupported){
     // Current campus offerings are facts independent of an unverified historical degree.
@@ -147,20 +147,20 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
     const term=(db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as {value:string}|undefined)?.value??'2/69';
     const offered=new Set((db.prepare(`SELECT course_code FROM ${offeringTable(s.programme.campus)} WHERE term_id=?`).all(term) as {course_code:string}[]).map(r=>r.course_code));
     const passed=new Set((db.prepare("SELECT course_code FROM passed_courses WHERE user_id=? UNION SELECT course_code FROM enrollments WHERE user_id=? AND status='PASSED'").all(userId,userId) as {course_code:string}[]).map(r=>r.course_code));
-    const issues=wanted.flatMap(code=>{
+    const issues:{code:string;reasons:string[];kind?:'credit_limit'}[]=wanted.flatMap(code=>{
       const reasons=[];
       if(!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
       if(passed.has(code))reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
       return reasons.length?[{code,reasons}]:[];
     });
     const max=parseTerm(term).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;
-    if(wanted.reduce((n,c)=>n+(s.courses.get(c)?.credits??0),0)>max)issues.push({code:'',reasons:[`เกิน ${max} หน่วยกิตต่อภาคเรียน — ต้องให้คณะอนุมัติเป็นกรณีพิเศษ`]});
+    if(wanted.reduce((n,c)=>n+(s.courses.get(c)?.credits??0),0)>max)issues.push({code:'',kind:'credit_limit',reasons:[`เกินเกณฑ์ปกติ ${max} หน่วยกิตต่อภาคเรียน หากมหาวิทยาลัยอนุมัติการลงทะเบียนแล้ว ยังบันทึกวิชาที่ลงทะเบียนจริงได้`]});
     return issues;
   }
   const input=curriculumInput(db,userId,true);
   if(!input||!s.resolved)return [{code:'',reasons:[s.cohortSupported?'เลือกแผนการเรียนก่อน':'ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา ประวัติวิชาที่ผ่านยังบันทึกได้']}];
   const ctx:RuleContext={passed:new Set(input.passed),concurrent:new Set(wanted),registered:new Set(input.registered),approvals:new Set(input.approvals),courses:s.courses,resolved:s.resolved,future:false};
-  const issues=wanted.flatMap(code=>{
+  const issues:{code:string;reasons:string[];kind?:'credit_limit'}[]=wanted.flatMap(code=>{
     const check=checkEligibility(code,s.resolved!.rules,ctx,input.currentTerm);
     if(input.published&&!input.published.offered.includes(code))check.reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
     if(input.passed.includes(code))check.reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
@@ -168,7 +168,7 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
   });
   const max=parseTerm(input.currentTerm).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;
   const load=wanted.reduce((n,c)=>n+(s.courses.get(c)?.credits??0),0);
-  if(load>max)issues.push({code:'',reasons:[`เกิน ${max} หน่วยกิตต่อภาคเรียน — ต้องให้คณะอนุมัติเป็นกรณีพิเศษ`]});
+  if(load>max)issues.push({code:'',kind:'credit_limit',reasons:[`เกินเกณฑ์ปกติ ${max} หน่วยกิตต่อภาคเรียน หากมหาวิทยาลัยอนุมัติการลงทะเบียนแล้ว ยังบันทึกวิชาที่ลงทะเบียนจริงได้`]});
   return issues;
 }
 

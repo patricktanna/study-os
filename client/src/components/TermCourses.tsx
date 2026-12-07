@@ -37,7 +37,7 @@ type Option = {
   degree_eligibility?: 'unverified';
 };
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
-type Data = { term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
+type Data = { creditLimit?: number; term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
 type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
@@ -443,6 +443,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         }).join(", ")
       : t(course.class_status === 'none' ? 'week.noScheduledLecture' : 'tc.lectureUnknown');
 
+  const pickedCredits = (data?.options ?? []).reduce((sum, course) => sum + (picked.has(course.code) ? course.credits ?? 0 : 0), 0);
+
   async function save() {
     if(data?.planningState==='CHOOSE_TRACK')return;
     setBusy(true);
@@ -598,6 +600,9 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
         {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           {error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
+          {data?.creditLimit != null && pickedCredits > data.creditLimit && <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
+            {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน หากมหาวิทยาลัยอนุมัติแล้ว ยังบันทึกวิชาที่ลงทะเบียนจริงได้ การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit. You can still save a registration approved by the university. Saving in Termtrail is not university approval.`}
+          </p>}
           {data?.choiceGroups && <ChoiceQuotaWarnings groups={data.choiceGroups} selected={picked} courses={data.options} />}
           {/* Live as she ticks: how the week and the finals look, and a full preview before saving. */}
           {data && pickedCourses.length > 0 && <div className="mb-2"><FitSummary courses={pickedCourses} windows={data.windows} onPreview={() => setPreviewing(true)} /></div>}

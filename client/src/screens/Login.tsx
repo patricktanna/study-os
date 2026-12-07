@@ -15,6 +15,7 @@ import LandingMore, { StoreButtons, PhoneShot } from "../components/Landing.tsx"
 import { TermieCallout } from "../components/NongTerm.tsx";
 import { TrailPath } from "../components/Trail.tsx";
 import { DAY_LOOK, clockSceneTime, sceneTimeFor } from "../landing/sceneTime.ts";
+import { needsExternalBrowser, externalSignInUrl, isEmbeddedBrowser } from "../embeddedBrowser.ts";
 import { legalPath } from "../legal/legalDoc.ts";
 
 const DARK = "#0b0b18";
@@ -158,6 +159,14 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
     return new Intl.DateTimeFormat(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d);
   })();
   const inApp = inNativeApp();
+  const embeddedBrowser = needsExternalBrowser(navigator.userAgent, window.location.search, inApp);
+  const blockedEmbeddedGoogle = !inApp && isEmbeddedBrowser(navigator.userAgent);
+  const externalUrl = externalSignInUrl(window.location.origin, withBase("/"));
+  const [linkCopied, setLinkCopied] = useState(false);
+  async function copyExternalUrl() {
+    try { await navigator.clipboard.writeText(externalUrl); setLinkCopied(true); }
+    catch { setLinkCopied(false); } // The selectable URL remains available without clipboard permission.
+  }
   // Inside the apps the note never says "beta" (App Store guideline 2.2); the website keeps the owner's own wording.
   const closedNote = betaDate ? t(inApp ? "land.signupsClosedOnApp" : "land.signupsClosedOn", { date: betaDate }) : t("land.signupsClosed");
   // Signed in with an account that is not invited to the trial (server/src/allowlist.ts).
@@ -425,8 +434,14 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                 {t("delete.done")}
               </p>
             )}
+            {embeddedBrowser && <div role="status" className="rounded-xl border p-4 space-y-2 text-sm" style={{ color: '#fff', background: 'rgba(251,191,36,0.14)', borderColor: 'rgba(251,191,36,0.4)' }}>
+              <p className="font-semibold">{lang === 'th' ? 'เปิดใน Safari หรือ Chrome เพื่อเข้าสู่ระบบ' : 'Open in Safari or Chrome to sign in'}</p>
+              <p>{lang === 'th' ? 'Google อาจไม่อนุญาตให้เข้าสู่ระบบผ่านเบราว์เซอร์ใน LINE หรือ TikTok แตะเมนู ⋯ แล้วเลือกเปิดในเบราว์เซอร์ภายนอก หรือคัดลอกลิงก์ด้านล่างไปเปิดใน Safari / Chrome' : 'Google may block sign-in inside LINE or TikTok. Use the ⋯ menu to open this page in your external browser, or copy this link into Safari / Chrome.'}</p>
+              <input readOnly aria-label={lang === 'th' ? 'ลิงก์สำหรับเปิดในเบราว์เซอร์' : 'External browser link'} value={externalUrl} onFocus={e => e.currentTarget.select()} className="w-full rounded-lg px-3 py-2" style={{ color: '#111', background: '#fff' }} />
+              <button type="button" onClick={copyExternalUrl} className="rounded-lg border px-3 py-2 font-semibold">{linkCopied ? (lang === 'th' ? 'คัดลอกแล้ว' : 'Copied') : (lang === 'th' ? 'คัดลอกลิงก์' : 'Copy link')}</button>
+            </div>}
             {/* Google OAuth */}
-            {methods?.google && !inApp && <a href={withBase("/api/auth/google")} className={googleClass} style={googleStyle}>
+            {methods?.google && !inApp && !blockedEmbeddedGoogle && <a href={withBase("/api/auth/google")} className={googleClass} style={googleStyle}>
               <GoogleMark />
               {t("auth.google")}
             </a>}
@@ -454,7 +469,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                 <p className="text-xs text-center text-balance" style={{ color: soft(0.7) }}>{t("land.registerBoth")}</p>
               </div>
             )}
-            {methods?.google && signupsOpen && !mode && (!inApp || appCanGoogle) && (
+            {methods?.google && signupsOpen && !mode && !blockedEmbeddedGoogle && (!inApp || appCanGoogle) && (
               <div className="space-y-1.5 md:space-y-2">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />

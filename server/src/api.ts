@@ -13,6 +13,7 @@ import { campusOf, curriculumState, offeringTable, validateRegistration } from "
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
 import { lectureStatus, noScheduledLectures } from "./termSchedule.js";
 import { courseChoiceGroups } from "./courseChoices.js";
+import { CREDIT_LIMITS, parseTerm } from "./trail.js";
 import { offeringWarnings } from "./offeringWarnings.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
@@ -401,13 +402,14 @@ export function createApiRouter(db: DB): Router {
   router.get("/term-courses", (req, res) => {
     const userId = req.user!.id;
     const term = currentTermId(db);
-    if (!hasCatalog(db, userId)) return res.json({ term, chosen: [], options: [] });
+    const creditLimit = parseTerm(term).kind === "S" ? CREDIT_LIMITS.summer : CREDIT_LIMITS.regular;
+    if (!hasCatalog(db, userId)) return res.json({ term, creditLimit, chosen: [], options: [] });
     const campus = campusOf(db, userId);
     const registrationProfile = db.prepare('SELECT entry_year,program_id FROM user_profiles WHERE user_id=?').get(userId) as { entry_year: string | null; program_id: string | null } | undefined;
     const warnings = (note?: string | null) => offeringWarnings(note, registrationProfile?.entry_year, registrationProfile?.program_id);
     const state = curriculumState(db, userId);
     if (state?.cohortSupported && !state.track) {
-      return res.json({ term, campus, chosen: termCourses(db,userId,term), options: [], groups: [],
+      return res.json({ term, creditLimit, campus, chosen: termCourses(db,userId,term), options: [], groups: [],
         planningState: 'CHOOSE_TRACK', programmeId: state.programme.id, trackId: null,
         windows: termExamWindows(db,term,campus) });
     }
@@ -431,7 +433,7 @@ export function createApiRouter(db: DB): Router {
       const exams = courseExams(db, term, options.map(o => o.code), campus);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.
-      return res.json({ term, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => ({ ...o,
+      return res.json({ term, creditLimit, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => ({ ...o,
         registration_warnings: warnings((o as { note?: string | null }).note),
         ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
         ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
@@ -463,13 +465,14 @@ export function createApiRouter(db: DB): Router {
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
-    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, ...o }) => ({ ...o, ...exams[o.code], class_status: o.classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) })), windows: termExamWindows(db, term, campus) });
+    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, ...o }) => ({ ...o, ...exams[o.code], class_status: o.classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) })), windows: termExamWindows(db, term, campus) });
   });
 
   // Replace the student's courses for the current term. Placeholders in the plan are kept.
   router.put("/term-courses", (req, res) => {
     const userId = req.user!.id;
     const term = currentTermId(db);
+    const creditLimit = parseTerm(term).kind === "S" ? CREDIT_LIMITS.summer : CREDIT_LIMITS.regular;
     const codes = req.body?.codes;
     if (!Array.isArray(codes) || codes.length > 40 || !codes.every((c) => typeof c === "string" && /^[A-Z]{3}\d{4}$/.test(c))) {
       return res.status(400).json({ error: "รายการวิชาไม่ถูกต้อง", code: "BAD_COURSES" });
@@ -479,8 +482,11 @@ export function createApiRouter(db: DB): Router {
       (db.prepare(`SELECT code FROM courses WHERE code IN (${wanted.map(() => "?").join(",") || "''"})`).all(...wanted) as { code: string }[]).map((r) => r.code),
     );
     if (wanted.some((c) => !known.has(c))) return res.status(400).json({ error: "ไม่พบบางวิชา", code: "BAD_COURSES" });
+    const registrationIssues = validateRegistration(db, userId, wanted);
+    const warnings = registrationIssues.filter(issue => issue.kind === "credit_limit");
     if (curriculumState(db, userId)) {
-      const issues = validateRegistration(db, userId, wanted);
+      // Record an approved real registration above the normal cap; planner caps remain unchanged.
+      const issues = registrationIssues.filter(issue => issue.kind !== "credit_limit");
       if (issues.length) return res.status(400).json({ error: issues.map(i => `${i.code ? i.code + ': ' : ''}${i.reasons.join(' · ')}`).join('\n'), code: "CURRICULUM_ELIGIBILITY", issues });
     }
     if (!db.prepare("SELECT 1 FROM plan_terms WHERE term_id = ?").get(term)) {
@@ -492,7 +498,7 @@ export function createApiRouter(db: DB): Router {
       for (const c of wanted) ins.run(userId, term, c);
     });
     tx();
-    res.json({ term, chosen: termCourses(db, userId, term) });
+    res.json({ term, creditLimit, chosen: termCourses(db, userId, term), warnings });
   });
 
   router.get("/schedule/week", (req, res) => {
