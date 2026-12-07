@@ -141,6 +141,115 @@ describe("future-term course planning (trail_term_plans)", () => {
     expect(reset.body.trail.terms.find((t: any) => t.term === "1/70")?.manual).toBeFalsy();
   });
 
+  it("reserves elective pool quotas for later pinned courses so earlier terms do not schedule redundant electives", async () => {
+    const before = await getJson("/trail");
+    expect(before.status).toBe(200);
+    const totalBefore = before.body.trail.terms.reduce((sum: number, t: any) => sum + t.credits, 0);
+
+    // Find 2 courses from a non-required (elective/choice) pool in 2/70.
+    const opts = (await getJson("/trail/term-plan?term=2/70")).body.options as Array<{ code: string; category: string; required: boolean; credits: number }>;
+    const electives = opts.filter((o) => !o.required && o.category === "MAJOR_ELEC" && o.credits > 0).slice(0, 2);
+    expect(electives.length).toBe(2);
+
+    const saved = await putJson("/trail/term-plan", { term: "2/70", codes: electives.map((e) => e.code) });
+    expect(saved.status).toBe(200);
+    const term270 = saved.body.trail.terms.find((t: any) => t.term === "2/70");
+    expect(term270.manual).toBe(true);
+    expect(term270.items.map((i: any) => i.code)).toEqual(electives.map((e) => e.code));
+
+    // Total planned MAJOR_ELEC credits across the entire trail must NOT over-fill by adding duplicate electives in S/69 or 1/70.
+    const majorElecRequired = saved.body.curriculum.groups
+      .filter((g: any) => g.category === "MAJOR_ELEC")
+      .reduce((n: number, g: any) => n + Math.max(0, g.required - g.earned), 0);
+    const majorElecPlanned = saved.body.trail.terms
+      .flatMap((t: any) => t.items)
+      .filter((i: any) => i.category === "MAJOR_ELEC")
+      .reduce((n: number, i: any) => n + i.credits, 0);
+    expect(majorElecPlanned).toBeLessThanOrEqual(majorElecRequired + 3);
+    // And total planned credits stay close to the optimal baseline (no extra unnecessary courses added).
+    const totalAfter = saved.body.trail.terms.reduce((sum: number, t: any) => sum + t.credits, 0);
+    expect(totalAfter).toBeLessThanOrEqual(totalBefore + 3);
+
+    // Clean up for isolation
+    await putJson("/trail/term-plan", { term: "2/70", codes: null });
+  });
+
+  it("promotes prerequisites of a course pinned in a later term into an earlier auto-planned term", async () => {
+    // Use buildCurriculumTrail directly with a synthetic elective course that has a prerequisite.
+    const { buildCurriculumTrail } = await import("../src/curriculum/engine.js");
+    const courses = [
+      { code: "PRE1001", name_th: "วิชาพื้นฐาน", name_en: "Intro", credits: 3 },
+      { code: "ADV2001", name_th: "วิชาขั้นสูง", name_en: "Advanced", credits: 3 },
+      { code: "REQ1001", name_th: "วิชาบังคับ 1", name_en: "Req 1", credits: 3 },
+      { code: "REQ1002", name_th: "วิชาบังคับ 2", name_en: "Req 2", credits: 3 },
+      { code: "REQ1003", name_th: "วิชาบังคับ 3", name_en: "Req 3", credits: 3 },
+      { code: "ALT2002", name_th: "วิชาเลือกอื่น", name_en: "Alt Elec", credits: 3 },
+    ];
+    const programme = {
+      id: "test-opt",
+      name_th: "ทดสอบ",
+      name_en: "Test",
+      campus: "central" as const,
+      totalCredits: 12,
+      cohort: { entryFrom: 69 },
+      sources: [],
+      tracks: [
+        {
+          id: "main",
+          name_th: "หลัก",
+          name_en: "Main",
+          requirements: [
+            { id: "req", kind: "required" as const, category: "CORE" as const, name_th: "บังคับ", name_en: "Core", credits: 9, codes: ["REQ1001", "REQ1002", "REQ1003"] },
+            { id: "elec", kind: "pool" as const, category: "MAJOR_ELEC" as const, name_th: "เลือก", name_en: "Elec", credits: 3, codes: ["ADV2001", "ALT2002", "PRE1001"] },
+          ],
+          rules: [
+            { code: "ADV2001", prerequisite: { course: "PRE1001" } },
+          ],
+          plan: [],
+          notes: [],
+        },
+      ],
+    };
+    const trail = buildCurriculumTrail({
+      programme,
+      track: programme.tracks[0],
+      courses,
+      minors: [],
+      selections: {},
+      approvals: [],
+      preferences: [],
+      passed: [],
+      current: [],
+      registered: [],
+      currentTerm: "2/69",
+      firstTerm: "1/70",
+      targetTerm: "2/70",
+      summers: false,
+      maxPerTerm: 12,
+      termPlans: { "2/70": ["ADV2001"] },
+      history: {
+        PRE1001: ["1/68", "2/68"],
+        ADV2001: ["1/68", "2/68"],
+        REQ1001: ["1/68", "2/68"],
+        REQ1002: ["1/68", "2/68"],
+        REQ1003: ["1/68", "2/68"],
+        ALT2002: ["1/68", "2/68"],
+      },
+    });
+    const t170 = trail.terms.find((t) => t.term === "1/70")!;
+    const t270 = trail.terms.find((t) => t.term === "2/70")!;
+    // 1/70 automatically schedules PRE1001 (prerequisite of pinned ADV2001) + all 3 required courses,
+    // and does NOT schedule redundant ALT2002 because ADV2001 already fills the 3-credit MAJOR_ELEC pool!
+    const codes170 = t170.items.map((i) => i.code);
+    expect(codes170).toContain("PRE1001");
+    expect(codes170).not.toContain("ALT2002");
+    expect(codes170).not.toContain("ADV2001");
+    // 2/70 has ADV2001 with zero prerequisite warnings because PRE1001 was auto-scheduled in 1/70!
+    expect(t270.manual).toBe(true);
+    expect(t270.items.map((i) => i.code)).toEqual(["ADV2001"]);
+    expect(t270.items[0].warnings ?? []).toEqual([]);
+  });
+
   it("sanitizes stale/duplicate/excluded entries via readTermPlans", () => {
     expect(
       readTermPlans(

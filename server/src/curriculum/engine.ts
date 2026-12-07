@@ -328,7 +328,10 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       bucket.add(c); visitDependency(c, seen, bucket);
     }
   };
-  [...mandatory, ...input.preferences.filter(c => knownInRequirements.has(c))].forEach(c => visitDependency(c));
+  const activeManualTerms = Object.entries(input.termPlans ?? {})
+    .filter(([t, codes]) => codes.length > 0 && t !== input.currentTerm && (input.summers || parseTerm(t).kind !== 'S'));
+  const activePinnedCodes = activeManualTerms.flatMap(([, codes]) => codes);
+  [...mandatory, ...input.preferences.filter(c => knownInRequirements.has(c)), ...activePinnedCodes].forEach(c => visitDependency(c));
   // Some compulsory choice pools need the same preparatory course whichever option is chosen
   // (Economics theory: ECO2121 or ECO2122 both require ECO1123). Reserve that preparation early
   // so it can count in a legal free-elective slot, without expanding every optional/free course.
@@ -372,8 +375,6 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const max = Math.max(1,Math.min(input.maxPerTerm,CREDIT_LIMITS.regular));
   let term = input.firstTerm;
   if (!input.summers && parseTerm(term).kind === 'S') term = nextTerm(term, false);
-  const activeManualTerms = Object.entries(input.termPlans ?? {})
-    .filter(([t, codes]) => codes.length > 0 && t !== input.currentTerm && (input.summers || parseTerm(t).kind !== 'S'));
   const maxManualIdx = activeManualTerms.reduce((m, [t]) => Math.max(m, termIndex(t)), -1);
   const supplementary = new Set<string>();
   // Keep the last attempted placement's concrete blockers for unfinished pools,
@@ -471,8 +472,10 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         }))
       : [];
     // Re-evaluate after each selection so a course cannot fill two pools or overfill a capped group.
+    // Include courses pinned to later terms in quota allocation (never in prerequisite eligibility)
+    // so earlier auto-planned terms leave room for the student's pinned electives and fill with other needed courses.
     for (let loop = 0; cap > 0 && loop < 150; loop++) {
-      status = allocate(resolved, new Set([...done, ...chosen]), courses, regional, input.exemptions);
+      status = allocate(resolved, new Set([...done, ...chosen, ...reservedForLater]), courses, regional, input.exemptions);
       type GroupRow = (typeof status.groups)[number];
       type Head = { code: string; group: GroupRow; dep: number; pref: number; rank: number; isFree: boolean; fRank: number; allowedLen: number };
       type Stream = {

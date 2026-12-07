@@ -383,8 +383,36 @@ export function buildTrail(input: TrailInput): Trail {
         continue;
       }
       const reservedForLater = reservedAfterTerm(input.termPlans, term, input.summers);
+      // Reserve elective/free slots that later pinned courses will satisfy so earlier terms fill with other courses.
+      let reservedMajorElec = 0;
+      let reservedFree = 0;
+      const reservedGeGroups = new Map<string, number>();
+      for (const code of reservedForLater) {
+        if (done.has(code) || used.has(code)) continue;
+        const c = byCode.get(code);
+        if (!c) reservedFree++;
+        else if (c.category === "MAJOR_ELEC") reservedMajorElec++;
+        else if (c.category === "GE" && c.group) reservedGeGroups.set(c.group, (reservedGeGroups.get(c.group) ?? 0) + 1);
+      }
+      const skipReservedIndices = new Set<number>();
+      if (reservedMajorElec > 0 || reservedFree > 0 || reservedGeGroups.size > 0) {
+        for (let idx = remaining.length - 1; idx >= 0; idx--) {
+          const u = remaining[idx];
+          if (u.type === "free" && reservedFree > 0) { skipReservedIndices.add(idx); reservedFree--; }
+          else if (u.category === "MAJOR_ELEC" && reservedMajorElec > 0) { skipReservedIndices.add(idx); reservedMajorElec--; }
+          else if (u.category === "GE" && u.candidates.length > 0) {
+            const grp = byCode.get(u.candidates[0])?.group;
+            if (grp && (reservedGeGroups.get(grp) ?? 0) > 0) {
+              skipReservedIndices.add(idx);
+              reservedGeGroups.set(grp, reservedGeGroups.get(grp)! - 1);
+            }
+          }
+        }
+      }
       const later: Unit[] = [];
-      for (const u of remaining) {
+      for (let idx = 0; idx < remaining.length; idx++) {
+        const u = remaining[idx];
+        if (skipReservedIndices.has(idx)) { later.push(u); continue; }
         if (load + u.credits > max) { later.push(u); continue; }
         let item: TrailItem | null = null;
         if (u.type === "free") {
