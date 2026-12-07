@@ -349,6 +349,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [onlyPicked, setOnlyPicked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [savedWarnings, setSavedWarnings] = useState<{ code: string; reasons: string[]; kind?: string }[]>([]);
   // What the trail planner would take this term. Shown first, and already ticked when
   // nothing is chosen yet, so choosing can be one tap on Save.
   const [suggested, setSuggested] = useState<string[]>([]);
@@ -491,8 +492,15 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     if(data?.planningState==='CHOOSE_TRACK')return;
     setBusy(true);
     setError("");
+    setSavedWarnings([]);
     try {
-      await putJSON("/api/term-courses", { codes: [...picked] });
+      const res = await putJSON<{ warnings?: { code: string; reasons: string[]; kind?: string }[] }>("/api/term-courses", { codes: [...picked] });
+      const eligibility = (res?.warnings ?? []).filter(w => w.kind !== "credit_limit");
+      if (eligibility.length > 0) {
+        setSavedWarnings(eligibility);
+        setBusy(false);
+        return;
+      }
       onClose();
     } catch (e) {
       setError((e as ApiError)?.error ?? t("status.error"));
@@ -671,6 +679,28 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
         {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           {error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
+          {savedWarnings.length > 0 && (
+            <div role="status" className="text-xs mb-2 rounded-xl border p-3 space-y-1.5" style={{ color: "var(--amber-text)", borderColor: "var(--amber-text)", backgroundColor: "var(--warning-bg, var(--bg-base))" }}>
+              <p className="font-semibold">
+                {lang === "th"
+                  ? "บันทึกวิชาที่ลงทะเบียนแล้ว — หมายเหตุตามเงื่อนไขหลักสูตร (ไม่บล็อกการบันทึก):"
+                  : "Registration saved — curriculum notes (not blocking):"}
+              </p>
+              <ul className="list-disc pl-4 space-y-0.5">
+                {savedWarnings.map((w, idx) => (
+                  <li key={`${w.code}-${idx}`}>{w.code ? `${w.code}: ` : ""}{w.reasons.join(" · ")}</li>
+                ))}
+              </ul>
+              <p style={{ color: "var(--text-secondary)" }}>
+                {lang === "th"
+                  ? "หากผ่านวิชาบังคับก่อนแล้วแต่ยังไม่ได้บันทึกประวัติ หรือลงเรียนควบคู่/ได้รับอนุมัติจากคณะ สามารถใช้งานต่อได้ทันที"
+                  : "If you already passed the prerequisite without logging it yet, or have concurrent/faculty approval, you can continue right away."}
+              </p>
+              <button type="button" onClick={onClose} className="mt-1 rounded-lg px-3 min-h-9 text-xs font-semibold" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+                {lang === "th" ? "เสร็จสิ้น" : "Done"}
+              </button>
+            </div>
+          )}
           {data?.creditLimit != null && pickedCredits > data.creditLimit && <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
             {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน หากมหาวิทยาลัยอนุมัติแล้ว ยังบันทึกวิชาที่ลงทะเบียนจริงได้ การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit. You can still save a registration approved by the university. Saving in Termtrail is not university approval.`}
           </p>}

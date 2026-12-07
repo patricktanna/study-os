@@ -87,7 +87,7 @@ describe('unannounced exams',()=>{
   });
 });
 
-it('rejects new curriculum registrations with unmet prerequisites without changing legacy registration behavior',async()=>{
+it('saves real registrations with unmet prerequisites as non-blocking warnings without changing legacy registration behavior',async()=>{
   const id='test-current-curriculum';
   db.prepare("INSERT INTO programs(id,faculty_id,code,name_th,name_en,campus) VALUES(?,'fac-bus','TESTCURR','ทดสอบ','Curriculum fixture','central')").run(id);
   const definition:CurriculumProgram={id,facultyId:'fac-bus',facultyName_th:'ทดสอบ',facultyName_en:'Test',name_th:'ทดสอบ',name_en:'Test',degree:'BBA',campus:'central',totalCredits:6,cohort:{entryFrom:2569},sources:[],tracks:[{id:'standard',name_th:'ทดสอบ',name_en:'Test',requirements:[{id:'required',name_th:'วิชาบังคับ',name_en:'Required',category:'MAJOR_REQ',credits:6,kind:'required',codes:['ACC1101','MKT2101']}],rules:[{code:'MKT2101',prerequisite:{course:'ACC1101'}}],plan:[]}]};
@@ -95,9 +95,13 @@ it('rejects new curriculum registrations with unmet prerequisites without changi
   const user=findOrCreateUser(db,{email:'prerequisite-fixture@test'});
   db.prepare("UPDATE user_profiles SET university_id='ru',program_id=?,entry_year='69',curriculum_track='standard' WHERE user_id=?").run(id,user);as=user;
   const r=await fetch(base+'/api/term-courses',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({codes:['MKT2101']})});
-  expect(r.status).toBe(400);expect((await r.json() as any).code).toBe('CURRICULUM_ELIGIBILITY');
-  expect(db.prepare('SELECT 1 FROM plan_items WHERE user_id=?').get(user)).toBeUndefined();
+  expect(r.status).toBe(200);
+  const body = await r.json() as any;
+  expect(body.chosen).toEqual(['MKT2101']);
+  expect(body.warnings).toEqual([{code:'MKT2101',reasons:['ACC1101'],kind:'eligibility'}]);
+  expect(db.prepare('SELECT course_code FROM plan_items WHERE user_id=?').all(user)).toEqual([{course_code:'MKT2101'}]);
   as=central;
   const legacy=await fetch(base+'/api/term-courses',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({codes:['MKT2101']})});
   expect(legacy.status).toBe(200);
+  expect((await legacy.json() as any).warnings).toEqual([]);
 });

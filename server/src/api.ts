@@ -510,15 +510,9 @@ export function createApiRouter(db: DB): Router {
     );
     if (wanted.some((c) => !known.has(c))) return res.status(400).json({ error: "ไม่พบบางวิชา", code: "BAD_COURSES" });
     const registrationIssues = validateRegistration(db, userId, wanted);
-    const warnings = registrationIssues.filter(issue => issue.kind === "credit_limit");
-    const regProfile = db.prepare("SELECT program_id, university_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null; university_id: string | null } | undefined;
-    const hasCurriculumRules = !!regProfile?.program_id && (!regProfile.university_id || regProfile.university_id === "ru") &&
-      (!!db.prepare("SELECT 1 FROM curriculum_programs WHERE program_id = ?").get(regProfile.program_id) || isPendingVerificationProgramme(db, regProfile.program_id));
-    if (hasCurriculumRules) {
-      // Record an approved real registration above the normal cap; planner caps remain unchanged.
-      const issues = registrationIssues.filter(issue => issue.kind !== "credit_limit");
-      if (issues.length) return res.status(400).json({ error: issues.map(i => `${i.code ? i.code + ': ' : ''}${i.reasons.join(' · ')}`).join('\n'), code: "CURRICULUM_ELIGIBILITY", issues });
-    }
+    const warnings = registrationIssues.map(issue =>
+      issue.kind ? issue : { ...issue, kind: "eligibility" as const },
+    );
     if (!db.prepare("SELECT 1 FROM plan_terms WHERE term_id = ?").get(term)) {
       return res.status(400).json({ error: "ยังไม่มีข้อมูลภาคเรียนนี้", code: "NO_TERM" });
     }
