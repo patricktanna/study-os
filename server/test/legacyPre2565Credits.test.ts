@@ -35,11 +35,11 @@ describe("automatic pre-2565 GE and legacy BBA major-elective recognition", () =
     if (!res.available) return;
     const geCat = res.categories.find((c) => c.category === "GE")!;
     const elecCat = res.categories.find((c) => c.category === "MAJOR_ELEC")!;
-    expect(geCat.passed).toBe(30);
-    expect(geCat.required).toBe(30);
+    expect(geCat.passed).toBe(33);
+    expect(geCat.required).toBe(33);
     expect(elecCat.passed).toBe(6);
-    expect(elecCat.required).toBe(15);
-    // No redundant RAM11xx GE courses planned once 30/30 GE is fulfilled
+    expect(elecCat.required).toBe(12);
+    // No redundant RAM11xx GE courses planned once 33/33 GE is fulfilled
     const plannedGe = res.trail.terms.flatMap((t) => t.items).filter((i) => i.category === "GE");
     expect(plannedGe).toHaveLength(0);
     expect(res.trail.credits.done + res.trail.credits.thisTerm + res.trail.credits.left).toBe(res.trail.credits.total);
@@ -53,7 +53,7 @@ describe("automatic pre-2565 GE and legacy BBA major-elective recognition", () =
     const geCat = res.categories.find((c) => c.category === "GE")!;
     expect(geCat.passed).toBe(15);
     const plannedGeCredits = res.trail.terms.flatMap((t) => t.items).filter((i) => i.category === "GE").reduce((s, i) => s + i.credits, 0);
-    expect(plannedGeCredits).toBe(15);
+    expect(plannedGeCredits).toBe(18);
     expect(res.trail.credits.done + res.trail.credits.thisTerm + res.trail.credits.left).toBe(res.trail.credits.total);
   });
 
