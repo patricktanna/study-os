@@ -64,6 +64,7 @@ export type ClassSession = {
   start_time: string;
   end_time: string;
   room: string | null;
+  section?: string | null;
 };
 
 export type WeekData = { term: string; classes: ClassSession[]; noScheduledLectures?: { course_code: string; name_th: string; name_en: string | null }[]; /** False until the student has chosen their courses for the term. */ chosen?: boolean };
@@ -181,6 +182,7 @@ export type CalEvent = {
   start_time?: string;
   end_time?: string;
   room?: string | null;
+  section?: string | null;
   slot?: string | null;
   location?: string | null;
   task_type?: string;

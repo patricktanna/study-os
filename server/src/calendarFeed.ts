@@ -13,12 +13,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { Router } from "express";
 import type { DB } from "./db.js";
 import { env } from "./env.js";
-import { getSetting, termCourses } from "./api.js";
+import { getSetting, termCourses, termCourseSections } from "./api.js";
 import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
 import { pendingDatedRetakes } from "./retakeExams.js";
 import { ETESTING_PERIODS } from "./etestingBookings.js";
-import { EXAM_PERIODS } from "./termSchedule.js";
+import { assignSections, EXAM_PERIODS } from "./termSchedule.js";
 import { recordFeedOff } from "./deletionJournal.js";
 import { APP_NAME, APP_NAME_TH } from "./brand.js";
 
@@ -77,30 +77,45 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
   // Classes: weekly, inside the teaching weeks.
   const lastClassDay = windows.finals ? addDays(windows.finals.from, -1) : null;
   if (windows.term_start && lastClassDay && codes.length) {
-    const sessions = db.prepare(
+    type RawFeedSession = { course_code: string; weekday: number; start_time: string; end_time: string; room: string | null; kind: string | null };
+    const rawSessions = db.prepare(
       `SELECT course_code, weekday, start_time, end_time, room, kind FROM class_sessions
-       WHERE term_id = ? AND course_code IN (${codes.map(() => "?").join(",")}) AND weekday IS NOT NULL ORDER BY course_code, weekday, start_time`,
-    ).all(term, ...codes) as { course_code: string; weekday: number; start_time: string; end_time: string; room: string | null; kind: string | null }[];
-    // A course taught in sections ("SEC. 1", "SEC. 2"): she attends one, so each is shown as free
-    // time ("one of 2 sections") rather than blocking every section's hours in her calendar.
-    const sectionsOf = (code: string) => new Set(sessions.filter((x) => x.course_code === code && x.kind && /^SEC\b/i.test(x.kind)).map((x) => x.kind));
-    for (const s of sessions) {
-      // The first day on or after the first day of classes that falls on this weekday.
-      let first = windows.term_start;
-      while (weekdayOf(first) !== s.weekday) first = addDays(first, 1);
-      if (first > lastClassDay) continue;
-      const n = sectionsOf(s.course_code).size;
-      const section = s.kind && /^SEC\b/i.test(s.kind) ? (n > 1 ? ` (${s.kind}, ${w.oneOf.replace("{n}", String(n))})` : ` (${s.kind})`) : "";
-      // Stable, and unique even for two meetings of a course on the same day and time (sections, rooms).
-      event(`class-${termId}-${s.course_code}-${s.weekday}-${s.start_time.replace(":", "")}-${short(`${s.kind ?? ""}|${s.room ?? ""}|${s.end_time}`)}`, [
-        `DTSTART;TZID=Asia/Bangkok:${ymd(first)}T${hms(s.start_time)}`,
-        `DTEND;TZID=Asia/Bangkok:${ymd(first)}T${hms(s.end_time)}`,
-        // UNTIL in UTC: the end of the last class day in Bangkok (16:59:59 UTC).
-        `RRULE:FREQ=WEEKLY;BYDAY=${RRULE_DAY[s.weekday]};UNTIL=${ymd(lastClassDay)}T165959Z`,
-        `SUMMARY:${esc(title(s.course_code) + section)}`,
-        ...(s.room ? [`LOCATION:${esc(s.room)}`] : []),
-        ...(n > 1 ? ["TRANSP:TRANSPARENT"] : []),
-      ]);
+       WHERE term_id = ? AND course_code IN (${codes.map(() => "?").join(",")}) AND weekday IS NOT NULL ORDER BY course_code, id`,
+    ).all(term, ...codes) as RawFeedSession[];
+    const chosenSections = termCourseSections(db, userId, term);
+    const byCourse = new Map<string, RawFeedSession[]>();
+    for (const r of rawSessions) {
+      let list = byCourse.get(r.course_code);
+      if (!list) { list = []; byCourse.set(r.course_code, list); }
+      list.push(r);
+    }
+    // A course taught in sections ("SEC. 1", "SEC. 2"): when she has picked a section, emit only
+    // that section as normal busy time; otherwise show all sections as free time ("one of N sections").
+    for (const [code, rows] of byCourse) {
+      const tagged = assignSections(rows);
+      const distinctSections = new Set(tagged.filter((x) => x.section).map((x) => x.section!));
+      const wanted = chosenSections[code];
+      const hasChosen = !!wanted && tagged.some((x) => x.section === wanted);
+      const activeRows = hasChosen ? tagged.filter((x) => x.section === wanted) : tagged;
+      for (const s of activeRows) {
+        // The first day on or after the first day of classes that falls on this weekday.
+        let first = windows.term_start;
+        while (weekdayOf(first) !== s.weekday) first = addDays(first, 1);
+        if (first > lastClassDay) continue;
+        const n = distinctSections.size;
+        const secLabel = s.section ?? (s.kind && /^SEC\b/i.test(s.kind) ? s.kind.trim() : null);
+        const section = secLabel ? (!hasChosen && n > 1 ? ` (${secLabel}, ${w.oneOf.replace("{n}", String(n))})` : ` (${secLabel})`) : "";
+        // Stable, and unique even for two meetings of a course on the same day and time (sections, rooms).
+        event(`class-${termId}-${s.course_code}-${s.weekday}-${s.start_time.replace(":", "")}-${short(`${s.kind ?? ""}|${s.room ?? ""}|${s.end_time}`)}`, [
+          `DTSTART;TZID=Asia/Bangkok:${ymd(first)}T${hms(s.start_time)}`,
+          `DTEND;TZID=Asia/Bangkok:${ymd(first)}T${hms(s.end_time)}`,
+          // UNTIL in UTC: the end of the last class day in Bangkok (16:59:59 UTC).
+          `RRULE:FREQ=WEEKLY;BYDAY=${RRULE_DAY[s.weekday]};UNTIL=${ymd(lastClassDay)}T165959Z`,
+          `SUMMARY:${esc(title(s.course_code) + section)}`,
+          ...(s.room ? [`LOCATION:${esc(s.room)}`] : []),
+          ...(!hasChosen && n > 1 ? ["TRANSP:TRANSPARENT"] : []),
+        ]);
+      }
     }
   }
 

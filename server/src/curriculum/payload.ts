@@ -1,6 +1,7 @@
 import type { DB } from "../db.js";
 import { courseExams, etestingBefore, termExamWindows } from "../termExams.js";
-import { lectureStatus, offering } from "../termSchedule.js";
+import { formatClassSessions, lectureStatus, offering } from "../termSchedule.js";
+import { termCourseSections } from "../api.js";
 import { CREDIT_LIMITS, nextTerm, parseTerm, termIndex } from "../trail.js";
 import { allocate } from "./requirements.js";
 import { buildCurriculumTrailCached, curriculumInput, curriculumState, curriculumView, offeringTable } from "./service.js";
@@ -81,15 +82,17 @@ export function curriculumPayload(db: DB, userId: string) {
   const progress = allocate(state.resolved!, new Set(input.passed), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined, input.exemptions);
   const withCurrent = allocate(state.resolved!, new Set([...input.passed, ...registered]), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined, input.exemptions);
   const lecture_status = lectureStatus(db, input.currentTerm, campus);
+  const chosenSections = termCourseSections(db, userId, input.currentTerm);
   const thisTerm = { term: input.currentTerm, campus, lecture_status, courses: currentCodes.flatMap(code => {
     const course = state.courses.get(code); if (!course) return [];
     const record = offering(db, input.currentTerm, code, campus);
     const classes = campus === "regional" && lecture_status !== "verified" ? null
-      : record?.sessions.filter(s => s.weekday && s.start && s.end).map(s => `${s.weekday} ${s.start}-${s.end}|${s.kind ?? ""}`).join(";") || null;
+      : record ? formatClassSessions(record.sessions) : null;
     const group = withCurrent.groups.find(g => g.codes.includes(code));
     const category = group?.category ?? suggestedItems.find(i => i.code === code)?.category ?? null;
     const class_status = campus === "regional" && lecture_status !== "verified" ? "unverified" : classes ? "known" : record ? "none" : "unknown";
-    return [{ ...course, ...exams[code], category, classes, class_status, lecture_status, registered: registered.has(code), suggested: suggested.has(code) }];
+    const section = chosenSections[code] ?? null;
+    return [{ ...course, ...exams[code], category, classes, ...(section ? { section } : {}), class_status, lecture_status, registered: registered.has(code), suggested: suggested.has(code) }];
   }).sort((a, b) => a.code.localeCompare(b.code)) };
   const mentioned = new Set(trail.terms.flatMap(t => t.items.flatMap(i => [i.code, ...(i.alternatives ?? [])])).filter((c): c is string => !!c));
   currentCodes.forEach(c => mentioned.add(c));

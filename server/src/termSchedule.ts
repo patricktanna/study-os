@@ -77,6 +77,51 @@ export type Offering = {
   exam_note: string | null;
 };
 
+const SECTION_RE = /^SEC\b/i;
+
+/**
+ * Tag sessions of a course with their effective section label (e.g. "SEC. 1", "SEC. 2").
+ * In RU's ม.ร.30, a multi-meeting section lists "SEC. 1" on its first line and "" on
+ * continuation lines until "SEC. 2" begins. Only courses with 2+ distinct sections get
+ * non-null `section` values; single-section and LEC/LAB courses return `section: null`.
+ */
+export function assignSections<T extends { kind?: string | null }>(rows: T[]): Array<T & { section: string | null }> {
+  const distinct = new Set<string>();
+  for (const r of rows) {
+    const k = r.kind?.trim() ?? "";
+    if (k && SECTION_RE.test(k)) distinct.add(k);
+  }
+  if (distinct.size < 2) {
+    return rows.map((r) => ({ ...r, section: null }));
+  }
+  let active: string | null = null;
+  return rows.map((r) => {
+    const k = r.kind?.trim() ?? "";
+    if (k && SECTION_RE.test(k)) active = k;
+    return { ...r, section: active };
+  });
+}
+
+/**
+ * Format offering/session rows into the compact "weekday start-end|kind;..." string
+ * expected by the client, carrying multi-meeting section labels onto continuation rows.
+ */
+export function formatClassSessions(
+  rows: Array<{ weekday: number | null; start?: string | null; end?: string | null; start_time?: string | null; end_time?: string | null; kind?: string | null }>,
+): string | null {
+  const valid = rows.filter((s) => s.weekday != null && (s.start ?? s.start_time) && (s.end ?? s.end_time));
+  if (valid.length === 0) return null;
+  const tagged = assignSections(valid);
+  return tagged
+    .map((s) => {
+      const start = s.start ?? s.start_time!;
+      const end = s.end ?? s.end_time!;
+      const kind = s.section ?? s.kind?.trim() ?? "";
+      return `${s.weekday} ${start}-${end}|${kind}`;
+    })
+    .join(";");
+}
+
 /** The official record of one course in a term, or undefined if it is not offered. */
 export function offering(db: DB, termId: string, code: string, campus: Campus = "central"): Offering | undefined {
   const table = campus === "regional" ? "regional_term_offerings" : "term_offerings";

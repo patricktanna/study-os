@@ -27,6 +27,8 @@ export type FitCourse = {
   /** "1 08:30-11:00|LEC.;3 13:00-15:00|SEC. 1" (weekday 1 = Monday … 7 = Sunday; after "|" the kind
    *  the registrar prints, often empty), as the term-courses route sends it. */
   classes: string | null;
+  /** Student's chosen section (e.g. "SEC. 1") for multi-section courses, if selected. */
+  section?: string | null;
   exam_date: string | null;
   exam_slot: "A" | "B" | null;
   exam_note: string | null;
@@ -44,9 +46,17 @@ export type ClassMeeting = { code: string; weekday: number; start: string; end: 
 /** The class meetings of a course: "1 08:30-11:00;3 13:00-15:00|LAB." -> two meetings. Unreadable parts are skipped. */
 export function meetings(c: Pick<FitCourse, "code" | "classes">): ClassMeeting[] {
   if (!c.classes) return [];
-  return c.classes.split(";").flatMap((part) => {
+  const raw = c.classes.split(";").flatMap((part) => {
     const m = /^([1-7]) (\d{2}:\d{2})-(\d{2}:\d{2})(?:\|(.*))?$/.exec(part.trim());
     return m ? [{ code: c.code, weekday: Number(m[1]), start: m[2], end: m[3], kind: (m[4] ?? "").trim() }] : [];
+  });
+  const distinct = new Set(raw.filter((m) => /^SEC\b/i.test(m.kind)).map((m) => m.kind));
+  if (distinct.size < 2) return raw;
+  let active = "";
+  return raw.map((m) => {
+    if (/^SEC\b/i.test(m.kind)) active = m.kind;
+    else if (!m.kind && active) return { ...m, kind: active };
+    return m;
   });
 }
 /**
@@ -94,8 +104,22 @@ const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${St
  * several sections is drawn with each section but counts toward nothing until she chooses.
  */
 export function weekFit(courses: FitCourse[], dates: string[], commitmentsOn: (date: string) => Commitment[], teachingSpan?: { from: string | null; to: string | null }): WeekFit {
-  const all = courses.flatMap(meetings);
-  const sectioned = courses.map((c) => ({ code: c.code, sections: sectionsOf(meetings(c)) })).filter((s) => s.sections.length > 1);
+  const sectioned: { code: string; sections: string[] }[] = [];
+  const all: ClassMeeting[] = [];
+  for (const c of courses) {
+    const ms = meetings(c);
+    const secs = sectionsOf(ms);
+    if (secs.length > 1) {
+      if (c.section && secs.includes(c.section)) {
+        all.push(...ms.filter((m) => m.kind === c.section));
+      } else {
+        sectioned.push({ code: c.code, sections: secs });
+        all.push(...ms);
+      }
+    } else {
+      all.push(...ms);
+    }
+  }
   const isChoice = new Set(sectioned.map((s) => s.code));
   const teaching = (date: string) => (!teachingSpan?.from || date >= teachingSpan.from) && (!teachingSpan?.to || date <= teachingSpan.to);
   const overlaps: Overlap[] = [];

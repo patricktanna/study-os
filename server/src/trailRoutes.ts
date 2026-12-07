@@ -6,7 +6,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
-import { getSetting, hasCatalog, termCourses } from "./api.js";
+import { getSetting, hasCatalog, termCourses, termCourseSections } from "./api.js";
 import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, type Category, type TrailInput } from "./trail.js";
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
@@ -242,12 +242,13 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
      WHERE c.code IN (${codes.map(() => "?").join(",")})`,
   ).all(term, userId, ...codes) as Omit<ThisTermCourse, "registered" | "suggested" | keyof CourseExam>[];
   const mine = new Set(registered), plan = new Set(suggested);
+  const chosenSections = termCourseSections(db, userId, term);
   const exams = courseExams(db, term, rows.map((r) => r.code));
   const overrides=courseOverridesForUser(db,userId);
   return {
     term,
     courses: rows
-      .map((r) => ({ ...r, ...overrides.get(r.code), ...exams[r.code], registered: mine.has(r.code), suggested: plan.has(r.code) }))
+      .map((r) => ({ ...r, ...overrides.get(r.code), ...exams[r.code], ...(chosenSections[r.code] ? { section: chosenSections[r.code] } : {}), registered: mine.has(r.code), suggested: plan.has(r.code) }))
       .sort((a, b) => a.code.localeCompare(b.code)),
   };
 }

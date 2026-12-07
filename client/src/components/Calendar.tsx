@@ -551,6 +551,11 @@ function EventRow({
               {timeRange(ev.start_time, ev.end_time)}
             </span>
           )}
+          {ev.section && (
+            <span className="text-xs font-medium px-1.5 rounded" style={{ background: "var(--bg-base)", color: "var(--text-secondary)", border: "1px solid var(--border-light)" }}>
+              {ev.section}
+            </span>
+          )}
           {ev.room && (
             <span className="text-xs flex items-center gap-1" style={{ color: "var(--text-tertiary)" }}>
               <Icon name="mapPin" size={12} />

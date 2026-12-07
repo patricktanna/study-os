@@ -84,6 +84,25 @@ describe("sections and the teaching weeks", () => {
     expect(w.classDays).toBe(0);
     expect(w.days[0].choices).toHaveLength(1); // still shown on Monday, as a choice
   });
+  it("counts hours, days, and overlaps once a student chooses a section, including multi-meeting sections", () => {
+    const law = { ...course("LAW2116", "2 11:30-13:20|SEC. 1;1 13:30-15:20|SEC. 2", null), section: "SEC. 2" };
+    const w = fit.weekFit([law], week, (d) => (d === "2026-11-16" ? [shift] : []));
+    expect(w.sectioned).toEqual([]);
+    expect(w.classDays).toBe(1);
+    expect(w.hours).toBe(1.8);
+    expect(w.days[0].classes).toHaveLength(1);
+    expect(w.days[1].classes).toHaveLength(0);
+    expect(w.overlaps).toHaveLength(1);
+
+    // Continuation row with blank kind inherits SEC. 1 until SEC. 2 starts.
+    const multi = { ...course("CCS4509", "5 09:30-12:30|SEC. 1;5 13:30-16:30|;3 13:30-16:30|SEC. 2;4 13:30-16:30|", null), section: "SEC. 1" };
+    const wm = fit.weekFit([multi], week, () => []);
+    expect(wm.sectioned).toEqual([]);
+    expect(wm.classDays).toBe(1);
+    expect(wm.hours).toBe(6);
+    expect(wm.days[4].classes).toHaveLength(2);
+    expect(wm.days[2].classes).toHaveLength(0);
+  });
   it("never reports two meetings of the same course as an overlap", () => {
     const w = fit.weekFit([course("BIO1105", "1 09:30-11:20|LEC.;1 10:30-12:30|LAB.", null)], week, () => []);
     expect(w.overlaps).toEqual([]);

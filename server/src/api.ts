@@ -12,7 +12,7 @@ import { listRetakeExams, pendingDatedRetakes, pendingRetakeSummary } from "./re
 import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
 import { campusOf, curriculumState, isPendingVerificationProgramme, offeringTable, validateRegistration } from "./curriculum/service.js";
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
-import { lectureStatus, noScheduledLectures } from "./termSchedule.js";
+import { assignSections, formatClassSessions, lectureStatus, noScheduledLectures } from "./termSchedule.js";
 import { courseChoiceGroups } from "./courseChoices.js";
 import { CREDIT_LIMITS, parseTerm } from "./trail.js";
 import { offeringWarnings } from "./offeringWarnings.js";
@@ -162,6 +162,7 @@ type ClassRow = {
   start_time: string;
   end_time: string;
   room: string | null;
+  section?: string | null;
 };
 
 /**
@@ -199,6 +200,16 @@ export function termCourses(db: DB, userId: string, termId: string): string[] {
   ).map((r) => r.course_code);
 }
 
+/** Chosen section per course for a term (e.g. { LAW1101: "SEC. 1" }). Empty when none chosen. */
+export function termCourseSections(db: DB, userId: string, termId: string): Record<string, string> {
+  const rows = db
+    .prepare("SELECT course_code, section FROM plan_items WHERE user_id = ? AND term_id = ? AND course_code IS NOT NULL AND section IS NOT NULL AND TRIM(section) <> ''")
+    .all(userId, termId) as { course_code: string; section: string }[];
+  const out: Record<string, string> = {};
+  for (const r of rows) out[r.course_code] = r.section.trim();
+  return out;
+}
+
 /**
  * SQL filter for "my courses this term": the courses the student has chosen
  * for the term, and nothing else. Until they choose, it keeps NOTHING: showing
@@ -216,24 +227,44 @@ export function myCoursesFilter(db: DB, userId: string, termId: string, column: 
 export function weekClasses(db: DB, termId: string, userId: string): ClassRow[] {
   if (!hasCatalog(db, userId)) return [];
   const mine = myCoursesFilter(db, userId, termId, "cs.course_code");
-  if (campusOf(db, userId) === "regional") {
-    return db.prepare(`SELECT cs.course_code, c.name_th, c.name_en,
-      json_extract(s.value, '$.weekday') AS weekday, json_extract(s.value, '$.start') AS start_time,
-      json_extract(s.value, '$.end') AS end_time, NULLIF(json_extract(s.value, '$.room'), '') AS room
-      FROM regional_term_offerings cs JOIN courses c ON c.code = cs.course_code, json_each(cs.sessions) s
-      WHERE cs.term_id = ? AND json_extract(s.value, '$.weekday') IS NOT NULL
-        AND json_extract(s.value, '$.start') IS NOT NULL AND json_extract(s.value, '$.end') IS NOT NULL${mine.sql}
-      ORDER BY weekday, start_time`).all(termId, ...mine.params) as ClassRow[];
+  type RawClassRow = ClassRow & { kind: string | null };
+  const raw: RawClassRow[] = campusOf(db, userId) === "regional"
+    ? (db.prepare(`SELECT cs.course_code, c.name_th, c.name_en,
+        json_extract(s.value, '$.weekday') AS weekday, json_extract(s.value, '$.start') AS start_time,
+        json_extract(s.value, '$.end') AS end_time, NULLIF(json_extract(s.value, '$.room'), '') AS room,
+        NULLIF(json_extract(s.value, '$.kind'), '') AS kind
+        FROM regional_term_offerings cs JOIN courses c ON c.code = cs.course_code, json_each(cs.sessions) s
+        WHERE cs.term_id = ? AND json_extract(s.value, '$.weekday') IS NOT NULL
+          AND json_extract(s.value, '$.start') IS NOT NULL AND json_extract(s.value, '$.end') IS NOT NULL${mine.sql}
+        ORDER BY cs.course_code, s.key`).all(termId, ...mine.params) as RawClassRow[])
+    : (db
+        .prepare(
+          `SELECT cs.course_code, c.name_th, c.name_en, cs.weekday, cs.start_time, cs.end_time, cs.room, cs.kind
+           FROM class_sessions cs
+           JOIN courses c ON c.code = cs.course_code
+           WHERE cs.term_id = ?${mine.sql}
+           ORDER BY cs.course_code, cs.id`,
+        )
+        .all(termId, ...mine.params) as RawClassRow[]);
+  const chosenSections = termCourseSections(db, userId, termId);
+  const byCourse = new Map<string, RawClassRow[]>();
+  for (const row of raw) {
+    let list = byCourse.get(row.course_code);
+    if (!list) { list = []; byCourse.set(row.course_code, list); }
+    list.push(row);
   }
-  return db
-    .prepare(
-      `SELECT cs.course_code, c.name_th, c.name_en, cs.weekday, cs.start_time, cs.end_time, cs.room
-       FROM class_sessions cs
-       JOIN courses c ON c.code = cs.course_code
-       WHERE cs.term_id = ?${mine.sql}
-       ORDER BY cs.weekday, cs.start_time`,
-    )
-    .all(termId, ...mine.params) as ClassRow[];
+  const result: ClassRow[] = [];
+  for (const [code, rows] of byCourse) {
+    const tagged = assignSections(rows);
+    const wantedSection = chosenSections[code];
+    const filtered = wantedSection && tagged.some((r) => r.section === wantedSection)
+      ? tagged.filter((r) => r.section === wantedSection)
+      : tagged;
+    for (const { kind: _kind, section, ...rest } of filtered) {
+      result.push(section ? { ...rest, section } : rest);
+    }
+  }
+  return result.sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time) || a.course_code.localeCompare(b.course_code));
 }
 
 type ExamRow = {
@@ -435,7 +466,7 @@ export function createApiRouter(db: DB): Router {
     const warnings = (note?: string | null) => offeringWarnings(note, registrationProfile?.entry_year, registrationProfile?.program_id);
     const state = curriculumState(db, userId);
     if (state?.cohortSupported && !state.track) {
-      return res.json({ term, creditLimit, campus, chosen: termCourses(db,userId,term), options: [], groups: [],
+      return res.json({ term, creditLimit, campus, chosen: termCourses(db,userId,term), chosenSections: termCourseSections(db,userId,term), options: [], groups: [],
         planningState: 'CHOOSE_TRACK', programmeId: state.programme.id, trackId: null,
         windows: termExamWindows(db,term,campus) });
     }
@@ -448,38 +479,42 @@ export function createApiRouter(db: DB): Router {
       const offeringGroup = { id: 'CURRENT_OFFERINGS', category: 'OFFERED', name_th: 'วิชาที่เปิดสอนเทอมนี้', name_en: 'Courses offered this term' };
       const byCode = new Map(catalogue?.courses.map(course => [course.code, course]));
       const chosen = termCourses(db, userId, term);
+      const chosenSections = termCourseSections(db, userId, term);
       const table = offeringTable(campus);
       const status = lectureStatus(db, term, campus);
       const options = db.prepare(`SELECT c.code, c.name_th, c.name_en, c.category, c.credits, c.catalogue_only,
-        o.notes AS note, COALESCE(o.sessions, '[]') AS sessions, o.course_code AS offered_code,
-        (SELECT GROUP_CONCAT(json_extract(s.value, '$.weekday') || ' ' || json_extract(s.value, '$.start') || '-' || json_extract(s.value, '$.end') || '|' || COALESCE(json_extract(s.value, '$.kind'), ''), ';')
-         FROM json_each(o.sessions) s WHERE json_extract(s.value, '$.weekday') IS NOT NULL AND json_extract(s.value, '$.start') IS NOT NULL AND json_extract(s.value, '$.end') IS NOT NULL) AS classes
+        o.notes AS note, COALESCE(o.sessions, '[]') AS sessions, o.course_code AS offered_code
         FROM courses c LEFT JOIN ${table} o ON c.code = o.course_code AND o.term_id = ?
         WHERE o.course_code IS NOT NULL OR c.code IN (SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ?)
-        ORDER BY c.code`).all(term, userId, term) as { code: string; classes: string | null; sessions: string; offered_code: string | null; catalogue_only: number }[];
+        ORDER BY c.code`).all(term, userId, term) as { code: string; sessions: string; offered_code: string | null; catalogue_only: number }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.
-      return res.json({ term, creditLimit, campus, lectureStatus: status, chosen, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => ({ ...o,
-        registration_warnings: warnings((o as { note?: string | null }).note),
-        ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
-        ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
-        ...(catalogue && !byCode.has(o.code) && catalogue_only === 1 && offered_code ? { degree_eligibility: 'unverified' } : {}),
-        ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
-        ...(!offered_code ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),
-        offering_status: offered_code ? "listed" : "not_listed",
-        class_status: campus === "regional" && status !== "verified" ? "unverified" : o.classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
-      })), windows: termExamWindows(db, term, campus) });
+      return res.json({ term, creditLimit, campus, lectureStatus: status, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
+        let parsedSessions: Array<{ weekday: number | null; start: string | null; end: string | null; kind?: string | null }> = [];
+        try { parsedSessions = JSON.parse(sessions); } catch { /* ok */ }
+        const classes = formatClassSessions(parsedSessions);
+        return { ...o, classes,
+          registration_warnings: warnings((o as { note?: string | null }).note),
+          ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
+          ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
+          ...(catalogue && !byCode.has(o.code) && catalogue_only === 1 && offered_code ? { degree_eligibility: 'unverified' } : {}),
+          ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
+          ...(!offered_code ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),
+          offering_status: offered_code ? "listed" : "not_listed",
+          class_status: campus === "regional" && status !== "verified" ? "unverified" : classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
+        };
+      }), windows: termExamWindows(db, term, campus) });
     }
     const options = db
       .prepare(
         `SELECT c.code, c.name_th, c.name_en, c.credits,
                 COALESCE(pc.category, 'OTHER') AS category,
                 CASE WHEN pc.course_code IS NULL THEN 1 ELSE 0 END AS outside_program,
-                (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
-                   FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = @term) AS classes,
                 (SELECT o.notes FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS note,
-                (SELECT o.sessions FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS offering_sessions
+                (SELECT o.sessions FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS offering_sessions,
+                (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
+                   FROM (SELECT weekday, start_time, end_time, kind FROM class_sessions WHERE course_code = c.code AND term_id = @term ORDER BY id) cs) AS fallback_classes
          FROM courses c
          LEFT JOIN program_courses pc ON pc.course_code = c.code
               AND pc.program_id = (SELECT program_id FROM user_profiles WHERE user_id = @user)
@@ -488,11 +523,20 @@ export function createApiRouter(db: DB): Router {
              OR EXISTS (SELECT 1 FROM exams e WHERE e.course_code = c.code AND e.term_id = @term))
          ORDER BY c.code`,
       )
-      .all({ term, user: userId }) as { code: string; classes: string | null; offering_sessions: string | null; outside_program: number }[];
+      .all({ term, user: userId }) as { code: string; fallback_classes: string | null; offering_sessions: string | null; outside_program: number }[];
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
-    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, outside_program, ...o }) => ({ ...o, ...exams[o.code], ...(outside_program ? { degree_eligibility: 'unverified' as const } : {}), class_status: o.classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) })), windows: termExamWindows(db, term, campus) });
+    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, fallback_classes, outside_program, ...o }) => {
+      let classes = fallback_classes;
+      if (offering_sessions) {
+        try {
+          const formatted = formatClassSessions(JSON.parse(offering_sessions));
+          if (formatted) classes = formatted;
+        } catch { /* fallback */ }
+      }
+      return { ...o, classes, ...exams[o.code], ...(outside_program ? { degree_eligibility: 'unverified' as const } : {}), class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) };
+    }), windows: termExamWindows(db, term, campus) });
   });
 
   // Replace the student's courses for the current term. Placeholders in the plan are kept.
@@ -509,20 +553,55 @@ export function createApiRouter(db: DB): Router {
       (db.prepare(`SELECT code FROM courses WHERE code IN (${wanted.map(() => "?").join(",") || "''"})`).all(...wanted) as { code: string }[]).map((r) => r.code),
     );
     if (wanted.some((c) => !known.has(c))) return res.status(400).json({ error: "ไม่พบบางวิชา", code: "BAD_COURSES" });
+    const BLOCKING_REASONS = new Set([
+      "เลือกแผนการเรียนก่อน",
+      "ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา ประวัติวิชาที่ผ่านยังบันทึกได้",
+      "ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก",
+      "บันทึกว่าผ่านวิชานี้แล้ว",
+    ]);
     const registrationIssues = validateRegistration(db, userId, wanted);
-    const warnings = registrationIssues.map(issue =>
-      issue.kind ? issue : { ...issue, kind: "eligibility" as const },
-    );
+    const blockingIssues: { code: string; reasons: string[] }[] = [];
+    const warnings: { code: string; reasons: string[]; kind: "credit_limit" | "eligibility" }[] = [];
+    for (const issue of registrationIssues) {
+      if (issue.kind === "credit_limit") {
+        warnings.push({ ...issue, kind: "credit_limit" });
+        continue;
+      }
+      const blocking = issue.reasons.filter((r) => BLOCKING_REASONS.has(r));
+      const advisory = issue.reasons.filter((r) => !BLOCKING_REASONS.has(r));
+      if (blocking.length) blockingIssues.push({ code: issue.code, reasons: blocking });
+      if (advisory.length) warnings.push({ code: issue.code, reasons: advisory, kind: "eligibility" });
+    }
+    const regProfile = db.prepare("SELECT program_id, university_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null; university_id: string | null } | undefined;
+    const hasCurriculumRules = !!regProfile?.program_id && (!regProfile.university_id || regProfile.university_id === "ru") &&
+      (!!db.prepare("SELECT 1 FROM curriculum_programs WHERE program_id = ?").get(regProfile.program_id) || isPendingVerificationProgramme(db, regProfile.program_id));
+    if (hasCurriculumRules && blockingIssues.length) {
+      return res.status(400).json({ error: blockingIssues.map(i => `${i.code ? i.code + ': ' : ''}${i.reasons.join(' · ')}`).join('\n'), code: "CURRICULUM_ELIGIBILITY", issues: blockingIssues });
+    }
     if (!db.prepare("SELECT 1 FROM plan_terms WHERE term_id = ?").get(term)) {
       return res.status(400).json({ error: "ยังไม่มีข้อมูลภาคเรียนนี้", code: "NO_TERM" });
     }
+    const rawSections = req.body?.sections;
+    const hasExplicitSections = rawSections !== undefined && rawSections !== null && typeof rawSections === "object" && !Array.isArray(rawSections);
+    const existingSections = hasExplicitSections ? {} : termCourseSections(db, userId, term);
+    const sectionFor = (code: string): string | null => {
+      if (hasExplicitSections) {
+        const val = (rawSections as Record<string, unknown>)[code];
+        if (typeof val === "string") {
+          const trimmed = val.trim();
+          if (trimmed.length > 0 && trimmed.length <= 24) return trimmed;
+        }
+        return null;
+      }
+      return existingSections[code] ?? null;
+    };
     const tx = db.transaction(() => {
       db.prepare("DELETE FROM plan_items WHERE user_id = ? AND term_id = ? AND course_code IS NOT NULL").run(userId, term);
-      const ins = db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, ?, ?)");
-      for (const c of wanted) ins.run(userId, term, c);
+      const ins = db.prepare("INSERT INTO plan_items (user_id, term_id, course_code, section) VALUES (?, ?, ?, ?)");
+      for (const c of wanted) ins.run(userId, term, c, sectionFor(c));
     });
     tx();
-    res.json({ term, creditLimit, chosen: termCourses(db, userId, term), warnings });
+    res.json({ term, creditLimit, chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), warnings });
   });
 
   router.get("/schedule/week", (req, res) => {
@@ -564,6 +643,7 @@ export function createApiRouter(db: DB): Router {
       start_time?: string;
       end_time?: string;
       room?: string | null;
+      section?: string | null;
       slot?: string | null;
       location?: string | null;
       task_type?: string;
@@ -597,6 +677,7 @@ export function createApiRouter(db: DB): Router {
             start_time: c.start_time,
             end_time: c.end_time,
             room: c.room,
+            ...(c.section ? { section: c.section } : {}),
           });
         }
       }

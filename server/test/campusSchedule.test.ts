@@ -105,3 +105,31 @@ it('saves real registrations with unmet prerequisites as non-blocking warnings w
   expect(legacy.status).toBe(200);
   expect((await legacy.json() as any).warnings).toEqual([]);
 });
+
+it('saves and filters chosen course sections across timetable and calendar while preserving them on legacy PUTs',async()=>{
+  const user=findOrCreateUser(db,{email:'section-picker@test'});
+  db.prepare("UPDATE user_profiles SET university_id='ru',program_id='law',entry_year='69',entry_term='1',onboarded=1 WHERE user_id=?").run(user);
+  as=user;
+  // Save without choosing a section: both SEC. 1 and SEC. 2 appear with their section labels.
+  const allRes=await fetch(base+'/api/term-courses',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({codes:['LAW1101']})});
+  expect(allRes.status).toBe(200);
+  const weekAll=await (await fetch(base+'/api/schedule/week')).json() as any;
+  expect(weekAll.classes.map((c:any)=>c.section).sort()).toEqual(['SEC. 1','SEC. 2']);
+
+  // Pick SEC. 1: only SEC. 1 appears on /api/schedule/week and /api/calendar.
+  const sec1Res=await fetch(base+'/api/term-courses',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({codes:['LAW1101'],sections:{LAW1101:'SEC. 1'}})});
+  expect(sec1Res.status).toBe(200);
+  expect((await sec1Res.json() as any).chosenSections).toEqual({LAW1101:'SEC. 1'});
+  const weekSec1=await (await fetch(base+'/api/schedule/week')).json() as any;
+  expect(weekSec1.classes).toHaveLength(1);
+  expect(weekSec1.classes[0]).toMatchObject({course_code:'LAW1101',section:'SEC. 1',weekday:3});
+  const cal=await (await fetch(base+'/api/calendar?month=2026-12')).json() as any;
+  const classEvents=Object.values(cal.events).flat().filter((e:any)=>e.type==='class');
+  expect(classEvents.length).toBeGreaterThan(0);
+  expect(classEvents.every((e:any)=>e.section==='SEC. 1')).toBe(true);
+
+  // Saving codes without a `sections` object preserves the chosen section.
+  const preserveRes=await fetch(base+'/api/term-courses',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({codes:['LAW1101','LAW1102']})});
+  expect(preserveRes.status).toBe(200);
+  expect((await preserveRes.json() as any).chosenSections).toEqual({LAW1101:'SEC. 1'});
+});

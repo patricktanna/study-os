@@ -26,6 +26,7 @@ const openTrail = () => window.dispatchEvent(new CustomEvent("studyos:navigate",
 type TermCheck = { term: string; due: boolean; courses: { term_id: string; code: string; name_th: string; name_en: string | null }[] };
 import { timeRange } from "../format.ts";
 import TermPreview, { FitSummary, RuLink, type ExamWindows } from "./TermPreview.tsx";
+import { meetings, sectionsOf } from "../termFit.ts";
 import { RU_LINKS } from "../ruLinks.ts";
 import { formatDate } from "../format.ts";
 
@@ -38,7 +39,7 @@ type Option = {
   degree_eligibility?: 'unverified';
 };
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
-type Data = { creditLimit?: number; term: string; chosen: string[]; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
+type Data = { creditLimit?: number; term: string; chosen: string[]; chosenSections?: Record<string, string>; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
 type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
@@ -345,6 +346,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const { t, lang } = useT();
   const [data, setData] = useState<Data | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [sections, setSections] = useState<Record<string, string>>({});
   const [query, setQuery] = useState("");
   const [onlyPicked, setOnlyPicked] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -366,7 +368,10 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [retakeOfferings, setRetakeOfferings] = useState<Record<string, RetakeOffering>>({});
   const [retakeCycle, setRetakeCycle] = useState("ซ่อม 1/69");
   const [retakeBusyCode, setRetakeBusyCode] = useState<string | null>(null);
-  const pickedCourses = useMemo(() => (data?.options ?? []).filter((o) => picked.has(o.code)), [data, picked]);
+  const pickedCourses = useMemo(
+    () => (data?.options ?? []).filter((o) => picked.has(o.code)).map((o) => ({ ...o, section: sections[o.code] ?? null })),
+    [data, picked, sections],
+  );
   const pendingRetakeByCode = useMemo(() => new Map(retakes.filter((r) => r.status === "PENDING").map((r) => [r.course_code, r])), [retakes]);
 
   const load = useCallback((preservePicks = false) => {
@@ -391,6 +396,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         const trackKey=`${d.programmeId??''}/${d.trackId??''}`;
         if (!preservePicks || !hasLoaded.current || !picksEdited.current || loadedTrack.current!==trackKey) {
           setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine));
+          setSections(d.chosenSections ?? {});
           picksEdited.current = false;
         } else {
           setPicked(previous => reconcileCourseDraft(previous, offered));
@@ -488,13 +494,27 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
   const pickedCredits = (data?.options ?? []).reduce((sum, course) => sum + (picked.has(course.code) ? course.credits ?? 0 : 0), 0);
 
+  function chooseSection(code: string, sec: string) {
+    picksEdited.current = true;
+    setSections((prev) => {
+      const next = { ...prev };
+      if (next[code] === sec) delete next[code];
+      else next[code] = sec;
+      return next;
+    });
+  }
+
   async function save() {
     if(data?.planningState==='CHOOSE_TRACK')return;
     setBusy(true);
     setError("");
     setSavedWarnings([]);
+    const pickedSections: Record<string, string> = {};
+    for (const code of picked) {
+      if (sections[code]) pickedSections[code] = sections[code];
+    }
     try {
-      const res = await putJSON<{ warnings?: { code: string; reasons: string[]; kind?: string }[] }>("/api/term-courses", { codes: [...picked] });
+      const res = await putJSON<{ warnings?: { code: string; reasons: string[]; kind?: string }[] }>("/api/term-courses", { codes: [...picked], sections: pickedSections });
       const eligibility = (res?.warnings ?? []).filter(w => w.kind !== "credit_limit");
       if (eligibility.length > 0) {
         setSavedWarnings(eligibility);
@@ -600,6 +620,9 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
               <ul className="pick-list">
                 {g.items.map((o) => {
                   const on = picked.has(o.code);
+                  const courseMeetings = meetings(o);
+                  const courseSections = sectionsOf(courseMeetings);
+                  const chosenSection = sections[o.code] ?? null;
                   const activeRetake = pendingRetakeByCode.get(o.code);
                   const officialRetake = retakeOfferings[o.code];
                   const retakeDate = activeRetake?.exam_date ?? officialRetake?.exam_date ?? null;
@@ -645,6 +668,36 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                         </span>
                       </button>
                       <div className="pl-11 pr-2 pb-1 flex flex-wrap items-center gap-2">
+                        {on && courseSections.length > 1 && (
+                          <div className="w-full flex flex-wrap items-center gap-1.5 mb-0.5" role="group" aria-label={lang === "th" ? `เลือกกลุ่มเรียน ${o.code}` : `Choose section for ${o.code}`}>
+                            <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+                              {lang === "th" ? "กลุ่มเรียน:" : "Section:"}
+                            </span>
+                            {courseSections.map((sec) => {
+                              const active = chosenSection === sec;
+                              const slots = courseMeetings
+                                .filter((m) => m.kind === sec)
+                                .map((m) => `${t(DAY_KEYS[m.weekday] ?? "")} ${timeRange(m.start, m.end)}`)
+                                .join(", ");
+                              return (
+                                <button
+                                  key={sec}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => chooseSection(o.code, sec)}
+                                  className="rounded-lg border px-2.5 py-1 text-xs font-medium min-h-8"
+                                  style={{
+                                    borderColor: active ? "var(--accent)" : "var(--border)",
+                                    backgroundColor: active ? "var(--accent)" : "transparent",
+                                    color: active ? "#fff" : "var(--text-primary)",
+                                  }}
+                                >
+                                  {sec}{slots ? ` · ${slots}` : ""}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                         <button
                           type="button"
                           disabled={retakeBusyCode === o.code}
