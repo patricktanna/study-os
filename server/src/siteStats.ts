@@ -8,7 +8,11 @@ const UNKNOWN = 'Unattributed';
 const COURSE_CODE_RE = /^[A-Z]{2,4}\d{4}$/;
 const MACHINE_CODE_RE = /^[A-Z0-9_:-]{2,48}$/i;
 const VALID_SURFACES = new Set(['term_courses', 'passed_courses', 'study_notes'] as const);
+const VALID_CRASH_KINDS = new Set(['react_boundary', 'window_error', 'unhandled_rejection'] as const);
+const VALID_PLATFORMS = new Set(['web', 'ios', 'android'] as const);
 export type SearchMissSurface = 'term_courses' | 'passed_courses' | 'study_notes';
+export type CrashKind = 'react_boundary' | 'window_error' | 'unhandled_rejection';
+export type CrashPlatform = 'web' | 'ios' | 'android';
 export type GapKind =
   | 'missing_lecture_recordings'
   | 'missing_lecture_summary'
@@ -104,6 +108,31 @@ export function sanitizeCourseSearchQuery(raw: unknown): string | null {
   return cleaned.slice(0, 48);
 }
 
+export function sanitizeCrashPayload(body: unknown): {
+  kind: CrashKind; screen: string; errorName: string; location: string; platform: CrashPlatform;
+} | null {
+  if (!body || typeof body !== 'object') return null;
+  const obj = body as Record<string, unknown>;
+  const kind = obj.kind;
+  const platform = obj.platform;
+  if (typeof kind !== 'string' || !VALID_CRASH_KINDS.has(kind as CrashKind)) return null;
+  if (typeof platform !== 'string' || !VALID_PLATFORMS.has(platform as CrashPlatform)) return null;
+  const rawScreen = typeof obj.screen === 'string' ? obj.screen : '/';
+  const screen = normalizeRoute({ baseUrl: '', path: rawScreen.startsWith('/') ? rawScreen : '/' + rawScreen, route: undefined }).slice(0, 80);
+  const rawName = typeof obj.errorName === 'string' ? obj.errorName.trim() : 'Error';
+  const cleanName = rawName.replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 48) || 'Error';
+  const rawLoc = typeof obj.location === 'string' ? obj.location.trim() : '';
+  const cleanLoc = (/@|:\/\/|www\./i.test(rawLoc)
+    ? rawLoc.replace(/https?:\/\/[^/\s)]+/gi, '').replace(/[^\s@]+@[^\s@]+/g, '')
+    : rawLoc)
+    .replace(/\?[^\s)]*/g, '')
+    .replace(/[^A-Za-z0-9_./:<>\-\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120) || 'unknown';
+  return { kind: kind as CrashKind, screen, errorName: cleanName, location: cleanLoc, platform: platform as CrashPlatform };
+}
+
 function sanitizeStackTop(err: unknown): string | undefined {
   if (!(err instanceof Error) || !err.stack) return undefined;
   return err.stack
@@ -118,9 +147,9 @@ function sanitizeStackTop(err: unknown): string | undefined {
 export function pruneSiteStats(db: DB, now = Date.now()) {
   const before = new Date(now - 90 * 86400000).toISOString();
   db.prepare('DELETE FROM site_stat_buckets WHERE hour<?').run(before);
-  for (const table of ['site_stat_errors', 'site_stat_gaps', 'site_stat_search_misses'] as const) {
+  for (const table of ['site_stat_errors', 'site_stat_gaps', 'site_stat_search_misses', 'site_stat_crashes'] as const) {
     try { db.prepare(`DELETE FROM ${table} WHERE hour<?`).run(before); }
-    catch { /* Older test databases before migration 094 may not have diagnostic tables. */ }
+    catch { /* Older test databases before migrations 094/095 may not have diagnostic tables. */ }
   }
 }
 
@@ -176,6 +205,24 @@ function recordSearchMissBucket(
        last_seen_at=MAX(last_seen_at,excluded.last_seen_at),
        visitor_sketch=excluded.visitor_sketch`,
   ).run(hour, surface, queryNorm, major, nowIso, Buffer.from(sketch).toString('base64'));
+}
+
+function recordCrashBucket(
+  db: DB, hour: string, kind: CrashKind, screen: string, errorName: string, location: string,
+  platform: CrashPlatform, major: string, nowIso: string, visitor: Buffer | null,
+) {
+  const prior = db.prepare(
+    'SELECT visitor_sketch FROM site_stat_crashes WHERE hour=? AND kind=? AND screen=? AND error_name=? AND location=? AND platform=? AND major=?',
+  ).get(hour, kind, screen, errorName, location, platform, major) as { visitor_sketch: string } | undefined;
+  const sketch = decodeSketch(prior?.visitor_sketch);
+  if (visitor) addVisitor(sketch, visitor);
+  db.prepare(
+    `INSERT INTO site_stat_crashes VALUES (?,?,?,?,?,?,?,1,?,?)
+     ON CONFLICT(hour,kind,screen,error_name,location,platform,major) DO UPDATE SET
+       occurrences=occurrences+1,
+       last_seen_at=MAX(last_seen_at,excluded.last_seen_at),
+       visitor_sketch=excluded.visitor_sketch`,
+  ).run(hour, kind, screen, errorName, location, platform, major, nowIso, Buffer.from(sketch).toString('base64'));
 }
 
 function registeredTermCourses(db: DB, userId: string): string[] {
@@ -432,6 +479,32 @@ export function createSiteSignalsRouter(db: DB, secret: string, enabled = statsE
     } catch { /* Best effort; never fail student UX. */ }
     return res.status(204).end();
   });
+  router.post('/site-signals/client-crash', (req, res) => {
+    if (!enabled()) return res.status(204).end();
+    if (!req.user) return res.status(401).json({ error: 'Sign in required' });
+    const parsed = sanitizeCrashPayload(req.body);
+    if (!parsed) return res.status(400).json({ error: 'Invalid crash payload', code: 'BAD_CRASH_PAYLOAD' });
+    try {
+      const major = (db.prepare('SELECT program_id FROM user_profiles WHERE user_id=?').get(req.user.id) as { program_id: string } | undefined)?.program_id || UNKNOWN;
+      const nowIso = new Date().toISOString();
+      const hour = nowIso.slice(0, 13) + ':00:00.000Z';
+      const visitor = createHmac('sha256', secret).update('site-stats:' + req.user.id).digest();
+      db.transaction(() => {
+        recordCrashBucket(db, hour, parsed.kind, parsed.screen, parsed.errorName, parsed.location, parsed.platform, major, nowIso, visitor);
+        db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('stats_collection_started',?)").run(nowIso);
+      })();
+      console.error('[StudyOS][CLIENT_CRASH] ' + JSON.stringify({
+        ts: nowIso,
+        kind: parsed.kind,
+        platform: parsed.platform,
+        screen: parsed.screen,
+        errorName: parsed.errorName,
+        location: parsed.location,
+        ...(major !== UNKNOWN ? { major } : {}),
+      }));
+    } catch { /* Best effort; never fail student UX. */ }
+    return res.status(204).end();
+  });
   return router;
 }
 
@@ -477,6 +550,10 @@ export type SearchMiss = {
   surface: SearchMissSurface; query: string; major: string;
   occurrences: number; visitors: number; lastSeenAt: string;
 };
+export type ClientCrash = {
+  kind: CrashKind; screen: string; errorName: string; location: string; platform: CrashPlatform; major: string;
+  occurrences: number; visitors: number; lastSeenAt: string;
+};
 
 export function statsReport(db: DB, start: string, end: string, cadence: Cadence, filters: Partial<Dimensions> = {}) {
   const from = new Date(start + 'T00:00:00+07:00').toISOString();
@@ -490,11 +567,13 @@ export function statsReport(db: DB, start: string, end: string, cadence: Cadence
   let errorRows: (Dimensions & { hour: string; method: string; route: string; status_code: number; error_code: string; occurrences: number; last_seen_at: string; visitor_sketch: string })[] = [];
   let gapRows: (Dimensions & { hour: string; gap_kind: GapKind; route: string; occurrences: number; last_seen_at: string; visitor_sketch: string })[] = [];
   let searchMissRows: { hour: string; surface: SearchMissSurface; query_norm: string; major: string; occurrences: number; last_seen_at: string; visitor_sketch: string }[] = [];
+  let crashRows: { hour: string; kind: CrashKind; screen: string; error_name: string; location: string; platform: CrashPlatform; major: string; occurrences: number; last_seen_at: string; visitor_sketch: string }[] = [];
   try {
     errorRows = db.prepare('SELECT * FROM site_stat_errors WHERE hour>=? AND hour<?').all(from, to) as typeof errorRows;
     gapRows = db.prepare('SELECT * FROM site_stat_gaps WHERE hour>=? AND hour<?').all(from, to) as typeof gapRows;
     searchMissRows = db.prepare('SELECT * FROM site_stat_search_misses WHERE hour>=? AND hour<?').all(from, to) as typeof searchMissRows;
-  } catch { /* Graceful fallback before migration 094. */ }
+    crashRows = db.prepare('SELECT * FROM site_stat_crashes WHERE hour>=? AND hour<?').all(from, to) as typeof crashRows;
+  } catch { /* Graceful fallback before migrations 094/095. */ }
 
   const options = Object.fromEntries((['major', 'course', 'feature'] as const).map((k) => [k, [...new Set([...usage, ...buckets, ...errorRows, ...gapRows].map((x) => x[k]))].sort()]));
   const total = blank(); const series = new Map<string, Metric>(); const groups = { major: new Map<string, Metric>(), course: new Map<string, Metric>(), feature: new Map<string, Metric>() };
@@ -586,12 +665,35 @@ export function statsReport(db: DB, start: string, end: string, cadence: Cadence
     .sort((a, b) => b.visitors - a.visitors || b.occurrences - a.occurrences)
     .slice(0, 100);
 
+  // Aggregate client/app crashes across hours (filtered by major if set).
+  const crashMap = new Map<string, { item: Omit<ClientCrash, 'visitors'>; sketch: Uint8Array }>();
+  for (const r of crashRows) {
+    if (filters.major && r.major !== filters.major) continue;
+    const key = [r.kind, r.screen, r.error_name, r.location, r.platform, r.major].join('\0');
+    let entry = crashMap.get(key);
+    if (!entry) {
+      entry = {
+        item: { kind: r.kind, screen: r.screen, errorName: r.error_name, location: r.location, platform: r.platform, major: r.major, occurrences: 0, lastSeenAt: r.last_seen_at },
+        sketch: new Uint8Array(1024),
+      };
+      crashMap.set(key, entry);
+    }
+    entry.item.occurrences += r.occurrences;
+    if (r.last_seen_at > entry.item.lastSeenAt) entry.item.lastSeenAt = r.last_seen_at;
+    mergeSketch(entry.sketch, decodeSketch(r.visitor_sketch));
+  }
+  const clientCrashes: ClientCrash[] = [...crashMap.values()]
+    .map(({ item, sketch }) => ({ ...item, visitors: estimateVisitors(sketch) }))
+    .sort((a, b) => b.visitors - a.visitors || b.occurrences - a.occurrences)
+    .slice(0, 100);
+
   const signins = db.prepare(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).get(from, to) as { count: number };
   return {
     start, end, cadence, timezone: 'Asia/Bangkok', collectionEnabled: statsEnabled(), collectionStarted: begun, total,
     series: [...series].map(([period, metrics]) => ({ period, ...metrics })),
     breakdowns: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, [...g].map(([name, metrics]) => ({ name, ...metrics })).sort((a, b) => b.requests + b.aiCalls - a.requests - a.aiCalls)])),
     errorHotspots,
+    clientCrashes,
     missingData,
     searchMisses,
     options,

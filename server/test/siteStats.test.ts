@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { openDb,type DB } from '../src/db.js';
 import { seedDatabase } from '../src/seed.js';
 import { findOrCreateUser } from '../src/auth.js';
-import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery } from '../src/siteStats.js';
+import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery,sanitizeCrashPayload } from '../src/siteStats.js';
 let db:DB,server:Server,url:string,owner:string,student:string;
 beforeAll(async()=>{
  db=openDb(':memory:');seedDatabase(db,{reset:false});owner=findOrCreateUser(db,{email:'owner@test'});student=findOrCreateUser(db,{email:'student@test'});
@@ -72,6 +72,7 @@ describe('Bangkok time series and dimensions',()=>{
   expect(db.prepare('SELECT COUNT(*) n FROM site_stat_errors').get()).toEqual({n:0});
   expect(db.prepare('SELECT COUNT(*) n FROM site_stat_gaps').get()).toEqual({n:0});
   expect(db.prepare('SELECT COUNT(*) n FROM site_stat_search_misses').get()).toEqual({n:0});
+  expect(db.prepare('SELECT COUNT(*) n FROM site_stat_crashes').get()).toEqual({n:0});
  });
 });
 
@@ -88,6 +89,10 @@ describe('sitewide error hotspots, missing-course gaps and zero-result course se
   expect(sanitizeCourseSearchQuery('6601234567')).toBeNull();
   expect(sanitizeCourseSearchQuery('https://evil.example')).toBeNull();
   expect(sanitizeCourseSearchQuery('a')).toBeNull();
+  expect(sanitizeCrashPayload({kind:'react_boundary',platform:'ios',screen:'/lectures/LAW1102?foo=bar',errorName:'TypeError!',location:'at TermCourses (https://termtrail.com/assets/index.js:42:10?token=abc)',})).toEqual({
+   kind:'react_boundary',platform:'ios',screen:'/lectures/:code',errorName:'TypeError',location:'at TermCourses /assets/index.js:42:10',
+  });
+  expect(sanitizeCrashPayload({kind:'bad',platform:'ios'})).toBeNull();
  });
 
  it('records error hotspots, missing course gaps, zero-result searches and sanitized 5xx logs',async()=>{
@@ -130,10 +135,19 @@ describe('sitewide error hotspots, missing-course gaps and zero-result course se
    }
    // PII-looking search must be silently dropped.
    await fetch(base+'/api/site-signals/course-search-miss',{method:'POST',headers:{'content-type':'application/json','x-test-user':s1},body:JSON.stringify({surface:'term_courses',query:'s1@test.com'})});
+   // Client crash signal recorded & logged without PII.
+   const crash=await fetch(base+'/api/site-signals/client-crash',{method:'POST',headers:{'content-type':'application/json','x-test-user':s1},body:JSON.stringify({kind:'react_boundary',platform:'ios',screen:'/exams',errorName:'TypeError',location:'ExamsScreen (/assets/index.js:12:4)'})});
+   expect(crash.status).toBe(204);
+   const crashLog=errSpy.mock.calls.map(c=>String(c[0])).find(line=>line.startsWith('[StudyOS][CLIENT_CRASH] '));
+   expect(crashLog).toBeTruthy();
+   expect(crashLog).not.toContain('s1@test');
+   expect(crashLog).not.toContain(s1);
 
    const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
    const rep=statsReport(testDb,today,today,'daily');
    expect(rep.errorHotspots[0]).toMatchObject({method:'GET',route:'/api/boom',statusCode:500,errorCode:'INTERNAL_ERROR',occurrences:1,visitors:1});
+   expect(rep.clientCrashes).toHaveLength(1);
+   expect(rep.clientCrashes[0]).toMatchObject({kind:'react_boundary',platform:'ios',screen:'/exams',errorName:'TypeError',occurrences:1,visitors:1});
    expect(rep.errorHotspots.some(e=>e.route==='/api/study-notes/:code'&&e.statusCode===404&&e.errorCode==='NOT_FOUND'&&e.occurrences===2&&e.visitors===2)).toBe(true);
    expect(rep.missingData.some(g=>g.gapKind==='missing_lecture_recordings'&&g.course==='ANT3057'&&g.visitors===2)).toBe(true);
    expect(rep.missingData.some(g=>g.gapKind==='missing_lecture_summary'&&g.course==='ACC1101'&&g.visitors===2)).toBe(true);

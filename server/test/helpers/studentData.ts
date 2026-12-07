@@ -18,7 +18,7 @@ export const SHARED = new Set([
   "course_lectures", "shared_lecture_transcripts", "shared_lecture_summaries",
   "curriculum_programs", "curriculum_minors", "curriculum_global_rules", "regional_term_offerings", "regional_terms", "retake_offerings",
   "course_mock_papers", "course_mock_sources", "calendar_feeds_revoked", "apple_revocations",
-  "site_stat_buckets", "site_stat_errors", "site_stat_gaps", "site_stat_search_misses", "ai_stat_dimensions",
+  "site_stat_buckets", "site_stat_errors", "site_stat_gaps", "site_stat_search_misses", "site_stat_crashes", "ai_stat_dimensions",
 ]);
 
 export function studentData(db: DB, uploads: string) {

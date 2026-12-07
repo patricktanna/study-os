@@ -9,10 +9,11 @@ type Metrics = { visitors: number | null; requests: number; errors: number; clie
 type ErrorHotspot = { method: string; route: string; statusCode: number; errorCode: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type MissingDataGap = { gapKind: string; route: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type SearchMiss = { surface: string; query: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
+type ClientCrash = { kind: string; screen: string; errorName: string; location: string; platform: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
 type Report = {
   start: string; end: string; cadence: string; collectionEnabled: boolean; collectionStarted: string | null;
   total: Metrics; series: (Metrics & { period: string })[]; breakdowns: Record<string, (Metrics & { name: string })[]>;
-  errorHotspots?: ErrorHotspot[]; missingData?: MissingDataGap[]; searchMisses?: SearchMiss[];
+  errorHotspots?: ErrorHotspot[]; clientCrashes?: ClientCrash[]; missingData?: MissingDataGap[]; searchMisses?: SearchMiss[];
   options: Record<string, string[]>; labels: Record<string, Record<string, string>>;
   accountsLastSignedIn: number; generatedAt: string; pricing: { url: string; checked: string };
 };
@@ -46,6 +47,18 @@ const SURFACE_LABELS: Record<string, string> = {
   study_notes: 'Official study notes',
 };
 
+const CRASH_KIND_LABELS: Record<string, string> = {
+  react_boundary: 'UI crash (React)',
+  window_error: 'Uncaught JS error',
+  unhandled_rejection: 'Unhandled promise rejection',
+};
+
+const PLATFORM_LABELS: Record<string, string> = {
+  ios: 'iOS app',
+  android: 'Android app',
+  web: 'Web browser',
+};
+
 export default function SiteStats() { return <ThemeProvider><Dashboard /></ThemeProvider>; }
 
 function Dashboard() {
@@ -54,6 +67,7 @@ function Dashboard() {
   const [data, setData] = useState<Report | null>(null), [error, setError] = useState(''), [loading, setLoading] = useState(true), [status, setStatus] = useState(0), [refresh, setRefresh] = useState(0);
   const [breakdown, setBreakdown] = useState<string | null>(null), [chart, setChart] = useState<ChartKey | null>(null), [active, setActive] = useState<number | null>(null);
   const [errFilter, setErrFilter] = useState<'all' | '5xx' | '4xx'>('all');
+  const [crashPlatform, setCrashPlatform] = useState('');
   const [gapFilter, setGapFilter] = useState('');
   const [surfaceFilter, setSurfaceFilter] = useState('');
 
@@ -76,6 +90,7 @@ function Dashboard() {
   const chartAvailable = activeChart === 'visitors' ? !!data?.collectionStarted : activeChart === 'errorRate' ? !!total?.requests : true;
 
   const filteredErrors = (data?.errorHotspots ?? []).filter((e) => errFilter === 'all' ? true : errFilter === '5xx' ? e.statusCode >= 500 : e.statusCode < 500);
+  const filteredCrashes = (data?.clientCrashes ?? []).filter((c) => !crashPlatform || c.platform === crashPlatform);
   const filteredGaps = (data?.missingData ?? []).filter((g) => !gapFilter || g.gapKind === gapFilter);
   const filteredSearches = (data?.searchMisses ?? []).filter((s) => !surfaceFilter || s.surface === surfaceFilter);
   const labelFor = (dim: 'major' | 'course', val: string) => data?.labels[dim]?.[val] ?? val;
@@ -91,7 +106,7 @@ function Dashboard() {
     {error && <section className="stats-panel" role="alert"><h2>{status === 401 ? 'Sign in required' : status === 403 ? 'Owner access only' : 'Could not load statistics'}</h2><p>{error}</p>{status === 401 && <p><a href={withBase('/')}>Sign in to Termtrail</a>, then return to /stats.</p>}</section>}
     {loading && <p role="status">Loading statistics…</p>}
     {data && total && <>
-      {!data.collectionEnabled && <aside className="stats-notice">New visitor, error-hotspot, missing-course and zero-result search tracking is off pending review and activation of the updated privacy disclosures. Historical AI usage is available; missing tracking history is not zero traffic.</aside>}
+      {!data.collectionEnabled && <aside className="stats-notice">New visitor, crash, error-hotspot, missing-course and zero-result search tracking is off pending review and activation of the updated privacy disclosures. Historical AI usage is available; missing tracking history is not zero traffic.</aside>}
       <div className="stats-cards">{[
         ['Signed-in visitors', number(total.visitors), total.visitors === null ? `${number(data.accountsLastSignedIn)} accounts last signed in during this range (non-historical snapshot)` : 'Estimated distinct accounts; anonymous visitors unmeasured'],
         ['In-app DeepSeek calls', number(total.aiCalls), `${number(total.inputTokens)} input · ${number(total.outputTokens)} output tokens`],
@@ -186,6 +201,36 @@ function Dashboard() {
                   <td>{bkkTime(e.lastSeenAt)}</td>
                 </tr>
               )) : <tr><td colSpan={9}>{data.collectionEnabled ? 'No 4xx/5xx errors recorded in this range.' : 'Collection is off pending updated privacy disclosures.'}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="stats-panel">
+        <div className="stats-section-head">
+          <div>
+            <h2>Client &amp; app crashes</h2>
+            <p>Aggregate React UI crashes, uncaught errors and unhandled promise rejections across Web, iOS and Android (no third-party SDKs, no PII). Full sanitized lines also appear as <code>[StudyOS][CLIENT_CRASH]</code> in <code>termtrail.err.log</code>.</p>
+          </div>
+          <label>Platform<select value={crashPlatform} onChange={(e) => setCrashPlatform(e.target.value)}><option value="">All platforms</option>{Object.entries(PLATFORM_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        </div>
+        <div className="stats-table-wrap">
+          <table>
+            <thead><tr><th scope="col">Error</th><th scope="col">Kind</th><th scope="col">Screen</th><th scope="col">Location</th><th scope="col">Platform</th><th scope="col">Major</th><th scope="col">Affected (est.)</th><th scope="col">Count</th><th scope="col">Last seen (Bangkok)</th></tr></thead>
+            <tbody>
+              {filteredCrashes.length ? filteredCrashes.map((c) => (
+                <tr key={`${c.kind}:${c.screen}:${c.errorName}:${c.location}:${c.platform}:${c.major}`}>
+                  <th scope="row"><code>{c.errorName}</code></th>
+                  <td>{CRASH_KIND_LABELS[c.kind] ?? c.kind}</td>
+                  <td><code>{c.screen}</code></td>
+                  <td><code>{c.location}</code></td>
+                  <td>{PLATFORM_LABELS[c.platform] ?? c.platform}</td>
+                  <td>{labelFor('major', c.major)}</td>
+                  <td>{number(c.visitors)}</td>
+                  <td>{number(c.occurrences)}</td>
+                  <td>{bkkTime(c.lastSeenAt)}</td>
+                </tr>
+              )) : <tr><td colSpan={9}>{data.collectionEnabled ? 'No client/app crashes recorded in this range.' : 'Collection is off pending updated privacy disclosures.'}</td></tr>}
             </tbody>
           </table>
         </div>

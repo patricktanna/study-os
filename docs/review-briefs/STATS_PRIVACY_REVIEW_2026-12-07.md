@@ -11,7 +11,8 @@ Prepared 7 December 2026 (updated with sitewide error hotspots, missing-course/c
 - **Zero-result course-catalogue searches (`site_stat_search_misses`):** debounced aggregate counts and HLL affected-account estimates of what students searched for in public course-catalogue pickers (`This term courses`, `Passed courses`, `Official study notes`) when 0 matching courses were returned, grouped by picker surface, sanitized search term (emails, URLs and 9+ digit numbers rejected; RU course codes normalized; max 48 chars), and programme. **Personal note, transcript, and lecture-annotation searches are never collected or stored.** While `STATS_COLLECTION=off`, `/api/auth/config` returns `statsSignals: false` and the client sends zero search-miss requests.
 - **Sanitized structured 5xx server logs (`[StudyOS][API_ERROR]`):** single-line JSON entries written to `termtrail.err.log` (automatically rotated and deleted after 90 days by `logRetention.ts`) with a random 8-hex correlation ID (`X-Request-Id`), method, normalized route template, status, machine error code, sanitized top 3 stack frames, and duration. No user ID, email, IP, cookie, query string or request body. Programme/course are only included when `statsEnabled()` is active.
 - **AI cost dimensions (`ai_stat_dimensions`):** optional coarse `(programme, course, feature)` labels linked to existing unlinked `ai_usage` rows only when measurement is active.
-- **Retention:** all aggregate measurement tables (`site_stat_buckets`, `site_stat_errors`, `site_stat_gaps`, `site_stat_search_misses`), `ai_usage`, and server logs are automatically deleted after **90 days**.
+- **App and browser crash reports (`site_stat_crashes`):** first-party aggregate hourly counts and HLL affected-account estimates of React ErrorBoundary crashes, uncaught window errors, and unhandled promise rejections, storing only crash kind, normalized screen path, error class name, sanitized bundle/component location, coarse platform (`ios`/`android`/`web`), and programme — zero third-party SDKs, zero device IDs, zero user IDs, zero student content. Sanitized `[StudyOS][CLIENT_CRASH]` lines are also written to `termtrail.err.log` (90-day rotation). While `STATS_COLLECTION=off`, `/api/auth/config` returns `statsSignals: false` and the client sends zero crash requests.
+- **Retention:** all aggregate measurement tables (`site_stat_buckets`, `site_stat_errors`, `site_stat_gaps`, `site_stat_search_misses`, `site_stat_crashes`), `ai_usage`, and server logs are automatically deleted after **90 days**.
 
 ---
 
@@ -138,21 +139,23 @@ We are adding first-party aggregate service-performance, bug-triage and missing-
 
 ## Store privacy declaration updates (required before enabling `STATS_COLLECTION=on`)
 
-### Apple App Store Connect → App Privacy (`native/ios/store/APP_STORE.md`, lines 252–265)
+### Apple App Store Connect → App Privacy (`native/ios/store/APP_STORE.md`, lines 252–265) — **PUBLISHED 7 December 2026**
 
-| Data type | Current answer | Updated answer when collection turns on |
+| Data type | Previous answer | Published answer (7 Dec 2026) |
 |---|---|---|
-| **Usage Data → Product Interaction** | Yes · App Functionality · Linked · No tracking | Add **Analytics** purpose (aggregate request/missing-course/feature measurements; unlinked HLL counts) |
-| **Diagnostics → Performance Data** | **No** | Change to **Yes** · Purpose: **Analytics** · Linked to user: **No** · Tracking: **No** (hourly aggregate latency & 4xx/5xx error hotspots by route template; 90-day retention) |
-| **Search History** | **No** | Change to **Yes** · Purpose: **Analytics** · Linked to user: **No** · Tracking: **No** (zero-result public course-catalogue searches only, stripped of emails/URLs/long numbers, 90-day retention; personal note & annotation searches remain unstored) |
+| **Usage Data → Product Interaction** | Yes · App Functionality · Linked · No tracking | **Yes** · Purposes: **App Functionality, Analytics** · Linked: **Yes** · Tracking: **No** |
+| **Diagnostics → Performance Data** | No | **Yes** · Purpose: **Analytics** · Linked: **No** · Tracking: **No** |
+| **Diagnostics → Crash Data** | No | **Yes** · Purposes: **App Functionality, Analytics** · Linked: **No** · Tracking: **No** |
+| **Search History** | Yes · App Functionality · Linked · No tracking | **Yes** · Purposes: **App Functionality, Analytics** · Linked: **Yes** · Tracking: **No** |
 
-### Google Play Console → Data safety (`native/android/store/PLAY_CONSOLE.md`, lines 458–473)
+### Google Play Console → Data safety (`native/android/store/PLAY_CONSOLE.md`, lines 458–473) — **Pending Play developer verification**
 
-| Data type | Current answer | Updated answer when collection turns on |
-|---|---|---|
-| **App activity → App interactions** | Yes · App functionality, Account management | Add **Analytics** purpose |
-| **App activity → In-app search history** | Yes · Optional · App functionality | Add **Analytics** purpose (note aggregated zero-result course-catalogue searches kept up to 90 days; personal note/annotation searches remain unstored) |
-| **App info and performance → Other app performance data** | **No** | Change to **Yes** · Collected: Yes · Shared: No · Ephemeral: No · Required · Purpose: **Analytics** (hourly aggregate server latency, error hotspots & missing-course signals; 90-day retention) |
+| Data type | Planned answer when Termtrail is created in Play Console |
+|---|---|
+| **App activity → App interactions** | Yes · Collected · Not shared · Not ephemeral · Required · Purposes: **App functionality, Account management, Analytics** |
+| **App activity → In-app search history** | Yes · Collected · Not shared · Not ephemeral · Optional · Purposes: **App functionality, Analytics** (zero-result public course searches kept up to 90 days; personal note/annotation searches remain unstored) |
+| **App info and performance → Crash logs** | **Yes** · Collected · Not shared · Not ephemeral · Required · Purposes: **App functionality, Analytics** (first-party aggregate client/app crash reports, 90-day retention, no third-party SDK) |
+| **App info and performance → Other app performance data** | **Yes** · Collected · Not shared · Not ephemeral · Required · Purpose: **Analytics** (hourly aggregate server latency, error hotspots & missing-course signals; 90-day retention) |
 
 ---
 
