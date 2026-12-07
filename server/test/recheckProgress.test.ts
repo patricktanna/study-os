@@ -17,7 +17,8 @@ it('all programmes, tracks and 2565–2569 cohorts use progress and earlier guid
  const programmes=db.prepare('SELECT id,faculty_id FROM programs').all() as {id:string;faculty_id:string}[];
  for(const p of programmes)for(const year of [2565,2566,2567,2568,2569]){
   const definition=programmeDefinition(db,p.id,year,'1');
-  if(definition&&curriculumSupport(db,{program_id:p.id,entry_year:String(year),entry_term:'1'}).status!=='verified')continue;
+  const support=curriculumSupport(db,{program_id:p.id,entry_year:String(year),entry_term:'1'});
+  if(support.status==='unsupported_cohort')continue;
   for(const track of definition?.tracks??[{id:'legacy'}]){
    const label=`${p.id}/${year}/${track.id}`;
    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id=?,program_id=?,entry_year=?,entry_term='1',curriculum_track=?,curriculum_selections='{}',curriculum_approvals='[]',curriculum_preferences='[]',trail_target='2/80',trail_summers=1,trail_max=21 WHERE user_id=?").run(p.faculty_id,p.id,String(year),track.id,user);
