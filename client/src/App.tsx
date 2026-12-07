@@ -21,7 +21,7 @@ import AppUpdatePrompt from "./components/AppUpdatePrompt.tsx";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import Settings from "./screens/Settings.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
-import { SECTIONS, destination, sectionOf, pageNamed, NAVIGATE_EVENT, type DestId, type SectionId } from "./destinations.tsx";
+import { SECTIONS, destination, sectionOf, pageNamed, NAVIGATE_EVENT, OPEN_SETTINGS_EVENT, type DestId, type SectionId } from "./destinations.tsx";
 import { useReminderAlerts } from "./reminderAlerts.ts";
 import { setDone, REMINDERS_CHANGED } from "./components/Reminders.tsx";
 import { CourseChip } from "./components/CourseTitle.tsx";
@@ -142,16 +142,37 @@ function Shell() {
       .catch(() => { /* offline: asked again next time */ });
   }, [lang]);
 
-  // Screens can ask to open another screen (see navigateTo in destinations.tsx).
+  // Screens can ask to open another screen (see navigateTo / openSettings in destinations.tsx).
+  const pendingSettingsSection = useRef<string | null>(null);
   useEffect(() => {
     // (an unknown screen name is ignored rather than opening nothing and breaking the page)
     const onNavigate = (e: Event) => {
       const id = pageNamed((e as CustomEvent).detail);
       if (id) open(id);
     };
+    const onOpenSettings = (e: Event) => {
+      const section = (e as CustomEvent<string | undefined>).detail;
+      pendingSettingsSection.current = typeof section === "string" ? section : null;
+      open("settings");
+      if (tabRef.current === "settings" && pendingSettingsSection.current) {
+        const target = pendingSettingsSection.current;
+        pendingSettingsSection.current = null;
+        requestAnimationFrame(() => document.getElementById(`settings-${target}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      }
+    };
     window.addEventListener(NAVIGATE_EVENT, onNavigate);
-    return () => window.removeEventListener(NAVIGATE_EVENT, onNavigate);
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpenSettings);
+    return () => {
+      window.removeEventListener(NAVIGATE_EVENT, onNavigate);
+      window.removeEventListener(OPEN_SETTINGS_EVENT, onOpenSettings);
+    };
   }, []);
+  useEffect(() => {
+    if (tab !== "settings" || !pendingSettingsSection.current) return;
+    const target = pendingSettingsSection.current;
+    pendingSettingsSection.current = null;
+    requestAnimationFrame(() => document.getElementById(`settings-${target}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [tab]);
 
   const section = tab === "settings" ? null : sectionOf(tab);
   const Screen = tab === "settings" ? Settings : destination(tab).Screen;

@@ -10,6 +10,7 @@ export { DotMark, type DotType } from "./marks.tsx";
 import { setDone, useRemindersChanged, ReminderSheet } from "./Reminders.tsx";
 import { AddButton } from "./ui.tsx";
 import TimeGrid from "./TimeGrid.tsx";
+import { CalendarSyncLink } from "./CalendarLinks.tsx";
 import { bangkokTime } from "../reminderAlerts.ts";
 
 const DAY_KEYS = ["cal.mon", "cal.tue", "cal.wed", "cal.thu", "cal.fri", "cal.sat", "cal.sun"] as const;
@@ -451,6 +452,8 @@ export default function Calendar() {
           </button>
         </div>
       )}
+
+      <CalendarSyncLink variant="bar" />
 
       {sheet && (
         <ReminderSheet

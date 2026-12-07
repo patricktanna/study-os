@@ -85,3 +85,9 @@ export const NAVIGATE_EVENT = "studyos:navigate";
 export function navigateTo(id: DestId) {
   window.dispatchEvent(new CustomEvent<DestId>(NAVIGATE_EVENT, { detail: id }));
 }
+
+/** Ask the app shell to open Settings, optionally scrolling to a section id (e.g. "calendars"). */
+export const OPEN_SETTINGS_EVENT = "studyos:open-settings";
+export function openSettings(section?: string) {
+  window.dispatchEvent(new CustomEvent<string | undefined>(OPEN_SETTINGS_EVENT, { detail: section }));
+}

@@ -6,6 +6,7 @@ import { weekdayName } from "../format.ts";
 import ClassRows from "../components/ClassRows.tsx";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
+import { CalendarSyncLink } from "../components/CalendarLinks.tsx";
 
 export function NoScheduledLectures({ courses }: { courses: NonNullable<WeekData['noScheduledLectures']> }) {
   const { t } = useT();
@@ -43,7 +44,10 @@ export default function Week() {
 
   return (
     <div className="wide-grid space-y-4">
-      <h1 className="span-all text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("week.title")}</h1>
+      <div className="span-all flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("week.title")}</h1>
+        <CalendarSyncLink variant="pill" />
+      </div>
 
       {days.length === 0 && !data.noScheduledLectures?.length ? (
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t(data.chosen === false ? "week.chooseFirst" : "week.empty")}</p>

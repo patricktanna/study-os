@@ -5,6 +5,7 @@ import { deleteJSON, getJSON, patchJSON, postJSON, putJSON, type ExamsData, type
 import { formatDate, timeRange } from "../format.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
+import { CalendarSyncLink } from "../components/CalendarLinks.tsx";
 import { RuLink } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
 
@@ -398,7 +399,10 @@ export default function Exams() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("exams.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("exams.title")}</h1>
+        <CalendarSyncLink variant="pill" />
+      </div>
 
       {data.chosen === false ? (
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("exams.chooseFirst")}</p>

@@ -19,6 +19,7 @@ import { ConfirmDialog } from "./ui.tsx";
 import Icon from "./Icon.tsx";
 import { availableSource, chosenSource, connect, disconnect, prepareGoogle, CHANGED, type BusySource } from "../busyTimes.ts";
 import { nativePlatform } from "../native.ts";
+import { openSettings } from "../destinations.tsx";
 
 /**
  * Busy times from her own calendars (busyTimes.ts): on this device only, start and end times only.
@@ -92,7 +93,7 @@ export default function CalendarLinks() {
   const apple = nativePlatform() !== "android";
 
   return (
-    <section className="rounded-2xl border px-4 py-4 space-y-3" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}>
+    <section id="settings-calendars" className="rounded-2xl border px-4 py-4 space-y-3 scroll-mt-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}>
       <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("feed.title")}</h2>
       <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t(apple ? "feed.what" : "feed.whatAndroid")}</p>
       {loadFailed ? (
@@ -144,5 +145,38 @@ export default function CalendarLinks() {
         document.body,
       )}
     </section>
+  );
+}
+
+/** One-tap shortcut from the Calendar, Timetable, and Exams screens to Settings → Calendars. */
+export function CalendarSyncLink({ variant = "pill" }: { variant?: "bar" | "pill" }) {
+  const { t } = useT();
+  const label = t(nativePlatform() === "android" ? "cal.syncBannerAndroid" : "cal.syncBanner");
+  if (variant === "bar") {
+    return (
+      <button
+        type="button"
+        onClick={() => openSettings("calendars")}
+        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 min-h-11 text-xs font-medium text-left transition-colors"
+        style={{ borderTop: "1px solid var(--border-light)", color: "var(--accent-text)" }}
+      >
+        <span className="inline-flex items-center gap-1.5 min-w-0">
+          <Icon name="calendarRange" size={14} className="shrink-0" />
+          <span>{label}</span>
+        </span>
+        <Icon name="chevronRight" size={14} className="shrink-0 opacity-70" />
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => openSettings("calendars")}
+      className="inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-11 text-xs font-semibold transition-colors shrink-0"
+      style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--accent-text)" }}
+    >
+      <Icon name="calendarRange" size={15} className="shrink-0" />
+      <span>{label}</span>
+    </button>
   );
 }
