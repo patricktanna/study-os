@@ -1,0 +1,133 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import express from "express";
+import { openDb, type DB } from "../src/db.js";
+import { seedDatabase } from "../src/seed.js";
+import { findOrCreateUser } from "../src/auth.js";
+import { createTrailRouter } from "../src/trailRoutes.js";
+import { createCreditTransfersRouter } from "../src/creditTransfers.js";
+import { createPlannerRouter, gradesFor } from "../src/planner.js";
+import { courseHistory } from "../src/courseHistory.js";
+import { passedCourses, setPassedList } from "../src/results.js";
+import { setSetting } from "../src/api.js";
+
+let db: DB, server: Server, base = "", serial = 0;
+
+beforeAll(async () => {
+  db = openDb(":memory:");
+  seedDatabase(db, { reset: false });
+  setSetting(db, "current_term_id", "2/69");
+  const app = express();
+  app.use(express.json());
+  app.use((req, _res, next) => {
+    (req as unknown as { user: { id: string } }).user = { id: String(req.headers["x-student"]) };
+    next();
+  });
+  app.use("/api", createTrailRouter(db));
+  app.use("/api", createCreditTransfersRouter(db));
+  app.use("/api", createPlannerRouter(db));
+  server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
+});
+
+afterAll(() => {
+  server?.close();
+  db?.close();
+});
+
+function createStudent(programId: string, entryYear = "2569") {
+  const id = findOrCreateUser(db, { email: `transfer-sync-${++serial}@test` });
+  db.prepare(
+    "UPDATE user_profiles SET university_id='ru', program_id=?, entry_year=?, entry_term='2', onboarded=1 WHERE user_id=?",
+  ).run(programId, entryYear, id);
+  setSetting(db, "grade_scale", JSON.stringify([{ grade: "A", points: 4 }, { grade: "B", points: 3 }]), id);
+  return id;
+}
+
+async function req(id: string, path: string, method = "GET", body?: unknown) {
+  const res = await fetch(`${base}/${path}`, {
+    method,
+    headers: { "content-type": "application/json", "x-student": id },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+  return { status: res.status, body: (await res.json()) as any };
+}
+
+describe("credit transfers stay counted in planner, prerequisites and passed history", () => {
+  it("counts external transfers in trail & passed history without affecting GPA, and protects them when saving history", async () => {
+    const id = createStudent("bus-acc", "2569");
+    const before = (await req(id, "trail")).body;
+    const beforeCodes: string[] = before.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code));
+    expect(beforeCodes).toContain("MGT2101");
+
+    // Add external transfer for required course MGT2101 with reference grade 'A' (excluded from GPA by default)
+    const added = await req(id, "credit-transfers/courses", "POST", {
+      course_code: "MGT2101",
+      transfer_type: "external",
+      grade: "A",
+      source_institution: "Another University",
+    });
+    expect(added.status).toBe(201);
+
+    // Counted in passedCourses, trail planner, and history summary — excluded from GPA
+    expect(passedCourses(db, id)).toContain("MGT2101");
+    expect(gradesFor(db, id).gpa).toMatchObject({ gpa: null, totalCredits: 0 });
+
+    const afterTransfer = (await req(id, "trail")).body;
+    const afterCodes: string[] = afterTransfer.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code));
+    expect(afterCodes).not.toContain("MGT2101");
+    expect(afterTransfer.trail.credits.done).toBeGreaterThanOrEqual(before.trail.credits.done + 3);
+
+    // Appears in course history as transferredEntries & included in summary count
+    const hist = (await req(id, "trail/history")).body;
+    expect(hist.transferredEntries).toContainEqual({ code: "MGT2101", term_id: null });
+    expect(hist.entries).toEqual([]);
+    expect(hist.summary).toMatchObject({ count: 1, transferredCount: 1, undatedCount: 0 });
+
+    // Saving an empty editable history or setPassedList([]) MUST NOT erase transferred courses
+    const saved = await req(id, "trail/history", "PUT", { entries: [], revision: courseHistory(db, id).revision });
+    expect(saved.status).toBe(200);
+    expect(passedCourses(db, id)).toContain("MGT2101");
+
+    setPassedList(db, id, []);
+    expect(passedCourses(db, id)).toContain("MGT2101");
+
+    // Even if passed_courses row was somehow deleted directly, credit_transfers still counts in planner
+    db.prepare("DELETE FROM passed_courses WHERE user_id = ? AND course_code = 'MGT2101'").run(id);
+    expect(passedCourses(db, id)).toContain("MGT2101");
+    const afterOrphan = (await req(id, "trail")).body;
+    expect(afterOrphan.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code))).not.toContain("MGT2101");
+  });
+
+  it("applies category exemptions in legacy BBA trail planner", async () => {
+    const id = createStudent("bus-acc", "2569");
+    const before = (await req(id, "trail")).body;
+    const addEx = await req(id, "credit-transfers/exemptions", "POST", {
+      category: "FREE",
+      credits: 6,
+      source_institution: "Prior Diploma",
+    });
+    expect(addEx.status).toBe(201);
+    const after = (await req(id, "trail")).body;
+    expect(after.trail.credits.left).toBe(before.trail.credits.left - 6);
+  });
+
+  it("counts orphaned credit_transfers in versioned curricula too", async () => {
+    const id = createStudent("law", "2569");
+    const added = await req(id, "credit-transfers/courses", "POST", {
+      course_code: "LAW1101",
+      transfer_type: "external",
+    });
+    expect(added.status).toBe(201);
+    // Simulate previously unsynced passed_courses row
+    db.prepare("DELETE FROM passed_courses WHERE user_id = ? AND course_code = 'LAW1101'").run(id);
+
+    const trail = (await req(id, "trail")).body;
+    expect(trail.available).toBe(true);
+    const plannedCodes: string[] = trail.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code));
+    expect(plannedCodes).not.toContain("LAW1101");
+    expect(trail.passedCount).toBeGreaterThanOrEqual(1);
+  });
+});

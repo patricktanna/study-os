@@ -132,8 +132,8 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
               </h3>
               <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
                 {lang === "th"
-                  ? "การเทียบโอนจากสถาบันอื่นจะไม่นำเกรดมาคำนวณ GPA สะสมโดยค่าเริ่มต้น ตามระเบียบ ม.รามฯ ส่วนการเทียบโอนภายในที่คงเกรดสามารถติ๊กให้นับเกรดใน GPA ได้"
-                  : "External transfers are excluded from cumulative GPA by default under RU rules; internal transfers that keep their RU grade can opt into GPA calculation."}
+                  ? "วิชาที่เทียบโอนจะถูกนับเป็นวิชาที่ผ่าน ใช้ผ่านเงื่อนไขวิชาบังคับก่อน และแสดงในรายการ \"วิชาที่ผ่านแล้ว\" อัตโนมัติ โดยไม่นำเกรดจากสถาบันอื่นมาคำนวณ GPA สะสม"
+                  : "Transferred courses automatically count as passed for graduation & prerequisites and appear in \"Courses already passed\", without adding external grades to cumulative GPA."}
               </p>
               <form onSubmit={addCourseTransfer} className="space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -203,6 +203,13 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
                   ? "สำหรับผู้ได้รับอนุมัติยกเว้นเป็นหมวดวิชา เช่น หมวดศึกษาทั่วไปหรือเลือกเสรี ระบบจะหักหน่วยกิตที่เหลือในหมวดนั้นให้โดยไม่สมมติรหัสวิชาบังคับก่อน"
                   : "For approved block exemptions (e.g. GE or free electives), remaining credits in that category are reduced without fabricating prerequisite passes."}
               </p>
+              {(summary?.transferCount ?? 0) > 0 && (
+                <p className="text-xs rounded-lg px-2.5 py-2" style={{ backgroundColor: "rgba(245, 158, 11, 0.12)", color: "var(--warning, #b45309)" }}>
+                  {lang === "th"
+                    ? "หมายเหตุ: หน่วยกิตยกเว้นรายหมวดจะบวกเพิ่มจากรายวิชาที่เทียบโอนในข้อ 1 — อย่ากรอกซ้ำทั้งรายวิชาและเหมาหมวดสำหรับรายการเดียวกัน"
+                    : "Note: Category exemptions stack on top of course transfers in section 1 — do not enter the same transferred credits in both places."}
+                </p>
+              )}
               <form onSubmit={addExemption} className="space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <select value={exCategory} onChange={(e) => setExCategory(e.target.value as CreditExemptionRecord["category"])}

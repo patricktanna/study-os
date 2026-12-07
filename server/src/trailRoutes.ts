@@ -11,7 +11,7 @@ import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, GRADUATING_R
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
-import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
+import { creditExemptionsByCategory, curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
 import { buildCurriculumTrail } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
@@ -113,6 +113,11 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
     (db.prepare("SELECT category, required_credits FROM program_credit_requirements WHERE program_id = ?").all(programId) as { category: Category; required_credits: number }[]).map((r) => [r.category, r.required_credits]),
   ) as Record<Category, number>;
   if (!("CORE" in required)) return null;
+  for (const [cat, exempt] of Object.entries(creditExemptionsByCategory(db, userId))) {
+    if (cat in required && exempt > 0) {
+      required[cat as Category] = Math.max(0, required[cat as Category] - exempt);
+    }
+  }
   const courses = db.prepare(
     `SELECT c.code, c.credits, pc.category, pc.plan_year AS planYear, pc.plan_sem AS planSem, c.name_en, c.name_th,
             CASE WHEN pc.category = 'GE' THEN c.choose_group END AS "group"

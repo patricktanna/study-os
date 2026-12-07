@@ -15,31 +15,42 @@ type HistoryCourse = { code: string; name_th: string; name_en: string | null; cr
 const termPattern = /^[12S]\/\d{2}$/;
 const before = (term: string | null, now: string) => term === null || (termPattern.test(term) && termIndex(term) < termIndex(now));
 
+const hasCreditTransfersTable = (db: DB) =>
+  !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
+
 function state(db: DB, userId: string) {
   const profile = db.prepare("SELECT university_id, program_id, entry_year, entry_term, curriculum_track, curriculum_selections FROM user_profiles WHERE user_id = ?").get(userId) as Profile | undefined;
   const currentTerm = currentTermId(db);
   const records = resultRecords(db, userId);
+  const transferredSet = hasCreditTransfersTable(db)
+    ? new Set((db.prepare("SELECT course_code FROM credit_transfers WHERE user_id = ?").all(userId) as { course_code: string }[]).map(r => r.course_code))
+    : new Set<string>();
   const results = courseResults(db, userId).filter(r => r.status === "PASSED");
-  const locked = new Set(results.filter(r => !before(r.term_id, currentTerm)).map(r => r.course_code));
-  const editable = results.filter(r => !locked.has(r.course_code) && before(r.term_id, currentTerm));
-  const revision = createHash("sha256").update(JSON.stringify({ userId, profile, currentTerm, records })).digest("hex");
-  return { profile, currentTerm, records, editable, locked, results, revision };
+  const locked = new Set(results.filter(r => !transferredSet.has(r.course_code) && !before(r.term_id, currentTerm)).map(r => r.course_code));
+  const transferred = results.filter(r => transferredSet.has(r.course_code));
+  const editable = results.filter(r => !locked.has(r.course_code) && !transferredSet.has(r.course_code) && before(r.term_id, currentTerm));
+  const revision = createHash("sha256").update(JSON.stringify({ userId, profile, currentTerm, records, transferred: [...transferredSet].sort() })).digest("hex");
+  return { profile, currentTerm, records, editable, locked, transferred, transferredSet, results, revision };
 }
 
-function summarize(rows: CourseResult[]) {
+function summarize(editable: CourseResult[], transferred: CourseResult[] = []) {
+  const all = [...editable, ...transferred];
   const groups = new Map<string | null, { term_id: string | null; count: number; credits: number }>();
-  for (const row of rows) {
+  for (const row of editable) {
     const group = groups.get(row.term_id) ?? { term_id: row.term_id, count: 0, credits: 0 };
     group.count++; group.credits += row.credits; groups.set(row.term_id, group);
   }
   return {
-    count: rows.length, credits: rows.reduce((n, r) => n + r.credits, 0), undatedCount: rows.filter(r => r.term_id === null).length,
+    count: all.length,
+    credits: all.reduce((n, r) => n + r.credits, 0),
+    undatedCount: editable.filter(r => r.term_id === null).length,
+    ...(transferred.length ? { transferredCount: transferred.length, transferredCredits: transferred.reduce((n, r) => n + r.credits, 0) } : {}),
     terms: [...groups.values()].sort((a, b) => (a.term_id === null ? Infinity : termIndex(a.term_id)) - (b.term_id === null ? Infinity : termIndex(b.term_id))),
   };
 }
 export function courseHistorySummary(db: DB, userId: string) {
   const history = state(db, userId);
-  return { ...summarize(history.editable), entryYear: entryYear(history.profile?.entry_year),
+  return { ...summarize(history.editable, history.transferred), entryYear: entryYear(history.profile?.entry_year),
     entryTerm: history.profile?.entry_term ?? '1', currentTerm: history.currentTerm };
 }
 
@@ -87,8 +98,9 @@ export function courseHistory(db: DB, userId: string) {
   return {
     courses: courses(db, userId, s.profile), entries: s.editable.map(r => ({ code: r.course_code, term_id: r.term_id })).sort((a, b) => a.code.localeCompare(b.code)),
     lockedEntries: s.results.filter(r => s.locked.has(r.course_code)).map(r => ({ code: r.course_code, term_id: r.term_id! })),
+    transferredEntries: s.transferred.map(r => ({ code: r.course_code, term_id: r.term_id })).sort((a, b) => a.code.localeCompare(b.code)),
     currentTerm: s.currentTerm, entryYear: entryYear(s.profile?.entry_year), entryTerm: s.profile?.entry_term ?? "1",
-    terms: [...terms.values()].sort((a, b) => termIndex(a.id) - termIndex(b.id)), revision: s.revision, summary: summarize(s.editable),
+    terms: [...terms.values()].sort((a, b) => termIndex(a.id) - termIndex(b.id)), revision: s.revision, summary: summarize(s.editable, s.transferred),
   };
 }
 
@@ -117,7 +129,7 @@ export function saveCourseHistory(db: DB, userId: string, body: unknown) {
     for (const entry of entries) {
       if (wanted.has(entry.code)) bad("DUPLICATE_COURSE", "บันทึกแต่ละวิชาได้เพียงครั้งเดียว");
       if (!known.has(entry.code)) bad("UNKNOWN_COURSE", "ไม่พบรหัสวิชานี้ในรายการ");
-      if (s.locked.has(entry.code)) bad("PROTECTED_RESULT", "แก้ไขผลของภาคเรียนปัจจุบันในหน้าผลการเรียน");
+      if (s.locked.has(entry.code) || s.transferredSet.has(entry.code)) bad("PROTECTED_RESULT", "แก้ไขวิชาที่เทียบโอนได้ในส่วนเทียบโอนหน่วยกิต หรือผลภาคปัจจุบันในหน้าผลการเรียน");
       if (!before(entry.term_id, s.currentTerm)) bad("NOT_PAST_TERM", "เลือกภาคเรียนที่ผ่านมาแล้ว");
       // Pre-degree passes within the 8-year window (matching RU's 8-year study limit) are valid
       // student history. Older saved records remain editable/removable, but cannot become a new old-term claim.

@@ -15,6 +15,9 @@ import { termIndex } from "./trail.js";
 export type ResultStatus = "PASSED" | "FAILED";
 export type CourseResult = { course_code: string; term_id: string | null; status: ResultStatus; grade: string | null; credits: number };
 
+const hasCreditTransfersTable = (db: DB) =>
+  !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
+
 /** Every course with a result. A course passed in a term is listed once, with that term. */
 export function courseResults(db: DB, userId: string): CourseResult[] {
   const inTerm = db.prepare(
@@ -26,11 +29,22 @@ export function courseResults(db: DB, userId: string): CourseResult[] {
     `SELECT p.course_code, p.term_id, 'PASSED' AS status, p.grade, c.credits
      FROM passed_courses p JOIN courses c ON c.code = p.course_code WHERE p.user_id = ?`,
   ).all(userId) as CourseResult[];
+  const transfers = hasCreditTransfersTable(db)
+    ? (db.prepare(
+        `SELECT t.course_code, t.approved_term_id AS term_id, 'PASSED' AS status,
+                CASE WHEN t.counts_in_gpa = 1 THEN t.grade ELSE NULL END AS grade, c.credits
+         FROM credit_transfers t JOIN courses c ON c.code = t.course_code WHERE t.user_id = ?`,
+      ).all(userId) as CourseResult[])
+    : [];
   // Every failed attempt stays visible. One exact course code earns credit/GPA only once,
-  // including legacy duplicates in both tables. Prefer its latest dated passing result.
+  // including legacy duplicates across enrollments, passed_courses and credit_transfers.
+  // Prefer an enrollment or passed_courses pass first, then fall back to credit_transfers.
   const order = (r: CourseResult) => r.term_id ? termIndex(r.term_id) : -1;
   const passes = new Map<string, CourseResult>();
   for (const row of [...inTerm, ...earlier].filter(r => r.status === "PASSED").sort((a, b) => order(b) - order(a))) {
+    if (!passes.has(row.course_code)) passes.set(row.course_code, row);
+  }
+  for (const row of transfers) {
     if (!passes.has(row.course_code)) passes.set(row.course_code, row);
   }
   const overrides=courseOverridesForUser(db,userId);
@@ -109,9 +123,12 @@ export function setResult(db: DB, userId: string, courseCode: string, status: Re
 export function setPassedList(db: DB, userId: string, codes: string[]): void {
   const wanted = new Set(codes);
   const now = new Set(passedCourses(db, userId));
+  const transferred = hasCreditTransfersTable(db)
+    ? new Set((db.prepare("SELECT course_code FROM credit_transfers WHERE user_id = ?").all(userId) as { course_code: string }[]).map((r) => r.course_code))
+    : new Set<string>();
   db.transaction(() => {
     for (const c of now) {
-      if (wanted.has(c)) continue;
+      if (wanted.has(c) || transferred.has(c)) continue;
       db.prepare("DELETE FROM enrollments WHERE user_id = ? AND course_code = ? AND status = 'PASSED'").run(userId, c);
       db.prepare("DELETE FROM passed_courses WHERE user_id = ? AND course_code = ?").run(userId, c);
     }

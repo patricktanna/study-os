@@ -6,7 +6,7 @@ import { useT } from "../i18n.tsx";
 import { Card } from "./ui.tsx";
 import Icon from "./Icon.tsx";
 
-export type HistorySummary = { entryYear: number | null; entryTerm: string; currentTerm: string; count: number; credits: number; undatedCount: number; terms: { term_id: string | null; count: number; credits: number }[] };
+export type HistorySummary = { entryYear: number | null; entryTerm: string; currentTerm: string; count: number; credits: number; undatedCount: number; transferredCount?: number; transferredCredits?: number; terms: { term_id: string | null; count: number; credits: number }[] };
 
 /** The same saved history remains accessible even before an entry-year curriculum is ready. */
 export default function PastCoursesCard({ onOpen, revision = 0, disabled = false, planningAvailable = true }: {
@@ -39,7 +39,9 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
         <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "วิชาที่ผ่านแล้ว" : "Courses already passed"}</h2>
         {summary && <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
           {summary.count
-            ? lang === "th" ? `บันทึกไว้ ${summary.count} วิชา · ${summary.credits} หน่วยกิต` : `${summary.count} ${summary.count === 1 ? "course" : "courses"} recorded · ${summary.credits} ${summary.credits === 1 ? "credit" : "credits"}`
+            ? lang === "th"
+              ? `บันทึกไว้ ${summary.count} วิชา · ${summary.credits} หน่วยกิต${summary.transferredCount ? ` (รวมเทียบโอน ${summary.transferredCount} วิชา)` : ""}`
+              : `${summary.count} ${summary.count === 1 ? "course" : "courses"} recorded · ${summary.credits} ${summary.credits === 1 ? "credit" : "credits"}${summary.transferredCount ? ` (incl. ${summary.transferredCount} transferred)` : ""}`
             : lang === "th" ? "เพิ่มวิชาที่ผ่านในเทอมก่อน รวมถึงซัมเมอร์ แล้วกลับมาแก้ไขได้ทุกเมื่อ" : "Add courses passed in earlier terms, including summers. You can edit them anytime."}
         </p>}
         {summary && summary.undatedCount > 0 && <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>

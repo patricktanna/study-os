@@ -8,6 +8,16 @@ import { readTermLimits } from '../termLimits.js';
 type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
 const hasExemptionTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_exemptions'").get();
+const hasCreditTransfersTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
+function passedCourseCodes(db: DB, userId: string): string[] {
+  const sql = hasCreditTransfersTable(db)
+    ? "SELECT course_code FROM passed_courses WHERE user_id=? UNION SELECT course_code FROM enrollments WHERE user_id=? AND status='PASSED' UNION SELECT course_code FROM credit_transfers WHERE user_id=?"
+    : "SELECT course_code FROM passed_courses WHERE user_id=? UNION SELECT course_code FROM enrollments WHERE user_id=? AND status='PASSED'";
+  const rows = hasCreditTransfersTable(db)
+    ? (db.prepare(sql).all(userId, userId, userId) as { course_code: string }[])
+    : (db.prepare(sql).all(userId, userId) as { course_code: string }[]);
+  return rows.map(r => r.course_code);
+}
 export function creditExemptionsByCategory(db: DB, userId: string): Record<string, number> {
   if (!hasExemptionTable(db)) return {};
   const rows = db.prepare("SELECT category, SUM(credits) AS credits FROM credit_exemptions WHERE user_id = ? GROUP BY category").all(userId) as { category: string; credits: number }[];
@@ -253,7 +263,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
   const state=precomputedState!==undefined?precomputedState:curriculumState(db,userId);if(!state?.track||!state.cohortSupported)return null;
   const {profile,programme,track}=state;
   const currentTerm=(db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as {value:string}|undefined)?.value??'2/69';
-  const passed=(db.prepare("SELECT course_code FROM passed_courses WHERE user_id=? UNION SELECT course_code FROM enrollments WHERE user_id=? AND status='PASSED'").all(userId,userId) as {course_code:string}[]).map(r=>r.course_code);
+  const passed=passedCourseCodes(db,userId);
   const current=ignoreChosen?[]:(db.prepare('SELECT DISTINCT course_code FROM plan_items WHERE user_id=? AND term_id=? AND course_code IS NOT NULL').all(userId,currentTerm) as {course_code:string}[]).map(r=>r.course_code).filter(c=>!passed.includes(c));
   const registrationHistory=(db.prepare("SELECT course_code FROM enrollments WHERE user_id=? AND status IN ('ENROLLED','PASSED','FAILED','WITHDRAWN')").all(userId) as {course_code:string}[]).map(r=>r.course_code);
   const registeredPlans=(db.prepare('SELECT course_code,term_id FROM plan_items WHERE user_id=? AND course_code IS NOT NULL').all(userId) as {course_code:string;term_id:string}[]).filter(r=>termIndex(r.term_id)<=termIndex(currentTerm)).map(r=>r.course_code);
@@ -348,7 +358,7 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
     const term=(db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as {value:string}|undefined)?.value??'2/69';
     const campus=campusOf(db,userId);
     const offered=new Set((db.prepare(`SELECT course_code FROM ${offeringTable(campus)} WHERE term_id=?`).all(term) as {course_code:string}[]).map(r=>r.course_code));
-    const passed=new Set((db.prepare("SELECT course_code FROM passed_courses WHERE user_id=? UNION SELECT course_code FROM enrollments WHERE user_id=? AND status='PASSED'").all(userId,userId) as {course_code:string}[]).map(r=>r.course_code));
+    const passed=new Set(passedCourseCodes(db,userId));
     const credits=new Map((db.prepare('SELECT code,credits FROM courses').all() as {code:string;credits:number}[]).map(r=>[r.code,r.credits]));
     const issues:{code:string;reasons:string[];kind?:'credit_limit'}[]=wanted.flatMap(code=>{
       const reasons=[];
@@ -365,7 +375,7 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
     // Do not apply another cohort's prerequisites, track, allocations or graduation requirements.
     const term=(db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as {value:string}|undefined)?.value??'2/69';
     const offered=new Set((db.prepare(`SELECT course_code FROM ${offeringTable(s.programme.campus)} WHERE term_id=?`).all(term) as {course_code:string}[]).map(r=>r.course_code));
-    const passed=new Set((db.prepare("SELECT course_code FROM passed_courses WHERE user_id=? UNION SELECT course_code FROM enrollments WHERE user_id=? AND status='PASSED'").all(userId,userId) as {course_code:string}[]).map(r=>r.course_code));
+    const passed=new Set(passedCourseCodes(db,userId));
     const issues:{code:string;reasons:string[];kind?:'credit_limit'}[]=wanted.flatMap(code=>{
       const reasons=[];
       if(!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
