@@ -297,6 +297,9 @@ export default function Trail() {
     ? `${Number(et.registration_start.slice(8))}–${formatDate(et.registration_end, lang)}`
     : `${formatDate(et.registration_start, lang)} – ${formatDate(et.registration_end, lang)}`;
   const nowCredits = nowCourses.filter((c) => c.on).reduce((n, c) => n + c.credits, 0);
+  const currentNormalCap = data.currentTerm.startsWith("S/") ? data.limits.summer : data.limits.regular;
+  const currentTermCap = termLimits[data.currentTerm];
+  const currentGraduating = currentTermCap !== undefined && currentTermCap > currentNormalCap;
   const suggestedCredits = nowCourses.filter((c) => c.suggested).reduce((n, c) => n + c.credits, 0);
   // With nothing registered, the plan's first term IS this term: its course places are in the
   // card above, so the card below would repeat them. Its elective places (no course) stay.
@@ -502,7 +505,14 @@ export default function Trail() {
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--accent-2, var(--accent-text))" }}>{t("trail.nowLabel")}</p>
-            <h2 className="font-semibold" style={{ color: "var(--accent-text)" }}>{termName(data.currentTerm)}</h2>
+            <h2 className="font-semibold flex items-center gap-1.5 flex-wrap" style={{ color: "var(--accent-text)" }}>
+              <span>{termName(data.currentTerm)}</span>
+              {currentGraduating && (
+                <span className="text-xs font-semibold rounded-full px-2 py-0.5" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--amber-text)" }}>
+                  {t("trail.graduatingTag", { n: currentTermCap })}
+                </span>
+              )}
+            </h2>
           </div>
           <span className="text-sm whitespace-nowrap mt-4" style={{ color: "var(--text-tertiary)" }} aria-live="polite">
             {ticking ? t("trail.replanning") : anyOn ? t("trail.credits", { n: nowCredits }) : t("trail.nowPlanCredits", { n: suggestedCredits })}
@@ -521,7 +531,7 @@ export default function Trail() {
               </InfoTip>
             )}
           </div>
-          {!anyOn && <button disabled={busy} onClick={() => setLoadEditor(data.currentTerm)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>}
+          <button disabled={busy} onClick={() => setLoadEditor(data.currentTerm)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>
         </div>
         {tickFailed && (
           <p role="alert" className="text-sm mb-3" style={{ color: "var(--danger)" }}>{t("trail.tickFailed")}</p>
@@ -739,7 +749,7 @@ export default function Trail() {
       {picking && <PassedPicker onClose={() => { setPicking(false); setHistoryRevision(n => n + 1); load(); }} />}
       {editing && <TermCoursesPicker onClose={() => { setEditing(false); load(); }} />}
       {previewing && data.examWindows && <TermPreview courses={previewCourses} windows={data.examWindows} canBook={anyOn} onClose={() => { setPreviewing(false); load(); }} />}
-      {loadEditor !== null && <TermLoadEditor saved={termLimits} terms={trail.terms} currentTerm={data.currentTerm} currentRegistered={nowCourses.filter(c => c.on).length} defaultRegular={goal.maxPerTerm} summers={goal.summers} regularMin={data.limits.regularMin} regularMax={data.limits.regular} graduatingMax={data.limits.graduatingRegular ?? 30} summerMax={data.limits.summer} graduatingSummerMax={data.limits.graduatingSummer ?? 18} focusTerm={loadEditor || undefined} busy={busy} onCancel={() => setLoadEditor(null)} onSave={saveTermLimits} />}
+      {loadEditor !== null && <TermLoadEditor saved={termLimits} terms={trail.terms} currentTerm={data.currentTerm} currentRegistered={nowCredits} defaultRegular={goal.maxPerTerm} summers={goal.summers} regularMin={data.limits.regularMin} regularMax={data.limits.regular} graduatingMax={data.limits.graduatingRegular ?? 30} summerMax={data.limits.summer} graduatingSummerMax={data.limits.graduatingSummer ?? 18} focusTerm={loadEditor || undefined} busy={busy} onCancel={() => setLoadEditor(null)} onSave={saveTermLimits} />}
       {futureEditing !== null && (
         <FutureTermPicker
           term={futureEditing}

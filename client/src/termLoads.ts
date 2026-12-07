@@ -42,6 +42,30 @@ export function changeTermLimit(limits: TermLimits, term: string, value: string,
   return next;
 }
 
+/** Toggle a single term as the student's graduating term (up to 30 regular / 18 summer credits). */
+export function applyGraduatingTerm(
+  limits: TermLimits,
+  term: string,
+  graduating: boolean,
+  regularMax = 22,
+  summerMax = 9,
+  graduatingRegularMax = 30,
+  graduatingSummerMax = 18,
+): TermLimits {
+  const summer = term.startsWith('S/');
+  const normalCap = summer ? summerMax : regularMax;
+  const gradCap = summer ? graduatingSummerMax : graduatingRegularMax;
+  const current = limits[term];
+  if (graduating) {
+    const targetLimit = current !== undefined && current > normalCap ? Math.min(gradCap, current) : gradCap;
+    return changeTermLimit(limits, term, String(targetLimit), regularMax, summerMax);
+  }
+  if (current !== undefined && current > normalCap) {
+    return changeTermLimit(limits, term, '', regularMax, summerMax);
+  }
+  return { ...limits };
+}
+
 export const termLimitsEqual = (a: TermLimits, b: TermLimits) =>
   Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(term => a[term] === b[term]);
 

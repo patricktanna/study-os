@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n.tsx";
+import { applyGraduatingTerm, type TermLimits } from "../termLoads.ts";
 import { usePlanningChanged } from "../planningChanges.ts";
 import { deleteJSON, getJSON, postJSON, putJSON, type ApiError, type RetakeExam, type RetakeOffering } from "../api.ts";
 import { CourseChip } from "./CourseTitle.tsx";
@@ -40,7 +41,7 @@ type Option = {
   degree_eligibility?: 'unverified';
 };
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
-type Data = { creditLimit?: number; term: string; chosen: string[]; chosenSections?: Record<string, string>; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
+type Data = { creditLimit?: number; graduatingLimit?: number; termLimits?: TermLimits; term: string; chosen: string[]; chosenSections?: Record<string, string>; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
 type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
@@ -404,6 +405,9 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [retakeCycle, setRetakeCycle] = useState("ซ่อม 1/69");
   const [retakeBusyCode, setRetakeBusyCode] = useState<string | null>(null);
   const [hintDismissed, setHintDismissed] = useState(false);
+  const [graduatingDraft, setGraduatingDraft] = useState(false);
+  const [baseTermLimits, setBaseTermLimits] = useState<TermLimits>({});
+  const initialGraduating = useRef(false);
   const [visibleLimit, setVisibleLimit] = useState(TERM_COURSES_PAGE_SIZE);
   useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked]);
   const pickedCourses = useMemo(
@@ -427,9 +431,15 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
       const trackKey = `${d.programmeId ?? ""}/${d.trackId ?? ""}`;
       const resetPicks = !preservePicks || !hasLoaded.current || !picksEdited.current || loadedTrack.current !== trackKey;
       setData(d);
+      const normalLimit = d.creditLimit ?? (d.term.startsWith("S/") ? 9 : 22);
+      const limits = d.termLimits ?? {};
+      const isGrad = (limits[d.term] ?? 0) > normalLimit;
+      setBaseTermLimits(limits);
       if (resetPicks) {
         setPicked(new Set(d.chosen));
         setSections(d.chosenSections ?? {});
+        setGraduatingDraft(isGrad);
+        initialGraduating.current = isGrad;
         picksEdited.current = false;
       } else {
         setPicked((previous) => reconcileCourseDraft(previous, offered));
@@ -642,6 +652,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
       : t(course.class_status === 'none' ? 'week.noScheduledLecture' : 'tc.lectureUnknown');
 
   const pickedCredits = (data?.options ?? []).reduce((sum, course) => sum + (picked.has(course.code) ? course.credits ?? 0 : 0), 0);
+  const normalCreditLimit = data?.creditLimit ?? (data?.term.startsWith("S/") ? 9 : 22);
+  const graduatingCreditCap = data?.graduatingLimit ?? (data?.term.startsWith("S/") ? 18 : 30);
+  const effectiveGraduatingCap = (baseTermLimits[data?.term ?? ""] ?? 0) > normalCreditLimit
+    ? Math.min(graduatingCreditCap, baseTermLimits[data!.term])
+    : graduatingCreditCap;
 
   function chooseSection(code: string, sec: string) {
     picksEdited.current = true;
@@ -664,6 +679,20 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     }
     try {
       const res = await putJSON<{ warnings?: { code: string; reasons: string[]; kind?: string }[] }>("/api/term-courses", { codes: [...picked], sections: pickedSections });
+      if (data && graduatingDraft !== initialGraduating.current && (!graduatingDraft || pickedCredits <= graduatingCreditCap)) {
+        const nextLimits = applyGraduatingTerm(
+          baseTermLimits,
+          data.term,
+          graduatingDraft,
+          normalCreditLimit,
+          normalCreditLimit,
+          graduatingCreditCap,
+          graduatingCreditCap,
+        );
+        await putJSON("/api/trail/term-limits", { termLimits: nextLimits });
+        setBaseTermLimits(nextLimits);
+        initialGraduating.current = graduatingDraft;
+      }
       const eligibility = (res?.warnings ?? []).filter(w => w.kind !== "credit_limit");
       if (eligibility.length > 0) {
         setSavedWarnings(eligibility);
@@ -969,9 +998,41 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
               </button>
             </div>
           )}
-          {data?.creditLimit != null && pickedCredits > data.creditLimit && <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
-            {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน (กรณีขอจบหรือได้รับอนุมัติจากมหาวิทยาลัย สามารถกดบันทึกวิชาที่ลงทะเบียนจริงได้เลย · การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย)` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit (graduating or university-approved registrations can still be saved here · saving in Termtrail is not university approval).`}
-          </p>}
+          {data && !returning && (
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-2" style={{ borderColor: graduatingDraft ? "var(--amber-text)" : "var(--border-light)", backgroundColor: graduatingDraft ? "var(--warning-bg, var(--bg-base))" : "var(--bg-base)" }}>
+              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer flex-1 min-w-0" style={{ color: graduatingDraft ? "var(--amber-text)" : "var(--text-primary)" }}>
+                <input
+                  type="checkbox"
+                  checked={graduatingDraft}
+                  disabled={busy}
+                  onChange={(e) => setGraduatingDraft(e.target.checked)}
+                  className="w-4 h-4 accent-current shrink-0"
+                />
+                <span className="truncate">{t("tc.graduatingToggle", { term: data.term, n: graduatingCreditCap })}</span>
+              </label>
+              <InfoTip label={t("tc.graduatingInfoAria", { term: data.term })}>
+                {t("tc.graduatingInfoBody", { term: data.term })}
+              </InfoTip>
+            </div>
+          )}
+          {data?.creditLimit != null && (graduatingDraft ? (
+            pickedCredits > effectiveGraduatingCap ? (
+              <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
+                {t("tc.graduatingOverCap", { picked: pickedCredits, max: effectiveGraduatingCap })}
+              </p>
+            ) : (
+              <p role="status" className="text-xs mb-2 px-1" style={{ color: 'var(--amber-text)' }}>
+                {t("tc.graduatingStatus", { term: data.term, picked: pickedCredits, max: effectiveGraduatingCap })}
+              </p>
+            )
+          ) : (
+            pickedCredits > data.creditLimit && <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
+              {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน (กรณีขอจบหรือได้รับอนุมัติจากมหาวิทยาลัย สามารถกดบันทึกวิชาที่ลงทะเบียนจริงได้เลย · การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย)` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit (graduating or university-approved registrations can still be saved here · saving in Termtrail is not university approval).`}{" "}
+              <button type="button" onClick={() => setGraduatingDraft(true)} className="underline font-medium" style={{ color: "var(--accent-text)" }}>
+                {t("tc.graduatingQuickEnable", { term: data.term, n: graduatingCreditCap })}
+              </button>
+            </p>
+          ))}
           {data?.choiceGroups && <ChoiceQuotaWarnings groups={data.choiceGroups} selected={picked} courses={data.options} />}
           {/* Live as she ticks: how the week and the finals look, and a full preview before saving. */}
           {data && pickedCourses.length > 0 && <div className="mb-2"><FitSummary courses={pickedCourses} windows={data.windows} onPreview={() => setPreviewing(true)} /></div>}

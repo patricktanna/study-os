@@ -79,12 +79,14 @@ export default function TermLoadEditor({ saved, terms, currentTerm, currentRegis
       </div>
       <div className="overflow-y-auto px-4">
         {rows.map(row => {
-          const locked = row.term === currentTerm && currentRegistered > 0;
+          const minRegistered = row.term === currentTerm ? currentRegistered : 0;
           const defaultLimit = row.summer ? summerMax : defaultRegular;
           const limit = draft[row.term];
           const choices = Array.from({ length: row.summer ? summerMax + 1 : regularMax - regularMin + 1 }, (_, i) => row.summer ? i : regularMin + i);
           const normalCap = row.summer ? summerMax : regularMax;
           const gradCap = row.summer ? graduatingSummerMax : graduatingMax;
+          const locked = minRegistered > gradCap;
+          const defaultDisabled = minRegistered > 0 && defaultLimit < minRegistered;
           const graduatingChoices = gradCap > normalCap
             ? Array.from({ length: gradCap - normalCap }, (_, i) => normalCap + 1 + i)
             : [];
@@ -92,13 +94,13 @@ export default function TermLoadEditor({ saved, terms, currentTerm, currentRegis
             <label className="flex flex-wrap gap-2 items-center justify-between" htmlFor={`${id}-${row.term}`}>
               <span className="font-medium text-sm">{termName(row.term)}</span>
               <select id={`${id}-${row.term}`} data-term={row.term} value={limit ?? ''} disabled={busy || locked} onChange={event => { setDraft(changeTermLimit(draft, row.term, event.target.value, regularMax, summerMax)); setFailed(false); }} className="min-h-11 rounded-xl border px-3 text-sm max-w-full disabled:opacity-60" style={style}>
-                <option value="">{t('trail.termLoadDefault', { n: defaultLimit })}</option>
-                {choices.map(n => <option key={n} value={n}>{n === 0 ? t('trail.termLoadSkip') : t('trail.credits', { n })}</option>)}
+                <option value="" disabled={defaultDisabled}>{t('trail.termLoadDefault', { n: defaultLimit })}</option>
+                {choices.map(n => <option key={n} value={n} disabled={n < minRegistered}>{n === 0 ? t('trail.termLoadSkip') : t('trail.credits', { n })}</option>)}
                 {graduatingChoices.length > 0 && (
                   <optgroup label={lang === 'th'
                     ? (row.summer ? `ภาคฤดูร้อนที่กาขอจบ (สูงสุด ${gradCap} นก.)` : `ภาคที่คาดว่าจะจบ (กาขอจบการศึกษา)`)
                     : (row.summer ? `Graduating summer (max ${gradCap} cr.)` : `Graduating term (faculty approval)`)}>
-                    {graduatingChoices.map(n => <option key={n} value={n}>{t('trail.credits', { n })} ({lang === 'th' ? 'ขอจบ' : 'graduating'})</option>)}
+                    {graduatingChoices.map(n => <option key={n} value={n} disabled={n < minRegistered}>{t('trail.credits', { n })} ({lang === 'th' ? 'ขอจบ' : 'graduating'})</option>)}
                   </optgroup>
                 )}
               </select>
@@ -115,8 +117,8 @@ export default function TermLoadEditor({ saved, terms, currentTerm, currentRegis
               </p>
             )}
             <div className="text-xs mt-1.5 flex flex-wrap gap-x-3 gap-y-1 items-center justify-between" style={{ color: 'var(--text-tertiary)' }}>
-              <span>{locked ? t('trail.termLoadRegistered') : row.summer && !summers ? t('trail.termLoadSummerOff') : row.planned ? t('trail.termLoadCurrentPlan', { courses: row.planned.items.length, credits: row.planned.credits }) : t('trail.termLoadNoCourses')}</span>
-              {limit !== undefined && <button type="button" disabled={busy || locked} onClick={() => { setDraft(changeTermLimit(draft, row.term, '', regularMax, summerMax)); setFailed(false); }} className="min-h-11 underline disabled:opacity-50" style={{ color: 'var(--accent-text)' }}>{t('trail.termLoadReset')}</button>}
+              <span>{minRegistered > 0 ? t('trail.termLoadRegistered') : row.summer && !summers ? t('trail.termLoadSummerOff') : row.planned ? t('trail.termLoadCurrentPlan', { courses: row.planned.items.length, credits: row.planned.credits }) : t('trail.termLoadNoCourses')}</span>
+              {limit !== undefined && <button type="button" disabled={busy || defaultDisabled} onClick={() => { setDraft(changeTermLimit(draft, row.term, '', regularMax, summerMax)); setFailed(false); }} className="min-h-11 underline disabled:opacity-50" style={{ color: 'var(--accent-text)' }}>{t('trail.termLoadReset')}</button>}
             </div>
           </div>;
         })}

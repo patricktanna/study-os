@@ -41,3 +41,15 @@ it('uses the summer advisory limit without preventing an approved summer registr
  try{const response=await save(codes.slice(0,5));const body=await response.json();expect(response.status,JSON.stringify(body)).toBe(200);expect(body).toMatchObject({creditLimit:9,chosen:codes.slice(0,5),warnings:[{kind:'credit_limit'}]});}
  finally{db.prepare("UPDATE settings SET value='2/69' WHERE key='current_term_id'").run();}
 });
+
+it('exposes graduating cap and saved current-term graduating limit on /api/term-courses while keeping advisory creditLimit',async()=>{
+ user=findOrCreateUser(db,{email:'graduating-cap@test'});
+ db.prepare("UPDATE user_profiles SET university_id='ru',program_id='law',entry_year='69',entry_term='1',trail_term_limits=?,onboarded=1 WHERE user_id=?").run(JSON.stringify({'2/69':30}),user);
+ expect((await save(codes)).status).toBe(200);
+ const reload=await fetch(base+'/api/term-courses');
+ const data=await reload.json() as any;
+ expect(data.creditLimit).toBe(22);
+ expect(data.graduatingLimit).toBe(30);
+ expect(data.termLimits).toEqual({'2/69':30});
+ expect(data.chosen).toEqual(codes);
+});

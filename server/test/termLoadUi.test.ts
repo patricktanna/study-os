@@ -7,6 +7,7 @@ const helpers = await import(new URL('../../client/src/termLoads.ts', import.met
   termLimitsEqual: (a: Limits, b: Limits) => boolean;
   mergeTermLimitDraft: (previousSaved: Limits, draft: Limits, saved: Limits) => Limits;
   termLoadRows: (terms: Term[], limits: Limits, current: string, summers: boolean) => { term: string; summer: boolean; customized: boolean; planned?: Term }[];
+  applyGraduatingTerm: (limits: Limits, term: string, graduating: boolean, regularMax?: number, summerMax?: number, graduatingRegularMax?: number, graduatingSummerMax?: number) => Limits;
 };
 
 describe('per-term load editor', () => {
@@ -58,5 +59,12 @@ describe('per-term load editor', () => {
     expect(withSummer).toEqual({ 'S/69': 16 });
     const backToRegular = helpers.changeTermLimit(withSummer, '2/70', '27');
     expect(backToRegular).toEqual({ '2/70': 27 });
+  });
+  it('toggles current-term graduating status on and off while preserving unrelated limits', () => {
+    const enabled = helpers.applyGraduatingTerm({ 'S/69': 0, '1/70': 28 }, '2/69', true);
+    expect(enabled).toEqual({ 'S/69': 0, '2/69': 30 });
+    expect(helpers.applyGraduatingTerm(enabled, '2/69', false)).toEqual({ 'S/69': 0 });
+    expect(helpers.applyGraduatingTerm({ 'S/69': 0, '2/69': 27 }, '2/69', true)).toEqual({ 'S/69': 0, '2/69': 27 });
+    expect(helpers.applyGraduatingTerm({}, 'S/69', true)).toEqual({ 'S/69': 18 });
   });
 });

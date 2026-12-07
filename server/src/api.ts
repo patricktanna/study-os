@@ -14,7 +14,8 @@ import { campusOf, curriculumState, isPendingVerificationProgramme, offeringTabl
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
 import { assignSections, formatClassSessions, lectureStatus, noScheduledLectures } from "./termSchedule.js";
 import { courseChoiceGroups } from "./courseChoices.js";
-import { CREDIT_LIMITS, parseTerm } from "./trail.js";
+import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, parseTerm } from "./trail.js";
+import { readTermLimits } from "./termLimits.js";
 import { offeringWarnings } from "./offeringWarnings.js";
 import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
 import { entryYearOf } from "./trailRoutes.js";
@@ -462,13 +463,15 @@ export function createApiRouter(db: DB): Router {
     const userId = req.user!.id;
     const term = currentTermId(db);
     const creditLimit = parseTerm(term).kind === "S" ? CREDIT_LIMITS.summer : CREDIT_LIMITS.regular;
-    if (!hasCatalog(db, userId)) return res.json({ term, creditLimit, chosen: [], options: [] });
+    const graduatingLimit = parseTerm(term).kind === "S" ? GRADUATING_SUMMER_MAX : GRADUATING_REGULAR_MAX;
+    const registrationProfile = db.prepare("SELECT entry_year, program_id, trail_term_limits FROM user_profiles WHERE user_id = ?").get(userId) as { entry_year: string | null; program_id: string | null; trail_term_limits?: string | null } | undefined;
+    const termLimits = readTermLimits(registrationProfile?.trail_term_limits, term);
+    if (!hasCatalog(db, userId)) return res.json({ term, creditLimit, graduatingLimit, termLimits, chosen: [], options: [] });
     const campus = campusOf(db, userId);
-    const registrationProfile = db.prepare('SELECT entry_year,program_id FROM user_profiles WHERE user_id=?').get(userId) as { entry_year: string | null; program_id: string | null } | undefined;
     const warnings = (note?: string | null) => offeringWarnings(note, registrationProfile?.entry_year, registrationProfile?.program_id);
     const state = curriculumState(db, userId);
     if (state?.cohortSupported && !state.track) {
-      return res.json({ term, creditLimit, campus, chosen: termCourses(db,userId,term), chosenSections: termCourseSections(db,userId,term), options: [], groups: [],
+      return res.json({ term, creditLimit, graduatingLimit, termLimits, campus, chosen: termCourses(db,userId,term), chosenSections: termCourseSections(db,userId,term), options: [], groups: [],
         planningState: 'CHOOSE_TRACK', programmeId: state.programme.id, trackId: null,
         windows: termExamWindows(db,term,campus) });
     }
@@ -498,7 +501,7 @@ export function createApiRouter(db: DB): Router {
       const exams = courseExams(db, term, options.map(o => o.code), campus);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.
-      return res.json({ term, creditLimit, campus, lectureStatus: status, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
+      return res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: status, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
         let parsedSessions: Array<{ weekday: number | null; start: string | null; end: string | null; kind?: string | null }> = [];
         try { parsedSessions = JSON.parse(sessions); } catch { /* ok */ }
         const classes = formatClassSessions(parsedSessions);
@@ -555,7 +558,7 @@ export function createApiRouter(db: DB): Router {
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
-    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, outside_program, ...o }) => {
+    res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, outside_program, ...o }) => {
       let classes: string | null = fallbackClassesByCode.get(o.code)?.join(";") ?? null;
       if (offering_sessions) {
         try {
