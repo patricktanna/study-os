@@ -11,6 +11,9 @@ import { createPlannerRouter, gradesFor } from "../src/planner.js";
 import { courseHistory } from "../src/courseHistory.js";
 import { passedCourses, setPassedList } from "../src/results.js";
 import { setSetting } from "../src/api.js";
+import { curriculumInput } from "../src/curriculum/service.js";
+import { resolveRequirements } from "../src/curriculum/requirements.js";
+import { createStagePolicy, stageContext } from "../src/curriculum/stagePolicy.js";
 
 let db: DB, server: Server, base = "", serial = 0;
 
@@ -130,5 +133,19 @@ describe("credit transfers stay counted in planner, prerequisites and passed his
     const plannedCodes: string[] = trail.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code));
     expect(plannedCodes).not.toContain("LAW1101");
     expect(trail.passedCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it("clears remainingEarlier codes for categories fully satisfied by credit_exemptions", () => {
+    const id = createStudent("reg-mgt", "2569");
+    const input = curriculumInput(db, id)!;
+    const courses = new Map(input.courses.map((c) => [c.code, c]));
+    const resolved = resolveRequirements(input.programme, input.track, input.selections, input.minors, courses);
+    const policy = createStagePolicy(input, resolved, courses);
+    const stageWithoutExemption = stageContext(policy, new Set(), resolved, courses, "2/69", new Set(input.regionalCodes));
+    expect(stageWithoutExemption.remainingEarlier.get("MGT2201")).toContain("RAM1101");
+
+    const stageWithGeExemption = stageContext(policy, new Set(), resolved, courses, "2/69", new Set(input.regionalCodes), { GE: 30 });
+    expect(stageWithGeExemption.remainingEarlier.get("MGT2201")).not.toContain("RAM1101");
+    expect(stageWithGeExemption.remainingEarlier.get("MGT2201")).toContain("DBC2101");
   });
 });

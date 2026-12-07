@@ -32,6 +32,7 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
   const [exSource, setExSource] = useState("");
   const [exNote, setExNote] = useState("");
   const [hintDismissed, setHintDismissed] = useState(false);
+  const [exemptionHintDismissed, setExemptionHintDismissed] = useState(false);
 
   const load = () => getJSON<CreditTransfersData>("/api/credit-transfers").then(setData).catch(() => {});
   useEffect(() => { load(); }, []);
@@ -112,8 +113,8 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
                 align="left"
               >
                 {lang === "th"
-                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น และกรณีย้ายคณะ/เปลี่ยนสาขาภายใน ม.รามฯ — กด \"จัดการ\" แล้วเลือกประเภท \"เทียบโอนภายใน ม.รามฯ\" เพื่อนำวิชาที่สอบผ่านจากคณะเดิมมานับรวมในแผนจบของคณะใหม่ได้เลย"
-                  : "Supports external transfers and internal RU faculty/major changes — tap \"Manage\" and choose \"Internal RU transfer\" to carry passed courses into your new programme."}
+                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิเดิม และกรณีย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา"
+                  : "Supports external/prior-degree transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions."}
               </InfoTip>
             </div>
             <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
@@ -238,6 +239,18 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
                     ? "หมายเหตุ: หน่วยกิตยกเว้นรายหมวดจะบวกเพิ่มจากรายวิชาที่เทียบโอนในข้อ 1 — อย่ากรอกซ้ำทั้งรายวิชาและเหมาหมวดสำหรับรายการเดียวกัน"
                     : "Note: Category exemptions stack on top of course transfers in section 1 — do not enter the same transferred credits in both places."}
                 </p>
+              )}
+              {(summary?.exemptionCount ?? 0) > 0 && (summary?.transferCount ?? 0) === 0 && !exemptionHintDismissed && (
+                <div className="rounded-lg px-2.5 py-2 text-xs flex items-start justify-between gap-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
+                  <span>
+                    {lang === "th"
+                      ? "ถ้าใบเทียบโอนหรือคู่มือระบุรหัสวิชา ม.รามฯ ชัดเจน (เช่น RAM1101, DBC2101) แนะนำให้ลบแบบเหมาหมวดแล้วกรอกรายวิชาในข้อ 1 แทน เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำค่ะ"
+                      : "If your transfer sheet or handbook lists specific RU course codes (e.g. RAM1101, DBC2101), remove the block exemption and enter them in section 1 instead so Trail skips those courses accurately."}
+                  </span>
+                  <button type="button" onClick={() => setExemptionHintDismissed(true)} aria-label={lang === "th" ? "ซ่อนคำแนะนำ" : "Dismiss hint"} className="shrink-0 opacity-70 hover:opacity-100">
+                    <Icon name="x" size={14} />
+                  </button>
+                </div>
               )}
               <form onSubmit={addExemption} className="space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

@@ -70,7 +70,12 @@ export function createStagePolicy(input:{entryYear?:number|null;track:Curriculum
 }
 
 export function stageContext(policy:StagePolicy,passed:Set<string>,resolved:Resolved,courses:Map<string,CourseDefinition>,term:string,regional?:Set<string>,exemptions?:Record<string,number>):StageContext {
-  const earnedCredits=allocate(resolved,passed,courses,regional,exemptions).credits;
-  const remainingEarlier=new Map([...policy.earlierRequired].map(([code,earlier])=>[code,earlier.filter(c=>!passed.has(c))]));
+  const allocation=allocate(resolved,passed,courses,regional,exemptions);
+  const earnedCredits=allocation.credits;
+  const exemptedLeafIds=new Set(allocation.groups.filter(g=>g.complete&&(g.exemptCredits??0)>0).map(g=>g.id));
+  const exemptedCodes=exemptedLeafIds.size>0
+    ? new Set(resolved.leaves.filter(l=>exemptedLeafIds.has(l.id)&&l.kind==='required').flatMap(l=>l.codes??[]))
+    : null;
+  const remainingEarlier=new Map([...policy.earlierRequired].map(([code,earlier])=>[code,earlier.filter(c=>!passed.has(c)&&!exemptedCodes?.has(c))]));
   return {...policy,earnedCredits,remainingEarlier,standing:finalYearStanding({entryYear:policy.entryYear,termYear:Number(term.split('/')[1]),earnedCredits,requiredCredits:policy.requiredCredits})};
 }
