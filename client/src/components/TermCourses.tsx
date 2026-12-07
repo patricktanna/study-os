@@ -862,8 +862,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                       <div className="pl-11 pr-2 pb-1 flex flex-wrap items-center gap-2">
                         {on && courseSections.length > 1 && (
                           <div className="w-full flex flex-wrap items-center gap-1.5 mb-0.5" role="group" aria-label={lang === "th" ? `เลือกกลุ่มเรียน ${o.code}` : `Choose section for ${o.code}`}>
-                            <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
-                              {lang === "th" ? "กลุ่มเรียน:" : "Section:"}
+                            <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+                              {t("tc.sectionLabel")}
+                              <InfoTip label={t("tc.sectionInfoAria")} align="left">
+                                {t("tc.sectionInfoBody")}
+                              </InfoTip>
                             </span>
                             {courseSections.map((sec) => {
                               const active = chosenSection === sec;
@@ -888,6 +891,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                                 </button>
                               );
                             })}
+                            {!chosenSection && (
+                              <span className="w-full text-xs" style={{ color: "var(--text-tertiary)" }}>
+                                {t("tc.sectionPickHint")}
+                              </span>
+                            )}
                           </div>
                         )}
                         <button
