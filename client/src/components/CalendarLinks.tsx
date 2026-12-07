@@ -114,6 +114,15 @@ export default function CalendarLinks() {
               style={apple ? { borderColor: "var(--accent-text)", color: "var(--accent-text)" } : { backgroundColor: "var(--accent)", color: "#fff" }}>{t("feed.addGoogle")}</a>
           </div>
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("feed.googleHint")}</p>
+          <details className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+            <summary className="cursor-pointer inline-flex items-center gap-1 font-medium select-none" style={{ color: "var(--accent-text)" }}>
+              <Icon name="info" size={13} className="shrink-0" />
+              <span>{t("feed.googleMobileHelpTitle")}</span>
+            </summary>
+            <p className="mt-1.5 pl-4 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              {t("feed.googleMobileHelpBody")}
+            </p>
+          </details>
           <div className="flex gap-2">
             <input readOnly value={url} aria-label={t("feed.address")} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 rounded-xl border px-3 min-h-11 text-xs" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" }} />
             <button
