@@ -61,7 +61,7 @@ export function curriculumPayload(db: DB, userId: string) {
     input.targetTerm = candidates.sort((a, b) => termIndex(b) - termIndex(a))[0];
     trail = { ...trail, target: input.targetTerm, achievable: !!trail.finishTerm && termIndex(trail.finishTerm) <= termIndex(input.targetTerm) };
   }
-  const goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: input.maxPerTerm, termLimits: input.termLimits ?? {}, isDefault: !hasTarget };
+  const goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: input.maxPerTerm, termLimits: input.termLimits ?? {}, termPlans: input.termPlans ?? {}, isDefault: !hasTarget };
   // "Earliest" uses the university ceiling for uncustomized terms while respecting
   // the student's availability for each specifically adjusted term.
   const fastest = input.maxPerTerm === CREDIT_LIMITS.regular ? trail : buildCurriculumTrailCached(db, { ...input, maxPerTerm: CREDIT_LIMITS.regular });

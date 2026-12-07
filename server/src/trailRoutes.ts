@@ -7,21 +7,22 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { getSetting, hasCatalog, termCourses, termCourseSections } from "./api.js";
-import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, type Category, type TrailInput } from "./trail.js";
+import { buildTrail, nextTerm, parseTerm, termCreditLimit, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, type Category, type TrailInput } from "./trail.js";
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
 import { creditExemptionsByCategory, curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
-import { buildCurriculumTrail } from "./curriculum/engine.js";
+import { buildCurriculumTrail, checkEligibility, type RuleContext } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
 import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
+import { COURSE_CODE, MAX_COURSES_PER_TERM_PLAN, readTermPlans } from "./termPlans.js";
 
 export { passedCourses };
 
 const currentTerm = (db: DB) => getSetting(db, "current_term_id", "2/69");
 
-type Profile = { program_id: string | null; entry_year: string | null; entry_term: string | null; target_years: number | null; trail_target: string | null; trail_summers: number; trail_max: number | null; trail_term_limits: string };
+type Profile = { program_id: string | null; entry_year: string | null; entry_term: string | null; target_years: number | null; trail_target: string | null; trail_summers: number; trail_max: number | null; trail_term_limits: string; trail_term_plans?: string };
 
 /**
  * The entry year as the two digits of its Buddhist-era year ("69"), however it was typed: "69",
@@ -35,7 +36,7 @@ export function entryYearOf(raw: string | null | undefined): string | null {
   return null;
 }
 
-type Goal = { target: string; summers: boolean; maxPerTerm: number; termLimits: Record<string, number>; isDefault: boolean };
+type Goal = { target: string; summers: boolean; maxPerTerm: number; termLimits: Record<string, number>; termPlans?: Record<string, string[]>; isDefault: boolean };
 /** The first regular term at or after a term (a summer is followed by the next year's first term). */
 const regularFrom = (t: string) => (parseTerm(t).kind === "S" ? nextTerm(t, false) : t);
 const regularAfter = (t: string, n: number) => { let x = t; for (let i = 0; i < n; i++) x = nextTerm(x, false); return x; };
@@ -44,8 +45,8 @@ const regularAfter = (t: string, n: number) => { let x = t; for (let i = 0; i < 
  * What she saved, as the screen can send it back. `target` is null when she has not set one (or
  * it is no longer in the future); `entryGuess` is four years from her entry year, if known.
  */
-function storedGoal(db: DB, userId: string): { target: string | null; entryGuess: string | null; summers: boolean; maxPerTerm: number; termLimits: Record<string, number>; paceToTarget: boolean } {
-  const p = db.prepare("SELECT program_id, entry_year, entry_term, target_years, trail_target, trail_summers, trail_max, trail_term_limits FROM user_profiles WHERE user_id = ?").get(userId) as Profile | undefined;
+function storedGoal(db: DB, userId: string): { target: string | null; entryGuess: string | null; summers: boolean; maxPerTerm: number; termLimits: Record<string, number>; termPlansRaw: string | undefined; paceToTarget: boolean } {
+  const p = db.prepare("SELECT program_id, entry_year, entry_term, target_years, trail_target, trail_summers, trail_max, trail_term_limits, trail_term_plans FROM user_profiles WHERE user_id = ?").get(userId) as Profile | undefined;
   const now = currentTerm(db);
   // A target that is no longer in the future (the term has moved on) counts as not set.
   const target = p?.trail_target && termIndex(p.trail_target) > termIndex(now) ? p.trail_target : null;
@@ -58,7 +59,7 @@ function storedGoal(db: DB, userId: string): { target: string | null; entryGuess
   const stored = p?.trail_max ?? CREDIT_LIMITS.regular;
   const max = stored >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular : Math.max(CREDIT_LIMITS.regularMin, Math.floor(stored / 3) * 3);
   const termLimits = readTermLimits(p?.trail_term_limits, now);
-  return { target, entryGuess: guess && termIndex(guess) > termIndex(now) ? guess : null, summers: !!p?.trail_summers, maxPerTerm: max, termLimits, paceToTarget: p?.trail_max == null };
+  return { target, entryGuess: guess && termIndex(guess) > termIndex(now) ? guess : null, summers: !!p?.trail_summers, maxPerTerm: max, termLimits, termPlansRaw: p?.trail_term_plans, paceToTarget: p?.trail_max == null };
 }
 
 /**
@@ -151,12 +152,15 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const published = listed.length > 0
     ? { term: now, offered: listed.map((r) => r.course_code).filter((c) => inMajor.has(c)), exams: Object.fromEntries(listed.filter((r) => r.exam_date && inMajor.has(r.course_code)).map((r) => [r.course_code, `${r.exam_date} ${r.exam_slot}`])) }
     : undefined;
+  const termPlans = readTermPlans(goal.termPlansRaw, now, [...passed, ...current]);
   const input: TrailInput = {
     firstTerm: fromNow ? now : nextTerm(now, goal.summers), published,
     required, courses, slots, groups, history, historyTerms,
     passed, current, otherCredits, otherCourses,
     currentTerm: now, entryYear: entryYearOf(profile?.entry_year) === null ? null : Number(entryYearOf(profile?.entry_year)),
-    targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, termLimits: goal.termLimits, paceToTarget: goal.paceToTarget,
+    targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, termLimits: goal.termLimits,
+    ...(Object.keys(termPlans).length ? { termPlans } : {}),
+    paceToTarget: goal.paceToTarget,
   };
   if (!goal.target) input.targetTerm = startingTarget(input, goal.entryGuess);
   return input;
@@ -338,6 +342,10 @@ const termLimitsSchema = z.object({
   termLimits: z.record(z.string().regex(TERM_ID), z.number().int())
     .refine(validTermLimitsMap),
 }).strict();
+const termPlanSchema = z.object({
+  term: z.string().regex(TERM_ID),
+  codes: z.array(z.string().regex(COURSE_CODE)).max(MAX_COURSES_PER_TERM_PLAN).nullable(),
+}).strict();
 
 /**
  * Everything the trail screen shows: the goal, the plan, this term's courses and what switching
@@ -350,7 +358,7 @@ export function trailPayload(db: DB, userId: string) {
   const input = loadTrailInput(db, userId);
   if (!input) return { available: false as const };
   const stored = storedGoal(db, userId);
-  const goal: Goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: stored.maxPerTerm, termLimits: stored.termLimits, isDefault: !stored.target };
+  const goal: Goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: stored.maxPerTerm, termLimits: stored.termLimits, termPlans: input.termPlans ?? {}, isDefault: !stored.target };
   const trail = buildTrail(input);
   const thisTerm = thisTermCourses(db, userId);
   // Terms she may aim for: every regular term from the next one, eight years on.
@@ -431,6 +439,256 @@ export function createTrailRouter(db: DB): Router {
       .run(JSON.stringify(readTermLimits(JSON.stringify(termLimits), now)), req.user!.id);
     if (!saved.changes) return res.status(404).json({ error: "ไม่พบข้อมูลผู้ใช้", code: "PROFILE_NOT_FOUND" });
     res.json({ ok: true, ...trailPayload(db, req.user!.id) });
+  });
+
+  // Future-term course options & current plan for editing a single upcoming term (e.g. S/69, 1/70).
+  router.get("/trail/term-plan", (req, res) => {
+    const userId = req.user!.id;
+    const term = String(req.query.term ?? "");
+    const now = currentTerm(db), nowIdx = termIndex(now);
+    if (!TERM_ID.test(term) || termIndex(term) <= nowIdx || termIndex(term) > nowIdx + TERM_LIMIT_HORIZON) {
+      return res.status(400).json({ error: "เลือกภาคเรียนในอนาคต", code: "BAD_TERM" });
+    }
+    const payload = trailPayload(db, userId);
+    if (!payload.available) return res.status(404).json({ error: "ยังไม่มีแผนการเรียนสำหรับสาขานี้", code: "NO_TRAIL" });
+    const kind = parseTerm(term).kind;
+    const trailTerm = payload.trail.terms.find((t) => t.term === term);
+    const max = trailTerm?.max ?? termCreditLimit(term, payload.goal.maxPerTerm, payload.goal.termLimits);
+    const termPlans = payload.goal.termPlans ?? {};
+    const isManual = Array.isArray(termPlans[term]) && termPlans[term].length > 0;
+    const planned = isManual
+      ? termPlans[term]
+      : (trailTerm?.items.flatMap((i) => (i.code ? [i.code] : [])) ?? []);
+    const pinnedElsewhere: Record<string, string> = {};
+    for (const [t, codes] of Object.entries(termPlans)) {
+      if (t !== term) for (const c of codes) pinnedElsewhere[c] = t;
+    }
+    const plannedTermOf = new Map<string, string>();
+    for (const t of payload.trail.terms) {
+      for (const item of t.items) if (item.code && !plannedTermOf.has(item.code)) plannedTermOf.set(item.code, t.term);
+    }
+
+    type FutureOption = {
+      code: string;
+      name_th: string;
+      name_en: string | null;
+      credits: number;
+      category: string;
+      group_id: string | null;
+      group_name_th: string | null;
+      group_name_en: string | null;
+      required: boolean;
+      offered: number | null;
+      of: number;
+      plannedTerm: string | null;
+      warnings: string[];
+    };
+
+    const state = curriculumState(db, userId);
+    if (state?.cohortSupported && state.resolved) {
+      const input = curriculumInput(db, userId, false, state);
+      if (!input) return res.status(404).json({ error: "ยังไม่มีแผนการเรียนสำหรับสาขานี้", code: "NO_TRAIL" });
+      const doneNow = new Set([...input.passed, ...input.current]);
+      const passedBefore = new Set([...input.passed, ...input.current]);
+      const registeredBefore = new Set([...input.registered, ...input.passed, ...input.current]);
+      for (const t of payload.trail.terms) {
+        if (termIndex(t.term) < termIndex(term)) {
+          for (const item of t.items) {
+            if (item.code) {
+              passedBefore.add(item.code);
+              registeredBefore.add(item.code);
+            }
+          }
+        }
+      }
+      const regional = input.regionalCodes ? new Set(input.regionalCodes) : undefined;
+      const recordedOf = [...new Set(Object.values(input.history).flat())].filter((t) => parseTerm(t).kind === kind).length;
+      const rows = new Map<string, FutureOption>();
+      const leaves = [...state.resolved.leaves].sort(
+        (a, b) => (a.kind === "required" ? 0 : a.category === "FREE" ? 2 : 1) - (b.kind === "required" ? 0 : b.category === "FREE" ? 2 : 1),
+      );
+      const makeOption = (
+        code: string,
+        category: string,
+        group_id: string | null,
+        group_name_th: string | null,
+        group_name_en: string | null,
+        required: boolean,
+      ): FutureOption | null => {
+        const course = state.courses.get(code);
+        if (!course || doneNow.has(code)) return null;
+        const hist = input.history[code] ?? [];
+        const ctx: RuleContext = {
+          passed: passedBefore,
+          concurrent: new Set([...planned, code]),
+          registered: registeredBefore,
+          approvals: new Set(input.approvals),
+          courses: state.courses,
+          resolved: state.resolved!,
+          future: true,
+        };
+        const check = checkEligibility(code, state.resolved!.rules, ctx, term);
+        return {
+          code: course.code,
+          name_th: course.name_th,
+          name_en: course.name_en,
+          credits: course.credits,
+          category,
+          group_id,
+          group_name_th,
+          group_name_en,
+          required,
+          offered: hist.length ? hist.filter((t) => parseTerm(t).kind === kind).length : null,
+          of: recordedOf,
+          plannedTerm: plannedTermOf.get(code) ?? null,
+          warnings: check.reasons,
+        };
+      };
+      for (const leaf of leaves) {
+        for (const code of allowedCodes(leaf, state.courses, regional)) {
+          if (rows.has(code) || doneNow.has(code)) continue;
+          const opt = makeOption(code, leaf.category, leaf.id, leaf.name_th, leaf.name_en, leaf.kind === "required");
+          if (opt) rows.set(code, opt);
+        }
+      }
+      // Ensure any already-pinned or trail-placed course for this term is always shown so it can be edited/removed.
+      for (const code of [...planned, ...Object.keys(pinnedElsewhere)]) {
+        if (rows.has(code) || doneNow.has(code)) continue;
+        const opt = makeOption(code, "FREE", null, null, null, false);
+        if (opt) rows.set(code, opt);
+      }
+      return res.json({
+        term,
+        kind,
+        max,
+        isManual,
+        planned,
+        pinnedElsewhere,
+        options: [...rows.values()].sort((a, b) => a.code.localeCompare(b.code)),
+      });
+    }
+
+    // Legacy BBA path
+    const legacy = loadTrailInput(db, userId);
+    if (!legacy) return res.status(404).json({ error: "ยังไม่มีแผนการเรียนสำหรับสาขานี้", code: "NO_TRAIL" });
+    const doneNow = new Set([...legacy.passed, ...legacy.current]);
+    const recordedOf = legacy.historyTerms.filter((t) => parseTerm(t).kind === kind).length;
+    const rows = new Map<string, FutureOption>();
+    for (const c of legacy.courses) {
+      if (doneNow.has(c.code)) continue;
+      const hist = legacy.history[c.code] ?? [];
+      rows.set(c.code, {
+        code: c.code,
+        name_th: c.name_th ?? c.code,
+        name_en: c.name_en ?? null,
+        credits: c.credits,
+        category: c.category,
+        group_id: c.group,
+        group_name_th: null,
+        group_name_en: null,
+        required: c.category === "CORE" || c.category === "MAJOR_REQ",
+        offered: hist.length ? hist.filter((t) => parseTerm(t).kind === kind).length : null,
+        of: recordedOf,
+        plannedTerm: plannedTermOf.get(c.code) ?? null,
+        warnings: [],
+      });
+    }
+    const extraCodes = [...planned, ...Object.keys(pinnedElsewhere)].filter((c) => !rows.has(c) && !doneNow.has(c));
+    if (extraCodes.length > 0) {
+      const extras = db.prepare(`SELECT code, name_th, name_en, credits FROM courses WHERE code IN (${extraCodes.map(() => "?").join(",")})`).all(...extraCodes) as { code: string; name_th: string; name_en: string | null; credits: number }[];
+      for (const c of extras) {
+        rows.set(c.code, {
+          code: c.code,
+          name_th: c.name_th,
+          name_en: c.name_en,
+          credits: c.credits,
+          category: "FREE",
+          group_id: null,
+          group_name_th: null,
+          group_name_en: null,
+          required: false,
+          offered: null,
+          of: recordedOf,
+          plannedTerm: plannedTermOf.get(c.code) ?? null,
+          warnings: [],
+        });
+      }
+    }
+    return res.json({
+      term,
+      kind,
+      max,
+      isManual,
+      planned,
+      pinnedElsewhere,
+      options: [...rows.values()].sort((a, b) => a.code.localeCompare(b.code)),
+    });
+  });
+
+  // Save (or reset) the student's chosen courses for one upcoming term, then re-plan the trail around it.
+  router.put("/trail/term-plan", (req, res) => {
+    const userId = req.user!.id;
+    const parsed = termPlanSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "รายการวิชาไม่ถูกต้อง", code: "BAD_TERM_PLAN" });
+    const now = currentTerm(db), nowIdx = termIndex(now);
+    const { term, codes } = parsed.data;
+    if (termIndex(term) <= nowIdx || termIndex(term) > nowIdx + TERM_LIMIT_HORIZON) {
+      return res.status(400).json({ error: "เลือกภาคเรียนในอนาคต", code: "BAD_TERM_PLAN" });
+    }
+    const profile = db.prepare("SELECT trail_max, trail_term_limits, trail_term_plans FROM user_profiles WHERE user_id = ?").get(userId) as { trail_max: number | null; trail_term_limits: string; trail_term_plans?: string } | undefined;
+    if (!profile) return res.status(404).json({ error: "ไม่พบข้อมูลผู้ใช้", code: "PROFILE_NOT_FOUND" });
+
+    const passed = passedCourses(db, userId);
+    const current = termCourses(db, userId, now).filter((c) => !passed.includes(c));
+    const doneSet = new Set([...passed, ...current]);
+    const plans = readTermPlans(profile.trail_term_plans, now, doneSet);
+
+    if (codes === null || codes.length === 0) {
+      delete plans[term];
+    } else {
+      const wanted = [...new Set(codes)];
+      const alreadyDone = wanted.filter((c) => doneSet.has(c));
+      if (alreadyDone.length > 0) {
+        return res.status(400).json({ error: `มีวิชาที่ผ่านหรือลงทะเบียนภาคนี้แล้ว: ${alreadyDone.join(", ")}`, code: "ALREADY_DONE" });
+      }
+      const rows = db.prepare(`SELECT code, credits FROM courses WHERE code IN (${wanted.map(() => "?").join(",")})`).all(...wanted) as { code: string; credits: number }[];
+      const creditMap = new Map(rows.map((r) => [r.code, r.credits]));
+      if (wanted.some((c) => !creditMap.has(c))) {
+        return res.status(400).json({ error: "ไม่พบบางรายวิชา", code: "BAD_TERM_PLAN" });
+      }
+      const overrides = courseOverridesForUser(db, userId);
+      const totalCredits = wanted.reduce((sum, c) => sum + (overrides.get(c)?.credits ?? creditMap.get(c) ?? 0), 0);
+      const currentPayload = trailPayload(db, userId);
+      const defaultMax = currentPayload.available
+        ? currentPayload.goal.maxPerTerm
+        : profile.trail_max == null
+          ? CREDIT_LIMITS.regular
+          : profile.trail_max >= CREDIT_LIMITS.regular
+            ? CREDIT_LIMITS.regular
+            : Math.max(CREDIT_LIMITS.regularMin, Math.floor(profile.trail_max / 3) * 3);
+      const termLimits = readTermLimits(profile.trail_term_limits, now);
+      const max = termCreditLimit(term, defaultMax, termLimits);
+      if (totalCredits > max) {
+        return res.status(400).json({
+          error: `หน่วยกิตรวม (${totalCredits}) เกินเพดานของภาคเรียนนี้ (${max} หน่วยกิต) ปรับจำนวนหน่วยกิตของภาคนี้ก่อนหากต้องการลงเพิ่ม`,
+          code: "OVER_CREDIT_LIMIT",
+          credits: totalCredits,
+          max,
+        });
+      }
+      // Move any course previously pinned in another future term into this term.
+      const wantedSet = new Set(wanted);
+      for (const [otherTerm, otherCodes] of Object.entries(plans)) {
+        if (otherTerm === term) continue;
+        const filtered = otherCodes.filter((c) => !wantedSet.has(c));
+        if (filtered.length > 0) plans[otherTerm] = filtered;
+        else delete plans[otherTerm];
+      }
+      plans[term] = wanted;
+    }
+
+    db.prepare("UPDATE user_profiles SET trail_term_plans = ? WHERE user_id = ?").run(JSON.stringify(plans), userId);
+    res.json({ ok: true, ...trailPayload(db, userId) });
   });
 
   // The major's courses, with the ones the student has passed ticked.

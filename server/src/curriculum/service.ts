@@ -4,8 +4,9 @@ import { buildCurriculumTrail, checkEligibility, type CurriculumInput, type Rule
 import { allocate, resolveRequirements, allowedCodes, ruleAppliesToRequirements } from './requirements.js';
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
 import { readTermLimits } from '../termLimits.js';
+import { readTermPlans } from '../termPlans.js';
 
-type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string };
+type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string; trail_term_plans?: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
 const hasExemptionTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_exemptions'").get();
 const hasCreditTransfersTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
@@ -107,6 +108,7 @@ export function buildCurriculumTrailCached(db: DB, input: CurriculumInput): Retu
     su: input.summers,
     mx: input.maxPerTerm,
     tl: input.termLimits ?? null,
+    tp: input.termPlans ?? null,
     ex: input.exemptions ?? null,
   });
   const hit = cache.trails.get(key);
@@ -309,10 +311,11 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
       cache?.regionalCodesByTrack.set(regKey, regionalCodes);
     }
   }
+  const termPlans = readTermPlans(profile.trail_term_plans, currentTerm, [...passed, ...current]);
   return {programme,track,courses:state.courseRows,minors:state.minors,selections:state.selections,approvals:state.approvals,preferences:state.preferences,
     entryYear:profileEntryYear(profile),
     ...(Object.keys(exemptions).length ? { exemptions } : {}),
-    passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),published,history,
+    passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),...(Object.keys(termPlans).length ? { termPlans } : {}),published,history,
     ...(regionalCodes ? { regionalCodes } : {})};
 }
 export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumState>>) {

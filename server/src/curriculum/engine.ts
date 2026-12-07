@@ -1,4 +1,5 @@
 import { nextTerm, parseTerm, termIndex, termCreditLimit, CREDIT_LIMITS } from '../trail.js';
+import { reservedAfterTerm } from '../termPlans.js';
 import type { CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, RuleExpression, Requirement } from './types.js';
 import { allocate, creditsOf, resolveRequirements, ruleAppliesToRequirements, type Choices, type Resolved } from './requirements.js';
 import { freeElectiveRank } from './suggestions.js';
@@ -13,6 +14,7 @@ export type CurriculumInput = {
   entryYear?:number|null;
   currentTerm: string; firstTerm: string; targetTerm: string; summers: boolean; maxPerTerm: number;
   termLimits?: Record<string, number>;
+  termPlans?: Record<string, string[]>;
   published?: { term: string; offered: string[]; exams: Record<string, string> };
   history: Record<string, string[]>;
   regionalCodes?: string[];
@@ -103,12 +105,13 @@ function referenced(e?: RuleExpression): string[] {
   if ('atLeast' in e) return e.atLeast.of.flatMap(referenced);
   return [];
 }
-export type CurriculumItem = { type: 'course'|'choice'|'free'; code: string | null; credits: number; category: string; label?: string; alternatives?: string[]; offered: number | null; of: number; confirmed?: boolean; conditions?: string[]; requirementId?: string; extra?: boolean };
+export type CurriculumItem = { type: 'course'|'choice'|'free'; code: string | null; credits: number; category: string; label?: string; alternatives?: string[]; offered: number | null; of: number; confirmed?: boolean; conditions?: string[]; warnings?: string[]; requirementId?: string; extra?: boolean };
 export function buildCurriculumTrail(input: CurriculumInput) {
   const original = buildCurriculumTrailOnce(input);
   const load = (plan: typeof original) => plan.terms.reduce((sum, term) => sum + term.credits, 0);
   if (!original.finishTerm || load(original)<=original.credits.left) return original;
-  const protectedCodes = new Set([...input.passed, ...input.current, ...input.registered, ...input.preferences]);
+  const pinnedCodes = Object.values(input.termPlans ?? {}).flat();
+  const protectedCodes = new Set([...input.passed, ...input.current, ...input.registered, ...input.preferences, ...pinnedCodes]);
   const originalItems = new Map(original.terms.flatMap(term => term.items.flatMap(item => item.code ? [[item.code, item] as const] : [])));
   const courses = new Map(input.courses.map(course => [course.code,course]));
   const resolved = resolveRequirements(input.programme,input.track,input.selections,input.minors,courses);
@@ -362,20 +365,23 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const historyTerms = [...new Set(Object.values(input.history).flat())];
   const recorded = { '1':0, '2':0, S:0 };
   for (const t of historyTerms) recorded[parseTerm(t).kind]++;
-  const terms: { term: string; kind: '1'|'2'|'S'; max: number; credits: number; items: CurriculumItem[] }[] = [];
+  const terms: { term: string; kind: '1'|'2'|'S'; max: number; credits: number; items: CurriculumItem[]; manual?: boolean }[] = [];
   const done = new Set([...passed, ...(input.firstTerm === input.currentTerm ? [] : current)]);
   const registered = new Set([...input.registered, ...done]);
   const conditional = new Set<string>();
   const max = Math.max(1,Math.min(input.maxPerTerm,CREDIT_LIMITS.regular));
   let term = input.firstTerm;
   if (!input.summers && parseTerm(term).kind === 'S') term = nextTerm(term, false);
+  const activeManualTerms = Object.entries(input.termPlans ?? {})
+    .filter(([t, codes]) => codes.length > 0 && t !== input.currentTerm && (input.summers || parseTerm(t).kind !== 'S'));
+  const maxManualIdx = activeManualTerms.reduce((m, [t]) => Math.max(m, termIndex(t)), -1);
   const supplementary = new Set<string>();
   // Keep the last attempted placement's concrete blockers for unfinished pools,
   // whose missingCodes is intentionally empty (there is no one compulsory code).
   const placementBlockers = new Map<string, string[]>();
   for (let n=0;n<48;n++,term=nextTerm(term,input.summers)) {
     let status = allocate(resolved,done,courses,regional,input.exemptions);
-    if (status.complete) break;
+    if (status.complete && termIndex(term) > maxManualIdx) break;
     placementBlockers.clear();
     const kind = parseTerm(term).kind, cap = termCreditLimit(term,max,input.termLimits);
     const published = input.published?.term === term ? input.published : undefined;
@@ -387,6 +393,42 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     const items: CurriculumItem[] = []; let load = initialLoad;
     // Prior-registration thresholds cannot be reached by merely suggesting more courses now.
     const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set(registered), approvals, courses, resolved, future: term !== input.currentTerm,planningStage });
+    const manualCodes = term !== input.currentTerm ? input.termPlans?.[term] : undefined;
+    if (manualCodes && manualCodes.length > 0 && cap > 0) {
+      const manualValid = manualCodes.filter(c => courses.has(c) && !done.has(c) && !chosen.has(c));
+      const ctx = { ...context(), concurrent: new Set([...chosen, ...manualValid]) };
+      for (const c of manualValid) {
+        const curStatus = allocate(resolved, new Set([...done, ...chosen]), courses, regional, input.exemptions);
+        const progressGroup = curStatus.groups.find(g => !g.complete && (allowedSetByGroup.get(g.id)?.has(c) ?? false))
+          ?? curStatus.groups.find(g => allowedSetByGroup.get(g.id)?.has(c) ?? false);
+        const extra = !progressGroup;
+        if (extra) supplementary.add(c);
+        const course = courses.get(c)!;
+        const check = checkEligibility(c, resolved.rules, { ...ctx, planningStage: undefined }, term);
+        chosen.add(c); load += course.credits;
+        check.conditions.forEach(x => conditional.add(x));
+        const hist = input.history[c] ?? [];
+        items.push({
+          type: progressGroup && leavesById.get(progressGroup.id)?.kind === 'required' ? 'course' : 'choice',
+          code: c,
+          credits: course.credits,
+          category: progressGroup?.category ?? 'FREE',
+          label: progressGroup?.name_th,
+          requirementId: progressGroup?.id,
+          extra,
+          conditions: check.conditions,
+          ...(check.reasons.length ? { warnings: check.reasons } : {}),
+          alternatives: [],
+          offered: hist.length ? hist.filter(t => parseTerm(t).kind === kind).length : null,
+          of: recorded[kind],
+          confirmed: !!offered,
+        });
+      }
+      if (items.length) terms.push({ term, kind, max: cap, credits: load - initialLoad, items, manual: true });
+      for (const c of chosen) { done.add(c); registered.add(c); }
+      continue;
+    }
+    const reservedForLater = reservedAfterTerm(input.termPlans, term, input.summers);
     const fitsOffering = (code: string) => {
       if (summerPlacement.has(code) && kind !== 'S') return false;
       if (offered) return offered.has(code);
@@ -454,7 +496,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         allowedLen,
       });
       const codeAllowedInGroup = (code: string, g: GroupRow, source: Requirement): boolean => {
-        if (done.has(code) || chosen.has(code)) return false;
+        if (done.has(code) || chosen.has(code) || reservedForLater.has(code)) return false;
         if (source.kind !== 'required' && courses.get(code)?.credits === 0 && g.remainingCourses === 0) return false;
         return source.maxCredits === undefined || g.allocatedCredits + courses.get(code)!.credits <= source.maxCredits;
       };
@@ -489,7 +531,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       if (dependencyCodes.size) {
         const extraHeads: Head[] = [];
         for (const code of dependencyCodes) {
-          if (done.has(code) || chosen.has(code) || !courses.has(code)) continue;
+          if (done.has(code) || chosen.has(code) || reservedForLater.has(code) || !courses.has(code)) continue;
           const alreadyCandidate = streams.some(s => {
             const inList = s.group.missingCodes.length ? s.group.missingCodes.includes(code) : (allowedSetByGroup.get(s.group.id)?.has(code) ?? false);
             return inList && codeAllowedInGroup(code, s.group, s.source!);
@@ -536,7 +578,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         }
         const bundle = coreqBundle(code);
         if (!bundle.length) continue;
-        const unavailable = bundle.filter(c => !courses.has(c) || !fitsOffering(c) || regional && !regional.has(c));
+        const unavailable = bundle.filter(c => reservedForLater.has(c) || !courses.has(c) || !fitsOffering(c) || regional && !regional.has(c));
         if (unavailable.length) {
           placementBlockers.set(code, unavailable.map(c => !courses.has(c) ? `${c}: ยังไม่มีข้อมูลรายวิชาที่ตรวจสอบแล้ว` : regional && !regional.has(c) ? `${c}: ไม่มีในรายวิชาส่วนภูมิภาคที่ตรวจสอบแล้ว` : summerOnly.has(c) && kind !== 'S' ? `${c}: หลักสูตรกำหนดให้เรียนภาคฤดูร้อน${!input.summers ? ' แต่ยังไม่ได้เปิดใช้ภาคฤดูร้อน' : ''}` : recommendedSummer.has(c) && input.summers && kind !== 'S' ? `${c}: แผนกำลังเก็บวิชานี้ไว้สำหรับภาคฤดูร้อนที่เปิดใช้` : `${c}: ไม่มีในรายวิชาที่เปิดสอนของภาคเรียน ${term}`));
           continue;
@@ -572,7 +614,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   // A small elective can fill a spare credit in an early term, then become redundant
   // when a later whole course completes the same pool. Remove only automatic
   // suggestions whose absence leaves every later registration valid as planned.
-  const protectedCourses = new Set([...passed,...current,...input.registered,...preference]);
+  const protectedCourses = new Set([...passed,...current,...input.registered,...preference,...Object.values(input.termPlans ?? {}).flat()]);
   const canRemove = (code: string): boolean => {
     const completed = new Set([...passed,...(input.firstTerm === input.currentTerm ? [] : current)]);
     const registrations = new Set([...input.registered,...completed]);
@@ -672,6 +714,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       if (index===added.length) return --replacementBudget>=0 && replay(proposed,addedSet);
       const code=added[index],course=courses.get(code)!;
       for (const planned of proposed) {
+        if (planned.manual) continue;
         const currentCredits=planned.term===input.currentTerm?creditsOf(current,courses):0;
         if (currentCredits+planned.items.reduce((n,i)=>n+i.credits,0)+course.credits>planned.max || !offeringFits(code,planned)) continue;
         const history=input.history[code]??[];

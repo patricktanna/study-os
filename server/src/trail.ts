@@ -15,6 +15,7 @@
  * trailRoutes.ts for the routes), so it can be tested with made-up curricula.
  */
 import { finalYearPlanningPolicy, finalYearStanding, lateStageSignals } from "./planningStage.js";
+import { reservedAfterTerm } from "./termPlans.js";
 
 export type TermKind = "1" | "2" | "S";
 export type Category = "GE" | "CORE" | "MAJOR_REQ" | "MAJOR_ELEC" | "FREE";
@@ -130,6 +131,8 @@ export type TrailInput = {
   maxPerTerm?: number;
   /** Saved ceilings for individual terms; summer zero means no study that summer. */
   termLimits?: Record<string, number>;
+  /** Saved student course selections for individual future terms. */
+  termPlans?: Record<string, string[]>;
   /** Gentle default pacing; false after the student saves a credit-limit choice. */
   paceToTarget?: boolean;
 };
@@ -150,7 +153,7 @@ export type TrailItem = {
   /** True when the term's own course list is published and the course is on it. */
   confirmed?: boolean;
 };
-export type TrailTerm = { term: string; kind: TermKind; max: number; credits: number; items: TrailItem[] };
+export type TrailTerm = { term: string; kind: TermKind; max: number; credits: number; items: TrailItem[]; manual?: boolean };
 export type Trail = {
   achievable: boolean;
   /** The term the plan below finishes in. */
@@ -323,7 +326,10 @@ export function buildTrail(input: TrailInput): Trail {
     let plannedDegreeCredits = 0;
     let term = input.firstTerm ?? nextTerm(input.currentTerm, input.summers);
     if (!input.summers && parseTerm(term).kind === 'S') term = nextTerm(term, false);
-    for (let n = 0; n < HORIZON && remaining.length > 0; n++) {
+    const activeManualTerms = Object.entries(input.termPlans ?? {})
+      .filter(([t, codes]) => codes.length > 0 && t !== input.currentTerm && (input.summers || parseTerm(t).kind !== "S"));
+    const maxManualIdx = activeManualTerms.reduce((m, [t]) => Math.max(m, termIndex(t)), -1);
+    for (let n = 0; n < HORIZON && (remaining.length > 0 || termIndex(term) <= maxManualIdx); n++) {
       if (n > 0) term = nextTerm(term, input.summers);
       const kind = parseTerm(term).kind;
       // A term whose course list is out: what runs is known, and so is every exam period.
@@ -341,6 +347,42 @@ export function buildTrail(input: TrailInput): Trail {
       const initialLoad = term === input.currentTerm ? thisTerm : 0;
       let load = initialLoad;
       if (max === 0) { terms.push({ term, kind, max, credits: 0, items }); continue; }
+      const manualCodes = term !== input.currentTerm ? input.termPlans?.[term] : undefined;
+      if (manualCodes && manualCodes.length > 0) {
+        const otherMap = new Map((input.otherCourses ?? []).map((c) => [c.code, c.credits]));
+        for (const code of manualCodes) {
+          if (done.has(code) || used.has(code)) continue;
+          const course = byCode.get(code);
+          const credits = course?.credits ?? otherMap.get(code) ?? 3;
+          let matchedIdx = remaining.findIndex((u) => u.candidates.includes(code));
+          if (matchedIdx < 0 && !course) matchedIdx = remaining.findIndex((u) => u.type === "free");
+          let category: Category = course?.category ?? "FREE";
+          let itemType: TrailItem["type"] = course ? (course.category === "CORE" || course.category === "MAJOR_REQ" ? "course" : "choice") : "choice";
+          let label: string | undefined;
+          if (matchedIdx >= 0) {
+            const [u] = remaining.splice(matchedIdx, 1);
+            category = u.category;
+            itemType = u.type === "free" ? "choice" : u.type;
+            label = u.label;
+            degreeCreditsThisTerm += u.credits;
+          }
+          used.add(code);
+          items.push({
+            type: itemType,
+            code,
+            credits,
+            category,
+            label,
+            offered: everOffered(code) ? offeredIn(code, kind) : null,
+            of: recorded[kind],
+          });
+          load += credits;
+        }
+        plannedDegreeCredits += degreeCreditsThisTerm;
+        if (items.length > 0) terms.push({ term, kind, max, credits: load - initialLoad, items, manual: true });
+        continue;
+      }
+      const reservedForLater = reservedAfterTerm(input.termPlans, term, input.summers);
       const later: Unit[] = [];
       for (const u of remaining) {
         if (load + u.credits > max) { later.push(u); continue; }
@@ -350,7 +392,7 @@ export function buildTrail(input: TrailInput): Trail {
         } else {
           // A course goes in a kind of term it has run in before. With no record at all (a new
           // course), a regular term is assumed and the plan says so.
-          const open = u.candidates.filter((c) => !used.has(c));
+          const open = u.candidates.filter((c) => !used.has(c) && !reservedForLater.has(c));
           const fits = open
             .filter(c => (standing.eligible || !lateStage.has(c)) && load + (byCode.get(c)?.credits ?? u.credits) <= max)
             .filter((c) => (onList ? onList.has(c) && !(list!.exams[c] && examsTaken.has(list!.exams[c])) : offeredIn(c, kind) > 0 || (!everOffered(c) && kind !== "S")))

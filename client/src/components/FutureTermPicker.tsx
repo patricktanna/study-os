@@ -1,0 +1,377 @@
+/**
+ * Future-term course picker: lets the student choose which courses to take in an upcoming term
+ * (e.g. S/69, 1/70, 2/70) directly from the Trail screen. Saved selections are pinned in
+ * user_profiles.trail_term_plans and the rest of the trail re-plans automatically around them.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useT } from "../i18n.tsx";
+import { getJSON, putJSON, type ApiError } from "../api.ts";
+import { CourseChip } from "./CourseTitle.tsx";
+import Icon from "./Icon.tsx";
+import { isTopDialog, Loading } from "./ui.tsx";
+import { courseMatchesQuery } from "../coursePickerDraft.ts";
+import { curriculumCategory } from "./CurriculumControls.tsx";
+
+type FutureOption = {
+  code: string;
+  name_th: string;
+  name_en: string | null;
+  credits: number;
+  category: string;
+  group_id: string | null;
+  group_name_th: string | null;
+  group_name_en: string | null;
+  required: boolean;
+  offered: number | null;
+  of: number;
+  plannedTerm: string | null;
+  warnings: string[];
+};
+
+type FutureTermData = {
+  term: string;
+  kind: "1" | "2" | "S";
+  max: number;
+  isManual: boolean;
+  planned: string[];
+  pinnedElsewhere: Record<string, string>;
+  options: FutureOption[];
+};
+
+const CAT_ORDER = ["CORE", "PROFESSIONAL", "MAJOR_REQ", "GE", "MAJOR_ELEC", "MINOR", "FACULTY_ELEC", "FREE", "NON_CREDIT"];
+
+export default function FutureTermPicker({
+  term,
+  termName,
+  onClose,
+  onSaved,
+}: {
+  term: string;
+  termName: (id: string) => string;
+  onClose: () => void;
+  onSaved: (updated: unknown) => void;
+}) {
+  const { t, lang } = useT();
+  const [data, setData] = useState<FutureTermData | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [query, setQuery] = useState("");
+  const [catFilter, setCatFilter] = useState<string>("ALL");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoadError(false);
+    getJSON<FutureTermData>(`/api/trail/term-plan?term=${encodeURIComponent(term)}`)
+      .then((res) => {
+        if (!active) return;
+        setData(res);
+        setSelected(new Set(res.planned));
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      });
+    return () => { active = false; };
+  }, [term]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !saving && isTopDialog(sheet.current)) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, saving]);
+
+  const byCode = useMemo(() => new Map((data?.options ?? []).map((o) => [o.code, o])), [data]);
+  const selectedCredits = useMemo(() => {
+    let sum = 0;
+    for (const code of selected) sum += byCode.get(code)?.credits ?? 0;
+    return sum;
+  }, [selected, byCode]);
+
+  const categories = useMemo(() => {
+    const present = new Set((data?.options ?? []).map((o) => o.category));
+    return [...present].sort((a, b) => {
+      const ia = CAT_ORDER.indexOf(a);
+      const ib = CAT_ORDER.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+    });
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    const opts = data?.options ?? [];
+    const q = query.trim();
+    return opts.filter((o) => {
+      if (catFilter === "SELECTED" && !selected.has(o.code)) return false;
+      if (catFilter !== "ALL" && catFilter !== "SELECTED" && o.category !== catFilter) return false;
+      if (q && !courseMatchesQuery(o, q)) return false;
+      return true;
+    });
+  }, [data, query, catFilter, selected]);
+
+  const selectedList = useMemo(
+    () => filtered.filter((o) => selected.has(o.code)),
+    [filtered, selected],
+  );
+  const unselectedList = useMemo(
+    () => filtered.filter((o) => !selected.has(o.code)),
+    [filtered, selected],
+  );
+
+  const toggle = (code: string) => {
+    setSaveError(null);
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+  };
+
+  const categoryLabel = (cat: string) => {
+    const known = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
+    return known.includes(cat) ? t(`trail.cat.${cat}`) : curriculumCategory(cat, lang);
+  };
+
+  const kindName = (k: "1" | "2" | "S") => t(k === "S" ? "trail.kindS" : k === "1" ? "trail.kind1" : "trail.kind2");
+
+  const overLimit = data ? selectedCredits > data.max : false;
+
+  const submit = async (codes: string[] | null) => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const res = await putJSON("/api/trail/term-plan", { term, codes });
+      onSaved(res);
+      onClose();
+    } catch (e) {
+      const err = e as ApiError;
+      setSaveError(err?.error || t("trail.futureSaveFailed"));
+      setSaving(false);
+    }
+  };
+
+  const renderRow = (opt: FutureOption) => {
+    const on = selected.has(opt.code);
+    const pinnedIn = data?.pinnedElsewhere[opt.code];
+    return (
+      <li key={opt.code}>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={on}
+          disabled={saving}
+          onClick={() => toggle(opt.code)}
+          className="pick-row disabled:opacity-70"
+        >
+          <span
+            className="mt-0.5 w-6 h-6 shrink-0 rounded-md flex items-center justify-center"
+            style={{
+              border: `2px solid ${on ? "var(--accent)" : "var(--text-tertiary)"}`,
+              backgroundColor: on ? "var(--accent)" : "transparent",
+              color: "#fff",
+            }}
+          >
+            {on && <Icon name="check" size={14} />}
+          </span>
+          <span className="flex-1 min-w-0 text-left">
+            <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+              <CourseChip code={opt.code} className="mr-1.5" />
+              {lang === "en" && opt.name_en ? opt.name_en : (opt.name_th || opt.name_en)}
+            </span>
+            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
+              <span>{t("trail.credits", { n: opt.credits })}</span>
+              <span>· {categoryLabel(opt.category)}</span>
+              {pinnedIn && (
+                <span className="rounded-full px-2 py-0.5 font-medium" style={{ backgroundColor: "var(--warning-bg, var(--bg-surface-hover))", color: "var(--amber-text, var(--text-secondary))" }}>
+                  {t("trail.futurePinnedElsewhere", { term: termName(pinnedIn) })}
+                </span>
+              )}
+              {!pinnedIn && opt.plannedTerm && opt.plannedTerm !== term && (
+                <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
+                  {t("trail.futureCurrentlyIn", { term: termName(opt.plannedTerm) })}
+                </span>
+              )}
+              {data && opt.of > 0 && opt.offered !== null && opt.offered === 0 && (
+                <span style={{ color: "var(--warning, var(--danger))" }}>
+                  · {t("trail.offered", { k: opt.offered, n: opt.of, kind: kindName(data.kind) })}
+                </span>
+              )}
+            </span>
+            {opt.warnings.length > 0 && (
+              <span className="block text-xs mt-1" style={{ color: "var(--amber-text, var(--warning, var(--danger)))" }}>
+                {opt.warnings.join(" · ")}
+              </span>
+            )}
+          </span>
+        </button>
+      </li>
+    );
+  };
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center"
+      style={{ background: "rgba(0,0,0,0.5)" }}
+      onClick={(e) => { if (!saving && e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("trail.futureTitle", { term: termName(term) })}
+        className="w-full md:max-w-xl flex flex-col rounded-t-3xl md:rounded-3xl border animate-slide-up"
+        style={{ maxHeight: "92dvh", backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}
+      >
+        <div className="px-5 pt-5 pb-3 border-b space-y-2.5" style={{ borderColor: "var(--border-light)" }}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>
+                {t("trail.futureTitle", { term: termName(term) })}
+              </h2>
+              <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>
+                {t("trail.futureHint")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={saving}
+              aria-label={t("et.cancel")}
+              className="w-10 h-10 -mr-2 -mt-1 rounded-full flex items-center justify-center shrink-0"
+              style={{ color: "var(--text-tertiary)" }}
+            >
+              <Icon name="x" size={18} />
+            </button>
+          </div>
+
+          {data && (
+            <>
+              <div className="flex items-center justify-between text-xs font-medium">
+                <span style={{ color: overLimit ? "var(--danger)" : "var(--text-secondary)" }}>
+                  {t("trail.futureSelectedSummary", { count: selected.size, credits: selectedCredits, max: data.max })}
+                </span>
+                {overLimit && (
+                  <span style={{ color: "var(--danger)" }}>{t("trail.futureOverLimit")}</span>
+                )}
+              </div>
+              <div className="relative">
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t("trail.futureSearch")}
+                  aria-label={t("trail.futureSearch")}
+                  className="w-full rounded-xl border px-3.5 min-h-11 text-sm"
+                  style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                />
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                {[
+                  { id: "ALL", label: t("trail.futureFilterAll") },
+                  { id: "SELECTED", label: `${t("trail.futureFilterSelected")} (${selected.size})` },
+                  ...categories.map((c) => ({ id: c, label: categoryLabel(c) })),
+                ].map((chip) => {
+                  const active = catFilter === chip.id;
+                  return (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      onClick={() => setCatFilter(chip.id)}
+                      className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors"
+                      style={{
+                        backgroundColor: active ? "var(--accent)" : "var(--bg-base)",
+                        borderColor: active ? "var(--accent)" : "var(--border-light)",
+                        color: active ? "#fff" : "var(--text-secondary)",
+                      }}
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-3 space-y-4">
+          {loadError ? (
+            <p role="alert" className="text-sm py-6 text-center" style={{ color: "var(--danger)" }}>
+              {t("status.error")}
+            </p>
+          ) : !data ? (
+            <Loading>{t("status.connecting")}</Loading>
+          ) : filtered.length === 0 ? (
+            <p className="text-sm py-6 text-center" style={{ color: "var(--text-tertiary)" }}>
+              {t("trail.futureEmptySearch")}
+            </p>
+          ) : (
+            <>
+              {selectedList.length > 0 && (
+                <section>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: "var(--accent-text)" }}>
+                    {t("trail.futureSelectedGroup", { n: selectedList.length })}
+                  </h3>
+                  <ul className="pick-list">{selectedList.map(renderRow)}</ul>
+                </section>
+              )}
+              {unselectedList.length > 0 && (
+                <section>
+                  {selectedList.length > 0 && (
+                    <h3 className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: "var(--text-tertiary)" }}>
+                      {t("trail.futureOtherGroup")}
+                    </h3>
+                  )}
+                  <ul className="pick-list">{unselectedList.map(renderRow)}</ul>
+                </section>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="px-5 py-3.5 border-t space-y-2" style={{ borderColor: "var(--border-light)" }}>
+          {saveError && (
+            <p role="alert" className="text-xs" style={{ color: "var(--danger)" }}>{saveError}</p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {data?.isManual ? (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => submit(null)}
+                className="min-h-11 px-2 text-xs font-medium disabled:opacity-50"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                {t("trail.futureResetAuto")}
+              </button>
+            ) : <span />}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={onClose}
+                className="min-h-11 px-4 rounded-xl text-sm font-medium border disabled:opacity-50"
+                style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
+              >
+                {t("et.cancel")}
+              </button>
+              <button
+                type="button"
+                disabled={saving || !data || overLimit}
+                onClick={() => submit(selected.size === 0 ? null : [...selected])}
+                className="min-h-11 px-5 rounded-xl text-sm font-semibold disabled:opacity-50"
+                style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+              >
+                {saving ? t("trail.replanning") : selected.size === 0 ? t("trail.futureResetAuto") : t("trail.futureSave")}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
