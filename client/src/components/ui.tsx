@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./Icon.tsx";
 import { useT } from "../i18n.tsx";
@@ -297,4 +297,46 @@ export function useOnline(): boolean {
 export function isTopDialog(el: Element | null): boolean {
   const all = document.querySelectorAll('[role="dialog"]');
   return !!el && all[all.length - 1] === el;
+}
+
+/** Unobtrusive `?` / `i` info toggle that reveals a concise help popover without cluttering the screen. */
+export function InfoTip({ label, children, align = "right" }: { label: string; children: ReactNode; align?: "left" | "right" }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onDown = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
+  }, [open]);
+  return (
+    <div ref={box} className="relative inline-flex">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label={label}
+        aria-expanded={open}
+        className="w-9 h-9 inline-flex items-center justify-center rounded-full border transition-colors"
+        style={{
+          borderColor: open ? "var(--accent-text)" : "var(--border)",
+          backgroundColor: open ? "var(--accent-light)" : "transparent",
+          color: open ? "var(--accent-text)" : "var(--text-tertiary)",
+        }}
+      >
+        <Icon name="info" size={16} />
+      </button>
+      {open && (
+        <div
+          role="region"
+          aria-label={label}
+          className={`absolute top-full mt-2 ${align === "left" ? "left-0" : "right-0"} z-40 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border p-3 text-xs leading-relaxed animate-slide-up`}
+          style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", color: "var(--text-secondary)", boxShadow: "var(--shadow-lg)" }}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
 }

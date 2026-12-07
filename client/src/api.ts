@@ -67,7 +67,14 @@ export type ClassSession = {
   section?: string | null;
 };
 
-export type WeekData = { term: string; classes: ClassSession[]; noScheduledLectures?: { course_code: string; name_th: string; name_en: string | null }[]; /** False until the student has chosen their courses for the term. */ chosen?: boolean };
+export type WeekData = {
+  term: string;
+  classes: ClassSession[];
+  noScheduledLectures?: { course_code: string; name_th: string; name_en: string | null }[];
+  unscheduledCourses?: { course_code: string; name_th: string; name_en: string | null }[];
+  /** False until the student has chosen their courses for the term. */
+  chosen?: boolean;
+};
 
 export type Exam = {
   course_code: string;

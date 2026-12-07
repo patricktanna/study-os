@@ -11,7 +11,7 @@ import { usePlanningChanged } from "../planningChanges.ts";
 import { deleteJSON, getJSON, postJSON, putJSON, type ApiError, type RetakeExam, type RetakeOffering } from "../api.ts";
 import { CourseChip } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
-import { Card, isTopDialog } from "./ui.tsx";
+import { Card, InfoTip, isTopDialog } from "./ui.tsx";
 import PassedPicker from "./PassedPicker.tsx";
 import { openTrackSelection } from "../trackSelection.ts";
 import { ChoiceQuotaWarnings } from "./CreditWarnings.tsx";
@@ -169,6 +169,38 @@ export function EditCoursesButton({ count, onClick, disabled = false }: { count:
       <Icon name="edit" size={15} />
       {t("tc.edit", { n: count })}
     </button>
+  );
+}
+
+/** Compact trigger for editing this term's courses directly from Timetable or Exams once chosen. */
+export function ManageTermCoursesButton({ onChanged }: { onChanged?: () => void }) {
+  const [state, setState] = useState<{ chosen: number; options: number; needsTrack: boolean } | null>(null);
+  const [choosing, setChoosing] = useState(false);
+
+  const load = useCallback(() => {
+    getJSON<Data>("/api/term-courses")
+      .then((d) => setState({ chosen: d.chosen.length, options: d.options.length, needsTrack: d.planningState === "CHOOSE_TRACK" }))
+      .catch(() => setState(null));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+  usePlanningChanged(() => { if (!choosing) load(); });
+
+  if (!state || state.needsTrack || state.options === 0 || state.chosen === 0) return null;
+
+  return (
+    <>
+      <EditCoursesButton count={state.chosen} onClick={() => setChoosing(true)} />
+      {choosing && (
+        <TermCoursesPicker
+          onClose={() => {
+            setChoosing(false);
+            load();
+            onChanged?.();
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -368,6 +400,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [retakeOfferings, setRetakeOfferings] = useState<Record<string, RetakeOffering>>({});
   const [retakeCycle, setRetakeCycle] = useState("ซ่อม 1/69");
   const [retakeBusyCode, setRetakeBusyCode] = useState<string | null>(null);
+  const [hintDismissed, setHintDismissed] = useState(false);
   const pickedCourses = useMemo(
     () => (data?.options ?? []).filter((o) => picked.has(o.code)).map((o) => ({ ...o, section: sections[o.code] ?? null })),
     [data, picked, sections],
@@ -444,6 +477,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
   function toggle(code: string) {
     picksEdited.current = true;
+    setHintDismissed(true);
     setPicked((p) => {
       const next = new Set(p);
       if (next.has(code)) next.delete(code);
@@ -465,13 +499,16 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           course_code: code,
           original_term_id: "1/69",
           retake_cycle: retakeCycle,
+          switch_from_regular: true,
         });
         setRetakes(res.retakes);
-        // Retake-only hides class times from the timetable: uncheck from regular plan_items if ticked.
+        setHintDismissed(true);
+        // Retake-only hides class times from the timetable: uncheck from regular plan_items immediately.
         if (picked.has(code)) {
           picksEdited.current = true;
           setPicked((p) => { const next = new Set(p); next.delete(code); return next; });
         }
+        setData((prev) => prev ? { ...prev, chosen: prev.chosen.filter((c) => c !== code) } : prev);
       }
     } catch (e) {
       setError((e as ApiError)?.error ?? t("status.error"));
@@ -539,8 +576,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         className="w-full md:max-w-lg flex flex-col rounded-t-3xl md:rounded-3xl border animate-slide-up"
         style={{ height: "min(92dvh, 760px)", backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}
       >
-        <div className="flex items-start justify-between gap-3 px-5 pt-5">
-          <div>
+        <div className="flex items-start justify-between gap-2 px-5 pt-5">
+          <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{t("tc.title")}</h2>
             <p className="text-sm mt-0.5" style={{ color: "var(--text-secondary)" }}>{t("tc.hint", { term: data?.term ?? "" })}</p>
             {/* Termtrail plans; the university registers. Say so, and point to how. */}
@@ -548,10 +585,22 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
               {t("tc.notRegistering")} <RuLink href={RU_LINKS.REGISTER_GUIDE}>{t("link.registerCourses")}</RuLink>
             </p>
           </div>
-          <button onClick={onClose} aria-label={t("uni.close")} className="w-11 h-11 -mr-2 -mt-2 shrink-0 flex items-center justify-center rounded-full" style={{ color: "var(--text-secondary)" }}>
-            <Icon name="x" size={20} />
-          </button>
+          <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-2">
+            <InfoTip label={t("tc.infoAria")}>{t("tc.infoBody")}</InfoTip>
+            <button onClick={onClose} aria-label={t("uni.close")} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-full" style={{ color: "var(--text-secondary)" }}>
+              <Icon name="x" size={20} />
+            </button>
+          </div>
         </div>
+
+        {data && data.chosen.length === 0 && suggested.length > 0 && !hintDismissed && !returning && (
+          <div className="mx-5 mt-3 rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
+            <span>{t("tc.prefillHint")}</span>
+            <button type="button" onClick={() => setHintDismissed(true)} aria-label={t("tc.dismissHint")} className="shrink-0 opacity-70 hover:opacity-100">
+              <Icon name="x" size={14} />
+            </button>
+          </div>
+        )}
 
         {returning && (
           <div className="mx-5 mt-3 rounded-xl px-3 py-2 text-sm space-y-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>

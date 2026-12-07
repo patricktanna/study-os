@@ -4,9 +4,10 @@ import { useT } from "../i18n.tsx";
 import { getJSON, type WeekData, type ClassSession } from "../api.ts";
 import { weekdayName } from "../format.ts";
 import ClassRows from "../components/ClassRows.tsx";
-import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { CalendarSyncLink } from "../components/CalendarLinks.tsx";
+import { ManageTermCoursesButton } from "../components/TermCourses.tsx";
 
 export function NoScheduledLectures({ courses }: { courses: NonNullable<WeekData['noScheduledLectures']> }) {
   const { t } = useT();
@@ -14,6 +15,16 @@ export function NoScheduledLectures({ courses }: { courses: NonNullable<WeekData
   return <section className="span-all"><Card>
     <h2 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{t('week.noScheduledLecture')}</h2>
     <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t('week.noScheduledLectureHint')}</p>
+    <ul className="space-y-3 mt-3">{courses.map(course => <li key={course.course_code}><CourseTitle code={course.course_code} name_th={course.name_th} name_en={course.name_en} /></li>)}</ul>
+  </Card></section>;
+}
+
+export function UnscheduledCourses({ courses }: { courses: NonNullable<WeekData['unscheduledCourses']> }) {
+  const { t } = useT();
+  if (!courses.length) return null;
+  return <section className="span-all"><Card>
+    <h2 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{t('week.unscheduledTitle')}</h2>
+    <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t('week.unscheduledHint')}</p>
     <ul className="space-y-3 mt-3">{courses.map(course => <li key={course.course_code}><CourseTitle code={course.course_code} name_th={course.name_th} name_en={course.name_en} /></li>)}</ul>
   </Card></section>;
 }
@@ -45,11 +56,17 @@ export default function Week() {
   return (
     <div className="wide-grid space-y-4">
       <div className="span-all flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("week.title")}</h1>
-        <CalendarSyncLink variant="pill" />
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("week.title")}</h1>
+          <InfoTip label={t("week.infoAria")} align="left">{t("week.infoBody")}</InfoTip>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
+          <CalendarSyncLink variant="pill" />
+        </div>
       </div>
 
-      {days.length === 0 && !data.noScheduledLectures?.length ? (
+      {days.length === 0 && !data.noScheduledLectures?.length && !data.unscheduledCourses?.length ? (
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t(data.chosen === false ? "week.chooseFirst" : "week.empty")}</p>
       ) : (
         days.map((wd) => (
@@ -60,6 +77,7 @@ export default function Week() {
         ))
       )}
       <NoScheduledLectures courses={data.noScheduledLectures ?? []} />
+      <UnscheduledCourses courses={data.unscheduledCourses ?? []} />
     </div>
   );
 }

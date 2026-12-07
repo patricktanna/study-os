@@ -605,10 +605,32 @@ export function createApiRouter(db: DB): Router {
   });
 
   router.get("/schedule/week", (req, res) => {
+    const userId = req.user!.id;
     const term = currentTermId(db);
     // `chosen` lets the screen tell "pick your courses first" from "no class this week".
-    const campus = campusOf(db, req.user!.id);
-    res.json({ term, campus, lectureStatus: lectureStatus(db, term, campus), classes: weekClasses(db, term, req.user!.id), noScheduledLectures: noScheduledLectures(db, req.user!.id, term, campus), chosen: termCourses(db, req.user!.id, term).length > 0 });
+    const campus = campusOf(db, userId);
+    const classes = weekClasses(db, term, userId);
+    const noScheduled = noScheduledLectures(db, userId, term, campus);
+    const chosenCodes = termCourses(db, userId, term);
+    const shownCodes = new Set([
+      ...classes.map((c) => c.course_code),
+      ...noScheduled.map((c) => c.course_code),
+    ]);
+    const unscheduledCodes = hasCatalog(db, userId)
+      ? chosenCodes.filter((code) => !shownCodes.has(code))
+      : [];
+    const unscheduledCourses = unscheduledCodes.length > 0
+      ? (db.prepare(`SELECT code AS course_code, name_th, name_en FROM courses WHERE code IN (${unscheduledCodes.map(() => "?").join(",")}) ORDER BY code`).all(...unscheduledCodes) as { course_code: string; name_th: string; name_en: string | null }[])
+      : [];
+    res.json({
+      term,
+      campus,
+      lectureStatus: lectureStatus(db, term, campus),
+      classes,
+      noScheduledLectures: noScheduled,
+      unscheduledCourses,
+      chosen: chosenCodes.length > 0,
+    });
   });
 
   router.get("/calendar", (req, res) => {

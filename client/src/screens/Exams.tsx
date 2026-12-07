@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { deleteJSON, getJSON, patchJSON, postJSON, putJSON, type ExamsData, type MyExam, type RetakeExam, type RetakeOffering } from "../api.ts";
 import { formatDate, timeRange } from "../format.ts";
-import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { CalendarSyncLink } from "../components/CalendarLinks.tsx";
 import { RuLink } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
+import { ManageTermCoursesButton } from "../components/TermCourses.tsx";
 
 const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
 const daysUntil = (today: string, date: string) => Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
@@ -109,9 +110,59 @@ function OwnDate({ exam, onSaved }: { exam: MyExam; onSaved: (all: MyExam[]) => 
   );
 }
 
+/** Switch a regular term course directly into the retake-exam tracker (hiding weekly classes). */
+function SwitchToRetakeAction({ courseCode, hasPendingRetake, onSwitched }: { courseCode: string; hasPendingRetake: boolean; onSwitched: () => void }) {
+  const { t } = useT();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  if (hasPendingRetake) {
+    return <span className="mt-1 inline-block text-xs" style={{ color: "var(--amber-text)" }}>{t("exams.alreadyRetake")}</span>;
+  }
+  if (!confirming) {
+    return (
+      <button type="button" onClick={() => { setConfirming(true); setErr(null); }} className="mt-1 text-xs tap-area" style={{ color: "var(--text-tertiary)" }}>
+        {t("exams.switchRetake")}
+      </button>
+    );
+  }
+  const confirm = async () => {
+    setBusy(true); setErr(null);
+    try {
+      await postJSON("/api/retake-exams", {
+        course_code: courseCode,
+        original_term_id: "1/69",
+        retake_cycle: "ซ่อม 1/69",
+        switch_from_regular: true,
+      });
+      setConfirming(false);
+      onSwitched();
+    } catch (e: unknown) {
+      setErr((e as { error?: string })?.error ?? t("exams.saveFailed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-2 rounded-xl border px-3 py-2 text-xs space-y-1.5" style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-base)" }}>
+      <p style={{ color: "var(--text-secondary)" }}>{t("exams.switchRetakeHint", { cycle: "ซ่อม 1/69" })}</p>
+      {err && <p style={{ color: "var(--danger)" }}>{err}</p>}
+      <div className="flex items-center gap-2">
+        <button type="button" disabled={busy} onClick={() => void confirm()} className="px-3 rounded-lg min-h-9 font-semibold disabled:opacity-50" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+          {t("exams.switchRetakeConfirm")}
+        </button>
+        <button type="button" disabled={busy} onClick={() => setConfirming(false)} className="px-2 min-h-9" style={{ color: "var(--text-tertiary)" }}>
+          {t("et.cancel")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Dedicated retake-exam tracker (สอบซ่อม), kept separate from regular final exam dates. */
-function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onChanged: () => void }) {
-  const { lang } = useT();
+function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: RetakeExam[]; regularCodes: Set<string>; onChanged: () => void }) {
+  const { t, lang } = useT();
   const [adding, setAdding] = useState(false);
   const [courseCode, setCourseCode] = useState("");
   const [originalTerm, setOriginalTerm] = useState("1/69");
@@ -129,6 +180,9 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
   const [editSeat, setEditSeat] = useState("");
   const [gradeInput, setGradeInput] = useState<Record<number, string>>({});
   const [officialHit, setOfficialHit] = useState<RetakeOffering | null>(null);
+  const [removeFromRegular, setRemoveFromRegular] = useState(true);
+  const normalizedCode = courseCode.trim().toUpperCase();
+  const isRegularCourse = regularCodes.has(normalizedCode);
 
   useEffect(() => {
     const code = courseCode.trim().toUpperCase();
@@ -154,11 +208,12 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
     setBusy(true); setErr(null);
     try {
       await postJSON("/api/retake-exams", {
-        course_code: courseCode.trim().toUpperCase(),
+        course_code: normalizedCode,
         original_term_id: originalTerm.trim(),
         retake_cycle: retakeCycle.trim(),
         ...(examDate ? { exam_date: examDate, start_time: startTime || null, end_time: endTime || null } : {}),
         seat: seat.trim() || null,
+        ...(isRegularCourse && removeFromRegular ? { switch_from_regular: true } : {}),
       });
       setCourseCode(""); setExamDate(""); setStartTime(""); setEndTime(""); setSeat(""); setOfficialHit(null);
       setAdding(false);
@@ -211,9 +266,21 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
   return (
     <section className="space-y-2 pt-2">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
-          {lang === "th" ? "สอบซ่อม" : "Retake exams"}
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+            {lang === "th" ? "สอบซ่อม" : "Retake exams"}
+          </h2>
+          <InfoTip label={t("exams.retakeInfoAria")} align="left">
+            <p>
+              {lang === "th"
+                ? "ตารางสอบซ่อมแยกจากวันสอบไล่ปกติ ระบบดึงวันสอบซ่อม 1/69 อัตโนมัติจากตาราง สวป. ทั้งส่วนกลางและส่วนภูมิภาค เพื่อแจ้งเตือน นับถอยหลัง วางแผนทบทวน และเช็กเวลาชนโดยไม่แสดงเวลาเรียนในตารางเรียน"
+                : "Retake exams follow a separate schedule from regular finals. Official 1/69 Central & Regional retake dates auto-fill from RU's published timetable for countdowns, review planning, clash checks and reminders without showing class times."}
+            </p>
+            <p className="mt-2">
+              <RuLink href="http://www.regis.ru.ac.th/index.php/schedule/mr30_central">{lang === "th" ? "ตารางสอบซ่อม ม.รามฯ" : "RU retake timetable"}</RuLink>
+            </p>
+          </InfoTip>
+        </div>
         <button type="button" onClick={() => { setAdding((v) => !v); setErr(null); }}
           className="rounded-lg border px-3 min-h-10 text-xs font-medium"
           style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
@@ -221,11 +288,7 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
         </button>
       </div>
       <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-        {lang === "th"
-          ? "ตารางสอบซ่อมแยกจากวันสอบไล่ปกติ ระบบดึงวันสอบซ่อม 1/69 อัตโนมัติจากตาราง สวป. ทั้งส่วนกลางและส่วนภูมิภาค เพื่อแจ้งเตือน นับถอยหลัง วางแผนทบทวน และเช็กเวลาชนโดยไม่แสดงเวลาเรียนในตารางเรียน"
-          : "Retake exams follow a separate schedule from regular finals. Official 1/69 Central & Regional retake dates auto-fill from RU's published timetable for countdowns, review planning, clash checks and reminders without showing class times."}
-        {" "}
-        <RuLink href="http://www.regis.ru.ac.th/index.php/schedule/mr30_central">{lang === "th" ? "ตารางสอบซ่อม ม.รามฯ" : "RU retake timetable"}</RuLink>
+        {t("exams.retakeSubtitle")}
       </p>
 
       {err && <p className="text-xs" style={{ color: "var(--danger)" }}>{err}</p>}
@@ -283,6 +346,16 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
               <input value={seat} onChange={(e) => setSeat(e.target.value)} maxLength={80} placeholder={lang === "th" ? "เช่น VPB 401 แถว 3 เลขที่ 12" : "e.g. VPB 401 seat 12"}
                 className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
             </label>
+            {isRegularCourse && (
+              <label className="flex items-start gap-2 text-xs pt-1" style={{ color: "var(--text-secondary)" }}>
+                <input type="checkbox" checked={removeFromRegular} onChange={(e) => setRemoveFromRegular(e.target.checked)} className="mt-0.5" />
+                <span>
+                  {lang === "th"
+                    ? "นำออกจากตารางเรียนปกติเทอมนี้ด้วย (เปลี่ยนเป็นสอบซ่อมอย่างเดียว)"
+                    : "Also remove from regular timetable this term (exam-only retake)"}
+                </span>
+              </label>
+            )}
             <div className="flex gap-2">
               <button type="submit" disabled={busy} className="px-4 rounded-lg text-sm min-h-10 disabled:opacity-50"
                 style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
@@ -393,6 +466,8 @@ export default function Exams() {
   if (error) return <ErrorBox onRetry={() => setAttempt((n) => n + 1)} />;
   if (!data) return <Loading>{t("status.connecting")}</Loading>;
   const mine = new Map((data.mine ?? []).map((m) => [m.course_code, m]));
+  const regularCodes = new Set(mine.keys());
+  const pendingRetakeCodes = new Set((data.retakes ?? []).filter((r) => r.status === "PENDING").map((r) => r.course_code));
   const unconfirmed = (data.mine ?? []).filter(e => !e.final && !e.facultySet);
   // A saved date can change the clashes: read the page again; a seat only changes the one row.
   const saved = (all: MyExam[], reload = false) => { setData({ ...data, mine: all }); if (reload) setAttempt((n) => n + 1); };
@@ -401,7 +476,10 @@ export default function Exams() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("exams.title")}</h1>
-        <CalendarSyncLink variant="pill" />
+        <div className="flex flex-wrap items-center gap-2">
+          <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
+          <CalendarSyncLink variant="pill" />
+        </div>
       </div>
 
       {data.chosen === false ? (
@@ -459,6 +537,7 @@ export default function Exams() {
                 );
               })()}
               {mine.get(e.course_code) && <SeatLine exam={mine.get(e.course_code)!} date={e.date} today={data.today} onSaved={(all) => saved(all)} />}
+              <SwitchToRetakeAction courseCode={e.course_code} hasPendingRetake={pendingRetakeCodes.has(e.course_code)} onSwitched={() => setAttempt((n) => n + 1)} />
             </Card>
           ))}
         </ul>
@@ -471,6 +550,7 @@ export default function Exams() {
           <CourseTitle code={e.course_code} name_th={e.name_th} name_en={e.name_en} className="font-medium text-sm" kind="exam" />
           <OwnDate exam={e} onSaved={all => saved(all, true)} />
           {e.own && <SeatLine exam={e} date={e.own.date} today={data.today} onSaved={all => saved(all)} />}
+          <SwitchToRetakeAction courseCode={e.course_code} hasPendingRetake={pendingRetakeCodes.has(e.course_code)} onSwitched={() => setAttempt((n) => n + 1)} />
         </Card>)}</ul>
       </section>}
 
@@ -485,12 +565,13 @@ export default function Exams() {
                 <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>{e.note}</div>
                 {mine.get(e.course_code) && <OwnDate exam={mine.get(e.course_code)!} onSaved={(all) => saved(all, true)} />}
                 {mine.get(e.course_code)?.own && <SeatLine exam={mine.get(e.course_code)!} date={mine.get(e.course_code)!.own!.date} today={data.today} onSaved={(all) => saved(all)} />}
+                <SwitchToRetakeAction courseCode={e.course_code} hasPendingRetake={pendingRetakeCodes.has(e.course_code)} onSwitched={() => setAttempt((n) => n + 1)} />
               </Card>
             ))}
           </ul>
         </section>
       )}
-      <RetakeExamsSection retakes={data.retakes ?? []} onChanged={() => setAttempt((n) => n + 1)} />
+      <RetakeExamsSection retakes={data.retakes ?? []} regularCodes={regularCodes} onChanged={() => setAttempt((n) => n + 1)} />
     </div>
   );
 }

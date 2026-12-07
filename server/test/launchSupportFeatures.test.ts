@@ -328,4 +328,36 @@ describe("launch support open items (7 Dec 2026)", () => {
     expect(saved.status).toBe(200);
     expect(saved.body.chosen).toEqual(["ACC1101", "ANT3057"]);
   });
+
+  it("switches a regular current-term course to retake-only atomically and lists unscheduled chosen courses in /schedule/week", async () => {
+    const user = newUser("bus-mkt", "68");
+    // Choose ACC1101 (has lectures) + a course with empty sessions (not tagged ไม่มีบรรยาย)
+    db.prepare("INSERT OR IGNORE INTO courses(code, name_th, name_en, credits, category) VALUES('TST9901', 'วิชาทดสอบไม่มีตารางสอน', 'Unscheduled Fixture', 3, 'FREE')").run();
+    db.prepare("INSERT OR REPLACE INTO term_offerings(term_id, course_code, credits, name_en, sessions) VALUES('2/69', 'TST9901', 3, 'Unscheduled Fixture', '[]')").run();
+    await req(user, "/term-courses", "PUT", { codes: ["ACC1101", "TST9901"] });
+
+    const beforeWeek = await req(user, "/schedule/week");
+    expect(beforeWeek.status).toBe(200);
+    expect(beforeWeek.body.classes.some((c: any) => c.course_code === "ACC1101")).toBe(true);
+    expect(beforeWeek.body.unscheduledCourses.map((c: any) => c.course_code)).toEqual(["TST9901"]);
+
+    // Switch ACC1101 from regular term course to retake-only
+    const switched = await req(user, "/retake-exams", "POST", {
+      course_code: "ACC1101",
+      original_term_id: "1/69",
+      retake_cycle: "ซ่อม 1/69",
+      switch_from_regular: true,
+    });
+    expect(switched.status).toBe(201);
+    expect(switched.body.retake.exam_date).toBe("2027-01-25");
+
+    // Regular term courses no longer include ACC1101; weekly classes no longer show ACC1101
+    const afterPicker = await req(user, "/term-courses");
+    expect(afterPicker.body.chosen).toEqual(["TST9901"]);
+    const afterWeek = await req(user, "/schedule/week");
+    expect(afterWeek.body.classes.some((c: any) => c.course_code === "ACC1101")).toBe(false);
+    const afterExams = await req(user, "/exams");
+    expect(afterExams.body.exams.some((e: any) => e.course_code === "ACC1101")).toBe(false);
+    expect(afterExams.body.retakes.some((r: any) => r.course_code === "ACC1101")).toBe(true);
+  });
 });

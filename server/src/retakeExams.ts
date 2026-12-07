@@ -11,7 +11,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
-import { bangkokToday } from "./api.js";
+import { bangkokToday, currentTermId } from "./api.js";
 import { campusOf, courseOverridesForUser } from "./curriculum/service.js";
 import { courseResults, setResult } from "./results.js";
 
@@ -68,6 +68,7 @@ const createSchema = z.object({
   end_time: timePattern.nullable().optional(),
   seat: z.string().trim().max(80).nullable().optional(),
   note: z.string().trim().max(300).nullable().optional(),
+  switch_from_regular: z.boolean().optional(),
 });
 
 const patchSchema = z.object({
@@ -204,10 +205,18 @@ export function createRetakeExamsRouter(db: DB): Router {
       : (!examDate && official?.exam_note ? official.exam_note : null);
 
     try {
-      const info = db.prepare(
-        `INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, start_time, end_time, seat, note)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).run(userId, v.course_code, originalTerm, retakeCycle, campus, examDate, start, end, v.seat || null, note);
+      const insertRetake = db.transaction(() => {
+        const info = db.prepare(
+          `INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, start_time, end_time, seat, note)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).run(userId, v.course_code, originalTerm, retakeCycle, campus, examDate, start, end, v.seat || null, note);
+        if (v.switch_from_regular) {
+          db.prepare("DELETE FROM plan_items WHERE user_id = ? AND term_id = ? AND course_code = ?")
+            .run(userId, currentTermId(db), v.course_code);
+        }
+        return info;
+      });
+      const info = insertRetake();
       const retakes = listRetakeExams(db, userId);
       const retake = retakes.find((r) => r.id === Number(info.lastInsertRowid)) ?? null;
       return res.status(201).json({ retake, retakes, official_offering: official });
