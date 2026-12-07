@@ -11,7 +11,7 @@ import type { DB } from "./db.js";
 import { creditExemptionsByCategory, curriculumState, courseOverridesForUser, profileEntryYear } from "./curriculum/service.js";
 import { allocate } from "./curriculum/requirements.js";
 import { termIndex } from "./trail.js";
-import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
+import { classifyPre2565LegacyCourse, LEGACY_BBA_33_GE_PROGRAMS, LEGACY_BBA_GE_CODES } from "./legacyPre2565.js";
 
 export type ResultStatus = "PASSED" | "FAILED";
 export type CourseResult = { course_code: string; term_id: string | null; status: ResultStatus; grade: string | null; credits: number };
@@ -160,13 +160,18 @@ export function passedCreditsByCategory(db: DB, userId: string): Record<string, 
     : new Set<string>();
   const out: Record<string, number> = {};
   const seen = new Set<string>();
+  const hasExplicitGe = Boolean(programId && LEGACY_BBA_GE_CODES[programId]);
+  const geCap = programId && LEGACY_BBA_33_GE_PROGRAMS.has(programId) ? 33 : 30;
   for (const r of courseResults(db, userId)) {
     if (r.status !== "PASSED" || seen.has(r.course_code)) continue;
     seen.add(r.course_code);
     const direct = (categoryOf.get(programId, r.course_code) as { category: string } | undefined)?.category;
-    const legacy = !direct && programId && entryYear !== null && entryYear <= 2564
+    let legacy = !direct && programId && entryYear !== null && entryYear <= 2564
       ? classifyPre2565LegacyCourse(programId, r.course_code, majorPrefixes)
       : null;
+    if (legacy === "GE" && !hasExplicitGe && (out.GE ?? 0) + r.credits > geCap) {
+      legacy = null;
+    }
     const category = direct ?? legacy ?? "FREE";
     out[category] = (out[category] ?? 0) + r.credits;
   }

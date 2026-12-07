@@ -4,10 +4,11 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { currentTermId } from "./api.js";
-import { courseResults, resultRecords, type CourseResult } from "./results.js";
+import { courseResults, passedCourses, resultRecords, type CourseResult } from "./results.js";
 import { parseTerm, termIndex, type TermKind } from "./trail.js";
 import { curriculumState } from "./curriculum/service.js";
 import { allowedCodes } from "./curriculum/requirements.js";
+import { LEGACY_BBA_PRE2565_SUBSTITUTIONS, shouldDrop2565Course } from "./legacyPre2565.js";
 
 export type HistoryEntry = { code: string; term_id: string | null };
 type Profile = { university_id: string | null; program_id: string | null; entry_year: string | null; entry_term: string | null; curriculum_track: string | null; curriculum_selections: string };
@@ -79,7 +80,19 @@ function courses(db: DB, userId: string, profile: Profile | undefined): HistoryC
     const choose = new Map((db.prepare("SELECT id, choose FROM course_groups").all() as { id: string; choose: number }[]).map(r => [r.id, r.choose]));
     const sizes = new Map<string, number>();
     for (const row of programme) if (row.choice_group) sizes.set(row.choice_group, (sizes.get(row.choice_group) ?? 0) + 1);
-    for (const row of programme) if (row.category !== "FREE") suggested.set(row.course_code, { category: row.category, planYear: row.plan_year, required: !row.choice_group || (choose.get(row.choice_group) ?? 1) >= (sizes.get(row.choice_group) ?? 1) });
+    const parsedYear = entryYear(profile.entry_year);
+    const twoDigitYear = parsedYear === null ? null : parsedYear % 100;
+    const touched = new Set(passedCourses(db, userId));
+    for (const row of programme) {
+      if (row.category === "FREE") continue;
+      if (shouldDrop2565Course(profile.program_id, twoDigitYear, row.course_code, row.category, touched)) continue;
+      suggested.set(row.course_code, { category: row.category, planYear: row.plan_year, required: !row.choice_group || (choose.get(row.choice_group) ?? 1) >= (sizes.get(row.choice_group) ?? 1) });
+    }
+    if (twoDigitYear !== null && twoDigitYear <= 64) {
+      for (const item of LEGACY_BBA_PRE2565_SUBSTITUTIONS[profile.program_id]?.addPre2565 ?? []) {
+        if (!suggested.has(item.code)) suggested.set(item.code, { category: item.category, planYear: null, required: item.category !== "MAJOR_ELEC" });
+      }
+    }
   }
   return rows.map(row => ({ ...row, ...(curriculum?.courses.get(row.code)??{}), ...(suggested.get(row.code) ?? { category: "OTHER", required: false, planYear: null }), inProgramme: suggested.has(row.code) }));
 }

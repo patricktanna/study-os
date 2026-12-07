@@ -86,6 +86,21 @@ export const LEGACY_BBA_MAJOR_REQ_CODES: Readonly<Record<string, ReadonlySet<str
 };
 
 /**
+ * Verified fixed 33-credit General Education course sets for 2560–2564 BBA curricula
+ * (RU 2564 Admission Handbook p. 105 for bus-ib). When defined for a programme, only these
+ * courses count as GE so university-wide 1000/2000-level courses taken as Free Electives
+ * stay in FREE instead of displacing required GE courses into excess.
+ */
+export const LEGACY_BBA_GE_CODES: Readonly<Record<string, ReadonlySet<string>>> = {
+  "bus-ib": new Set([
+    "INT1004", "MTH1003", "LIS1001", "HPR1001",
+    "PSY1001", "POL1101", "RAM1000",
+    "ENG1001", "ENG1002", "ENG2001", "ENG2002",
+    "THA1003",
+  ]),
+};
+
+/**
  * Verified 2565+ replacement codes superseded by the 2560–2564 curriculum for pre-2565 BBA cohorts,
  * together with the corresponding pre-2565 courses to substitute into the degree list.
  */
@@ -101,6 +116,7 @@ export const LEGACY_BBA_PRE2565_SUBSTITUTIONS: Readonly<
   "bus-ib": {
     drop2565: ["ACC1103", "ACC1104", "DBC2101", "INB3116", "INB3117", "INB3118", "INB3119"],
     addPre2565: [
+      ...[...LEGACY_BBA_GE_CODES["bus-ib"]].map((code) => ({ code, category: "GE" as const })),
       { code: "ACC1101", category: "CORE" },
       { code: "ACC1102", category: "CORE" },
       { code: "BUS2101", category: "CORE" },
@@ -113,6 +129,19 @@ export const LEGACY_BBA_PRE2565_SUBSTITUTIONS: Readonly<
     ],
   },
 };
+
+export function shouldDrop2565Course(
+  programId: string,
+  entryYear: number | null,
+  code: string,
+  category: string,
+  touched: ReadonlySet<string>,
+): boolean {
+  if (entryYear === null || entryYear > 64 || touched.has(code)) return false;
+  if (LEGACY_BBA_PRE2565_SUBSTITUTIONS[programId]?.drop2565.includes(code)) return true;
+  const explicitGe = LEGACY_BBA_GE_CODES[programId];
+  return Boolean(explicitGe && category === "GE" && !explicitGe.has(code));
+}
 
 /** Additional pre-2565 department prefixes per legacy BBA programme (for renamed prefixes). */
 export const LEGACY_BBA_MAJOR_PREFIXES: Readonly<Record<string, readonly string[]>> = {
@@ -133,7 +162,12 @@ export function classifyPre2565LegacyCourse(
   code: string,
   majorPrefixes: ReadonlySet<string>,
 ): Exclude<Category, "FREE"> | null {
-  if (PRE_2565_RU_GE_CODES.has(code)) return "GE";
+  const explicitGe = LEGACY_BBA_GE_CODES[programId];
+  if (explicitGe) {
+    if (explicitGe.has(code)) return "GE";
+  } else if (PRE_2565_RU_GE_CODES.has(code)) {
+    return "GE";
+  }
   if (LEGACY_BBA_CORE_CODES.has(code)) return "CORE";
   if (LEGACY_BBA_MAJOR_REQ_CODES[programId]?.has(code)) return "MAJOR_REQ";
   const prefix = code.slice(0, 3);

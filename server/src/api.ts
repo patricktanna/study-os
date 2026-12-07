@@ -16,6 +16,8 @@ import { assignSections, formatClassSessions, lectureStatus, noScheduledLectures
 import { courseChoiceGroups } from "./courseChoices.js";
 import { CREDIT_LIMITS, parseTerm } from "./trail.js";
 import { offeringWarnings } from "./offeringWarnings.js";
+import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
+import { entryYearOf } from "./trailRoutes.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
 const TZ = "Asia/Bangkok";
@@ -506,6 +508,15 @@ export function createApiRouter(db: DB): Router {
         };
       }), windows: termExamWindows(db, term, campus) });
     }
+    const programId = registrationProfile?.program_id ?? null;
+    const parsedEntry = entryYearOf(registrationProfile?.entry_year);
+    const entryYear = parsedEntry === null ? null : Number(parsedEntry);
+    const majorPrefixes = programId && entryYear !== null && entryYear <= 64
+      ? new Set(
+          (db.prepare("SELECT course_code FROM program_courses WHERE program_id = ? AND category IN ('MAJOR_REQ', 'MAJOR_ELEC')").all(programId) as { course_code: string }[])
+            .map((r) => r.course_code.slice(0, 3)),
+        )
+      : new Set<string>();
     const options = db
       .prepare(
         `SELECT c.code, c.name_th, c.name_en, c.credits,
@@ -523,7 +534,7 @@ export function createApiRouter(db: DB): Router {
              OR EXISTS (SELECT 1 FROM exams e WHERE e.course_code = c.code AND e.term_id = @term))
          ORDER BY c.code`,
       )
-      .all({ term, user: userId }) as { code: string; fallback_classes: string | null; offering_sessions: string | null; outside_program: number }[];
+      .all({ term, user: userId }) as { code: string; category: string; fallback_classes: string | null; offering_sessions: string | null; outside_program: number }[];
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
@@ -535,7 +546,12 @@ export function createApiRouter(db: DB): Router {
           if (formatted) classes = formatted;
         } catch { /* fallback */ }
       }
-      return { ...o, classes, ...exams[o.code], ...(outside_program ? { degree_eligibility: 'unverified' as const } : {}), class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) };
+      const legacyCategory = outside_program && programId && entryYear !== null && entryYear <= 64
+        ? classifyPre2565LegacyCourse(programId, o.code, majorPrefixes)
+        : null;
+      const category = legacyCategory ?? o.category;
+      const unverified = outside_program && !legacyCategory;
+      return { ...o, category, classes, ...exams[o.code], ...(unverified ? { degree_eligibility: 'unverified' as const } : {}), class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) };
     }), windows: termExamWindows(db, term, campus) });
   });
 

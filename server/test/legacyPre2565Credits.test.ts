@@ -24,8 +24,8 @@ function makeStudent(email: string, programId: string, entryYear: string, passed
 
 describe("automatic pre-2565 GE and legacy BBA major-elective recognition", () => {
   const oldGe = [
-    "ENG1001", "ENG1002", "HIS1001", "HPR1001", "INT1004", "LIS1001",
-    "MTH1003", "POL1101", "PSY1001", "RAM1000", "SOC1003", "THA1003",
+    "ENG1001", "ENG1002", "ENG2001", "ENG2002", "HPR1001", "INT1004", "LIS1001",
+    "MTH1003", "POL1101", "PSY1001", "RAM1000", "THA1003",
   ];
 
   it("allocates pre-2565 GE, INB major required, and INB electives automatically for a 2564 bus-ib student without redundant RAM11xx suggestions", () => {

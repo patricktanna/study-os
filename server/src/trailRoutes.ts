@@ -17,7 +17,7 @@ import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
 import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
 import { COURSE_CODE, MAX_COURSES_PER_TERM_PLAN, readTermPlans } from "./termPlans.js";
-import { applyPre2565CreditRequirements, classifyPre2565LegacyCourse, LEGACY_BBA_PRE2565_SUBSTITUTIONS } from "./legacyPre2565.js";
+import { applyPre2565CreditRequirements, classifyPre2565LegacyCourse, LEGACY_BBA_GE_CODES, LEGACY_BBA_PRE2565_SUBSTITUTIONS, shouldDrop2565Course } from "./legacyPre2565.js";
 
 export { passedCourses };
 
@@ -139,17 +139,17 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const passed = passedCourses(db, userId);
   const current = ignoreChosen ? [] : termCourses(db, userId, now).filter((c) => !passed.includes(c));
   const touched = new Set([...passed, ...current]);
-  // For pre-2565 BBA cohorts with verified 2560–2564 substitutions (e.g. bus-ib: ACC1101/ACC1102/BUS2101
-  // and INB3102/INB3108/INB3110/INB3114), substitute out superseded 2565+ codes unless already taken.
+  // For pre-2565 BBA cohorts with verified 2560–2564 substitutions (e.g. bus-ib: 2564 GE list,
+  // ACC1101/ACC1102/BUS2101, and INB3102/INB3108/INB3110/INB3114), substitute out superseded
+  // 2565+ codes unless already taken.
   if (entryYear !== null && entryYear <= 64) {
+    for (let i = courses.length - 1; i >= 0; i--) {
+      if (shouldDrop2565Course(programId, entryYear, courses[i].code, courses[i].category, touched)) {
+        courses.splice(i, 1);
+      }
+    }
     const sub = LEGACY_BBA_PRE2565_SUBSTITUTIONS[programId];
     if (sub) {
-      const dropSet = new Set(sub.drop2565.filter((c) => !touched.has(c)));
-      if (dropSet.size > 0) {
-        for (let i = courses.length - 1; i >= 0; i--) {
-          if (dropSet.has(courses[i].code)) courses.splice(i, 1);
-        }
-      }
       const existingCodes = new Set(courses.map((c) => c.code));
       const toAdd = sub.addPre2565.filter((item) => !existingCodes.has(item.code));
       if (toAdd.length > 0) {
@@ -182,7 +182,8 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const inMajor = new Set(courses.map((c) => c.code));
   // For pre-2565 BBA cohorts (entry year <= 64), recognize official pre-2565 RU GE codes
   // and legacy major-prefix courses already passed or registered instead of overflowing into FREE.
-  const rawOutside = [...touched].filter((c) => !inMajor.has(c));
+  // Preserve passed-before-current order and keep overflow beyond GE quota in FREE when GE pool isn't fixed.
+  const rawOutside = [...new Set([...passed, ...current])].filter((c) => !inMajor.has(c));
   if (entryYear !== null && entryYear <= 64 && rawOutside.length > 0) {
     const majorPrefixes = new Set(
       courses
@@ -195,13 +196,22 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
       ).all(...rawOutside) as Array<{ code: string; credits: number; name_en: string | null; name_th: string | null }>)
         .map((r) => [r.code, r]),
     );
+    const hasExplicitGe = Boolean(LEGACY_BBA_GE_CODES[programId]);
+    let geUsed = courses
+      .filter((c) => c.category === "GE" && touched.has(c.code))
+      .reduce((sum, c) => sum + c.credits, 0);
     for (const code of rawOutside) {
       const cat = classifyPre2565LegacyCourse(programId, code, majorPrefixes);
       if (!cat) continue;
       const meta = metaByCode.get(code);
+      const credits = meta?.credits ?? 3;
+      if (cat === "GE" && !hasExplicitGe) {
+        if (geUsed + credits > (required.GE ?? 0)) continue;
+        geUsed += credits;
+      }
       courses.push({
         code,
-        credits: meta?.credits ?? 3,
+        credits,
         category: cat,
         planYear: null,
         planSem: null,
@@ -317,15 +327,25 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
   const suggested = suggestedCourses(db, userId).codes;
   const codes = [...new Set([...registered, ...suggested])];
   if (codes.length === 0) return { term, courses: [] };
+  const profile = db.prepare("SELECT program_id, entry_year FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null; entry_year: string | null } | undefined;
+  const programId = profile?.program_id ?? null;
+  const parsedEntry = entryYearOf(profile?.entry_year);
+  const entryYear = parsedEntry === null ? null : Number(parsedEntry);
+  const majorPrefixes = programId && entryYear !== null && entryYear <= 64
+    ? new Set(
+        (db.prepare("SELECT course_code FROM program_courses WHERE program_id = ? AND category IN ('MAJOR_REQ', 'MAJOR_ELEC')").all(programId) as { course_code: string }[])
+          .map((r) => r.course_code.slice(0, 3)),
+      )
+    : new Set<string>();
   const rows = db.prepare(
-    `SELECT c.code, c.name_th, c.name_en, c.credits, COALESCE(pc.category, c.category) AS category,
+    `SELECT c.code, c.name_th, c.name_en, c.credits, pc.category AS programCategory, c.category AS courseCategory,
             (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
                FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = ?) AS classes
      FROM courses c
      LEFT JOIN program_courses pc ON pc.course_code = c.code
-          AND pc.program_id = (SELECT program_id FROM user_profiles WHERE user_id = ?)
+          AND pc.program_id = ?
      WHERE c.code IN (${codes.map(() => "?").join(",")})`,
-  ).all(term, userId, ...codes) as Omit<ThisTermCourse, "registered" | "suggested" | keyof CourseExam>[];
+  ).all(term, programId, ...codes) as (Omit<ThisTermCourse, "registered" | "suggested" | "category" | keyof CourseExam> & { programCategory: string | null; courseCategory: string | null })[];
   const mine = new Set(registered), plan = new Set(suggested);
   const chosenSections = termCourseSections(db, userId, term);
   const exams = courseExams(db, term, rows.map((r) => r.code));
@@ -333,7 +353,12 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
   return {
     term,
     courses: rows
-      .map((r) => ({ ...r, ...overrides.get(r.code), ...exams[r.code], ...(chosenSections[r.code] ? { section: chosenSections[r.code] } : {}), registered: mine.has(r.code), suggested: plan.has(r.code) }))
+      .map(({ programCategory, courseCategory, ...r }) => {
+        const legacy = !programCategory && programId && entryYear !== null && entryYear <= 64
+          ? classifyPre2565LegacyCourse(programId, r.code, majorPrefixes)
+          : null;
+        return { ...r, category: programCategory ?? legacy ?? courseCategory, ...overrides.get(r.code), ...exams[r.code], ...(chosenSections[r.code] ? { section: chosenSections[r.code] } : {}), registered: mine.has(r.code), suggested: plan.has(r.code) };
+      })
       .sort((a, b) => a.code.localeCompare(b.code)),
   };
 }
@@ -804,12 +829,13 @@ export function createTrailRouter(db: DB): Router {
     ).all(programId) as Array<{ code: string; name_th: string; name_en: string | null; credits: number; category: string; planYear: number | null; group: string | null }>;
     if (entryYear !== null && entryYear <= 64) {
       const passedSet = new Set(passed);
+      for (let i = courses.length - 1; i >= 0; i--) {
+        if (shouldDrop2565Course(programId, entryYear, courses[i].code, courses[i].category, passedSet)) {
+          courses.splice(i, 1);
+        }
+      }
       const sub = LEGACY_BBA_PRE2565_SUBSTITUTIONS[programId];
       if (sub) {
-        const dropSet = new Set(sub.drop2565.filter((c) => !passedSet.has(c)));
-        for (let i = courses.length - 1; i >= 0; i--) {
-          if (dropSet.has(courses[i].code)) courses.splice(i, 1);
-        }
         const existing = new Set(courses.map((c) => c.code));
         const toAdd = sub.addPre2565.filter((x) => !existing.has(x.code));
         if (toAdd.length > 0) {
