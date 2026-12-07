@@ -37,8 +37,8 @@ describe("nothing reaches AI except through ai.ts", () => {
     const forbidden = [/new Anthropic\b/, /\.messages\.(create|stream)\(/, /chat\/completions/, /\bBearer\b/, /sharedContentAiClient/];
     for (const f of srcFiles().filter((f) => f !== "ai.ts")) {
       const text = read(`server/src/${f}`);
-      // mail.ts holds Cloudflare's token header, for its one address (the next test).
-      for (const re of forbidden) if (!(f === "mail.ts" && String(re) === String(/\bBearer\b/))) expect(re.test(text), `${f}: ${re}`).toBe(false);
+      // mail.ts and cloudflareStats.ts hold Cloudflare's token header, each for its one Cloudflare API address.
+      for (const re of forbidden) if (!((f === "mail.ts" || f === "cloudflareStats.ts") && String(re) === String(/\bBearer\b/))) expect(re.test(text), `${f}: ${re}`).toBe(false);
       // DeepSeek's address is named only where it is checked (env.ts) and in the start-up warning.
       if (!["env.ts", "index.ts"].includes(f)) expect(text.includes("api.deepseek.com"), f).toBe(false);
     }
@@ -46,7 +46,10 @@ describe("nothing reaches AI except through ai.ts", () => {
 
   it("only the AI gateway and explicitly bounded non-AI services use the network", () => {
     const users = srcFiles().filter((f) => /\bfetch\b/.test(read(`server/src/${f}`).replace(/^\s*(\*|\/\/).*$/gm, ""))).sort();
-    expect(users).toEqual(["ai.ts", "appleId.ts", "mail.ts", "onDemand.ts", "push.ts", "siteProbe.ts"]);
+    expect(users).toEqual(["ai.ts", "appleId.ts", "cloudflareStats.ts", "mail.ts", "onDemand.ts", "push.ts", "siteProbe.ts"]);
+    // cloudflareStats.ts talks only to Cloudflare's GraphQL analytics endpoint (read-only zone stats; no student rows).
+    const cfStats = read("server/src/cloudflareStats.ts").replace(/^\s*(\*|\/\/).*$/gm, "");
+    expect(cfStats.match(/https?:\/\/[^\s"'`]+/g)).toEqual(["https://api.cloudflare.com/client/v4/graphql"]);
     // The public university index sends no student information and cannot follow media/login links.
     // Its behavioural tests check pagination, headers, daily limits and failure preservation.
     const onDemand = read("server/src/onDemand.ts").replace(/^\s*(\*|\/\/).*$/gm, "");
