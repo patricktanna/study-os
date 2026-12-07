@@ -104,6 +104,7 @@ describe('sitewide error hotspots, missing-course gaps and zero-result course se
   app.use(statsMiddleware(testDb,'diag-secret',()=>true));
   app.use('/api',createSiteSignalsRouter(testDb,'diag-secret',()=>true));
   app.get('/api/boom',()=>{throw new Error('unexpected boom');});
+  app.post('/api/aborted-upload',()=>{throw new Error('Unexpected end of form');});
   app.get('/api/lectures',(_req,res)=>res.json({
    courses:[{code:'ACC1101',mine:true,lectures:[{no:1,has_summary:false}]}],
    unrecorded:[{code:'ANT3057',name_th:'มานุษยวิทยา',name_en:null}],
@@ -124,6 +125,9 @@ describe('sitewide error hotspots, missing-course gaps and zero-result course se
    expect(apiErrLog).toContain('"/api/boom"');
    expect(apiErrLog).not.toContain('s1@test');
    expect(apiErrLog).not.toContain(s1);
+   const aborted=await fetch(base+'/api/aborted-upload',{method:'POST',headers:{'x-test-user':s1}});
+   expect(aborted.status).toBe(400);
+   expect(((await aborted.json()) as {code:string}).code).toBe('UPLOAD_INCOMPLETE');
 
    for(const u of [s1,s2]){
     await fetch(base+'/api/lectures',{headers:{'x-test-user':u}});

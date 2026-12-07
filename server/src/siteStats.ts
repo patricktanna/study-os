@@ -317,6 +317,9 @@ export const apiErrorHandler: ErrorRequestHandler = (err, req, res, next) => {
   if (res.headersSent) return next(err);
   const reqId = (typeof res.locals.__reqId === 'string' && res.locals.__reqId) || randomBytes(4).toString('hex');
   res.locals.__reqId = reqId;
+  if (err instanceof Error && /Unexpected end of form|Unexpected end of multipart|Missing end boundary|Malformed part header/i.test(err.message)) {
+    return res.status(400).json({ error: 'การอัปโหลดถูกขัดจังหวะก่อนเสร็จ กรุณาลองใหม่อีกครั้ง', code: 'UPLOAD_INCOMPLETE', requestId: reqId });
+  }
   const status = typeof (err as { status?: unknown })?.status === 'number' && (err as { status: number }).status >= 400 && (err as { status: number }).status < 600
     ? (err as { status: number }).status
     : 500;

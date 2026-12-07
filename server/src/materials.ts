@@ -195,6 +195,9 @@ export function createMaterialsRouter(db: DB): Router {
       const code = err instanceof multer.MulterError ? err.code : "";
       if (code === "LIMIT_FILE_SIZE") return res.status(413).json({ error: "ไฟล์ใหญ่เกิน 100 MB", code: "FILE_TOO_LARGE" });
       if (code) return res.status(400).json({ error: "แนบได้ครั้งละ 1 ไฟล์", code: "ONE_FILE" });
+      if (err instanceof Error && /Unexpected end of form|Unexpected end of multipart|Missing end boundary|Malformed part header/i.test(err.message)) {
+        return res.status(400).json({ error: "การอัปโหลดถูกขัดจังหวะก่อนเสร็จ กรุณาลองใหม่อีกครั้ง", code: "UPLOAD_INCOMPLETE" });
+      }
       next(err);
     });
   }, async (req, res) => {

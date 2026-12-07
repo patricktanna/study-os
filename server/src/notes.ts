@@ -47,6 +47,9 @@ const noteImages: import("express").RequestHandler = (req, res, next) =>
       return res.status(400).json({ error: `แนบรูปได้สูงสุด ${MAX_NOTE_PHOTOS} รูปต่อโน้ต`, code: "TOO_MANY_PHOTOS" });
     }
     if (code === "LIMIT_FILE_SIZE") return res.status(400).json({ error: "รูปใหญ่เกิน 12 MB", code: "PHOTO_TOO_LARGE" });
+    if (err instanceof Error && /Unexpected end of form|Unexpected end of multipart|Missing end boundary|Malformed part header/i.test(err.message)) {
+      return res.status(400).json({ error: "การอัปโหลดถูกขัดจังหวะก่อนเสร็จ กรุณาลองใหม่อีกครั้ง", code: "UPLOAD_INCOMPLETE" });
+    }
     next(err);
   });
 
