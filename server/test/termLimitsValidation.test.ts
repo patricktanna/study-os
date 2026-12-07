@@ -29,7 +29,8 @@ describe("individual term limits are validated without changing registrations", 
   it.each([
     {}, { termLimits: null }, { termLimits: [] }, { termLimits: { "1/70": "12" } },
     { termLimits: { "1/70": 12.5 } }, { termLimits: { "1/70": 0 } },
-    { termLimits: { "1/70": 8 } }, { termLimits: { "1/70": 23 } },
+    { termLimits: { "1/70": 8 } }, { termLimits: { "1/70": 31 } },
+    { termLimits: { "1/70": 25, "2/70": 26 } },
     { termLimits: { "S/69": -1 } }, { termLimits: { "S/69": 10 } },
     { termLimits: { "3/70": 12 } }, { termLimits: { "1/2569": 12 } },
     { termLimits: { "1/69": 12 } }, { termLimits: { "1/90": 12 } },
@@ -70,8 +71,10 @@ describe("individual term limits are validated without changing registrations", 
 
 describe("stored term limits", () => {
   it("expires old terms after rollover and ignores corrupt/invalid historical data", () => {
-    expect(readTermLimits('{"1/69":18,"2/69":12,"S/69":0,"1/70":22,"2/70":23,"S/70":10,"1/90":12,"bad":3}', "S/69"))
+    expect(readTermLimits('{"1/69":18,"2/69":12,"S/69":0,"1/70":22,"2/70":31,"S/70":10,"1/90":12,"bad":3}', "S/69"))
       .toEqual({ "S/69": 0, "1/70": 22 });
+    // Multiple >22 stored overrides defensively clamp earlier ones to 22.
+    expect(readTermLimits('{"1/70":25,"2/70":28}', "S/69")).toEqual({ "1/70": 22, "2/70": 28 });
     for (const value of [undefined, null, "null", "[]", "broken", '"string"']) expect(readTermLimits(value, "2/69")).toEqual({});
   });
 });
