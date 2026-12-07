@@ -53,10 +53,12 @@ export function courseExams(db: DB, term: string, codes: string[], campus: Campu
     .all(term, ...codes) as { course_code: string; exam_date: string | null; exam_slot: "A" | "B" | null; exam_note: string | null; exam_start: string | null; exam_end: string | null }[];
   const et = new Map((db.prepare(`SELECT course_code, has_essay FROM etesting_courses WHERE term_id = ? AND course_code IN (${marks})`)
     .all(term, ...codes) as { course_code: string; has_essay: number }[]).map((r) => [r.course_code, r.has_essay === 1]));
+  const examByCode = new Map<string, (typeof exams)[number]>();
+  for (const x of exams) if (!examByCode.has(x.course_code)) examByCode.set(x.course_code, x);
   const out: Record<string, CourseExam> = {};
   const periods = examPeriods(campus);
   for (const code of codes) {
-    const e = exams.find((x) => x.course_code === code);
+    const e = examByCode.get(code);
     const period = e?.exam_slot ? periods[e.exam_slot] : undefined;
     out[code] = {
       exam_date: e?.exam_date ?? null, exam_slot: e?.exam_slot ?? null, exam_note: e?.exam_note ?? null,

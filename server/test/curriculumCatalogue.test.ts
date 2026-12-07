@@ -8,7 +8,11 @@ import { findOrCreateUser } from '../src/auth.js';
 import { createApiRouter } from '../src/api.js';
 import { createProfileCatalogRouter } from '../src/profileCatalog.js';
 import { createCurriculumRouter } from '../src/curriculum/routes.js';
-import { curriculumState } from '../src/curriculum/service.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { curriculumCatalogue } from '../src/curriculum/catalogue.js';
+import { clearCurriculumCache, curriculumState } from '../src/curriculum/service.js';
 import { courseExams } from '../src/termExams.js';
 
 let db: DB, server: Server, base: string, user: string;
@@ -95,5 +99,26 @@ describe('programme-owned picker groups', () => {
     const response = await fetch(base + '/term-courses', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codes: [] }) });
     expect(response.status).toBe(200);
     expect((await get('/term-courses')).options.some((o: any) => o.code === 'CHI1001')).toBe(false);
+  });
+
+  it('caches curriculumCatalogue on file-backed DBs and clears on invalidation', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'studyos-cat-cache-'));
+    const fileDb = openDb(join(dir, 'test.db'));
+    try {
+      seedDatabase(fileDb, { reset: false });
+      const u = findOrCreateUser(fileDb, { email: 'cache-test@test' });
+      fileDb.prepare("UPDATE user_profiles SET university_id='ru',program_id='law',entry_year='69',curriculum_track='law-main' WHERE user_id=?").run(u);
+      const first = curriculumCatalogue(fileDb, u);
+      const second = curriculumCatalogue(fileDb, u);
+      expect(first).not.toBeNull();
+      expect(second).toBe(first);
+      clearCurriculumCache(fileDb);
+      const third = curriculumCatalogue(fileDb, u);
+      expect(third).toEqual(first);
+      expect(third).not.toBe(first);
+    } finally {
+      fileDb.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

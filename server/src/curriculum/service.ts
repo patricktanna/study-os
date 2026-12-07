@@ -40,6 +40,18 @@ export function campusOf(db: DB,userId:string):Campus {
 }
 const TRAIL_CACHE_MAX = 4096;
 const RESOLVED_CACHE_MAX = 512;
+const CATALOGUE_CACHE_MAX = 256;
+export type CachedCatalogue = {
+  groups: { id: string; name_th: string; name_en: string; category: string }[];
+  courses: (CourseDefinition & {
+    category: string;
+    choose_group: null;
+    group_id: string;
+    group_name_th: string;
+    group_name_en: string;
+    curriculum_groups: { id: string; name_th: string; name_en: string; category: string }[];
+  })[];
+};
 type CatalogueCache = {
   programmes: Map<string, CurriculumProgram | null>;
   minors: MinorDefinition[] | null;
@@ -54,6 +66,7 @@ type CatalogueCache = {
   regionalOfferingCodes: string[] | null;
   regionalCodesByTrack: Map<string, string[]>;
   trails: Map<string, ReturnType<typeof buildCurriculumTrail>>;
+  catalogues: Map<string, CachedCatalogue>;
 };
 const dbCatalogueCaches = new WeakMap<DB, CatalogueCache>();
 function catalogueCacheFor(db: DB): CatalogueCache | null {
@@ -74,6 +87,7 @@ function catalogueCacheFor(db: DB): CatalogueCache | null {
       regionalOfferingCodes: null,
       regionalCodesByTrack: new Map(),
       trails: new Map(),
+      catalogues: new Map(),
     };
     dbCatalogueCaches.set(db, c);
   }
@@ -87,6 +101,30 @@ function stableSelectionsKey(selections: Record<string, string>): string {
 }
 export function clearCurriculumCache(db: DB): void {
   dbCatalogueCaches.delete(db);
+}
+export function regionalOfferedCodes(db: DB): string[] {
+  const cache = catalogueCacheFor(db);
+  if (cache?.regionalOfferingCodes) return cache.regionalOfferingCodes;
+  const rows = (db.prepare('SELECT DISTINCT course_code FROM regional_term_offerings').all() as { course_code: string }[]).map(r => r.course_code);
+  if (cache) cache.regionalOfferingCodes = rows;
+  return rows;
+}
+export function cachedCurriculumCatalogue(db: DB, key: string, compute: () => CachedCatalogue): CachedCatalogue {
+  const cache = catalogueCacheFor(db);
+  if (!cache) return compute();
+  const hit = cache.catalogues.get(key);
+  if (hit) {
+    cache.catalogues.delete(key);
+    cache.catalogues.set(key, hit);
+    return hit;
+  }
+  const built = compute();
+  if (cache.catalogues.size >= CATALOGUE_CACHE_MAX) {
+    const oldest = cache.catalogues.keys().next().value;
+    if (oldest !== undefined) cache.catalogues.delete(oldest);
+  }
+  cache.catalogues.set(key, built);
+  return built;
 }
 export function buildCurriculumTrailCached(db: DB, input: CurriculumInput): ReturnType<typeof buildCurriculumTrail> {
   const cache = catalogueCacheFor(db);

@@ -517,29 +517,40 @@ export function createApiRouter(db: DB): Router {
             .map((r) => r.course_code.slice(0, 3)),
         )
       : new Set<string>();
+    const fallbackClassesByCode = new Map<string, string[]>();
+    for (const row of db.prepare(
+      "SELECT course_code, weekday, start_time, end_time, kind FROM class_sessions WHERE term_id = ? ORDER BY id",
+    ).all(term) as { course_code: string; weekday: number; start_time: string; end_time: string; kind: string | null }[]) {
+      let list = fallbackClassesByCode.get(row.course_code);
+      if (!list) { list = []; fallbackClassesByCode.set(row.course_code, list); }
+      list.push(`${row.weekday} ${row.start_time}-${row.end_time}|${row.kind ?? ""}`);
+    }
     const options = db
       .prepare(
-        `SELECT c.code, c.name_th, c.name_en, c.credits,
+        `WITH offered_codes AS (
+           SELECT course_code FROM term_offerings WHERE term_id = @term
+           UNION
+           SELECT course_code FROM class_sessions WHERE term_id = @term
+           UNION
+           SELECT course_code FROM exams WHERE term_id = @term
+         )
+         SELECT c.code, c.name_th, c.name_en, c.credits,
                 COALESCE(pc.category, 'OTHER') AS category,
                 CASE WHEN pc.course_code IS NULL THEN 1 ELSE 0 END AS outside_program,
-                (SELECT o.notes FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS note,
-                (SELECT o.sessions FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS offering_sessions,
-                (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
-                   FROM (SELECT weekday, start_time, end_time, kind FROM class_sessions WHERE course_code = c.code AND term_id = @term ORDER BY id) cs) AS fallback_classes
-         FROM courses c
-         LEFT JOIN program_courses pc ON pc.course_code = c.code
-              AND pc.program_id = (SELECT program_id FROM user_profiles WHERE user_id = @user)
-         WHERE (EXISTS (SELECT 1 FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term)
-             OR EXISTS (SELECT 1 FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = @term)
-             OR EXISTS (SELECT 1 FROM exams e WHERE e.course_code = c.code AND e.term_id = @term))
+                o.notes AS note,
+                o.sessions AS offering_sessions
+         FROM offered_codes oc
+         JOIN courses c ON c.code = oc.course_code
+         LEFT JOIN term_offerings o ON o.course_code = c.code AND o.term_id = @term
+         LEFT JOIN program_courses pc ON pc.course_code = c.code AND pc.program_id = @programId
          ORDER BY c.code`,
       )
-      .all({ term, user: userId }) as { code: string; category: string; fallback_classes: string | null; offering_sessions: string | null; outside_program: number }[];
+      .all({ term, programId }) as { code: string; name_th: string; name_en: string | null; credits: number; category: string; note: string | null; offering_sessions: string | null; outside_program: number }[];
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
-    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, fallback_classes, outside_program, ...o }) => {
-      let classes = fallback_classes;
+    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, outside_program, ...o }) => {
+      let classes: string | null = fallbackClassesByCode.get(o.code)?.join(";") ?? null;
       if (offering_sessions) {
         try {
           const formatted = formatClassSessions(JSON.parse(offering_sessions));

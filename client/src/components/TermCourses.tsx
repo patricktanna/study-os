@@ -388,6 +388,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   // nothing is chosen yet, so choosing can be one tap on Save.
   const [suggested, setSuggested] = useState<string[]>([]);
   const loadVersion = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const pendingRetakesRef = useRef<Set<string>>(new Set());
   const hasLoaded = useRef(false);
   const picksEdited = useRef(false);
   const loadedTrack=useRef<string|null>(null);
@@ -409,38 +411,92 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
   const load = useCallback((preservePicks = false) => {
     const version = ++loadVersion.current;
-    Promise.all([
-      getJSON<Data>("/api/term-courses"),
-      getJSON<{ codes: string[] }>("/api/trail/suggested").catch(() => ({ codes: [] as string[] })),
-      getJSON<HistorySummary>("/api/trail/history/summary").catch(() => null),
-      getJSON<{ cycle?: string; retakes: RetakeExam[] }>("/api/retake-exams").catch(() => ({ cycle: undefined as string | undefined, retakes: [] as RetakeExam[] })),
-      getJSON<{ cycle?: string; offerings: Record<string, RetakeOffering> }>("/api/retake-offerings").catch(() => ({ cycle: undefined as string | undefined, offerings: {} as Record<string, RetakeOffering> })),
-    ])
-      .then(([d, s, history, rt, ro]) => {
-        if (version !== loadVersion.current) return;
-        setRetakes(rt.retakes ?? []);
-        setRetakeOfferings(ro.offerings ?? {});
-        if (ro.cycle || rt.cycle) setRetakeCycle(ro.cycle ?? rt.cycle ?? "ซ่อม 1/69");
-        if (history) setHistoryAvailable(shouldOfferPastCourses(history.entryYear, history.entryTerm, history.currentTerm, history.count));
-        const offered = new Set(d.options.map((o) => o.code));
-        const pendingRetakeSet = new Set((rt.retakes ?? []).filter((r) => r.status === "PENDING").map((r) => r.course_code));
-        const mine = s.codes.filter((c) => offered.has(c));
-        setData(d);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
+    setError("");
+    const termReq = getJSON<Data>("/api/term-courses", { signal: controller.signal })
+      .finally(() => window.clearTimeout(timeoutId));
+    const termStateReq = termReq.then((d) => {
+      if (version !== loadVersion.current) return null;
+      const offered = new Set(d.options.map((o) => o.code));
+      const trackKey = `${d.programmeId ?? ""}/${d.trackId ?? ""}`;
+      const resetPicks = !preservePicks || !hasLoaded.current || !picksEdited.current || loadedTrack.current !== trackKey;
+      setData(d);
+      if (resetPicks) {
+        setPicked(new Set(d.chosen));
+        setSections(d.chosenSections ?? {});
+        picksEdited.current = false;
+      } else {
+        setPicked((previous) => reconcileCourseDraft(previous, offered));
+      }
+      hasLoaded.current = true;
+      loadedTrack.current = trackKey;
+      return { d, offered, applySuggested: resetPicks && d.chosen.length === 0 };
+    });
+    termStateReq.catch((err) => {
+      if (version !== loadVersion.current) return;
+      setError((err as ApiError)?.code === "OFFLINE" ? (err as ApiError).error : t("status.error"));
+    });
+
+    getJSON<{ codes: string[] }>("/api/trail/suggested", { signal: controller.signal })
+      .catch(() => ({ codes: [] as string[] }))
+      .then(async (s) => {
+        const state = await termStateReq.catch(() => null);
+        if (!state || version !== loadVersion.current) return;
+        const mine = s.codes.filter((c) => state.offered.has(c));
         setSuggested(mine);
-        const trackKey=`${d.programmeId??''}/${d.trackId??''}`;
-        if (!preservePicks || !hasLoaded.current || !picksEdited.current || loadedTrack.current!==trackKey) {
-          setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine.filter((c) => !pendingRetakeSet.has(c))));
-          setSections(d.chosenSections ?? {});
-          picksEdited.current = false;
-        } else {
-          setPicked(previous => reconcileCourseDraft(previous, offered));
+        if (state.applySuggested && !picksEdited.current) {
+          setPicked(new Set(mine.filter((c) => !pendingRetakesRef.current.has(c))));
         }
-        hasLoaded.current = true;
-        loadedTrack.current=trackKey;
-      })
-      .catch(() => { if (version === loadVersion.current) setError(t("status.error")); });
+      });
+
+    getJSON<HistorySummary>("/api/trail/history/summary", { signal: controller.signal })
+      .catch(() => null)
+      .then((history) => {
+        if (version !== loadVersion.current || !history) return;
+        setHistoryAvailable(shouldOfferPastCourses(history.entryYear, history.entryTerm, history.currentTerm, history.count));
+      });
+
+    getJSON<{ cycle?: string; retakes: RetakeExam[] }>("/api/retake-exams", { signal: controller.signal })
+      .catch(() => ({ cycle: undefined as string | undefined, retakes: [] as RetakeExam[] }))
+      .then(async (rt) => {
+        if (version !== loadVersion.current) return;
+        const list = rt.retakes ?? [];
+        setRetakes(list);
+        const pendingSet = new Set(list.filter((r) => r.status === "PENDING").map((r) => r.course_code));
+        pendingRetakesRef.current = pendingSet;
+        if (rt.cycle) setRetakeCycle((prev) => prev || rt.cycle!);
+        const state = await termStateReq.catch(() => null);
+        if (state && version === loadVersion.current && state.applySuggested && !picksEdited.current && pendingSet.size > 0) {
+          setPicked((prev) => {
+            let changed = false;
+            const next = new Set<string>();
+            for (const c of prev) {
+              if (pendingSet.has(c)) changed = true;
+              else next.add(c);
+            }
+            return changed ? next : prev;
+          });
+        }
+      });
+
+    getJSON<{ cycle?: string; offerings: Record<string, RetakeOffering> }>("/api/retake-offerings", { signal: controller.signal })
+      .catch(() => ({ cycle: undefined as string | undefined, offerings: {} as Record<string, RetakeOffering> }))
+      .then((ro) => {
+        if (version !== loadVersion.current) return;
+        setRetakeOfferings(ro.offerings ?? {});
+        if (ro.cycle) setRetakeCycle(ro.cycle);
+      });
   }, [t]);
-  useEffect(() => { load(); return () => { loadVersion.current++; }; }, [load]);
+  useEffect(() => {
+    load();
+    return () => {
+      loadVersion.current++;
+      abortRef.current?.abort();
+    };
+  }, [load]);
   // A refreshed recommendation must not overwrite courses already ticked in this open editor.
   usePlanningChanged(() => { if (!busy) load(true); });
 
@@ -640,6 +696,19 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
 
         <div className="flex-1 overflow-y-auto px-3 pb-2">
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
+          {!data && error && (
+            <div className="py-8 px-4 text-center space-y-3">
+              <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{error}</p>
+              <button
+                type="button"
+                onClick={() => load()}
+                className="inline-flex items-center justify-center rounded-xl border px-4 min-h-11 text-sm font-semibold"
+                style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
+              >
+                {t("status.retry")}
+              </button>
+            </div>
+          )}
           {data?.planningState==='CHOOSE_TRACK' ? <div className="px-2 py-5"><TrackRequiredNotice onOpen={()=>{onClose();openTrackSelection();}} /></div>
             : data && groups.length === 0 && (
               <div className="py-8 px-4 text-center space-y-2.5">
@@ -797,7 +866,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         </div>
 
         {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-          {error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
+          {data && error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
           {savedWarnings.length > 0 && (
             <div role="status" className="text-xs mb-2 rounded-xl border p-3 space-y-1.5" style={{ color: "var(--amber-text)", borderColor: "var(--amber-text)", backgroundColor: "var(--warning-bg, var(--bg-base))" }}>
               <p className="font-semibold">

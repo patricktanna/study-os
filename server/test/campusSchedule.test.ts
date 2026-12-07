@@ -133,3 +133,17 @@ it('saves and filters chosen course sections across timetable and calendar while
   expect(preserveRes.status).toBe(200);
   expect((await preserveRes.json() as any).chosenSections).toEqual({LAW1101:'SEC. 1'});
 });
+
+it('returns legacy term-courses options from offerings, class_sessions fallback, and exams',async()=>{
+  db.prepare("INSERT OR IGNORE INTO courses(code,name_th,name_en,credits,category) VALUES('TST8001','วิชาทดสอบ','Session Fallback',3,'FREE')").run();
+  db.prepare("INSERT INTO class_sessions(course_code,term_id,weekday,start_time,end_time,room,kind) VALUES('TST8001','2/69',1,'09:30','11:20','VKB101','SEC. 1')").run();
+  db.prepare("INSERT INTO class_sessions(course_code,term_id,weekday,start_time,end_time,room,kind) VALUES('TST8001','2/69',3,'13:30','15:20','VKB102','SEC. 2')").run();
+  db.prepare("INSERT OR IGNORE INTO courses(code,name_th,name_en,credits,category) VALUES('TST8002','วิชาสอบอย่างเดียว','Exam Only',3,'FREE')").run();
+  db.prepare("INSERT INTO exams(course_code,term_id,datetime_start,datetime_end,slot,location) VALUES('TST8002','2/69','2027-03-20T09:30:00+07:00','2027-03-20T12:00:00+07:00','A',NULL)").run();
+  const picker=await get('/api/term-courses',central);
+  const acc=picker.options.find((o:any)=>o.code==='ACC1101');
+  expect(acc).toMatchObject({code:'ACC1101',exam_date:'2027-03-15',exam_slot:'A',class_status:'known'});
+  const fallback=picker.options.find((o:any)=>o.code==='TST8001');
+  expect(fallback).toMatchObject({code:'TST8001',classes:'1 09:30-11:20|SEC. 1;3 13:30-15:20|SEC. 2',class_status:'known'});
+  expect(picker.options.some((o:any)=>o.code==='TST8002')).toBe(true);
+});
