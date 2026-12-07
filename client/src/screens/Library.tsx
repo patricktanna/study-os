@@ -16,7 +16,7 @@ import {
 } from "../api.ts";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
-import { AddButton, Card, ConfirmDialog, ErrorBox, Loading } from "../components/ui.tsx";
+import { AddButton, Card, ConfirmDialog, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseChip } from "../components/CourseTitle.tsx";
 import { OnDemandLinks } from "../components/OnDemandLinks.tsx";
 import { hasPendingUpload, takePendingUpload } from "../shareIntake.ts";
@@ -408,12 +408,26 @@ function MaterialList({
   const { t } = useT();
   // Opens on the upload form when a document was just shared into the app.
   const [showUpload, setShowUpload] = useState(hasPendingUpload);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("lib.title")}</h1>
-        <AddButton label={t("lib.upload")} expanded={showUpload} onClick={() => { setShowUpload(!showUpload); window.scrollTo({ top: 0, behavior: "smooth" }); /* the form opens at the top */ }} />
+      <div ref={sectionRef} className="flex items-center justify-between gap-2 scroll-mt-4">
+        <div className="inline-flex items-center gap-1.5">
+          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("lib.title")}</h1>
+          <InfoTip label={t("lib.infoAria")} align="left">
+            {t("lib.infoBody")}
+          </InfoTip>
+        </div>
+        <AddButton
+          label={t("lib.upload")}
+          expanded={showUpload}
+          onClick={() => {
+            const opening = !showUpload;
+            setShowUpload(opening);
+            if (opening) requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+          }}
+        />
       </div>
 
       {error && <ErrorBox onRetry={onReload}>{error}</ErrorBox>}
