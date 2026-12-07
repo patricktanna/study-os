@@ -42,7 +42,7 @@ Open **Trail** → **Credit transfers & category exemptions** to record RU cours
 
 ## Missing programme or entry year
 
-Student IDs 62–69 can select their actual entry year (2562–2569), and central-campus Psychology (Counseling / I/O) students can select their programme while placement prerequisites await official clarification. You can use current-term courses, timetables, regular and retake exams, past courses, and transfers; automated graduation plans appear only for verified cohorts and curricula. Do not choose a different programme or entry year. Contact the team with your faculty, programme, central or regional campus, and actual entry year and term for further verification.
+Student IDs 62–69 can select their actual entry year (2562–2569), and central-campus Psychology (Counseling / I/O) students for cohorts 62–69 now have cohort-versioned graduation plans. For any other unverified programme or entry year, you can still use current-term courses, timetables, regular and retake exams, past courses, and transfers; automated graduation plans appear only for verified cohorts and curricula. Do not choose a different programme or entry year. Contact the team with your faculty, programme, central or regional campus, and actual entry year and term for further verification.
 
 ## Trouble signing in from LINE or TikTok
 

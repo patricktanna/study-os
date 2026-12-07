@@ -103,9 +103,9 @@ describe('072 preserves the existing release and private work',()=>{
       expect(programmeDefinition(db,id)).toBeNull();
       expect(db.prepare('SELECT id FROM programs WHERE id=?').get(id)).toBeUndefined();
     }
-    // Psychology is selectable in `programs` (migration 091) so students can onboard, while its
-    // versioned graduation plan stays withheld pending faculty clarification on PSY4299/PSY4298.
-    expect(programmeDefinition(db,'central-education-psychology')).toBeNull();
+    // Psychology (central-education-psychology) was subsequently published in migration 092
+    // with cohort-versioned 2562–2569 curricula (Counseling & I/O Psychology).
+    expect(programmeDefinition(db,'central-education-psychology')!.tracks.map(t=>t.id)).toEqual(['counselling','industrial']);
     expect(programmeDefinition(db,'central-science-agriculture')!.tracks.map(t=>t.id)).toEqual(['plant','pests']);
   });
   it('builds a complete source-backed plan for every added track through database profiles and services',()=>{

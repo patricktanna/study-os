@@ -28,13 +28,13 @@ async function request(path:string,body?:unknown){const r=await fetch(base+path,
 const details=(p:CurriculumProgram)=>({university_id:'ru',faculty_id:p.facultyId,program_id:p.id,campus:p.campus,entry_year:'2569',finish_onboarding:true});
 
 describe('every published multi-track programme requires one coherent profile choice',()=>{
-  it('exposes the exact 11 published track lists without copying requirements into catalogue metadata',async()=>{
-    student();expect(multi).toHaveLength(11);
+  it('exposes the exact 12 published track lists without copying requirements into catalogue metadata',async()=>{
+    student();expect(multi).toHaveLength(12);
     const catalog=(await request('/catalog/programs')).body;
-    expect(catalog.filter((p:any)=>p.tracks.length>1)).toHaveLength(11);
+    expect(catalog.filter((p:any)=>p.tracks.length>1)).toHaveLength(12);
     for(const p of multi)expect(catalog.find((row:any)=>row.id===p.id).tracks).toEqual(p.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en})));
   });
-  it('rejects missing/foreign tracks atomically, then saves programme and track together for all 11',async()=>{
+  it('rejects missing/foreign tracks atomically, then saves programme and track together for all 12',async()=>{
     for(const p of multi){
       student();const before=stored();
       const missing=await request('/profile',details(p));expect(missing.status,p.id).toBe(400);expect(missing.body.code).toBe('TRACK_REQUIRED');expect(stored()).toEqual(before);

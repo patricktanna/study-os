@@ -63,32 +63,73 @@ async function req(user: string, path: string, method = "GET", body?: unknown) {
 }
 
 describe("launch support open items (7 Dec 2026)", () => {
-  it("allows Counseling Psychology students to select Psychology, browse PSY offerings, and keeps unverified degree rules withheld", async () => {
+  it("provides cohort-versioned Psychology (Counseling & I/O) plans across 2562–2569 with cohort PRs, elective rules, and department notes", async () => {
     const user = newUser("bus-mkt", "69");
     const eduPrograms = (await req(user, "/catalog/programs?campus=central&faculty_id=fac-edu")).body as any[];
     expect(eduPrograms.some((p) => p.id === "central-education-psychology")).toBe(true);
 
-    const saved = await req(user, "/profile", "PUT", {
+    // Verify all 8 cohorts (2562–2569): 139 credits for 2562–2565, 138 credits for 2566–2569
+    for (const [year, expectedCredits] of [
+      ["2562", 139], ["2563", 139], ["2564", 139], ["2565", 139],
+      ["2566", 138], ["2567", 138], ["2568", 138], ["2569", 138],
+    ] as const) {
+      const saved = await req(user, "/profile", "PUT", {
+        university_id: "ru", campus: "central", faculty_id: "fac-edu",
+        program_id: "central-education-psychology", entry_year: year, entry_term: "1",
+        curriculum_track: "counselling",
+      });
+      expect(saved.status, year).toBe(200);
+      expect(saved.body.curriculum_support, year).toMatchObject({ status: "verified", entryYear: Number(year) });
+
+      const curr = await req(user, "/curriculum");
+      expect(curr.status, year).toBe(200);
+      expect(curr.body.programme.totalCredits, year).toBe(expectedCredits);
+      expect(curr.body.tracks.map((t: any) => t.id), year).toEqual(["counselling", "industrial"]);
+    }
+
+    // Counseling track (2569): excludes Psychology minor, notes MR30 PSY4298 check, builds full 138-credit trail
+    const setCouns = await req(user, "/curriculum", "PUT", { trackId: "counselling", selections: { minor: "hum-minor-history" }, approvals: [], preferences: [] });
+    expect(setCouns.status).toBe(200);
+    const currCouns = await req(user, "/curriculum");
+    expect(currCouns.body.choices.find((c: any) => c.id === "minor")?.options.some((o: any) => o.id === "education-psychology")).toBe(false);
+    expect(currCouns.body.notes.some((n: any) => n.th.includes("PSY4298"))).toBe(true);
+    const trailCouns = await req(user, "/trail");
+    expect(trailCouns.status).toBe(200);
+    expect(trailCouns.body.available).toBe(true);
+    expect(trailCouns.body.trail.credits.total).toBe(138);
+    expect(trailCouns.body.trail.unplaced).toEqual([]);
+
+    // I/O track (2569): supports both practicum (PSY4499) and research (PSY4497), prefers undisputed 7 electives
+    const setIO = await req(user, "/curriculum", "PUT", { trackId: "industrial", selections: { minor: "hum-minor-history", capstone: "practicum" }, approvals: [], preferences: [] });
+    expect(setIO.status).toBe(200);
+    const currIO = await req(user, "/curriculum");
+    expect(currIO.body.notes.some((n: any) => n.th.includes("7 วิชา"))).toBe(true);
+    const trailIO = await req(user, "/trail");
+    expect(trailIO.status).toBe(200);
+    expect(trailIO.body.available).toBe(true);
+    expect(trailIO.body.trail.unplaced).toEqual([]);
+    const ioPlannedCodes = trailIO.body.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code));
+    expect(ioPlannedCodes).toContain("PSY4499");
+    expect(ioPlannedCodes).not.toContain("PSY4402");
+    expect(ioPlannedCodes).not.toContain("PSY4498");
+    expect(ioPlannedCodes).not.toContain("HRM3208");
+
+    // 2565 Counseling cohort: uses 139 credits (PSY3203 + STA2003/ENG1001 + 8 electives incl. PSY2502–2504)
+    await req(user, "/profile", "PUT", {
       university_id: "ru", campus: "central", faculty_id: "fac-edu",
-      program_id: "central-education-psychology", entry_year: "2569", entry_term: "1",
+      program_id: "central-education-psychology", entry_year: "2565", entry_term: "1",
+      curriculum_track: "counselling",
     });
-    expect(saved.status).toBe(200);
-    expect(saved.body.curriculum_support).toMatchObject({ status: "unsupported_cohort", verificationPending: true });
-
-    const term = await req(user, "/term-courses");
-    expect(term.status).toBe(200);
-    expect(term.body.planningState).toBe("UNSUPPORTED_COHORT");
-    const psyOffered = (term.body.options as any[]).filter((o) => String(o.code).startsWith("PSY"));
-    expect(psyOffered.length).toBeGreaterThan(5);
-
-    const choose = await req(user, "/term-courses", "PUT", { codes: [psyOffered[0].code] });
-    expect(choose.status).toBe(200);
-    expect(choose.body.chosen).toEqual([psyOffered[0].code]);
-
-    const trail = await req(user, "/trail");
-    expect(trail.status).toBe(200);
-    expect(trail.body.available).toBe(false);
-  });
+    const set65 = await req(user, "/curriculum", "PUT", { trackId: "counselling", selections: { minor: "hum-minor-history" }, approvals: [], preferences: [] });
+    expect(set65.status).toBe(200);
+    const trail65 = await req(user, "/trail");
+    expect(trail65.body.available).toBe(true);
+    expect(trail65.body.trail.credits.total).toBe(139);
+    const codes65 = trail65.body.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code));
+    expect(codes65).toContain("PSY3203");
+    expect(codes65).toContain("STA2003");
+    expect(codes65).toContain("ENG1001");
+  }, 30_000);
 
   it("lets older students (IDs 62–64) onboard with their real entry year and record 2562–2564 history without applying 2569 rules", async () => {
     for (const year of ["2562", "2563", "2564"]) {
