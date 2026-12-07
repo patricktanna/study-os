@@ -48,7 +48,7 @@ type TrailData =
       currentTerm: string;
       goal: { target: string; summers: boolean; maxPerTerm: number; isDefault: boolean; termLimits: TermLimits };
       targets: string[];
-      limits: { regular: number; summer: number; regularMin: number };
+      limits: { regular: number; summer: number; regularMin: number; graduatingRegular?: number };
       trail: {
         achievable: boolean;
         finishTerm: string | null;
@@ -578,6 +578,22 @@ export default function Trail() {
           {term.kind === "S" && term.max > 0 && (
             <p className="text-xs -mt-1 mb-2.5" style={{ color: "var(--text-tertiary)" }}>{t("trail.summerFacts", { n: data.limits.summer })}</p>
           )}
+          {term.kind !== "S" && term.max > data.limits.regular && (
+            <div className="text-xs mb-2.5 rounded-lg px-2.5 py-2 space-y-0.5" style={{ color: "var(--amber-text)", backgroundColor: "var(--warning-bg, var(--bg-base))" }}>
+              <p>
+                {lang === "th"
+                  ? `โควตาภาคที่คาดว่าจะจบ (เกินเกณฑ์ปกติ ${data.limits.regular} หน่วยกิต) — ต้องยื่นคำร้องขออนุมัติลงทะเบียนเกินเกณฑ์จากคณะ/คณบดี (เพดานอาจต่างกันตามคณะ)`
+                  : `Graduating-term cap (above the normal ${data.limits.regular}-credit limit) — requires faculty/dean approval, and exact caps may vary by faculty.`}
+              </p>
+              {trail.finishTerm && term.term !== trail.finishTerm && (
+                <p style={{ color: "var(--text-secondary)" }}>
+                  {lang === "th"
+                    ? "หมายเหตุ: แผนยังมีวิชาในภาคถัดไป สิทธิ์ลงทะเบียนเกินเกณฑ์ปกติใช้ได้เฉพาะภาคสุดท้ายที่คาดว่าจะจบการศึกษาเท่านั้น"
+                    : "Note: courses still remain in a later term; over-limit approval normally applies only to your graduating term."}
+                </p>
+              )}
+            </div>
+          )}
           <ul className="space-y-2.5">
             {term.items.map((item, i) => (
               <li key={`${item.code ?? item.category}-${i}`}>
@@ -652,7 +668,7 @@ export default function Trail() {
       {picking && <PassedPicker onClose={() => { setPicking(false); setHistoryRevision(n => n + 1); load(); }} />}
       {editing && <TermCoursesPicker onClose={() => { setEditing(false); load(); }} />}
       {previewing && data.examWindows && <TermPreview courses={previewCourses} windows={data.examWindows} canBook={anyOn} onClose={() => { setPreviewing(false); load(); }} />}
-      {loadEditor !== null && <TermLoadEditor saved={termLimits} terms={trail.terms} currentTerm={data.currentTerm} currentRegistered={nowCourses.filter(c => c.on).length} defaultRegular={goal.maxPerTerm} summers={goal.summers} regularMin={data.limits.regularMin} regularMax={data.limits.regular} summerMax={data.limits.summer} focusTerm={loadEditor || undefined} busy={busy} onCancel={() => setLoadEditor(null)} onSave={saveTermLimits} />}
+      {loadEditor !== null && <TermLoadEditor saved={termLimits} terms={trail.terms} currentTerm={data.currentTerm} currentRegistered={nowCourses.filter(c => c.on).length} defaultRegular={goal.maxPerTerm} summers={goal.summers} regularMin={data.limits.regularMin} regularMax={data.limits.regular} graduatingMax={data.limits.graduatingRegular ?? 30} summerMax={data.limits.summer} focusTerm={loadEditor || undefined} busy={busy} onCancel={() => setLoadEditor(null)} onSave={saveTermLimits} />}
     </div>
   );
 }

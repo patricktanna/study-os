@@ -129,14 +129,25 @@ describe('individual term limits in both planners', () => {
       expect(db.prepare('SELECT trail_max FROM user_profiles WHERE user_id=?').pluck().get(user)).toBeNull();
     } finally {db.close();}
   });
-  it('defensively respects university ceilings and keeps zero distinct from missing', () => {
+  it('defensively respects university ceilings (including single graduating-term cap up to 30) and keeps zero distinct from missing', () => {
     expect(termCreditLimit('1/70',18,{'1/70':0})).toBe(9);
-    expect(termCreditLimit('1/70',18,{'1/70':99})).toBe(22);
+    expect(termCreditLimit('1/70',18,{'1/70':30})).toBe(30);
+    expect(termCreditLimit('1/70',18,{'1/70':99})).toBe(30);
+    // At most one regular term (the latest such override) may exceed 22.
+    expect(termCreditLimit('1/70',18,{'1/70':28,'2/70':30})).toBe(22);
+    expect(termCreditLimit('2/70',18,{'1/70':28,'2/70':30})).toBe(30);
     expect(termCreditLimit('S/70',18,{'S/70':99})).toBe(9);
     expect(termCreditLimit('S/70',18,{'S/70':0})).toBe(0);
     expect(termCreditLimit('1/70',18,{'1/70':12.5})).toBe(18);
     expect(termCreditLimit('1/70',18,{'1/70':NaN})).toBe(18);
     expect(termCreditLimit('S/70',3,{'S/70':9})).toBe(9);
+  });
+  it.each(engines)('%s schedules up to 30 credits in a graduating regular term to finish earlier', engine => {
+    // 36 credits total: 9 in 2/69 + 27 in 1/70 (graduating term) finishes in 1/70 instead of 2/70.
+    const result = build(engine, { maxPerTerm: 22, termLimits: { '2/69': 9, '1/70': 27 } });
+    verifyTotals(result);
+    expect(result.terms.map(t => [t.term, t.max, t.credits])).toEqual([['2/69', 9, 9], ['1/70', 27, 27]]);
+    expect(result.finishTerm).toBe('1/70');
   });
 });
 

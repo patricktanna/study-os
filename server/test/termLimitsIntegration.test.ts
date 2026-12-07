@@ -127,4 +127,16 @@ describe('saved term loads reach all downstream planning consumers', () => {
     expect(registered.chosenThisTerm).toBe(4); expect(registered.trail.credits.thisTerm).toBe(12);
     expect(registered.trail.terms[0].term).not.toBe('1/70');
   });
+
+  it('allows one graduating regular term up to 30 credits and rejects multiple over-22 terms or over-30 values', async () => {
+    const user = student('bus-mkt');
+    const ok = await request(user, '/trail/term-limits', { termLimits: { '2/71': 30 } });
+    expect(ok.status).toBe(200);
+    expect(ok.body.goal.termLimits).toEqual({ '2/71': 30 });
+    expect(ok.body.limits.graduatingRegular).toBe(30);
+    // Rejects two regular terms above 22, values above 30, and summers above 9.
+    expect((await request(user, '/trail/term-limits', { termLimits: { '1/71': 25, '2/71': 28 } })).status).toBe(400);
+    expect((await request(user, '/trail/term-limits', { termLimits: { '2/71': 31 } })).status).toBe(400);
+    expect((await request(user, '/trail/term-limits', { termLimits: { 'S/70': 12 } })).status).toBe(400);
+  });
 });

@@ -18,11 +18,22 @@ export function termLoadRows(terms: PlannedTermLoad[], limits: TermLimits, curre
     .map(term => ({ term, planned: planned.get(term), summer: term.startsWith('S/'), customized: Object.hasOwn(limits, term) }));
 }
 
-/** An empty menu value restores the default; zero is a saved skipped summer. */
-export function changeTermLimit(limits: TermLimits, term: string, value: string): TermLimits {
+/** An empty menu value restores the default; zero is a saved skipped summer.
+ * Only one regular term may exceed `regularMax` (graduating-term special approval);
+ * raising another term above `regularMax` resets any previous graduating-term override. */
+export function changeTermLimit(limits: TermLimits, term: string, value: string, regularMax = 22): TermLimits {
   const next = { ...limits };
-  if (value === '') delete next[term];
-  else next[term] = Number(value);
+  if (value === '') {
+    delete next[term];
+    return next;
+  }
+  const num = Number(value);
+  if (!term.startsWith('S/') && num > regularMax) {
+    for (const [k, v] of Object.entries(next)) {
+      if (k !== term && !k.startsWith('S/') && v > regularMax) delete next[k];
+    }
+  }
+  next[term] = num;
   return next;
 }
 

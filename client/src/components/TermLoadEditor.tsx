@@ -4,12 +4,12 @@ import { useT } from '../i18n.tsx';
 import { changeTermLimit, mergeTermLimitDraft, termLimitsEqual, termLoadRows, type PlannedTermLoad, type TermLimits } from '../termLoads.ts';
 import Icon from './Icon.tsx';
 
-export default function TermLoadEditor({ saved, terms, currentTerm, currentRegistered, defaultRegular, summers, regularMin, regularMax, summerMax, focusTerm, busy, onCancel, onSave }: {
+export default function TermLoadEditor({ saved, terms, currentTerm, currentRegistered, defaultRegular, summers, regularMin, regularMax, graduatingMax = 30, summerMax, focusTerm, busy, onCancel, onSave }: {
   saved: TermLimits; terms: PlannedTermLoad[]; currentTerm: string; currentRegistered: number;
-  defaultRegular: number; summers: boolean; regularMin: number; regularMax: number; summerMax: number;
+  defaultRegular: number; summers: boolean; regularMin: number; regularMax: number; graduatingMax?: number; summerMax: number;
   focusTerm?: string; busy: boolean; onCancel: () => void; onSave: (draft: TermLimits) => Promise<boolean>;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const id = useId();
   const [draft, setDraft] = useState<TermLimits>(() => ({ ...saved }));
   const [failed, setFailed] = useState(false);
@@ -24,6 +24,17 @@ export default function TermLoadEditor({ saved, terms, currentTerm, currentRegis
   }, [saved]);
   // Keep the original rows when resetting a skipped/dropped term during this edit.
   const rows = useMemo(() => termLoadRows(terms, { ...saved, ...draft }, currentTerm, summers), [terms, saved, draft, currentTerm, summers]);
+  // Allow the graduating-term cap (23..graduatingMax) on the last two regular terms
+  // (so a student can either raise their final term or pull a small tail into the penultimate term)
+  // plus any regular term that already carries a >regularMax override.
+  const graduatingEligible = useMemo(() => {
+    const regularTerms = rows.filter(r => !r.summer).map(r => r.term);
+    const eligible = new Set(regularTerms.slice(-2));
+    for (const [term, val] of Object.entries({ ...saved, ...draft })) {
+      if (!term.startsWith('S/') && val > regularMax) eligible.add(term);
+    }
+    return eligible;
+  }, [rows, saved, draft, regularMax]);
   const termName = (term: string) => {
     const [kind, yy] = term.split('/');
     return kind === 'S' ? t('trail.summerOf', { year: `25${yy}` }) : t('trail.termOf', { n: kind, year: `25${yy}` });
@@ -69,6 +80,13 @@ export default function TermLoadEditor({ saved, terms, currentTerm, currentRegis
         </div>
         <p id={`${id}-hint`} className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('trail.termLoadHint')}</p>
         <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>{t('trail.termLoadDefaults', { regular: defaultRegular, summer: summerMax })}</p>
+        {graduatingMax > regularMax && (
+          <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+            {lang === 'th'
+              ? `สำหรับภาคสุดท้ายที่คาดว่าจะจบ สามารถตั้งเพดานได้สูงสุด ${graduatingMax} หน่วยกิต (เลือกได้ 1 ภาค · ต้องยื่นคำร้องขออนุมัติจากคณะ)`
+              : `Your graduating regular term can be set up to ${graduatingMax} credits (1 term max · requires faculty approval).`}
+          </p>
+        )}
       </div>
       <div className="overflow-y-auto px-4">
         {rows.map(row => {
@@ -76,17 +94,31 @@ export default function TermLoadEditor({ saved, terms, currentTerm, currentRegis
           const defaultLimit = row.summer ? summerMax : defaultRegular;
           const limit = draft[row.term];
           const choices = Array.from({ length: row.summer ? summerMax + 1 : regularMax - regularMin + 1 }, (_, i) => row.summer ? i : regularMin + i);
+          const allowGraduating = !row.summer && graduatingMax > regularMax && graduatingEligible.has(row.term);
+          const graduatingChoices = allowGraduating ? Array.from({ length: graduatingMax - regularMax }, (_, i) => regularMax + 1 + i) : [];
           return <div key={row.term} className="py-3 border-b last:border-b-0" style={{ borderColor: 'var(--border-light)' }}>
             <label className="flex flex-wrap gap-2 items-center justify-between" htmlFor={`${id}-${row.term}`}>
               <span className="font-medium text-sm">{termName(row.term)}</span>
-              <select id={`${id}-${row.term}`} data-term={row.term} value={limit ?? ''} disabled={busy || locked} onChange={event => { setDraft(changeTermLimit(draft, row.term, event.target.value)); setFailed(false); }} className="min-h-11 rounded-xl border px-3 text-sm max-w-full disabled:opacity-60" style={style}>
+              <select id={`${id}-${row.term}`} data-term={row.term} value={limit ?? ''} disabled={busy || locked} onChange={event => { setDraft(changeTermLimit(draft, row.term, event.target.value, regularMax)); setFailed(false); }} className="min-h-11 rounded-xl border px-3 text-sm max-w-full disabled:opacity-60" style={style}>
                 <option value="">{t('trail.termLoadDefault', { n: defaultLimit })}</option>
                 {choices.map(n => <option key={n} value={n}>{n === 0 ? t('trail.termLoadSkip') : t('trail.credits', { n })}</option>)}
+                {graduatingChoices.length > 0 && (
+                  <optgroup label={lang === 'th' ? `ภาคที่คาดว่าจะจบ (ต้องขออนุมัติคณะ)` : `Graduating term (faculty approval)`}>
+                    {graduatingChoices.map(n => <option key={n} value={n}>{t('trail.credits', { n })} ({lang === 'th' ? 'ขออนุมัติจบ' : 'graduating'})</option>)}
+                  </optgroup>
+                )}
               </select>
             </label>
+            {limit !== undefined && !row.summer && limit > regularMax && (
+              <p className="text-xs mt-1.5 rounded-lg px-2.5 py-1.5" style={{ color: 'var(--amber-text)', backgroundColor: 'var(--warning-bg, var(--bg-base))' }}>
+                {lang === 'th'
+                  ? `เกินเกณฑ์ปกติ ${regularMax} หน่วยกิต — สำหรับภาคที่คาดว่าจะจบการศึกษาเท่านั้น ต้องยื่นคำร้องขออนุมัติจากคณะ (เพดานอาจต่างกันตามคณะ)`
+                  : `Above the normal ${regularMax}-credit limit — graduating term only. Requires faculty approval (exact cap may vary by faculty).`}
+              </p>
+            )}
             <div className="text-xs mt-1.5 flex flex-wrap gap-x-3 gap-y-1 items-center justify-between" style={{ color: 'var(--text-tertiary)' }}>
               <span>{locked ? t('trail.termLoadRegistered') : row.summer && !summers ? t('trail.termLoadSummerOff') : row.planned ? t('trail.termLoadCurrentPlan', { courses: row.planned.items.length, credits: row.planned.credits }) : t('trail.termLoadNoCourses')}</span>
-              {limit !== undefined && <button type="button" disabled={busy || locked} onClick={() => { setDraft(changeTermLimit(draft, row.term, '')); setFailed(false); }} className="min-h-11 underline disabled:opacity-50" style={{ color: 'var(--accent-text)' }}>{t('trail.termLoadReset')}</button>}
+              {limit !== undefined && <button type="button" disabled={busy || locked} onClick={() => { setDraft(changeTermLimit(draft, row.term, '', regularMax)); setFailed(false); }} className="min-h-11 underline disabled:opacity-50" style={{ color: 'var(--accent-text)' }}>{t('trail.termLoadReset')}</button>}
             </div>
           </div>;
         })}

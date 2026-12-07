@@ -7,7 +7,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { getSetting, hasCatalog, termCourses, termCourseSections } from "./api.js";
-import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, type Category, type TrailInput } from "./trail.js";
+import { buildTrail, nextTerm, parseTerm, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, type Category, type TrailInput } from "./trail.js";
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
@@ -15,7 +15,7 @@ import { curriculumInput, curriculumState, curriculumSuggested, programmeDefinit
 import { buildCurriculumTrail } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
-import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimit } from "./termLimits.js";
+import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
 
 export { passedCourses };
 
@@ -331,7 +331,7 @@ const goalSchema = z.object({
 const passedSchema = z.object({ codes: z.array(z.string().regex(/^[A-Z]{3}\d{4}$/)).max(200) });
 const termLimitsSchema = z.object({
   termLimits: z.record(z.string().regex(TERM_ID), z.number().int())
-    .refine(limits => Object.keys(limits).length <= 64 && Object.entries(limits).every(([term, value]) => validTermLimit(term, value))),
+    .refine(validTermLimitsMap),
 }).strict();
 
 /**
@@ -360,7 +360,7 @@ export function trailPayload(db: DB, userId: string) {
   const names = codes.length === 0 ? [] : db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${codes.map(() => "?").join(",")})`).all(...codes);
   const summerCodes = [...new Set(trail.terms.filter((t) => t.kind === "S").flatMap((t) => t.items.map((i) => i.code)).filter((c): c is string => !!c))];
   return {
-    available: true as const, currentTerm: input.currentTerm, goal, targets, limits: CREDIT_LIMITS, trail, names,
+    available: true as const, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX }, trail, names,
     otherSummers: otherSummers(input), lastSummer: lastSummer(db, summerCodes, input.currentTerm),
     // This term's finals fortnight and e-Testing window; for later terms, which planned
     // courses were on an e-Testing list before (a term's own list is announced each term).
