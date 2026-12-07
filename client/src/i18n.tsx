@@ -1377,6 +1377,10 @@ const STRINGS: Record<Lang, Dict> = {
     "onboard.no_catalog": "ยังไม่มีข้อมูลหลักสูตรของมหาวิทยาลัยนี้ ตอนนี้มีเฉพาะ ม.รามคำแหง คุณยังใช้โน้ต แบบทดสอบ และแฟลชการ์ดได้ แต่จะไม่มีรายวิชา ตารางเรียน และตารางสอบ",
     "onboard.select_program": "เลือกสาขา",
     "onboard.historyHint": "เลือกเทอม แล้วเพิ่มหลายวิชาได้ทันที รวมถึงซัมเมอร์ จะทำตอนนี้หรือภายหลังในหน้า{trail}ก็ได้",
+    "onboard.needFaculty": "เลือกคณะด้านบนก่อนจึงจะเพิ่มวิชาได้",
+    "onboard.needProgram": "เลือกสาขาวิชาด้านบนก่อนจึงจะเพิ่มวิชาได้",
+    "onboard.needTrack": "เลือกแผน/วิชาเอกด้านบนก่อนจึงจะเพิ่มวิชาได้",
+    "onboard.needYearTerm": "เลือกปีที่เข้าและภาคเรียนด้านบนก่อนจึงจะเพิ่มวิชาได้",
     // costs
     "costs.title": "คำนวณค่าใช้จ่าย",
     "costs.central": "ส่วนกลาง",
@@ -2794,6 +2798,10 @@ const STRINGS: Record<Lang, Dict> = {
     "onboard.no_catalog": "We don't have this university's curriculum yet; only Ramkhamhaeng's is available. You can still use notes, quizzes and flashcards, but there are no courses, class times or exam dates.",
     "onboard.select_program": "Select program",
     "onboard.historyHint": "Choose a past term and add several courses at once, including summers. Do this now or later in {trail}.",
+    "onboard.needFaculty": "Select your faculty above to add past courses.",
+    "onboard.needProgram": "Select your program above to add past courses.",
+    "onboard.needTrack": "Select your track above to add past courses.",
+    "onboard.needYearTerm": "Select your entry year and semester above to add past courses.",
     // costs
     "costs.title": "Cost Calculator",
     "costs.central": "Central campus",

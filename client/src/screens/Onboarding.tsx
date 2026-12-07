@@ -106,7 +106,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       setPrograms(p);
       if (restoredProgram.current && p.some(program => program.id === restoredProgram.current)) {
         setProgramId(restoredProgram.current); restoredProgram.current = null;
-      } else setProgramId(previous => p.some(program => program.id === previous) ? previous : "");
+      } else setProgramId(previous => p.some(program => program.id === previous) ? previous : p.length === 1 ? p[0].id : "");
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
   }, [facultyId, campus, retry, loadingProfile]);
@@ -168,7 +168,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               onChange={(e) => setUniversityId(e.target.value)}
               required
               disabled={busy || loadingProfile}
-              className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
+              className="w-full rounded-xl border px-4 py-3 text-sm min-h-11"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-light)",
@@ -199,7 +199,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               onChange={(e) => { restoredProgram.current = null; setProgramId(""); setTrackId(''); setFacultyId(e.target.value); }}
               required
               disabled={busy || loadingProfile}
-              className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
+              className="w-full rounded-xl border px-4 py-3 text-sm min-h-11"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-light)",
@@ -223,7 +223,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               onChange={(e) => {setProgramId(e.target.value);setTrackId('');}}
               required
               disabled={!facultyId || busy || loadingProfile}
-              className="w-full rounded-xl border px-4 py-3 text-sm appearance-none disabled:opacity-40 min-h-11"
+              className="w-full rounded-xl border px-4 py-3 text-sm disabled:opacity-40 min-h-11"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-light)",
@@ -283,7 +283,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                 onChange={(e) => setEntryTerm(e.target.value)}
                 required={hasCatalog}
                 disabled={busy || loadingProfile}
-                className="w-full rounded-xl border px-4 py-3 text-sm appearance-none min-h-11"
+                className="w-full rounded-xl border px-4 py-3 text-sm min-h-11"
                 style={{
                   backgroundColor: "var(--bg-surface)",
                   borderColor: "var(--border-light)",
@@ -311,6 +311,11 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             <button type="button" onClick={() => saveProfile(false)} disabled={!canContinue || busy} className="w-full mt-3 rounded-xl border px-3 min-h-11 text-sm font-semibold disabled:opacity-40" style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
               {historyCount > 0 ? lang === "th" ? "เพิ่มหรือแก้ไขวิชาที่ผ่านแล้ว" : "Add or edit past courses" : lang === "th" ? "เพิ่มวิชาที่ผ่านแล้ว" : "Add past courses"}
             </button>
+            {!canContinue && !loadingProfile && !profileError && (
+              <p className="text-xs mt-1.5 text-center" style={{ color: "var(--text-tertiary)" }}>
+                {t(!facultyId ? "onboard.needFaculty" : !selectedProgramme ? "onboard.needProgram" : needsTrack && !trackOK ? "onboard.needTrack" : "onboard.needYearTerm")}
+              </p>
+            )}
           </div>}
           {(error || profileError) && <div role="alert" className="text-sm" style={{ color: "var(--danger)" }}>
             <p>{lang === "th" ? "โหลดหรือบันทึกข้อมูลไม่สำเร็จ ลองอีกครั้ง" : "Could not load or save your details. Please try again."}</p>
