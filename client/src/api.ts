@@ -91,6 +91,7 @@ export type Exam = {
 export type ExamsData = {
   term: string;
   today: string;
+  campus?: "central" | "regional";
   exams: Exam[];
   clashes: Array<{ date: string; courses: string[] }>;
   /** Courses whose exam the faculty arranges itself: the university publishes no date. */
@@ -164,6 +165,33 @@ export type CreditTransfersData = {
   summary: { transferCount: number; transferCredits: number; exemptionCount: number; exemptionCredits: number; totalCredits: number };
 };
 
+export type EtestingStatus = "PENDING" | "PASSED" | "FAILED";
+
+export type EtestingBooking = {
+  course_code: string;
+  centre: "central" | "regional";
+  date: string;
+  period: 1 | 2 | 3 | 4;
+  location: string | null;
+  status: EtestingStatus;
+};
+
+export type EligibleEtestingCourse = {
+  course_code: string;
+  name_th: string;
+  name_en: string | null;
+  has_essay: boolean;
+};
+
+export type EtestingBookingsData = {
+  term: string;
+  bookings: EtestingBooking[];
+  eligible: EligibleEtestingCourse[];
+  days: { central: string[]; regional: string[] };
+  centres: { central: string | null; regional: string | null };
+  periods: Record<string, [string, string]>;
+};
+
 /** One of her courses' exams this term, from every source (server/src/myExams.ts). */
 export type MyExam = {
   course_code: string;
@@ -172,7 +200,7 @@ export type MyExam = {
   final: { date: string; slot: string | null; start: string; end: string } | null;
   facultySet: boolean;
   own: { date: string; start: string | null; end: string | null } | null;
-  booking: { date: string; period: number; centre: string; start: string; end: string } | null;
+  booking: { date: string; period: number; centre: string; start: string; end: string; location: string | null; status: EtestingStatus } | null;
   seat: string | null;
   next: { date: string; kind: "etesting" | "final" | "own"; start: string | null; end: string | null } | null;
 };

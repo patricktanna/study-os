@@ -793,15 +793,16 @@ export function createApiRouter(db: DB): Router {
     // Only for a course she is still registered in that term: one she dropped is not shown.
     if (ru) {
       const booked = db.prepare(
-        `SELECT b.course_code, b.date, b.period, b.centre, c.name_th, c.name_en FROM etesting_bookings b
+        `SELECT b.course_code, b.date, b.period, b.centre, b.location, b.status, c.name_th, c.name_en FROM etesting_bookings b
          JOIN plan_items pi ON pi.user_id = b.user_id AND pi.term_id = b.term_id AND pi.course_code = b.course_code
          LEFT JOIN courses c ON c.code = b.course_code WHERE b.user_id = ? AND b.date BETWEEN ? AND ?`,
-      ).all(userId, firstDay, lastDay) as { course_code: string; date: string; period: 1 | 2 | 3 | 4; centre: string; name_th: string | null; name_en: string | null }[];
+      ).all(userId, firstDay, lastDay) as { course_code: string; date: string; period: 1 | 2 | 3 | 4; centre: string; location: string | null; status: string; name_th: string | null; name_en: string | null }[];
       for (const b of booked) {
+        const centreLabel = b.centre === "central" ? "หัวหมาก (Hua Mak)" : "ศูนย์ส่วนภูมิภาค (regional centre)";
         push(b.date, {
           type: "etbooked", course_code: b.course_code, name_th: b.name_th ?? b.course_code, name_en: b.name_en,
           start_time: ETESTING_PERIODS[b.period][0], end_time: ETESTING_PERIODS[b.period][1],
-          location: b.centre === "central" ? "หัวหมาก (Hua Mak)" : "ศูนย์ส่วนภูมิภาค (regional centre)",
+          location: b.location ? `${centreLabel} · ${b.location}` : centreLabel,
         });
       }
     }
@@ -852,12 +853,17 @@ export function createApiRouter(db: DB): Router {
     const chosen = termCourses(db, userId, term).length > 0;
     const retakes = listRetakeExams(db, userId, today);
     const retakeRows = retakeExamRows(db, userId, today);
+    const mine = myExams(db, userId, term, today);
+    // Courses already passed via e-Testing do not need to sit the regular final, so exclude them from final clash checks.
+    const passedEtesting = new Set(mine.filter((m) => m.booking?.status === "PASSED").map((m) => m.course_code));
+    const activeTermExams = chosen ? termExams(db, term, userId).filter((e) => !passedEtesting.has(e.course_code)) : [];
+    const activeOwnExams = chosen ? ownExamRows(db, userId, term).filter((e) => !passedEtesting.has(e.course_code)) : [];
     res.json({
       term, today, campus: campusOf(db, userId), exams, chosen,
-      clashes: chosen || retakeRows.length > 0 ? findExamClashes([...(chosen ? termExams(db, term, userId) : []), ...(chosen ? ownExamRows(db, userId, term) : []), ...retakeRows]) : [],
+      clashes: chosen || retakeRows.length > 0 ? findExamClashes([...activeTermExams, ...activeOwnExams, ...retakeRows]) : [],
       facultyArranged: facultyArrangedExams(db, term, userId),
       // Her e-Testing bookings, the dates she entered and her seats, by course (myExams.ts).
-      mine: myExams(db, userId, term, today),
+      mine,
       // Dedicated retake exam tracking (retakeExams.ts).
       retakes,
     });

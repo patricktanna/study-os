@@ -229,8 +229,8 @@ function ExamStrip({ fit, busy = new Set<string>() }: { fit: ReturnType<typeof e
   );
 }
 
-type Booking = { course_code: string; centre: "central" | "regional"; date: string; period: 1 | 2 | 3 | 4 };
-type BookingData = { bookings: Booking[]; days: { central: string[]; regional: string[] }; periods: Record<string, [string, string]> };
+type Booking = { course_code: string; centre: "central" | "regional"; date: string; period: 1 | 2 | 3 | 4; location?: string | null; status?: "PENDING" | "PASSED" | "FAILED" };
+type BookingData = { bookings: Booking[]; days: { central: string[]; regional: string[] }; centres?: { central: string | null; regional: string | null }; periods: Record<string, [string, string]> };
 const weekend = (iso: string) => { const d = new Date(`${iso}T00:00:00Z`).getUTCDay(); return d === 0 || d === 6; };
 
 /**
@@ -245,7 +245,7 @@ function EtestingBookings({ courses, canBook }: { courses: FitCourse[]; canBook:
   const [data, setData] = useState<BookingData | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   // A new booking starts with nothing chosen: a careless Save must not record a day she never booked.
-  const [form, setForm] = useState<{ centre: "central" | "regional"; date: string; period: number }>({ centre: "central", date: "", period: 0 });
+  const [form, setForm] = useState<{ centre: "central" | "regional"; date: string; period: number; location: string }>({ centre: "central", date: "", period: 0, location: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -264,14 +264,19 @@ function EtestingBookings({ courses, canBook }: { courses: FitCourse[]; canBook:
   const orphans = data.bookings.filter((b) => !eligible.some((c) => c.code === b.course_code));
   const start = (code: string) => {
     const b = data.bookings.find((x) => x.course_code === code);
-    setForm(b ? { centre: b.centre, date: b.date, period: b.period } : { centre: "central", date: "", period: 0 });
+    setForm(b ? { centre: b.centre, date: b.date, period: b.period, location: b.location ?? "" } : { centre: "central", date: "", period: 0, location: "" });
     setError("");
     setEditing(code);
   };
   async function save(code: string) {
     setBusy(true); setError("");
     try {
-      const r = await putJSON<{ bookings: Booking[] }>(`/api/etesting/bookings/${code}`, form);
+      const r = await putJSON<{ bookings: Booking[] }>(`/api/etesting/bookings/${code}`, {
+        centre: form.centre,
+        date: form.date,
+        period: form.period,
+        location: form.location.trim() || null,
+      });
       setData({ ...data!, bookings: r.bookings });
       setEditing(null);
       window.dispatchEvent(new Event("studyos:reminders-changed")); // the calendar reloads
@@ -291,7 +296,8 @@ function EtestingBookings({ courses, canBook }: { courses: FitCourse[]; canBook:
   const field = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
   const bookedLine = (b: Booking) => {
     const [from, to] = data.periods[String(b.period)];
-    return t("et.booked", { date: dayLabel(b.date), p: b.period, time: timeRange(from, to), centre: t(b.centre === "central" ? "et.central" : "et.regional") });
+    const base = t("et.booked", { date: dayLabel(b.date), p: b.period, time: timeRange(from, to), centre: t(b.centre === "central" ? "et.central" : "et.regional") });
+    return b.location ? `${base} · ${b.location}` : base;
   };
   return (
     <div className="space-y-2 pt-1">
@@ -315,7 +321,7 @@ function EtestingBookings({ courses, canBook }: { courses: FitCourse[]; canBook:
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
                   <label className="text-xs block" style={{ color: "var(--text-tertiary)" }}>{t("et.centre")}
                     <select className="mt-0.5 w-full rounded-lg border px-2 min-h-11" style={field} value={form.centre}
-                      onChange={(e) => setForm({ centre: e.target.value as "central" | "regional", date: "", period: 0 })}>
+                      onChange={(e) => setForm((f) => ({ ...f, centre: e.target.value as "central" | "regional", date: "", period: 0 }))}>
                       <option value="central">{t("et.central")}</option>
                       <option value="regional">{t("et.regional")}</option>
                     </select>
@@ -333,6 +339,11 @@ function EtestingBookings({ courses, canBook }: { courses: FitCourse[]; canBook:
                       <option value={0}>{t("et.choosePeriod")}</option>
                       {periods.map((p) => <option key={p} value={p}>{p} · {timeRange(data.periods[String(p)][0], data.periods[String(p)][1])}</option>)}
                     </select>
+                  </label>
+                  <label className="text-xs block sm:col-span-3" style={{ color: "var(--text-tertiary)" }}>{t("et.location")}
+                    <input className="mt-0.5 w-full rounded-lg border px-2.5 min-h-11 text-sm" style={field} maxLength={120}
+                      value={form.location} placeholder={data.centres?.[form.centre] ?? t("et.locationPlaceholder")}
+                      onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))} />
                   </label>
                   {error && <p role="alert" className="text-xs sm:col-span-3" style={{ color: "var(--danger)" }}>{error}</p>}
                   <div className="flex gap-2 sm:col-span-3">

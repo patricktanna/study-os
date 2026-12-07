@@ -16,11 +16,16 @@ const MUTATIONS: Record<string, string[]> = {
   "/api/curriculum": ["PUT"],
   "/api/profile": ["PUT"],
   "/api/retake-exams": ["POST", "PATCH", "DELETE"],
+  "/api/etesting/bookings": ["PUT", "PATCH", "DELETE"],
 };
 
 export function planningMutationSource(url: string, method: string): string | null {
   const path = url.split("?")[0];
-  const source = path.startsWith("/api/retake-exams/") ? "/api/retake-exams" : path;
+  const source = path.startsWith("/api/retake-exams/")
+    ? "/api/retake-exams"
+    : path.startsWith("/api/etesting/bookings/")
+      ? "/api/etesting/bookings"
+      : path;
   return MUTATIONS[source]?.includes(method.toUpperCase()) ? source : null;
 }
 /** A load preference changes recommendations, not the courses already registered for this term. */

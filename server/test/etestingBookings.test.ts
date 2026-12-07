@@ -11,6 +11,8 @@ import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { createEtestingRouter, testingDays, periodsOn } from "../src/etestingBookings.js";
 import { createApiRouter } from "../src/api.js";
+import { myExams } from "../src/myExams.js";
+import { buildFeed } from "../src/calendarFeed.js";
 
 let db: DB;
 let server: Server;
@@ -36,9 +38,9 @@ const student = (email: string, registered: string[]) => {
   for (const c of registered) db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', ?)").run(id, c);
   return id;
 };
-const book = async (code: string, body: { centre: string; date: string; period: number }) => {
+const book = async (code: string, body: { centre: string; date: string; period: number; location?: string | null; status?: string }) => {
   const r = await fetch(`${base}/api/etesting/bookings/${code}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  return { status: r.status, body: (await r.json()) as { code?: string; bookings?: { course_code: string; date: string; period: number }[] } };
+  return { status: r.status, body: (await r.json()) as { code?: string; bookings?: { course_code: string; date: string; period: number; location: string | null; status: string }[] } };
 };
 
 describe("the days and periods each centre tests (2/2569)", () => {
@@ -146,9 +148,70 @@ describe("recording a booking", () => {
 
   it("lists the days each centre tests and the periods, for the form", async () => {
     as = student("b5@test", []);
-    const r = (await (await fetch(`${base}/api/etesting/bookings`)).json()) as { days: { central: string[]; regional: string[] }; periods: Record<string, string[]> };
+    const r = (await (await fetch(`${base}/api/etesting/bookings`)).json()) as { days: { central: string[]; regional: string[] }; periods: Record<string, string[]>; eligible: unknown[]; centres: { central: string | null; regional: string | null } };
     expect(r.days.central).toHaveLength(46);
     expect(r.days.regional).toHaveLength(22);
     expect(r.periods["4"]).toEqual(["18:00", "20:30"]);
+    expect(r.eligible).toEqual([]);
+    expect(r.centres.central).toContain("SKB");
+  });
+
+  it("records custom exam location and tracks PASSED/FAILED outcomes against regular finals, calendar, and ICS feed", async () => {
+    as = student("b12@test", ["MKT2101", "RAM1131", "ACC1101"]);
+
+    // Eligible list includes only registered courses that offer e-Testing
+    const initList = (await (await fetch(`${base}/api/etesting/bookings`)).json()) as {
+      eligible: { course_code: string }[];
+    };
+    expect(initList.eligible.map((e) => e.course_code)).toEqual(["MKT2101", "RAM1131"]);
+
+    // Book with a custom location (building/room)
+    const saved = await book("MKT2101", { centre: "central", date: "2027-01-14", period: 2, location: "ตึก SKB ชั้น 8 ห้อง 802" });
+    expect(saved.status).toBe(200);
+    expect(saved.body.bookings![0]).toMatchObject({
+      course_code: "MKT2101",
+      location: "ตึก SKB ชั้น 8 ห้อง 802",
+      status: "PENDING",
+    });
+
+    // Calendar includes custom location on etbooked event
+    const jan = ((await (await fetch(`${base}/api/calendar?month=2027-01`)).json()) as {
+      events: Record<string, { type: string; course_code: string; location?: string }[]>;
+    }).events;
+    expect(jan["2027-01-14"].find((e) => e.type === "etbooked")?.location).toContain("ตึก SKB ชั้น 8 ห้อง 802");
+
+    // PENDING: next exam is e-Testing (before regular final)
+    const pendingExam = myExams(db, as, "2/69", "2027-01-01").find((m) => m.course_code === "MKT2101")!;
+    expect(pendingExam.booking?.status).toBe("PENDING");
+    expect(pendingExam.booking?.location).toBe("ตึก SKB ชั้น 8 ห้อง 802");
+    expect(pendingExam.next?.kind).toBe("etesting");
+
+    // Mark FAILED -> regular final immediately becomes the active next exam as normal
+    const patchFail = await fetch(`${base}/api/etesting/bookings/MKT2101`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ status: "FAILED" }),
+    });
+    expect(patchFail.status).toBe(200);
+    const failedExam = myExams(db, as, "2/69", "2027-01-01").find((m) => m.course_code === "MKT2101")!;
+    expect(failedExam.booking?.status).toBe("FAILED");
+    expect(failedExam.next?.kind).toBe("final");
+    const icsFailed = buildFeed(db, as).replace(/\r\n /g, "");
+    expect(icsFailed).toContain("final-2-69-MKT2101");
+    expect(icsFailed).toContain("ตึก SKB ชั้น 8 ห้อง 802");
+
+    // Mark PASSED -> regular final is no longer needed (next = null, omitted from ICS final events)
+    const patchPass = await fetch(`${base}/api/etesting/bookings/MKT2101`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ status: "PASSED" }),
+    });
+    expect(patchPass.status).toBe(200);
+    const passedExam = myExams(db, as, "2/69", "2027-01-01").find((m) => m.course_code === "MKT2101")!;
+    expect(passedExam.booking?.status).toBe("PASSED");
+    expect(passedExam.next).toBeNull();
+    const icsPassed = buildFeed(db, as);
+    expect(icsPassed).not.toContain("final-2-69-MKT2101");
+    expect(icsPassed).toContain("etesting-2-69-MKT2101");
   });
 });

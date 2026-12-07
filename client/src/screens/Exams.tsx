@@ -1,7 +1,21 @@
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
-import { deleteJSON, getJSON, patchJSON, postJSON, putJSON, type ExamsData, type MyExam, type RetakeExam, type RetakeOffering } from "../api.ts";
+import {
+  deleteJSON,
+  getJSON,
+  patchJSON,
+  postJSON,
+  putJSON,
+  type ApiError,
+  type EtestingBooking,
+  type EtestingBookingsData,
+  type EtestingStatus,
+  type ExamsData,
+  type MyExam,
+  type RetakeExam,
+  type RetakeOffering,
+} from "../api.ts";
 import { formatDate, timeRange } from "../format.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
@@ -12,6 +26,344 @@ import { ManageTermCoursesButton } from "../components/TermCourses.tsx";
 
 const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
 const daysUntil = (today: string, date: string) => Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+const isWeekendIso = (iso: string) => { const d = new Date(`${iso}T00:00:00Z`).getUTCDay(); return d === 0 || d === 6; };
+
+/** Dedicated e-Testing section on the Exams screen, separated from regular finals. */
+function EtestingSection({
+  etData,
+  mine,
+  today,
+  defaultCampus,
+  onChanged,
+}: {
+  etData: EtestingBookingsData | null;
+  mine: Map<string, MyExam>;
+  today: string;
+  defaultCampus: "central" | "regional";
+  onChanged: () => void;
+}) {
+  const { t, lang } = useT();
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingCode, setEditingCode] = useState<string | null>(null);
+  const [courseCode, setCourseCode] = useState("");
+  const [centre, setCentre] = useState<"central" | "regional">(defaultCampus);
+  const [date, setDate] = useState("");
+  const [period, setPeriod] = useState<number>(0);
+  const [location, setLocation] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  if (!etData) return null;
+  const eligible = etData.eligible ?? [];
+  const bookings = etData.bookings ?? [];
+  if (eligible.length === 0 && bookings.length === 0) return null;
+
+  const eligibleMap = new Map(eligible.map((c) => [c.course_code, c]));
+  const unbookedEligible = eligible.filter((c) => !bookings.some((b) => b.course_code === c.course_code));
+  const days = etData.days[centre] ?? [];
+  const periods = date ? (isWeekendIso(date) ? [1, 2, 3, 4] : [1, 2, 3]) : [];
+  const dayLabel = (iso: string) => `${t(`fit.dow${new Date(`${iso}T00:00:00Z`).getUTCDay() || 7}`)} ${formatDate(iso, lang)}`;
+  const centreLabel = (c: "central" | "regional") => t(c === "central" ? "et.central" : "et.regional");
+
+  const openAdd = () => {
+    setEditingCode(null);
+    setCourseCode(unbookedEligible[0]?.course_code ?? eligible[0]?.course_code ?? "");
+    setCentre(defaultCampus);
+    setDate("");
+    setPeriod(0);
+    setLocation("");
+    setErr(null);
+    setFormOpen((v) => !v);
+  };
+
+  const openEdit = (b: EtestingBooking) => {
+    setEditingCode(b.course_code);
+    setCourseCode(b.course_code);
+    setCentre(b.centre);
+    setDate(b.date);
+    setPeriod(b.period);
+    setLocation(b.location ?? "");
+    setErr(null);
+    setFormOpen(true);
+  };
+
+  const notifyAll = () => {
+    window.dispatchEvent(new Event("studyos:reminders-changed"));
+    onChanged();
+  };
+
+  async function saveBooking(e: React.FormEvent) {
+    e.preventDefault();
+    const targetCode = (editingCode ?? courseCode).trim().toUpperCase();
+    if (!targetCode || !date || !period) return;
+    setBusy(true); setErr(null);
+    try {
+      await putJSON(`/api/etesting/bookings/${targetCode}`, {
+        centre,
+        date,
+        period,
+        location: location.trim() || null,
+      });
+      setFormOpen(false);
+      setEditingCode(null);
+      notifyAll();
+    } catch (e2: unknown) {
+      const why = (e2 as ApiError)?.code;
+      setErr(why && t(`et.err.${why}`) !== `et.err.${why}` ? t(`et.err.${why}`) : t("exams.saveFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateStatus(code: string, status: EtestingStatus) {
+    setBusy(true); setErr(null);
+    try {
+      await patchJSON(`/api/etesting/bookings/${code}`, { status });
+      notifyAll();
+    } catch {
+      setErr(t("exams.saveFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeBooking(code: string) {
+    setBusy(true); setErr(null);
+    try {
+      await deleteJSON(`/api/etesting/bookings/${code}`);
+      notifyAll();
+    } catch {
+      setErr(t("exams.saveFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="space-y-2 pt-1">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>{t("et.title")}</h2>
+          <InfoTip label={t("et.infoAria")} align="left">
+            <p>{t("et.infoBody")}</p>
+            <p className="mt-2">
+              <RuLink href={RU_LINKS.ETESTING_OFFICE}>{t("link.etInfo")}</RuLink>
+            </p>
+          </InfoTip>
+        </div>
+        {eligible.length > 0 && (
+          <button
+            type="button"
+            onClick={openAdd}
+            className="rounded-lg border px-3 min-h-10 text-xs font-medium"
+            style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+          >
+            {formOpen && !editingCode ? t("et.closeForm") : t("et.addBooking")}
+          </button>
+        )}
+      </div>
+      <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+        {bookings.length === 0 ? t("et.eligibleHint", { n: eligible.length }) : t("et.subtitle")}
+      </p>
+
+      {err && !formOpen && <p className="text-xs" style={{ color: "var(--danger)" }}>{err}</p>}
+
+      {formOpen && (
+        <Card>
+          <form onSubmit={saveBooking} className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {t("et.course")}
+                <select
+                  required
+                  disabled={!!editingCode}
+                  value={courseCode}
+                  onChange={(e) => setCourseCode(e.target.value)}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10 disabled:opacity-70"
+                  style={fieldStyle}
+                >
+                  <option value="">{t("et.chooseCourse")}</option>
+                  {(editingCode ? eligible : (unbookedEligible.length ? unbookedEligible : eligible)).map((c) => (
+                    <option key={c.course_code} value={c.course_code}>
+                      {c.course_code} — {lang === "en" && c.name_en ? c.name_en : c.name_th}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {t("et.centre")}
+                <select
+                  value={centre}
+                  onChange={(e) => {
+                    setCentre(e.target.value as "central" | "regional");
+                    setDate("");
+                    setPeriod(0);
+                  }}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10"
+                  style={fieldStyle}
+                >
+                  <option value="central">{t("et.central")}</option>
+                  <option value="regional">{t("et.regional")}</option>
+                </select>
+              </label>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {t("et.day")}
+                <select
+                  required
+                  value={date}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+                    setDate(nextDate);
+                    if (period === 4 && nextDate && !isWeekendIso(nextDate)) setPeriod(0);
+                  }}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10"
+                  style={fieldStyle}
+                >
+                  <option value="">{t("et.chooseDay")}</option>
+                  {days.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
+                </select>
+              </label>
+              <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {t("et.period")}
+                <select
+                  required
+                  disabled={!date}
+                  value={period}
+                  onChange={(e) => setPeriod(Number(e.target.value))}
+                  className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10 disabled:opacity-50"
+                  style={fieldStyle}
+                >
+                  <option value={0}>{t("et.choosePeriod")}</option>
+                  {periods.map((p) => (
+                    <option key={p} value={p}>
+                      {p} · {timeRange(etData.periods[String(p)][0], etData.periods[String(p)][1])}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="block text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {t("et.location")}
+              <input
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                maxLength={120}
+                placeholder={etData.centres[centre] ?? t("et.locationPlaceholder")}
+                className="mt-1 w-full rounded-lg border px-2.5 text-sm min-h-10"
+                style={fieldStyle}
+              />
+            </label>
+            {err && <p role="alert" className="text-xs" style={{ color: "var(--danger)" }}>{err}</p>}
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                disabled={busy || !courseCode || !date || !period}
+                className="px-4 rounded-lg text-sm font-medium min-h-10 disabled:opacity-50"
+                style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+              >
+                {t("et.save")}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setFormOpen(false); setEditingCode(null); setErr(null); }}
+                className="px-3 text-sm min-h-10"
+                style={{ color: "var(--text-tertiary)" }}
+              >
+                {t("et.cancel")}
+              </button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {bookings.length > 0 && (
+        <ul className="wide-grid space-y-2">
+          {bookings.map((b) => {
+            const c = eligibleMap.get(b.course_code);
+            const m = mine.get(b.course_code);
+            const times = etData.periods[String(b.period)];
+            const dLeft = daysUntil(today, b.date);
+            const defaultVenue = etData.centres[b.centre];
+            const venueText = b.location
+              ? `${centreLabel(b.centre)} · ${b.location}`
+              : (defaultVenue || centreLabel(b.centre));
+            const badgeText = b.status === "PASSED"
+              ? t("et.statusPassed")
+              : b.status === "FAILED"
+                ? t("et.statusFailed")
+                : `${t("et.statusPending")}${dLeft >= 0 ? ` · ${dLeft === 0 ? t("today.examToday") : t("today.daysLeft", { n: dLeft })}` : ""}`;
+            return (
+              <Card key={b.course_code}>
+                <div className="flex justify-between items-start gap-2">
+                  <div>
+                    <CourseTitle
+                      code={b.course_code}
+                      name_th={c?.name_th ?? m?.name_th ?? b.course_code}
+                      name_en={c?.name_en ?? m?.name_en ?? null}
+                      className="font-medium text-sm"
+                      kind="etbooked"
+                    />
+                    <div className="text-xs mt-0.5" style={{ color: "var(--text-primary)" }}>
+                      {dayLabel(b.date)} · {t("et.period")} {b.period} ({times ? timeRange(times[0], times[1]) : ""})
+                    </div>
+                    <div className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>
+                      {venueText}
+                      {c?.has_essay ? ` · ${t("et.essay")}` : ""}
+                    </div>
+                    {b.status === "PENDING" && m?.final && (
+                      <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                        {t("et.backup", { date: formatDate(m.final.date, lang) })}
+                      </div>
+                    )}
+                    {b.status === "FAILED" && m?.final && (
+                      <div className="text-xs mt-0.5 font-medium" style={{ color: "var(--amber-text)" }}>
+                        {t("exams.etFailedBanner")} ({formatDate(m.final.date, lang)})
+                      </div>
+                    )}
+                  </div>
+                  <span
+                    className="text-xs font-semibold px-2 py-1 rounded-lg whitespace-nowrap"
+                    style={{
+                      backgroundColor: b.status === "PASSED" ? "var(--success-bg)" : b.status === "FAILED" ? "var(--danger-bg)" : "rgba(217,119,6,0.12)",
+                      color: b.status === "PASSED" ? "var(--success)" : b.status === "FAILED" ? "var(--danger)" : "var(--amber-text)",
+                    }}
+                  >
+                    {badgeText}
+                  </span>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                  <button type="button" disabled={busy} onClick={() => openEdit(b)} className="tap-area" style={{ color: "var(--accent-text)" }}>
+                    {t("et.edit")}
+                  </button>
+                  {b.status !== "PASSED" && (
+                    <button type="button" disabled={busy} onClick={() => void updateStatus(b.course_code, "PASSED")} className="tap-area font-medium" style={{ color: "var(--success)" }}>
+                      {t("et.markPassed")}
+                    </button>
+                  )}
+                  {b.status !== "FAILED" && (
+                    <button type="button" disabled={busy} onClick={() => void updateStatus(b.course_code, "FAILED")} className="tap-area" style={{ color: "var(--danger)" }}>
+                      {t("et.markFailed")}
+                    </button>
+                  )}
+                  {b.status !== "PENDING" && (
+                    <button type="button" disabled={busy} onClick={() => void updateStatus(b.course_code, "PENDING")} className="tap-area" style={{ color: "var(--text-secondary)" }}>
+                      {t("et.markPending")}
+                    </button>
+                  )}
+                  <button type="button" disabled={busy} onClick={() => void removeBooking(b.course_code)} className="tap-area ml-auto" style={{ color: "var(--text-tertiary)" }}>
+                    {t("et.remove")}
+                  </button>
+                </div>
+              </Card>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 /**
  * Her room and seat for an exam, copied from her exam timetable in e-Service (published about a
@@ -453,6 +805,7 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
 export default function Exams() {
   const { t, lang } = useT();
   const [data, setData] = useState<ExamsData | null>(null);
+  const [etData, setEtData] = useState<EtestingBookingsData | null>(null);
   const [error, setError] = useState(false);
 
   const [attempt, setAttempt] = useState(0);
@@ -461,6 +814,7 @@ export default function Exams() {
   useEffect(() => {
     setError(false);
     getJSON<ExamsData>("/api/exams").then(setData).catch(() => setError(true));
+    getJSON<EtestingBookingsData>("/api/etesting/bookings").then(setEtData).catch(() => setEtData(null));
   }, [attempt]);
 
   if (error) return <ErrorBox onRetry={() => setAttempt((n) => n + 1)} />;
@@ -502,45 +856,70 @@ export default function Exams() {
         </div>
       )}
 
+      <EtestingSection
+        etData={etData}
+        mine={mine}
+        today={data.today}
+        defaultCampus={data.campus === "regional" ? "regional" : "central"}
+        onChanged={() => setAttempt((n) => n + 1)}
+      />
+
       {data.chosen === false || (data.exams.length === 0 && ((data.facultyArranged?.length ?? 0) > 0 || unconfirmed.length > 0)) ? null : data.exams.length === 0 ? (
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("exams.empty")}</p>
       ) : (
-        <ul className="wide-grid space-y-2">
-          {data.exams.map((e, i) => (
-            <Card key={`${e.course_code}-${i}`}>
-              <div className="flex justify-between items-start">
-                <div>
-                  <CourseTitle
-                    code={e.course_code}
-                    name_th={e.name_th}
-                    name_en={e.name_en}
-                    className="font-medium text-sm"
-                    kind="exam"
-                  />
-                  <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
-                    {formatDate(e.date, lang)}
-                    {e.slot ? ` · ${t("exams.slot", { slot: e.slot })}` : ""}
-                    {e.start && e.end ? ` · ${timeRange(e.start.slice(11, 16), e.end.slice(11, 16))}` : ""}
+        <section className="space-y-2 pt-1">
+          <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>{t("exams.finalsTitle")}</h2>
+          <ul className="wide-grid space-y-2">
+            {data.exams.map((e, i) => {
+              const b = mine.get(e.course_code)?.booking ?? null;
+              const etPassed = b?.status === "PASSED";
+              const etFailed = b?.status === "FAILED";
+              return (
+                <Card key={`${e.course_code}-${i}`} className={etPassed ? "opacity-70" : undefined}>
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <CourseTitle
+                        code={e.course_code}
+                        name_th={e.name_th}
+                        name_en={e.name_en}
+                        className={`font-medium text-sm${etPassed ? " line-through" : ""}`}
+                        kind="exam"
+                      />
+                      <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                        {formatDate(e.date, lang)}
+                        {e.slot ? ` · ${t("exams.slot", { slot: e.slot })}` : ""}
+                        {e.start && e.end ? ` · ${timeRange(e.start.slice(11, 16), e.end.slice(11, 16))}` : ""}
+                      </div>
+                    </div>
+                    {etPassed ? (
+                      <span className="text-xs font-semibold px-2 py-1 rounded-lg whitespace-nowrap" style={{ backgroundColor: "var(--success-bg)", color: "var(--success)" }}>
+                        {t("et.statusPassed")}
+                      </span>
+                    ) : (
+                      <span className="text-sm font-semibold whitespace-nowrap" style={{ color: "var(--accent-text)" }}>
+                        {e.daysLeft === 0 ? t("today.examToday") : t("today.daysLeft", { n: e.daysLeft })}
+                      </span>
+                    )}
                   </div>
-                </div>
-                <span className="text-sm font-semibold whitespace-nowrap" style={{ color: "var(--accent-text)" }}>
-                  {e.daysLeft === 0 ? t("today.examToday") : t("today.daysLeft", { n: e.daysLeft })}
-                </span>
-              </div>
-              {/* A booked e-Test comes first: pass it and this final is not needed. */}
-              {mine.get(e.course_code)?.booking && (() => {
-                const b = mine.get(e.course_code)!.booking!;
-                return (
-                  <p className="text-xs mt-1" style={{ color: "var(--mark-exam)" }}>
-                    {t("exams.booked", { date: formatDate(b.date, lang), n: b.period, time: timeRange(b.start, b.end) })}
-                  </p>
-                );
-              })()}
-              {mine.get(e.course_code) && <SeatLine exam={mine.get(e.course_code)!} date={e.date} today={data.today} onSaved={(all) => saved(all)} />}
-              <SwitchToRetakeAction courseCode={e.course_code} hasPendingRetake={pendingRetakeCodes.has(e.course_code)} onSwitched={() => setAttempt((n) => n + 1)} />
-            </Card>
-          ))}
-        </ul>
+                  {etPassed && (
+                    <p className="text-xs mt-1" style={{ color: "var(--success)" }}>{t("exams.etPassedBanner")}</p>
+                  )}
+                  {etFailed && (
+                    <p className="text-xs mt-1 font-medium" style={{ color: "var(--amber-text)" }}>{t("exams.etFailedBanner")}</p>
+                  )}
+                  {b && !etPassed && !etFailed && (
+                    <p className="text-xs mt-1" style={{ color: "var(--mark-exam)" }}>
+                      {t("exams.booked", { date: formatDate(b.date, lang), n: b.period, time: timeRange(b.start, b.end) })}
+                      {b.location ? ` · ${b.location}` : ""}
+                    </p>
+                  )}
+                  {!etPassed && mine.get(e.course_code) && <SeatLine exam={mine.get(e.course_code)!} date={e.date} today={data.today} onSaved={(all) => saved(all)} />}
+                  {!etPassed && <SwitchToRetakeAction courseCode={e.course_code} hasPendingRetake={pendingRetakeCodes.has(e.course_code)} onSwitched={() => setAttempt((n) => n + 1)} />}
+                </Card>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       {unconfirmed.length > 0 && <section className="space-y-2">

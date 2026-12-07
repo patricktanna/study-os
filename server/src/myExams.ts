@@ -13,7 +13,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { bangkokToday, currentTermId, termCourses } from "./api.js";
-import { ETESTING_PERIODS } from "./etestingBookings.js";
+import { ETESTING_PERIODS, type EtestingStatus } from "./etestingBookings.js";
 import { campusOf, offeringTable } from "./curriculum/service.js";
 import { courseExams } from "./termExams.js";
 
@@ -28,7 +28,7 @@ export type MyExam = {
   facultySet: boolean;
   /** The date she entered for a faculty-arranged exam. */
   own: { date: string; start: string | null; end: string | null } | null;
-  booking: { date: string; period: number; centre: string; start: string; end: string } | null;
+  booking: { date: string; period: number; centre: string; start: string; end: string; location: string | null; status: EtestingStatus } | null;
   seat: string | null;
   /** The next exam to prepare for (date today or later), or null when none is ahead. */
   next: { date: string; kind: ExamKind; start: string | null; end: string | null } | null;
@@ -55,7 +55,7 @@ export function myExams(db: DB, userId: string, termId = currentTermId(db), toda
   }
   const facultySet = new Set((db.prepare(`SELECT course_code FROM ${offeringTable(campus)} WHERE term_id = ? AND exam_date IS NULL AND exam_note IS NOT NULL AND course_code IN (${q})`).all(termId, ...codes) as { course_code: string }[]).map((r) => r.course_code));
   const mine = new Map((db.prepare("SELECT course_code, exam_date, start_time, end_time, seat FROM my_exams WHERE user_id = ? AND term_id = ?").all(userId, termId) as { course_code: string; exam_date: string | null; start_time: string | null; end_time: string | null; seat: string | null }[]).map((r) => [r.course_code, r]));
-  const bookings = new Map((db.prepare("SELECT course_code, date, period, centre FROM etesting_bookings WHERE user_id = ? AND term_id = ?").all(userId, termId) as { course_code: string; date: string; period: 1 | 2 | 3 | 4; centre: string }[]).map((r) => [r.course_code, r]));
+  const bookings = new Map((db.prepare("SELECT course_code, date, period, centre, location, status FROM etesting_bookings WHERE user_id = ? AND term_id = ?").all(userId, termId) as { course_code: string; date: string; period: 1 | 2 | 3 | 4; centre: string; location: string | null; status: EtestingStatus }[]).map((r) => [r.course_code, r]));
 
   return codes.map((code) => {
     const final = finals.get(code) ?? null;
@@ -63,12 +63,26 @@ export function myExams(db: DB, userId: string, termId = currentTermId(db), toda
     // A date she entered counts only where the registrar gives none.
     const own = m?.exam_date && !final ? { date: m.exam_date, start: m.start_time, end: m.end_time } : null;
     const b = bookings.get(code);
-    const booking = b ? { date: b.date, period: b.period, centre: b.centre, start: ETESTING_PERIODS[b.period][0], end: ETESTING_PERIODS[b.period][1] } : null;
-    const ahead = [
-      booking && { date: booking.date, kind: "etesting" as const, start: booking.start, end: booking.end },
-      final && { date: final.date, kind: "final" as const, start: final.start, end: final.end },
-      own && { date: own.date, kind: "own" as const, start: own.start, end: own.end },
-    ].filter((x): x is NonNullable<typeof x> => !!x && x.date >= today).sort((a, b2) => a.date.localeCompare(b2.date));
+    const booking = b ? {
+      date: b.date,
+      period: b.period,
+      centre: b.centre,
+      start: ETESTING_PERIODS[b.period][0],
+      end: ETESTING_PERIODS[b.period][1],
+      location: b.location ?? null,
+      status: b.status ?? "PENDING",
+    } : null;
+    // Per RU e-Testing rules:
+    // - PASSED: exempt from the regular final (no further exam to prepare for).
+    // - FAILED: e-Testing did not pass, so the regular final exam is next as normal.
+    // - PENDING: prepare for the earliest upcoming exam (e-Testing first, then regular final).
+    const ahead = booking?.status === "PASSED"
+      ? []
+      : [
+          booking && booking.status === "PENDING" ? { date: booking.date, kind: "etesting" as const, start: booking.start, end: booking.end } : null,
+          final ? { date: final.date, kind: "final" as const, start: final.start, end: final.end } : null,
+          own ? { date: own.date, kind: "own" as const, start: own.start, end: own.end } : null,
+        ].filter((x): x is NonNullable<typeof x> => !!x && x.date >= today).sort((a, b2) => a.date.localeCompare(b2.date));
     const n = names.get(code);
     return {
       course_code: code, name_th: n?.name_th ?? code, name_en: n?.name_en ?? null,

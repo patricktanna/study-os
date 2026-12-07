@@ -123,7 +123,7 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
   const exams = courseExams(db, term, codes);
   const mine = new Map(myExams(db, userId, term).map((m) => [m.course_code, m]));
   for (const m of mine.values()) {
-    if (!m.own) continue;
+    if (!m.own || m.booking?.status === "PASSED") continue;
     const timed = m.own.start && m.own.end;
     event(`own-${termId}-${m.course_code}`, [
       ...(timed
@@ -149,6 +149,7 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
     ]);
   }
   for (const code of codes) {
+    if (mine.get(code)?.booking?.status === "PASSED") continue;
     const e = exams[code];
     if (!e?.exam_date || !e.exam_slot) continue;
     const p = EXAM_PERIODS[e.exam_slot];
@@ -174,17 +175,19 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
     }
     // Her own e-Testing bookings, for courses she is still registered in.
     const booked = db.prepare(
-      `SELECT b.course_code, b.date, b.period, b.centre FROM etesting_bookings b
+      `SELECT b.course_code, b.date, b.period, b.centre, b.location FROM etesting_bookings b
        JOIN plan_items pi ON pi.user_id = b.user_id AND pi.term_id = b.term_id AND pi.course_code = b.course_code
        WHERE b.user_id = ? AND b.term_id = ?`,
-    ).all(userId, term) as { course_code: string; date: string; period: 1 | 2 | 3 | 4; centre: string }[];
+    ).all(userId, term) as { course_code: string; date: string; period: 1 | 2 | 3 | 4; centre: string; location: string | null }[];
     for (const b of booked) {
       const [from, to] = ETESTING_PERIODS[b.period];
+      const baseCentre = b.centre === "central" ? w.huamak : w.regional;
+      const loc = b.location ? `${baseCentre} · ${b.location}` : baseCentre;
       event(`etesting-${termId}-${b.course_code}`, [
         `DTSTART;TZID=Asia/Bangkok:${ymd(b.date)}T${hms(from)}`,
         `DTEND;TZID=Asia/Bangkok:${ymd(b.date)}T${hms(to)}`,
         `SUMMARY:${esc(`${w.etBooked} ${title(b.course_code)} (${w.etPeriod} ${b.period})`)}`,
-        `LOCATION:${esc(b.centre === "central" ? w.huamak : w.regional)}`,
+        `LOCATION:${esc(loc)}`,
       ]);
     }
   }
