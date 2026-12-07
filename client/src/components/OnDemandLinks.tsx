@@ -3,6 +3,7 @@ import { getJSON } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { onDemandNotice, onDemandUpdatedDate, type OnDemandCourse } from "../onDemand.ts";
 import Icon from "./Icon.tsx";
+import { InfoTip } from "./ui.tsx";
 
 /** Direct university links only: opening one never imports a recording or transcript. */
 export function OnDemandLinks({ code, data, refreshFailed = false }: { code: string; data?: OnDemandCourse | null; refreshFailed?: boolean }) {
@@ -58,9 +59,14 @@ export function OnDemandLinks({ code, data, refreshFailed = false }: { code: str
     )}
     {otherLinks.length > 0 && (
       <div className="space-y-1.5 pt-1">
-        <p className="text-[11px] font-medium" style={{ color: "var(--text-tertiary)" }}>
-          {t(campus === "regional" ? "onDemand.otherGroupCentral" : "onDemand.otherGroupRegional")}
-        </p>
+        <div className="flex items-center gap-1.5">
+          <p className="text-[11px] font-medium" style={{ color: "var(--text-tertiary)" }}>
+            {t(campus === "regional" ? "onDemand.otherGroupCentral" : "onDemand.otherGroupRegional")}
+          </p>
+          <InfoTip label={t("onDemand.otherInfoAria")} align="left">
+            {t(campus === "regional" ? "onDemand.otherInfoCentral" : "onDemand.otherInfoRegional")}
+          </InfoTip>
+        </div>
         {renderList(otherLinks)}
       </div>
     )}

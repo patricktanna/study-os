@@ -84,4 +84,25 @@ describe('RU On Demand availability messages', () => {
     expect(html).toContain('Search this course on RU On Demand');
     expect(html).not.toContain('Not yet uploaded');
   });
+  it('labels supplemental regional videos clearly for central students with an unobtrusive info toggle', async () => {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { OnDemandLinks } = await import(new URL('../../client/src/components/OnDemandLinks.tsx', import.meta.url).href);
+    vi.stubGlobal('localStorage', { getItem: () => 'th' });
+    const centralData = {
+      ...base,
+      code: 'LAW1102',
+      campus: 'central',
+      status: 'current',
+      links: [
+        { ...link, offeringId: 'c1', url: 'https://ondemand.ru.ac.th/course/c1/', campus: 'central', briefing: false, lectureCount: 3, label: 'LAW1002_LAW1102_S1' },
+        { ...link, offeringId: 'r1', url: 'https://ondemand.ru.ac.th/course/r1/', campus: 'regional', briefing: false, lectureCount: 12, label: 'LAW1102_LAW1002' },
+      ],
+    };
+    const html = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(OnDemandLinks, { code: 'LAW1102', data: centralData })));
+    expect(html).toContain('คลิปส่วนภูมิภาค (ดูเสริมเพิ่มเติมได้)');
+    expect(html).toContain('คำอธิบายคลิปเสริมจากอีกวิทยาเขต');
+    expect(html.indexOf('LAW1002_LAW1102_S1')).toBeLessThan(html.indexOf('LAW1102_LAW1002'));
+  });
 });
