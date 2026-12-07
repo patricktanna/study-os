@@ -471,10 +471,11 @@ export function createApiRouter(db: DB): Router {
         class_status: campus === "regional" && status !== "verified" ? "unverified" : o.classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
       })), windows: termExamWindows(db, term, campus) });
     }
-    const mine = programFilter(db, userId, "c.code");
     const options = db
       .prepare(
-        `SELECT c.code, c.name_th, c.name_en, c.credits, COALESCE(pc.category, c.category) AS category,
+        `SELECT c.code, c.name_th, c.name_en, c.credits,
+                COALESCE(pc.category, 'OTHER') AS category,
+                CASE WHEN pc.course_code IS NULL THEN 1 ELSE 0 END AS outside_program,
                 (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
                    FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = @term) AS classes,
                 (SELECT o.notes FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term) AS note,
@@ -485,14 +486,13 @@ export function createApiRouter(db: DB): Router {
          WHERE (EXISTS (SELECT 1 FROM term_offerings o WHERE o.course_code = c.code AND o.term_id = @term)
              OR EXISTS (SELECT 1 FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = @term)
              OR EXISTS (SELECT 1 FROM exams e WHERE e.course_code = c.code AND e.term_id = @term))
-           ${mine.sql.replace("?", "@program")}
          ORDER BY c.code`,
       )
-      .all({ term, user: userId, program: mine.params[0] ?? null }) as { code: string; classes: string | null; offering_sessions: string | null }[];
+      .all({ term, user: userId }) as { code: string; classes: string | null; offering_sessions: string | null; outside_program: number }[];
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
-    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, ...o }) => ({ ...o, ...exams[o.code], class_status: o.classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) })), windows: termExamWindows(db, term, campus) });
+    res.json({ term, creditLimit, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, outside_program, ...o }) => ({ ...o, ...exams[o.code], ...(outside_program ? { degree_eligibility: 'unverified' as const } : {}), class_status: o.classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) })), windows: termExamWindows(db, term, campus) });
   });
 
   // Replace the student's courses for the current term. Placeholders in the plan are kept.

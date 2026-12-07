@@ -311,4 +311,21 @@ describe("launch support open items (7 Dec 2026)", () => {
     expect(costReg.body.pending_retakes).toBe(1);
     expect(costReg.body.semester).toMatchObject({ retake_courses: 1, retake_credits: 3, retake_fee: 135 });
   });
+
+  it("lets legacy BBA students find and select offered Central RU courses outside program_courses (e.g. ACC1101 & ANT3057)", async () => {
+    const bbaUser = newUser("bus-mkt", "69");
+    const picker = await req(bbaUser, "/term-courses");
+    expect(picker.status).toBe(200);
+    const acc = (picker.body.options as any[]).find((o) => o.code === "ACC1101");
+    const ant = (picker.body.options as any[]).find((o) => o.code === "ANT3057");
+    expect(acc).toMatchObject({ code: "ACC1101", category: "OTHER", exam_date: "2027-03-15", exam_slot: "A" });
+    expect(ant).toMatchObject({ code: "ANT3057", category: "OTHER", exam_date: "2027-03-20", exam_slot: "A" });
+    // Major courses still keep their original categories
+    const mkt = (picker.body.options as any[]).find((o) => o.code === "MKT2101");
+    expect(mkt?.category).not.toBe("OTHER");
+    // Student can save ACC1101 & ANT3057 as actual current-term courses
+    const saved = await req(bbaUser, "/term-courses", "PUT", { codes: ["ACC1101", "ANT3057"] });
+    expect(saved.status).toBe(200);
+    expect(saved.body.chosen).toEqual(["ACC1101", "ANT3057"]);
+  });
 });
