@@ -315,7 +315,7 @@ describe("the deletions journal (the scrambled account ids kept 15 days)", () =>
       expect(readFileSync(journal, "utf8")).toBe(trimmed);
       expect(dbTime(db)).toBe(now.toISOString());
     }
-  });
+  }, 20_000); // This matrix creates many fully migrated databases; allow for concurrent planner audits.
 
   it("measures from the time the journal job runs, not when the run began (a run can take minutes)", async () => {
     const dir = mkdtempSync(join(tmpdir(), "retention-journal-late-"));
