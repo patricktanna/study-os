@@ -28,15 +28,18 @@ describe("automatic pre-2565 GE and legacy BBA major-elective recognition", () =
     "MTH1003", "POL1101", "PSY1001", "RAM1000", "SOC1003", "THA1003",
   ];
 
-  it("allocates pre-2565 GE and INB electives automatically for a 2564 bus-ib student without redundant RAM11xx suggestions", () => {
-    const userId = makeStudent("ib64@example.test", "bus-ib", "2564", [...oldGe, "INB3108", "INB3114"]);
+  it("allocates pre-2565 GE, INB major required, and INB electives automatically for a 2564 bus-ib student without redundant RAM11xx suggestions", () => {
+    const userId = makeStudent("ib64@example.test", "bus-ib", "2564", [...oldGe, "INB3108", "INB3114", "INB4110", "INB4116"]);
     const res = trailPayload(db, userId);
     expect(res.available).toBe(true);
     if (!res.available) return;
     const geCat = res.categories.find((c) => c.category === "GE")!;
+    const reqCat = res.categories.find((c) => c.category === "MAJOR_REQ")!;
     const elecCat = res.categories.find((c) => c.category === "MAJOR_ELEC")!;
     expect(geCat.passed).toBe(33);
     expect(geCat.required).toBe(33);
+    expect(reqCat.passed).toBe(6);
+    expect(reqCat.required).toBe(39);
     expect(elecCat.passed).toBe(6);
     expect(elecCat.required).toBe(12);
     // No redundant RAM11xx GE courses planned once 33/33 GE is fulfilled

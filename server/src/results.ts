@@ -8,9 +8,10 @@
  * grades page, the "courses passed" list and the new-term question always agree.
  */
 import type { DB } from "./db.js";
-import { creditExemptionsByCategory, curriculumState, courseOverridesForUser } from "./curriculum/service.js";
+import { creditExemptionsByCategory, curriculumState, courseOverridesForUser, profileEntryYear } from "./curriculum/service.js";
 import { allocate } from "./curriculum/requirements.js";
 import { termIndex } from "./trail.js";
+import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
 
 export type ResultStatus = "PASSED" | "FAILED";
 export type CourseResult = { course_code: string; term_id: string | null; status: ResultStatus; grade: string | null; credits: number };
@@ -147,14 +148,26 @@ export function passedCreditsByCategory(db: DB, userId: string): Record<string, 
     for (const group of progress.groups) categories[group.category] = (categories[group.category] ?? 0) + group.earned;
     return categories;
   }
-  const programId = (db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null } | undefined)?.program_id ?? null;
+  const profile = db.prepare("SELECT program_id, entry_year FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null; entry_year: string | null } | undefined;
+  const programId = profile?.program_id ?? null;
+  const entryYear = profile ? profileEntryYear({ entry_year: profile.entry_year }) : null;
   const categoryOf = db.prepare("SELECT category FROM program_courses WHERE program_id = ? AND course_code = ?");
+  const majorPrefixes = programId && entryYear !== null && entryYear <= 2564
+    ? new Set(
+        (db.prepare("SELECT course_code FROM program_courses WHERE program_id = ? AND category IN ('MAJOR_REQ', 'MAJOR_ELEC')").all(programId) as { course_code: string }[])
+          .map((row) => row.course_code.slice(0, 3)),
+      )
+    : new Set<string>();
   const out: Record<string, number> = {};
   const seen = new Set<string>();
   for (const r of courseResults(db, userId)) {
     if (r.status !== "PASSED" || seen.has(r.course_code)) continue;
     seen.add(r.course_code);
-    const category = (categoryOf.get(programId, r.course_code) as { category: string } | undefined)?.category ?? "FREE";
+    const direct = (categoryOf.get(programId, r.course_code) as { category: string } | undefined)?.category;
+    const legacy = !direct && programId && entryYear !== null && entryYear <= 2564
+      ? classifyPre2565LegacyCourse(programId, r.course_code, majorPrefixes)
+      : null;
+    const category = direct ?? legacy ?? "FREE";
     out[category] = (out[category] ?? 0) + r.credits;
   }
   for (const [category, credits] of Object.entries(creditExemptionsByCategory(db, userId))) {

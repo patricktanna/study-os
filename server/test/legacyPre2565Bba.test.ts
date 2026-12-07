@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { openDb, type DB } from "../src/db.js";
 import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
-import { setPassedList } from "../src/results.js";
+import { passedCreditsByCategory, setPassedList } from "../src/results.js";
 import { trailPayload } from "../src/trailRoutes.js";
 import type { Trail } from "../src/trail.js";
 
@@ -26,10 +26,11 @@ function setupStudent(email: string, programId: string, entryYear: string) {
 }
 
 describe("pre-2565 BBA (entry year 2562-2564) credit split and legacy course mapping", () => {
-  it("recognizes 33 GE + 12 MAJOR_ELEC for 2564 bus-ib and allocates all 39 credits with zero excess", () => {
+  it("recognizes official 2564 bus-ib structure (33 GE, 42 CORE incl. ACC1101/ACC1102/BUS2101, 39 MAJOR_REQ incl. INB3108/INB3114, 12 MAJOR_ELEC)", () => {
     const userId = setupStudent("nan-64@example.test", "bus-ib", "64");
     const nanPassed = [
-      "ENG1001", "ENG1002", "HIS1001", "HPR1001", "INB3108", "INB3114",
+      "ENG1001", "ENG1002", "HIS1001", "HPR1001", "INB3108", "INB3114", "INB4110",
+      "ACC1101", "ACC1102", "BUS2101",
       "INT1004", "LIS1001", "MTH1003", "POL1101", "PSY1001", "RAM1000", "SOC1003", "THA1003",
     ];
     setPassedList(db, userId, nanPassed);
@@ -38,17 +39,32 @@ describe("pre-2565 BBA (entry year 2562-2564) credit split and legacy course map
     expect(payload.available).toBe(true);
     const trail = payload.trail as Trail;
     expect(trail.credits.total).toBe(132);
-    expect(trail.credits.done).toBe(39);
+    expect(trail.credits.done).toBe(51);
     expect(trail.creditAllocation.passed.excess).toBe(0);
     expect(trail.creditAllocation.byCategory.GE.passed).toBe(33);
-    expect(trail.creditAllocation.byCategory.MAJOR_ELEC.passed).toBe(6);
+    expect(trail.creditAllocation.byCategory.CORE.passed).toBe(9);
+    expect(trail.creditAllocation.byCategory.MAJOR_REQ.passed).toBe(6);
+    expect(trail.creditAllocation.byCategory.MAJOR_ELEC.passed).toBe(3);
     expect(payload.categories).toEqual([
       { category: "GE", required: 33, passed: 33 },
-      { category: "CORE", required: 42, passed: 0 },
-      { category: "MAJOR_REQ", required: 39, passed: 0 },
-      { category: "MAJOR_ELEC", required: 12, passed: 6 },
+      { category: "CORE", required: 42, passed: 9 },
+      { category: "MAJOR_REQ", required: 39, passed: 6 },
+      { category: "MAJOR_ELEC", required: 12, passed: 3 },
       { category: "FREE", required: 6, passed: 0 },
     ]);
+    // Grades / progress summary agrees with Trail on pre-2565 categories
+    expect(passedCreditsByCategory(db, userId)).toEqual({
+      GE: 33,
+      CORE: 9,
+      MAJOR_REQ: 6,
+      MAJOR_ELEC: 3,
+    });
+    // Superseded 2565+ codes are not recommended for 2564 cohort
+    const plannedCodes = new Set(trail.terms.flatMap((t) => t.items.map((i) => i.code)));
+    expect(plannedCodes.has("ACC1103")).toBe(false);
+    expect(plannedCodes.has("ACC1104")).toBe(false);
+    expect(plannedCodes.has("DBC2101")).toBe(false);
+    expect(plannedCodes.has("INB3116")).toBe(false);
   });
 
   it("keeps 2565+ BBA cohorts at 30 GE + 15 MAJOR_ELEC", () => {

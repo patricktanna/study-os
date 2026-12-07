@@ -69,11 +69,50 @@ export const PRE_2565_RU_GE_CODES: ReadonlySet<string> = new Set([
   "SCI1003", "BIO1001", "CMS1003", "PHY1001", "AGR1003", "ENV1003", "HED1101", "COS1101",
 ]);
 
-/** Pre-2565 BBA core courses superseded by newer codes in 2565+. */
+/** Pre-2565 BBA core courses superseded by newer codes in 2565+ (e.g. ACC1103/ACC1104/DBC2101). */
 export const LEGACY_BBA_CORE_CODES: ReadonlySet<string> = new Set([
+  "ACC1101",
+  "ACC1102",
   "BUS2101",
   "MTH1103",
 ]);
+
+/**
+ * Verified pre-2565 compulsory major courses (MAJOR_REQ) that were retired or replaced
+ * in the 2565 revision (RU 2564 Admission Handbook pp. 105–106 for bus-ib).
+ */
+export const LEGACY_BBA_MAJOR_REQ_CODES: Readonly<Record<string, ReadonlySet<string>>> = {
+  "bus-ib": new Set(["INB3102", "INB3108", "INB3110", "INB3114"]),
+};
+
+/**
+ * Verified 2565+ replacement codes superseded by the 2560–2564 curriculum for pre-2565 BBA cohorts,
+ * together with the corresponding pre-2565 courses to substitute into the degree list.
+ */
+export const LEGACY_BBA_PRE2565_SUBSTITUTIONS: Readonly<
+  Record<
+    string,
+    {
+      drop2565: readonly string[];
+      addPre2565: ReadonlyArray<{ code: string; category: Exclude<Category, "FREE"> }>;
+    }
+  >
+> = {
+  "bus-ib": {
+    drop2565: ["ACC1103", "ACC1104", "DBC2101", "INB3116", "INB3117", "INB3118", "INB3119"],
+    addPre2565: [
+      { code: "ACC1101", category: "CORE" },
+      { code: "ACC1102", category: "CORE" },
+      { code: "BUS2101", category: "CORE" },
+      { code: "INB3102", category: "MAJOR_REQ" },
+      { code: "INB3108", category: "MAJOR_REQ" },
+      { code: "INB3110", category: "MAJOR_REQ" },
+      { code: "INB3114", category: "MAJOR_REQ" },
+      { code: "INB4110", category: "MAJOR_ELEC" },
+      { code: "INB4116", category: "MAJOR_ELEC" },
+    ],
+  },
+};
 
 /** Additional pre-2565 department prefixes per legacy BBA programme (for renamed prefixes). */
 export const LEGACY_BBA_MAJOR_PREFIXES: Readonly<Record<string, readonly string[]>> = {
@@ -96,6 +135,7 @@ export function classifyPre2565LegacyCourse(
 ): Exclude<Category, "FREE"> | null {
   if (PRE_2565_RU_GE_CODES.has(code)) return "GE";
   if (LEGACY_BBA_CORE_CODES.has(code)) return "CORE";
+  if (LEGACY_BBA_MAJOR_REQ_CODES[programId]?.has(code)) return "MAJOR_REQ";
   const prefix = code.slice(0, 3);
   if (majorPrefixes.has(prefix) || LEGACY_BBA_MAJOR_PREFIXES[programId]?.includes(prefix)) {
     return "MAJOR_ELEC";
