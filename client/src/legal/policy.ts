@@ -54,7 +54,10 @@ export const POLICY_VERSION: string = POLICY_HISTORY[POLICY_HISTORY.length - 1]!
 export const POLICY_SHA256: string = POLICY_HISTORY[POLICY_HISTORY.length - 1]!.sha256;
 
 /** A change announced but not yet in force (banner until `version`), or null. */
-export const UPCOMING_CHANGE: { version: string; announced: string } | null = null;
+export const UPCOMING_CHANGE: { version: string; announced: string } | null = {
+  version: "2026-12-14",
+  announced: "2026-12-07",
+};
 
 /** Where students write about their data, deletion and export (decision 13). */
 export const CONTACT_EMAIL = "hello@termtrail.com";
