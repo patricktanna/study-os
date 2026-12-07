@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { deleteJSON, getJSON, postJSON, type CreditExemptionRecord, type CreditTransfersData } from "../api.ts";
 import { useT } from "../i18n.tsx";
-import { Card } from "./ui.tsx";
+import { Card, InfoTip } from "./ui.tsx";
+import Icon from "./Icon.tsx";
 import { curriculumCategory } from "./CurriculumControls.tsx";
 
 const CATEGORIES: CreditExemptionRecord["category"][] = [
@@ -30,6 +31,7 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
   const [exCredits, setExCredits] = useState("6");
   const [exSource, setExSource] = useState("");
   const [exNote, setExNote] = useState("");
+  const [hintDismissed, setHintDismissed] = useState(false);
 
   const load = () => getJSON<CreditTransfersData>("/api/credit-transfers").then(setData).catch(() => {});
   useEffect(() => { load(); }, []);
@@ -101,17 +103,27 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>
-              {lang === "th" ? "เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา" : "Credit transfers & category exemptions"}
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                {lang === "th" ? "เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา" : "Credit transfers & category exemptions"}
+              </h2>
+              <InfoTip
+                label={lang === "th" ? "วิธีใช้การเทียบโอนและย้ายคณะ" : "About credit transfers and faculty changes"}
+                align="left"
+              >
+                {lang === "th"
+                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น และกรณีย้ายคณะ/เปลี่ยนสาขาภายใน ม.รามฯ — กด \"จัดการ\" แล้วเลือกประเภท \"เทียบโอนภายใน ม.รามฯ\" เพื่อนำวิชาที่สอบผ่านจากคณะเดิมมานับรวมในแผนจบของคณะใหม่ได้เลย"
+                  : "Supports external transfers and internal RU faculty/major changes — tap \"Manage\" and choose \"Internal RU transfer\" to carry passed courses into your new programme."}
+              </InfoTip>
+            </div>
             <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
               {summary && summary.totalCredits > 0
                 ? (lang === "th"
                     ? `เทียบโอนรายวิชา ${summary.transferCount} วิชา (${summary.transferCredits} นก.) · ยกเว้นรายหมวด ${summary.exemptionCredits} นก.`
                     : `${summary.transferCount} transferred courses (${summary.transferCredits} cr.) · ${summary.exemptionCredits} cr. category exemptions`)
                 : (lang === "th"
-                    ? "บันทึกวิชาที่มหาวิทยาลัยอนุมัติเทียบโอน (แยกเทียบโอนต่างสถาบัน/ภายใน และกำหนดการคิด GPA) หรือบันทึกหน่วยกิตที่ได้รับการยกเว้นเป็นรายหมวด"
-                    : "Record approved course transfers (external vs internal, with explicit GPA rules) or block category exemptions (e.g. GE / free electives).")}
+                    ? "บันทึกวิชาเทียบโอนจากสถาบันอื่น ย้ายคณะ/สาขาภายใน ม.รามฯ หรือยกเว้นรายหมวด"
+                    : "Record external transfers, internal RU faculty changes, or category block exemptions.")}
             </p>
           </div>
           <button type="button" disabled={disabled} onClick={() => setOpen((v) => !v)}
@@ -140,6 +152,18 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
                   ? "ไม่มีรหัสวิชา (เช่น \"วิชาเลือกอิสระ 6 หน่วยกิต\" หรือโอนเหมาหมวด)? ให้กรอกในข้อ 2 ด้านล่าง"
                   : "No RU course code (e.g. \"6 cr. Free Electives\" or block transfer)? Enter it in section 2 below."}
               </p>
+              {(data?.transfers.length ?? 0) === 0 && !hintDismissed && (
+                <div className="rounded-lg px-2.5 py-2 text-xs flex items-start justify-between gap-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
+                  <span>
+                    {lang === "th"
+                      ? "ย้ายคณะหรือเปลี่ยนสาขาภายใน ม.รามฯ? เลือกประเภท \"เทียบโอนภายใน ม.รามฯ\" เพื่อนำวิชาและเกรดเดิมมานับรวมในคณะใหม่"
+                      : "Changed faculty or major within RU? Choose \"Internal RU transfer\" to carry prior courses and approved grades."}
+                  </span>
+                  <button type="button" onClick={() => setHintDismissed(true)} aria-label={lang === "th" ? "ซ่อนคำแนะนำ" : "Dismiss hint"} className="shrink-0 opacity-70 hover:opacity-100">
+                    <Icon name="x" size={14} />
+                  </button>
+                </div>
+              )}
               <form onSubmit={addCourseTransfer} className="space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input required value={courseCode} onChange={(e) => setCourseCode(e.target.value)} maxLength={16}
