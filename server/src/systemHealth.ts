@@ -53,6 +53,18 @@ export type HistoryPoint = {
   p95Ms: number;
 };
 
+export type RecentServerError = {
+  ts: string;
+  route: string;
+  status: number;
+  errorCode: string;
+  ms: number;
+};
+
+export type LoggedServerError = {
+  line: string;
+  source: string;
+};
 export type RoutePerfRow = {
   route: string;
   count: number;
@@ -117,6 +129,8 @@ export type SystemHealthSnapshot = {
     p95Ms: number;
     maxMs: number;
     slowestRoutes: RoutePerfRow[];
+    recent5xx: RecentServerError[];
+    logged5xx: LoggedServerError[];
   };
   alerts: {
     active: HealthAlert[];
@@ -259,6 +273,7 @@ export class SystemHealthMonitor {
   };
 
   private readonly reqs: ReqRecord[] = [];
+  private readonly recent5xx: RecentServerError[] = [];
   private readonly history: HistoryPoint[] = [];
   private lastHistoryMinute = -1;
 
@@ -310,16 +325,32 @@ export class SystemHealthMonitor {
         if (req.path.startsWith('/api/owner-stats') || req.path === '/api/health') return;
         const ms = Number(process.hrtime.bigint() - start) / 1e6;
         const route = `${req.method.toUpperCase()} ${normalizeRoute(req)}`;
-        this.recordRequest(route, res.statusCode, ms);
+        const apiErr = res.locals?.__apiError as { code?: string; errName?: string } | undefined;
+        const errCode = typeof apiErr?.code === 'string'
+          ? apiErr.code
+          : typeof res.locals?.healthErrorCode === 'string'
+            ? res.locals.healthErrorCode
+            : undefined;
+        this.recordRequest(route, res.statusCode, ms, Date.now(), errCode);
       });
       next();
     };
   }
 
-  recordRequest(route: string, status: number, ms: number, ts = Date.now()): void {
+  recordRequest(route: string, status: number, ms: number, ts = Date.now(), errorCode?: string): void {
     this.reqs.push({ ts, route, status, ms });
     if (this.reqs.length > MAX_REQ_RECORDS) {
       this.reqs.splice(0, this.reqs.length - MAX_REQ_RECORDS);
+    }
+    if (status >= 500) {
+      this.recent5xx.unshift({
+        ts: new Date(ts).toISOString(),
+        route,
+        status,
+        errorCode: errorCode || `HTTP_${status}`,
+        ms: round1(ms),
+      });
+      if (this.recent5xx.length > 50) this.recent5xx.length = 50;
     }
   }
 
@@ -597,6 +628,27 @@ export class SystemHealthMonitor {
     }
   }
 
+  private readLogged5xx(): LoggedServerError[] {
+    if (!this.logDir) return [];
+    const todayBkk = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+    const candidates = ['termtrail.err.log', `termtrail.err.${todayBkk}.log`];
+    const out: LoggedServerError[] = [];
+    for (const file of candidates) {
+      try {
+        const text = readFileSync(join(this.logDir, file), 'utf8');
+        const lines = text.split('\n');
+        for (let i = lines.length - 1; i >= 0 && out.length < 30; i--) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          if (line.includes('[StudyOS][API_ERROR]') || /^(?:Error|TypeError|RangeError|ReferenceError|SyntaxError|SqliteError):/.test(line)) {
+            out.push({ line: line.slice(0, 240), source: file });
+          }
+        }
+      } catch { /* missing log file */ }
+    }
+    return out;
+  }
+
   private readWatchdogStatus(): { lastLine: string | null; lastCheckedAt: string | null; status: string | null } {
     if (!this.logDir) return { lastLine: null, lastCheckedAt: null, status: null };
     try {
@@ -700,6 +752,8 @@ export class SystemHealthMonitor {
         p95Ms: t15m.p95Ms,
         maxMs: t15m.maxMs,
         slowestRoutes,
+        recent5xx: this.recent5xx.slice(0, 30),
+        logged5xx: this.readLogged5xx(),
       },
       alerts: {
         active,

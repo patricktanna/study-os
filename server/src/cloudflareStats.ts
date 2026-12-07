@@ -21,7 +21,10 @@ export type CloudflareBucket = {
   status3xx: number;
   status4xx: number;
   status5xx: number;
+  status500: number;
 };
+
+export type CloudflareStatusCount = { status: number; requests: number };
 
 export type CloudflareEdgeReport =
   | {
@@ -53,7 +56,9 @@ export type CloudflareEdgeReport =
         status3xx: number;
         status4xx: number;
         status5xx: number;
+        status500: number;
         errorRate5xx: number | null;
+        statusBreakdown: CloudflareStatusCount[];
       };
       series: CloudflareBucket[];
       generatedAt: string;
@@ -79,16 +84,24 @@ export function clearCloudflareStatsCache() {
 }
 
 function summarizeStatusMap(list?: Array<{ edgeResponseStatus?: number; requests?: number }>) {
-  let s2 = 0, s3 = 0, s4 = 0, s5 = 0;
+  let s2 = 0, s3 = 0, s4 = 0, s5 = 0, s500 = 0;
+  const byCode = new Map<number, number>();
   for (const row of list ?? []) {
     const code = Number(row.edgeResponseStatus ?? 0);
     const n = Number(row.requests ?? 0);
+    if (code > 0 && n > 0) byCode.set(code, (byCode.get(code) ?? 0) + n);
     if (code >= 200 && code < 300) s2 += n;
     else if (code >= 300 && code < 400) s3 += n;
     else if (code >= 400 && code < 500) s4 += n;
-    else if (code >= 500 && code < 600) s5 += n;
+    else if (code >= 500 && code < 600) {
+      s5 += n;
+      if (code === 500) s500 += n;
+    }
   }
-  return { s2, s3, s4, s5 };
+  const breakdown: CloudflareStatusCount[] = [...byCode.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([status, requests]) => ({ status, requests }));
+  return { s2, s3, s4, s5, s500, breakdown };
 }
 
 function addDays(dateStr: string, delta: number): string {
@@ -270,8 +283,9 @@ export async function fetchCloudflareEdgeStats(
     const grouped = new Map<string, CloudflareBucket>();
     const blankBucket = (period: string): CloudflareBucket => ({
       period, uniques: 0, requests: 0, pageViews: 0, cachedRequests: 0, bytes: 0,
-      status2xx: 0, status3xx: 0, status4xx: 0, status5xx: 0,
+      status2xx: 0, status3xx: 0, status4xx: 0, status5xx: 0, status500: 0,
     });
+    const seriesByCode = new Map<number, number>();
 
     if (granularity === 'hourly') {
       const fromMs = Date.parse(effectiveStart + 'T00:00:00+07:00');
@@ -312,6 +326,10 @@ export async function fetchCloudflareEdgeStats(
       b.status3xx += st.s3;
       b.status4xx += st.s4;
       b.status5xx += st.s5;
+      b.status500 += st.s500;
+      for (const item of st.breakdown) {
+        seriesByCode.set(item.status, (seriesByCode.get(item.status) ?? 0) + item.requests);
+      }
     }
 
     if (granularity === 'daily' && (cadence === 'weekly' || cadence === 'monthly')) {
@@ -326,6 +344,8 @@ export async function fetchCloudflareEdgeStats(
       s3: series.reduce((a, b) => a + b.status3xx, 0),
       s4: series.reduce((a, b) => a + b.status4xx, 0),
       s5: series.reduce((a, b) => a + b.status5xx, 0),
+      s500: series.reduce((a, b) => a + b.status500, 0),
+      breakdown: [...seriesByCode.entries()].sort((a, b) => a[0] - b[0]).map(([status, requests]) => ({ status, requests })),
     };
     const totalRequests = totalSum ? Number(totalSum.requests ?? 0) : series.reduce((a, b) => a + b.requests, 0);
     const totalCached = totalSum ? Number(totalSum.cachedRequests ?? 0) : series.reduce((a, b) => a + b.cachedRequests, 0);
@@ -355,7 +375,9 @@ export async function fetchCloudflareEdgeStats(
         status3xx: totalStatus.s3,
         status4xx: totalStatus.s4,
         status5xx: totalStatus.s5,
+        status500: totalStatus.s500,
         errorRate5xx: totalRequests ? totalStatus.s5 / totalRequests : null,
+        statusBreakdown: totalStatus.breakdown,
       },
       series,
       generatedAt,

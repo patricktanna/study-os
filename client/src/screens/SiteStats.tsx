@@ -10,17 +10,20 @@ type ErrorHotspot = { method: string; route: string; statusCode: number; errorCo
 type MissingDataGap = { gapKind: string; route: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type SearchMiss = { surface: string; query: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
 type ClientCrash = { kind: string; screen: string; errorName: string; location: string; platform: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
-type CloudflareBucket = { period: string; uniques: number; requests: number; pageViews: number; cachedRequests: number; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number };
+type CloudflareBucket = { period: string; uniques: number; requests: number; pageViews: number; cachedRequests: number; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; status500: number };
+type CloudflareStatusCount = { status: number; requests: number };
 type CloudflareReport =
   | { available: false; configured: boolean; reason: string; start: string; end: string; cadence: string; generatedAt: string }
   | {
       available: true; configured: true; start: string; end: string; effectiveStart: string; cadence: string; granularity: 'hourly' | 'daily'; note: string | null;
-      total: { uniques: number | null; requests: number; pageViews: number; cachedRequests: number; cacheRatio: number | null; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; errorRate5xx: number | null };
+      total: { uniques: number | null; requests: number; pageViews: number; cachedRequests: number; cacheRatio: number | null; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; status500: number; errorRate5xx: number | null; statusBreakdown: CloudflareStatusCount[] };
       series: CloudflareBucket[]; generatedAt: string;
     };
 type SysAlert = { id: string; code: string; severity: 'degraded' | 'critical'; title: string; detail: string; startedAt: string; lastSeenAt: string; resolvedAt: string | null };
 type SysHistoryPoint = { ts: number; label: string; nodeCpuPct: number; hostCpuPct: number; eventLoopP95Ms: number; hostMemUsedPct: number; nodeRssMb: number; reqPerMin: number; errors5xx: number; p95Ms: number };
 type SysRoutePerf = { route: string; count: number; errors5xx: number; slowCount: number; avgMs: number; p95Ms: number; maxMs: number };
+type SysRecent5xx = { ts: string; route: string; status: number; errorCode: string; ms: number };
+type SysLogged5xx = { line: string; source: string };
 type SystemHealthReport =
   | { available: false; reason: string }
   | {
@@ -37,7 +40,7 @@ type SystemHealthReport =
       eventLoop: { p50Ms: number; p95Ms: number; maxMs: number };
       memory: { hostTotalBytes: number; hostUsedBytes: number; hostAvailableBytes: number; hostUsedPct: number; source: string; nodeRssBytes: number; nodeHeapUsedBytes: number; nodeHeapTotalBytes: number };
       storage: { mountPath: string; totalBytes: number; usedBytes: number; availableBytes: number; usedPct: number; dbBytes: number; walBytes: number; backupsBytes: number; uploadsBytes: number; logsBytes: number };
-      traffic: { windowMinutes: number; requestsLast1m: number; requestsLast15m: number; errors5xxLast15m: number; slowRequestsLast15m: number; p50Ms: number; p95Ms: number; maxMs: number; slowestRoutes: SysRoutePerf[] };
+      traffic: { windowMinutes: number; requestsLast1m: number; requestsLast15m: number; errors5xxLast15m: number; slowRequestsLast15m: number; p50Ms: number; p95Ms: number; maxMs: number; slowestRoutes: SysRoutePerf[]; recent5xx?: SysRecent5xx[]; logged5xx?: SysLogged5xx[] };
       alerts: { active: SysAlert[]; recent: SysAlert[]; emailEnabled: boolean };
       watchdog: { lastLine: string | null; lastCheckedAt: string | null; status: string | null };
       history: SysHistoryPoint[];
@@ -65,7 +68,7 @@ const bkkTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZon
 const metricOptions = [['visitors', 'Signed-in visitors (estimated)'], ['requests', 'Requests'], ['aiCalls', 'AI calls'], ['inputTokens', 'Input tokens'], ['outputTokens', 'Output tokens'], ['costHigh', 'Estimated cost ceiling (USD)'], ['errorRate', 'Server error rate']] as const;
 type ChartKey = typeof metricOptions[number][0];
 
-const cfMetricOptions = [['uniques', 'Edge unique visitors (IP)'], ['requests', 'Edge total requests'], ['status5xx', 'Edge 5xx errors'], ['status4xx', 'Edge 4xx errors'], ['bytes', 'Bandwidth']] as const;
+const cfMetricOptions = [['uniques', 'Edge unique visitors (IP)'], ['requests', 'Edge total requests'], ['status500', 'Edge 500 errors'], ['status5xx', 'Edge 5xx errors (all)'], ['status4xx', 'Edge 4xx errors'], ['bytes', 'Bandwidth']] as const;
 type CfChartKey = typeof cfMetricOptions[number][0];
 
 const sysMetricOptions = [
@@ -302,6 +305,54 @@ function Dashboard() {
               </details>
             )}
 
+            {(() => {
+              const live5xx = sysData.traffic.recent5xx ?? [];
+              const log5xx = sysData.traffic.logged5xx ?? [];
+              const total5xx = live5xx.length + log5xx.length;
+              return (
+                <details open={total5xx > 0}>
+                  <summary>
+                    Server 500 / 5xx errors ({live5xx.length} live since restart · {log5xx.length} in today&apos;s error log)
+                  </summary>
+                  {total5xx === 0 ? (
+                    <p style={{ marginTop: '6px' }}>No origin 5xx errors recorded since restart or in today&apos;s error log.</p>
+                  ) : (
+                    <div className="stats-table-wrap">
+                      {live5xx.length > 0 && (
+                        <table>
+                          <thead><tr><th scope="col">Route</th><th scope="col">Status</th><th scope="col">Code</th><th scope="col">Latency</th><th scope="col">Time (Bangkok)</th></tr></thead>
+                          <tbody>
+                            {live5xx.map((e, idx) => (
+                              <tr key={`${e.ts}-${idx}`}>
+                                <th scope="row"><code>{e.route}</code></th>
+                                <td><span className="stats-badge stats-badge-5xx">{e.status}</span></td>
+                                <td><code>{e.errorCode}</code></td>
+                                <td>{e.ms} ms</td>
+                                <td>{bkkTime(e.ts)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                      {log5xx.length > 0 && (
+                        <table style={{ marginTop: live5xx.length > 0 ? '14px' : 0 }}>
+                          <thead><tr><th scope="col">Logged server error (today&apos;s log)</th><th scope="col">File</th></tr></thead>
+                          <tbody>
+                            {log5xx.map((e, idx) => (
+                              <tr key={`${e.source}-${idx}`}>
+                                <th scope="row"><code>{e.line}</code></th>
+                                <td><code>{e.source}</code></td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  )}
+                </details>
+              );
+            })()}
+
             {sysData.alerts.recent.length > 0 && (
               <details>
                 <summary>Recent health alerts since restart ({sysData.alerts.recent.length})</summary>
@@ -351,12 +402,18 @@ function Dashboard() {
           const cfLabel = (v: number) => cfChart === 'bytes' ? formatBytes(v) : number(v);
           return <>
             {cfData.note && <p style={{ marginBottom: '12px' }}>{cfData.note}</p>}
-            <div className="stats-cards" style={{ marginBottom: '16px' }}>{[
-              ['Edge unique visitors', cfData.total.uniques === null ? '—' : number(cfData.total.uniques), 'IP-based across termtrail.com (includes anonymous & bots)'],
-              ['Total edge requests', number(cfData.total.requests), `${percent(cfData.total.cacheRatio)} cached · ${number(cfData.total.pageViews)} page views`],
-              ['Bandwidth served', formatBytes(cfData.total.bytes), `${number(cfData.total.status2xx)} 2xx · ${number(cfData.total.status3xx)} 3xx`],
-              ['Edge 5xx / 4xx', `${number(cfData.total.status5xx)} / ${number(cfData.total.status4xx)}`, `${percent(cfData.total.errorRate5xx)} 5xx rate at Cloudflare edge`],
-            ].map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
+            <div className="stats-cards" style={{ marginBottom: '16px' }}>{(() => {
+              const fiveXxCodes = (cfData.total.statusBreakdown ?? []).filter((x) => x.status >= 500 && x.status < 600);
+              const fiveXxDetail = fiveXxCodes.length > 0
+                ? fiveXxCodes.map((x) => `${x.status}: ${number(x.requests)}`).join(' · ')
+                : 'No 5xx errors in range';
+              return [
+                ['Edge unique visitors', cfData.total.uniques === null ? '—' : number(cfData.total.uniques), 'IP-based across termtrail.com (includes anonymous & bots)'],
+                ['Total edge requests', number(cfData.total.requests), `${percent(cfData.total.cacheRatio)} cached · ${number(cfData.total.pageViews)} page views`],
+                ['Bandwidth served', formatBytes(cfData.total.bytes), `${number(cfData.total.status2xx)} 2xx · ${number(cfData.total.status3xx)} 3xx`],
+                ['Edge 500 / 5xx / 4xx', `${number(cfData.total.status500 ?? 0)} / ${number(cfData.total.status5xx)} / ${number(cfData.total.status4xx)}`, `${fiveXxDetail} (${percent(cfData.total.errorRate5xx)} 5xx)`],
+              ];
+            })().map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
             <div className="stats-chart" role="img" aria-label={`${cfMetricOptions.find((x) => x[0] === cfChart)?.[1]} by ${cfData.granularity} interval`}>
               <div className="stats-axis"><span>{cfLabel(cfCeil)}</span><span>0</span></div>
               <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
@@ -369,7 +426,30 @@ function Dashboard() {
             </div>
             <div className="stats-chart-labels"><span>{cfRows[0]?.period}</span><span>{cfRows.at(-1)?.period}</span></div>
             <p className="stats-chart-detail" aria-live="polite">{cfActive !== null && cfRows[cfActive] ? `${cfRows[cfActive].period}: ${cfLabel(cfRows[cfActive][cfChart])}` : 'Hover or tap a bar for its value. Exact values are in the table below.'}</p>
-            <details><summary>View exact Cloudflare edge values</summary><div className="stats-table-wrap"><table><thead><tr><th scope="col">Period (Bangkok)</th><th scope="col">Unique IPs</th><th scope="col">Requests</th><th scope="col">Page views</th><th scope="col">Cached</th><th scope="col">Bandwidth</th><th scope="col">2xx</th><th scope="col">4xx</th><th scope="col">5xx</th></tr></thead><tbody>{cfRows.map((r) => <tr key={r.period}><th scope="row">{r.period}</th><td>{number(r.uniques)}</td><td>{number(r.requests)}</td><td>{number(r.pageViews)}</td><td>{number(r.cachedRequests)}</td><td>{formatBytes(r.bytes)}</td><td>{number(r.status2xx)}</td><td>{number(r.status4xx)}</td><td>{number(r.status5xx)}</td></tr>)}</tbody></table></div></details>
+            {(cfData.total.statusBreakdown?.length ?? 0) > 0 && (
+              <details open={(cfData.total.status5xx ?? 0) > 0}>
+                <summary>Cloudflare HTTP status code breakdown ({cfData.total.statusBreakdown.length} codes)</summary>
+                <div className="stats-table-wrap">
+                  <table>
+                    <thead><tr><th scope="col">HTTP status</th><th scope="col">Requests</th><th scope="col">Share</th></tr></thead>
+                    <tbody>
+                      {cfData.total.statusBreakdown.map((s) => (
+                        <tr key={s.status}>
+                          <th scope="row">
+                            <span className={s.status >= 500 ? 'stats-badge stats-badge-5xx' : s.status >= 400 ? 'stats-badge stats-badge-4xx' : ''}>
+                              {s.status}
+                            </span>
+                          </th>
+                          <td>{number(s.requests)}</td>
+                          <td>{percent(cfData.total.requests ? s.requests / cfData.total.requests : null)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+            <details><summary>View exact Cloudflare edge values</summary><div className="stats-table-wrap"><table><thead><tr><th scope="col">Period (Bangkok)</th><th scope="col">Unique IPs</th><th scope="col">Requests</th><th scope="col">Page views</th><th scope="col">Cached</th><th scope="col">Bandwidth</th><th scope="col">2xx</th><th scope="col">4xx</th><th scope="col">500</th><th scope="col">5xx</th></tr></thead><tbody>{cfRows.map((r) => <tr key={r.period}><th scope="row">{r.period}</th><td>{number(r.uniques)}</td><td>{number(r.requests)}</td><td>{number(r.pageViews)}</td><td>{number(r.cachedRequests)}</td><td>{formatBytes(r.bytes)}</td><td>{number(r.status2xx)}</td><td>{number(r.status4xx)}</td><td>{number(r.status500 ?? 0)}</td><td>{number(r.status5xx)}</td></tr>)}</tbody></table></div></details>
           </>;
         })()}
       </section>
