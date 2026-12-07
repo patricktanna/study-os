@@ -38016,6 +38016,78 @@
               "rules": [],
               "notes": []
             }
+          ],
+          "minorOverrides": [
+            {
+              "id": "bus-minor-management",
+              "name_th": "การจัดการ",
+              "name_en": "Management",
+              "facultyId": "fac-bus",
+              "campuses": [
+                "central"
+              ],
+              "excludedFacultyIds": [
+                "fac-bus"
+              ],
+              "requirements": [
+                {
+                  "id": "required",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 6,
+                  "kind": "required",
+                  "codes": [
+                    "MGT1001",
+                    "MGT2101"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                },
+                {
+                  "id": "elective",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 9,
+                  "kind": "pool",
+                  "filter": {
+                    "prefixes": [
+                      "MGT"
+                    ]
+                  },
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                }
+              ],
+              "topUp": {
+                "filter": {
+                  "prefixes": [
+                    "MGT"
+                  ]
+                }
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                "pages": [
+                  6,
+                  9
+                ],
+                "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives)."
+              }
+            }
           ]
         },
         {
@@ -38725,6 +38797,78 @@
               ],
               "rules": [],
               "notes": []
+            }
+          ],
+          "minorOverrides": [
+            {
+              "id": "bus-minor-management",
+              "name_th": "การจัดการ",
+              "name_en": "Management",
+              "facultyId": "fac-bus",
+              "campuses": [
+                "central"
+              ],
+              "excludedFacultyIds": [
+                "fac-bus"
+              ],
+              "requirements": [
+                {
+                  "id": "required",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 6,
+                  "kind": "required",
+                  "codes": [
+                    "MGT1001",
+                    "MGT2101"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                },
+                {
+                  "id": "elective",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 9,
+                  "kind": "pool",
+                  "filter": {
+                    "prefixes": [
+                      "MGT"
+                    ]
+                  },
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                }
+              ],
+              "topUp": {
+                "filter": {
+                  "prefixes": [
+                    "MGT"
+                  ]
+                }
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                "pages": [
+                  6,
+                  9
+                ],
+                "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives)."
+              }
             }
           ]
         },
@@ -39443,6 +39587,78 @@
               ],
               "rules": [],
               "notes": []
+            }
+          ],
+          "minorOverrides": [
+            {
+              "id": "bus-minor-management",
+              "name_th": "การจัดการ",
+              "name_en": "Management",
+              "facultyId": "fac-bus",
+              "campuses": [
+                "central"
+              ],
+              "excludedFacultyIds": [
+                "fac-bus"
+              ],
+              "requirements": [
+                {
+                  "id": "required",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 6,
+                  "kind": "required",
+                  "codes": [
+                    "MGT1001",
+                    "MGT2101"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                },
+                {
+                  "id": "elective",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 9,
+                  "kind": "pool",
+                  "filter": {
+                    "prefixes": [
+                      "MGT"
+                    ]
+                  },
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                }
+              ],
+              "topUp": {
+                "filter": {
+                  "prefixes": [
+                    "MGT"
+                  ]
+                }
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                "pages": [
+                  6,
+                  9
+                ],
+                "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives)."
+              }
             }
           ]
         },
@@ -40164,7 +40380,151 @@
               "rules": [],
               "notes": []
             }
+          ],
+          "minorOverrides": [
+            {
+              "id": "bus-minor-management",
+              "name_th": "การจัดการ",
+              "name_en": "Management",
+              "facultyId": "fac-bus",
+              "campuses": [
+                "central"
+              ],
+              "excludedFacultyIds": [
+                "fac-bus"
+              ],
+              "requirements": [
+                {
+                  "id": "required",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 6,
+                  "kind": "required",
+                  "codes": [
+                    "MGT1001",
+                    "MGT2101"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                },
+                {
+                  "id": "elective",
+                  "name_th": "วิชาโท",
+                  "name_en": "Minor",
+                  "category": "MINOR",
+                  "credits": 9,
+                  "kind": "pool",
+                  "filter": {
+                    "prefixes": [
+                      "MGT"
+                    ]
+                  },
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                    "pages": [
+                      6,
+                      9
+                    ],
+                    "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+                  }
+                }
+              ],
+              "topUp": {
+                "filter": {
+                  "prefixes": [
+                    "MGT"
+                  ]
+                }
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                "pages": [
+                  6,
+                  9
+                ],
+                "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives)."
+              }
+            }
           ]
+        }
+      ],
+      "minorOverrides": [
+        {
+          "id": "bus-minor-management",
+          "name_th": "การจัดการ",
+          "name_en": "Management",
+          "facultyId": "fac-bus",
+          "campuses": [
+            "central"
+          ],
+          "excludedFacultyIds": [
+            "fac-bus"
+          ],
+          "requirements": [
+            {
+              "id": "required",
+              "name_th": "วิชาโท",
+              "name_en": "Minor",
+              "category": "MINOR",
+              "credits": 6,
+              "kind": "required",
+              "codes": [
+                "MGT1001",
+                "MGT2101"
+              ],
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                "pages": [
+                  6,
+                  9
+                ],
+                "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+              }
+            },
+            {
+              "id": "elective",
+              "name_th": "วิชาโท",
+              "name_en": "Minor",
+              "category": "MINOR",
+              "credits": 9,
+              "kind": "pool",
+              "filter": {
+                "prefixes": [
+                  "MGT"
+                ]
+              },
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+                "pages": [
+                  6,
+                  9
+                ],
+                "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives) per degree structure form and faculty confirmation."
+              }
+            }
+          ],
+          "topUp": {
+            "filter": {
+              "prefixes": [
+                "MGT"
+              ]
+            }
+          },
+          "source": {
+            "url": "https://www.ru.ac.th/th/Center_study_plan/21/11_69.pdf",
+            "pages": [
+              6,
+              9
+            ],
+            "note": "Faculty of Mass Communication 15-credit minor rule (6 cr required MGT1001, MGT2101 + 9 cr MGT electives)."
+          }
         }
       ]
     },

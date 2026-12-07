@@ -129,4 +129,21 @@ describe('historical central Humanities, Law, HRD and Mass Communication', () =>
     }
     expect(failures).toEqual([]);
   }, 90_000);
+  it('caps bus-minor-management at 15 credits (6 required + 9 elective) for mass-communication across 2565–2569', () => {
+    for (const year of [2565, 2566, 2567, 2568, 2569]) {
+      const user = findOrCreateUser(db, { email: `mc-mgt-minor-${year}@test.invalid` });
+      db.prepare("UPDATE user_profiles SET university_id='ru',program_id='mass-communication',entry_year=?,entry_term='1',curriculum_track='standard',curriculum_selections=?,trail_target='2/80',trail_summers=1,trail_max=22,onboarded=1 WHERE user_id=?").run(String(year), JSON.stringify({ minor: 'bus-minor-management', capstone: 'regular' }), user);
+      const state = curriculumState(db, user)!;
+      const minorGroups = state.resolved!.leaves.filter(leaf => leaf.category === 'MINOR');
+      expect(minorGroups.reduce((sum, g) => sum + g.credits, 0), `year ${year}`).toBe(15);
+      expect(state.resolved!.leaves.reduce((sum, g) => sum + g.credits, 0), `total ${year}`).toBe(126);
+      const alloc = allocate(state.resolved!, new Set(['MGT1001', 'MGT2101', 'MGT2102', 'MGT3101', 'MGT3102']), state.courses);
+      const minorAlloc = alloc.groups.filter(g => g.category === 'MINOR');
+      expect(minorAlloc.every(g => g.complete), `complete ${year}`).toBe(true);
+      expect(minorAlloc.reduce((sum, g) => sum + g.earned, 0), `earned ${year}`).toBe(15);
+      const plan = buildCurriculumTrail(curriculumInput(db, user)!);
+      expect(plan.unplaced).toEqual([]);
+      expect(plan.terms.reduce((sum, t) => sum + t.credits, 0)).toBe(126);
+    }
+  });
 });
