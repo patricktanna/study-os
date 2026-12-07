@@ -26,9 +26,9 @@ export async function askForNotifications(): Promise<NotifyState> {
   return notificationState();
 }
 
-/** Current "HH:MM" in Bangkok, the timezone reminder times are stored in. */
+/** Current "HH:MM" in Bangkok (UTC+7, no DST), the timezone reminder times are stored in. */
 export function bangkokTime(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+  return new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(11, 16);
 }
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));

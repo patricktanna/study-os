@@ -48,7 +48,7 @@ export type ExamWindows = {
   } | null;
 };
 
-const bangkokToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
+const bangkokToday = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 /** The week to show first: this week, or the first week of classes if they have not started. */
 /** The teaching weeks, and the term's first and last calendar item (termFit.ts). */

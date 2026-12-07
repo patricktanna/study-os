@@ -81,7 +81,7 @@ export function formatPolicyDate(iso: string, lang: "th" | "en"): string {
 
 /** Today in Bangkok, as YYYY-MM-DD. */
 export function bangkokToday(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(now);
+  return new Date(now.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 /** Show the "the policy changes on …" banner today? From the announcement until the day before it takes effect. */

@@ -17,6 +17,7 @@ const DAY_KEYS = ["cal.mon", "cal.tue", "cal.wed", "cal.thu", "cal.fri", "cal.sa
 
 function monthLabel(month: string, lang: "th" | "en"): string {
   const d = new Date(`${month}-15T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return month;
   const locale = lang === "th" ? "th-TH-u-ca-buddhist" : "en-GB";
   return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 }
@@ -122,7 +123,8 @@ function useSwipe(onSwipe: (delta: 1 | -1) => void) {
 type View = "month" | "week" | "day";
 const VIEWS: View[] = ["month", "week", "day"];
 
-const bangkokDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
+// Thailand is fixed UTC+7 year-round (no DST); avoid Intl "en-CA" which older iOS/iPadOS WebKit formats non-ISO.
+const bangkokDate = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 function shiftDay(date: string, delta: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + delta);

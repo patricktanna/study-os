@@ -311,7 +311,7 @@ function AiSettings() {
   };
   // When she said yes, as a day in Bangkok (Thai shows the Buddhist year).
   const since = ai.grantedAt
-    ? formatDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date(ai.grantedAt)), lang)
+    ? formatDate(new Date(new Date(ai.grantedAt).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10), lang)
     : "";
   const status = !ai.available && ai.state !== "on" && ai.state !== "loading" ? t("ai.settings.unavailable")
     : on ? t("ai.settings.on", { date: since })

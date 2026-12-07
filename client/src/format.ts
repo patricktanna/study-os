@@ -7,6 +7,7 @@ import type { Lang } from "./i18n.tsx";
 /** Format a "YYYY-MM-DD" date. th -> "9 มี.ค. 2570", en -> "9 Mar 2027". */
 export function formatDate(dateISO: string, lang: Lang): string {
   const d = new Date(`${dateISO}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateISO;
   const locale = lang === "th" ? "th-TH-u-ca-buddhist" : "en-GB";
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
