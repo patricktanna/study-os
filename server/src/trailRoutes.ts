@@ -17,7 +17,7 @@ import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
 import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
 import { COURSE_CODE, MAX_COURSES_PER_TERM_PLAN, readTermPlans } from "./termPlans.js";
-import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
+import { applyPre2565CreditRequirements, classifyPre2565LegacyCourse } from "./legacyPre2565.js";
 
 export { passedCourses };
 
@@ -115,6 +115,8 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
     (db.prepare("SELECT category, required_credits FROM program_credit_requirements WHERE program_id = ?").all(programId) as { category: Category; required_credits: number }[]).map((r) => [r.category, r.required_credits]),
   ) as Record<Category, number>;
   if (!("CORE" in required)) return null;
+  const entryYear = entryYearOf(profile?.entry_year) === null ? null : Number(entryYearOf(profile?.entry_year));
+  applyPre2565CreditRequirements(programId, entryYear, required);
   for (const [cat, exempt] of Object.entries(creditExemptionsByCategory(db, userId))) {
     if (cat in required && exempt > 0) {
       required[cat as Category] = Math.max(0, required[cat as Category] - exempt);
@@ -134,7 +136,6 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const historyTerms = (db.prepare("SELECT DISTINCT term_id FROM course_offering_history").all() as { term_id: string }[]).map((r) => r.term_id);
 
   const now = currentTerm(db);
-  const entryYear = entryYearOf(profile?.entry_year) === null ? null : Number(entryYearOf(profile?.entry_year));
   const inMajor = new Set(courses.map((c) => c.code));
   const passed = passedCourses(db, userId);
   const current = ignoreChosen ? [] : termCourses(db, userId, now).filter((c) => !passed.includes(c));

@@ -14,6 +14,34 @@
  */
 import type { Category } from "./trail.js";
 
+/**
+ * Standard 132-credit RU BBA programmes revised in B.E. 2565 where 2560–2564 cohorts
+ * required 33 General Education (GE) credits and 3 fewer Major Elective credits
+ * (33 GE + 42 CORE + 51 Major + 6 Free = 132) before the 2565 GE reduction to 30.
+ */
+export const LEGACY_BBA_33_GE_PROGRAMS: ReadonlySet<string> = new Set([
+  "bus-mgt",
+  "bus-fin",
+  "bus-mkt",
+  "bus-adpr",
+  "bus-hrm",
+  "bus-ib",
+  "bus-sbm",
+]);
+
+export function applyPre2565CreditRequirements(
+  programId: string,
+  entryYear: number | null,
+  required: Record<Category, number>,
+): void {
+  if (entryYear === null || entryYear > 64) return;
+  if (!LEGACY_BBA_33_GE_PROGRAMS.has(programId)) return;
+  if (required.GE === 30 && required.MAJOR_ELEC >= 12) {
+    required.GE = 33;
+    required.MAJOR_ELEC -= 3;
+  }
+}
+
 /** Official university-wide RU General Education codes (2560–2564 curricula). */
 export const PRE_2565_RU_GE_CODES: ReadonlySet<string> = new Set([
   // Compulsory university GE
