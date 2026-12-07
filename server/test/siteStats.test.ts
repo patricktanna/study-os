@@ -7,6 +7,7 @@ import { openDb,type DB } from '../src/db.js';
 import { seedDatabase } from '../src/seed.js';
 import { findOrCreateUser } from '../src/auth.js';
 import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery,sanitizeCrashPayload } from '../src/siteStats.js';
+import { clearCloudflareStatsCache,fetchCloudflareEdgeStats } from '../src/cloudflareStats.js';
 let db:DB,server:Server,url:string,owner:string,student:string;
 beforeAll(async()=>{
  db=openDb(':memory:');seedDatabase(db,{reset:false});owner=findOrCreateUser(db,{email:'owner@test'});student=findOrCreateUser(db,{email:'student@test'});
@@ -177,5 +178,63 @@ describe('sitewide error hotspots, missing-course gaps and zero-result course se
    expect(r.status).toBe(204);
    expect(testDb.prepare('SELECT COUNT(*) n FROM site_stat_search_misses').get()).toEqual({n:0});
   }finally{srv.close();testDb.close();}
+ });
+});
+
+describe('Cloudflare edge traffic analytics',()=>{
+ it('enforces owner auth on /api/owner-stats/cloudflare and reports unconfigured cleanly',async()=>{
+  expect((await fetch(url+'/api/owner-stats/cloudflare')).status).toBe(401);
+  expect((await fetch(url+'/api/owner-stats/cloudflare',{headers:{'x-test-user':student}})).status).toBe(403);
+  const ok=await fetch(url+'/api/owner-stats/cloudflare',{headers:{'x-test-user':owner}});
+  expect(ok.status).toBe(200);
+  expect(ok.headers.get('cache-control')).toContain('no-store');
+  const body=await ok.json() as {available:boolean;configured:boolean};
+  expect(body.available).toBe(false);
+  expect(body.configured).toBe(false);
+ });
+
+ it('parses hourly GraphQL buckets, caches responses, and clamps retention errors',async()=>{
+  clearCloudflareStatsCache();
+  let calls=0;
+  const mockFetch=(async(_u:unknown,init?:RequestInit)=>{
+   calls++;
+   const reqBody=JSON.parse(String(init?.body)) as {variables:{since:string}};
+   if(reqBody.variables.since.startsWith('2026-10-')){
+    return new Response(JSON.stringify({errors:[{message:'cannot request data older than 30 days'}]}),{status:200});
+   }
+   return new Response(JSON.stringify({
+    data:{viewer:{zones:[{
+     series:[{
+      dimensions:{datetime:'2026-12-07T02:00:00Z'},
+      uniq:{uniques:42},
+      sum:{requests:300,pageViews:80,bytes:5242880,cachedRequests:120,responseStatusMap:[{edgeResponseStatus:200,requests:280},{edgeResponseStatus:304,requests:10},{edgeResponseStatus:404,requests:8},{edgeResponseStatus:502,requests:2}]},
+     }],
+     totals:[{
+      uniq:{uniques:42},
+      sum:{requests:300,pageViews:80,bytes:5242880,cachedRequests:120,responseStatusMap:[{edgeResponseStatus:200,requests:280},{edgeResponseStatus:304,requests:10},{edgeResponseStatus:404,requests:8},{edgeResponseStatus:502,requests:2}]},
+     }],
+    }]}},
+   }),{status:200});
+  }) as unknown as typeof fetch;
+
+  const r1=await fetchCloudflareEdgeStats('2026-12-07','2026-12-07','hourly',{zoneId:'zone-1',token:'tok-1',fetcher:mockFetch,now:Date.parse('2026-12-07T05:00:00Z')});
+  expect(r1.available).toBe(true);
+  if(r1.available){
+   expect(r1.total).toMatchObject({uniques:42,requests:300,pageViews:80,cachedRequests:120,status2xx:280,status3xx:10,status4xx:8,status5xx:2});
+   expect(r1.total.cacheRatio).toBeCloseTo(0.4);
+   expect(r1.total.errorRate5xx).toBeCloseTo(2/300);
+   expect(r1.series.find(s=>s.period==='2026-12-07T09:00')).toMatchObject({uniques:42,requests:300,status5xx:2});
+  }
+  // Second call within TTL hits memory cache.
+  await fetchCloudflareEdgeStats('2026-12-07','2026-12-07','hourly',{zoneId:'zone-1',token:'tok-1',fetcher:mockFetch,now:Date.parse('2026-12-07T05:01:00Z')});
+  expect(calls).toBe(1);
+
+  // Older than 30-day retention automatically clamps & retries.
+  const clamped=await fetchCloudflareEdgeStats('2026-10-01','2026-12-07','daily',{zoneId:'zone-1',token:'tok-1',fetcher:mockFetch,now:Date.parse('2026-12-07T05:00:00Z'),bypassCache:true});
+  expect(clamped.available).toBe(true);
+  if(clamped.available){
+   expect(clamped.effectiveStart).toBe('2026-11-08');
+   expect(clamped.note).toContain('30-day retention');
+  }
  });
 });

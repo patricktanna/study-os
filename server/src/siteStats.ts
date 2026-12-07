@@ -3,6 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac, randomBytes } from 'node:crypto';
 import type { DB } from './db.js';
 import { POLICY_VERSION } from '../../client/src/legal/policy.js';
+import { fetchCloudflareEdgeStats } from './cloudflareStats.js';
 
 const UNKNOWN = 'Unattributed';
 const COURSE_CODE_RE = /^[A-Z]{2,4}\d{4}$/;
@@ -712,17 +713,37 @@ export function statsReport(db: DB, start: string, end: string, cadence: Cadence
 
 export function createSiteStatsRouter(db: DB, ownerEmails = process.env.STATS_OWNER_EMAILS ?? '') {
   const owners = new Set(ownerEmails.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)); const router = Router();
-  router.get('/owner-stats', (req, res) => {
-    res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
-    if (!req.user) return res.status(401).json({ error: 'Sign in to view this dashboard.' });
-    const account = db.prepare('SELECT email FROM users WHERE id=?').get(req.user.id) as { email: string } | undefined;
-    if (!account || !owners.has(account.email.toLowerCase())) return res.status(403).json({ error: 'This dashboard is restricted to its owners.' });
-    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'major', 'course', 'feature'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
+  const parseRange = (req: Request) => {
     const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
     const start = req.query.start ?? today, end = req.query.end ?? today, cadence = req.query.cadence ?? 'daily';
     const validDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
-    if (!validDate(start) || !validDate(end) || start > end || end > today || Date.parse(end) - Date.parse(start) > 89 * 86400000 || !['hourly', 'daily', 'weekly', 'monthly'].includes(String(cadence))) return res.status(400).json({ error: 'Choose a valid date range of up to 90 days, ending no later than today.' });
+    if (!validDate(start) || !validDate(end) || start > end || end > today || Date.parse(end) - Date.parse(start) > 89 * 86400000 || !['hourly', 'daily', 'weekly', 'monthly'].includes(String(cadence))) {
+      return null;
+    }
+    return { start, end, cadence: cadence as Cadence };
+  };
+  const checkOwner = (req: Request, res: Response): boolean => {
+    res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+    if (!req.user) { res.status(401).json({ error: 'Sign in to view this dashboard.' }); return false; }
+    const account = db.prepare('SELECT email FROM users WHERE id=?').get(req.user.id) as { email: string } | undefined;
+    if (!account || !owners.has(account.email.toLowerCase())) { res.status(403).json({ error: 'This dashboard is restricted to its owners.' }); return false; }
+    return true;
+  };
+  router.get('/owner-stats', (req, res) => {
+    if (!checkOwner(req, res)) return;
+    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'major', 'course', 'feature'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
+    const range = parseRange(req);
+    if (!range) return res.status(400).json({ error: 'Choose a valid date range of up to 90 days, ending no later than today.' });
     const filters: Partial<Dimensions> = {}; for (const key of ['major', 'course', 'feature'] as const) { const value = req.query[key]; if (value !== undefined && (typeof value !== 'string' || value.length > 160)) return res.status(400).json({ error: 'Invalid filter' }); if (value) filters[key] = value as string; }
-    return res.json(statsReport(db, start, end, cadence as Cadence, filters));
-  }); return router;
+    return res.json(statsReport(db, range.start, range.end, range.cadence, filters));
+  });
+  router.get('/owner-stats/cloudflare', async (req, res) => {
+    if (!checkOwner(req, res)) return;
+    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'refresh'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
+    const range = parseRange(req);
+    if (!range) return res.status(400).json({ error: 'Choose a valid date range of up to 90 days, ending no later than today.' });
+    const report = await fetchCloudflareEdgeStats(range.start, range.end, range.cadence, { bypassCache: req.query.refresh === '1' });
+    return res.json(report);
+  });
+  return router;
 }

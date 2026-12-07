@@ -10,6 +10,14 @@ type ErrorHotspot = { method: string; route: string; statusCode: number; errorCo
 type MissingDataGap = { gapKind: string; route: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type SearchMiss = { surface: string; query: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
 type ClientCrash = { kind: string; screen: string; errorName: string; location: string; platform: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
+type CloudflareBucket = { period: string; uniques: number; requests: number; pageViews: number; cachedRequests: number; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number };
+type CloudflareReport =
+  | { available: false; configured: boolean; reason: string; start: string; end: string; cadence: string; generatedAt: string }
+  | {
+      available: true; configured: true; start: string; end: string; effectiveStart: string; cadence: string; granularity: 'hourly' | 'daily'; note: string | null;
+      total: { uniques: number | null; requests: number; pageViews: number; cachedRequests: number; cacheRatio: number | null; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; errorRate5xx: number | null };
+      series: CloudflareBucket[]; generatedAt: string;
+    };
 type Report = {
   start: string; end: string; cadence: string; collectionEnabled: boolean; collectionStarted: string | null;
   total: Metrics; series: (Metrics & { period: string })[]; breakdowns: Record<string, (Metrics & { name: string })[]>;
@@ -22,10 +30,19 @@ const today = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10
 const number = (n: number | null) => n === null ? 'Not collected' : n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const percent = (n: number | null) => n === null ? '—' : (n * 100).toFixed(2) + '%';
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const formatBytes = (bytes: number) => {
+  if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(2) + ' GB';
+  if (bytes >= 1024 ** 2) return (bytes / 1024 ** 2).toFixed(1) + ' MB';
+  if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return bytes + ' B';
+};
 const bkkTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const metricOptions = [['visitors', 'Signed-in visitors (estimated)'], ['requests', 'Requests'], ['aiCalls', 'AI calls'], ['inputTokens', 'Input tokens'], ['outputTokens', 'Output tokens'], ['costHigh', 'Estimated cost ceiling (USD)'], ['errorRate', 'Server error rate']] as const;
 type ChartKey = typeof metricOptions[number][0];
+
+const cfMetricOptions = [['uniques', 'Edge unique visitors (IP)'], ['requests', 'Edge total requests'], ['status5xx', 'Edge 5xx errors'], ['status4xx', 'Edge 4xx errors'], ['bytes', 'Bandwidth']] as const;
+type CfChartKey = typeof cfMetricOptions[number][0];
 
 const GAP_LABELS: Record<string, string> = {
   missing_lecture_recordings: 'Missing lecture recordings',
@@ -65,6 +82,7 @@ function Dashboard() {
   const [start, setStart] = useState(today), [end, setEnd] = useState(today), [cadence, setCadence] = useState('hourly');
   const [major, setMajor] = useState(''), [course, setCourse] = useState(''), [feature, setFeature] = useState('');
   const [data, setData] = useState<Report | null>(null), [error, setError] = useState(''), [loading, setLoading] = useState(true), [status, setStatus] = useState(0), [refresh, setRefresh] = useState(0);
+  const [cfData, setCfData] = useState<CloudflareReport | null>(null), [cfLoading, setCfLoading] = useState(true), [cfChart, setCfChart] = useState<CfChartKey>('uniques'), [cfActive, setCfActive] = useState<number | null>(null);
   const [breakdown, setBreakdown] = useState<string | null>(null), [chart, setChart] = useState<ChartKey | null>(null), [active, setActive] = useState<number | null>(null);
   const [errFilter, setErrFilter] = useState<'all' | '5xx' | '4xx'>('all');
   const [crashPlatform, setCrashPlatform] = useState('');
@@ -80,6 +98,16 @@ function Dashboard() {
       .finally(() => { if (!control.signal.aborted) setLoading(false); });
     return () => control.abort();
   }, [start, end, cadence, major, course, feature, refresh]);
+
+  useEffect(() => {
+    const control = new AbortController(); setCfLoading(true); setCfActive(null);
+    const query = new URLSearchParams({ start, end, cadence, ...(refresh > 0 ? { refresh: '1' } : {}) });
+    fetch(withBase('/api/owner-stats/cloudflare?' + query), { credentials: 'same-origin', cache: 'no-store', signal: control.signal })
+      .then(async (r) => { if (!r.ok) { setCfData(null); return; } setCfData(await r.json()); })
+      .catch(() => { if (!control.signal.aborted) setCfData(null); })
+      .finally(() => { if (!control.signal.aborted) setCfLoading(false); });
+    return () => control.abort();
+  }, [start, end, cadence, refresh]);
 
   function preset(days: number) { setEnd(today()); setStart(new Date(Date.parse(today() + 'T12:00:00Z') - (days - 1) * 86400000).toISOString().slice(0, 10)); }
   const total = data?.total;
@@ -113,6 +141,46 @@ function Dashboard() {
         ['Estimated API cost', `${usd(total.costLow)} – ${usd(total.costHigh)}`, 'Current-rate range, not a billed invoice'],
         ['Server error rate', percent(total.errorRate), `${number(total.errors)} HTTP 5xx / ${number(total.requests)} measured requests`],
       ].map(([label, value, note]) => <section className="stats-panel" key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></section>)}</div>
+
+      <section className="stats-panel">
+        <div className="stats-section-head">
+          <div>
+            <h2>Cloudflare edge traffic (all visitors)</h2>
+            <p>Zone-level HTTP traffic already observed by Cloudflare (includes anonymous visitors, landing page, static assets, bots and CDN/tunnel errors; Cloudflare Web Analytics stays off; not filtered by major/course).</p>
+          </div>
+          {cfData?.available && <label>Metric<select value={cfChart} onChange={(e) => { setCfChart(e.target.value as CfChartKey); setCfActive(null); }}>{cfMetricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label>}
+        </div>
+        {cfLoading && !cfData ? <p role="status">Loading Cloudflare edge traffic…</p> : !cfData ? <p>Cloudflare edge traffic could not be loaded right now.</p> : !cfData.available ? (
+          <p>{cfData.reason}</p>
+        ) : (() => {
+          const cfRows = cfData.series;
+          const cfVals = cfRows.map((r) => r[cfChart]);
+          const cfCeil = Math.max(...cfVals, 1);
+          const cfLabel = (v: number) => cfChart === 'bytes' ? formatBytes(v) : number(v);
+          return <>
+            {cfData.note && <p style={{ marginBottom: '12px' }}>{cfData.note}</p>}
+            <div className="stats-cards" style={{ marginBottom: '16px' }}>{[
+              ['Edge unique visitors', cfData.total.uniques === null ? '—' : number(cfData.total.uniques), 'IP-based across termtrail.com (includes anonymous & bots)'],
+              ['Total edge requests', number(cfData.total.requests), `${percent(cfData.total.cacheRatio)} cached · ${number(cfData.total.pageViews)} page views`],
+              ['Bandwidth served', formatBytes(cfData.total.bytes), `${number(cfData.total.status2xx)} 2xx · ${number(cfData.total.status3xx)} 3xx`],
+              ['Edge 5xx / 4xx', `${number(cfData.total.status5xx)} / ${number(cfData.total.status4xx)}`, `${percent(cfData.total.errorRate5xx)} 5xx rate at Cloudflare edge`],
+            ].map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
+            <div className="stats-chart" role="img" aria-label={`${cfMetricOptions.find((x) => x[0] === cfChart)?.[1]} by ${cfData.granularity} interval`}>
+              <div className="stats-axis"><span>{cfLabel(cfCeil)}</span><span>0</span></div>
+              <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+                <line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />
+                {cfRows.map((r, i) => {
+                  const v = r[cfChart];
+                  return <rect key={r.period} x={i * 1000 / Math.max(cfRows.length, 1)} y={195 - v / cfCeil * 180} width={Math.max(.3, 1000 / Math.max(cfRows.length, 1) - 1)} height={Math.max(1, v / cfCeil * 180)} rx="1" fill="var(--accent)" opacity={cfActive === null || cfActive === i ? .9 : .35} onMouseEnter={() => setCfActive(i)} onClick={() => setCfActive(i)}><title>{r.period}: {cfLabel(v)}</title></rect>;
+                })}
+              </svg>
+            </div>
+            <div className="stats-chart-labels"><span>{cfRows[0]?.period}</span><span>{cfRows.at(-1)?.period}</span></div>
+            <p className="stats-chart-detail" aria-live="polite">{cfActive !== null && cfRows[cfActive] ? `${cfRows[cfActive].period}: ${cfLabel(cfRows[cfActive][cfChart])}` : 'Hover or tap a bar for its value. Exact values are in the table below.'}</p>
+            <details><summary>View exact Cloudflare edge values</summary><div className="stats-table-wrap"><table><thead><tr><th scope="col">Period (Bangkok)</th><th scope="col">Unique IPs</th><th scope="col">Requests</th><th scope="col">Page views</th><th scope="col">Cached</th><th scope="col">Bandwidth</th><th scope="col">2xx</th><th scope="col">4xx</th><th scope="col">5xx</th></tr></thead><tbody>{cfRows.map((r) => <tr key={r.period}><th scope="row">{r.period}</th><td>{number(r.uniques)}</td><td>{number(r.requests)}</td><td>{number(r.pageViews)}</td><td>{number(r.cachedRequests)}</td><td>{formatBytes(r.bytes)}</td><td>{number(r.status2xx)}</td><td>{number(r.status4xx)}</td><td>{number(r.status5xx)}</td></tr>)}</tbody></table></div></details>
+          </>;
+        })()}
+      </section>
 
       <section className="stats-panel"><div className="stats-section-head"><h2>Over time</h2><label>Metric<select value={activeChart} onChange={(e) => { setChart(e.target.value as ChartKey); setActive(null); }}>{metricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label></div>
         {!chartAvailable ? <p>No measured data for this metric yet.</p> : <><div className="stats-chart" role="img" aria-label={`${metricOptions.find((x) => x[0] === activeChart)?.[1]} by ${cadence} interval`}>
