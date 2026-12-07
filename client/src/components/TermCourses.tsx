@@ -805,7 +805,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
             </div>
           )}
           {data?.creditLimit != null && pickedCredits > data.creditLimit && <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
-            {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน หากมหาวิทยาลัยอนุมัติแล้ว ยังบันทึกวิชาที่ลงทะเบียนจริงได้ การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit. You can still save a registration approved by the university. Saving in Termtrail is not university approval.`}
+            {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน (กรณีขอจบหรือได้รับอนุมัติจากมหาวิทยาลัย สามารถกดบันทึกวิชาที่ลงทะเบียนจริงได้เลย · การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย)` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit (graduating or university-approved registrations can still be saved here · saving in Termtrail is not university approval).`}
           </p>}
           {data?.choiceGroups && <ChoiceQuotaWarnings groups={data.choiceGroups} selected={picked} courses={data.options} />}
           {/* Live as she ticks: how the week and the finals look, and a full preview before saving. */}

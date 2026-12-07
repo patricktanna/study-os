@@ -7,7 +7,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { getSetting, hasCatalog, termCourses, termCourseSections } from "./api.js";
-import { buildTrail, nextTerm, parseTerm, termCreditLimit, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, type Category, type TrailInput } from "./trail.js";
+import { buildTrail, nextTerm, parseTerm, termCreditLimit, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, type Category, type TrailInput } from "./trail.js";
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
@@ -373,7 +373,7 @@ export function trailPayload(db: DB, userId: string) {
   const names = codes.length === 0 ? [] : db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${codes.map(() => "?").join(",")})`).all(...codes);
   const summerCodes = [...new Set(trail.terms.filter((t) => t.kind === "S").flatMap((t) => t.items.map((i) => i.code)).filter((c): c is string => !!c))];
   return {
-    available: true as const, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX }, trail, names,
+    available: true as const, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
     otherSummers: otherSummers(input), lastSummer: lastSummer(db, summerCodes, input.currentTerm),
     // This term's finals fortnight and e-Testing window; for later terms, which planned
     // courses were on an e-Testing list before (a term's own list is announced each term).

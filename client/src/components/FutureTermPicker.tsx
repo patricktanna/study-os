@@ -46,11 +46,13 @@ export default function FutureTermPicker({
   termName,
   onClose,
   onSaved,
+  onAdjustLimit,
 }: {
   term: string;
   termName: (id: string) => string;
   onClose: () => void;
   onSaved: (updated: unknown) => void;
+  onAdjustLimit?: () => void;
 }) {
   const { t, lang } = useT();
   const [data, setData] = useState<FutureTermData | null>(null);
@@ -131,10 +133,7 @@ export default function FutureTermPicker({
     });
   };
 
-  const categoryLabel = (cat: string) => {
-    const known = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
-    return known.includes(cat) ? t(`trail.cat.${cat}`) : curriculumCategory(cat, lang);
-  };
+  const categoryLabel = (cat: string) => curriculumCategory(cat, lang);
 
   const kindName = (k: "1" | "2" | "S") => t(k === "S" ? "trail.kindS" : k === "1" ? "trail.kind1" : "trail.kind2");
 
@@ -250,12 +249,24 @@ export default function FutureTermPicker({
 
           {data && (
             <>
-              <div className="flex items-center justify-between text-xs font-medium">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
                 <span style={{ color: overLimit ? "var(--danger)" : "var(--text-secondary)" }}>
                   {t("trail.futureSelectedSummary", { count: selected.size, credits: selectedCredits, max: data.max })}
                 </span>
                 {overLimit && (
-                  <span style={{ color: "var(--danger)" }}>{t("trail.futureOverLimit")}</span>
+                  <span className="inline-flex items-center gap-2">
+                    <span style={{ color: "var(--danger)" }}>{t("trail.futureOverLimit")}</span>
+                    {onAdjustLimit && (
+                      <button
+                        type="button"
+                        onClick={onAdjustLimit}
+                        className="underline font-semibold"
+                        style={{ color: "var(--accent-text)" }}
+                      >
+                        {lang === "th" ? "ปรับเพดาน (ขอจบ)" : "Raise limit (graduating)"}
+                      </button>
+                    )}
+                  </span>
                 )}
               </div>
               <div className="relative">

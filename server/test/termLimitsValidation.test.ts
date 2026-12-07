@@ -31,7 +31,9 @@ describe("individual term limits are validated without changing registrations", 
     { termLimits: { "1/70": 12.5 } }, { termLimits: { "1/70": 0 } },
     { termLimits: { "1/70": 8 } }, { termLimits: { "1/70": 31 } },
     { termLimits: { "1/70": 25, "2/70": 26 } },
-    { termLimits: { "S/69": -1 } }, { termLimits: { "S/69": 10 } },
+    { termLimits: { "S/69": 15, "S/70": 12 } },
+    { termLimits: { "S/69": 15, "1/70": 25 } },
+    { termLimits: { "S/69": -1 } }, { termLimits: { "S/69": 19 } },
     { termLimits: { "3/70": 12 } }, { termLimits: { "1/2569": 12 } },
     { termLimits: { "1/69": 12 } }, { termLimits: { "1/90": 12 } },
     { termLimits: {}, userId: "another-student" },
@@ -53,6 +55,16 @@ describe("individual term limits are validated without changing registrations", 
     expect((await reset.json() as { goal: { termLimits: Record<string, number> } }).goal.termLimits).toEqual({}); expect(saved()).toBe("{}");
   });
 
+  it("accepts graduating summer cap up to 18 credits as the single graduating term", async () => {
+    const termLimits = { "S/69": 18, "1/70": 22 };
+    const response = await save({ termLimits });
+    expect(response.status).toBe(200);
+    const result = await response.json() as { goal: { termLimits: Record<string, number> }; limits: { graduatingSummer: number } };
+    expect(result.goal.termLimits).toEqual(termLimits);
+    expect(result.limits.graduatingSummer).toBe(18);
+    expect((await save({ termLimits: {} })).status).toBe(200);
+  });
+
   it("cannot lower the current limit below chosen courses or remove courses as a side effect", async () => {
     const codes = ["ACC1101", "ACC1102", "MKT2101", "MGT2101"];
     for (const code of codes) db.prepare("INSERT INTO plan_items(user_id,term_id,course_code) VALUES (?,'2/69',?)").run(student, code);
@@ -71,10 +83,12 @@ describe("individual term limits are validated without changing registrations", 
 
 describe("stored term limits", () => {
   it("expires old terms after rollover and ignores corrupt/invalid historical data", () => {
-    expect(readTermLimits('{"1/69":18,"2/69":12,"S/69":0,"1/70":22,"2/70":31,"S/70":10,"1/90":12,"bad":3}', "S/69"))
+    expect(readTermLimits('{"1/69":18,"2/69":12,"S/69":0,"1/70":22,"2/70":31,"S/70":19,"1/90":12,"bad":3}', "S/69"))
       .toEqual({ "S/69": 0, "1/70": 22 });
-    // Multiple >22 stored overrides defensively clamp earlier ones to 22.
+    // Multiple >normal stored overrides defensively clamp earlier ones back to normal cap.
     expect(readTermLimits('{"1/70":25,"2/70":28}', "S/69")).toEqual({ "1/70": 22, "2/70": 28 });
+    expect(readTermLimits('{"S/69":15,"1/70":26}', "S/69")).toEqual({ "S/69": 9, "1/70": 26 });
+    expect(readTermLimits('{"1/70":26,"S/70":16}', "S/69")).toEqual({ "1/70": 22, "S/70": 16 });
     for (const value of [undefined, null, "null", "[]", "broken", '"string"']) expect(readTermLimits(value, "2/69")).toEqual({});
   });
 });

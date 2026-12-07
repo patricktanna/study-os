@@ -49,29 +49,31 @@ export function nextTerm(id: string, summers: boolean): string {
 export const CREDIT_LIMITS = { regular: 22, summer: 9, regularMin: 9 } as const;
 /** Upper bound for a single graduating regular term with special faculty/dean approval. */
 export const GRADUATING_REGULAR_MAX = 30;
+/** Upper bound for a single graduating summer term (กาขอจบการศึกษา, RU B.E. 2560). */
+export const GRADUATING_SUMMER_MAX = 18;
 
 /** A specific term overrides the default pace, within the university's ceiling.
  * Routes validate saved values strictly; this also protects direct engine calls.
- * At most one regular term (the latest such override) may use the graduating-term
- * ceiling up to GRADUATING_REGULAR_MAX; summers remain capped at CREDIT_LIMITS.summer.
+ * At most one term total (the latest such override) may use the graduating-term
+ * ceiling — up to GRADUATING_REGULAR_MAX (30) for a regular term, or up to
+ * GRADUATING_SUMMER_MAX (18) for a summer term.
  * A zero summer is an intentional break, not a missing value.
  */
 export function termCreditLimit(term: string, defaultLimit: number, termLimits?: Record<string, number>): number {
   const summer = parseTerm(term).kind === 'S';
   let graduatingTerm: string | null = null;
-  if (!summer && termLimits) {
+  if (termLimits) {
     let bestIdx = -1;
     for (const [t, val] of Object.entries(termLimits)) {
-      if (t.startsWith('S/') || !Number.isInteger(val) || val <= CREDIT_LIMITS.regular) continue;
+      const normalCap = t.startsWith('S/') ? CREDIT_LIMITS.summer : CREDIT_LIMITS.regular;
+      if (!Number.isInteger(val) || val <= normalCap) continue;
       const idx = termIndex(t);
       if (idx > bestIdx) { bestIdx = idx; graduatingTerm = t; }
     }
   }
-  const ceiling = summer
-    ? CREDIT_LIMITS.summer
-    : term === graduatingTerm
-      ? GRADUATING_REGULAR_MAX
-      : CREDIT_LIMITS.regular;
+  const ceiling = term === graduatingTerm
+    ? (summer ? GRADUATING_SUMMER_MAX : GRADUATING_REGULAR_MAX)
+    : (summer ? CREDIT_LIMITS.summer : CREDIT_LIMITS.regular);
   const override = termLimits?.[term];
   if (Number.isInteger(override)) return Math.max(summer ? 0 : CREDIT_LIMITS.regularMin, Math.min(ceiling, override!));
   return Math.min(defaultLimit, summer ? CREDIT_LIMITS.summer : CREDIT_LIMITS.regular);

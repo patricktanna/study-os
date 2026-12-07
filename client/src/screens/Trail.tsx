@@ -50,7 +50,7 @@ type TrailData =
       currentTerm: string;
       goal: { target: string; summers: boolean; maxPerTerm: number; isDefault: boolean; termLimits: TermLimits; termPlans?: Record<string, string[]> };
       targets: string[];
-      limits: { regular: number; summer: number; regularMin: number; graduatingRegular?: number };
+      limits: { regular: number; summer: number; regularMin: number; graduatingRegular?: number; graduatingSummer?: number };
       trail: {
         achievable: boolean;
         finishTerm: string | null;
@@ -602,12 +602,16 @@ export default function Trail() {
           {term.kind === "S" && term.max > 0 && (
             <p className="text-xs -mt-1 mb-2.5" style={{ color: "var(--text-tertiary)" }}>{t("trail.summerFacts", { n: data.limits.summer })}</p>
           )}
-          {term.kind !== "S" && term.max > data.limits.regular && (
+          {((term.kind !== "S" && term.max > data.limits.regular) || (term.kind === "S" && term.max > data.limits.summer)) && (
             <div className="text-xs mb-2.5 rounded-lg px-2.5 py-2 space-y-0.5" style={{ color: "var(--amber-text)", backgroundColor: "var(--warning-bg, var(--bg-base))" }}>
               <p>
-                {lang === "th"
-                  ? `โควตาภาคที่คาดว่าจะจบ (เกินเกณฑ์ปกติ ${data.limits.regular} หน่วยกิต) — ต้องยื่นคำร้องขออนุมัติลงทะเบียนเกินเกณฑ์จากคณะ/คณบดี (เพดานอาจต่างกันตามคณะ)`
-                  : `Graduating-term cap (above the normal ${data.limits.regular}-credit limit) — requires faculty/dean approval, and exact caps may vary by faculty.`}
+                {term.kind === "S"
+                  ? (lang === "th"
+                    ? `โควตาภาคฤดูร้อนที่กาขอจบ (เกินเกณฑ์ปกติ ${data.limits.summer} หน่วยกิต) — สำหรับภาคสุดท้ายที่กาขอจบการศึกษาเท่านั้น (หน่วยกิตคงเหลือต้องไม่เกิน 30 นก. และลงได้สูงสุด ${data.limits.graduatingSummer ?? 18} นก.)`
+                    : `Graduating summer cap (above the normal ${data.limits.summer}-credit limit) — for graduating summer terms only (remaining degree credits must be ≤ 30, max ${data.limits.graduatingSummer ?? 18} credits).`)
+                  : (lang === "th"
+                    ? `โควตาภาคที่คาดว่าจะจบ (เกินเกณฑ์ปกติ ${data.limits.regular} หน่วยกิต) — ต้องยื่นคำร้องขออนุมัติลงทะเบียนเกินเกณฑ์จากคณะ/คณบดี (เพดานอาจต่างกันตามคณะ)`
+                    : `Graduating-term cap (above the normal ${data.limits.regular}-credit limit) — requires faculty/dean approval, and exact caps may vary by faculty.`)}
               </p>
               {trail.finishTerm && term.term !== trail.finishTerm && (
                 <p style={{ color: "var(--text-secondary)" }}>
@@ -728,12 +732,17 @@ export default function Trail() {
       {picking && <PassedPicker onClose={() => { setPicking(false); setHistoryRevision(n => n + 1); load(); }} />}
       {editing && <TermCoursesPicker onClose={() => { setEditing(false); load(); }} />}
       {previewing && data.examWindows && <TermPreview courses={previewCourses} windows={data.examWindows} canBook={anyOn} onClose={() => { setPreviewing(false); load(); }} />}
-      {loadEditor !== null && <TermLoadEditor saved={termLimits} terms={trail.terms} currentTerm={data.currentTerm} currentRegistered={nowCourses.filter(c => c.on).length} defaultRegular={goal.maxPerTerm} summers={goal.summers} regularMin={data.limits.regularMin} regularMax={data.limits.regular} graduatingMax={data.limits.graduatingRegular ?? 30} summerMax={data.limits.summer} focusTerm={loadEditor || undefined} busy={busy} onCancel={() => setLoadEditor(null)} onSave={saveTermLimits} />}
+      {loadEditor !== null && <TermLoadEditor saved={termLimits} terms={trail.terms} currentTerm={data.currentTerm} currentRegistered={nowCourses.filter(c => c.on).length} defaultRegular={goal.maxPerTerm} summers={goal.summers} regularMin={data.limits.regularMin} regularMax={data.limits.regular} graduatingMax={data.limits.graduatingRegular ?? 30} summerMax={data.limits.summer} graduatingSummerMax={data.limits.graduatingSummer ?? 18} focusTerm={loadEditor || undefined} busy={busy} onCancel={() => setLoadEditor(null)} onSave={saveTermLimits} />}
       {futureEditing !== null && (
         <FutureTermPicker
           term={futureEditing}
           termName={termName}
           onClose={() => setFutureEditing(null)}
+          onAdjustLimit={() => {
+            const target = futureEditing;
+            setFutureEditing(null);
+            setLoadEditor(target);
+          }}
           onSaved={(updated) => {
             latest.current++;
             setData(updated as TrailData);

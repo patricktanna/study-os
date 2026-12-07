@@ -96,15 +96,27 @@ export function installCrashReporting() {
   });
 }
 
-export class AppErrorBoundary extends Component<{ children: ReactNode }, { crashed: boolean }> {
-  state = { crashed: false };
+const CHUNK_RELOAD_KEY = "studyos.chunkReloaded";
+const CHUNK_ERR_RE = /Loading chunk|Importing a module script failed|Failed to fetch dynamically imported module|Unable to preload CSS/i;
 
-  static getDerivedStateFromError() {
-    return { crashed: true };
+export class AppErrorBoundary extends Component<{ children: ReactNode }, { crashed: boolean; errorCode: string | null }> {
+  state: { crashed: boolean; errorCode: string | null } = { crashed: false, errorCode: null };
+
+  static getDerivedStateFromError(error: unknown) {
+    const code = errorNameOf(error);
+    return { crashed: true, errorCode: code };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     reportReactCrash(error, info);
+    if (CHUNK_ERR_RE.test(error?.message ?? "")) {
+      try {
+        if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+          window.location.reload();
+        }
+      } catch { /* storage blocked */ }
+    }
   }
 
   render() {
@@ -123,11 +135,19 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { crash
           </p>
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={() => {
+              try { sessionStorage.removeItem(CHUNK_RELOAD_KEY); } catch { /* ignore */ }
+              window.location.reload();
+            }}
             style={{ minHeight: "44px", padding: "10px 20px", borderRadius: "12px", border: "none", background: "var(--accent, #4f46e5)", color: "#fff", fontWeight: 600, cursor: "pointer" }}
           >
             {isThai ? "รีโหลดหน้านี้" : "Reload"}
           </button>
+          {this.state.errorCode && (
+            <p style={{ fontSize: "11px", opacity: 0.45, marginTop: "14px" }}>
+              {this.state.errorCode}
+            </p>
+          )}
         </div>
       </main>
     );

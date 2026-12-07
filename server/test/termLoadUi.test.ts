@@ -53,4 +53,10 @@ describe('per-term load editor', () => {
     expect(draft).toEqual({ '1/70': 14, '2/70': 18 });
     expect(helpers.mergeTermLimitDraft(previous, previous, otherTab)).toEqual(otherTab);
   });
+  it('enforces a single graduating term across both regular (>22) and summer (>9) overrides', () => {
+    const withSummer = helpers.changeTermLimit({ '1/70': 28 }, 'S/69', '16');
+    expect(withSummer).toEqual({ 'S/69': 16 });
+    const backToRegular = helpers.changeTermLimit(withSummer, '2/70', '27');
+    expect(backToRegular).toEqual({ '2/70': 27 });
+  });
 });

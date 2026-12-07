@@ -2,7 +2,7 @@ import type { DB } from "../db.js";
 import { courseExams, etestingBefore, termExamWindows } from "../termExams.js";
 import { formatClassSessions, lectureStatus, offering } from "../termSchedule.js";
 import { termCourseSections } from "../api.js";
-import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, nextTerm, parseTerm, termIndex } from "../trail.js";
+import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, nextTerm, parseTerm, termIndex } from "../trail.js";
 import { allocate } from "./requirements.js";
 import { buildCurriculumTrailCached, curriculumInput, curriculumState, curriculumView, offeringTable } from "./service.js";
 import type { Campus } from "./types.js";
@@ -104,7 +104,7 @@ export function curriculumPayload(db: DB, userId: string) {
     c.required += g.required; c.passed += g.earned; categories.set(g.category, c);
   }
   return {
-    available: true as const, curriculum, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX }, trail, names,
+    available: true as const, curriculum, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
     otherSummers: { summers: opposite, achievable: other.achievable, earliestTerm: otherFastest.finishTerm },
     lastSummer: summerRuns(db, summerCodes, input.currentTerm, campus), examWindows: termExamWindows(db, input.currentTerm, campus),
     etestingBefore: etestingBefore(db, trail.terms.filter(t => t.term !== input.currentTerm).flatMap(t => t.items.flatMap(i => i.code ? [i.code] : [])), input.currentTerm),

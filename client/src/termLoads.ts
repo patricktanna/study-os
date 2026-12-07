@@ -7,6 +7,8 @@ export const termOrder = (term: string) => {
 };
 const termAt = (order: number) => `${['1', '2', 'S'][order % 3]}/${Math.floor(order / 3)}`;
 
+const hasOwn = (obj: object, key: string) => Object.prototype.hasOwnProperty.call(obj, key);
+
 /** Include gaps and saved overrides even when a shorter plan has no course card for them. */
 export function termLoadRows(terms: PlannedTermLoad[], limits: TermLimits, currentTerm: string, summers: boolean) {
   const start = termOrder(currentTerm);
@@ -14,23 +16,26 @@ export function termLoadRows(terms: PlannedTermLoad[], limits: TermLimits, curre
   const end = Math.min(start + 48, Math.max(start, ...future.map(termOrder)));
   const planned = new Map(terms.map(t => [t.term, t]));
   return Array.from({ length: end - start + 1 }, (_, i) => termAt(start + i))
-    .filter(term => !term.startsWith('S/') || summers || Object.hasOwn(limits, term) || term === currentTerm)
-    .map(term => ({ term, planned: planned.get(term), summer: term.startsWith('S/'), customized: Object.hasOwn(limits, term) }));
+    .filter(term => !term.startsWith('S/') || summers || hasOwn(limits, term) || term === currentTerm)
+    .map(term => ({ term, planned: planned.get(term), summer: term.startsWith('S/'), customized: hasOwn(limits, term) }));
 }
 
 /** An empty menu value restores the default; zero is a saved skipped summer.
- * Only one regular term may exceed `regularMax` (graduating-term special approval);
- * raising another term above `regularMax` resets any previous graduating-term override. */
-export function changeTermLimit(limits: TermLimits, term: string, value: string, regularMax = 22): TermLimits {
+ * Only one term (regular > regularMax or summer > summerMax) may exceed the normal cap
+ * (graduating-term special approval); raising another term above its normal cap resets
+ * any previous graduating-term override. */
+export function changeTermLimit(limits: TermLimits, term: string, value: string, regularMax = 22, summerMax = 9): TermLimits {
   const next = { ...limits };
   if (value === '') {
     delete next[term];
     return next;
   }
   const num = Number(value);
-  if (!term.startsWith('S/') && num > regularMax) {
+  const normalCap = term.startsWith('S/') ? summerMax : regularMax;
+  if (num > normalCap) {
     for (const [k, v] of Object.entries(next)) {
-      if (k !== term && !k.startsWith('S/') && v > regularMax) delete next[k];
+      const otherNormal = k.startsWith('S/') ? summerMax : regularMax;
+      if (k !== term && v > otherNormal) delete next[k];
     }
   }
   next[term] = num;
