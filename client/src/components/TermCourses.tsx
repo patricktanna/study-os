@@ -423,12 +423,13 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         if (ro.cycle || rt.cycle) setRetakeCycle(ro.cycle ?? rt.cycle ?? "ซ่อม 1/69");
         if (history) setHistoryAvailable(shouldOfferPastCourses(history.entryYear, history.entryTerm, history.currentTerm, history.count));
         const offered = new Set(d.options.map((o) => o.code));
+        const pendingRetakeSet = new Set((rt.retakes ?? []).filter((r) => r.status === "PENDING").map((r) => r.course_code));
         const mine = s.codes.filter((c) => offered.has(c));
         setData(d);
         setSuggested(mine);
         const trackKey=`${d.programmeId??''}/${d.trackId??''}`;
         if (!preservePicks || !hasLoaded.current || !picksEdited.current || loadedTrack.current!==trackKey) {
-          setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine));
+          setPicked(new Set(d.chosen.length > 0 ? d.chosen : mine.filter((c) => !pendingRetakeSet.has(c))));
           setSections(d.chosenSections ?? {});
           picksEdited.current = false;
         } else {

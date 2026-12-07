@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
-import { getJSON, putJSON } from "../api.ts";
+import { getJSON, putJSON, type RetakeExam } from "../api.ts";
 import { formatDate, timeRange, weekdayName } from "../format.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseChip } from "../components/CourseTitle.tsx";
@@ -124,6 +124,7 @@ export default function Trail() {
   const [loadsSaved, setLoadsSaved] = useState(false);
   const [futureEditing, setFutureEditing] = useState<string | null>(null);
   const [resettingTerm, setResettingTerm] = useState<string | null>(null);
+  const [pendingRetakes, setPendingRetakes] = useState<Set<string>>(new Set());
 
   // Every request for the plan takes a number; only the latest one's answer is shown, so a slow
   // answer can never put an older plan back on screen after a newer one. `inflight` is the newest
@@ -134,8 +135,17 @@ export default function Trail() {
   const load = useCallback((inline = false): Promise<boolean> => {
     const n = ++latest.current;
     if (!inline) setError(false);
-    const p = getJSON<TrailData>("/api/trail").then(
-      (d) => { if (n === latest.current) setData(d); return true; },
+    const p = Promise.all([
+      getJSON<TrailData>("/api/trail"),
+      getJSON<{ retakes: RetakeExam[] }>("/api/retake-exams").catch(() => ({ retakes: [] as RetakeExam[] })),
+    ]).then(
+      ([d, rt]) => {
+        if (n === latest.current) {
+          setData(d);
+          setPendingRetakes(new Set((rt.retakes ?? []).filter((r) => r.status === "PENDING").map((r) => r.course_code)));
+        }
+        return true;
+      },
       () => { if (n === latest.current && !inline) setError(true); return false; },
     );
     inflight.current = p;
@@ -536,6 +546,11 @@ export default function Trail() {
                       ) : (
                         <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
                           {plannedFor(c.code) ? t("trail.notRegisteredFor", { term: termName(plannedFor(c.code)!) }) : t("trail.notRegistered")}
+                        </span>
+                      )}
+                      {pendingRetakes.has(c.code) && (
+                        <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--amber-text)" }}>
+                          {t("trail.retakeTag")}
                         </span>
                       )}
                       <span>{t("trail.credits", { n: c.credits })}</span>
