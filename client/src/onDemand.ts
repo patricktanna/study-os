@@ -30,7 +30,7 @@ export function onDemandNotice(data: OnDemandCourse | null, loading = false, fai
   if (!data) return loading ? "loading" : "unverified";
   if (failed || data.indexState === "stale") return data.lastSuccessAt ? "stale" : "unverified";
   if (data.indexState !== "fresh" || !data.currentTermVerified) return "unverified";
-  return data.links.some(link => link.term === data.currentTerm && link.lectureCount > 0) ? null : "missing";
+  return data.links.some(link => link.term === data.currentTerm && link.lectureCount > 0 && (data.campus !== "regional" || link.campus === "regional")) ? null : "missing";
 }
 
 export function onDemandUpdatedDate(value: string | null, lang: "th" | "en"): string | null {

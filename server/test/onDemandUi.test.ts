@@ -59,10 +59,15 @@ describe('RU On Demand availability messages', () => {
     expect(html).toContain('ดูวิดีโอ (12 ครั้ง)');
     expect(html).toContain('target="_blank" rel="noreferrer"');
     expect(html).toContain('เทอม 2/69');
+    expect(html).toContain('คลิปส่วนภูมิภาค');
+    expect(html).toContain('คลิปส่วนกลาง (ดูเสริมเพิ่มเติมได้)');
     expect(html.indexOf('BRIEFING_RAM1101')).toBeLessThan(html.indexOf('ส่วนกลาง'));
     expect(html).toContain('อัปเดตรายชื่อวิดีโอล่าสุด:');
     expect(html).not.toMatch(/<iframe|<video|ยังไม่อัปโหลด/);
     expect(data.links.map(row => row.lectureCount)).toEqual([8, 12]);
+  });
+  it('flags missing current-term regional videos when only current central links exist', () => {
+    expect(helpers.onDemandNotice({ ...base, status: 'previous', links: [{ ...link, term: '1/69' }, { ...link, offeringId: 'c2', term: '2/69', campus: 'central' }] })).toBe('missing');
   });
   it('keeps stale links usable and offers the official search instead of a false absence claim', async () => {
     const { createElement } = await import('react');

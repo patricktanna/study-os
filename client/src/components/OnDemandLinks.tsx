@@ -25,13 +25,12 @@ export function OnDemandLinks({ code, data, refreshFailed = false }: { code: str
   const notice = onDemandNotice(current, data === undefined && requestState === "loading", refreshFailed || data === undefined && requestState === "failed");
   const updated = onDemandUpdatedDate(current?.lastSuccessAt ?? null, lang);
   const links = current?.links.filter(link => link.lectureCount > 0) ?? [];
-  return <section data-ondemand-course={code} aria-label={`${t("onDemand.title")} ${code}`} className="space-y-1.5 min-w-0">
-    <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>{t("onDemand.title")}</p>
-    {notice && <p className="text-xs" style={{ color: "var(--text-secondary)" }} role={notice === "loading" ? "status" : undefined}>
-      {t(`onDemand.${notice}`)}
-    </p>}
-    {links.length > 0 && <ul className="space-y-2">
-      {links.map(link => <li key={`${link.offeringId}/${link.url}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+  const campus = current?.campus;
+  const ownLinks = campus ? links.filter(link => link.campus === campus) : links;
+  const otherLinks = campus ? links.filter(link => link.campus !== campus) : [];
+  const renderList = (items: typeof links) => (
+    <ul className="space-y-2">
+      {items.map(link => <li key={`${link.offeringId}/${link.url}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <a href={link.url} target="_blank" rel="noreferrer" title={t("onDemand.external")}
           className="inline-flex items-center justify-center gap-1.5 min-h-11 rounded-lg px-3 text-sm font-medium"
           style={{ color: "var(--accent-text)", background: "var(--accent-light)" }}>
@@ -42,7 +41,29 @@ export function OnDemandLinks({ code, data, refreshFailed = false }: { code: str
           <span className="block">{t(`onDemand.${link.campus}`)}{link.briefing ? ` · ${t("onDemand.briefing")}` : ""}{link.label ? ` · ${link.label}` : ""}</span>
         </span>
       </li>)}
-    </ul>}
+    </ul>
+  );
+  return <section data-ondemand-course={code} aria-label={`${t("onDemand.title")} ${code}`} className="space-y-1.5 min-w-0">
+    <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>{t("onDemand.title")}</p>
+    {notice && <p className="text-xs" style={{ color: "var(--text-secondary)" }} role={notice === "loading" ? "status" : undefined}>
+      {t(`onDemand.${notice}`)}
+    </p>}
+    {ownLinks.length > 0 && (
+      <div className="space-y-1.5">
+        {campus === "regional" && otherLinks.length > 0 && (
+          <p className="text-[11px] font-medium" style={{ color: "var(--accent-text)" }}>{t("onDemand.ownGroupRegional")}</p>
+        )}
+        {renderList(ownLinks)}
+      </div>
+    )}
+    {otherLinks.length > 0 && (
+      <div className="space-y-1.5 pt-1">
+        <p className="text-[11px] font-medium" style={{ color: "var(--text-tertiary)" }}>
+          {t(campus === "regional" ? "onDemand.otherGroupCentral" : "onDemand.otherGroupRegional")}
+        </p>
+        {renderList(otherLinks)}
+      </div>
+    )}
     {(notice || links.length === 0) && <a href={current?.searchUrl ?? "https://ondemand.ru.ac.th/courses/"} target="_blank" rel="noreferrer"
       title={t("onDemand.external")} className="inline-flex items-center min-h-11 text-xs font-medium"
       style={{ color: "var(--accent-text)" }}>{t("onDemand.search")} <span className="ml-1" aria-hidden>↗</span></a>}

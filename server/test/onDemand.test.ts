@@ -70,6 +70,14 @@ describe('public RU On Demand index',()=>{
     expect(lookupOnDemand(db,'XYZ9999','central','2/69')).toMatchObject({status:'not_found',currentTermVerified:true});
     expect(db.prepare('SELECT COUNT(*) n FROM on_demand_entries WHERE lecture_count=0').get()).toEqual({n:1});
   });
+  it('retains previous-term regional videos instead of hiding them behind current-term central entries',()=>{
+    const regionalPrev=entry('LAW2101','1/69',{offeringId:id(3),url:`https://ondemand.ru.ac.th/course-offerings/${id(3)}/`,campus:'regional',briefing:true,label:'BRIEFING_LAW2101'});
+    const centralCurr=entry('LAW2101','2/69',{offeringId:id(4),url:`https://ondemand.ru.ac.th/course-offerings/${id(4)}/`,campus:'central',briefing:false,label:'LAW2101_S1'});
+    importOnDemandSnapshot(db,snapshot([regionalPrev,centralCurr]));
+    const res=lookupOnDemand(db,'LAW2101','regional','2/69');
+    expect(res.status).toBe('previous');
+    expect(res.links.map(e=>`${e.term}:${e.campus}`)).toEqual(['1/69:regional','2/69:central']);
+  });
   it('does not claim current absence before verification or after term rollover',()=>{
     expect(lookupOnDemand(db,'LAW1001','central','2/69')).toMatchObject({status:'unverified',indexState:'unavailable',currentTermVerified:false});
     importOnDemandSnapshot(db,snapshot());

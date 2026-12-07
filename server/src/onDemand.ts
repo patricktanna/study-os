@@ -138,10 +138,22 @@ export function lookupOnDemand(db: DB, code: string, campus: OnDemandCampus, cur
   const previousTerm = previousOnDemandTerm(currentTerm);
   const meta = getOnDemandIndexMeta(db, currentTerm);
   const rows = db.prepare('SELECT code,offering_id AS offeringId,term_id AS term,campus,briefing,lecture_count AS lectureCount,label,title,url FROM on_demand_entries WHERE code=? AND term_id IN (?,?) AND lecture_count>0').all(code,currentTerm,previousTerm) as Array<Omit<OnDemandEntry,'briefing'> & {briefing:number}>;
-  let links = rows.filter(r => r.term === currentTerm);
-  if (!links.length) links = rows.filter(r => r.term === previousTerm);
+  const ownCurrent = rows.filter(r => r.term === currentTerm && r.campus === campus);
+  const ownPrevious = rows.filter(r => r.term === previousTerm && r.campus === campus);
+  let links: typeof rows;
+  if (ownCurrent.length) {
+    links = rows.filter(r => r.term === currentTerm);
+  } else if (ownPrevious.length) {
+    // Keep previous-term offerings for the student's own campus instead of letting current-term
+    // offerings from the other campus hide them (e.g. regional 1/69 hidden behind central 2/69).
+    const otherCurrent = rows.filter(r => r.term === currentTerm && r.campus !== campus);
+    links = [...ownPrevious, ...otherCurrent];
+  } else {
+    links = rows.filter(r => r.term === currentTerm);
+    if (!links.length) links = rows.filter(r => r.term === previousTerm);
+  }
   links.sort((a,b) => Number(b.campus === campus)-Number(a.campus === campus) || (campus === 'regional' ? Number(b.briefing)-Number(a.briefing) : 0) || a.label.localeCompare(b.label) || a.offeringId.localeCompare(b.offeringId));
-  const status = links.length ? links[0].term === currentTerm ? 'current' : 'previous' : meta.currentTermVerified && meta.indexedTerms.includes(previousTerm) ? 'not_found' : 'unverified';
+  const status = ownCurrent.length ? 'current' : ownPrevious.length ? 'previous' : links.length ? (links[0].term === currentTerm ? 'current' : 'previous') : meta.currentTermVerified && meta.indexedTerms.includes(previousTerm) ? 'not_found' : 'unverified';
   return { ...meta, code,campus,currentTerm,previousTerm,status,links:links.map(e => ({...e,briefing:!!e.briefing})),searchUrl:`${ORIGIN}/courses/?q=${encodeURIComponent(code)}` };
 }
 export interface RefreshOnDemandOptions {
