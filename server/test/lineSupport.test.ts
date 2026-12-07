@@ -1,0 +1,239 @@
+import { createHmac } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import express from "express";
+import { openDb, type DB } from "../src/db.js";
+import { findOrCreateUser } from "../src/auth.js";
+import {
+  createLineWebhookRouter,
+  createOwnerLineRouter,
+  purgeExpiredLineMessages,
+  verifyLineSignature,
+} from "../src/lineSupport.js";
+
+const SECRET = "test-line-channel-secret-1234";
+const TOKEN = "test-line-access-token-5678";
+const OWNER_EMAIL = "owner@termtrail.test";
+const STUDENT_EMAIL = "student@termtrail.test";
+
+let db: DB;
+let server: Server;
+let base = "";
+let ownerId = "";
+let studentId = "";
+let fakeNow = Date.parse("2026-12-07T09:00:00.000Z");
+const outboundCalls: Array<{ url: string; method: string; body?: unknown }> = [];
+
+function sign(raw: string, secret = SECRET): string {
+  return createHmac("sha256", secret).update(Buffer.from(raw, "utf8")).digest("base64");
+}
+
+const mockFetch: typeof fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+  const method = init?.method ?? "GET";
+  const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+  outboundCalls.push({ url, method, body });
+
+  if (url.includes("/v2/bot/profile/U_STUDENT_1")) {
+    return new Response(JSON.stringify({ userId: "U_STUDENT_1", displayName: "น้องมิน" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }
+  if (url.includes("/v2/bot/message/IMG_1001/content")) {
+    return new Response(Buffer.from([0x89, 0x50, 0x4e, 0x47]), {
+      status: 200,
+      headers: { "content-type": "image/png" },
+    });
+  }
+  if (url.endsWith("/v2/bot/message/reply") || url.endsWith("/v2/bot/message/push")) {
+    return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+  }
+  return new Response("not found", { status: 404 });
+}) as typeof fetch;
+
+beforeAll(async () => {
+  db = openDb(":memory:");
+  ownerId = findOrCreateUser(db, { email: OWNER_EMAIL });
+  studentId = findOrCreateUser(db, { email: STUDENT_EMAIL });
+
+  const app = express();
+  const cfg = {
+    channelSecret: SECRET,
+    channelAccessToken: TOKEN,
+    ownerEmails: OWNER_EMAIL,
+    fetcher: mockFetch,
+    now: () => fakeNow,
+  };
+  app.use("/api/line", createLineWebhookRouter(db, cfg));
+  app.use(express.json());
+  app.use((req, _res, next) => {
+    const uid = req.get("x-test-user");
+    if (uid) (req as unknown as { user: { id: string } }).user = { id: uid };
+    next();
+  });
+  app.use("/api/owner-line", createOwnerLineRouter(db, cfg));
+
+  server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+afterAll(() => {
+  server?.close();
+  db?.close();
+});
+
+describe("LINE OA support webhook and owner triage API", () => {
+  it("verifies HMAC-SHA256 signatures strictly", () => {
+    const body = Buffer.from('{"events":[]}', "utf8");
+    const valid = sign(body.toString("utf8"));
+    expect(verifyLineSignature(body, valid, SECRET)).toBe(true);
+    expect(verifyLineSignature(body, sign('{"events":[1]}'), SECRET)).toBe(false);
+    expect(verifyLineSignature(body, valid, "wrong-secret")).toBe(false);
+    expect(verifyLineSignature(body, undefined, SECRET)).toBe(false);
+  });
+
+  it("rejects bad signatures, accepts LINE Verify ping, stores text + image idempotently without auto-reply", async () => {
+    const pingBody = JSON.stringify({ destination: "U_BOT", events: [] });
+    const bad = await fetch(`${base}/api/line/webhook`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-line-signature": "invalid" },
+      body: pingBody,
+    });
+    expect(bad.status).toBe(401);
+
+    const pingOk = await fetch(`${base}/api/line/webhook`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-line-signature": sign(pingBody) },
+      body: pingBody,
+    });
+    expect(pingOk.status).toBe(200);
+    expect(await pingOk.json()).toEqual({ ok: true, received: 0, stored: 0 });
+
+    const eventPayload = JSON.stringify({
+      events: [
+        {
+          type: "message",
+          replyToken: "REPLY_TOKEN_FRESH",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_STUDENT_1" },
+          message: { id: "TXT_1001", type: "text", text: "เทียบโอนวิชาเลือกเสรี 6 หน่วยกิตกรอกตรงไหนคะ" },
+        },
+        {
+          type: "message",
+          replyToken: "REPLY_TOKEN_FRESH_2",
+          timestamp: fakeNow + 1000,
+          source: { type: "user", userId: "U_STUDENT_1" },
+          message: { id: "IMG_1001", type: "image" },
+        },
+      ],
+    });
+    outboundCalls.length = 0;
+    const res1 = await fetch(`${base}/api/line/webhook`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-line-signature": sign(eventPayload) },
+      body: eventPayload,
+    });
+    expect(res1.status).toBe(200);
+    expect(await res1.json()).toEqual({ ok: true, received: 2, stored: 2 });
+
+    // Wait a tick for async best-effort profile enrichment
+    await new Promise((r) => setTimeout(r, 20));
+    // Must NEVER auto-reply on webhook receipt
+    expect(outboundCalls.some((c) => c.url.includes("/message/reply") || c.url.includes("/message/push"))).toBe(false);
+
+    // Retry delivery of the exact same webhook is idempotent (stored: 0)
+    const res2 = await fetch(`${base}/api/line/webhook`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-line-signature": sign(eventPayload) },
+      body: eventPayload,
+    });
+    expect(res2.status).toBe(200);
+    expect(await res2.json()).toEqual({ ok: true, received: 2, stored: 0 });
+  });
+
+  it("blocks non-owners and lets owners inspect conversations, stream screenshots, and reply (free reply then push)", async () => {
+    const denied = await fetch(`${base}/api/owner-line/status`, {
+      headers: { "x-test-user": studentId },
+    });
+    expect(denied.status).toBe(403);
+
+    const statusRes = await fetch(`${base}/api/owner-line/status`, {
+      headers: { "x-test-user": ownerId },
+    });
+    expect(statusRes.status).toBe(200);
+    expect(await statusRes.json()).toMatchObject({
+      configured: true,
+      hasSecret: true,
+      hasToken: true,
+      counts: { total: 1, open: 1, replied: 0, resolved: 0 },
+    });
+
+    const convRes = await fetch(`${base}/api/owner-line/conversations?status=open`, {
+      headers: { "x-test-user": ownerId },
+    });
+    const convBody = (await convRes.json()) as any;
+    expect(convBody.conversations).toHaveLength(1);
+    expect(convBody.conversations[0]).toMatchObject({
+      sourceId: "U_STUDENT_1",
+      displayName: "น้องมิน",
+      status: "open",
+      canFreeReply: true,
+    });
+
+    // Media streaming works for stored messageId and rejects unknown messageId (SSRF protection)
+    const mediaOk = await fetch(`${base}/api/owner-line/messages/IMG_1001/content`, {
+      headers: { "x-test-user": ownerId },
+    });
+    expect(mediaOk.status).toBe(200);
+    expect(mediaOk.headers.get("content-type")).toBe("image/png");
+
+    const mediaUnknown = await fetch(`${base}/api/owner-line/messages/UNKNOWN_ID/content`, {
+      headers: { "x-test-user": ownerId },
+    });
+    expect(mediaUnknown.status).toBe(404);
+
+    // Reply within 50s uses free replyMessage
+    fakeNow += 5000;
+    outboundCalls.length = 0;
+    const reply1 = await fetch(`${base}/api/owner-line/conversations/U_STUDENT_1/reply`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-test-user": ownerId },
+      body: JSON.stringify({ text: "กรอกในข้อ 2 ได้เลยครับ" }),
+    });
+    expect(reply1.status).toBe(200);
+    expect(await reply1.json()).toMatchObject({ ok: true, method: "reply", status: "replied" });
+    expect(outboundCalls.at(-1)?.url).toContain("/v2/bot/message/reply");
+
+    // Second reply (replyToken now consumed) falls back to pushMessage and can mark resolved
+    outboundCalls.length = 0;
+    const reply2 = await fetch(`${base}/api/owner-line/conversations/U_STUDENT_1/reply`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-test-user": ownerId },
+      body: JSON.stringify({ text: "หากติดตรงไหนแจ้งเพิ่มได้เลยนะครับ", markResolved: true }),
+    });
+    expect(reply2.status).toBe(200);
+    expect(await reply2.json()).toMatchObject({ ok: true, method: "push", status: "resolved" });
+    expect(outboundCalls.at(-1)?.url).toContain("/v2/bot/message/push");
+
+    // Verify chronological messages include both inbound and outbound
+    const msgRes = await fetch(`${base}/api/owner-line/conversations/U_STUDENT_1/messages`, {
+      headers: { "x-test-user": ownerId },
+    });
+    const msgBody = (await msgRes.json()) as any;
+    expect(msgBody.messages.map((m: any) => `${m.direction}:${m.type}`)).toEqual([
+      "inbound:text",
+      "inbound:image",
+      "outbound:text",
+      "outbound:text",
+    ]);
+  });
+
+  it("purges messages older than 30 days", () => {
+    const purged = purgeExpiredLineMessages(db, fakeNow + 31 * 86_400_000);
+    expect(purged).toBe(4);
+    expect((db.prepare("SELECT COUNT(*) n FROM line_support_contacts").get() as { n: number }).n).toBe(0);
+  });
+});

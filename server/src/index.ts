@@ -1,5 +1,6 @@
 import { apiErrorHandler, createSiteSignalsRouter, createSiteStatsRouter, statsMiddleware, pruneSiteStats } from "./siteStats.js";
 import { SystemHealthMonitor } from "./systemHealth.js";
+import { createLineWebhookRouter, createOwnerLineRouter } from "./lineSupport.js";
 /**
  * StudyOS backend entry point.
  * Public: /api/health, /api/auth/*.
@@ -113,6 +114,9 @@ if (isProd) app.set("trust proxy", 1);
 const encryptedOnly = httpsOnly({ production: isProd, appUrl: env.appUrl });
 app.use(encryptedOnly);
 
+// LINE Official Account webhook (HMAC-SHA256 verified on raw body before express.json()).
+app.use("/api/line", createLineWebhookRouter(db));
+
 app.use(express.json({ limit: "50mb" }));
 app.use(cookieParser(env.sessionSecret));
 app.use(
@@ -179,6 +183,7 @@ app.use(systemHealth.middleware());
 app.use("/api", createPrivacyNoticeRouter(db));
 app.use(statsMiddleware(db, env.sessionSecret));
 app.use("/api", createSiteStatsRouter(db, process.env.STATS_OWNER_EMAILS, systemHealth));
+app.use("/api/owner-line", createOwnerLineRouter(db));
 app.use("/api", createSiteSignalsRouter(db, env.sessionSecret));
 if (isProd) { pruneSiteStats(db); setInterval(() => pruneSiteStats(db), 3600000).unref(); }
 
