@@ -9,7 +9,7 @@ import {
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { ServerFileLink } from "../components/ServerFile.tsx";
 import { nativePlatform } from "../native.ts";
-import { ChooseCoursesCard } from "../components/TermCourses.tsx";
+import { ChooseCoursesCard, ManageTermCoursesButton } from "../components/TermCourses.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { formatDate } from "../format.ts";
 
@@ -46,21 +46,24 @@ export default function StudyPlan() {
     <div className="space-y-4">
       {/* A plan is built from the exams of the courses chosen for the term: ask for those first. */}
       <ChooseCoursesCard onChanged={() => loadPlan()} />
-      <div className="flex justify-between items-center gap-2">
+      <div className="flex flex-wrap justify-between items-center gap-2">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("sp.title")}</h1>
           <InfoTip label={t("sp.infoAria")} align="left">{t("sp.infoBody")}</InfoTip>
         </div>
-        {plan?.plan && (
-          <button
-            // Back to the plan: read it again, since a changed setting can make it out of date.
-            onClick={() => (view === "setup" ? loadPlan() : setView("setup"))}
-            className="text-sm min-h-11"
-            style={{ color: "var(--accent-text)" }}
-          >
-            {view === "setup" ? t("sp.viewPlan") : t("sp.settings")}
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <ManageTermCoursesButton onChanged={() => loadPlan()} />
+          {plan?.plan && (
+            <button
+              // Back to the plan: read it again, since a changed setting can make it out of date.
+              onClick={() => (view === "setup" ? loadPlan() : setView("setup"))}
+              className="text-sm min-h-11 px-2"
+              style={{ color: "var(--accent-text)" }}
+            >
+              {view === "setup" ? t("sp.viewPlan") : t("sp.settings")}
+            </button>
+          )}
+        </div>
       </div>
 
       {view === "setup" ? (

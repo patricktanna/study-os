@@ -593,9 +593,9 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </div>
         </div>
 
-        {data && data.chosen.length === 0 && suggested.length > 0 && !hintDismissed && !returning && (
+        {data && !hintDismissed && !returning && ((data.chosen.length === 0 && suggested.length > 0) || data.chosen.length > 0) && (
           <div className="mx-5 mt-3 rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
-            <span>{t("tc.prefillHint")}</span>
+            <span>{data.chosen.length === 0 ? t("tc.prefillHint") : t("tc.editHint", { n: data.chosen.length })}</span>
             <button type="button" onClick={() => setHintDismissed(true)} aria-label={t("tc.dismissHint")} className="shrink-0 opacity-70 hover:opacity-100">
               <Icon name="x" size={14} />
             </button>
@@ -624,7 +624,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
             style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" }}
           />
           <button
-            onClick={() => setOnlyPicked((v) => !v)}
+            onClick={() => { setHintDismissed(true); setOnlyPicked((v) => !v); }}
             aria-pressed={onlyPicked}
             className="shrink-0 rounded-xl border px-3 min-h-11 text-sm font-medium"
             style={{
