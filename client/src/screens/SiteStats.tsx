@@ -18,6 +18,30 @@ type CloudflareReport =
       total: { uniques: number | null; requests: number; pageViews: number; cachedRequests: number; cacheRatio: number | null; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; errorRate5xx: number | null };
       series: CloudflareBucket[]; generatedAt: string;
     };
+type SysAlert = { id: string; code: string; severity: 'degraded' | 'critical'; title: string; detail: string; startedAt: string; lastSeenAt: string; resolvedAt: string | null };
+type SysHistoryPoint = { ts: number; label: string; nodeCpuPct: number; hostCpuPct: number; eventLoopP95Ms: number; hostMemUsedPct: number; nodeRssMb: number; reqPerMin: number; errors5xx: number; p95Ms: number };
+type SysRoutePerf = { route: string; count: number; errors5xx: number; slowCount: number; avgMs: number; p95Ms: number; maxMs: number };
+type SystemHealthReport =
+  | { available: false; reason: string }
+  | {
+      available: true;
+      generatedAt: string;
+      status: 'healthy' | 'degraded' | 'critical';
+      hostname: string;
+      platform: string;
+      arch: string;
+      nodeVersion: string;
+      uptimeSeconds: number;
+      hostUptimeSeconds: number;
+      cpu: { cores: number; hostCpuPct: number; nodeCpuPct: number; loadAvg1m: number; loadAvg5m: number; loadAvg15m: number };
+      eventLoop: { p50Ms: number; p95Ms: number; maxMs: number };
+      memory: { hostTotalBytes: number; hostUsedBytes: number; hostAvailableBytes: number; hostUsedPct: number; source: string; nodeRssBytes: number; nodeHeapUsedBytes: number; nodeHeapTotalBytes: number };
+      storage: { mountPath: string; totalBytes: number; usedBytes: number; availableBytes: number; usedPct: number; dbBytes: number; walBytes: number; backupsBytes: number; uploadsBytes: number; logsBytes: number };
+      traffic: { windowMinutes: number; requestsLast1m: number; requestsLast15m: number; errors5xxLast15m: number; slowRequestsLast15m: number; p50Ms: number; p95Ms: number; maxMs: number; slowestRoutes: SysRoutePerf[] };
+      alerts: { active: SysAlert[]; recent: SysAlert[]; emailEnabled: boolean };
+      watchdog: { lastLine: string | null; lastCheckedAt: string | null; status: string | null };
+      history: SysHistoryPoint[];
+    };
 type Report = {
   start: string; end: string; cadence: string; collectionEnabled: boolean; collectionStarted: string | null;
   total: Metrics; series: (Metrics & { period: string })[]; breakdowns: Record<string, (Metrics & { name: string })[]>;
@@ -43,6 +67,25 @@ type ChartKey = typeof metricOptions[number][0];
 
 const cfMetricOptions = [['uniques', 'Edge unique visitors (IP)'], ['requests', 'Edge total requests'], ['status5xx', 'Edge 5xx errors'], ['status4xx', 'Edge 4xx errors'], ['bytes', 'Bandwidth']] as const;
 type CfChartKey = typeof cfMetricOptions[number][0];
+
+const sysMetricOptions = [
+  ['nodeCpuPct', 'Node CPU (%)'],
+  ['eventLoopP95Ms', 'Event-loop lag p95 (ms)'],
+  ['hostCpuPct', 'Mac mini CPU (%)'],
+  ['hostMemUsedPct', 'Mac mini RAM (%)'],
+  ['reqPerMin', 'API requests / min'],
+  ['p95Ms', 'API latency p95 (ms)'],
+] as const;
+type SysChartKey = typeof sysMetricOptions[number][0];
+
+function formatUptime(seconds: number): string {
+  const d = Math.floor(seconds / 86400);
+  const h = Math.floor((seconds % 86400) / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
 
 const GAP_LABELS: Record<string, string> = {
   missing_lecture_recordings: 'Missing lecture recordings',
@@ -83,6 +126,7 @@ function Dashboard() {
   const [major, setMajor] = useState(''), [course, setCourse] = useState(''), [feature, setFeature] = useState('');
   const [data, setData] = useState<Report | null>(null), [error, setError] = useState(''), [loading, setLoading] = useState(true), [status, setStatus] = useState(0), [refresh, setRefresh] = useState(0);
   const [cfData, setCfData] = useState<CloudflareReport | null>(null), [cfLoading, setCfLoading] = useState(true), [cfChart, setCfChart] = useState<CfChartKey>('uniques'), [cfActive, setCfActive] = useState<number | null>(null);
+  const [sysData, setSysData] = useState<SystemHealthReport | null>(null), [sysLoading, setSysLoading] = useState(true), [sysAuto, setSysAuto] = useState(true), [sysChart, setSysChart] = useState<SysChartKey>('nodeCpuPct'), [sysActive, setSysActive] = useState<number | null>(null), [sysTick, setSysTick] = useState(0);
   const [breakdown, setBreakdown] = useState<string | null>(null), [chart, setChart] = useState<ChartKey | null>(null), [active, setActive] = useState<number | null>(null);
   const [errFilter, setErrFilter] = useState<'all' | '5xx' | '4xx'>('all');
   const [crashPlatform, setCrashPlatform] = useState('');
@@ -109,6 +153,21 @@ function Dashboard() {
     return () => control.abort();
   }, [start, end, cadence, refresh]);
 
+  useEffect(() => {
+    const control = new AbortController();
+    fetch(withBase('/api/owner-stats/system'), { credentials: 'same-origin', cache: 'no-store', signal: control.signal })
+      .then(async (r) => { if (!r.ok) { setSysData(null); return; } setSysData(await r.json()); })
+      .catch(() => { if (!control.signal.aborted) setSysData(null); })
+      .finally(() => { if (!control.signal.aborted) setSysLoading(false); });
+    return () => control.abort();
+  }, [refresh, sysTick]);
+
+  useEffect(() => {
+    if (!sysAuto) return;
+    const timer = window.setInterval(() => setSysTick((n) => n + 1), 15_000);
+    return () => window.clearInterval(timer);
+  }, [sysAuto]);
+
   function preset(days: number) { setEnd(today()); setStart(new Date(Date.parse(today() + 'T12:00:00Z') - (days - 1) * 86400000).toISOString().slice(0, 10)); }
   const total = data?.total;
   const activeChart: ChartKey = chart ?? (data?.collectionStarted ? 'visitors' : 'aiCalls');
@@ -134,6 +193,139 @@ function Dashboard() {
     {error && <section className="stats-panel" role="alert"><h2>{status === 401 ? 'Sign in required' : status === 403 ? 'Owner access only' : 'Could not load statistics'}</h2><p>{error}</p>{status === 401 && <p><a href={withBase('/')}>Sign in to Termtrail</a>, then return to /stats.</p>}</section>}
     {loading && <p role="status">Loading statistics…</p>}
     {data && total && <>
+      <section className="stats-panel" aria-label="Mac mini server health">
+        <div className="stats-section-head">
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <h2 style={{ marginBottom: 0 }}>Server health (Mac mini)</h2>
+              {sysData?.available && (
+                <span className={`stats-badge stats-badge-${sysData.status}`}>
+                  {sysData.status === 'healthy' ? 'HEALTHY' : sysData.status === 'degraded' ? 'DEGRADED' : 'CRITICAL'}
+                </span>
+              )}
+            </div>
+            <p style={{ marginTop: '6px' }}>
+              {sysData?.available
+                ? `${sysData.hostname} (${sysData.platform}/${sysData.arch}, ${sysData.nodeVersion}) · Node up ${formatUptime(sysData.uptimeSeconds)} · Host up ${formatUptime(sysData.hostUptimeSeconds)} · Zero student data`
+                : 'Live CPU, event-loop lag, memory, disk usage and slowest API routes.'}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => setSysAuto((v) => !v)}>{sysAuto ? 'Auto-refresh: ON (15s)' : 'Auto-refresh: OFF'}</button>
+            <button type="button" onClick={() => setSysTick((n) => n + 1)}>Check now</button>
+          </div>
+        </div>
+        {sysLoading && !sysData ? <p role="status">Loading server health…</p> : !sysData || !sysData.available ? (
+          <p>{sysData && !sysData.available ? sysData.reason : 'Server health metrics could not be loaded.'}</p>
+        ) : (() => {
+          const hist = sysData.history;
+          const vals = hist.map((p) => p[sysChart]);
+          const ceil = Math.max(...vals, sysChart.endsWith('Pct') ? 100 : 10);
+          const fmtSys = (v: number) => sysChart.endsWith('Pct') ? `${v.toFixed(1)}%` : sysChart.endsWith('Ms') ? `${v.toFixed(1)} ms` : number(v);
+          return <>
+            {sysData.alerts.active.length > 0 && (
+              <div className="stats-alerts" role="alert">
+                {sysData.alerts.active.map((a) => (
+                  <div key={a.id} className={`stats-alert stats-alert-${a.severity}`}>
+                    <strong>{a.severity.toUpperCase()}: {a.title}</strong> — {a.detail} <span>(since {bkkTime(a.startedAt)})</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="stats-cards" style={{ marginBottom: '16px' }}>{[
+              [
+                'Node CPU & event loop',
+                `${sysData.cpu.nodeCpuPct.toFixed(1)}%`,
+                `Event-loop lag: ${sysData.eventLoop.p50Ms} ms p50 · ${sysData.eventLoop.p95Ms} ms p95 · ${sysData.eventLoop.maxMs} ms max`,
+              ],
+              [
+                'Mac mini CPU & load',
+                `${sysData.cpu.hostCpuPct.toFixed(1)}%`,
+                `${sysData.cpu.cores} cores · load avg ${sysData.cpu.loadAvg1m} / ${sysData.cpu.loadAvg5m} / ${sysData.cpu.loadAvg15m}`,
+              ],
+              [
+                'Mac mini memory',
+                `${sysData.memory.hostUsedPct.toFixed(1)}%`,
+                `${formatBytes(sysData.memory.hostUsedBytes)} / ${formatBytes(sysData.memory.hostTotalBytes)} (${formatBytes(sysData.memory.hostAvailableBytes)} avail) · Node RSS ${formatBytes(sysData.memory.nodeRssBytes)}`,
+              ],
+              [
+                'Storage & Termtrail data',
+                `${sysData.storage.usedPct.toFixed(1)}%`,
+                `${formatBytes(sysData.storage.availableBytes)} free of ${formatBytes(sysData.storage.totalBytes)} · DB ${formatBytes(sysData.storage.dbBytes + sysData.storage.walBytes)} · Backups ${formatBytes(sysData.storage.backupsBytes)} · Logs ${formatBytes(sysData.storage.logsBytes)}`,
+              ],
+            ].map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
+
+            <div className="stats-section-head" style={{ marginTop: '8px' }}>
+              <p style={{ margin: 0 }}>
+                Last 15 min: <strong>{number(sysData.traffic.requestsLast15m)}</strong> API reqs ({number(sysData.traffic.requestsLast1m)}/min) · p50 <strong>{sysData.traffic.p50Ms} ms</strong> · p95 <strong>{sysData.traffic.p95Ms} ms</strong> · 5xx: <strong>{number(sysData.traffic.errors5xxLast15m)}</strong> · slow (&ge;500ms): <strong>{number(sysData.traffic.slowRequestsLast15m)}</strong>
+                {sysData.watchdog.lastCheckedAt && <> · External watchdog: <strong>{sysData.watchdog.status}</strong> ({bkkTime(sysData.watchdog.lastCheckedAt)})</>}
+              </p>
+              <label>Trend<select value={sysChart} onChange={(e) => { setSysChart(e.target.value as SysChartKey); setSysActive(null); }}>{sysMetricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label>
+            </div>
+            {hist.length > 0 && <>
+              <div className="stats-chart" style={{ height: '160px' }} role="img" aria-label={`${sysMetricOptions.find((x) => x[0] === sysChart)?.[1]} over recent minutes`}>
+                <div className="stats-axis"><span>{fmtSys(ceil)}</span><span>0</span></div>
+                <svg viewBox="0 0 1000 160" preserveAspectRatio="none">
+                  <line x1="0" x2="1000" y1="155" y2="155" stroke="currentColor" opacity=".2" />
+                  {hist.map((p, i) => {
+                    const v = p[sysChart];
+                    const warnColor = (sysChart === 'nodeCpuPct' && v >= 75) || (sysChart === 'eventLoopP95Ms' && v >= 150) || (sysChart === 'hostMemUsedPct' && v >= 88) ? '#dc2626' : 'var(--accent)';
+                    return <rect key={p.ts} x={i * 1000 / Math.max(hist.length, 1)} y={155 - Math.min(1, v / ceil) * 145} width={Math.max(1.5, 1000 / Math.max(hist.length, 1) - 1)} height={Math.max(1, Math.min(1, v / ceil) * 145)} rx="1" fill={warnColor} opacity={sysActive === null || sysActive === i ? .9 : .35} onMouseEnter={() => setSysActive(i)} onClick={() => setSysActive(i)}><title>{p.label}: {fmtSys(v)}</title></rect>;
+                  })}
+                </svg>
+              </div>
+              <div className="stats-chart-labels"><span>{hist[0]?.label} BKK</span><span>{hist.at(-1)?.label} BKK ({hist.length}m recorded)</span></div>
+              <p className="stats-chart-detail" aria-live="polite">{sysActive !== null && hist[sysActive] ? `${hist[sysActive].label} BKK: Node CPU ${hist[sysActive].nodeCpuPct}% · Lag p95 ${hist[sysActive].eventLoopP95Ms} ms · Host RAM ${hist[sysActive].hostMemUsedPct}% · ${hist[sysActive].reqPerMin} req/min (p95 ${hist[sysActive].p95Ms} ms)` : 'Hover or tap a minute bar for its snapshot.'}</p>
+            </>}
+
+            {sysData.traffic.slowestRoutes.length > 0 && (
+              <details open={sysData.traffic.slowestRoutes.some((r) => r.p95Ms >= 300)}>
+                <summary>Slowest API routes (last 15 minutes · top {sysData.traffic.slowestRoutes.length})</summary>
+                <div className="stats-table-wrap">
+                  <table>
+                    <thead><tr><th scope="col">Route</th><th scope="col">Requests</th><th scope="col">5xx</th><th scope="col">&ge;500ms</th><th scope="col">Avg</th><th scope="col">p95</th><th scope="col">Max</th></tr></thead>
+                    <tbody>
+                      {sysData.traffic.slowestRoutes.map((r) => (
+                        <tr key={r.route}>
+                          <th scope="row"><code>{r.route}</code></th>
+                          <td>{number(r.count)}</td>
+                          <td>{r.errors5xx > 0 ? <span className="stats-badge stats-badge-5xx">{r.errors5xx}</span> : '0'}</td>
+                          <td>{r.slowCount}</td>
+                          <td>{r.avgMs} ms</td>
+                          <td>{r.p95Ms >= 300 ? <span className="stats-badge stats-badge-4xx">{r.p95Ms} ms</span> : `${r.p95Ms} ms`}</td>
+                          <td>{r.maxMs} ms</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+
+            {sysData.alerts.recent.length > 0 && (
+              <details>
+                <summary>Recent health alerts since restart ({sysData.alerts.recent.length})</summary>
+                <div className="stats-table-wrap">
+                  <table>
+                    <thead><tr><th scope="col">Alert</th><th scope="col">Severity</th><th scope="col">Started</th><th scope="col">Resolved</th></tr></thead>
+                    <tbody>
+                      {sysData.alerts.recent.map((a) => (
+                        <tr key={a.id}>
+                          <th scope="row"><strong>{a.title}</strong> — {a.detail}</th>
+                          <td><span className={`stats-badge stats-badge-${a.severity}`}>{a.severity.toUpperCase()}</span></td>
+                          <td>{bkkTime(a.startedAt)}</td>
+                          <td>{a.resolvedAt ? bkkTime(a.resolvedAt) : 'Active'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+          </>;
+        })()}
+      </section>
+
       {!data.collectionEnabled && <aside className="stats-notice">New visitor, crash, error-hotspot, missing-course and zero-result search tracking is off pending review and activation of the updated privacy disclosures. Historical AI usage is available; missing tracking history is not zero traffic.</aside>}
       <div className="stats-cards">{[
         ['Signed-in visitors', number(total.visitors), total.visitors === null ? `${number(data.accountsLastSignedIn)} accounts last signed in during this range (non-historical snapshot)` : 'Estimated distinct accounts; anonymous visitors unmeasured'],

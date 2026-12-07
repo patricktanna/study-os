@@ -1,4 +1,5 @@
 import { apiErrorHandler, createSiteSignalsRouter, createSiteStatsRouter, statsMiddleware, pruneSiteStats } from "./siteStats.js";
+import { SystemHealthMonitor } from "./systemHealth.js";
 /**
  * StudyOS backend entry point.
  * Public: /api/health, /api/auth/*.
@@ -166,9 +167,18 @@ app.use("/api", requireAuth);
 // route below answers 403 PRIVACY_NOTICE_REQUIRED, except reading and acknowledging the notice,
 // deleting her account and her notifications (NOTICE_EXEMPT). Keep it directly after requireAuth.
 app.use("/api", noticeGate());
+const systemHealth = new SystemHealthMonitor({
+  dbPath: env.dbPath,
+  uploadDir: env.uploadDir,
+  logDir: env.logDir,
+  mailer,
+  ownerEmails: process.env.STATS_OWNER_EMAILS,
+});
+app.use(systemHealth.middleware());
+
 app.use("/api", createPrivacyNoticeRouter(db));
 app.use(statsMiddleware(db, env.sessionSecret));
-app.use("/api", createSiteStatsRouter(db, process.env.STATS_OWNER_EMAILS));
+app.use("/api", createSiteStatsRouter(db, process.env.STATS_OWNER_EMAILS, systemHealth));
 app.use("/api", createSiteSignalsRouter(db, env.sessionSecret));
 if (isProd) { pruneSiteStats(db); setInterval(() => pruneSiteStats(db), 3600000).unref(); }
 

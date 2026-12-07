@@ -4,6 +4,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import type { DB } from './db.js';
 import { POLICY_VERSION } from '../../client/src/legal/policy.js';
 import { fetchCloudflareEdgeStats } from './cloudflareStats.js';
+import type { SystemHealthMonitor } from './systemHealth.js';
 
 const UNKNOWN = 'Unattributed';
 const COURSE_CODE_RE = /^[A-Z]{2,4}\d{4}$/;
@@ -711,7 +712,7 @@ export function statsReport(db: DB, start: string, end: string, cadence: Cadence
   };
 }
 
-export function createSiteStatsRouter(db: DB, ownerEmails = process.env.STATS_OWNER_EMAILS ?? '') {
+export function createSiteStatsRouter(db: DB, ownerEmails = process.env.STATS_OWNER_EMAILS ?? '', systemHealth?: SystemHealthMonitor) {
   const owners = new Set(ownerEmails.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)); const router = Router();
   const parseRange = (req: Request) => {
     const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
@@ -744,6 +745,11 @@ export function createSiteStatsRouter(db: DB, ownerEmails = process.env.STATS_OW
     if (!range) return res.status(400).json({ error: 'Choose a valid date range of up to 90 days, ending no later than today.' });
     const report = await fetchCloudflareEdgeStats(range.start, range.end, range.cadence, { bypassCache: req.query.refresh === '1' });
     return res.json(report);
+  });
+  router.get('/owner-stats/system', (req, res) => {
+    if (!checkOwner(req, res)) return;
+    if (!systemHealth) return res.json({ available: false, reason: 'System health monitor is not attached.' });
+    return res.json({ available: true, ...systemHealth.snapshot() });
   });
   return router;
 }
