@@ -22,12 +22,14 @@ beforeAll(() => {
 });
 
 describe("the official record of term 2/69", () => {
-  it("holds every course the university offers: 2,762, the total both documents print", () => {
-    expect(count("SELECT COUNT(*) n FROM term_offerings WHERE term_id = '2/69'")).toBe(2762);
+  it("holds every course the university offers: 2,762 from ม.ร.30 adjusted for Dept of English 2/69 notice (-4 closed, +1 opened = 2,759)", () => {
+    expect(count("SELECT COUNT(*) n FROM term_offerings WHERE term_id = '2/69'")).toBe(2759);
     expect(count("SELECT COUNT(*) n FROM term_offerings WHERE name_en = '' OR credits IS NULL")).toBe(0);
-    expect(count("SELECT COUNT(*) n FROM term_offerings WHERE term_id = '2/69' AND exam_date IS NOT NULL")).toBe(1303);
+    expect(count("SELECT COUNT(*) n FROM term_offerings WHERE term_id = '2/69' AND exam_date IS NOT NULL")).toBe(1299);
     expect(count("SELECT COUNT(*) n FROM term_offerings WHERE term_id = '2/69' AND exam_date IS NULL AND exam_note = 'คณะจัดสอบเอง'")).toBe(1458);
     expect(count("SELECT COUNT(*) n FROM term_offerings WHERE (exam_date IS NULL) <> (exam_slot IS NULL)")).toBe(0);
+    expect(offering(db, "2/69", "ENG3811")).toBeUndefined();
+    expect(offering(db, "2/69", "ENS4402")?.sessions).toEqual([{ kind: "", text: "W 1330-1520", weekday: 3, start: "13:30", end: "15:20", room: "HUB1303" }]);
   });
 
   it("reads a course as printed (page 1: ACC1101)", () => {
