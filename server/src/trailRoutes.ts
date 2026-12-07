@@ -17,6 +17,7 @@ import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
 import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
 import { COURSE_CODE, MAX_COURSES_PER_TERM_PLAN, readTermPlans } from "./termPlans.js";
+import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
 
 export { passedCourses };
 
@@ -133,9 +134,42 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const historyTerms = (db.prepare("SELECT DISTINCT term_id FROM course_offering_history").all() as { term_id: string }[]).map((r) => r.term_id);
 
   const now = currentTerm(db);
+  const entryYear = entryYearOf(profile?.entry_year) === null ? null : Number(entryYearOf(profile?.entry_year));
   const inMajor = new Set(courses.map((c) => c.code));
   const passed = passedCourses(db, userId);
   const current = ignoreChosen ? [] : termCourses(db, userId, now).filter((c) => !passed.includes(c));
+  // For pre-2565 BBA cohorts (entry year <= 64), recognize official pre-2565 RU GE codes
+  // and legacy major-prefix electives already passed or registered instead of overflowing into FREE.
+  const rawOutside = [...new Set([...passed, ...current])].filter((c) => !inMajor.has(c));
+  if (entryYear !== null && entryYear <= 64 && rawOutside.length > 0) {
+    const majorPrefixes = new Set(
+      courses
+        .filter((c) => c.category === "MAJOR_REQ" || c.category === "MAJOR_ELEC")
+        .map((c) => c.code.slice(0, 3)),
+    );
+    const metaByCode = new Map(
+      (db.prepare(
+        `SELECT code, credits, name_en, name_th FROM courses WHERE code IN (${rawOutside.map(() => "?").join(",")})`,
+      ).all(...rawOutside) as Array<{ code: string; credits: number; name_en: string | null; name_th: string | null }>)
+        .map((r) => [r.code, r]),
+    );
+    for (const code of rawOutside) {
+      const cat = classifyPre2565LegacyCourse(programId, code, majorPrefixes);
+      if (!cat) continue;
+      const meta = metaByCode.get(code);
+      courses.push({
+        code,
+        credits: meta?.credits ?? 3,
+        category: cat,
+        planYear: null,
+        planSem: null,
+        group: null,
+        name_en: meta?.name_en ?? null,
+        name_th: meta?.name_th ?? null,
+      });
+      inMajor.add(code);
+    }
+  }
   // Passed or current courses outside the major's lists count towards free electives.
   const outside = [...new Set([...passed, ...current])].filter((c) => !inMajor.has(c));
   const otherCourses = outside.length === 0 ? [] : db.prepare(
@@ -157,7 +191,7 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
     firstTerm: fromNow ? now : nextTerm(now, goal.summers), published,
     required, courses, slots, groups, history, historyTerms,
     passed, current, otherCredits, otherCourses,
-    currentTerm: now, entryYear: entryYearOf(profile?.entry_year) === null ? null : Number(entryYearOf(profile?.entry_year)),
+    currentTerm: now, entryYear,
     targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, termLimits: goal.termLimits,
     ...(Object.keys(termPlans).length ? { termPlans } : {}),
     paceToTarget: goal.paceToTarget,

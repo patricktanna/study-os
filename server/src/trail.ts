@@ -254,16 +254,37 @@ export function buildTrail(input: TrailInput): Trail {
   const units: Unit[] = [];
   const credit = (category: Category) => creditAllocation.byCategory[category].passed + creditAllocation.byCategory[category].current;
 
+  const pushCapped = (cat: "GE" | "CORE" | "MAJOR_REQ", catUnits: Unit[]) => {
+    const cap = Math.max(0, (input.required[cat] ?? 0) - credit(cat));
+    if (cap <= 0) return;
+    catUnits.sort((a, b) => a.rank - b.rank || (a.candidates[0] ?? "~").localeCompare(b.candidates[0] ?? "~"));
+    let planned = 0;
+    for (const u of catUnits) {
+      if (planned >= cap) break;
+      const take = Math.min(u.credits, cap - planned);
+      units.push(take === u.credits ? u : { ...u, credits: take });
+      planned += take;
+    }
+  };
+
+  const coreUnits: Unit[] = [];
+  const majorReqUnits: Unit[] = [];
   for (const c of input.courses) {
     if ((c.category === "CORE" || c.category === "MAJOR_REQ") && !done.has(c.code)) {
-      units.push({ type: "course", category: c.category, credits: c.credits, rank: rankOf(c.planYear, c.planSem, c.code), candidates: [c.code] });
+      const target = c.category === "CORE" ? coreUnits : majorReqUnits;
+      target.push({ type: "course", category: c.category, credits: c.credits, rank: rankOf(c.planYear, c.planSem, c.code), candidates: [c.code] });
     }
   }
+  pushCapped("CORE", coreUnits);
+  pushCapped("MAJOR_REQ", majorReqUnits);
+
   // General education: so many from each group; a course outside every group is simply required.
+  // Cap by remaining required GE credits so pre-2565 GE courses or GE exemptions prevent redundant RAM11xx suggestions.
   const ge = input.courses.filter((c) => c.category === "GE");
   const groups = new Map<string, TrailCourse[]>();
+  const geUnits: Unit[] = [];
   for (const c of ge) {
-    if (!c.group) { if (!done.has(c.code)) units.push({ type: "course", category: "GE", credits: c.credits, rank: rankOf(c.planYear, c.planSem, c.code), candidates: [c.code] }); continue; }
+    if (!c.group) { if (!done.has(c.code)) geUnits.push({ type: "course", category: "GE", credits: c.credits, rank: rankOf(c.planYear, c.planSem, c.code), candidates: [c.code] }); continue; }
     (groups.get(c.group) ?? groups.set(c.group, []).get(c.group)!).push(c);
   }
   for (const [id, members] of groups) {
@@ -271,12 +292,13 @@ export function buildTrail(input: TrailInput): Trail {
     const open = members.filter((m) => !done.has(m.code));
     for (let i = 0; i < Math.max(0, need) && open.length > 0; i++) {
       const single = open.length === 1 && need === 1;
-      units.push({
+      geUnits.push({
         type: single ? "course" : "choice", category: "GE", credits: open[0].credits,
         rank: Math.min(...open.map((m) => rankOf(m.planYear, m.planSem, m.code))), candidates: open.map((m) => m.code),
       });
     }
   }
+  pushCapped("GE", geUnits);
   // Major electives: enough places to make up the credits required; each offers the courses still open.
   const electives = input.courses.filter((c) => c.category === "MAJOR_ELEC");
   const electiveLeft = Math.max(0, input.required.MAJOR_ELEC - credit("MAJOR_ELEC"));
