@@ -645,8 +645,8 @@ export type PlanCourse = {
   name_th: string;
   name_en: string | null;
   exam_date: string;
-  /** What the plan prepares for: a booked e-Test, the final, or a date she entered. */
-  exam_kind: "etesting" | "final" | "own";
+  /** What the plan prepares for: a booked e-Test, the final, a date she entered, or a retake exam. */
+  exam_kind: "etesting" | "final" | "own" | "retake";
   chapters: PlanChapter[];
   total_pages: number;
 };

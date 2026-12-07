@@ -276,7 +276,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
                 <div className="flex justify-between items-center">
                   <CourseTitle code={c.course_code} name_th={c.name_th} name_en={c.name_en} inline className="text-sm font-medium" />
                   <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-                    {t(c.exam_kind === "etesting" ? "sp.examEtesting" : c.exam_kind === "own" ? "sp.examOwn" : "sp.examDate")}: {formatDate(c.exam_date, lang)}
+                    {t(c.exam_kind === "retake" ? "sp.examRetake" : c.exam_kind === "etesting" ? "sp.examEtesting" : c.exam_kind === "own" ? "sp.examOwn" : "sp.examDate")}: {formatDate(c.exam_date, lang)}
                   </span>
                 </div>
                 {c.chapters.length > 0 ? (
