@@ -60,3 +60,60 @@ TH: “เราวางแผนเพิ่มการวัดประส�
 The current published policy requires at least seven days' advance notice of a processing change. `client/src/legal/policy.ts` documents and tests that process. If an announcement were approved and published on 7 December Bangkok time, the earliest effective date would be 14 December; if published later, move the date accordingly. This is not a scheduled activation or an approved policy date.
 
 After owner review: prepare `changes.th.md` / `changes.en.md`, set UPCOMING_CHANGE with actual announcement/effective dates, and deploy the announcement. On the effective date, update the full policy texts/history/hash, matching server notice version/hash and store privacy declarations where needed. Only then set `STATS_PRIVACY_VERSION` to that effective policy version and `STATS_COLLECTION=on`. Code also requires the active policy version to be later than 2026-12-07. Do not turn collection on merely because the owner dashboard is live.
+
+## Complete file & store audit checklist (verified 7 December 2026)
+
+When approved, update **all** of the following together so code, tests, legal pages and store declarations stay consistent:
+
+1. **Step 1 — 7-day advance announcement (e.g. announce `2026-12-07` → effective `2026-12-14`):**
+   - Create `client/src/legal/changes.en.md` and `client/src/legal/changes.th.md` using only `{app}` and `{version}` placeholders, matching heading/list structure across Thai & English (enforced by `server/test/legalPages.test.ts`).
+   - Set `UPCOMING_CHANGE = { version: "<effective-date>", announced: "<announce-date>" }` in `client/src/legal/policy.ts`.
+   - Deploy (`PolicyBanner.tsx` automatically shows the banner until the day before the effective date).
+2. **Step 2 — Effective date policy update (on or after the announced effective date):**
+   - `client/src/legal/privacy.en.md` & `privacy.th.md`:
+     - **Section 2 — Technical information** (lines 68–72): update AI cost records bullet, add Service performance bullet, replace categorical "no analytics or tracking tools" line, update legal basis sentence.
+     - **Section 6 — How long we keep it** (lines 152–153): keep the exact `"AI cost records: deleted after 90 days."` / `"บันทึกค่าใช้จ่าย AI: ถูกลบเมื่อครบ 90 วัน"` wording (checked by `legalPages.test.ts`), and add `"Aggregate service performance records: deleted after 90 days."` / `"ข้อมูลประสิทธิภาพบริการแบบรวม: ถูกลบเมื่อครบ 90 วัน"`.
+     - **Section 9 — Keeping your information safe** (line 186): align `"and the app has no advertising or tracking code"` / `"และแอปไม่มีโค้ดโฆษณาหรือโค้ดติดตามการใช้งาน"` with Section 2 (e.g. `"no advertising or third-party tracking code"` / `"ไม่มีโค้ดโฆษณาหรือโค้ดติดตามการใช้งานจากบุคคลภายนอก"`).
+   - `client/src/legal/delete-account.en.md` & `delete-account.th.md`:
+     - **What stays for a while** (line 29): add a bullet noting aggregate service performance records (not linked to you, deleted after 90 days).
+   - `server/src/retention.ts` + `server/test/legalPages.test.ts`: add `siteStatsDays: 90` to `RETENTION` and assert it against Section 6 + delete-account.
+   - `client/src/legal/policy.ts` + `server/src/privacyNotice.ts`: append `{ version, announced, sha256 }` to `POLICY_HISTORY`, set `UPCOMING_CHANGE = null`, and sync `POLICY_VERSION` / `POLICY_SHA256` in `server/src/privacyNotice.ts`.
+3. **Store privacy declarations (update alongside Step 2, after initial store reviews settle or as part of the next update):**
+   - **Apple App Store Connect (`native/ios/store/APP_STORE.md` lines 258–265):**
+     - `Diagnostics → Performance Data`: change from **No** to **Yes** (Purpose: Analytics, Not Linked to User, Tracking: No).
+     - `Usage Data → Product Interaction`: add **Analytics** alongside App Functionality (or separate unlinked aggregate measurement if Apple's form permits).
+   - **Google Play Console (`native/android/store/PLAY_CONSOLE.md` lines 460–472):**
+     - `App info and performance → Other app performance data`: change from **No** to **Yes** (Collected, Not shared, Required, Purpose: Analytics).
+     - `App activity → App interactions`: add **Analytics** alongside App functionality and Account management.
+4. **Step 3 — Unlock live collection on `pat-mac-mini` (only AFTER Step 2 is deployed):**
+   - `bash ~/termtrail/app/deploy/set-env.sh STATS_PRIVACY_VERSION` → `<effective-date>` (e.g. `2026-12-14`)
+   - `bash ~/termtrail/app/deploy/set-env.sh STATS_COLLECTION` → `on`
+   - Verify `/api/owner-stats` returns `collectionEnabled: true` and `site_stat_buckets` begins populating.
+
+## Ready-to-use `changes.en.md` / `changes.th.md` drafts (validated for `parseLegal`)
+
+### `client/src/legal/changes.en.md`
+
+```markdown
+# What changes on {version}
+
+We are adding first-party aggregate service-performance measurements in {app} to help find faults, improve reliability and keep service costs under control.
+
+- **Service performance:** hourly aggregate request counts, server and client error counts, and response times, grouped by programme, course and app feature where known, plus an estimated count of distinct signed-in visitors using combined statistical counters (without storing individual visitor identifiers or activity histories).
+- **AI cost records:** when available, our existing unlinked AI cost records will also note the programme, course and app feature involved. They still contain no name, email address, account ID, notes or answers.
+- **No tracking cookies or third-party analytics:** {app} still has no advertising, no third-party tracking tools and no new cookies. IP addresses and note contents are not stored in these measurements.
+- **Retention:** aggregate service-performance records are deleted after 90 days. Existing AI consent is unchanged.
+```
+
+### `client/src/legal/changes.th.md`
+
+```markdown
+# สิ่งที่จะเปลี่ยนในวันที่ {version}
+
+เรากำลังเพิ่มการวัดประสิทธิภาพบริการแบบรวมใน {app} เพื่อช่วยค้นหาข้อผิดพลาด ปรับปรุงความเสถียร และควบคุมค่าใช้จ่ายของบริการ
+
+- **ประสิทธิภาพของบริการ:** เก็บจำนวนคำขอ จำนวนข้อผิดพลาดฝั่งเซิร์ฟเวอร์และฝั่งคำขอ และเวลาตอบสนองแบบรวมรายชั่วโมง แยกตามสาขา วิชา และฟีเจอร์เมื่อมีข้อมูล พร้อมประมาณจำนวนผู้เข้าใช้ที่เข้าสู่ระบบแบบไม่ซ้ำด้วยตัวนับทางสถิติที่รวมกัน (โดยไม่เก็บรหัสผู้เข้าชมรายบุคคลหรือประวัติการใช้งานรายบุคคล)
+- **บันทึกค่าใช้จ่าย AI:** หากมีข้อมูล บันทึกค่าใช้จ่าย AI เดิมที่ไม่ผูกกับตัวคุณจะระบุสาขา วิชา และฟีเจอร์ที่เกี่ยวข้องด้วย โดยยังคงไม่มีชื่อ อีเมล รหัสบัญชี โน้ต หรือคำตอบของคุณ
+- **ไม่มีคุกกี้ติดตามหรือเครื่องมือวิเคราะห์จากบุคคลภายนอก:** {app} ยังคงไม่มีโฆษณา ไม่มีเครื่องมือติดตามจากบุคคลภายนอก และไม่เพิ่มคุกกี้ใหม่ โดยไม่เก็บที่อยู่ IP หรือเนื้อหาโน้ตในการวัดนี้
+- **ระยะเวลาเก็บ:** ข้อมูลประสิทธิภาพบริการแบบรวมจะถูกลบเมื่อครบ 90 วัน ความยินยอมเรื่องการใช้ AI เดิมไม่เปลี่ยนแปลง
+```

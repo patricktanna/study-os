@@ -18,7 +18,7 @@ function Dashboard(){
  const [start,setStart]=useState(today),[end,setEnd]=useState(today),[cadence,setCadence]=useState('hourly');
  const [major,setMajor]=useState(''),[course,setCourse]=useState(''),[feature,setFeature]=useState('');
  const [data,setData]=useState<Report|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[status,setStatus]=useState(0),[refresh,setRefresh]=useState(0);
- const [breakdown,setBreakdown]=useState('major'),[chart,setChart]=useState<ChartKey>('visitors'),[active,setActive]=useState<number|null>(null);
+ const [breakdown,setBreakdown]=useState<string|null>(null),[chart,setChart]=useState<ChartKey|null>(null),[active,setActive]=useState<number|null>(null);
  useEffect(()=>{
   const control=new AbortController();setLoading(true);setError('');setData(null);setActive(null);
   const query=new URLSearchParams({start,end,cadence,...(major?{major}:{}),...(course?{course}:{}),...(feature?{feature}:{})});
@@ -27,9 +27,11 @@ function Dashboard(){
  },[start,end,cadence,major,course,feature,refresh]);
  function preset(days:number){setEnd(today());setStart(new Date(Date.parse(today()+'T12:00:00Z')-(days-1)*86400000).toISOString().slice(0,10));}
  const total=data?.total;
- const chartRows=data?.series??[];const values=chartRows.map(r=>r[chart]);const ceiling=Math.max(...values.map(x=>x??0),1);
- const valueLabel=(value:number|null)=>chart==='errorRate'?percent(value):chart==='costHigh'?value===null?'—':usd(value):number(value);
- const chartAvailable=chart==='visitors'?!!data?.collectionStarted:chart==='errorRate'?!!total?.requests:true;
+ const activeChart:ChartKey=chart??(data?.collectionStarted?'visitors':'aiCalls');
+ const activeBreakdown=breakdown??(data?.collectionStarted?'major':'feature');
+ const chartRows=data?.series??[];const values=chartRows.map(r=>r[activeChart]);const ceiling=Math.max(...values.map(x=>x??0),1);
+ const valueLabel=(value:number|null)=>activeChart==='errorRate'?percent(value):activeChart==='costHigh'?value===null?'—':usd(value):number(value);
+ const chartAvailable=activeChart==='visitors'?!!data?.collectionStarted:activeChart==='errorRate'?!!total?.requests:true;
  return <main className="site-stats">
   <header className="stats-header"><div><a href={withBase('/')} className="stats-brand"><Logo /> <span>Termtrail</span></a><p className="stats-eyebrow">OWNER DASHBOARD · BANGKOK TIME</p><h1>Site performance</h1><p>Traffic, AI usage and reliability in one place.</p></div><ThemeToggle /></header>
   <section className="stats-panel stats-filters" aria-label="Date range and filters">
@@ -43,18 +45,18 @@ function Dashboard(){
   {data&&total&&<>
    {!data.collectionEnabled&&<aside className="stats-notice">New visitor and reliability tracking is off pending review and activation of the updated privacy disclosures. Historical AI usage is available; missing tracking history is not zero traffic.</aside>}
    <div className="stats-cards">{[
-    ['Signed-in visitors',number(total.visitors),'Estimated distinct accounts; anonymous visitors unmeasured'],
+    ['Signed-in visitors',number(total.visitors),total.visitors===null?`${number(data.accountsLastSignedIn)} accounts last signed in during this range (non-historical snapshot)`:'Estimated distinct accounts; anonymous visitors unmeasured'],
     ['In-app DeepSeek calls',number(total.aiCalls),`${number(total.inputTokens)} input · ${number(total.outputTokens)} output tokens`],
     ['Estimated API cost',`${usd(total.costLow)} – ${usd(total.costHigh)}`,'Current-rate range, not a billed invoice'],
     ['Server error rate',percent(total.errorRate),`${number(total.errors)} HTTP 5xx / ${number(total.requests)} measured requests`]
    ].map(([label,value,note])=><section className="stats-panel" key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></section>)}</div>
-   <section className="stats-panel"><div className="stats-section-head"><h2>Over time</h2><label>Metric<select value={chart} onChange={e=>{setChart(e.target.value as ChartKey);setActive(null);}}>{metricOptions.map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label></div>
-    {!chartAvailable?<p>No measured data for this metric yet.</p>:<><div className="stats-chart" role="img" aria-label={`${metricOptions.find(x=>x[0]===chart)?.[1]} by ${cadence} interval`}>
-     <div className="stats-axis"><span>{valueLabel(ceiling)}</span><span>0</span></div><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />{chartRows.map((r,i)=>{const v=r[chart];return <rect key={r.period} x={i*1000/chartRows.length} y={195-(v??0)/ceiling*180} width={Math.max(.3,1000/chartRows.length-1)} height={Math.max(v===null?0:1,(v??0)/ceiling*180)} rx="1" fill="var(--accent)" opacity={active===null||active===i ? .9 : .35} onMouseEnter={()=>setActive(i)} onClick={()=>setActive(i)}><title>{r.period}: {valueLabel(v)}</title></rect>;})}</svg>
-    </div><div className="stats-chart-labels"><span>{chartRows[0]?.period}</span><span>{chartRows.at(-1)?.period}</span></div><p className="stats-chart-detail" aria-live="polite">{active!==null&&chartRows[active]?`${chartRows[active].period}: ${valueLabel(chartRows[active][chart])}`:'Hover or tap a bar for its value. Exact values are in the table below.'}</p></>}
+   <section className="stats-panel"><div className="stats-section-head"><h2>Over time</h2><label>Metric<select value={activeChart} onChange={e=>{setChart(e.target.value as ChartKey);setActive(null);}}>{metricOptions.map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label></div>
+    {!chartAvailable?<p>No measured data for this metric yet.</p>:<><div className="stats-chart" role="img" aria-label={`${metricOptions.find(x=>x[0]===activeChart)?.[1]} by ${cadence} interval`}>
+     <div className="stats-axis"><span>{valueLabel(ceiling)}</span><span>0</span></div><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />{chartRows.map((r,i)=>{const v=r[activeChart];return <rect key={r.period} x={i*1000/chartRows.length} y={195-(v??0)/ceiling*180} width={Math.max(.3,1000/chartRows.length-1)} height={Math.max(v===null?0:1,(v??0)/ceiling*180)} rx="1" fill="var(--accent)" opacity={active===null||active===i ? .9 : .35} onMouseEnter={()=>setActive(i)} onClick={()=>setActive(i)}><title>{r.period}: {valueLabel(v)}</title></rect>;})}</svg>
+    </div><div className="stats-chart-labels"><span>{chartRows[0]?.period}</span><span>{chartRows.at(-1)?.period}</span></div><p className="stats-chart-detail" aria-live="polite">{active!==null&&chartRows[active]?`${chartRows[active].period}: ${valueLabel(chartRows[active][activeChart])}`:'Hover or tap a bar for its value. Exact values are in the table below.'}</p></>}
     <details><summary>View exact time-series values</summary><MetricTable rows={chartRows.map(r=>({...r,name:r.period}))} label="Period (Bangkok)" /></details>
    </section>
-   <section className="stats-panel"><div className="stats-section-head"><h2>Breakdown</h2><label>Group by<select value={breakdown} onChange={e=>setBreakdown(e.target.value)}><option value="major">Major</option><option value="course">Course</option><option value="feature">App feature</option></select></label></div><MetricTable rows={(data.breakdowns[breakdown]??[]).map(r=>({...r,name:data.labels[breakdown]?.[r.name]??r.name}))} label={breakdown} /><p>A visitor can use several groups; group visitor counts must not be added together. All counts use aggregate estimates, not student records. Unattributed means the original record has no verified dimension.</p></section>
+   <section className="stats-panel"><div className="stats-section-head"><h2>Breakdown</h2><label>Group by<select value={activeBreakdown} onChange={e=>setBreakdown(e.target.value)}><option value="major">Major</option><option value="course">Course</option><option value="feature">App feature</option></select></label></div><MetricTable rows={(data.breakdowns[activeBreakdown]??[]).map(r=>({...r,name:data.labels[activeBreakdown]?.[r.name]??r.name}))} label={activeBreakdown} /><p>A visitor can use several groups; group visitor counts must not be added together. All counts use aggregate estimates, not student records. Unattributed means the original record has no verified dimension.</p></section>
    <section className="stats-panel stats-notes"><h2>How to read these numbers</h2><ul>
     <li>Visitors are estimated distinct signed-in accounts, using aggregate counting sketches (about 3% typical statistical error). One account on multiple devices counts once. Anonymous visitors are unmeasured. No individual visitor identifiers, emails, IPs or tracking cookies are stored by this measurement.</li>
     <li>Request/error metrics cover traffic reaching this app server, excluding assets, uploads, health checks and this dashboard. 5xx responses are server errors; {number(total.clientErrors)} 4xx responses are shown separately. Browser crashes, CDN failures and errors inside successful streaming responses are not included. Average measured response time: {total.latencyMs===null?'not available':number(total.latencyMs)+' ms'}.</li>
