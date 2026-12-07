@@ -137,8 +137,14 @@
     });
   }
 
+  /** True when the student ran the bookmarklet on RU On Demand instead of sub-demo. */
+  function isOnDemandHost(loc) {
+    return /(^|\.)ondemand\.ru\.ac\.th$/i.test((loc && loc.hostname) || "");
+  }
+
   /** The course page for wherever the student is now, or null. */
   function currentSubjectUrl(doc, loc) {
+    if (isOnDemandHost(loc)) return null;
     if (/subject\.php/.test(loc.pathname)) return loc.href;
     var back = doc.querySelector('a[href^="subject.php"]');
     return back ? new URL(back.getAttribute("href"), loc.href).href : null;
@@ -153,7 +159,8 @@
     working: APP_NAME_TH + ": กำลังเก็บคำบรรยาย",
     done: APP_NAME_TH + ": บันทึกไฟล์แล้ว นำเข้าได้ที่ คลังเอกสาร ใน " + APP_NAME_TH,
     NOT_SIGNED_IN: APP_NAME_TH + ": กรุณาเข้าสู่ระบบก่อน แล้วลองอีกครั้ง",
-    NOT_A_COURSE_PAGE: APP_NAME_TH + ": เปิดหน้ารายวิชาหรือหน้าวิดีโอก่อน แล้วลองอีกครั้ง",
+    ON_DEMAND_UNSUPPORTED: APP_NAME_TH + ": หน้านี้เป็น RU On Demand (ไม่มีไฟล์คำบรรยายให้ดึงและไม่ได้บันทึกวิดีโอ) — ตัวเก็บนี้ใช้ได้เฉพาะเว็บ sub-demo.ru.ac.th ค่ะ",
+    NOT_A_COURSE_PAGE: APP_NAME_TH + ": เปิดหน้ารายวิชาหรือหน้าวิดีโอบนเว็บ sub-demo.ru.ac.th ก่อน แล้วลองอีกครั้ง",
     NO_SUBTITLES_FOUND: APP_NAME_TH + ": ไม่พบคำบรรยายในรายวิชานี้",
     other: APP_NAME_TH + ": เก็บคำบรรยายไม่สำเร็จ",
   };
@@ -170,6 +177,7 @@
     doc.body.appendChild(panel);
     var say = function (text) { panel.textContent = text; };
 
+    if (isOnDemandHost(global.location)) return say(TEXT.ON_DEMAND_UNSUPPORTED);
     var subject = currentSubjectUrl(doc, global.location);
     if (!subject) return say(TEXT.NOT_A_COURSE_PAGE);
 
@@ -193,6 +201,7 @@
   global.StudyOSCollector = {
     collectCourse: collectCourse,
     currentSubjectUrl: currentSubjectUrl,
+    isOnDemandHost: isOnDemandHost,
     // exposed for tests
     extractCues: extractCues,
     extractSessions: extractSessions,

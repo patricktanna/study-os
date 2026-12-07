@@ -9,6 +9,8 @@ import { Bundle, importBundle } from "../src/lectures.js";
 // ── The collector script, run against fake pages shaped like the RU site ────
 type Collector = {
   collectCourse: (url: string, opts: object) => Promise<any>;
+  currentSubjectUrl: (doc: { querySelector: (s: string) => null }, loc: { hostname?: string; pathname: string; href: string }) => string | null;
+  isOnDemandHost: (loc: { hostname?: string }) => boolean;
   extractCues: (html: string) => { startMs: number; endMs: number; text: string }[] | null;
   extractSessions: (html: string, base: string) => { no: number; url: string }[];
   courseCodes: (label: string) => string[];
@@ -82,6 +84,14 @@ describe("Phase 31 — lecture collector script", () => {
     const { fetch } = fakeFetch(false);
     await expect(collector.collectCourse(BASE + "subject.php?subject_id=15", { fetch, delayMs: 0 }))
       .rejects.toThrow("NOT_SIGNED_IN");
+  });
+
+  it("identifies RU On Demand hosts as unsupported by the sub-demo bookmarklet", () => {
+    expect(collector.isOnDemandHost({ hostname: "ondemand.ru.ac.th" })).toBe(true);
+    expect(collector.isOnDemandHost({ hostname: "sub-demo.ru.ac.th" })).toBe(false);
+    const noLink = { querySelector: () => null };
+    expect(collector.currentSubjectUrl(noLink, { hostname: "ondemand.ru.ac.th", pathname: "/subject.php", href: "https://ondemand.ru.ac.th/subject.php" })).toBeNull();
+    expect(collector.currentSubjectUrl(noLink, { hostname: "sub-demo.ru.ac.th", pathname: "/student/subject.php", href: "https://sub-demo.ru.ac.th/student/subject.php?subject_id=15" })).toContain("sub-demo.ru.ac.th");
   });
 });
 
