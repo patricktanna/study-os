@@ -47,7 +47,11 @@ describe("additive curriculum import",()=>{
       expect(beforeBusiness.programmes).toHaveLength(10);expect(beforeBusiness.membership).toHaveLength(819);
       apply(old,migrationFiles.filter(f=>f>="070_"));
       expect(business(old)).toEqual(beforeBusiness);
-      expect(records()).toEqual({ ...before, passed_courses: before.passed_courses.map(row => ({ ...(row as Record<string, unknown>), term_id: null })) });
+      expect(records()).toEqual({
+        ...before,
+        passed_courses: before.passed_courses.map(row => ({ ...(row as Record<string, unknown>), term_id: null })),
+        plan_items: before.plan_items.map(row => ({ ...(row as Record<string, unknown>), section: null })),
+      });
       expect(old.prepare("SELECT * FROM user_profiles WHERE user_id=?").get(user)).toMatchObject(beforeProfile);
       expect(old.pragma("foreign_key_check")).toEqual([]);
       expect(count(old,"SELECT count(*) n FROM curriculum_programs")).toBe(48);
