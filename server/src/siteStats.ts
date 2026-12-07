@@ -1,152 +1,623 @@
-import { Router, type RequestHandler } from 'express';
+import { Router, type ErrorRequestHandler, type Request, type RequestHandler, type Response } from 'express';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import type { DB } from './db.js';
 import { POLICY_VERSION } from '../../client/src/legal/policy.js';
 
 const UNKNOWN = 'Unattributed';
+const COURSE_CODE_RE = /^[A-Z]{2,4}\d{4}$/;
+const MACHINE_CODE_RE = /^[A-Z0-9_:-]{2,48}$/i;
+const VALID_SURFACES = new Set(['term_courses', 'passed_courses', 'study_notes'] as const);
+export type SearchMissSurface = 'term_courses' | 'passed_courses' | 'study_notes';
+export type GapKind =
+  | 'missing_lecture_recordings'
+  | 'missing_lecture_summary'
+  | 'missing_ondemand_video'
+  | 'missing_study_notes'
+  | 'missing_retake_offering'
+  | 'missing_exam_schedule'
+  | 'missing_term_offerings'
+  | 'missing_curriculum'
+  | 'missing_lecture_quizzes'
+  | 'missing_course_mock'
+  | 'missing_course_lookup';
+
 type Dimensions = { major: string; course: string; feature: string };
 export const statsContext = new AsyncLocalStorage<Dimensions>();
 export const statsEnabled = () => process.env.STATS_COLLECTION === 'on'
   && !!process.env.STATS_PRIVACY_VERSION && process.env.STATS_PRIVACY_VERSION === POLICY_VERSION
   && POLICY_VERSION > '2026-12-07';
+
 export function recordAiDimensions(db: DB, usageId: number) {
   const context = statsContext.getStore();
   if (!statsEnabled() || !context) return;
-  try { db.prepare('INSERT INTO ai_stat_dimensions VALUES (?,?,?,?)').run(usageId,context.major,context.course,context.feature); }
+  try { db.prepare('INSERT INTO ai_stat_dimensions VALUES (?,?,?,?)').run(usageId, context.major, context.course, context.feature); }
   catch { /* Metrics must never fail a student's AI request. */ }
 }
+
 export function featureOf(path: string) {
-  const part = path.replace(/^\/api\//,'').split('/')[0];
-  if (['notes','lecture-notes','lecture-annotations','sketches'].includes(part)) return 'Notes';
-  if (['lectures','on-demand','official-study-notes'].includes(part)) return 'Lectures';
-  if (['quiz','lecture-quizzes','flashcards'].includes(part)) return 'Quizzes';
-  if (['mock','course-mocks'].includes(part)) return 'Mock exams';
-  if (['trail','curriculum'].includes(part)) return 'Degree planner';
-  if (['term-courses','schedule','exams','etesting','my-exams'].includes(part)) return 'Courses & exams';
-  if (['study-plan','study-sessions','analytics','today','reminders'].includes(part)) return 'Study planning';
-  if (['auth','profile','onboarding','privacy','ai','account'].includes(part)) return 'Account & settings';
+  const part = path.replace(/^\/api\//, '').split('/')[0];
+  if (['notes', 'lecture-notes', 'lecture-annotations', 'sketches'].includes(part)) return 'Notes';
+  if (['lectures', 'ondemand', 'on-demand', 'official-study-notes', 'study-notes'].includes(part)) return 'Lectures';
+  if (['quiz', 'lecture-quizzes', 'flashcards'].includes(part)) return 'Quizzes';
+  if (['mock', 'course-mocks'].includes(part)) return 'Mock exams';
+  if (['trail', 'curriculum'].includes(part)) return 'Degree planner';
+  if (['term-courses', 'schedule', 'exams', 'etesting', 'my-exams', 'retake-offerings', 'retake-exams', 'credit-transfers', 'passed-courses'].includes(part)) return 'Courses & exams';
+  if (['study-plan', 'study-sessions', 'analytics', 'today', 'reminders'].includes(part)) return 'Study planning';
+  if (['auth', 'profile', 'onboarding', 'privacy', 'ai', 'account'].includes(part)) return 'Account & settings';
   return path.startsWith('/api/') ? 'Other API' : 'Website';
 }
-export function pruneSiteStats(db:DB,now=Date.now()) {
-  const before=new Date(now-90*86400000).toISOString();
-  db.prepare('DELETE FROM site_stat_buckets WHERE hour<?').run(before);
+
+/** Parameterized route template with no raw IDs, course codes, query strings, or user input. */
+export function normalizeRoute(req: Pick<Request, 'baseUrl' | 'path' | 'route'>): string {
+  const matched = req.route?.path;
+  if (typeof matched === 'string') {
+    const base = req.baseUrl || '';
+    const combined = (base && (matched === base || matched.startsWith(base + '/')))
+      ? matched
+      : `${base}${matched === '/' ? '' : matched}` || '/';
+    return combined.slice(0, 120);
+  }
+  const clean = (req.path || '/').split('?')[0].replace(/\/+$/, '') || '/';
+  const normalized = clean
+    .split('/')
+    .map((seg) => {
+      if (!seg) return '';
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(seg)) return ':id';
+      if (/^[A-Z]{2,4}\d{4}$/i.test(seg)) return ':code';
+      if (/^\d+$/.test(seg)) return ':id';
+      if (seg.length >= 16 && /^[A-Za-z0-9._-]+$/.test(seg)) return ':token';
+      return seg;
+    })
+    .join('/') || '/';
+  return normalized.slice(0, 120);
 }
+
+/** Extract only a short machine error code (never free-text error messages or payloads). */
+export function sanitizeErrorCode(body: unknown, statusCode: number): string {
+  if (body && typeof body === 'object') {
+    const obj = body as Record<string, unknown>;
+    const raw = obj.code ?? obj.error_code;
+    if (typeof raw === 'string' && MACHINE_CODE_RE.test(raw.trim())) {
+      return raw.trim().toUpperCase();
+    }
+  }
+  return `HTTP_${statusCode}`;
+}
+
+/**
+ * Sanitize a zero-result course-catalogue search query before aggregate storage.
+ * Rejects emails, URLs, and 9+ digit sequences (phone/student IDs). Normalizes RU course codes.
+ */
+export function sanitizeCourseSearchQuery(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || /@|:\/\/|www\./i.test(trimmed) || /\d{9,}/.test(trimmed.replace(/[\s-]/g, ''))) return null;
+  const cleaned = trimmed
+    .replace(/[^\p{L}\p{N}\s./()-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length < 2) return null;
+  if (/^\d+$/.test(cleaned) && cleaned.length < 3) return null;
+  const codeMatch = /^([A-Za-z]{2,4})[\s-]?(\d{3,4})$/.exec(cleaned);
+  if (codeMatch) return `${codeMatch[1].toUpperCase()}${codeMatch[2]}`;
+  return cleaned.slice(0, 48);
+}
+
+function sanitizeStackTop(err: unknown): string | undefined {
+  if (!(err instanceof Error) || !err.stack) return undefined;
+  return err.stack
+    .split('\n')
+    .slice(1, 4)
+    .map((line) => line.trim().replace(/(?:file:\/\/\/|\/)[^\s)]*\/((?:server|node_modules)\/[^\s)]+)/g, '$1'))
+    .filter(Boolean)
+    .join(' | ')
+    .slice(0, 320) || undefined;
+}
+
+export function pruneSiteStats(db: DB, now = Date.now()) {
+  const before = new Date(now - 90 * 86400000).toISOString();
+  db.prepare('DELETE FROM site_stat_buckets WHERE hour<?').run(before);
+  for (const table of ['site_stat_errors', 'site_stat_gaps', 'site_stat_search_misses'] as const) {
+    try { db.prepare(`DELETE FROM ${table} WHERE hour<?`).run(before); }
+    catch { /* Older test databases before migration 094 may not have diagnostic tables. */ }
+  }
+}
+
+function recordErrorBucket(
+  db: DB, hour: string, method: string, route: string, statusCode: number, errorCode: string,
+  dims: Dimensions, nowIso: string, visitor: Buffer | null,
+) {
+  const prior = db.prepare(
+    'SELECT visitor_sketch FROM site_stat_errors WHERE hour=? AND method=? AND route=? AND status_code=? AND error_code=? AND major=? AND course=? AND feature=?',
+  ).get(hour, method, route, statusCode, errorCode, dims.major, dims.course, dims.feature) as { visitor_sketch: string } | undefined;
+  const sketch = decodeSketch(prior?.visitor_sketch);
+  if (visitor) addVisitor(sketch, visitor);
+  db.prepare(
+    `INSERT INTO site_stat_errors VALUES (?,?,?,?,?,?,?,?,1,?,?)
+     ON CONFLICT(hour,method,route,status_code,error_code,major,course,feature) DO UPDATE SET
+       occurrences=occurrences+1,
+       last_seen_at=MAX(last_seen_at,excluded.last_seen_at),
+       visitor_sketch=excluded.visitor_sketch`,
+  ).run(hour, method, route, statusCode, errorCode, dims.major, dims.course, dims.feature, nowIso, Buffer.from(sketch).toString('base64'));
+}
+
+function recordGapBucket(
+  db: DB, hour: string, gapKind: GapKind, route: string,
+  dims: Dimensions, nowIso: string, visitor: Buffer | null,
+) {
+  const prior = db.prepare(
+    'SELECT visitor_sketch FROM site_stat_gaps WHERE hour=? AND gap_kind=? AND route=? AND major=? AND course=? AND feature=?',
+  ).get(hour, gapKind, route, dims.major, dims.course, dims.feature) as { visitor_sketch: string } | undefined;
+  const sketch = decodeSketch(prior?.visitor_sketch);
+  if (visitor) addVisitor(sketch, visitor);
+  db.prepare(
+    `INSERT INTO site_stat_gaps VALUES (?,?,?,?,?,?,1,?,?)
+     ON CONFLICT(hour,gap_kind,route,major,course,feature) DO UPDATE SET
+       occurrences=occurrences+1,
+       last_seen_at=MAX(last_seen_at,excluded.last_seen_at),
+       visitor_sketch=excluded.visitor_sketch`,
+  ).run(hour, gapKind, route, dims.major, dims.course, dims.feature, nowIso, Buffer.from(sketch).toString('base64'));
+}
+
+function recordSearchMissBucket(
+  db: DB, hour: string, surface: SearchMissSurface, queryNorm: string,
+  major: string, nowIso: string, visitor: Buffer | null,
+) {
+  const prior = db.prepare(
+    'SELECT visitor_sketch FROM site_stat_search_misses WHERE hour=? AND surface=? AND query_norm=? AND major=?',
+  ).get(hour, surface, queryNorm, major) as { visitor_sketch: string } | undefined;
+  const sketch = decodeSketch(prior?.visitor_sketch);
+  if (visitor) addVisitor(sketch, visitor);
+  db.prepare(
+    `INSERT INTO site_stat_search_misses VALUES (?,?,?,?,1,?,?)
+     ON CONFLICT(hour,surface,query_norm,major) DO UPDATE SET
+       occurrences=occurrences+1,
+       last_seen_at=MAX(last_seen_at,excluded.last_seen_at),
+       visitor_sketch=excluded.visitor_sketch`,
+  ).run(hour, surface, queryNorm, major, nowIso, Buffer.from(sketch).toString('base64'));
+}
+
+function registeredTermCourses(db: DB, userId: string): string[] {
+  const termRow = db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as { value: string } | undefined;
+  if (!termRow?.value) return [];
+  return (db.prepare('SELECT course_code FROM term_courses WHERE user_id=? AND term_id=?').all(userId, termRow.value) as { course_code: string }[])
+    .map((r) => r.course_code);
+}
+
+function extractCourseCandidate(req: Request): string | null {
+  const raw = req.body?.course_code ?? req.body?.courseCode ?? req.query.course_code ?? req.query.course ?? req.query.code ?? req.path.match(/\b([A-Z]{2,4}\d{4})\b/i)?.[1];
+  if (typeof raw !== 'string') return null;
+  const up = raw.trim().toUpperCase();
+  return COURSE_CODE_RE.test(up) ? up : null;
+}
+
+/** Detect empty or missing course/content/curriculum responses to prioritize fixes and content coverage. */
+export function detectResponseGaps(
+  db: DB,
+  userId: string | undefined,
+  req: Request,
+  route: string,
+  statusCode: number,
+  body: unknown,
+): Array<{ gapKind: GapKind; course: string }> {
+  const gaps = new Map<string, { gapKind: GapKind; course: string }>();
+  const add = (gapKind: GapKind, course = UNKNOWN) => {
+    const cleanCourse = COURSE_CODE_RE.test(course) ? course : UNKNOWN;
+    gaps.set(`${gapKind}:${cleanCourse}`, { gapKind, course: cleanCourse });
+  };
+  const obj = body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
+  const method = req.method.toUpperCase();
+
+  if (method === 'GET' && statusCode === 200 && obj) {
+    if (route === '/api/lectures') {
+      if (Array.isArray(obj.unrecorded)) {
+        for (const item of obj.unrecorded) {
+          const code = typeof (item as { code?: unknown })?.code === 'string' ? (item as { code: string }).code : '';
+          if (COURSE_CODE_RE.test(code)) add('missing_lecture_recordings', code);
+        }
+      }
+      if (Array.isArray(obj.courses)) {
+        for (const item of obj.courses) {
+          const c = item as { code?: unknown; mine?: unknown; lectures?: Array<{ has_summary?: unknown }> };
+          if (c?.mine && typeof c.code === 'string' && COURSE_CODE_RE.test(c.code) && Array.isArray(c.lectures) && c.lectures.length > 0 && c.lectures.every((l) => !l?.has_summary)) {
+            add('missing_lecture_summary', c.code);
+          }
+        }
+      }
+    } else if (route === '/api/ondemand' && Array.isArray(obj.courses)) {
+      for (const item of obj.courses) {
+        const c = item as { code?: unknown; status?: unknown; links?: unknown[] };
+        if (typeof c?.code === 'string' && COURSE_CODE_RE.test(c.code) && (c.status === 'not_found' || c.status === 'unverified' || (Array.isArray(c.links) && c.links.length === 0))) {
+          add('missing_ondemand_video', c.code);
+        }
+      }
+    } else if (route === '/api/retake-offerings') {
+      const code = extractCourseCandidate(req);
+      if (code && obj.offering === null) add('missing_retake_offering', code);
+    } else if (route === '/api/exams') {
+      if (obj.chosen === true && Array.isArray(obj.exams) && obj.exams.length === 0 && (!Array.isArray(obj.facultyArranged) || obj.facultyArranged.length === 0)) {
+        add('missing_exam_schedule', UNKNOWN);
+      }
+    } else if (route === '/api/term-courses') {
+      if (Array.isArray(obj.courses) && obj.courses.length === 0) add('missing_term_offerings', UNKNOWN);
+    } else if (route === '/api/trail') {
+      if (obj.available === false && obj.reason !== 'CHOOSE_TRACK') add('missing_curriculum', UNKNOWN);
+    } else if (route === '/api/lecture-quizzes/catalog' && userId && Array.isArray(obj.courses)) {
+      const have = new Set(obj.courses.map((c) => (c as { code?: string })?.code).filter(Boolean));
+      for (const code of registeredTermCourses(db, userId)) {
+        if (!have.has(code)) add('missing_lecture_quizzes', code);
+      }
+    } else if (route === '/api/course-mocks/catalog' && userId && Array.isArray(obj.courses)) {
+      const have = new Set(obj.courses.map((c) => (c as { code?: string })?.code).filter(Boolean));
+      for (const code of registeredTermCourses(db, userId)) {
+        if (!have.has(code)) add('missing_course_mock', code);
+      }
+    }
+  } else if (statusCode === 404) {
+    const code = extractCourseCandidate(req);
+    if (route === '/api/study-notes/:code' && code) add('missing_study_notes', code);
+    else if (route === '/api/lecture-quizzes/start' && code) add('missing_lecture_quizzes', code);
+    else if (route === '/api/course-mocks/start' && code) add('missing_course_mock', code);
+    else if (method === 'GET' && code) add('missing_course_lookup', code);
+  }
+
+  return [...gaps.values()];
+}
+
+/** Final Express error handler for /api: records sanitized stack info and returns structured JSON. */
+export const apiErrorHandler: ErrorRequestHandler = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const reqId = (typeof res.locals.__reqId === 'string' && res.locals.__reqId) || randomBytes(4).toString('hex');
+  res.locals.__reqId = reqId;
+  const status = typeof (err as { status?: unknown })?.status === 'number' && (err as { status: number }).status >= 400 && (err as { status: number }).status < 600
+    ? (err as { status: number }).status
+    : 500;
+  const code = sanitizeErrorCode(err, status === 500 ? 500 : status);
+  res.locals.__apiError = {
+    errName: err instanceof Error ? err.name.slice(0, 64) : 'Error',
+    stackTop: sanitizeStackTop(err),
+    code: status === 500 && code === 'HTTP_500' ? 'INTERNAL_ERROR' : code,
+  };
+  res.setHeader('X-Request-Id', reqId);
+  return res.status(status).json({
+    error: status >= 500 ? 'Internal server error' : 'Request failed',
+    code: res.locals.__apiError.code,
+    requestId: reqId,
+  });
+};
+
 export function statsMiddleware(db: DB, secret: string, enabled = statsEnabled): RequestHandler {
   let lastPrune = 0;
-  return (req,res,next) => {
-    if (!enabled() || req.path.startsWith('/stats') || req.path.startsWith('/api/owner-stats')
-      || ['/api/health','/api/auth/config','/api/up'].includes(req.path)
-      || (!req.path.startsWith('/api/') && req.path !== '/') || req.path.startsWith('/api/uploads')) return next();
+  return (req, res, next) => {
+    const isStatsInternal = req.path.startsWith('/stats') || req.path.startsWith('/api/owner-stats') || req.path.startsWith('/api/site-signals');
+    const isIgnored = isStatsInternal
+      || ['/api/health', '/api/auth/config', '/api/up'].includes(req.path)
+      || (!req.path.startsWith('/api/') && req.path !== '/')
+      || req.path.startsWith('/api/uploads');
+    if (isIgnored) return next();
+
+    const collect = enabled();
     const started = Date.now();
-    const hour = new Date(started).toISOString().slice(0,13)+':00:00.000Z';
+    const reqId = randomBytes(4).toString('hex');
+    res.locals.__reqId = reqId;
+
+    // Intercept res.json lightly so we can extract machine error codes (for 5xx logs + error hotspots)
+    // and empty-course/content signals (only when stats collection is active).
+    let responseBody: unknown;
+    const origJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      if (collect || res.statusCode >= 500) responseBody = body;
+      return origJson(body);
+    }) as Response['json'];
+
     let major = UNKNOWN, course = UNKNOWN;
-    try {
-      if (req.user) major = (db.prepare('SELECT program_id FROM user_profiles WHERE user_id=?').get(req.user.id) as {program_id:string}|undefined)?.program_id || UNKNOWN;
-      const candidate = req.body?.course_code ?? req.body?.courseCode ?? req.query.course_code ?? req.query.course ?? req.query.code ?? req.path.match(/\b[A-Z]{3}\d{4}\b/)?.[0];
-      if (typeof candidate === 'string' && /^[A-Z]{3}\d{4}$/.test(candidate) && db.prepare('SELECT 1 FROM courses WHERE code=?').get(candidate)) course=candidate;
-      if(course===UNKNOWN && req.user){
-        const noteId=req.path.match(/^\/api\/notes\/([^/]+)/)?.[1] ?? req.body?.note_id ?? req.body?.noteId;
-        if(typeof noteId==='string'||typeof noteId==='number')course=(db.prepare('SELECT course_code FROM notes WHERE id=? AND user_id=?').get(noteId,req.user.id) as {course_code:string}|undefined)?.course_code||UNKNOWN;
-        const lectureId=req.path.match(/^\/api\/lectures\/(\d+)/)?.[1];
-        if(course===UNKNOWN&&lectureId)course=(db.prepare('SELECT course_code FROM course_lectures WHERE id=?').get(lectureId) as {course_code:string}|undefined)?.course_code||UNKNOWN;
-      }
-    } catch { /* Unknown dimensions are explicit; never copy request content into metrics. */ }
-    // Only an aggregate cardinality sketch is stored: no account IDs, hashes or cookies.
-    const visitor = req.user?.id ? createHmac('sha256',secret).update('site-stats:'+req.user.id).digest() : null;
-    res.once('finish',()=>{
+    const feature = featureOf(req.path);
+    if (collect) {
       try {
-        db.transaction(()=>{
-          const feature=featureOf(req.path);
-          const prior=db.prepare('SELECT visitor_sketch FROM site_stat_buckets WHERE hour=? AND major=? AND course=? AND feature=?').get(hour,major,course,feature) as {visitor_sketch:string}|undefined;
-          const sketch=decodeSketch(prior?.visitor_sketch);
-          if(visitor)addVisitor(sketch,visitor);
+        if (req.user) major = (db.prepare('SELECT program_id FROM user_profiles WHERE user_id=?').get(req.user.id) as { program_id: string } | undefined)?.program_id || UNKNOWN;
+        const candidate = extractCourseCandidate(req);
+        if (candidate && db.prepare('SELECT 1 FROM courses WHERE code=?').get(candidate)) course = candidate;
+        if (course === UNKNOWN && req.user) {
+          const noteId = req.path.match(/^\/api\/notes\/([^/]+)/)?.[1] ?? req.body?.note_id ?? req.body?.noteId;
+          if (typeof noteId === 'string' || typeof noteId === 'number') {
+            course = (db.prepare('SELECT course_code FROM notes WHERE id=? AND user_id=?').get(noteId, req.user.id) as { course_code: string } | undefined)?.course_code || UNKNOWN;
+          }
+          const lectureId = req.path.match(/^\/api\/lectures\/(\d+)/)?.[1];
+          if (course === UNKNOWN && lectureId) {
+            course = (db.prepare('SELECT course_code FROM course_lectures WHERE id=?').get(lectureId) as { course_code: string } | undefined)?.course_code || UNKNOWN;
+          }
+        }
+      } catch { /* Unknown dimensions are explicit; never copy request content into metrics. */ }
+    }
+
+    // Only an aggregate cardinality sketch is stored: no account IDs, hashes or cookies.
+    const visitor = collect && req.user?.id ? createHmac('sha256', secret).update('site-stats:' + req.user.id).digest() : null;
+    const hour = new Date(started).toISOString().slice(0, 13) + ':00:00.000Z';
+
+    res.once('finish', () => {
+      const durationMs = Date.now() - started;
+      const route = normalizeRoute(req);
+      const errorCode = res.statusCode >= 400
+        ? (res.locals.__apiError?.code || sanitizeErrorCode(responseBody, res.statusCode))
+        : '';
+
+      // Sanitized structured server error log (goes to termtrail.err.log, purged after 90 days by logRetention.ts).
+      // Zero PII: no user ID, email, IP, cookie, query string or request body.
+      if (res.statusCode >= 500) {
+        try {
+          const logEntry: Record<string, unknown> = {
+            ts: new Date().toISOString(),
+            reqId,
+            method: req.method,
+            route,
+            status: res.statusCode,
+            code: errorCode,
+            feature,
+            ms: durationMs,
+          };
+          if (collect) {
+            if (major !== UNKNOWN) logEntry.major = major;
+            if (course !== UNKNOWN) logEntry.course = course;
+          }
+          if (res.locals.__apiError?.errName) logEntry.errName = res.locals.__apiError.errName;
+          if (res.locals.__apiError?.stackTop) logEntry.stackTop = res.locals.__apiError.stackTop;
+          console.error('[StudyOS][API_ERROR] ' + JSON.stringify(logEntry));
+        } catch { /* Logging must never throw. */ }
+      }
+
+      if (!collect) return;
+
+      const nowIso = new Date().toISOString();
+      try {
+        db.transaction(() => {
+          const prior = db.prepare('SELECT visitor_sketch FROM site_stat_buckets WHERE hour=? AND major=? AND course=? AND feature=?').get(hour, major, course, feature) as { visitor_sketch: string } | undefined;
+          const sketch = decodeSketch(prior?.visitor_sketch);
+          if (visitor) addVisitor(sketch, visitor);
           db.prepare(`INSERT INTO site_stat_buckets VALUES (?,?,?,?,1,?,?,?,?) ON CONFLICT(hour,major,course,feature) DO UPDATE SET
             requests=requests+1,errors=errors+excluded.errors,client_errors=client_errors+excluded.client_errors,duration_ms=duration_ms+excluded.duration_ms,visitor_sketch=excluded.visitor_sketch`)
-            .run(hour,major,course,feature,res.statusCode>=500?1:0,res.statusCode>=400&&res.statusCode<500?1:0,Date.now()-started,Buffer.from(sketch).toString('base64'));
-          if(Date.now()-lastPrune>3600000){
-            const before=new Date(Date.now()-90*86400000).toISOString();
-            db.prepare('DELETE FROM site_stat_buckets WHERE hour<?').run(before);
-            lastPrune=Date.now();
+            .run(hour, major, course, feature, res.statusCode >= 500 ? 1 : 0, res.statusCode >= 400 && res.statusCode < 500 ? 1 : 0, durationMs, Buffer.from(sketch).toString('base64'));
+
+          if (res.statusCode >= 400) {
+            try {
+              recordErrorBucket(db, hour, req.method.toUpperCase(), route, res.statusCode, errorCode, { major, course, feature }, nowIso, visitor);
+            } catch { /* Never fail a request if diagnostics table is unavailable. */ }
           }
-          db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('stats_collection_started',?)").run(new Date().toISOString());
+
+          try {
+            const gaps = detectResponseGaps(db, req.user?.id, req, route, res.statusCode, responseBody);
+            for (const g of gaps) {
+              recordGapBucket(db, hour, g.gapKind, route, { major, course: g.course, feature }, nowIso, visitor);
+            }
+          } catch { /* Never fail a request on gap detection. */ }
+
+          if (Date.now() - lastPrune > 3600000) {
+            pruneSiteStats(db);
+            lastPrune = Date.now();
+          }
+          db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('stats_collection_started',?)").run(nowIso);
         })();
       } catch { /* Observability is best effort, never a request failure. */ }
     });
-    statsContext.run({major,course,feature:featureOf(req.path)},next);
+
+    if (collect) {
+      statsContext.run({ major, course, feature }, next);
+    } else {
+      next();
+    }
   };
 }
 
-export function decodeSketch(encoded?:string){const bytes=encoded?Buffer.from(encoded,'base64'):null;return bytes?.length===1024?new Uint8Array(bytes):new Uint8Array(1024);}
-export function addVisitor(sketch:Uint8Array,digest:Buffer){
-  const index=digest.readUInt16BE(0)>>>6;let rank=1;
-  for(let bit=10;bit<digest.length*8;bit++){if(digest[Math.floor(bit/8)]&(1<<(7-bit%8)))break;rank++;}
-  sketch[index]=Math.max(sketch[index],rank);
+/** Receives debounced zero-result course-catalogue search signals from client pickers (gated by statsEnabled). */
+export function createSiteSignalsRouter(db: DB, secret: string, enabled = statsEnabled) {
+  const router = Router();
+  router.post('/site-signals/course-search-miss', (req, res) => {
+    if (!enabled()) return res.status(204).end();
+    if (!req.user) return res.status(401).json({ error: 'Sign in required' });
+    const surface = req.body?.surface;
+    if (typeof surface !== 'string' || !VALID_SURFACES.has(surface as SearchMissSurface)) {
+      return res.status(400).json({ error: 'Invalid surface', code: 'BAD_SURFACE' });
+    }
+    const queryNorm = sanitizeCourseSearchQuery(req.body?.query);
+    if (!queryNorm) return res.status(204).end();
+    try {
+      const major = (db.prepare('SELECT program_id FROM user_profiles WHERE user_id=?').get(req.user.id) as { program_id: string } | undefined)?.program_id || UNKNOWN;
+      const nowIso = new Date().toISOString();
+      const hour = nowIso.slice(0, 13) + ':00:00.000Z';
+      const visitor = createHmac('sha256', secret).update('site-stats:' + req.user.id).digest();
+      db.transaction(() => {
+        recordSearchMissBucket(db, hour, surface as SearchMissSurface, queryNorm, major, nowIso, visitor);
+        db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('stats_collection_started',?)").run(nowIso);
+      })();
+    } catch { /* Best effort; never fail student UX. */ }
+    return res.status(204).end();
+  });
+  return router;
 }
-export function mergeSketch(target:Uint8Array,source:Uint8Array){for(let i=0;i<1024;i++)target[i]=Math.max(target[i],source[i]);}
-export function estimateVisitors(sketch:Uint8Array){
-  const m=1024;let zeros=0,sum=0;for(const rank of sketch){if(!rank)zeros++;sum+=2**(-rank);}
-  const raw=(.7213/(1+1.079/m))*m*m/sum;
-  return Math.round(raw<=2.5*m&&zeros?m*Math.log(m/zeros):raw);
+
+export function decodeSketch(encoded?: string) { const bytes = encoded ? Buffer.from(encoded, 'base64') : null; return bytes?.length === 1024 ? new Uint8Array(bytes) : new Uint8Array(1024); }
+export function addVisitor(sketch: Uint8Array, digest: Buffer) {
+  const index = digest.readUInt16BE(0) >>> 6; let rank = 1;
+  for (let bit = 10; bit < digest.length * 8; bit++) { if (digest[Math.floor(bit / 8)] & (1 << (7 - bit % 8))) break; rank++; }
+  sketch[index] = Math.max(sketch[index], rank);
 }
-export type Cadence='hourly'|'daily'|'weekly'|'monthly';
+export function mergeSketch(target: Uint8Array, source: Uint8Array) { for (let i = 0; i < 1024; i++) target[i] = Math.max(target[i], source[i]); }
+export function estimateVisitors(sketch: Uint8Array) {
+  const m = 1024; let zeros = 0, sum = 0; for (const rank of sketch) { if (!rank) zeros++; sum += 2 ** (-rank); }
+  const raw = (.7213 / (1 + 1.079 / m)) * m * m / sum;
+  return Math.round(raw <= 2.5 * m && zeros ? m * Math.log(m / zeros) : raw);
+}
+export type Cadence = 'hourly' | 'daily' | 'weekly' | 'monthly';
 export function periodOf(utc: string, cadence: Cadence) {
-  const normalized=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(utc)?utc.replace(' ','T')+'Z':utc;
-  const date = new Date(new Date(normalized).getTime()+7*3600000);
-  if(cadence==='weekly') date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
-  if(cadence==='monthly') return date.toISOString().slice(0,7)+'-01';
-  return date.toISOString().slice(0,cadence==='hourly'?13:10)+(cadence==='hourly'?':00':'');
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(utc) ? utc.replace(' ', 'T') + 'Z' : utc;
+  const date = new Date(new Date(normalized).getTime() + 7 * 3600000);
+  if (cadence === 'weekly') date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  if (cadence === 'monthly') return date.toISOString().slice(0, 7) + '-01';
+  return date.toISOString().slice(0, cadence === 'hourly' ? 13 : 10) + (cadence === 'hourly' ? ':00' : '');
 }
 // Current published USD rates: a range because old records omit cache/peak billing information.
-export function costRange(model:string,input:number,output:number):[number,number]|null {
-  const rates = ['deepseek-flash','deepseek-v4-flash','deepseek-v4-flash-vision-exp'].includes(model)
-    ? [.003,.30,.60,1.20] : model==='deepseek-v4-pro' ? [.022,1.32,1.98,3.96] : null;
-  return rates ? [(input*rates[0]+output*rates[2])/1e6,(input*rates[1]+output*rates[3])/1e6] : null;
+export function costRange(model: string, input: number, output: number): [number, number] | null {
+  const rates = ['deepseek-flash', 'deepseek-v4-flash', 'deepseek-v4-flash-vision-exp'].includes(model)
+    ? [.003, .30, .60, 1.20] : model === 'deepseek-v4-pro' ? [.022, 1.32, 1.98, 3.96] : null;
+  return rates ? [(input * rates[0] + output * rates[2]) / 1e6, (input * rates[1] + output * rates[3]) / 1e6] : null;
 }
-type Metric={visitors:number|null;requests:number;errors:number;clientErrors:number;latencyMs:number|null;aiCalls:number;inputTokens:number;outputTokens:number;costLow:number;costHigh:number;unpricedCalls:number;errorRate:number|null};
-function blank():Metric {return {visitors:null,requests:0,errors:0,clientErrors:0,latencyMs:null,aiCalls:0,inputTokens:0,outputTokens:0,costLow:0,costHigh:0,unpricedCalls:0,errorRate:null};}
-export function statsReport(db:DB, start:string,end:string,cadence:Cadence,filters:Partial<Dimensions>={}) {
-  const from = new Date(start+'T00:00:00+07:00').toISOString();
-  const to = new Date(new Date(end+'T00:00:00+07:00').getTime()+86400000).toISOString();
-  const match=(d:Dimensions)=>Object.entries(filters).every(([k,v])=>!v||d[k as keyof Dimensions]===v);
-  const usage=db.prepare(`SELECT a.*,COALESCE(d.major,'Unattributed') major,COALESCE(d.course,'Unattributed') course,
+type Metric = { visitors: number | null; requests: number; errors: number; clientErrors: number; latencyMs: number | null; aiCalls: number; inputTokens: number; outputTokens: number; costLow: number; costHigh: number; unpricedCalls: number; errorRate: number | null };
+function blank(): Metric { return { visitors: null, requests: 0, errors: 0, clientErrors: 0, latencyMs: null, aiCalls: 0, inputTokens: 0, outputTokens: 0, costLow: 0, costHigh: 0, unpricedCalls: 0, errorRate: null }; }
+
+export type ErrorHotspot = {
+  method: string; route: string; statusCode: number; errorCode: string;
+  feature: string; major: string; course: string;
+  occurrences: number; visitors: number; lastSeenAt: string;
+};
+export type MissingDataGap = {
+  gapKind: GapKind; route: string; feature: string; major: string; course: string;
+  occurrences: number; visitors: number; lastSeenAt: string;
+};
+export type SearchMiss = {
+  surface: SearchMissSurface; query: string; major: string;
+  occurrences: number; visitors: number; lastSeenAt: string;
+};
+
+export function statsReport(db: DB, start: string, end: string, cadence: Cadence, filters: Partial<Dimensions> = {}) {
+  const from = new Date(start + 'T00:00:00+07:00').toISOString();
+  const to = new Date(new Date(end + 'T00:00:00+07:00').getTime() + 86400000).toISOString();
+  const match = (d: Dimensions) => Object.entries(filters).every(([k, v]) => !v || d[k as keyof Dimensions] === v);
+  const usage = db.prepare(`SELECT a.*,COALESCE(d.major,'Unattributed') major,COALESCE(d.course,'Unattributed') course,
     COALESCE(d.feature,a.purpose,'Unattributed') feature FROM ai_usage a LEFT JOIN ai_stat_dimensions d ON d.usage_id=a.id
-    WHERE julianday(a.created_at)>=julianday(?) AND julianday(a.created_at)<julianday(?)`).all(from,to) as (Dimensions&{created_at:string;model:string;input_tokens:number;output_tokens:number})[];
-  const buckets=db.prepare('SELECT * FROM site_stat_buckets WHERE hour>=? AND hour<?').all(from,to) as (Dimensions&{hour:string;requests:number;errors:number;client_errors:number;duration_ms:number;visitor_sketch:string})[];
-  const options = Object.fromEntries((['major','course','feature'] as const).map(k=>[k,[...new Set([...usage,...buckets].map(x=>x[k]))].sort()]));
-  const total=blank(); const series=new Map<string,Metric>(); const groups={major:new Map<string,Metric>(),course:new Map<string,Metric>(),feature:new Map<string,Metric>()};
+    WHERE julianday(a.created_at)>=julianday(?) AND julianday(a.created_at)<julianday(?)`).all(from, to) as (Dimensions & { created_at: string; model: string; input_tokens: number; output_tokens: number })[];
+  const buckets = db.prepare('SELECT * FROM site_stat_buckets WHERE hour>=? AND hour<?').all(from, to) as (Dimensions & { hour: string; requests: number; errors: number; client_errors: number; duration_ms: number; visitor_sketch: string })[];
+
+  let errorRows: (Dimensions & { hour: string; method: string; route: string; status_code: number; error_code: string; occurrences: number; last_seen_at: string; visitor_sketch: string })[] = [];
+  let gapRows: (Dimensions & { hour: string; gap_kind: GapKind; route: string; occurrences: number; last_seen_at: string; visitor_sketch: string })[] = [];
+  let searchMissRows: { hour: string; surface: SearchMissSurface; query_norm: string; major: string; occurrences: number; last_seen_at: string; visitor_sketch: string }[] = [];
+  try {
+    errorRows = db.prepare('SELECT * FROM site_stat_errors WHERE hour>=? AND hour<?').all(from, to) as typeof errorRows;
+    gapRows = db.prepare('SELECT * FROM site_stat_gaps WHERE hour>=? AND hour<?').all(from, to) as typeof gapRows;
+    searchMissRows = db.prepare('SELECT * FROM site_stat_search_misses WHERE hour>=? AND hour<?').all(from, to) as typeof searchMissRows;
+  } catch { /* Graceful fallback before migration 094. */ }
+
+  const options = Object.fromEntries((['major', 'course', 'feature'] as const).map((k) => [k, [...new Set([...usage, ...buckets, ...errorRows, ...gapRows].map((x) => x[k]))].sort()]));
+  const total = blank(); const series = new Map<string, Metric>(); const groups = { major: new Map<string, Metric>(), course: new Map<string, Metric>(), feature: new Map<string, Metric>() };
   // Include empty periods so gaps never look like uninterrupted traffic.
-  for(let at=new Date(from).getTime();at<new Date(to).getTime();at+=3600000)series.set(periodOf(new Date(at).toISOString(),cadence),blank());
-  const targets=(d:Dimensions,at:string)=>[total,series.get(periodOf(at,cadence))!,...(['major','course','feature'] as const).map(k=>{
-    if(!groups[k].has(d[k]))groups[k].set(d[k],blank());return groups[k].get(d[k])!;
+  for (let at = new Date(from).getTime(); at < new Date(to).getTime(); at += 3600000) series.set(periodOf(new Date(at).toISOString(), cadence), blank());
+  const targets = (d: Dimensions, at: string) => [total, series.get(periodOf(at, cadence))!, ...(['major', 'course', 'feature'] as const).map((k) => {
+    if (!groups[k].has(d[k])) groups[k].set(d[k], blank()); return groups[k].get(d[k])!;
   })];
-  const sketches=new Map<Metric,Uint8Array>();const durations=new Map<Metric,number>();
-  for(const b of buckets.filter(match))for(const m of targets(b,b.hour)){
-    m.requests+=b.requests;m.errors+=b.errors;m.clientErrors+=b.client_errors;durations.set(m,(durations.get(m)||0)+b.duration_ms);
-    if(!sketches.has(m))sketches.set(m,new Uint8Array(1024));mergeSketch(sketches.get(m)!,decodeSketch(b.visitor_sketch));
+  const sketches = new Map<Metric, Uint8Array>(); const durations = new Map<Metric, number>();
+  for (const b of buckets.filter(match)) for (const m of targets(b, b.hour)) {
+    m.requests += b.requests; m.errors += b.errors; m.clientErrors += b.client_errors; durations.set(m, (durations.get(m) || 0) + b.duration_ms);
+    if (!sketches.has(m)) sketches.set(m, new Uint8Array(1024)); mergeSketch(sketches.get(m)!, decodeSketch(b.visitor_sketch));
   }
-  for(const a of usage.filter(match))for(const m of targets(a,a.created_at)){m.aiCalls++;m.inputTokens+=a.input_tokens;m.outputTokens+=a.output_tokens;const cost=costRange(a.model,a.input_tokens,a.output_tokens);if(cost){m.costLow+=cost[0];m.costHigh+=cost[1];}else m.unpricedCalls++;}
-  const begun=(db.prepare("SELECT value FROM settings WHERE key='stats_collection_started'").get() as {value:string}|undefined)?.value??null;
-  for(const m of [total,...series.values(),...Object.values(groups).flatMap(g=>[...g.values()])]){m.visitors=begun?estimateVisitors(sketches.get(m)??new Uint8Array(1024)):null;m.errorRate=m.requests?m.errors/m.requests:null;m.latencyMs=m.requests?(durations.get(m)||0)/m.requests:null;}
-  if(begun)for(const [period,metrics] of series)if(period<periodOf(begun,cadence))metrics.visitors=null;
-  const signins=db.prepare(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).get(from,to) as {count:number};
-  return {start,end,cadence,timezone:'Asia/Bangkok',collectionEnabled:statsEnabled(),collectionStarted:begun,total,
-    series:[...series].map(([period,metrics])=>({period,...metrics})),breakdowns:Object.fromEntries(Object.entries(groups).map(([k,g])=>[k,[...g].map(([name,metrics])=>({name,...metrics})).sort((a,b)=>b.requests+b.aiCalls-a.requests-a.aiCalls)])),options,
-    labels:{major:Object.fromEntries((db.prepare('SELECT id,name_en FROM programs').all() as {id:string;name_en:string}[]).map(p=>[p.id,p.name_en||p.id])),course:Object.fromEntries((db.prepare('SELECT code,name_en FROM courses').all() as {code:string;name_en:string}[]).map(c=>[c.code,c.code+(c.name_en?' · '+c.name_en:'')]))},accountsLastSignedIn:signins.count,pricing:{checked:'2026-12-07',url:'https://api-docs.deepseek.com/quick_start/pricing/',currency:'USD'},generatedAt:new Date().toISOString()};
+  for (const a of usage.filter(match)) for (const m of targets(a, a.created_at)) {
+    m.aiCalls++; m.inputTokens += a.input_tokens; m.outputTokens += a.output_tokens;
+    const cost = costRange(a.model, a.input_tokens, a.output_tokens);
+    if (cost) { m.costLow += cost[0]; m.costHigh += cost[1]; } else m.unpricedCalls++;
+  }
+  const begun = (db.prepare("SELECT value FROM settings WHERE key='stats_collection_started'").get() as { value: string } | undefined)?.value ?? null;
+  for (const m of [total, ...series.values(), ...Object.values(groups).flatMap((g) => [...g.values()])]) {
+    m.visitors = begun ? estimateVisitors(sketches.get(m) ?? new Uint8Array(1024)) : null;
+    m.errorRate = m.requests ? m.errors / m.requests : null;
+    m.latencyMs = m.requests ? (durations.get(m) || 0) / m.requests : null;
+  }
+  if (begun) for (const [period, metrics] of series) if (period < periodOf(begun, cadence)) metrics.visitors = null;
+
+  // Aggregate error hotspots across hours, keeping route/status/error_code/major/course/feature.
+  const errMap = new Map<string, { item: Omit<ErrorHotspot, 'visitors'>; sketch: Uint8Array }>();
+  for (const r of errorRows.filter(match)) {
+    const key = [r.method, r.route, r.status_code, r.error_code, r.feature, r.major, r.course].join('\0');
+    let entry = errMap.get(key);
+    if (!entry) {
+      entry = {
+        item: { method: r.method, route: r.route, statusCode: r.status_code, errorCode: r.error_code, feature: r.feature, major: r.major, course: r.course, occurrences: 0, lastSeenAt: r.last_seen_at },
+        sketch: new Uint8Array(1024),
+      };
+      errMap.set(key, entry);
+    }
+    entry.item.occurrences += r.occurrences;
+    if (r.last_seen_at > entry.item.lastSeenAt) entry.item.lastSeenAt = r.last_seen_at;
+    mergeSketch(entry.sketch, decodeSketch(r.visitor_sketch));
+  }
+  const errorHotspots: ErrorHotspot[] = [...errMap.values()]
+    .map(({ item, sketch }) => ({ ...item, visitors: estimateVisitors(sketch) }))
+    .sort((a, b) => Number(b.statusCode >= 500) - Number(a.statusCode >= 500) || b.visitors - a.visitors || b.occurrences - a.occurrences)
+    .slice(0, 100);
+
+  // Aggregate missing course/content/curriculum gaps across hours.
+  const gapMap = new Map<string, { item: Omit<MissingDataGap, 'visitors'>; sketch: Uint8Array }>();
+  for (const r of gapRows.filter(match)) {
+    const key = [r.gap_kind, r.route, r.feature, r.major, r.course].join('\0');
+    let entry = gapMap.get(key);
+    if (!entry) {
+      entry = {
+        item: { gapKind: r.gap_kind, route: r.route, feature: r.feature, major: r.major, course: r.course, occurrences: 0, lastSeenAt: r.last_seen_at },
+        sketch: new Uint8Array(1024),
+      };
+      gapMap.set(key, entry);
+    }
+    entry.item.occurrences += r.occurrences;
+    if (r.last_seen_at > entry.item.lastSeenAt) entry.item.lastSeenAt = r.last_seen_at;
+    mergeSketch(entry.sketch, decodeSketch(r.visitor_sketch));
+  }
+  const missingData: MissingDataGap[] = [...gapMap.values()]
+    .map(({ item, sketch }) => ({ ...item, visitors: estimateVisitors(sketch) }))
+    .sort((a, b) => b.visitors - a.visitors || b.occurrences - a.occurrences)
+    .slice(0, 100);
+
+  // Aggregate zero-result course searches across hours (filtered by major/course if set).
+  const searchMap = new Map<string, { item: Omit<SearchMiss, 'visitors'>; sketch: Uint8Array }>();
+  for (const r of searchMissRows) {
+    if (filters.major && r.major !== filters.major) continue;
+    if (filters.course && r.query_norm !== filters.course) continue;
+    const key = [r.surface, r.query_norm, r.major].join('\0');
+    let entry = searchMap.get(key);
+    if (!entry) {
+      entry = {
+        item: { surface: r.surface, query: r.query_norm, major: r.major, occurrences: 0, lastSeenAt: r.last_seen_at },
+        sketch: new Uint8Array(1024),
+      };
+      searchMap.set(key, entry);
+    }
+    entry.item.occurrences += r.occurrences;
+    if (r.last_seen_at > entry.item.lastSeenAt) entry.item.lastSeenAt = r.last_seen_at;
+    mergeSketch(entry.sketch, decodeSketch(r.visitor_sketch));
+  }
+  const searchMisses: SearchMiss[] = [...searchMap.values()]
+    .map(({ item, sketch }) => ({ ...item, visitors: estimateVisitors(sketch) }))
+    .sort((a, b) => b.visitors - a.visitors || b.occurrences - a.occurrences)
+    .slice(0, 100);
+
+  const signins = db.prepare(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).get(from, to) as { count: number };
+  return {
+    start, end, cadence, timezone: 'Asia/Bangkok', collectionEnabled: statsEnabled(), collectionStarted: begun, total,
+    series: [...series].map(([period, metrics]) => ({ period, ...metrics })),
+    breakdowns: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, [...g].map(([name, metrics]) => ({ name, ...metrics })).sort((a, b) => b.requests + b.aiCalls - a.requests - a.aiCalls)])),
+    errorHotspots,
+    missingData,
+    searchMisses,
+    options,
+    labels: {
+      major: Object.fromEntries((db.prepare('SELECT id,name_en FROM programs').all() as { id: string; name_en: string }[]).map((p) => [p.id, p.name_en || p.id])),
+      course: Object.fromEntries((db.prepare('SELECT code,name_en FROM courses').all() as { code: string; name_en: string }[]).map((c) => [c.code, c.code + (c.name_en ? ' · ' + c.name_en : '')])),
+    },
+    accountsLastSignedIn: signins.count,
+    pricing: { checked: '2026-12-07', url: 'https://api-docs.deepseek.com/quick_start/pricing/', currency: 'USD' },
+    generatedAt: new Date().toISOString(),
+  };
 }
-export function createSiteStatsRouter(db:DB, ownerEmails=process.env.STATS_OWNER_EMAILS??'') {
-  const owners=new Set(ownerEmails.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));const router=Router();
-  router.get('/owner-stats',(req,res)=>{
-    res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'});
-    if(!req.user)return res.status(401).json({error:'Sign in to view this dashboard.'});
-    const account=db.prepare('SELECT email FROM users WHERE id=?').get(req.user.id) as {email:string}|undefined;
-    if(!account||!owners.has(account.email.toLowerCase()))return res.status(403).json({error:'This dashboard is restricted to its owners.'});
-    if(Object.keys(req.query).some(k=>!['start','end','cadence','major','course','feature'].includes(k)))return res.status(400).json({error:'Invalid filter'});
-    const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
-    const start=req.query.start??today,end=req.query.end??today,cadence=req.query.cadence??'daily';
-    const validDate=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
-    if(!validDate(start)||!validDate(end)||start>end||end>today||Date.parse(end)-Date.parse(start)>89*86400000||!['hourly','daily','weekly','monthly'].includes(String(cadence)))return res.status(400).json({error:'Choose a valid date range of up to 90 days, ending no later than today.'});
-    const filters:Partial<Dimensions>={};for(const key of ['major','course','feature'] as const){const value=req.query[key];if(value!==undefined&&(typeof value!=='string'||value.length>160))return res.status(400).json({error:'Invalid filter'});if(value)filters[key]=value as string;}
-    return res.json(statsReport(db,start,end,cadence as Cadence,filters));
-  });return router;
+
+export function createSiteStatsRouter(db: DB, ownerEmails = process.env.STATS_OWNER_EMAILS ?? '') {
+  const owners = new Set(ownerEmails.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)); const router = Router();
+  router.get('/owner-stats', (req, res) => {
+    res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+    if (!req.user) return res.status(401).json({ error: 'Sign in to view this dashboard.' });
+    const account = db.prepare('SELECT email FROM users WHERE id=?').get(req.user.id) as { email: string } | undefined;
+    if (!account || !owners.has(account.email.toLowerCase())) return res.status(403).json({ error: 'This dashboard is restricted to its owners.' });
+    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'major', 'course', 'feature'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
+    const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    const start = req.query.start ?? today, end = req.query.end ?? today, cadence = req.query.cadence ?? 'daily';
+    const validDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+    if (!validDate(start) || !validDate(end) || start > end || end > today || Date.parse(end) - Date.parse(start) > 89 * 86400000 || !['hourly', 'daily', 'weekly', 'monthly'].includes(String(cadence))) return res.status(400).json({ error: 'Choose a valid date range of up to 90 days, ending no later than today.' });
+    const filters: Partial<Dimensions> = {}; for (const key of ['major', 'course', 'feature'] as const) { const value = req.query[key]; if (value !== undefined && (typeof value !== 'string' || value.length > 160)) return res.status(400).json({ error: 'Invalid filter' }); if (value) filters[key] = value as string; }
+    return res.json(statsReport(db, start, end, cadence as Cadence, filters));
+  }); return router;
 }

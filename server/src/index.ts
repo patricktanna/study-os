@@ -1,4 +1,4 @@
-import { createSiteStatsRouter, statsMiddleware, pruneSiteStats } from "./siteStats.js";
+import { apiErrorHandler, createSiteSignalsRouter, createSiteStatsRouter, statsMiddleware, pruneSiteStats } from "./siteStats.js";
 /**
  * StudyOS backend entry point.
  * Public: /api/health, /api/auth/*.
@@ -169,6 +169,7 @@ app.use("/api", noticeGate());
 app.use("/api", createPrivacyNoticeRouter(db));
 app.use(statsMiddleware(db, env.sessionSecret));
 app.use("/api", createSiteStatsRouter(db, process.env.STATS_OWNER_EMAILS));
+app.use("/api", createSiteSignalsRouter(db, env.sessionSecret));
 if (isProd) { pruneSiteStats(db); setInterval(() => pruneSiteStats(db), 3600000).unref(); }
 
 app.use("/api/uploads", createUploadsRouter(db, env.uploadDir));
@@ -251,6 +252,8 @@ app.get("/api/ai/usage", (req, res) => {
     .get(userId);
   res.json(row);
 });
+
+app.use("/api", apiErrorHandler);
 
 // --- production: serve the built client + SPA fallback ---
 if (isProd) {

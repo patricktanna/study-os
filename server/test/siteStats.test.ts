@@ -1,4 +1,4 @@
-import { describe,it,expect,beforeAll,afterAll } from 'vitest';
+import { describe,it,expect,beforeAll,afterAll,vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import express from 'express';
 import type { Server } from 'node:http';
@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { openDb,type DB } from '../src/db.js';
 import { seedDatabase } from '../src/seed.js';
 import { findOrCreateUser } from '../src/auth.js';
-import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,statsMiddleware,pruneSiteStats,statsEnabled } from '../src/siteStats.js';
+import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery } from '../src/siteStats.js';
 let db:DB,server:Server,url:string,owner:string,student:string;
 beforeAll(async()=>{
  db=openDb(':memory:');seedDatabase(db,{reset:false});owner=findOrCreateUser(db,{email:'owner@test'});student=findOrCreateUser(db,{email:'student@test'});
@@ -67,6 +67,97 @@ describe('Bangkok time series and dimensions',()=>{
  });
  it('does not invent prices for unknown models and purges old aggregates',()=>{
   expect(costRange('unknown',1000,1000)).toBeNull();expect(costRange('deepseek-v4-pro',1e6,1e6)).toEqual([2.002,5.28]);
-  pruneSiteStats(db,Date.parse('2027-04-01T00:00:00Z'));expect(db.prepare('SELECT COUNT(*) n FROM site_stat_buckets').get()).toEqual({n:0});
+  pruneSiteStats(db,Date.parse('2027-04-01T00:00:00Z'));
+  expect(db.prepare('SELECT COUNT(*) n FROM site_stat_buckets').get()).toEqual({n:0});
+  expect(db.prepare('SELECT COUNT(*) n FROM site_stat_errors').get()).toEqual({n:0});
+  expect(db.prepare('SELECT COUNT(*) n FROM site_stat_gaps').get()).toEqual({n:0});
+  expect(db.prepare('SELECT COUNT(*) n FROM site_stat_search_misses').get()).toEqual({n:0});
+ });
+});
+
+describe('sitewide error hotspots, missing-course gaps and zero-result course searches',()=>{
+ it('sanitizes route templates, machine error codes and course search queries without leaking PII',()=>{
+  expect(normalizeRoute({baseUrl:'',path:'/api/lectures/summaries/LAW1102/12',route:undefined})).toBe('/api/lectures/summaries/:code/:id');
+  expect(normalizeRoute({baseUrl:'/api',path:'/study-notes/ACC1101',route:{path:'/study-notes/:code'}} as any)).toBe('/api/study-notes/:code');
+  expect(sanitizeErrorCode({code:'track_required',error:'private text'},400)).toBe('TRACK_REQUIRED');
+  expect(sanitizeErrorCode({error:'free text error only'},500)).toBe('HTTP_500');
+  expect(sanitizeCourseSearchQuery('  acc 1101  ')).toBe('ACC1101');
+  expect(sanitizeCourseSearchQuery('ant-3057')).toBe('ANT3057');
+  expect(sanitizeCourseSearchQuery('กฎหมายอาญา')).toBe('กฎหมายอาญา');
+  expect(sanitizeCourseSearchQuery('student@ru.ac.th')).toBeNull();
+  expect(sanitizeCourseSearchQuery('6601234567')).toBeNull();
+  expect(sanitizeCourseSearchQuery('https://evil.example')).toBeNull();
+  expect(sanitizeCourseSearchQuery('a')).toBeNull();
+ });
+
+ it('records error hotspots, missing course gaps, zero-result searches and sanitized 5xx logs',async()=>{
+  const errSpy=vi.spyOn(console,'error').mockImplementation(()=>{});
+  const testDb=openDb(':memory:');seedDatabase(testDb,{reset:false});
+  const s1=findOrCreateUser(testDb,{email:'s1@test'}),s2=findOrCreateUser(testDb,{email:'s2@test'});
+  const app=express();app.use(express.json());
+  app.use((req,_res,next)=>{const id=req.get('x-test-user');if(id)(req as any).user={id,email:'ignored@test'};next();});
+  app.use(statsMiddleware(testDb,'diag-secret',()=>true));
+  app.use('/api',createSiteSignalsRouter(testDb,'diag-secret',()=>true));
+  app.get('/api/boom',()=>{throw new Error('unexpected boom');});
+  app.get('/api/lectures',(_req,res)=>res.json({
+   courses:[{code:'ACC1101',mine:true,lectures:[{no:1,has_summary:false}]}],
+   unrecorded:[{code:'ANT3057',name_th:'มานุษยวิทยา',name_en:null}],
+  }));
+  app.get('/api/retake-offerings',(_req,res)=>res.json({cycle:'1/69',campus:'central',offering:null}));
+  app.get('/api/study-notes/:code',(_req,res)=>res.status(404).json({code:'NOT_FOUND'}));
+  app.get('/api/trail',(_req,res)=>res.json({available:false,reason:'UNSUPPORTED_COHORT'}));
+  app.use('/api',apiErrorHandler);
+  const srv=app.listen(0,'127.0.0.1');await new Promise(r=>srv.once('listening',r));
+  const base='http://127.0.0.1:'+(srv.address() as AddressInfo).port;
+  try{
+   const boom=await fetch(base+'/api/boom',{headers:{'x-test-user':s1}});
+   expect(boom.status).toBe(500);
+   expect(boom.headers.get('x-request-id')).toMatch(/^[0-9a-f]{8}$/);
+   expect(((await boom.json()) as {code:string}).code).toBe('INTERNAL_ERROR');
+   const apiErrLog=errSpy.mock.calls.map(c=>String(c[0])).find(line=>line.startsWith('[StudyOS][API_ERROR] '));
+   expect(apiErrLog).toBeTruthy();
+   expect(apiErrLog).toContain('"/api/boom"');
+   expect(apiErrLog).not.toContain('s1@test');
+   expect(apiErrLog).not.toContain(s1);
+
+   for(const u of [s1,s2]){
+    await fetch(base+'/api/lectures',{headers:{'x-test-user':u}});
+    await fetch(base+'/api/retake-offerings?code=ANT3057',{headers:{'x-test-user':u}});
+    await fetch(base+'/api/study-notes/ACC1101',{headers:{'x-test-user':u}});
+    await fetch(base+'/api/trail',{headers:{'x-test-user':u}});
+    const miss=await fetch(base+'/api/site-signals/course-search-miss',{method:'POST',headers:{'content-type':'application/json','x-test-user':u},body:JSON.stringify({surface:'term_courses',query:'ant 3057'})});
+    expect(miss.status).toBe(204);
+   }
+   // PII-looking search must be silently dropped.
+   await fetch(base+'/api/site-signals/course-search-miss',{method:'POST',headers:{'content-type':'application/json','x-test-user':s1},body:JSON.stringify({surface:'term_courses',query:'s1@test.com'})});
+
+   const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+   const rep=statsReport(testDb,today,today,'daily');
+   expect(rep.errorHotspots[0]).toMatchObject({method:'GET',route:'/api/boom',statusCode:500,errorCode:'INTERNAL_ERROR',occurrences:1,visitors:1});
+   expect(rep.errorHotspots.some(e=>e.route==='/api/study-notes/:code'&&e.statusCode===404&&e.errorCode==='NOT_FOUND'&&e.occurrences===2&&e.visitors===2)).toBe(true);
+   expect(rep.missingData.some(g=>g.gapKind==='missing_lecture_recordings'&&g.course==='ANT3057'&&g.visitors===2)).toBe(true);
+   expect(rep.missingData.some(g=>g.gapKind==='missing_lecture_summary'&&g.course==='ACC1101'&&g.visitors===2)).toBe(true);
+   expect(rep.missingData.some(g=>g.gapKind==='missing_retake_offering'&&g.course==='ANT3057'&&g.visitors===2)).toBe(true);
+   expect(rep.missingData.some(g=>g.gapKind==='missing_study_notes'&&g.course==='ACC1101'&&g.visitors===2)).toBe(true);
+   expect(rep.missingData.some(g=>g.gapKind==='missing_curriculum'&&g.visitors===2)).toBe(true);
+   expect(rep.searchMisses).toHaveLength(1);
+   expect(rep.searchMisses[0]).toMatchObject({surface:'term_courses',query:'ANT3057',occurrences:2,visitors:2});
+  }finally{
+   srv.close();testDb.close();errSpy.mockRestore();
+  }
+ });
+
+ it('ignores zero-result course search signals when stats collection is disabled',async()=>{
+  const testDb=openDb(':memory:');seedDatabase(testDb,{reset:false});
+  const s1=findOrCreateUser(testDb,{email:'off@test'});
+  const app=express();app.use(express.json());
+  app.use((req,_res,next)=>{(req as any).user={id:s1};next();});
+  app.use('/api',createSiteSignalsRouter(testDb,'secret',()=>false));
+  const srv=app.listen(0,'127.0.0.1');await new Promise(r=>srv.once('listening',r));
+  try{
+   const r=await fetch('http://127.0.0.1:'+(srv.address() as AddressInfo).port+'/api/site-signals/course-search-miss',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({surface:'term_courses',query:'ANT3057'})});
+   expect(r.status).toBe(204);
+   expect(testDb.prepare('SELECT COUNT(*) n FROM site_stat_search_misses').get()).toEqual({n:0});
+  }finally{srv.close();testDb.close();}
  });
 });

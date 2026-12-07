@@ -17,6 +17,7 @@ import { openTrackSelection } from "../trackSelection.ts";
 import { ChoiceQuotaWarnings } from "./CreditWarnings.tsx";
 import type { ChoiceQuotaGroup } from "../choiceQuotas.ts";
 import { courseMatchesQuery, reconcileCourseDraft, isBackdropClick } from "../coursePickerDraft.ts";
+import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { entryTermRelation, normalizeEntryYear, shouldOfferPastCourses } from "../entryHistoryFlow.ts";
 import type { HistorySummary } from "./PastCoursesCard.tsx";
 
@@ -431,6 +432,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     const other = rest.filter((o) => !CATEGORIES.includes(o.category ?? ""));
     return [{ id: "TRAIL", category: "TRAIL", items: fromTrail }, ...known, { id: "OTHER", category: "OTHER", items: other }].filter((g) => g.items.length > 0);
   }, [data, query, onlyPicked, picked, pendingRetakeByCode, suggested]);
+
+  useCourseSearchMiss("term_courses", query, groups.length, Boolean(data) && !onlyPicked);
 
   function toggle(code: string) {
     picksEdited.current = true;

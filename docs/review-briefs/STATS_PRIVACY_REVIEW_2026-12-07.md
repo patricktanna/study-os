@@ -1,108 +1,123 @@
-# Owner statistics: disclosure review (not published)
+# Owner statistics, error triage & missing-course prioritization: disclosure review (not published)
 
-Prepared 7 December 2026. The user approved preparing aggregate tracking and revised Thai/English disclosures for review. No new student consent prompt or tracking cookie is proposed. Existing AI consent remains unchanged. These drafts have not changed the public policy or activated new collection.
+Prepared 7 December 2026 (updated with sitewide error hotspots, missing-course/content gap signals, zero-result course searches, and sanitized 5xx server error logs). No new student consent prompt or tracking cookie is proposed. Existing AI consent remains unchanged. These drafts have not changed the public policy or activated new collection.
 
 ## Implemented boundaries
 
-- Owner-only dashboard at `/stats`, API `/api/owner-stats`. Access is configured server-side through `STATS_OWNER_EMAILS`, using each authenticated account's database email. No account-list or individual activity API exists.
-- Aggregate counts of app/homepage requests, HTTP 5xx, HTTP 4xx and response duration, grouped by hour, current programme, verified course code when available, and broad feature. Raw URLs, request content, notes, email addresses and IPs are not stored in statistics.
-- Estimated distinct signed-in accounts via HyperLogLog registers (1,024 registers, approximately 3% typical error). Account ID is used in memory with a server-secret HMAC, then only register maxima are stored. Neither IDs nor their hashes are persisted in statistics. Register union deduplicates across hours/groups without a student activity table. Anonymous visitors are unmeasured; no fingerprint or tracking cookie.
-- AI cost records remain free of user IDs. New optional dimension rows attach programme/course/feature labels to existing usage records only when measurement is active. The dashboard returns aggregated totals, not those records.
-- Aggregate statistics retain at most 90 days (hourly cleanup); existing AI records retain the existing 90 days. No external analytics vendor or new data transfer.
-- Server aggregate measurements are for reliability, capacity planning and cost control. Dashboard privacy is separate from whether the processing needs a notice/legal basis; these are proposed disclosures, not a legal determination.
+- **Owner-only dashboard:** `/stats` (API `/api/owner-stats`), gated server-side by `STATS_OWNER_EMAILS` exact-email allowlist. No account-list or individual-student activity API exists.
+- **Aggregate service performance (`site_stat_buckets`):** hourly counts of app/homepage requests, HTTP 5xx, HTTP 4xx, response duration, and HyperLogLog (1,024 registers, ~3% error) estimated distinct signed-in accounts, grouped by programme, verified course code, and broad feature. Account ID is HMAC-hashed in memory only; neither IDs nor hashes are persisted. Anonymous visitors are unmeasured.
+- **Sitewide error hotspots (`site_stat_errors`):** hourly aggregate counts and HLL affected-account estimates for HTTP 4xx/5xx responses grouped by HTTP method, parameterized route template (e.g. `/api/study-notes/:code` — never raw IDs, query strings or user input), status code, machine error code (`INTERNAL_ERROR`, `NOT_FOUND`, etc. — never free-text messages), programme, course, and feature.
+- **Missing course & content data (`site_stat_gaps`):** hourly aggregate counts and HLL affected-account estimates when a request returns empty/missing course content or curriculum data (missing lecture recordings/summaries, RU On-Demand videos, official study notes, lecture quizzes, course mocks, retake schedules, exam schedules, term offerings, or unverified curricula), grouped by gap kind, route template, programme, course, and feature.
+- **Zero-result course-catalogue searches (`site_stat_search_misses`):** debounced aggregate counts and HLL affected-account estimates of what students searched for in public course-catalogue pickers (`This term courses`, `Passed courses`, `Official study notes`) when 0 matching courses were returned, grouped by picker surface, sanitized search term (emails, URLs and 9+ digit numbers rejected; RU course codes normalized; max 48 chars), and programme. **Personal note, transcript, and lecture-annotation searches are never collected or stored.** While `STATS_COLLECTION=off`, `/api/auth/config` returns `statsSignals: false` and the client sends zero search-miss requests.
+- **Sanitized structured 5xx server logs (`[StudyOS][API_ERROR]`):** single-line JSON entries written to `termtrail.err.log` (automatically rotated and deleted after 90 days by `logRetention.ts`) with a random 8-hex correlation ID (`X-Request-Id`), method, normalized route template, status, machine error code, sanitized top 3 stack frames, and duration. No user ID, email, IP, cookie, query string or request body. Programme/course are only included when `statsEnabled()` is active.
+- **AI cost dimensions (`ai_stat_dimensions`):** optional coarse `(programme, course, feature)` labels linked to existing unlinked `ai_usage` rows only when measurement is active.
+- **Retention:** all aggregate measurement tables (`site_stat_buckets`, `site_stat_errors`, `site_stat_gaps`, `site_stat_search_misses`), `ai_usage`, and server logs are automatically deleted after **90 days**.
 
-## Draft replacement: English privacy section 3 operational records
+---
 
-Keep the existing sign-in cookie, server-log and IP descriptions. Replace the AI-cost bullet with:
+## Draft updates: English privacy policy (`client/src/legal/privacy.en.md`)
 
-“AI cost records: for each AI request, the time, model, task type and token counts. When available, we also record the programme, course and app feature involved so we can understand costs and improve the service. These cost records do not contain your name, email address, account ID or the content of your notes or answers.”
+### 1. Section 2 — Technical information (lines 66–72)
 
-Add:
+Update the **Server logs** bullet to note sanitized 5xx API error lines (optional minor clarification, consistent with existing wording):
 
-“Service performance: we keep aggregate hourly request counts, server and client error counts, and response times, grouped by programme, course and app feature where known. We estimate distinct signed-in visitors using combined statistical counters, without storing individual visitor identifiers or activity histories. We do not measure distinct anonymous visitors. These measurements do not use new cookies, advertising identifiers, device fingerprints, IP addresses or note contents. They are available only to authorised members of the team for finding faults, improving reliability and controlling service costs.”
+> - Server logs: each step of a sign-in writes one line with the time, the kind of device (for example "Android") and what happened; each report about an AI result writes one line with the time only; each message from Apple about Sign in with Apple can write a line with at most the time, the kind of message and what we did; and a server error (HTTP 5xx) writes one structured diagnostic line with the time, a random request code, the general route pattern, the error type and code location. The lines have no name, email address, account ID or internet address. Other error messages are written to the logs too, and now and then one can include part of what was being saved or read.
 
-Replace the categorical no-analytics sentence with:
+Replace the **AI cost records** bullet (line 68) with:
 
-“{app} has no advertising, third-party usage tracking or client crash-reporting tools. We use the first-party aggregate service measurements described above. We do not sell your information or collect payment details.”
+> - AI cost records: for each AI request, the time, the AI model, the kind of task and its size. When available, we also record the programme, course and app feature involved so we can understand costs and improve the service. These records contain no name, email address, account ID, notes or answers.
 
-Update the legitimate-interest description to include aggregate service measurements; retain the existing statutory citation only after owner/legal review. Add to retention:
+Add two bullets immediately after **AI cost records**:
 
-“Aggregate service performance records: deleted after 90 days.”
+> - Service performance, errors and missing course data: we keep aggregate hourly counts of requests, HTTP 4xx and 5xx errors (by general route pattern and machine error code, never raw request text), response times, and requests where course summaries, recordings, quizzes, mock exams, schedules or curriculum data were missing or empty, grouped by programme, course and app feature where known. We estimate how many distinct signed-in accounts were affected using combined statistical counters, without storing individual visitor identifiers or activity histories. We do not measure distinct anonymous visitors.
+> - Zero-result course searches: when you search in a public course picker (this term's courses, passed courses or official study notes) and get no matching course, we keep an aggregate count of the course code or search term and your programme (plus an estimated count of distinct signed-in accounts using the same combined statistical counters) so we can see which courses students cannot find and add them. Emails, web addresses and long numbers are stripped before anything is stored, and no account ID is kept. Searches inside your own notes, imported transcripts or lecture annotations are never stored.
 
-Audit the remaining policy and store declarations for categorical “no analytics” statements before publishing. Do not describe these counters as identifying individual students, and do not promise zero re-identification risk solely because an administrative dashboard displays aggregates.
+Replace the categorical no-analytics paragraph (line 70) with:
 
-## ร่างภาษาไทยสำหรับส่วนข้อมูลการทำงานของบริการ
+> {app} has no advertising, no third-party analytics or tracking tools and no client crash-reporting tools. We use only the first-party aggregate service measurements described above, with no new cookies, advertising identifiers, device fingerprints, IP addresses or note contents. They are available only to authorised members of our team to fix bugs, add missing course data, improve reliability and control service costs. We do not sell your information, and we do not collect payment details.
 
-คงข้อความเดิมเกี่ยวกับคุกกี้เข้าสู่ระบบ บันทึกเซิร์ฟเวอร์ และ IP โดยเปลี่ยนหัวข้อค่าใช้จ่าย AI เป็น:
+Update the **Legal basis** paragraph (line 72) to:
 
-“บันทึกค่าใช้จ่าย AI: เวลาที่เรียกใช้ โมเดล ประเภทงาน และจำนวนโทเคนของแต่ละคำขอ หากมีข้อมูล เราจะบันทึกสาขา วิชา และฟีเจอร์ที่เกี่ยวข้องด้วย เพื่อทำความเข้าใจค่าใช้จ่ายและปรับปรุงบริการ บันทึกค่าใช้จ่ายนี้ไม่มีชื่อ อีเมล รหัสบัญชี หรือเนื้อหาโน้ตและคำตอบของคุณ”
+> Legal basis: the sign-in cookie is needed to give you the service (section 24(3)). Server logs, internet addresses, AI cost records, aggregate service performance and error measurements, missing-course signals and aggregate zero-result course searches serve our legitimate interest in keeping the service safe, reliable and complete, and its costs under control (section 24(5)).
 
-เพิ่ม:
+### 2. Section 6 — How long we keep it (lines 152–153)
 
-“ประสิทธิภาพของบริการ: เราเก็บจำนวนคำขอ จำนวนข้อผิดพลาดฝั่งเซิร์ฟเวอร์และฝั่งคำขอ และเวลาตอบสนองแบบรวมรายชั่วโมง โดยแยกตามสาขา วิชา และฟีเจอร์เมื่อมีข้อมูล เราประมาณจำนวนบัญชีที่เข้าสู่ระบบและเข้าใช้งานแบบไม่ซ้ำด้วยตัวนับทางสถิติที่รวมกัน โดยไม่เก็บรหัสผู้เข้าชมรายบุคคลหรือประวัติการใช้งานรายบุคคล เราไม่วัดจำนวนผู้เข้าชมที่ยังไม่เข้าสู่ระบบแบบไม่ซ้ำ การวัดนี้ไม่ใช้คุกกี้ใหม่ รหัสโฆษณา ลายนิ้วมืออุปกรณ์ IP หรือเนื้อหาโน้ต เฉพาะทีมงานที่ได้รับอนุญาตเท่านั้นที่ดูข้อมูลนี้ได้ เพื่อค้นหาและแก้ไขข้อผิดพลาด ปรับปรุงความเสถียร และควบคุมค่าใช้จ่ายของบริการ”
+Keep the exact existing lines (`Server logs: deleted after 90 days.` and `AI cost records: deleted after 90 days.`), and add directly below them:
 
-แทนข้อความที่ระบุว่าไม่มีเครื่องมือวิเคราะห์ทั้งหมดด้วย:
+> - Aggregate service performance, error hotspot, missing-course and zero-result course search records: deleted after 90 days.
 
-“{app} ไม่มีโฆษณา ไม่มีการติดตามการใช้งานโดยบุคคลภายนอก และไม่มีเครื่องมือรายงานการขัดข้องจากอุปกรณ์ผู้ใช้ เราใช้การวัดบริการแบบรวมที่จัดการเองตามที่อธิบายข้างต้น เราไม่ขายข้อมูลของคุณและไม่เก็บข้อมูลการชำระเงิน”
+### 3. Section 9 — Keeping your information safe (line 186)
 
-ปรับหัวข้อฐานกฎหมายให้ครอบคลุมการวัดบริการแบบรวม โดยให้เจ้าของหรือผู้ตรวจด้านกฎหมายทบทวนก่อนเผยแพร่ และเพิ่มระยะเวลาเก็บ:
+Replace line 186 with:
 
-“ข้อมูลประสิทธิภาพบริการแบบรวม: ลบหลัง 90 วัน”
+> - Fonts come from our own server, and the app has no advertising or third-party tracking code.
 
-## Draft advance notice
+---
 
-EN: “We plan to add aggregate service-performance measurements to help find faults and control costs. These include request/error counts, response times, estimated distinct signed-in visitors, and AI usage grouped by programme, course and feature. We will not add tracking cookies or store individual visitor histories, emails, IP addresses or note contents in these measurements. Aggregate records will be kept for up to 90 days. Existing AI consent is unchanged.”
+## ร่างฉบับปรับปรุง: นโยบายความเป็นส่วนตัวภาษาไทย (`client/src/legal/privacy.th.md`)
 
-TH: “เราวางแผนเพิ่มการวัดประสิทธิภาพบริการแบบรวม เพื่อช่วยค้นหาข้อผิดพลาดและควบคุมค่าใช้จ่าย ได้แก่ จำนวนคำขอและข้อผิดพลาด เวลาตอบสนอง จำนวนผู้เข้าใช้ที่เข้าสู่ระบบแบบไม่ซ้ำโดยประมาณ และการใช้ AI แยกตามสาขา วิชา และฟีเจอร์ เราจะไม่เพิ่มคุกกี้ติดตามหรือเก็บประวัติผู้เข้าชมรายบุคคล อีเมล IP หรือเนื้อหาโน้ตในการวัดนี้ ข้อมูลแบบรวมเก็บไม่เกิน 90 วัน ความยินยอมใช้ AI เดิมไม่เปลี่ยนแปลง”
+### 1. ข้อ 2 — ข้อมูลทางเทคนิค (บรรทัด 66–72)
 
-## Activation process — pending review
+ปรับหัวข้อ **บันทึกการทำงานของเซิร์ฟเวอร์**:
 
-The current published policy requires at least seven days' advance notice of a processing change. `client/src/legal/policy.ts` documents and tests that process. If an announcement were approved and published on 7 December Bangkok time, the earliest effective date would be 14 December; if published later, move the date accordingly. This is not a scheduled activation or an approved policy date.
+> - บันทึกการทำงานของเซิร์ฟเวอร์: การเข้าสู่ระบบแต่ละขั้นเขียนหนึ่งบรรทัด มีเวลา ประเภทอุปกรณ์ (เช่น "Android") และผลที่เกิดขึ้น การส่งรายงานเกี่ยวกับผลลัพธ์ AI แต่ละครั้งเขียนหนึ่งบรรทัดที่มีแค่เวลา การแจ้งจาก Apple เรื่องการเข้าสู่ระบบด้วย Apple แต่ละครั้งอาจเขียนบรรทัดที่มีอย่างมากแค่เวลา ประเภทของการแจ้ง และสิ่งที่เราทำ และเมื่อเกิดข้อผิดพลาดฝั่งเซิร์ฟเวอร์ (HTTP 5xx) ระบบจะเขียนบรรทัดวินิจฉัยหนึ่งบรรทัดที่มีเวลา รหัสคำขอแบบสุ่ม รูปแบบเส้นทางทั่วไป ประเภทข้อผิดพลาด และตำแหน่งในโค้ด บรรทัดเหล่านี้ไม่มีชื่อ อีเมล รหัสบัญชี หรือที่อยู่อินเทอร์เน็ตของคุณ ข้อความแจ้งข้อผิดพลาดอื่นก็ถูกเขียนลงบันทึกด้วย และบางครั้งอาจมีบางส่วนของสิ่งที่กำลังบันทึกหรืออ่านอยู่
 
-After owner review: prepare `changes.th.md` / `changes.en.md`, set UPCOMING_CHANGE with actual announcement/effective dates, and deploy the announcement. On the effective date, update the full policy texts/history/hash, matching server notice version/hash and store privacy declarations where needed. Only then set `STATS_PRIVACY_VERSION` to that effective policy version and `STATS_COLLECTION=on`. Code also requires the active policy version to be later than 2026-12-07. Do not turn collection on merely because the owner dashboard is live.
+แทนหัวข้อ **บันทึกค่าใช้จ่าย AI** (บรรทัด 68) ด้วย:
 
-## Complete file & store audit checklist (verified 7 December 2026)
+> - บันทึกค่าใช้จ่าย AI: ทุกครั้งที่ใช้ AI เราบันทึกเวลา รุ่นของ AI ประเภทงาน และขนาดงาน หากมีข้อมูล เราจะบันทึกสาขา วิชา และฟีเจอร์ที่เกี่ยวข้องด้วย เพื่อทำความเข้าใจค่าใช้จ่ายและปรับปรุงบริการ บันทึกนี้ไม่มีชื่อ อีเมล รหัสบัญชี โน้ต หรือคำตอบของคุณ
 
-When approved, update **all** of the following together so code, tests, legal pages and store declarations stay consistent:
+เพิ่มสองหัวข้อต่อจาก **บันทึกค่าใช้จ่าย AI**:
 
-1. **Step 1 — 7-day advance announcement (e.g. announce `2026-12-07` → effective `2026-12-14`):**
-   - Create `client/src/legal/changes.en.md` and `client/src/legal/changes.th.md` using only `{app}` and `{version}` placeholders, matching heading/list structure across Thai & English (enforced by `server/test/legalPages.test.ts`).
-   - Set `UPCOMING_CHANGE = { version: "<effective-date>", announced: "<announce-date>" }` in `client/src/legal/policy.ts`.
-   - Deploy (`PolicyBanner.tsx` automatically shows the banner until the day before the effective date).
-2. **Step 2 — Effective date policy update (on or after the announced effective date):**
-   - `client/src/legal/privacy.en.md` & `privacy.th.md`:
-     - **Section 2 — Technical information** (lines 68–72): update AI cost records bullet, add Service performance bullet, replace categorical "no analytics or tracking tools" line, update legal basis sentence.
-     - **Section 6 — How long we keep it** (lines 152–153): keep the exact `"AI cost records: deleted after 90 days."` / `"บันทึกค่าใช้จ่าย AI: ถูกลบเมื่อครบ 90 วัน"` wording (checked by `legalPages.test.ts`), and add `"Aggregate service performance records: deleted after 90 days."` / `"ข้อมูลประสิทธิภาพบริการแบบรวม: ถูกลบเมื่อครบ 90 วัน"`.
-     - **Section 9 — Keeping your information safe** (line 186): align `"and the app has no advertising or tracking code"` / `"และแอปไม่มีโค้ดโฆษณาหรือโค้ดติดตามการใช้งาน"` with Section 2 (e.g. `"no advertising or third-party tracking code"` / `"ไม่มีโค้ดโฆษณาหรือโค้ดติดตามการใช้งานจากบุคคลภายนอก"`).
-   - `client/src/legal/delete-account.en.md` & `delete-account.th.md`:
-     - **What stays for a while** (line 29): add a bullet noting aggregate service performance records (not linked to you, deleted after 90 days).
-   - `server/src/retention.ts` + `server/test/legalPages.test.ts`: add `siteStatsDays: 90` to `RETENTION` and assert it against Section 6 + delete-account.
-   - `client/src/legal/policy.ts` + `server/src/privacyNotice.ts`: append `{ version, announced, sha256 }` to `POLICY_HISTORY`, set `UPCOMING_CHANGE = null`, and sync `POLICY_VERSION` / `POLICY_SHA256` in `server/src/privacyNotice.ts`.
-3. **Store privacy declarations (update alongside Step 2, after initial store reviews settle or as part of the next update):**
-   - **Apple App Store Connect (`native/ios/store/APP_STORE.md` lines 258–265):**
-     - `Diagnostics → Performance Data`: change from **No** to **Yes** (Purpose: Analytics, Not Linked to User, Tracking: No).
-     - `Usage Data → Product Interaction`: add **Analytics** alongside App Functionality (or separate unlinked aggregate measurement if Apple's form permits).
-   - **Google Play Console (`native/android/store/PLAY_CONSOLE.md` lines 460–472):**
-     - `App info and performance → Other app performance data`: change from **No** to **Yes** (Collected, Not shared, Required, Purpose: Analytics).
-     - `App activity → App interactions`: add **Analytics** alongside App functionality and Account management.
-4. **Step 3 — Unlock live collection on `pat-mac-mini` (only AFTER Step 2 is deployed):**
-   - `bash ~/termtrail/app/deploy/set-env.sh STATS_PRIVACY_VERSION` → `<effective-date>` (e.g. `2026-12-14`)
-   - `bash ~/termtrail/app/deploy/set-env.sh STATS_COLLECTION` → `on`
-   - Verify `/api/owner-stats` returns `collectionEnabled: true` and `site_stat_buckets` begins populating.
+> - ประสิทธิภาพของบริการ ข้อผิดพลาด และข้อมูลวิชาที่ยังขาด: เราเก็บจำนวนคำขอแบบรวมรายชั่วโมง จำนวนข้อผิดพลาด HTTP 4xx และ 5xx (แยกตามรูปแบบเส้นทางทั่วไปและรหัสข้อผิดพลาดของระบบ ไม่เก็บข้อความคำขอของคุณ) เวลาตอบสนอง และคำขอที่ยังไม่พบข้อมูลสรุปคำบรรยาย วิดีโอ แบบทดสอบ ข้อสอบจำลอง ตารางสอบ หรือหลักสูตร แยกตามสาขา วิชา และฟีเจอร์เมื่อมีข้อมูล เราประมาณจำนวนบัญชีที่เข้าสู่ระบบและได้รับผลกระทบแบบไม่ซ้ำด้วยตัวนับทางสถิติที่รวมกัน โดยไม่เก็บรหัสผู้เข้าชมรายบุคคลหรือประวัติการใช้งานรายบุคคล เราไม่วัดจำนวนผู้เข้าชมที่ยังไม่เข้าสู่ระบบแบบไม่ซ้ำ
+> - การค้นหารายวิชาที่ไม่พบผลลัพธ์: เมื่อคุณค้นหาในช่องเลือกวิชาสาธารณะ (วิชาที่เรียนภาคนี้ วิชาที่ผ่านแล้ว หรือสรุปจากเอกสาร) แล้วไม่พบวิชาที่ตรงกัน เราเก็บยอดรวมของรหัสวิชาหรือคำค้นนั้นพร้อมสาขาของคุณ (และจำนวนบัญชีที่เข้าสู่ระบบแบบไม่ซ้ำโดยประมาณด้วยตัวนับทางสถิติที่รวมกัน) เพื่อดูว่านักศึกษาหาววิชาใดไม่พบและนำมาเพิ่มให้ ระบบตัดอีเมล ที่อยู่เว็บ และตัวเลขยาวออกก่อนเก็บ และไม่เก็บรหัสบัญชีของคุณ การค้นหาในโน้ตของคุณเอง คำบรรยายที่นำเข้า หรือโน้ตประกอบคำบรรยายจะไม่ถูกเก็บไว้เลย
 
-## Ready-to-use `changes.en.md` / `changes.th.md` drafts (validated for `parseLegal`)
+แทนย่อหน้า "ไม่มีเครื่องมือวิเคราะห์" (บรรทัด 70) ด้วย:
+
+> {app} ไม่มีโฆษณา ไม่มีเครื่องมือวิเคราะห์หรือติดตามการใช้งานจากบุคคลภายนอก และไม่มีเครื่องมือรายงานเมื่อแอปขัดข้องจากอุปกรณ์ผู้ใช้ เราใช้เฉพาะการวัดบริการแบบรวมที่จัดการเองตามที่อธิบายข้างต้น โดยไม่เพิ่มคุกกี้ใหม่ รหัสโฆษณา ลายนิ้วมืออุปกรณ์ ที่อยู่ IP หรือเนื้อหาโน้ต เฉพาะทีมงานที่ได้รับอนุญาตเท่านั้นที่ดูข้อมูลนี้ได้ เพื่อแก้ไขข้อผิดพลาด เพิ่มข้อมูลวิชาที่ยังขาด ปรับปรุงความเสถียร และควบคุมค่าใช้จ่ายของบริการ เราไม่ขายข้อมูลของคุณ และไม่เก็บข้อมูลการชำระเงิน
+
+ปรับย่อหน้า **ฐานทางกฎหมาย** (บรรทัด 72) เป็น:
+
+> ฐานทางกฎหมาย: คุกกี้เข้าสู่ระบบจำเป็นเพื่อให้บริการ (มาตรา 24(3)) บันทึกการทำงานของเซิร์ฟเวอร์ ที่อยู่อินเทอร์เน็ต บันทึกค่าใช้จ่าย AI การวัดประสิทธิภาพและข้อผิดพลาดแบบรวม สัญญาณข้อมูลวิชาที่ยังขาด และยอดรวมการค้นหารายวิชาที่ไม่พบผลลัพธ์ ใช้เพื่อประโยชน์โดยชอบด้วยกฎหมายของเรา ในการดูแลให้บริการปลอดภัย เสถียร ครบถ้วน และควบคุมค่าใช้จ่ายได้ (มาตรา 24(5))
+
+### 2. ข้อ 6 — เราเก็บข้อมูลไว้นานแค่ไหน (บรรทัด 152–153)
+
+คงบรรทัดเดิม (`บันทึกการทำงานของเซิร์ฟเวอร์: ถูกลบเมื่อครบ 90 วัน` และ `บันทึกค่าใช้จ่าย AI: ถูกลบเมื่อครบ 90 วัน`) และเพิ่มต่อท้าย:
+
+> - ข้อมูลประสิทธิภาพบริการแบบรวม จุดเกิดข้อผิดพลาด ข้อมูลวิชาที่ยังขาด และยอดรวมการค้นหารายวิชาที่ไม่พบผลลัพธ์: ถูกลบเมื่อครบ 90 วัน
+
+### 3. ข้อ 9 — การดูแลข้อมูลของคุณให้ปลอดภัย (บรรทัด 186)
+
+แทนบรรทัด 186 ด้วย:
+
+> - แบบอักษรโหลดจากเซิร์ฟเวอร์ของเราเอง และแอปไม่มีโค้ดโฆษณาหรือโค้ดติดตามการใช้งานจากบุคคลภายนอก
+
+---
+
+## Draft updates: Delete-account page (`client/src/legal/delete-account.en.md` & `.th.md`)
+
+Under **What stays for a while** (right after the AI cost records bullet, line 29):
+
+- **EN:**
+  > - Aggregate service performance, error hotspot, missing-course and zero-result course search records, which are not linked to you, are deleted after 90 days.
+- **TH:**
+  > - ข้อมูลประสิทธิภาพบริการแบบรวม จุดเกิดข้อผิดพลาด ข้อมูลวิชาที่ยังขาด และยอดรวมการค้นหารายวิชาที่ไม่พบผลลัพธ์ ซึ่งไม่ผูกกับคุณ ถูกลบเมื่อครบ 90 วัน
+
+---
+
+## Ready-to-publish 7-day advance notice (`changes.en.md` & `changes.th.md`, validated for `parseLegal`)
 
 ### `client/src/legal/changes.en.md`
 
 ```markdown
 # What changes on {version}
 
-We are adding first-party aggregate service-performance measurements in {app} to help find faults, improve reliability and keep service costs under control.
+We are adding first-party aggregate service-performance, bug-triage and missing-course measurements in {app} so we can fix errors faster, add missing courses and summaries, and keep service costs under control.
 
-- **Service performance:** hourly aggregate request counts, server and client error counts, and response times, grouped by programme, course and app feature where known, plus an estimated count of distinct signed-in visitors using combined statistical counters (without storing individual visitor identifiers or activity histories).
+- **Service performance and error hotspots:** hourly aggregate counts of requests, HTTP 4xx and 5xx errors (by general route pattern and machine error code, never raw request text), response times, and estimated counts of distinct signed-in accounts using combined statistical counters (without storing individual visitor identifiers or activity histories).
+- **Missing course data:** aggregate counts of requests where course summaries, recordings, quizzes, mock exams, schedules or curricula were missing or empty, grouped by programme, course and app feature.
+- **Zero-result course searches:** when a search in a public course picker (this term's courses, passed courses or official study notes) returns no match, we keep an aggregate count of the course code or search term and programme (with emails, web addresses and long numbers stripped, and no account ID). Searches in your own notes, imported transcripts or annotations are never stored.
 - **AI cost records:** when available, our existing unlinked AI cost records will also note the programme, course and app feature involved. They still contain no name, email address, account ID, notes or answers.
-- **No tracking cookies or third-party analytics:** {app} still has no advertising, no third-party tracking tools and no new cookies. IP addresses and note contents are not stored in these measurements.
-- **Retention:** aggregate service-performance records are deleted after 90 days. Existing AI consent is unchanged.
+- **No tracking cookies or third-party analytics:** {app} still has no advertising, no third-party tracking tools and no new cookies. All aggregate measurement records are deleted after 90 days, and existing AI consent is unchanged.
 ```
 
 ### `client/src/legal/changes.th.md`
@@ -110,10 +125,48 @@ We are adding first-party aggregate service-performance measurements in {app} to
 ```markdown
 # สิ่งที่จะเปลี่ยนในวันที่ {version}
 
-เรากำลังเพิ่มการวัดประสิทธิภาพบริการแบบรวมใน {app} เพื่อช่วยค้นหาข้อผิดพลาด ปรับปรุงความเสถียร และควบคุมค่าใช้จ่ายของบริการ
+เรากำลังเพิ่มการวัดประสิทธิภาพบริการ จุดเกิดข้อผิดพลาด และข้อมูลวิชาที่ยังขาดแบบรวมใน {app} เพื่อช่วยให้แก้ไขบั๊กได้เร็วขึ้น เพิ่มข้อมูลวิชาและสรุปที่ยังขาด และควบคุมค่าใช้จ่ายของบริการ
 
-- **ประสิทธิภาพของบริการ:** เก็บจำนวนคำขอ จำนวนข้อผิดพลาดฝั่งเซิร์ฟเวอร์และฝั่งคำขอ และเวลาตอบสนองแบบรวมรายชั่วโมง แยกตามสาขา วิชา และฟีเจอร์เมื่อมีข้อมูล พร้อมประมาณจำนวนผู้เข้าใช้ที่เข้าสู่ระบบแบบไม่ซ้ำด้วยตัวนับทางสถิติที่รวมกัน (โดยไม่เก็บรหัสผู้เข้าชมรายบุคคลหรือประวัติการใช้งานรายบุคคล)
+- **ประสิทธิภาพของบริการและจุดเกิดข้อผิดพลาด:** เก็บจำนวนคำขอ จำนวนข้อผิดพลาด HTTP 4xx และ 5xx (ตามรูปแบบเส้นทางทั่วไปและรหัสข้อผิดพลาดของระบบ ไม่เก็บข้อความคำขอ) เวลาตอบสนอง และจำนวนบัญชีที่เข้าสู่ระบบแบบไม่ซ้ำโดยประมาณด้วยตัวนับทางสถิติที่รวมกัน (โดยไม่เก็บรหัสผู้เข้าชมรายบุคคลหรือประวัติการใช้งานรายบุคคล)
+- **ข้อมูลวิชาที่ยังขาด:** เก็บยอดรวมของคำขอที่ยังไม่พบสรุปคำบรรยาย วิดีโอ แบบทดสอบ ข้อสอบจำลอง ตารางสอบ หรือหลักสูตร แยกตามสาขา วิชา และฟีเจอร์
+- **การค้นหารายวิชาที่ไม่พบผลลัพธ์:** เมื่อค้นหาในช่องเลือกวิชาสาธารณะ (วิชาที่เรียนภาคนี้ วิชาที่ผ่านแล้ว หรือสรุปจากเอกสาร) แล้วไม่พบผลลัพธ์ เราเก็บยอดรวมของรหัสวิชาหรือคำค้นนั้นพร้อมสาขา (โดยตัดอีเมล ที่อยู่เว็บ และตัวเลขยาวออก และไม่เก็บรหัสบัญชี) การค้นหาในโน้ตของคุณเอง คำบรรยายที่นำเข้า หรือโน้ตประกอบคำบรรยายจะไม่ถูกเก็บเลย
 - **บันทึกค่าใช้จ่าย AI:** หากมีข้อมูล บันทึกค่าใช้จ่าย AI เดิมที่ไม่ผูกกับตัวคุณจะระบุสาขา วิชา และฟีเจอร์ที่เกี่ยวข้องด้วย โดยยังคงไม่มีชื่อ อีเมล รหัสบัญชี โน้ต หรือคำตอบของคุณ
-- **ไม่มีคุกกี้ติดตามหรือเครื่องมือวิเคราะห์จากบุคคลภายนอก:** {app} ยังคงไม่มีโฆษณา ไม่มีเครื่องมือติดตามจากบุคคลภายนอก และไม่เพิ่มคุกกี้ใหม่ โดยไม่เก็บที่อยู่ IP หรือเนื้อหาโน้ตในการวัดนี้
-- **ระยะเวลาเก็บ:** ข้อมูลประสิทธิภาพบริการแบบรวมจะถูกลบเมื่อครบ 90 วัน ความยินยอมเรื่องการใช้ AI เดิมไม่เปลี่ยนแปลง
+- **ไม่มีคุกกี้ติดตามหรือเครื่องมือวิเคราะห์จากบุคคลภายนอก:** {app} ยังคงไม่มีโฆษณา ไม่มีเครื่องมือติดตามจากบุคคลภายนอก และไม่เพิ่มคุกกี้ใหม่ ข้อมูลแบบรวมทั้งหมดถูกลบเมื่อครบ 90 วัน และความยินยอมเรื่องการใช้ AI เดิมไม่เปลี่ยนแปลง
 ```
+
+---
+
+## Store privacy declaration updates (required before enabling `STATS_COLLECTION=on`)
+
+### Apple App Store Connect → App Privacy (`native/ios/store/APP_STORE.md`, lines 252–265)
+
+| Data type | Current answer | Updated answer when collection turns on |
+|---|---|---|
+| **Usage Data → Product Interaction** | Yes · App Functionality · Linked · No tracking | Add **Analytics** purpose (aggregate request/missing-course/feature measurements; unlinked HLL counts) |
+| **Diagnostics → Performance Data** | **No** | Change to **Yes** · Purpose: **Analytics** · Linked to user: **No** · Tracking: **No** (hourly aggregate latency & 4xx/5xx error hotspots by route template; 90-day retention) |
+| **Search History** | **No** | Change to **Yes** · Purpose: **Analytics** · Linked to user: **No** · Tracking: **No** (zero-result public course-catalogue searches only, stripped of emails/URLs/long numbers, 90-day retention; personal note & annotation searches remain unstored) |
+
+### Google Play Console → Data safety (`native/android/store/PLAY_CONSOLE.md`, lines 458–473)
+
+| Data type | Current answer | Updated answer when collection turns on |
+|---|---|---|
+| **App activity → App interactions** | Yes · App functionality, Account management | Add **Analytics** purpose |
+| **App activity → In-app search history** | Yes · Optional · App functionality | Add **Analytics** purpose (note aggregated zero-result course-catalogue searches kept up to 90 days; personal note/annotation searches remain unstored) |
+| **App info and performance → Other app performance data** | **No** | Change to **Yes** · Collected: Yes · Shared: No · Ephemeral: No · Required · Purpose: **Analytics** (hourly aggregate server latency, error hotspots & missing-course signals; 90-day retention) |
+
+---
+
+## Activation sequence (2 steps, compliant with 7-day notice rule)
+
+1. **Step 1 — Publish 7-day advance notice (safe while iOS/Android initial reviews are in flight):**
+   - Create `client/src/legal/changes.en.md` and `client/src/legal/changes.th.md` from the validated drafts above.
+   - Set `UPCOMING_CHANGE = { version: "2026-12-14", announced: "2026-12-07" }` in `client/src/legal/policy.ts` (adjust dates if published later).
+   - Deploy (`PolicyBanner.tsx` shows the in-app announcement banner for 7 days; `STATS_COLLECTION` stays `off` and `POLICY_VERSION` stays `2026-12-07`).
+2. **Step 2 — Effective date activation (on or after the announced effective date, once store declarations are updated):**
+   - Apply the Thai & English edits above to `privacy.en.md`, `privacy.th.md`, `delete-account.en.md`, `delete-account.th.md`.
+   - Add `siteStatsDays: 90` to `server/src/retention.ts` and assert it in `server/test/legalPages.test.ts`.
+   - Append `{ version, announced, sha256 }` to `POLICY_HISTORY`, set `UPCOMING_CHANGE = null` in `client/src/legal/policy.ts`, and sync `POLICY_VERSION` / `POLICY_SHA256` in `server/src/privacyNotice.ts`.
+   - Update App Store Connect **App Privacy** and Google Play Console **Data safety** per the tables above (plus `native/ios/store/APP_STORE.md` & `native/android/store/PLAY_CONSOLE.md`).
+   - Deploy, then run on `pat-mac-mini`:
+     - `bash ~/termtrail/app/deploy/set-env.sh STATS_PRIVACY_VERSION` → `<effective-date>` (e.g. `2026-12-14`)
+     - `bash ~/termtrail/app/deploy/set-env.sh STATS_COLLECTION` → `on`

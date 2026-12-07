@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getJSON } from "../api.ts";
+import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { useT } from "../i18n.tsx";
 import { Card, ErrorBox, Loading } from "./ui.tsx";
 import { Markdown } from "./Markdown.tsx";
@@ -34,8 +35,9 @@ export function OfficialStudyNotes() {
     }
     return () => { active = false; };
   }, [code, retry]);
-  if (!notes.length) return error ? <ErrorBox>{th ? "โหลดสรุปจากเอกสารไม่สำเร็จ กรุณาลองเปิดหน้านี้อีกครั้ง" : "Could not load document study notes. Please reopen this page."}</ErrorBox> : null;
   const filtered = notes.filter(n => `${n.course_code} ${n.source_title}`.toLowerCase().includes(query.trim().toLowerCase()));
+  useCourseSearchMiss("study_notes", query, filtered.length, notes.length > 0);
+  if (!notes.length) return error ? <ErrorBox>{th ? "โหลดสรุปจากเอกสารไม่สำเร็จ กรุณาลองเปิดหน้านี้อีกครั้ง" : "Could not load document study notes. Please reopen this page."}</ErrorBox> : null;
   return <Card>
     <details>
       <summary className="cursor-pointer min-h-11 font-semibold py-2">{th ? "สรุปจากเอกสารการเรียน" : "Study notes from official documents"} ({notes.length})</summary>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { useT } from "../i18n.tsx";
 import { getJSON, putJSON } from "../api.ts";
 import { addHistoryCourse, findHistoryCourses, groupHistory, historyCredits, historySignature, historyTermLabel, normalizeCourseCode, termsForHistoryEdit, type HistoryCourse, type HistoryRecord, type HistoryTerm } from "../passedHistory.ts";
@@ -166,6 +167,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
   const courseMap = useMemo(() => new Map<string, HistoryCourse>(courses.map(course => [course.code, course])), [courses]);
   const picked = useMemo(() => new Set([...records.map(record => record.code), ...(data?.lockedEntries ?? []).map(entry => entry.code)]), [records, data]);
   const found = useMemo(() => findHistoryCourses(courses, query, picked), [courses, query, picked]);
+  useCourseSearchMiss("passed_courses", query, found.length, Boolean(data) && !loading && view === "add");
   const groups = useMemo(() => groupHistory(records), [records]);
   const totals = useMemo(() => historyCredits(records, courseMap), [records, courseMap]);
   // Older existing records can be retained, but not used to date a different course.
