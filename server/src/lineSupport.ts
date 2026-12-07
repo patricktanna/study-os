@@ -3,8 +3,10 @@
  *
  * Security & privacy invariants:
  * - Webhook requests are authenticated via HMAC-SHA256 (`X-Line-Signature`) against the raw body.
- * - Zero auto-replies: the webhook only records incoming messages and returns 200 OK so LINE OA
- *   Manager keeps working side-by-side. Replies are only sent when an owner explicitly calls `/reply`.
+ * - Instant smart auto-ack (enabled by default unless `LINE_AUTO_ACK=off`): on a user's first
+ *   substantive 1:1 message (skipping stickers / brief thank-yous / duplicates / groups, with a
+ *   15-minute cooldown per pending turn), the webhook sends a single free `replyToken` acknowledgment
+ *   logged as `outbound` / `auto_ack` while keeping the conversation `open` for triage.
  * - Media/screenshots are streamed on demand from LINE's content API rather than written to disk.
  * - Messages older than 30 days are automatically purged.
  */
@@ -17,11 +19,18 @@ const RETENTION_DAYS = 30;
 const REPLY_TOKEN_TTL_MS = 50_000;
 const PROFILE_REFRESH_MS = 24 * 60 * 60 * 1000;
 const PURGE_INTERVAL_MS = 60 * 60 * 1000;
+const AUTO_ACK_COOLDOWN_MS = 15 * 60 * 1000;
+const AUTO_ACK_INFLIGHT_LOCK_MS = 60 * 1000;
+
+export const DEFAULT_AUTO_ACK_TEXT =
+  "รับข้อความแล้วนะครับ 😊 ทีมงานกำลังดูรายละเอียดให้ รอสักครู่ประมาณ 3–5 นาทีจะรีบตอบกลับให้ครับ (ถ้ามีภาพหน้าจอส่งเพิ่มเติมมาได้เลยนะครับ)";
 
 export type LineSupportConfig = {
   channelSecret?: string;
   channelAccessToken?: string;
   ownerEmails?: string;
+  autoAck?: boolean;
+  autoAckText?: string;
   fetcher?: typeof fetch;
   now?: () => number;
 };
@@ -99,6 +108,95 @@ function getSecret(cfg: LineSupportConfig): string {
 
 function getToken(cfg: LineSupportConfig): string {
   return (cfg.channelAccessToken ?? process.env.LINE_CHANNEL_ACCESS_TOKEN ?? "").trim();
+}
+
+function isAutoAckEnabled(cfg: LineSupportConfig): boolean {
+  if (cfg.autoAck !== undefined) return cfg.autoAck;
+  const raw = (process.env.LINE_AUTO_ACK ?? "").trim().toLowerCase();
+  return !["off", "false", "0", "no"].includes(raw);
+}
+
+function getAutoAckText(cfg: LineSupportConfig): string {
+  return (cfg.autoAckText ?? process.env.LINE_AUTO_ACK_TEXT ?? DEFAULT_AUTO_ACK_TEXT).trim() || DEFAULT_AUTO_ACK_TEXT;
+}
+
+const TRIVIAL_ACK_TOKENS = new Set([
+  "ขอบคุณ", "ขอบคุณมาก", "ขอบคุณนะ", "ขอบคุณครับ", "ขอบคุณค่ะ", "ขอบคุณคะ", "ขอบคุณคับ", "ขอบคุณค่า",
+  "ขอบคุณนะครับ", "ขอบคุณนะคะ", "ขอบคุณนะค่ะ", "ขอบคุณมากครับ", "ขอบคุณมากค่ะ", "ขอบคุณมากๆ", "ขอบคุณมากๆครับ", "ขอบคุณมากๆค่ะ",
+  "ขอบคุน", "ขอบใจ", "thanks", "thankyou", "thank", "you", "thx", "ty", "tysm",
+  "โอเค", "โอเคครับ", "โอเคค่ะ", "โอเคคะ", "โอเคนะ", "โอเคนะครับ", "โอเคนะคะ", "เค", "เคครับ", "เคค่ะ", "ok", "okay", "kk",
+  "รับทราบ", "รับทราบครับ", "รับทราบค่ะ",
+  "ได้แล้ว", "ได้แล้วครับ", "ได้แล้วค่ะ", "ใช้ได้แล้ว", "ใช้ได้แล้วครับ", "ใช้ได้แล้วค่ะ",
+  "เรียบร้อย", "เรียบร้อยแล้ว", "เรียบร้อยครับ", "เรียบร้อยค่ะ", "เรียบร้อยแล้วครับ", "เรียบร้อยแล้วค่ะ",
+  "เข้าใจแล้ว", "เข้าใจแล้วครับ", "เข้าใจแล้วค่ะ", "อ๋อ", "อ่อ", "เก็ทแล้ว",
+  "ครับ", "ค่ะ", "คะ", "คับ", "ค่า", "จ้า", "จ๊ะ", "งับ", "น้า", "นะ", "นะครับ", "นะคะ", "นะค่ะ", "นะคับ", "มาก", "มากๆ", "เลย", "เลยครับ", "เลยค่ะ",
+  "เยี่ยม", "เยี่ยมเลย", "ดีมาก", "ดีเลย", "สุดยอด", "น่ารัก", "น่ารักมาก", "ยินดี", "ยินดีครับ", "ยินดีค่ะ",
+]);
+
+const TRIVIAL_ACK_PARTS_RE =
+  /^(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks|thankyou|thank|you|thx|ty|tysm|โอเค|เค|okay|ok|kk|รับทราบ|ใช้ได้แล้ว|ได้แล้ว|เรียบร้อยแล้ว|เรียบร้อย|เข้าใจแล้ว|อ๋อ|อ่อ|เก็ทแล้ว|เยี่ยมเลย|เยี่ยม|ดีมาก|ดีเลย|สุดยอด|น่ารักมาก|น่ารัก|ยินดี|มาก|ๆ|เลย|นะ|ครับ|ค่ะ|คะ|คับ|ค่า|จ้า|จ๊ะ|งับ|น้า|า)+$/;
+
+/** Returns true for stickers, empty/emoji-only messages, or short thank-you/acknowledgment messages that should not trigger an auto-ack. */
+export function isTrivialAckMessage(type: string, text: string | null): boolean {
+  if (type === "sticker") return true;
+  if (type !== "text") return false;
+  const trimmed = (text ?? "").trim();
+  if (!trimmed) return true;
+  if (trimmed.length > 48) return false;
+  if (/[?？]/.test(trimmed)) return false;
+  const cleaned = trimmed
+    .toLowerCase()
+    .replace(/\([a-z0-9_ -]{1,24}\)/gi, " ")
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D]/gu, " ")
+    .replace(/[!.,~…\-_/\\:;'"“”‘’()[\]{}]+/g, " ")
+    .trim();
+  if (!cleaned) return true;
+  const tokens = cleaned.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+  const joined = tokens.join("");
+  if (TRIVIAL_ACK_TOKENS.has(joined)) return true;
+  if (tokens.every((t) => TRIVIAL_ACK_TOKENS.has(t))) return true;
+  return TRIVIAL_ACK_PARTS_RE.test(joined);
+}
+
+async function sendAutoAck(
+  db: DB,
+  sourceId: string,
+  replyToken: string,
+  ackText: string,
+  token: string,
+  fetcher: typeof fetch,
+  ackAtMs: number,
+  pendingAutoAck: Map<string, number>,
+): Promise<void> {
+  try {
+    const resp = await fetcher("https://api.line.me/v2/bot/message/reply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ replyToken, messages: [{ type: "text", text: ackText }] }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!resp.ok) {
+      return;
+    }
+    const atIso = new Date(ackAtMs).toISOString();
+    db.transaction(() => {
+      db.prepare(
+        `INSERT INTO line_support_messages (source_id, direction, message_type, text, created_at)
+         VALUES (?, 'outbound', 'auto_ack', ?, ?)`,
+      ).run(sourceId, ackText, atIso);
+      // Clear only the replyToken we just consumed; keep status='open' and unread_count intact for triage.
+      db.prepare(
+        `UPDATE line_support_contacts
+         SET last_reply_token = NULL, last_reply_token_at = NULL
+         WHERE source_id = ? AND last_reply_token = ?`,
+      ).run(sourceId, replyToken);
+    })();
+  } catch {
+    // Best-effort instant acknowledgment; never fail webhook handling.
+  } finally {
+    pendingAutoAck.delete(sourceId);
+  }
 }
 
 /** Constant-time HMAC-SHA256 verification of LINE's X-Line-Signature header against the raw body. */
@@ -207,6 +305,7 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
   const fetcher = cfg.fetcher ?? fetch;
   const nowFn = cfg.now ?? (() => Date.now());
   let lastPurgeMs = 0;
+  const pendingAutoAck = new Map<string, number>();
 
   router.post("/webhook", express.raw({ type: "application/json", limit: "2mb" }), (req: Request, res: Response) => {
     const secret = getSecret(cfg);
@@ -229,8 +328,10 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
     const nowMs = nowFn();
     const events = Array.isArray(payload.events) ? payload.events : [];
     const token = getToken(cfg);
+    const autoAckOn = Boolean(token) && isAutoAckEnabled(cfg);
     let stored = 0;
     const toEnrich = new Map<string, "user" | "group" | "room">();
+    const toAutoAck = new Map<string, { replyToken: string; ackAtMs: number }>();
 
     const upsertContact = db.prepare(
       `INSERT INTO line_support_contacts (source_id, source_type, status, last_reply_token, last_reply_token_at, last_message_at, unread_count)
@@ -247,13 +348,21 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
          (source_id, line_user_id, sender_name, direction, line_message_id, message_type, text, raw_meta, created_at)
        VALUES (?, ?, (SELECT display_name FROM line_support_contacts WHERE source_id = ?), 'inbound', ?, ?, ?, ?, ?)`,
     );
+    const latestOutboundStmt = db.prepare(
+      `SELECT message_type, created_at
+       FROM line_support_messages
+       WHERE source_id = ? AND direction = 'outbound'
+       ORDER BY created_at DESC, id DESC
+       LIMIT 1`,
+    );
 
     db.transaction(() => {
       for (const ev of events) {
         if (ev.type !== "message" || !ev.message) continue;
         const src = extractSource(ev);
         if (!src) continue;
-        const atIso = new Date(typeof ev.timestamp === "number" && Number.isFinite(ev.timestamp) ? ev.timestamp : nowMs).toISOString();
+        const eventMs = typeof ev.timestamp === "number" && Number.isFinite(ev.timestamp) ? ev.timestamp : nowMs;
+        const atIso = new Date(eventMs).toISOString();
         const replyToken = typeof ev.replyToken === "string" && ev.replyToken && !/^0+$/.test(ev.replyToken) ? ev.replyToken : null;
         const replyAt = replyToken ? new Date(nowMs).toISOString() : null;
         const summary = summarizeMessage(ev.message);
@@ -261,7 +370,27 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
 
         upsertContact.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
         const r = insertMessage.run(src.sourceId, src.lineUserId, src.sourceId, msgId, summary.type, summary.text, summary.meta, atIso);
-        if (r.changes > 0) stored++;
+        if (r.changes > 0) {
+          stored++;
+          if (
+            autoAckOn &&
+            src.sourceType === "user" &&
+            replyToken &&
+            !toAutoAck.has(src.sourceId) &&
+            !isTrivialAckMessage(summary.type, summary.text)
+          ) {
+            const inflightAt = pendingAutoAck.get(src.sourceId);
+            const inflightActive = inflightAt !== undefined && nowMs - inflightAt < AUTO_ACK_INFLIGHT_LOCK_MS;
+            if (!inflightActive) {
+              const lastOut = latestOutboundStmt.get(src.sourceId) as { message_type: string; created_at: string } | undefined;
+              const recentAutoAck =
+                lastOut?.message_type === "auto_ack" && nowMs - Date.parse(lastOut.created_at) < AUTO_ACK_COOLDOWN_MS;
+              if (!recentAutoAck) {
+                toAutoAck.set(src.sourceId, { replyToken, ackAtMs: Math.max(nowMs, eventMs + 1) });
+              }
+            }
+          }
+        }
         toEnrich.set(src.sourceId, src.sourceType);
       }
       if (nowMs - lastPurgeMs > PURGE_INTERVAL_MS) {
@@ -274,6 +403,15 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
     if (token && toEnrich.size > 0) {
       for (const [sourceId, sourceType] of toEnrich) {
         void refreshProfileIfStale(db, sourceId, sourceType, token, fetcher, nowMs);
+      }
+    }
+
+    // Best-effort instant free replyToken auto-ack (never delays LINE's 200 OK; 0 push quota).
+    if (autoAckOn && toAutoAck.size > 0) {
+      const ackText = getAutoAckText(cfg);
+      for (const [sourceId, { replyToken, ackAtMs }] of toAutoAck) {
+        pendingAutoAck.set(sourceId, nowMs);
+        void sendAutoAck(db, sourceId, replyToken, ackText, token, fetcher, ackAtMs, pendingAutoAck);
       }
     }
 

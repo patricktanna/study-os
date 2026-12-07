@@ -8,6 +8,8 @@ import { findOrCreateUser } from "../src/auth.js";
 import {
   createLineWebhookRouter,
   createOwnerLineRouter,
+  DEFAULT_AUTO_ACK_TEXT,
+  isTrivialAckMessage,
   purgeExpiredLineMessages,
   verifyLineSignature,
 } from "../src/lineSupport.js";
@@ -63,10 +65,12 @@ beforeAll(async () => {
     channelSecret: SECRET,
     channelAccessToken: TOKEN,
     ownerEmails: OWNER_EMAIL,
+    autoAck: false,
     fetcher: mockFetch,
     now: () => fakeNow,
   };
   app.use("/api/line", createLineWebhookRouter(db, cfg));
+  app.use("/api/line-auto", createLineWebhookRouter(db, { ...cfg, autoAck: true }));
   app.use(express.json());
   app.use((req, _res, next) => {
     const uid = req.get("x-test-user");
@@ -235,5 +239,158 @@ describe("LINE OA support webhook and owner triage API", () => {
     const purged = purgeExpiredLineMessages(db, fakeNow + 31 * 86_400_000);
     expect(purged).toBe(4);
     expect((db.prepare("SELECT COUNT(*) n FROM line_support_contacts").get() as { n: number }).n).toBe(0);
+  });
+
+  it("classifies stickers and brief Thai/English thank-yous as trivial acks without suppressing real questions", () => {
+    expect(isTrivialAckMessage("sticker", null)).toBe(true);
+    expect(isTrivialAckMessage("text", "ขอบคุณค่ะ")).toBe(true);
+    expect(isTrivialAckMessage("text", "ขอบคุณมากเลยนะคะ 🙏")).toBe(true);
+    expect(isTrivialAckMessage("text", "โอเคได้แล้วครับ")).toBe(true);
+    expect(isTrivialAckMessage("text", "ok thanks!")).toBe(true);
+    expect(isTrivialAckMessage("text", "(bow) 🙏✨")).toBe(true);
+    expect(isTrivialAckMessage("image", null)).toBe(false);
+    expect(isTrivialAckMessage("text", "เทียบโอนวิชาเลือกเสรี 6 หน่วยกิตกรอกตรงไหนคะ")).toBe(false);
+    expect(isTrivialAckMessage("text", "ขอบคุณครับ แต่ยังมีอีกคำถาม")).toBe(false);
+    expect(isTrivialAckMessage("text", "ได้แล้วไหมคะ?")).toBe(false);
+  });
+
+  it("sends exactly one free replyToken auto-ack per pending turn, skips stickers/thank-yous/groups, and keeps status open", async () => {
+    const postAuto = async (payloadObj: unknown) => {
+      const raw = JSON.stringify(payloadObj);
+      return fetch(`${base}/api/line-auto/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-line-signature": sign(raw) },
+        body: raw,
+      });
+    };
+
+    // 1. Sticker / thank-you / group message must NOT trigger auto-ack
+    outboundCalls.length = 0;
+    await postAuto({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_STICKER",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_TRIVIAL" },
+          message: { id: "STK_1", type: "sticker", packageId: "1", stickerId: "2" },
+        },
+        {
+          type: "message",
+          replyToken: "TOK_THANKS",
+          timestamp: fakeNow + 500,
+          source: { type: "user", userId: "U_TRIVIAL" },
+          message: { id: "THX_1", type: "text", text: "ขอบคุณมากค่ะ 🙏" },
+        },
+        {
+          type: "message",
+          replyToken: "TOK_GROUP",
+          timestamp: fakeNow + 1000,
+          source: { type: "group", groupId: "G_ROOM_1", userId: "U_MEMBER" },
+          message: { id: "GRP_1", type: "text", text: "สอบถามเรื่องลงทะเบียนครับ" },
+        },
+      ],
+    });
+    await new Promise((r) => setTimeout(r, 25));
+    expect(outboundCalls.filter((c) => c.url.includes("/message/reply"))).toHaveLength(0);
+
+    // 2. First substantive 1:1 message sends exactly 1 free replyToken auto-ack and keeps status = open
+    outboundCalls.length = 0;
+    const firstBatch = {
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_AUTO_1",
+          timestamp: fakeNow + 2000,
+          source: { type: "user", userId: "U_AUTO_USER" },
+          message: { id: "AUTO_MSG_1", type: "text", text: "ดูตารางสอบไม่ขึ้นครับ" },
+        },
+      ],
+    };
+    expect((await postAuto(firstBatch)).status).toBe(200);
+    await new Promise((r) => setTimeout(r, 25));
+
+    const ackCalls = outboundCalls.filter((c) => c.url.includes("/message/reply"));
+    expect(ackCalls).toHaveLength(1);
+    expect(ackCalls[0].body).toEqual({
+      replyToken: "TOK_AUTO_1",
+      messages: [{ type: "text", text: DEFAULT_AUTO_ACK_TEXT }],
+    });
+
+    const msgRes1 = await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/messages`, {
+      headers: { "x-test-user": ownerId },
+    });
+    const msgBody1 = (await msgRes1.json()) as any;
+    expect(msgBody1.conversation.status).toBe("open");
+    expect(msgBody1.conversation.unreadCount).toBe(1);
+    expect(msgBody1.messages.map((m: any) => `${m.direction}:${m.type}`)).toEqual([
+      "inbound:text",
+      "outbound:auto_ack",
+    ]);
+
+    // 3. Rapid follow-up screenshot within 15 min AND duplicate delivery do NOT double-ack
+    fakeNow += 60_000;
+    outboundCalls.length = 0;
+    await postAuto(firstBatch); // duplicate
+    await postAuto({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_AUTO_2",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_AUTO_USER" },
+          message: { id: "AUTO_IMG_2", type: "image" },
+        },
+      ],
+    });
+    await new Promise((r) => setTimeout(r, 25));
+    expect(outboundCalls.filter((c) => c.url.includes("/message/reply"))).toHaveLength(0);
+
+    // 4. Owner replies & resolves (uses push because auto-ack consumed TOK_AUTO_1, or reply if TOK_AUTO_2 is fresh)
+    fakeNow += 120_000;
+    outboundCalls.length = 0;
+    const ownerReply = await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/reply`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-test-user": ownerId },
+      body: JSON.stringify({ text: "ดูให้เรียบร้อยแล้วครับ ลองรีเฟรชหน้าได้เลยนะครับ", markResolved: true }),
+    });
+    expect(ownerReply.status).toBe(200);
+    expect(await ownerReply.json()).toMatchObject({ ok: true, method: "push", status: "resolved" });
+
+    // 5. User replies "ขอบคุณค่ะ" after resolve -> NO auto-ack
+    fakeNow += 30_000;
+    outboundCalls.length = 0;
+    await postAuto({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_AUTO_3",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_AUTO_USER" },
+          message: { id: "AUTO_THX_3", type: "text", text: "ขอบคุณค่ะ" },
+        },
+      ],
+    });
+    await new Promise((r) => setTimeout(r, 25));
+    expect(outboundCalls.filter((c) => c.url.includes("/message/reply"))).toHaveLength(0);
+
+    // 6. User asks a brand-new question after being answered -> gets a fresh auto-ack!
+    fakeNow += 60_000;
+    outboundCalls.length = 0;
+    await postAuto({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_AUTO_4",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_AUTO_USER" },
+          message: { id: "AUTO_Q_4", type: "text", text: "ขอถามเรื่องเทียบโอนเพิ่มอีกนิดครับ" },
+        },
+      ],
+    });
+    await new Promise((r) => setTimeout(r, 25));
+    const ackCalls2 = outboundCalls.filter((c) => c.url.includes("/message/reply"));
+    expect(ackCalls2).toHaveLength(1);
+    expect((ackCalls2[0].body as any).replyToken).toBe("TOK_AUTO_4");
   });
 });
