@@ -110,4 +110,16 @@ describe('verified final-stage examples in actual programmes',()=>{
   expect(plan.planningPolicy).toMatchObject({kind:'final_year',entryYear:2569,minimumEarnedCredits:Math.ceil(plan.credits.total*.75)});
   if(programme==='central-science-computerscience')expect(validateRegistration(db,id,['COS4104'])).toEqual([]);
  });
+ it('counts category block exemptions toward final-year standing so 4th-year courses place cleanly (e.g. Law with 36 exempted credits)',()=>{
+  const id=findOrCreateUser(db,{email:`final-year-exempt-${++seq}@test`});
+  db.prepare("UPDATE user_profiles SET university_id='ru',program_id='law',entry_year='69',entry_term='2',trail_target='2/71',trail_summers=1,trail_max=15,onboarded=1 WHERE user_id=?").run(id);
+  db.prepare("INSERT INTO credit_exemptions (user_id, category, credits) VALUES (?, 'GE', 30), (?, 'FREE', 6)").run(id,id);
+  for(const code of ['LAW1101','LAW1102','LAW1103','LAW1104','LAW2101','LAW2105','LAW2106','LAW2109','LAW2110']){
+   db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', ?)").run(id,code);
+  }
+  const input=curriculumInput(db,id)!,plan=buildCurriculumTrail(input);
+  expect(plan.unplaced).toEqual([]);
+  expect(plan.finishTerm).toBe('1/72');
+  expect(plan.terms.flatMap(t=>t.items.map(i=>i.code))).toContain('LAW4101');
+ });
 });

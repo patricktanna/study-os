@@ -153,7 +153,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   for (const term of repaired.terms) {
     if (termIndex(term.term)>termIndex(input.currentTerm)) for (const code of input.current) { passed.add(code);registered.add(code); }
     const concurrent = new Set([...(term.term===input.currentTerm?input.current:[]),...term.items.flatMap(item=>item.code?[item.code]:[])]);
-    const context: RuleContext = {passed,registered,concurrent,approvals:new Set(input.approvals),courses,resolved,future:term.term!==input.currentTerm,planningStage:stageContext(policy,passed,resolved,courses,term.term,regional)};
+    const context: RuleContext = {passed,registered,concurrent,approvals:new Set(input.approvals),courses,resolved,future:term.term!==input.currentTerm,planningStage:stageContext(policy,passed,resolved,courses,term.term,regional,input.exemptions)};
     for (const code of concurrent) {
       const check = checkEligibility(code,resolved.rules,input.current.includes(code)?{...context,planningStage:undefined}:context,term.term);
       if (!check.eligible || check.conditions.some(condition=>!originalItems.get(code)?.conditions?.includes(condition))) return original;
@@ -390,7 +390,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     const existing = term === input.currentTerm ? current : new Set<string>();
     const chosen = new Set(existing), usedExams = new Set([...existing].flatMap(c => published?.exams[c] ? [published.exams[c]] : []));
     const initialLoad = creditsOf(existing,courses);
-    const planningStage=stageContext(policy,done,resolved,courses,term,regional);
+    const planningStage=stageContext(policy,done,resolved,courses,term,regional,input.exemptions);
     const items: CurriculumItem[] = []; let load = initialLoad;
     // Prior-registration thresholds cannot be reached by merely suggesting more courses now.
     const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set(registered), approvals, courses, resolved, future: term !== input.currentTerm,planningStage });
@@ -634,7 +634,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         ...(planned.term === input.currentTerm ? current : []),
         ...planned.items.flatMap(item => item.code && item.code !== code ? [item.code] : []),
       ]);
-      const ctx: RuleContext = { passed:completed, concurrent, registered:new Set(registrations), approvals,courses,resolved,future:planned.term !== input.currentTerm,planningStage:stageContext(policy,completed,resolved,courses,planned.term,regional) };
+      const ctx: RuleContext = { passed:completed, concurrent, registered:new Set(registrations), approvals,courses,resolved,future:planned.term !== input.currentTerm,planningStage:stageContext(policy,completed,resolved,courses,planned.term,regional,input.exemptions) };
       // Existing registrations are not repeated in items, but may depend on an
       // automatic co-requisite suggested for this same term.
       if (planned.term === input.currentTerm) {
@@ -700,7 +700,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         if (exam && exams.has(exam)) return false;
         if (exam) exams.add(exam);
       }
-      const context: RuleContext = {passed:completed,concurrent,registered:new Set(registrations),approvals,courses,resolved,future:planned.term!==input.currentTerm,planningStage:stageContext(policy,completed,resolved,courses,planned.term,regional)};
+      const context: RuleContext = {passed:completed,concurrent,registered:new Set(registrations),approvals,courses,resolved,future:planned.term!==input.currentTerm,planningStage:stageContext(policy,completed,resolved,courses,planned.term,regional,input.exemptions)};
       for (const code of current) if (planned.term===input.currentTerm && !checkEligibility(code,resolved.rules,{...context,planningStage:undefined},planned.term).eligible) return false;
       for (const item of planned.items) {
         if (!item.code || completed.has(item.code) || !offeringFits(item.code,planned) || regional && !regional.has(item.code)) return false;
@@ -812,7 +812,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     item.conditions?.forEach(condition => conditional.add(condition));
   }
   const finishTerm = after.complete ? (terms.at(-1)?.term ?? input.currentTerm) : null;
-  const finalContext:RuleContext={passed:done,concurrent:new Set(),registered,approvals,courses,resolved,future:true,planningStage:stageContext(policy,done,resolved,courses,term,regional)};
+  const finalContext:RuleContext={passed:done,concurrent:new Set(),registered,approvals,courses,resolved,future:true,planningStage:stageContext(policy,done,resolved,courses,term,regional,input.exemptions)};
   const unplaced=after.groups.filter(g=>!g.complete).map(g=>{
     const pending=resolved.pending.some(r=>r.id===g.id);
     const candidates=(g.missingCodes.length?g.missingCodes:g.allowed).filter(c=>!done.has(c));
