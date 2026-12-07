@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n.tsx";
 import { usePlanningChanged } from "../planningChanges.ts";
-import { getJSON, postJSON, putJSON, type ApiError } from "../api.ts";
+import { deleteJSON, getJSON, postJSON, putJSON, type ApiError, type RetakeExam, type RetakeOffering } from "../api.ts";
 import { CourseChip } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
 import { Card, isTopDialog } from "./ui.tsx";
@@ -359,7 +359,13 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [historyAvailable, setHistoryAvailable] = useState(false);
   // The term preview (TermPreview.tsx): how the ticked courses' week and finals look.
   const [previewing, setPreviewing] = useState(false);
+  // Pending retake-only courses ("ลงสอบซ่อม (สอบอย่างเดียว)") and official ซ่อม 1/69 schedule lookup.
+  const [retakes, setRetakes] = useState<RetakeExam[]>([]);
+  const [retakeOfferings, setRetakeOfferings] = useState<Record<string, RetakeOffering>>({});
+  const [retakeCycle, setRetakeCycle] = useState("ซ่อม 1/69");
+  const [retakeBusyCode, setRetakeBusyCode] = useState<string | null>(null);
   const pickedCourses = useMemo(() => (data?.options ?? []).filter((o) => picked.has(o.code)), [data, picked]);
+  const pendingRetakeByCode = useMemo(() => new Map(retakes.filter((r) => r.status === "PENDING").map((r) => [r.course_code, r])), [retakes]);
 
   const load = useCallback((preservePicks = false) => {
     const version = ++loadVersion.current;
@@ -367,9 +373,14 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
       getJSON<Data>("/api/term-courses"),
       getJSON<{ codes: string[] }>("/api/trail/suggested").catch(() => ({ codes: [] as string[] })),
       getJSON<HistorySummary>("/api/trail/history/summary").catch(() => null),
+      getJSON<{ cycle?: string; retakes: RetakeExam[] }>("/api/retake-exams").catch(() => ({ cycle: undefined as string | undefined, retakes: [] as RetakeExam[] })),
+      getJSON<{ cycle?: string; offerings: Record<string, RetakeOffering> }>("/api/retake-offerings").catch(() => ({ cycle: undefined as string | undefined, offerings: {} as Record<string, RetakeOffering> })),
     ])
-      .then(([d, s, history]) => {
+      .then(([d, s, history, rt, ro]) => {
         if (version !== loadVersion.current) return;
+        setRetakes(rt.retakes ?? []);
+        setRetakeOfferings(ro.offerings ?? {});
+        if (ro.cycle || rt.cycle) setRetakeCycle(ro.cycle ?? rt.cycle ?? "ซ่อม 1/69");
         if (history) setHistoryAvailable(shouldOfferPastCourses(history.entryYear, history.entryTerm, history.currentTerm, history.count));
         const offered = new Set(d.options.map((o) => o.code));
         const mine = s.codes.filter((c) => offered.has(c));
@@ -402,7 +413,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const groups = useMemo<PickerGroup[]>(() => {
     const list = (data?.options ?? []).filter(
       (o) =>
-        (!onlyPicked || picked.has(o.code)) &&
+        (!onlyPicked || picked.has(o.code) || pendingRetakeByCode.has(o.code)) &&
         courseMatchesQuery(o, query),
     );
     if (data?.groups) {
@@ -419,7 +430,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     const known = CATEGORIES.map((c) => ({ id: c, category: c, items: rest.filter((o) => o.category === c) }));
     const other = rest.filter((o) => !CATEGORIES.includes(o.category ?? ""));
     return [{ id: "TRAIL", category: "TRAIL", items: fromTrail }, ...known, { id: "OTHER", category: "OTHER", items: other }].filter((g) => g.items.length > 0);
-  }, [data, query, onlyPicked, picked, suggested]);
+  }, [data, query, onlyPicked, picked, pendingRetakeByCode, suggested]);
 
   function toggle(code: string) {
     picksEdited.current = true;
@@ -429,6 +440,34 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
       else next.add(code);
       return next;
     });
+  }
+
+  async function toggleRetakeOnly(code: string) {
+    setRetakeBusyCode(code);
+    setError("");
+    try {
+      const existing = pendingRetakeByCode.get(code);
+      if (existing) {
+        const res = await deleteJSON<{ retakes: RetakeExam[] }>(`/api/retake-exams/${existing.id}`);
+        setRetakes(res.retakes);
+      } else {
+        const res = await postJSON<{ retakes: RetakeExam[] }>("/api/retake-exams", {
+          course_code: code,
+          original_term_id: "1/69",
+          retake_cycle: retakeCycle,
+        });
+        setRetakes(res.retakes);
+        // Retake-only hides class times from the timetable: uncheck from regular plan_items if ticked.
+        if (picked.has(code)) {
+          picksEdited.current = true;
+          setPicked((p) => { const next = new Set(p); next.delete(code); return next; });
+        }
+      }
+    } catch (e) {
+      setError((e as ApiError)?.error ?? t("status.error"));
+    } finally {
+      setRetakeBusyCode(null);
+    }
   }
 
   /** "1 08:30-11:00;3 13:00-15:00" -> "Mon 08:30–11:00, Wed 13:00–15:00" */
@@ -550,8 +589,12 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
               <ul className="pick-list">
                 {g.items.map((o) => {
                   const on = picked.has(o.code);
+                  const activeRetake = pendingRetakeByCode.get(o.code);
+                  const officialRetake = retakeOfferings[o.code];
+                  const retakeDate = activeRetake?.exam_date ?? officialRetake?.exam_date ?? null;
+                  const retakeSlot = activeRetake?.exam_slot ?? officialRetake?.exam_slot ?? null;
                   return (
-                    <li key={o.code}>
+                    <li key={o.code} className="space-y-1">
                       <button
                         role="checkbox"
                         aria-checked={on}
@@ -590,6 +633,31 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                           {o.offering_status === "not_listed" && <span className="block text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "วิชาที่บันทึกไว้เดิม ยังไม่อยู่ในประกาศเปิดสอนของส่วนที่เลือกในเทอมนี้" : "Previously saved course; not listed for this campus and term."}</span>}
                         </span>
                       </button>
+                      <div className="pl-11 pr-2 pb-1 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={retakeBusyCode === o.code}
+                          aria-pressed={!!activeRetake}
+                          onClick={() => toggleRetakeOnly(o.code)}
+                          className="rounded-lg border px-2.5 py-1 text-xs font-medium min-h-8 disabled:opacity-50"
+                          style={{
+                            borderColor: activeRetake ? "var(--amber-text)" : "var(--border)",
+                            backgroundColor: activeRetake ? "var(--warning-bg, var(--bg-base))" : "transparent",
+                            color: activeRetake ? "var(--amber-text)" : "var(--text-secondary)",
+                          }}
+                        >
+                          {activeRetake
+                            ? (lang === "th" ? `✓ ลงสอบซ่อม (สอบอย่างเดียว · ไม่แสดงเวลาเรียน)` : "✓ Retake only (hides class times)")
+                            : (lang === "th" ? "ลงสอบซ่อม (สอบอย่างเดียว)" : "Retake only (exam only)")}
+                        </button>
+                        {activeRetake && (
+                          <span className="text-xs" style={{ color: "var(--amber-text)" }}>
+                            {retakeDate
+                              ? `${retakeCycle}: ${formatDate(retakeDate, lang)}${retakeSlot ? ` (${retakeSlot})` : ""}`
+                              : (officialRetake?.exam_note ?? (lang === "th" ? `${retakeCycle}: กรอกวันสอบในหน้าสอบ` : `${retakeCycle}: set date in Exams`))}
+                          </span>
+                        )}
+                      </div>
                     </li>
                   );
                 })}

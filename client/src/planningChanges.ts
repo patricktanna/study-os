@@ -15,10 +15,12 @@ const MUTATIONS: Record<string, string[]> = {
   "/api/enrollments": ["POST"],
   "/api/curriculum": ["PUT"],
   "/api/profile": ["PUT"],
+  "/api/retake-exams": ["POST", "PATCH", "DELETE"],
 };
 
 export function planningMutationSource(url: string, method: string): string | null {
-  const source = url.split("?")[0];
+  const path = url.split("?")[0];
+  const source = path.startsWith("/api/retake-exams/") ? "/api/retake-exams" : path;
   return MUTATIONS[source]?.includes(method.toUpperCase()) ? source : null;
 }
 /** A load preference changes recommendations, not the courses already registered for this term. */

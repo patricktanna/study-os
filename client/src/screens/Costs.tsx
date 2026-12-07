@@ -6,6 +6,7 @@ import { ErrorBox } from "../components/ui.tsx";
 
 type CostEstimate = {
   campus: string;
+  pending_retakes?: number;
   semester: {
     courses: number;
     credits: number;
@@ -14,6 +15,8 @@ type CostEstimate = {
     it_fee: number;
     exam_fee: number;
     etesting_fee: number;
+    retake_courses?: number;
+    retake_credits?: number;
     retake_fee: number;
     total: number;
   };
@@ -38,6 +41,8 @@ export default function Costs() {
   const [courses, setCourses] = useState(7);
   const [etesting, setEtesting] = useState(0);
   const [retake, setRetake] = useState(0);
+  const [pendingRetakes, setPendingRetakes] = useState(0);
+  const [retakeTouched, setRetakeTouched] = useState(false);
   const [creditsPerCourse, setCreditsPerCourse] = useState(3);
   const [data, setData] = useState<CostEstimate | null>(null);
 
@@ -46,11 +51,18 @@ export default function Costs() {
 
   useEffect(() => {
     let active = true;
-    getJSON<{ campus?: "central" | "regional" }>("/api/profile").then(profile => {
-      if (active) setCampus(chosen => chosen ?? profile.campus ?? "central");
+    Promise.all([
+      getJSON<{ campus?: "central" | "regional" }>("/api/profile"),
+      getJSON<{ retakes?: { status: string }[] }>("/api/retake-exams").catch(() => ({ retakes: [] as { status: string }[] })),
+    ]).then(([profile, rt]) => {
+      if (!active) return;
+      setCampus(chosen => chosen ?? profile.campus ?? "central");
+      const count = (rt.retakes ?? []).filter((r) => r.status === "PENDING").length;
+      setPendingRetakes(count);
+      if (!retakeTouched && count > 0) setRetake(count);
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, retakeTouched]);
 
   useEffect(() => {
     if (!campus) return;
@@ -124,11 +136,18 @@ export default function Costs() {
         <SliderInput
           label={t("costs.numRetake")}
           value={retake}
-          onChange={setRetake}
+          onChange={(v) => { setRetakeTouched(true); setRetake(v); }}
           min={0}
           max={12}
           suffix={t("costs.courses")}
         />
+        {pendingRetakes > 0 && (
+          <p className="text-xs" style={{ color: "var(--accent-text)" }}>
+            {lang === "en"
+              ? `Auto-filled from ${pendingRetakes} pending retake exam${pendingRetakes === 1 ? "" : "s"} in your list.`
+              : `ดึงจำนวนอัตโนมัติจากรายการสอบซ่อมที่รอสอบ ${pendingRetakes} วิชา`}
+          </p>
+        )}
       </div>
 
       {/* Semester breakdown */}
@@ -158,7 +177,13 @@ export default function Costs() {
                 <CostRow label={t("costs.etestingFee")} sub={`${etesting} ${t("costs.courses")} × ฿${campus === "central" ? 200 : 300}`} amount={data.semester.etesting_fee} />
               )}
               {data.semester.retake_fee > 0 && (
-                <CostRow label={t("costs.retakeFee")} sub={`${retake} ${t("costs.courses")} × ฿60`} amount={data.semester.retake_fee} />
+                <CostRow
+                  label={t("costs.retakeFee")}
+                  sub={campus === "regional"
+                    ? `${data.semester.retake_credits ?? retake * creditsPerCourse} ${t("costs.credits")} × ฿25 + ${retake} ${t("costs.courses")} × ฿60`
+                    : `฿200 + ${data.semester.retake_credits ?? retake * creditsPerCourse} ${t("costs.credits")} × ฿25`}
+                  amount={data.semester.retake_fee}
+                />
               )}
               <div
                 className="flex items-center justify-between pt-2 mt-2"

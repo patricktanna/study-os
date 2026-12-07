@@ -34,7 +34,7 @@ Open **This term’s courses** → **Edit courses**, select the courses RU has a
 
 ## Courses awaiting a retake exam
 
-Do not mark a course **passed** until you pass it. Exams shown for courses in **This term’s courses** are regular finals. For retake exams, open **Exams** and add your retake under **Retake exams** with the course code, original term, retake cycle, and the confirmed date from RU’s announcement. {app} tracks countdowns, clash checks, reminders, and retake results without double-counting degree credits. Select the course in **This term’s courses** only if you are registering to take the regular course again.
+Do not mark a course **passed** until you pass it. Exams shown for regular courses in **This term’s courses** are regular finals. For exam-only retakes, toggle **Retake only (exam only)** in **This term’s courses** or add it from **Exams** / after marking a course failed in **Grades**. {app} automatically fills official 1/69 Central and Regional retake dates, hides class times in the timetable, schedules review sessions, estimates retake fees, checks clashes, sends reminders, and records outcomes without double-counting credits. Select the course as a regular course in **This term’s courses** only if you are registering to attend regular classes again.
 
 ## Transferred credits and category exemptions
 

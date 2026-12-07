@@ -1,7 +1,7 @@
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
-import { deleteJSON, getJSON, patchJSON, postJSON, putJSON, type ExamsData, type MyExam, type RetakeExam } from "../api.ts";
+import { deleteJSON, getJSON, patchJSON, postJSON, putJSON, type ExamsData, type MyExam, type RetakeExam, type RetakeOffering } from "../api.ts";
 import { formatDate, timeRange } from "../format.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
@@ -127,6 +127,25 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
   const [editEnd, setEditEnd] = useState("");
   const [editSeat, setEditSeat] = useState("");
   const [gradeInput, setGradeInput] = useState<Record<number, string>>({});
+  const [officialHit, setOfficialHit] = useState<RetakeOffering | null>(null);
+
+  useEffect(() => {
+    const code = courseCode.trim().toUpperCase();
+    if (!adding || !/^[A-Z]{2,4}\d{4}$/.test(code)) { setOfficialHit(null); return; }
+    let active = true;
+    getJSON<{ offering: RetakeOffering | null }>(`/api/retake-offerings?code=${encodeURIComponent(code)}&cycle=${encodeURIComponent(retakeCycle.trim())}`)
+      .then((res) => {
+        if (!active) return;
+        setOfficialHit(res.offering);
+        if (res.offering?.exam_date) {
+          setExamDate(res.offering.exam_date);
+          setStartTime(res.offering.start_time ?? "");
+          setEndTime(res.offering.end_time ?? "");
+        }
+      })
+      .catch(() => { if (active) setOfficialHit(null); });
+    return () => { active = false; };
+  }, [adding, courseCode, retakeCycle]);
 
   async function addRetake(e: React.FormEvent) {
     e.preventDefault();
@@ -137,12 +156,10 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
         course_code: courseCode.trim().toUpperCase(),
         original_term_id: originalTerm.trim(),
         retake_cycle: retakeCycle.trim(),
-        exam_date: examDate || null,
-        start_time: examDate && startTime ? startTime : null,
-        end_time: examDate && endTime ? endTime : null,
+        ...(examDate ? { exam_date: examDate, start_time: startTime || null, end_time: endTime || null } : {}),
         seat: seat.trim() || null,
       });
-      setCourseCode(""); setExamDate(""); setStartTime(""); setEndTime(""); setSeat("");
+      setCourseCode(""); setExamDate(""); setStartTime(""); setEndTime(""); setSeat(""); setOfficialHit(null);
       setAdding(false);
       onChanged();
     } catch (e2: unknown) {
@@ -204,10 +221,10 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
       </div>
       <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
         {lang === "th"
-          ? "ตารางสอบซ่อมแยกจากวันสอบไล่ปกติ ตรวจสอบวันสอบซ่อมจากประกาศของมหาวิทยาลัยแล้วบันทึกไว้ที่นี่ เพื่อแจ้งเตือนและเช็กเวลาชนโดยไม่ทับตารางสอบไล่ปกติ"
-          : "Retake exams follow a separate schedule from regular finals. Check RU's retake timetable and record your confirmed date here for countdowns, clash checks and reminders."}
+          ? "ตารางสอบซ่อมแยกจากวันสอบไล่ปกติ ระบบดึงวันสอบซ่อม 1/69 อัตโนมัติจากตาราง สวป. ทั้งส่วนกลางและส่วนภูมิภาค เพื่อแจ้งเตือน นับถอยหลัง วางแผนทบทวน และเช็กเวลาชนโดยไม่แสดงเวลาเรียนในตารางเรียน"
+          : "Retake exams follow a separate schedule from regular finals. Official 1/69 Central & Regional retake dates auto-fill from RU's published timetable for countdowns, review planning, clash checks and reminders without showing class times."}
         {" "}
-        <RuLink href="https://www.ru.ac.th/RuCalendar/site/">{lang === "th" ? "ปฏิทินการศึกษา ม.รามฯ" : "RU calendar"}</RuLink>
+        <RuLink href="http://www.regis.ru.ac.th/index.php/schedule/mr30_central">{lang === "th" ? "ตารางสอบซ่อม ม.รามฯ" : "RU retake timetable"}</RuLink>
       </p>
 
       {err && <p className="text-xs" style={{ color: "var(--danger)" }}>{err}</p>}
@@ -232,6 +249,17 @@ function RetakeExamsSection({ retakes, onChanged }: { retakes: RetakeExam[]; onC
                   className="mt-1 w-full rounded-lg border px-2 text-sm min-h-10" style={fieldStyle} />
               </label>
             </div>
+            {officialHit && (
+              <p className="text-xs rounded-lg px-2.5 py-1.5" style={{ backgroundColor: "var(--bg-base)", color: officialHit.exam_date ? "var(--success)" : "var(--amber-text)" }}>
+                {officialHit.exam_date
+                  ? (lang === "th"
+                    ? `ดึงวันสอบซ่อมอัตโนมัติ (${officialHit.campus === "regional" ? "ส่วนภูมิภาค" : "ส่วนกลาง"}): ${formatDate(officialHit.exam_date, lang)}${officialHit.exam_slot ? ` คาบ ${officialHit.exam_slot}` : ""}${officialHit.start_time && officialHit.end_time ? ` (${timeRange(officialHit.start_time, officialHit.end_time)})` : ""}`
+                    : `Official retake schedule (${officialHit.campus}): ${formatDate(officialHit.exam_date, lang)}${officialHit.exam_slot ? ` Slot ${officialHit.exam_slot}` : ""}`)
+                  : (lang === "th"
+                    ? `ในตารางสอบซ่อมระบุ "${officialHit.exam_note ?? "คณะจัดสอบเอง"}" — กรอกวันสอบเมื่อคณะประกาศ`
+                    : `Official timetable notes "${officialHit.exam_note ?? "Faculty-arranged"}" — enter the date once announced.`)}
+              </p>
+            )}
             <div className="grid grid-cols-3 gap-2">
               <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
                 {lang === "th" ? "วันสอบซ่อม (ถ้าประกาศแล้ว)" : "Confirmed date (optional)"}

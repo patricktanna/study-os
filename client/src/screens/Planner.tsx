@@ -10,8 +10,10 @@ import {
   type PlanItem,
   type PlanTerm,
   type PlanGradeScale,
+  type RetakeExam,
   type WhatIfResult,
 } from "../api.ts";
+import { formatDate } from "../format.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { navigateTo } from "../destinations.tsx";
@@ -24,12 +26,19 @@ import { navigateTo } from "../destinations.tsx";
 export default function Planner() {
   const { t } = useT();
   const [data, setData] = useState<PlanData | null>(null);
+  const [retakes, setRetakes] = useState<RetakeExam[]>([]);
   const [tab, setTab] = useState<"plan" | "whatif" | "scale">("plan");
 
   const [failed, setFailed] = useState(false);
   function load() {
     setFailed(false);
-    getJSON<PlanData>("/api/plan").then(setData).catch(() => setFailed(true));
+    Promise.all([
+      getJSON<PlanData>("/api/plan"),
+      getJSON<{ retakes: RetakeExam[] }>("/api/retake-exams").catch(() => ({ retakes: [] as RetakeExam[] })),
+    ]).then(([plan, rt]) => {
+      setData(plan);
+      setRetakes(rt.retakes ?? []);
+    }).catch(() => setFailed(true));
   }
   useEffect(load, []);
   usePlanningChanged(change => { if (change.external && affectsCurrentCourses(change)) load(); });
@@ -39,6 +48,17 @@ export default function Planner() {
       await postJSON("/api/enrollments", { course_code: courseCode, status, grade, term_id: termId });
       load();
     } catch { /* ignore */ }
+  }
+
+  async function scheduleRetake(courseCode: string, originalTermId: string) {
+    const [part, yy] = originalTermId.split("/");
+    const cycle = part === "1" ? `ซ่อม 1/${yy}` : `ซ่อม 2,S/${yy}`;
+    const res = await postJSON<{ retakes: RetakeExam[] }>("/api/retake-exams", {
+      course_code: courseCode,
+      original_term_id: originalTermId,
+      retake_cycle: cycle,
+    });
+    setRetakes(res.retakes);
   }
 
   if (failed && !data) return <ErrorBox onRetry={load} />;
@@ -70,7 +90,7 @@ export default function Planner() {
         ))}
       </div>
 
-      {tab === "plan" && <ResultsTab data={data} onSetStatus={setStatus} />}
+      {tab === "plan" && <ResultsTab data={data} retakes={retakes} onSetStatus={setStatus} onScheduleRetake={scheduleRetake} />}
       {tab === "whatif" && <WhatIfTab gradeScale={data.gradeScale} currentGpa={data.gpa.gpa} />}
       {tab === "scale" && <GradeScaleTab scale={data.gradeScale} onSaved={load} />}
     </div>
@@ -78,8 +98,9 @@ export default function Planner() {
 }
 
 type SetStatus = (code: string, status: string, grade: string | null | undefined, termId?: string) => void;
+type ScheduleRetake = (code: string, originalTermId: string) => Promise<void>;
 
-function ResultsTab({ data, onSetStatus }: { data: PlanData; onSetStatus: SetStatus }) {
+function ResultsTab({ data, retakes, onSetStatus, onScheduleRetake }: { data: PlanData; retakes: RetakeExam[]; onSetStatus: SetStatus; onScheduleRetake: ScheduleRetake }) {
   const { t } = useT();
   const nothing = data.terms.length === 0 && data.before.length === 0;
   return (
@@ -119,7 +140,7 @@ function ResultsTab({ data, onSetStatus }: { data: PlanData; onSetStatus: SetSta
 
       {/* Latest term first: that is the one she is filling in. */}
       {[...data.terms].reverse().map((term) => (
-        <TermCard key={term.term_id} term={term} gradeScale={data.gradeScale} onSetStatus={onSetStatus} />
+        <TermCard key={term.term_id} term={term} retakes={retakes} gradeScale={data.gradeScale} onSetStatus={onSetStatus} onScheduleRetake={onScheduleRetake} />
       ))}
 
       {data.before.length > 0 && (
@@ -156,7 +177,7 @@ function GradeSelect({ code, value, gradeScale, onChange }: { code: string; valu
   );
 }
 
-function TermCard({ term, gradeScale, onSetStatus }: { term: PlanTerm; gradeScale: PlanGradeScale[]; onSetStatus: SetStatus }) {
+function TermCard({ term, retakes, gradeScale, onSetStatus, onScheduleRetake }: { term: PlanTerm; retakes: RetakeExam[]; gradeScale: PlanGradeScale[]; onSetStatus: SetStatus; onScheduleRetake: ScheduleRetake }) {
   const { t } = useT();
   const isSummer = term.term_id.startsWith("S/");
 
@@ -178,15 +199,16 @@ function TermCard({ term, gradeScale, onSetStatus }: { term: PlanTerm; gradeScal
       </div>
       <ul className="space-y-1.5">
         {term.items.map((it, i) => (
-          <ItemRow key={i} item={it} termId={term.term_id} gradeScale={gradeScale} onSetStatus={onSetStatus} />
+          <ItemRow key={i} item={it} termId={term.term_id} retakes={retakes} gradeScale={gradeScale} onSetStatus={onSetStatus} onScheduleRetake={onScheduleRetake} />
         ))}
       </ul>
     </Card>
   );
 }
 
-function ItemRow({ item, termId, gradeScale, onSetStatus }: { item: PlanItem; termId: string; gradeScale: PlanGradeScale[]; onSetStatus: SetStatus }) {
-  const { t } = useT();
+function ItemRow({ item, termId, retakes, gradeScale, onSetStatus, onScheduleRetake }: { item: PlanItem; termId: string; retakes: RetakeExam[]; gradeScale: PlanGradeScale[]; onSetStatus: SetStatus; onScheduleRetake: ScheduleRetake }) {
+  const { t, lang } = useT();
+  const [retakeBusy, setRetakeBusy] = useState(false);
 
   if (!item.course_code) {
     return (
@@ -196,6 +218,7 @@ function ItemRow({ item, termId, gradeScale, onSetStatus }: { item: PlanItem; te
     );
   }
   const code = item.course_code;
+  const pendingRetake = retakes.find((r) => r.course_code === code && r.status === "PENDING");
   const statusBg = item.status === "PASSED"
     ? { borderLeft: "4px solid var(--success)", backgroundColor: "color-mix(in srgb, var(--success-bg) 40%, transparent)" }
     : item.status === "FAILED"
@@ -203,22 +226,58 @@ function ItemRow({ item, termId, gradeScale, onSetStatus }: { item: PlanItem; te
       : {};
 
   return (
-    <li className="flex items-center gap-2 text-sm rounded-md px-2 py-1" style={statusBg}>
-      <CourseTitle code={code} name_th={item.name_th} name_en={item.name_en} className="flex-1" />
-      {item.status === "PASSED" && (
-        <GradeSelect code={code} value={item.grade} gradeScale={gradeScale} onChange={(g) => onSetStatus(code, "PASSED", g, termId)} />
+    <li className="rounded-md px-2 py-1 space-y-1.5" style={statusBg}>
+      <div className="flex items-center gap-2 text-sm">
+        <CourseTitle code={code} name_th={item.name_th} name_en={item.name_en} className="flex-1" />
+        {item.status === "PASSED" && (
+          <GradeSelect code={code} value={item.grade} gradeScale={gradeScale} onChange={(g) => onSetStatus(code, "PASSED", g, termId)} />
+        )}
+        <select aria-label={t("plan.statusOf", { code })}
+          value={item.status ?? "PLANNED"}
+          // Changing the result keeps the grade already chosen (the server keeps it when none is sent).
+          onChange={(e) => onSetStatus(code, e.target.value, undefined, termId)}
+          className="text-sm rounded border px-1.5 py-1 min-h-11"
+          style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+        >
+          <option value="PLANNED">{t("plan.status.PLANNED")}</option>
+          <option value="PASSED">{t("plan.status.PASSED")}</option>
+          <option value="FAILED">{t("plan.status.FAILED")}</option>
+        </select>
+      </div>
+      {item.status === "FAILED" && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
+          {pendingRetake ? (
+            <>
+              <span style={{ color: "var(--amber-text)" }}>
+                {lang === "th"
+                  ? `บันทึกสอบซ่อมแล้ว (${pendingRetake.retake_cycle}${pendingRetake.exam_date ? ` · ${formatDate(pendingRetake.exam_date, lang)}${pendingRetake.exam_slot ? ` (${pendingRetake.exam_slot})` : ""}` : ""})`
+                  : `Retake scheduled (${pendingRetake.retake_cycle}${pendingRetake.exam_date ? ` · ${formatDate(pendingRetake.exam_date, lang)}` : ""})`}
+              </span>
+              <button type="button" onClick={() => navigateTo("exams")} className="underline font-medium" style={{ color: "var(--accent-text)" }}>
+                {lang === "th" ? "ดูในหน้าสอบ" : "View in Exams"}
+              </button>
+            </>
+          ) : (
+            <>
+              <span style={{ color: "var(--text-secondary)" }}>
+                {lang === "th" ? "ลงสอบซ่อมรอบถัดไปไหม?" : "Taking the next retake exam?"}
+              </span>
+              <button
+                type="button"
+                disabled={retakeBusy}
+                onClick={async () => {
+                  setRetakeBusy(true);
+                  try { await onScheduleRetake(code, termId); } catch { /* ignore duplicate */ } finally { setRetakeBusy(false); }
+                }}
+                className="rounded-lg border px-2.5 py-1 font-medium min-h-8 disabled:opacity-50"
+                style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)", backgroundColor: "var(--bg-surface)" }}
+              >
+                {lang === "th" ? "+ เพิ่มในสอบซ่อม" : "+ Add retake exam"}
+              </button>
+            </>
+          )}
+        </div>
       )}
-      <select aria-label={t("plan.statusOf", { code })}
-        value={item.status ?? "PLANNED"}
-        // Changing the result keeps the grade already chosen (the server keeps it when none is sent).
-        onChange={(e) => onSetStatus(code, e.target.value, undefined, termId)}
-        className="text-sm rounded border px-1.5 py-1 min-h-11"
-        style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
-      >
-        <option value="PLANNED">{t("plan.status.PLANNED")}</option>
-        <option value="PASSED">{t("plan.status.PASSED")}</option>
-        <option value="FAILED">{t("plan.status.FAILED")}</option>
-      </select>
     </li>
   );
 }

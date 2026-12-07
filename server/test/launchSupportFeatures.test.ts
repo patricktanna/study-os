@@ -13,6 +13,7 @@ import { createPlannerRouter, gradesFor } from "../src/planner.js";
 import { createRetakeExamsRouter } from "../src/retakeExams.js";
 import { createCreditTransfersRouter } from "../src/creditTransfers.js";
 import { createCalendarFeedRouter, buildFeed } from "../src/calendarFeed.js";
+import { createStudyPlanRouter } from "../src/studyplan.js";
 import { examReminders } from "../src/universityReminders.js";
 import { curriculumProgress } from "../src/curriculum/service.js";
 import { courseResults, passedCreditsByCategory } from "../src/results.js";
@@ -38,6 +39,7 @@ beforeAll(async () => {
   app.use("/api", createRetakeExamsRouter(db));
   app.use("/api", createCreditTransfersRouter(db));
   app.use("/api", createCalendarFeedRouter(db));
+  app.use("/api", createStudyPlanRouter(db));
   server = app.listen(0, "127.0.0.1");
   await new Promise<void>((resolve) => server.once("listening", resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
@@ -249,5 +251,64 @@ describe("launch support open items (7 Dec 2026)", () => {
     resetAccount(db, user);
     expect((await req(user, "/credit-transfers")).body.summary.totalCredits).toBe(0);
     expect((await req(user, "/retake-exams")).body.retakes).toEqual([]);
+  });
+
+  it("auto-fills official ซ่อม 1/69 Central & Regional retake dates, hides class times, plans retake review, and auto-counts retake costs", async () => {
+    // 1. Official RU retake_offerings counts from migration 093
+    const centralCount = (db.prepare("SELECT COUNT(*) AS n FROM retake_offerings WHERE retake_cycle='ซ่อม 1/69' AND campus='central'").get() as { n: number }).n;
+    const regionalCount = (db.prepare("SELECT COUNT(*) AS n FROM retake_offerings WHERE retake_cycle='ซ่อม 1/69' AND campus='regional'").get() as { n: number }).n;
+    expect(centralCount).toBe(2587);
+    expect(regionalCount).toBeGreaterThanOrEqual(240);
+
+    // 2. Central student toggles ACC1101 as retake-only (no manual date supplied)
+    const centralUser = newUser("bus-mkt", "68");
+    const lookupCentral = await req(centralUser, "/retake-offerings?code=ACC1101");
+    expect(lookupCentral.status).toBe(200);
+    expect(lookupCentral.body.offering).toMatchObject({
+      campus: "central", course_code: "ACC1101", exam_date: "2027-01-25", exam_slot: "A", start_time: "09:30", end_time: "12:00",
+    });
+
+    const added = await req(centralUser, "/retake-exams", "POST", { course_code: "ACC1101" });
+    expect(added.status).toBe(201);
+    expect(added.body.retake).toMatchObject({
+      course_code: "ACC1101", retake_cycle: "ซ่อม 1/69", campus: "central",
+      exam_date: "2027-01-25", exam_slot: "A", start_time: "09:30", end_time: "12:00",
+    });
+
+    // Faculty-arranged course (ACC2133) keeps exam_date null and records official note
+    const facArr = await req(centralUser, "/retake-exams", "POST", { course_code: "ACC2133" });
+    expect(facArr.status).toBe(201);
+    expect(facArr.body.retake.exam_date).toBeNull();
+    expect(facArr.body.retake.note).toContain("คณะจัดสอบเอง");
+
+    // 3. Timetable hides class times for retake-only courses (not in plan_items)
+    const week = await req(centralUser, "/schedule/week");
+    expect(week.status).toBe(200);
+    expect(week.body.classes).toEqual([]);
+
+    // 4. Study plan generates review tasks ahead of the Jan 25 retake date even with no regular plan_items
+    const gen = await req(centralUser, "/studyplan/generate", "POST", {});
+    expect(gen.status).toBe(200);
+    const plan = await req(centralUser, "/studyplan");
+    expect(plan.status).toBe(200);
+    expect(plan.body.tasks.some((t: any) => t.course_code === "ACC1101")).toBe(true);
+
+    // 5. Costs auto-counts pending retakes (2 courses × 3 cr = 6 cr -> Central: 200 + 6*25 = 350)
+    const costCentral = await req(centralUser, "/cost-estimate");
+    expect(costCentral.status).toBe(200);
+    expect(costCentral.body.pending_retakes).toBe(2);
+    expect(costCentral.body.semester).toMatchObject({ retake_courses: 2, retake_credits: 6, retake_fee: 350 });
+
+    // 6. Regional student gets Regional ซ่อม 1/69 date (2027-02-06 slot B 13:00–15:30) and Regional retake fee (3*25 + 60 = 135)
+    const regUser = findOrCreateUser(db, { email: `launch-support-regional-${++seq}@test` });
+    db.prepare("UPDATE user_profiles SET university_id='ru', faculty_id='fac-bus', program_id='reg-mgt', entry_year='68', entry_term='1', onboarded=1 WHERE user_id=?").run(regUser);
+    const addedReg = await req(regUser, "/retake-exams", "POST", { course_code: "ACC1101" });
+    expect(addedReg.status).toBe(201);
+    expect(addedReg.body.retake).toMatchObject({
+      course_code: "ACC1101", campus: "regional", exam_date: "2027-02-06", exam_slot: "B", start_time: "13:00", end_time: "15:30",
+    });
+    const costReg = await req(regUser, "/cost-estimate");
+    expect(costReg.body.pending_retakes).toBe(1);
+    expect(costReg.body.semester).toMatchObject({ retake_courses: 1, retake_credits: 3, retake_fee: 135 });
   });
 });

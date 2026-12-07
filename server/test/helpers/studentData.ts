@@ -16,7 +16,7 @@ export const SHARED = new Set([
   "faculties", "programs", "program_credit_requirements", "program_courses", "program_plan_slots",
   "etesting_courses", "etesting_schedule", "fee_structure", "term_offerings", "course_offering_history",
   "course_lectures", "shared_lecture_transcripts", "shared_lecture_summaries",
-  "curriculum_programs", "curriculum_minors", "curriculum_global_rules", "regional_term_offerings", "regional_terms",
+  "curriculum_programs", "curriculum_minors", "curriculum_global_rules", "regional_term_offerings", "regional_terms", "retake_offerings",
   "course_mock_papers", "course_mock_sources", "calendar_feeds_revoked", "apple_revocations",
   "site_stat_buckets", "ai_stat_dimensions",
 ]);

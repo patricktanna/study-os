@@ -8,7 +8,7 @@ import { env } from "./env.js";
 import { itemsForToday, occurrencesInRange } from "./reminders.js";
 import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
-import { listRetakeExams, pendingDatedRetakes } from "./retakeExams.js";
+import { listRetakeExams, pendingDatedRetakes, pendingRetakeSummary } from "./retakeExams.js";
 import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
 import { campusOf, curriculumState, isPendingVerificationProgramme, offeringTable, validateRegistration } from "./curriculum/service.js";
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
@@ -776,8 +776,11 @@ export function createApiRouter(db: DB): Router {
     const campus = (req.query.campus as string) ?? campusOf(db, userId);
     const numCourses = Number(req.query.courses ?? 7);
     const numEtesting = Number(req.query.etesting ?? 0);
-    const numRetake = Number(req.query.retake ?? 0);
     const creditsPerCourse = Number(req.query.credits_per_course ?? 3);
+    const pendingRetakes = pendingRetakeSummary(db, userId);
+    const explicitRetake = req.query.retake !== undefined;
+    const numRetake = explicitRetake ? Number(req.query.retake) : pendingRetakes.count;
+    const retakeCredits = !explicitRetake && pendingRetakes.count > 0 ? pendingRetakes.credits : numRetake * creditsPerCourse;
 
     const totalCredits = numCourses * creditsPerCourse;
     const creditFee = campus === "regional" ? 50 : 25;
@@ -785,7 +788,10 @@ export function createApiRouter(db: DB): Router {
     const itFee = 100;
     const examFee = campus === "regional" ? 60 * numCourses : 0;
     const etestingFee = numEtesting * (campus === "regional" ? 300 : 200);
-    const retakeFee = numRetake * 60;
+    // Official RU retake fees: Central = ฿200 flat maintenance + ฿25/credit; Regional = ฿25/credit + ฿60/course exam fee (2/2569 PV manual p.18).
+    const retakeFee = numRetake > 0
+      ? (campus === "regional" ? retakeCredits * 25 + numRetake * 60 : 200 + retakeCredits * 25)
+      : 0;
 
     const semesterCost = totalCredits * creditFee + termMaintenance + itFee + examFee + etestingFee + retakeFee;
 
@@ -813,6 +819,7 @@ export function createApiRouter(db: DB): Router {
 
     res.json({
       campus,
+      pending_retakes: pendingRetakes.count,
       semester: {
         courses: numCourses,
         credits: totalCredits,
@@ -821,6 +828,8 @@ export function createApiRouter(db: DB): Router {
         it_fee: itFee,
         exam_fee: examFee,
         etesting_fee: etestingFee,
+        retake_courses: numRetake,
+        retake_credits: retakeCredits,
         retake_fee: retakeFee,
         total: semesterCost,
       },

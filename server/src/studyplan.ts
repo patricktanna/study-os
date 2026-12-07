@@ -8,6 +8,7 @@ import { Router } from "express";
 import type { DB } from "./db.js";
 import { bangkokToday, daysBetween, addDaysISO, getSetting, setSetting, hasCatalog } from "./api.js";
 import { myExams, type ExamKind } from "./myExams.js";
+import { pendingDatedRetakes } from "./retakeExams.js";
 import { occurrencesInRange } from "./reminders.js";
 
 // ---- types ----
@@ -38,8 +39,8 @@ type CourseExam = {
   course_code: string;
   name_th: string;
   name_en: string | null;
-  exam_date: string; // YYYY-MM-DD: the next exam to prepare for (myExams.ts)
-  exam_kind: ExamKind; // a booked e-Test, the final, or a date she entered
+  exam_date: string; // YYYY-MM-DD: the next exam to prepare for (myExams.ts or pending retake)
+  exam_kind: ExamKind | "retake"; // a booked e-Test, the final, a date she entered, or a retake exam
   chapters: ChapterInfo[];
   total_pages: number;
 };
@@ -113,13 +114,25 @@ export function dayCapacity(db: DB, userId: string, settings: PlanSettings, from
   return out;
 }
 
-/** Get courses with upcoming exams and their chapters. */
+/** Get courses with upcoming exams (regular finals, e-Testing, and pending retake exams) and their chapters. */
 function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExam[] {
   if (!hasCatalog(db, userId)) return [];
+  const tomorrow = addDaysISO(today, 1);
   // The next exam of each of her courses this term, after today: a booked e-Test before the final.
-  const unique = myExams(db, userId, undefined, addDaysISO(today, 1))
-    .filter((e) => e.next)
-    .map((e) => ({ course_code: e.course_code, name_th: e.name_th, name_en: e.name_en, exam_date: e.next!.date, exam_kind: e.next!.kind }))
+  const byCourse = new Map<string, { course_code: string; name_th: string; name_en: string | null; exam_date: string; exam_kind: ExamKind | "retake" }>();
+  for (const e of myExams(db, userId, undefined, tomorrow)) {
+    if (!e.next) continue;
+    byCourse.set(e.course_code, { course_code: e.course_code, name_th: e.name_th, name_en: e.name_en, exam_date: e.next.date, exam_kind: e.next.kind });
+  }
+  // Include dated pending retake exams so review sessions schedule ahead of retake exam dates too.
+  for (const r of pendingDatedRetakes(db, userId, tomorrow)) {
+    if (r.exam_date < tomorrow) continue;
+    const prev = byCourse.get(r.course_code);
+    if (!prev || r.exam_date < prev.exam_date) {
+      byCourse.set(r.course_code, { course_code: r.course_code, name_th: r.name_th, name_en: r.name_en, exam_date: r.exam_date, exam_kind: "retake" });
+    }
+  }
+  const unique = [...byCourse.values()]
     .sort((a, b) => a.exam_date.localeCompare(b.exam_date) || a.course_code.localeCompare(b.course_code));
 
   return unique.map((e) => {

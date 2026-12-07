@@ -15,6 +15,19 @@ import { bangkokToday } from "./api.js";
 import { campusOf, courseOverridesForUser } from "./curriculum/service.js";
 import { courseResults, setResult } from "./results.js";
 
+export const CURRENT_RETAKE_CYCLE = "ซ่อม 1/69";
+
+export type RetakeOffering = {
+  retake_cycle: string;
+  campus: "central" | "regional";
+  course_code: string;
+  exam_date: string | null;
+  exam_slot: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  exam_note: string | null;
+};
+
 export type RetakeStatus = "PENDING" | "PASSED" | "FAILED";
 export type RetakeExam = {
   id: number;
@@ -26,12 +39,14 @@ export type RetakeExam = {
   retake_cycle: string;
   campus: "central" | "regional";
   exam_date: string | null;
+  exam_slot?: string | null;
   start_time: string | null;
   end_time: string | null;
   seat: string | null;
   status: RetakeStatus;
   grade: string | null;
   note: string | null;
+  official_exam_note?: string | null;
   daysLeft: number | null;
 };
 
@@ -45,8 +60,8 @@ const termPattern = /^[12S]\/\d{2}$/;
 
 const createSchema = z.object({
   course_code: z.string().trim().toUpperCase().min(1).max(32),
-  original_term_id: z.string().trim().regex(termPattern),
-  retake_cycle: z.string().trim().min(1).max(40),
+  original_term_id: z.string().trim().regex(termPattern).optional(),
+  retake_cycle: z.string().trim().min(1).max(40).optional(),
   campus: z.enum(["central", "regional"]).optional(),
   exam_date: realDate.nullable().optional(),
   start_time: timePattern.nullable().optional(),
@@ -69,22 +84,57 @@ const patchSchema = z.object({
 });
 
 const hasTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retake_exams'").get();
+const hasOfferingsTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retake_offerings'").get();
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+export function lookupRetakeOffering(
+  db: DB,
+  courseCode: string,
+  campus: "central" | "regional",
+  cycle = CURRENT_RETAKE_CYCLE,
+): RetakeOffering | null {
+  if (!hasOfferingsTable(db)) return null;
+  const row = db.prepare(
+    `SELECT retake_cycle, campus, course_code, exam_date, exam_slot, start_time, end_time, exam_note
+     FROM retake_offerings
+     WHERE retake_cycle = ? AND campus = ? AND course_code = ?`,
+  ).get(cycle, campus, courseCode.toUpperCase()) as RetakeOffering | undefined;
+  return row ?? null;
+}
+
+export function pendingRetakeSummary(db: DB, userId: string): { count: number; credits: number } {
+  const pending = listRetakeExams(db, userId).filter((r) => r.status === "PENDING");
+  return { count: pending.length, credits: pending.reduce((sum, r) => sum + r.credits, 0) };
+}
 
 export function listRetakeExams(db: DB, userId: string, today = bangkokToday()): RetakeExam[] {
   if (!hasTable(db)) return [];
   const overrides = courseOverridesForUser(db, userId);
-  const rows = db.prepare(
-    `SELECT r.id, r.course_code, c.name_th, c.name_en, c.credits,
-            r.original_term_id, r.retake_cycle, r.campus, r.exam_date,
-            r.start_time, r.end_time, r.seat, r.status, r.grade, r.note
-     FROM retake_exams r
-     JOIN courses c ON c.code = r.course_code
-     WHERE r.user_id = ?
-     ORDER BY CASE r.status WHEN 'PENDING' THEN 0 WHEN 'FAILED' THEN 1 ELSE 2 END,
-              CASE WHEN r.exam_date IS NULL THEN 1 ELSE 0 END,
-              r.exam_date, r.start_time, r.course_code`,
-  ).all(userId) as Array<Omit<RetakeExam, "daysLeft">>;
+  const joinOfferings = hasOfferingsTable(db);
+  const sql = joinOfferings
+    ? `SELECT r.id, r.course_code, c.name_th, c.name_en, c.credits,
+              r.original_term_id, r.retake_cycle, r.campus, r.exam_date,
+              o.exam_slot AS exam_slot, o.exam_note AS official_exam_note,
+              r.start_time, r.end_time, r.seat, r.status, r.grade, r.note
+       FROM retake_exams r
+       JOIN courses c ON c.code = r.course_code
+       LEFT JOIN retake_offerings o
+         ON o.retake_cycle = r.retake_cycle AND o.campus = r.campus AND o.course_code = r.course_code
+       WHERE r.user_id = ?
+       ORDER BY CASE r.status WHEN 'PENDING' THEN 0 WHEN 'FAILED' THEN 1 ELSE 2 END,
+                CASE WHEN r.exam_date IS NULL THEN 1 ELSE 0 END,
+                r.exam_date, r.start_time, r.course_code`
+    : `SELECT r.id, r.course_code, c.name_th, c.name_en, c.credits,
+              r.original_term_id, r.retake_cycle, r.campus, r.exam_date,
+              NULL AS exam_slot, NULL AS official_exam_note,
+              r.start_time, r.end_time, r.seat, r.status, r.grade, r.note
+       FROM retake_exams r
+       JOIN courses c ON c.code = r.course_code
+       WHERE r.user_id = ?
+       ORDER BY CASE r.status WHEN 'PENDING' THEN 0 WHEN 'FAILED' THEN 1 ELSE 2 END,
+                CASE WHEN r.exam_date IS NULL THEN 1 ELSE 0 END,
+                r.exam_date, r.start_time, r.course_code`;
+  const rows = db.prepare(sql).all(userId) as Array<Omit<RetakeExam, "daysLeft">>;
   return rows.map((r) => ({
     ...r,
     credits: overrides.get(r.course_code)?.credits ?? r.credits,
@@ -92,7 +142,7 @@ export function listRetakeExams(db: DB, userId: string, today = bangkokToday()):
   }));
 }
 
-/** Dated pending retake exams, for clash checks, Today's countdown, reminders and calendar feeds. */
+/** Dated pending retake exams, for clash checks, Today's countdown, study plan, reminders and calendar feeds. */
 export function pendingDatedRetakes(db: DB, userId: string, today = bangkokToday()): (RetakeExam & { exam_date: string })[] {
   return listRetakeExams(db, userId, today).filter((r): r is RetakeExam & { exam_date: string } => r.status === "PENDING" && !!r.exam_date);
 }
@@ -100,10 +150,31 @@ export function pendingDatedRetakes(db: DB, userId: string, today = bangkokToday
 export function createRetakeExamsRouter(db: DB): Router {
   const router = Router();
 
+  router.get("/retake-offerings", (req, res) => {
+    const userId = req.user!.id;
+    const campus = (req.query.campus === "regional" || req.query.campus === "central"
+      ? req.query.campus
+      : campusOf(db, userId)) as "central" | "regional";
+    const cycle = typeof req.query.cycle === "string" && req.query.cycle.trim()
+      ? req.query.cycle.trim()
+      : CURRENT_RETAKE_CYCLE;
+    const code = typeof req.query.code === "string" ? req.query.code.trim().toUpperCase() : "";
+    if (code) {
+      return res.json({ cycle, campus, offering: lookupRetakeOffering(db, code, campus, cycle) });
+    }
+    if (!hasOfferingsTable(db)) return res.json({ cycle, campus, offerings: {} });
+    const rows = db.prepare(
+      `SELECT retake_cycle, campus, course_code, exam_date, exam_slot, start_time, end_time, exam_note
+       FROM retake_offerings WHERE retake_cycle = ? AND campus = ? ORDER BY course_code`,
+    ).all(cycle, campus) as RetakeOffering[];
+    const offerings = Object.fromEntries(rows.map((r) => [r.course_code, r]));
+    return res.json({ cycle, campus, count: rows.length, offerings });
+  });
+
   router.get("/retake-exams", (req, res) => {
     const userId = req.user!.id;
     const today = bangkokToday();
-    res.json({ today, campus: campusOf(db, userId), retakes: listRetakeExams(db, userId, today) });
+    res.json({ today, cycle: CURRENT_RETAKE_CYCLE, campus: campusOf(db, userId), retakes: listRetakeExams(db, userId, today) });
   });
 
   router.post("/retake-exams", (req, res) => {
@@ -114,18 +185,32 @@ export function createRetakeExamsRouter(db: DB): Router {
     if (!db.prepare("SELECT 1 FROM courses WHERE code = ?").get(v.course_code)) {
       return res.status(400).json({ code: "UNKNOWN_COURSE", error: "ไม่พบรหัสวิชานี้ในระบบ" });
     }
-    const start = v.exam_date ? (v.start_time ?? null) : null;
-    const end = v.exam_date ? (v.end_time ?? null) : null;
-    if (start && end && end <= start) return res.status(400).json({ code: "BAD_TIME", error: "เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่มสอบ" });
     const campus = v.campus ?? campusOf(db, userId);
+    const originalTerm = v.original_term_id ?? "1/69";
+    const retakeCycle = v.retake_cycle ?? CURRENT_RETAKE_CYCLE;
+    const official = lookupRetakeOffering(db, v.course_code, campus, retakeCycle);
+
+    // Auto-populate official RU retake date/slot when caller didn't explicitly supply or clear exam_date.
+    const examDate = v.exam_date !== undefined ? v.exam_date : (official?.exam_date ?? null);
+    const start = examDate
+      ? (v.start_time !== undefined ? v.start_time : (v.exam_date === undefined ? (official?.start_time ?? null) : null))
+      : null;
+    const end = examDate
+      ? (v.end_time !== undefined ? v.end_time : (v.exam_date === undefined ? (official?.end_time ?? null) : null))
+      : null;
+    if (start && end && end <= start) return res.status(400).json({ code: "BAD_TIME", error: "เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่มสอบ" });
+    const note = v.note !== undefined
+      ? (v.note || null)
+      : (!examDate && official?.exam_note ? official.exam_note : null);
+
     try {
       const info = db.prepare(
         `INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, start_time, end_time, seat, note)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).run(userId, v.course_code, v.original_term_id, v.retake_cycle, campus, v.exam_date ?? null, start, end, v.seat || null, v.note || null);
+      ).run(userId, v.course_code, originalTerm, retakeCycle, campus, examDate, start, end, v.seat || null, note);
       const retakes = listRetakeExams(db, userId);
       const retake = retakes.find((r) => r.id === Number(info.lastInsertRowid)) ?? null;
-      return res.status(201).json({ retake, retakes });
+      return res.status(201).json({ retake, retakes, official_offering: official });
     } catch (err: unknown) {
       if (String(err).includes("UNIQUE")) {
         return res.status(409).json({ code: "DUPLICATE_RETAKE", error: "บันทึกการสอบซ่อมวิชานี้ในรอบเดียวกันไว้แล้ว" });

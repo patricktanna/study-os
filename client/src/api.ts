@@ -95,6 +95,17 @@ export type ExamsData = {
   retakes?: RetakeExam[];
 };
 
+export type RetakeOffering = {
+  retake_cycle: string;
+  campus: "central" | "regional";
+  course_code: string;
+  exam_date: string | null;
+  exam_slot: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  exam_note: string | null;
+};
+
 export type RetakeExam = {
   id: number;
   course_code: string;
@@ -105,12 +116,14 @@ export type RetakeExam = {
   retake_cycle: string;
   campus: "central" | "regional";
   exam_date: string | null;
+  exam_slot?: string | null;
   start_time: string | null;
   end_time: string | null;
   seat: string | null;
   status: "PENDING" | "PASSED" | "FAILED";
   grade: string | null;
   note: string | null;
+  official_exam_note?: string | null;
   daysLeft: number | null;
 };
 
