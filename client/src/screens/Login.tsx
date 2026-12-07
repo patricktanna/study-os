@@ -435,10 +435,10 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
               </p>
             )}
             {embeddedBrowser && <div role="status" className="rounded-xl border p-4 space-y-2 text-sm" style={{ color: '#fff', background: 'rgba(251,191,36,0.14)', borderColor: 'rgba(251,191,36,0.4)' }}>
-              <p className="font-semibold">{lang === 'th' ? 'เปิดใน Safari หรือ Chrome เพื่อเข้าสู่ระบบ' : 'Open in Safari or Chrome to sign in'}</p>
-              <p>{lang === 'th' ? 'Google อาจไม่อนุญาตให้เข้าสู่ระบบผ่านเบราว์เซอร์ใน LINE หรือ TikTok แตะเมนู ⋯ แล้วเลือกเปิดในเบราว์เซอร์ภายนอก หรือคัดลอกลิงก์ด้านล่างไปเปิดใน Safari / Chrome' : 'Google may block sign-in inside LINE or TikTok. Use the ⋯ menu to open this page in your external browser, or copy this link into Safari / Chrome.'}</p>
-              <input readOnly aria-label={lang === 'th' ? 'ลิงก์สำหรับเปิดในเบราว์เซอร์' : 'External browser link'} value={externalUrl} onFocus={e => e.currentTarget.select()} className="w-full rounded-lg px-3 py-2" style={{ color: '#111', background: '#fff' }} />
-              <button type="button" onClick={copyExternalUrl} className="rounded-lg border px-3 py-2 font-semibold">{linkCopied ? (lang === 'th' ? 'คัดลอกแล้ว' : 'Copied') : (lang === 'th' ? 'คัดลอกลิงก์' : 'Copy link')}</button>
+              <p className="font-semibold">{t("auth.external_browser_title")}</p>
+              <p>{t("auth.external_browser_help")}</p>
+              <input readOnly aria-label={t("auth.external_browser_link")} value={externalUrl} onFocus={e => e.currentTarget.select()} className="w-full rounded-lg px-3 py-2" style={{ color: '#111', background: '#fff' }} />
+              <button type="button" onClick={copyExternalUrl} className="rounded-lg border px-3 py-2 font-semibold">{linkCopied ? (t("auth.link_copied")) : (t("auth.copy_link"))}</button>
             </div>}
             {/* Google OAuth */}
             {methods?.google && !inApp && !blockedEmbeddedGoogle && <a href={withBase("/api/auth/google")} className={googleClass} style={googleStyle}>

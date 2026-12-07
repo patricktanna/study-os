@@ -74,14 +74,17 @@ describe('current-term enrollment is independent of historical degree verificati
     expect((await request(user,'/term-courses',{codes:[centralOnly.course_code]})).status).toBe(400);
     expect(termCourses(db,user,'2/69')).toEqual([course.course_code]);
   });
-  it('does not bypass known course validity, passed records or term limits, and invalid saves are atomic',async()=>{
+  it('keeps invalid saves atomic and warns without blocking approved over-limit registrations',async()=>{
     const user=student('law','64');
     expect((await request(user,'/term-courses',{codes:['RAM1101']})).status).toBe(200);
     db.prepare("INSERT INTO passed_courses(user_id,course_code,term_id) VALUES (?,'RAM1111','1/67')").run(user);
     for(const codes of [['ZZZ9999'],['RAM1111']])expect((await request(user,'/term-courses',{codes})).status).toBe(400);
-    const tooMany=(db.prepare("SELECT c.code FROM courses c JOIN term_offerings o ON o.course_code=c.code WHERE o.term_id='2/69' AND c.credits=3 LIMIT 8").all() as {code:string}[]).map(c=>c.code);
-    expect((await request(user,'/term-courses',{codes:tooMany})).status).toBe(400);
     expect(termCourses(db,user,'2/69')).toEqual(['RAM1101']);
+    const tooMany=(db.prepare("SELECT c.code FROM courses c JOIN term_offerings o ON o.course_code=c.code WHERE o.term_id='2/69' AND c.credits=3 LIMIT 8").all() as {code:string}[]).map(c=>c.code);
+    const saved=await request(user,'/term-courses',{codes:tooMany});
+    expect(saved.status).toBe(200);
+    expect(saved.body.warnings).toEqual([expect.objectContaining({kind:'credit_limit'})]);
+    expect(termCourses(db,user,'2/69').sort()).toEqual([...tooMany].sort());
   });
   it('keeps verified curriculum grouping and the missing-track requirement unchanged',async()=>{
     const law=student('law','69'),picker=(await request(law,'/term-courses')).body;
