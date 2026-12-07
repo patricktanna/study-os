@@ -484,11 +484,17 @@ export function createApiRouter(db: DB): Router {
       const chosenSections = termCourseSections(db, userId, term);
       const table = offeringTable(campus);
       const status = lectureStatus(db, term, campus);
-      const options = db.prepare(`SELECT c.code, c.name_th, c.name_en, c.category, c.credits, c.catalogue_only,
-        o.notes AS note, COALESCE(o.sessions, '[]') AS sessions, o.course_code AS offered_code
-        FROM courses c LEFT JOIN ${table} o ON c.code = o.course_code AND o.term_id = ?
-        WHERE o.course_code IS NOT NULL OR c.code IN (SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ?)
-        ORDER BY c.code`).all(term, userId, term) as { code: string; sessions: string; offered_code: string | null; catalogue_only: number }[];
+      const options = db.prepare(`WITH wanted_codes AS (
+          SELECT course_code FROM ${table} WHERE term_id = ?
+          UNION
+          SELECT course_code FROM plan_items WHERE user_id = ? AND term_id = ? AND course_code IS NOT NULL
+        )
+        SELECT c.code, c.name_th, c.name_en, c.category, c.credits, c.catalogue_only,
+          o.notes AS note, COALESCE(o.sessions, '[]') AS sessions, o.course_code AS offered_code
+        FROM wanted_codes wc
+        JOIN courses c ON c.code = wc.course_code
+        LEFT JOIN ${table} o ON c.code = o.course_code AND o.term_id = ?
+        ORDER BY c.code`).all(term, userId, term, term) as { code: string; sessions: string; offered_code: string | null; catalogue_only: number }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.

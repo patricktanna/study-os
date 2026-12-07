@@ -21,6 +21,7 @@ import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { entryTermRelation, normalizeEntryYear, shouldOfferPastCourses } from "../entryHistoryFlow.ts";
 import type { HistorySummary } from "./PastCoursesCard.tsx";
 
+const TERM_COURSES_PAGE_SIZE = 80;
 /** Open the trail planner. (The event the app shell listens for; destinations.tsx imports this file, so its helper cannot be imported here.) */
 const openTrail = () => window.dispatchEvent(new CustomEvent("studyos:navigate", { detail: "trail" }));
 type TermCheck = { term: string; due: boolean; courses: { term_id: string; code: string; name_th: string; name_en: string | null }[] };
@@ -403,6 +404,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [retakeCycle, setRetakeCycle] = useState("ซ่อม 1/69");
   const [retakeBusyCode, setRetakeBusyCode] = useState<string | null>(null);
   const [hintDismissed, setHintDismissed] = useState(false);
+  const [visibleLimit, setVisibleLimit] = useState(TERM_COURSES_PAGE_SIZE);
+  useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked]);
   const pickedCourses = useMemo(
     () => (data?.options ?? []).filter((o) => picked.has(o.code)).map((o) => ({ ...o, section: sections[o.code] ?? null })),
     [data, picked, sections],
@@ -508,27 +511,79 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const searchMatches = useMemo(() => {
+    const options = data?.options ?? [];
+    if (!query.trim()) return options;
+    return options.filter((o) => courseMatchesQuery(o, query));
+  }, [data, query]);
+
   const groups = useMemo<PickerGroup[]>(() => {
-    const list = (data?.options ?? []).filter(
-      (o) =>
-        (!onlyPicked || picked.has(o.code) || pendingRetakeByCode.has(o.code)) &&
-        courseMatchesQuery(o, query),
-    );
+    const list = onlyPicked
+      ? searchMatches.filter((o) => picked.has(o.code) || pendingRetakeByCode.has(o.code))
+      : searchMatches;
     if (data?.groups) {
-      const own = data.groups.map(group => ({ ...group, items: list.filter(o => o.group_id === group.id) }));
-      const outside = list.filter(o => !data.groups!.some(group => group.id === o.group_id));
-      return [...own,
-        { id: "OTHER", category: "OTHER", name_th: 'วิชาอื่นที่เปิดสอน', name_en: 'Other offered courses', items: outside.filter(o=>o.offering_status!=='not_listed') },
-        { id: "UNLISTED", category: "UNLISTED", name_th:'วิชาที่เคยเลือก แต่ไม่พบในประกาศเปิดสอนเทอมนี้', name_en:'Previously selected, not listed this term', items: outside.filter(o=>o.offering_status==='not_listed') },
-      ].filter(group => group.items.length > 0);
+      const groupIds = new Set(data.groups.map((g) => g.id));
+      const byGroup = new Map<string, Option[]>();
+      const otherOffered: Option[] = [];
+      const unlisted: Option[] = [];
+      for (const o of list) {
+        if (o.group_id && groupIds.has(o.group_id)) {
+          let bucket = byGroup.get(o.group_id);
+          if (!bucket) { bucket = []; byGroup.set(o.group_id, bucket); }
+          bucket.push(o);
+        } else if (o.offering_status === "not_listed") {
+          unlisted.push(o);
+        } else {
+          otherOffered.push(o);
+        }
+      }
+      const own = data.groups.map((group) => ({ ...group, items: byGroup.get(group.id) ?? [] }));
+      return [
+        ...own,
+        { id: "OTHER", category: "OTHER", name_th: "วิชาอื่นที่เปิดสอน", name_en: "Other offered courses", items: otherOffered },
+        { id: "UNLISTED", category: "UNLISTED", name_th: "วิชาที่เคยเลือก แต่ไม่พบในประกาศเปิดสอนเทอมนี้", name_en: "Previously selected, not listed this term", items: unlisted },
+      ].filter((group) => group.items.length > 0);
     }
     // Legacy degrees retain their existing group layout.
-    const fromTrail = list.filter((o) => suggested.includes(o.code));
-    const rest = list.filter((o) => !suggested.includes(o.code));
-    const known = CATEGORIES.map((c) => ({ id: c, category: c, items: rest.filter((o) => o.category === c) }));
-    const other = rest.filter((o) => !CATEGORIES.includes(o.category ?? ""));
-    return [{ id: "TRAIL", category: "TRAIL", items: fromTrail }, ...known, { id: "OTHER", category: "OTHER", items: other }].filter((g) => g.items.length > 0);
-  }, [data, query, onlyPicked, picked, pendingRetakeByCode, suggested]);
+    const suggestedSet = new Set(suggested);
+    const fromTrail: Option[] = [];
+    const byCat = new Map<string, Option[]>();
+    const other: Option[] = [];
+    for (const o of list) {
+      if (suggestedSet.has(o.code)) {
+        fromTrail.push(o);
+      } else if (o.category && CATEGORIES.includes(o.category)) {
+        let bucket = byCat.get(o.category);
+        if (!bucket) { bucket = []; byCat.set(o.category, bucket); }
+        bucket.push(o);
+      } else {
+        other.push(o);
+      }
+    }
+    return [
+      { id: "TRAIL", category: "TRAIL", items: fromTrail },
+      ...CATEGORIES.map((c) => ({ id: c, category: c, items: byCat.get(c) ?? [] })),
+      { id: "OTHER", category: "OTHER", items: other },
+    ].filter((g) => g.items.length > 0);
+  }, [data, searchMatches, onlyPicked, onlyPicked ? picked : null, onlyPicked ? pendingRetakeByCode : null, suggested]);
+
+  const { visibleGroups, totalFilteredItems, renderedItems } = useMemo(() => {
+    const total = groups.reduce((n, g) => n + g.items.length, 0);
+    if (onlyPicked || total <= visibleLimit) {
+      return { visibleGroups: groups, totalFilteredItems: total, renderedItems: total };
+    }
+    const capped: PickerGroup[] = [];
+    let remaining = visibleLimit;
+    let rendered = 0;
+    for (const g of groups) {
+      if (remaining <= 0) break;
+      const items = g.items.length <= remaining ? g.items : g.items.slice(0, remaining);
+      capped.push({ ...g, totalCount: g.items.length, items } as PickerGroup & { totalCount?: number });
+      remaining -= items.length;
+      rendered += items.length;
+    }
+    return { visibleGroups: capped, totalFilteredItems: total, renderedItems: rendered };
+  }, [groups, onlyPicked, visibleLimit]);
 
   useCourseSearchMiss("term_courses", query, groups.length, Boolean(data) && !onlyPicked);
 
@@ -727,13 +782,15 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                 )}
               </div>
             )}
-          {groups.map((g) => (
+          {visibleGroups.map((g) => {
+            const groupTotal = (g as PickerGroup & { totalCount?: number }).totalCount ?? g.items.length;
+            return (
             <section key={g.id} className="mb-2">
               {g.category === "TRAIL" ? (
                 <div className="sticky top-0 z-10 px-2 py-1.5 flex items-center gap-2 flex-wrap" style={{ backgroundColor: "var(--bg-surface)" }}>
                   <h3 className="text-xs font-semibold flex items-center gap-1.5" style={{ color: "var(--accent-text)" }}>
                     <Icon name="flag" size={13} />
-                    {t("tc.fromTrail")} · {g.items.length}
+                    {t("tc.fromTrail")} · {groupTotal}
                   </h3>
                   <button onClick={() => { openTrail(); onClose(); }} className="tap-area text-xs underline" style={{ color: "var(--accent-text)" }}>
                     {t("tc.whatsThis")}
@@ -749,7 +806,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                 </div>
               ) : (
                 <h3 className="sticky top-0 px-2 py-1.5 text-xs font-semibold" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-tertiary)" }}>
-                  {g.name_th ? lang === "en" && g.name_en ? g.name_en : (g.name_th || g.name_en) : g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {g.items.length}
+                  {g.name_th ? lang === "en" && g.name_en ? g.name_en : (g.name_th || g.name_en) : g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {groupTotal}
                 </h3>
               )}
               <ul className="pick-list">
@@ -862,7 +919,22 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                 })}
               </ul>
             </section>
-          ))}
+            );
+          })}
+          {!onlyPicked && totalFilteredItems > renderedItems && (
+            <div className="px-2 py-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((n) => n + TERM_COURSES_PAGE_SIZE)}
+                className="w-full rounded-xl border min-h-11 text-sm font-medium"
+                style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+              >
+                {lang === "th"
+                  ? `แสดงวิชาเพิ่ม (เหลืออีก ${totalFilteredItems - renderedItems} วิชา)`
+                  : `Show more (${totalFilteredItems - renderedItems} remaining)`}
+              </button>
+            </div>
+          )}
         </div>
 
         {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>

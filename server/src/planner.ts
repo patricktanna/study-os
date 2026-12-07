@@ -70,22 +70,54 @@ export function gradesFor(db: DB, userId: string) {
     knownTerms.add(result.term_id);
   }
   termRows.sort((a, b) => termIndex(a.term_id) - termIndex(b.term_id));
-  const itemStmt = db.prepare(
-    `SELECT pi.course_code, pi.placeholder_label, c.name_th, c.name_en, c.credits, c.category
+  const allItems = db.prepare(
+    `SELECT pi.term_id, pi.course_code, pi.placeholder_label, c.name_th, c.name_en, c.credits, c.category
      FROM plan_items pi LEFT JOIN courses c ON c.code = pi.course_code
-     WHERE pi.term_id = ? AND pi.user_id = ? ORDER BY pi.id`,
-  );
+     WHERE pi.user_id = ? ORDER BY pi.id`,
+  ).all(userId) as Array<Omit<Item, "status" | "grade" | "credits"> & { term_id: string; credits: number | null }>;
+  const itemsByTerm = new Map<string, typeof allItems>();
+  for (const it of allItems) {
+    let list = itemsByTerm.get(it.term_id);
+    if (!list) { list = []; itemsByTerm.set(it.term_id, list); }
+    list.push(it);
+  }
+  const notPassed = new Set(results.filter((r) => r.status === "FAILED").map((r) => r.course_code));
+  for (const r of results) if (r.status === "PASSED") notPassed.delete(r.course_code);
+  const blockedMap = new Map<string, string[]>();
+  for (const p of db.prepare("SELECT course_code, requires_code FROM prerequisites").all() as Array<{ course_code: string; requires_code: string }>) {
+    if (notPassed.has(p.requires_code)) blockedMap.set(p.course_code, [...(blockedMap.get(p.course_code) ?? []), p.requires_code]);
+  }
+  const metaCodes = [...new Set([
+    ...results.map((r) => r.course_code),
+    ...blockedMap.keys(),
+  ])];
+  const courseMetaByCode = new Map<string, { name_th: string; name_en: string | null; category: string }>();
+  if (metaCodes.length > 0) {
+    const marks = metaCodes.map(() => "?").join(",");
+    for (const row of db.prepare(`SELECT code, name_th, name_en, category FROM courses WHERE code IN (${marks})`).all(...metaCodes) as Array<{ code: string; name_th: string; name_en: string | null; category: string }>) {
+      courseMetaByCode.set(row.code, { name_th: row.name_th, name_en: row.name_en, category: row.category });
+    }
+  }
+  const sortedResults = [...results].sort((a, b) => Number(b.status === "PASSED") - Number(a.status === "PASSED"));
+  const resultsByTerm = new Map<string, CourseResult[]>();
+  for (const r of sortedResults) {
+    if (!r.term_id) continue;
+    let list = resultsByTerm.get(r.term_id);
+    if (!list) { list = []; resultsByTerm.set(r.term_id, list); }
+    list.push(r);
+  }
   const placed = new Set<string>();
   const terms = termRows.map((t) => {
-    const items: Item[] = (itemStmt.all(t.term_id, userId) as Array<Omit<Item, "status" | "grade" | "credits"> & { credits: number | null }>).map((it) => {
+    const rawItems = itemsByTerm.get(t.term_id) ?? [];
+    const items: Item[] = rawItems.map(({ term_id: _tid, ...it }) => {
       if (it.course_code) placed.add(it.course_code);
       // The result in THIS term; failing that, a course passed before the app shows as passed.
       const r = it.course_code ? inTerm.get(`${it.course_code} ${t.term_id}`) ?? earlierByCourse.get(it.course_code) : undefined;
       return { ...it, credits: (it.course_code?overrides.get(it.course_code)?.credits:undefined) ?? it.credits ?? 3, status: it.course_code ? r?.status ?? "PLANNED" : null, grade: r?.grade ?? null };
     });
     const placedHere = new Set(items.map(it => it.course_code));
-    for (const result of [...results].sort((a, b) => Number(b.status === "PASSED") - Number(a.status === "PASSED"))) if (result.term_id === t.term_id && !placedHere.has(result.course_code)) {
-      const course = db.prepare("SELECT name_th, name_en, category FROM courses WHERE code = ?").get(result.course_code) as { name_th: string; name_en: string | null; category: string };
+    for (const result of resultsByTerm.get(t.term_id) ?? []) if (!placedHere.has(result.course_code)) {
+      const course = courseMetaByCode.get(result.course_code) ?? { name_th: result.course_code, name_en: null, category: "FREE" };
       items.push({ course_code: result.course_code, placeholder_label: null, ...course, credits: result.credits, status: result.status, grade: result.grade });
       placedHere.add(result.course_code);
     }
@@ -98,21 +130,20 @@ export function gradesFor(db: DB, userId: string) {
   }).filter((t) => t.items.length > 0);
 
   // Passed before she used the app: no term to show them under.
-  const names = db.prepare("SELECT name_th, name_en FROM courses WHERE code = ?");
-  const before = earlier.filter((r) => !placed.has(r.course_code)).sort((a, b) => a.course_code.localeCompare(b.course_code)).map((r) => ({
-    course_code: r.course_code, ...(names.get(r.course_code) as { name_th: string; name_en: string | null }), credits: r.credits, grade: r.grade,
-  }));
+  const before = earlier.filter((r) => !placed.has(r.course_code)).sort((a, b) => a.course_code.localeCompare(b.course_code)).map((r) => {
+    const meta = courseMetaByCode.get(r.course_code);
+    return {
+      course_code: r.course_code, name_th: meta?.name_th ?? r.course_code, name_en: meta?.name_en ?? null, credits: r.credits, grade: r.grade,
+    };
+  });
 
   // A course whose prerequisite she did not pass (only where prerequisites are recorded).
-  const notPassed = new Set(results.filter((r) => r.status === "FAILED").map((r) => r.course_code));
-  for (const r of results) if (r.status === "PASSED") notPassed.delete(r.course_code);
-  const blockedMap = new Map<string, string[]>();
-  for (const p of db.prepare("SELECT course_code, requires_code FROM prerequisites").all() as Array<{ course_code: string; requires_code: string }>) {
-    if (notPassed.has(p.requires_code)) blockedMap.set(p.course_code, [...(blockedMap.get(p.course_code) ?? []), p.requires_code]);
-  }
-  const blocked = [...blockedMap].map(([course_code, dueTo]) => ({
-    course_code, ...(names.get(course_code) as { name_th: string; name_en: string | null } | undefined ?? { name_th: course_code, name_en: null }), dueTo,
-  }));
+  const blocked = [...blockedMap].map(([course_code, dueTo]) => {
+    const meta = courseMetaByCode.get(course_code);
+    return {
+      course_code, name_th: meta?.name_th ?? course_code, name_en: meta?.name_en ?? null, dueTo,
+    };
+  });
 
   const exemptionCredits = Object.values(creditExemptionsByCategory(db, userId)).reduce((s, n) => s + n, 0);
   const hasTransfersTable = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();

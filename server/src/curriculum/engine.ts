@@ -29,8 +29,26 @@ export type RuleContext = {
   /** Present only during automatic planning; omitted for official registration validation. */
   planningStage?:StageContext;
 };
+const withoutCoursesCache = new WeakMap<Resolved, WeakMap<Map<string, CourseDefinition>, Map<string, Resolved>>>();
 function withoutCourses(resolved: Resolved, except: string[], courses: Map<string, CourseDefinition>): Resolved {
-  return { ...resolved, leaves: resolved.leaves.map(r => r.kind !== 'required' ? r : { ...r, credits: Math.max(0, r.credits - creditsOf((r.codes ?? []).filter(c => except.includes(c)), courses)), codes: r.codes?.filter(c => !except.includes(c)) }) };
+  let byCourses = withoutCoursesCache.get(resolved);
+  if (!byCourses) { byCourses = new WeakMap(); withoutCoursesCache.set(resolved, byCourses); }
+  let byKey = byCourses.get(courses);
+  if (!byKey) { byKey = new Map(); byCourses.set(courses, byKey); }
+  const key = except.join('\0');
+  let hit = byKey.get(key);
+  if (hit) return hit;
+  const exceptSet = new Set(except);
+  hit = {
+    ...resolved,
+    leaves: resolved.leaves.map(r => r.kind !== 'required' ? r : {
+      ...r,
+      credits: Math.max(0, r.credits - creditsOf((r.codes ?? []).filter(c => exceptSet.has(c)), courses)),
+      codes: r.codes?.filter(c => !exceptSet.has(c)),
+    }),
+  };
+  byKey.set(key, hit);
+  return hit;
 }
 function expression(e: RuleExpression, c: RuleContext, simultaneous = false): Eligibility {
   const result = (eligible: boolean, reason = ''): Eligibility => ({ eligible, reasons: eligible ? [] : [reason], conditions: [] });
@@ -113,10 +131,7 @@ export function buildCurriculumTrail(input: CurriculumInput) {
   const pinnedCodes = Object.values(input.termPlans ?? {}).flat();
   const protectedCodes = new Set([...input.passed, ...input.current, ...input.registered, ...input.preferences, ...pinnedCodes]);
   const originalItems = new Map(original.terms.flatMap(term => term.items.flatMap(item => item.code ? [[item.code, item] as const] : [])));
-  const courses = new Map(input.courses.map(course => [course.code,course]));
-  const resolved = resolveRequirements(input.programme,input.track,input.selections,input.minors,courses);
-  const policy=createStagePolicy(input,resolved,courses);
-  const regional = input.regionalCodes?new Set(input.regionalCodes):undefined;
+  const { courses, resolved, regional, policy } = prepareTrailContext(input);
   let completed = new Set([...input.passed,...input.current,...originalItems.keys()]);
   const allocation = allocate(resolved,completed,courses,regional,input.exemptions);
   const overfilled = allocation.groups.filter(group=>group.allocatedCredits>group.required&&resolved.leaves.find(leaf=>leaf.id===group.id)?.kind!=='required').flatMap(group=>group.codes);
@@ -816,11 +831,22 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const unplaced=after.groups.filter(g=>!g.complete).map(g=>{
     const pending=resolved.pending.some(r=>r.id===g.id);
     const candidates=(g.missingCodes.length?g.missingCodes:g.allowed).filter(c=>!done.has(c));
-    const details=pending?[`เลือก ${g.name_th} ก่อน จึงจะจัดรายวิชาในกลุ่มนี้ได้`]:candidates.flatMap(code=>{
-      // Preserve source/eligibility blockers even when the final attempted term was an unavailable summer.
-      const reasons=[...new Set([...checkEligibility(code,resolved.rules,finalContext,term).reasons,...(placementBlockers.get(code)??[])])];
-      return reasons.map(reason=>reason.startsWith(`${code}:`)?reason:`${code}: ${reason}`);
-    });
+    const detailSet = new Set<string>();
+    if (pending) {
+      detailSet.add(`เลือก ${g.name_th} ก่อน จึงจะจัดรายวิชาในกลุ่มนี้ได้`);
+    } else {
+      const capDetails = candidates.length > 100;
+      for (const code of candidates) {
+        // Preserve source/eligibility blockers even when the final attempted term was an unavailable summer.
+        const reasons = [...new Set([...checkEligibility(code, resolved.rules, finalContext, term).reasons, ...(placementBlockers.get(code) ?? [])])];
+        for (const reason of reasons) {
+          detailSet.add(reason.startsWith(`${code}:`) ? reason : `${code}: ${reason}`);
+          if (capDetails && detailSet.size >= 8) break;
+        }
+        if (capDetails && detailSet.size >= 8) break;
+      }
+    }
+    const details = [...detailSet];
     if(!details.length){
       const source=resolved.leaves.find(r=>r.id===g.id);
       const unknown=(source?.codes??[]).filter(code=>!courses.has(code));

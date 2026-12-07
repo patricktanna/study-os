@@ -13,6 +13,16 @@ export function normalizeCourseCode(value: string): string {
   return value.normalize("NFKC").replace(/\s+/g, "").toUpperCase();
 }
 
+const haystackCache = new WeakMap<HistoryCourse, string>();
+function normalizedNames(course: HistoryCourse): string {
+  let cached = haystackCache.get(course);
+  if (cached === undefined) {
+    cached = `${course.name_th} ${course.name_en ?? ""}`.normalize("NFKC").toLocaleLowerCase();
+    haystackCache.set(course, cached);
+  }
+  return cached;
+}
+
 /** Code search ignores spaces; names can be searched in either language. */
 export function findHistoryCourses<T extends HistoryCourse>(courses: T[], query: string, picked: ReadonlySet<string>): T[] {
   const words = query.normalize("NFKC").trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -25,7 +35,7 @@ export function findHistoryCourses<T extends HistoryCourse>(courses: T[], query:
   return courses.filter(course => {
     if (words.length === 0) return true;
     if (course.code.includes(codeQuery)) return true;
-    const names = `${course.name_th} ${course.name_en ?? ""}`.normalize("NFKC").toLocaleLowerCase();
+    const names = normalizedNames(course);
     return words.every(word => names.includes(word));
   }).sort((a, b) => score(a) - score(b) || (words.length ? 0 : Number(picked.has(a.code)) - Number(picked.has(b.code))) || a.code.localeCompare(b.code));
 }

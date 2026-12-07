@@ -1,6 +1,6 @@
 import type { DB } from "../db.js";
 import { courseExams, etestingBefore, termExamWindows } from "../termExams.js";
-import { formatClassSessions, lectureStatus, offering } from "../termSchedule.js";
+import { formatClassSessions, lectureStatus, type Offering } from "../termSchedule.js";
 import { termCourseSections } from "../api.js";
 import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, nextTerm, parseTerm, termIndex } from "../trail.js";
 import { allocate } from "./requirements.js";
@@ -16,23 +16,36 @@ type SummerRun = {
 };
 function summerRuns(db: DB, codes: string[], now: string, campus: Campus): Record<string, SummerRun> {
   if (!codes.length) return {};
-  const rows = db.prepare(`SELECT term_id, course_code FROM ${offeringTable(campus)} WHERE term_id LIKE 'S/%' AND course_code IN (${codes.map(() => "?").join(",")})`)
-    .all(...codes) as { term_id: string; course_code: string }[];
-  const result: Record<string, SummerRun> = {};
+  const rows = db.prepare(`SELECT term_id, course_code, sessions, exam_date, exam_slot, exam_note FROM ${offeringTable(campus)} WHERE term_id LIKE 'S/%' AND course_code IN (${codes.map(() => "?").join(",")})`)
+    .all(...codes) as { term_id: string; course_code: string; sessions: string; exam_date: string | null; exam_slot: string | null; exam_note: string | null }[];
+  const latestByCode = new Map<string, (typeof rows)[number]>();
+  const statusByTerm = new Map<string, string>();
   for (const row of rows) {
-    if (termIndex(row.term_id) > termIndex(now) || result[row.course_code] && termIndex(result[row.course_code].term) >= termIndex(row.term_id)) continue;
+    if (termIndex(row.term_id) > termIndex(now)) continue;
+    const prev = latestByCode.get(row.course_code);
+    if (prev && termIndex(prev.term_id) >= termIndex(row.term_id)) continue;
     // An unverified regional lecture table cannot supply a last-summer class preview.
-    if (campus === "regional" && lectureStatus(db, row.term_id, campus) !== "verified") continue;
-    const record = offering(db, row.term_id, row.course_code, campus);
-    if (!record) continue;
+    if (campus === "regional") {
+      let status = statusByTerm.get(row.term_id);
+      if (status === undefined) {
+        status = lectureStatus(db, row.term_id, campus);
+        statusByTerm.set(row.term_id, status);
+      }
+      if (status !== "verified") continue;
+    }
+    latestByCode.set(row.course_code, row);
+  }
+  const result: Record<string, SummerRun> = {};
+  for (const [code, record] of latestByCode) {
+    const sessions = JSON.parse(record.sessions) as Offering["sessions"];
     const lines = new Map<string, SummerRun["classes"][number]>();
-    for (const s of record.sessions) {
+    for (const s of sessions) {
       const key = `${s.kind}|${s.text}|${s.room}`;
       const line = lines.get(key) ?? { days: [], start: s.start, end: s.end, room: s.room, kind: s.kind, text: s.text };
       if (s.weekday && !line.days.includes(s.weekday)) line.days.push(s.weekday);
       lines.set(key, line);
     }
-    result[row.course_code] = { term: row.term_id, classes: [...lines.values()], exam_date: record.exam_date, exam_slot: record.exam_slot, exam_note: record.exam_note };
+    result[code] = { term: record.term_id, classes: [...lines.values()], exam_date: record.exam_date, exam_slot: record.exam_slot, exam_note: record.exam_note };
   }
   return result;
 }
@@ -83,14 +96,21 @@ export function curriculumPayload(db: DB, userId: string) {
   const withCurrent = allocate(state.resolved!, new Set([...input.passed, ...registered]), state.courses, input.regionalCodes ? new Set(input.regionalCodes) : undefined, input.exemptions);
   const lecture_status = lectureStatus(db, input.currentTerm, campus);
   const chosenSections = termCourseSections(db, userId, input.currentTerm);
+  const currentSessions = new Map<string, Offering["sessions"]>();
+  if (currentCodes.length > 0) {
+    const marks = currentCodes.map(() => "?").join(",");
+    for (const r of db.prepare(`SELECT course_code, sessions FROM ${offeringTable(campus)} WHERE term_id = ? AND course_code IN (${marks})`).all(input.currentTerm, ...currentCodes) as { course_code: string; sessions: string }[]) {
+      if (!currentSessions.has(r.course_code)) currentSessions.set(r.course_code, JSON.parse(r.sessions) as Offering["sessions"]);
+    }
+  }
   const thisTerm = { term: input.currentTerm, campus, lecture_status, courses: currentCodes.flatMap(code => {
     const course = state.courses.get(code); if (!course) return [];
-    const record = offering(db, input.currentTerm, code, campus);
+    const sessions = currentSessions.get(code);
     const classes = campus === "regional" && lecture_status !== "verified" ? null
-      : record ? formatClassSessions(record.sessions) : null;
+      : sessions ? formatClassSessions(sessions) : null;
     const group = withCurrent.groups.find(g => g.codes.includes(code));
     const category = group?.category ?? suggestedItems.find(i => i.code === code)?.category ?? null;
-    const class_status = campus === "regional" && lecture_status !== "verified" ? "unverified" : classes ? "known" : record ? "none" : "unknown";
+    const class_status = campus === "regional" && lecture_status !== "verified" ? "unverified" : classes ? "known" : sessions ? "none" : "unknown";
     const section = chosenSections[code] ?? null;
     return [{ ...course, ...exams[code], category, classes, ...(section ? { section } : {}), class_status, lecture_status, registered: registered.has(code), suggested: suggested.has(code) }];
   }).sort((a, b) => a.code.localeCompare(b.code)) };

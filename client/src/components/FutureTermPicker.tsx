@@ -40,6 +40,7 @@ type FutureTermData = {
 };
 
 const CAT_ORDER = ["CORE", "PROFESSIONAL", "MAJOR_REQ", "GE", "MAJOR_ELEC", "MINOR", "FACULTY_ELEC", "FREE", "NON_CREDIT"];
+const FUTURE_PAGE_SIZE = 60;
 
 export default function FutureTermPicker({
   term,
@@ -62,12 +63,19 @@ export default function FutureTermPicker({
   const [catFilter, setCatFilter] = useState<string>("ALL");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [limit, setLimit] = useState(FUTURE_PAGE_SIZE);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const sheet = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setLimit(FUTURE_PAGE_SIZE); }, [query, catFilter, term]);
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
+    setData(null);
     setLoadError(false);
-    getJSON<FutureTermData>(`/api/trail/term-plan?term=${encodeURIComponent(term)}`)
+    getJSON<FutureTermData>(`/api/trail/term-plan?term=${encodeURIComponent(term)}`, { signal: controller.signal })
       .then((res) => {
         if (!active) return;
         setData(res);
@@ -75,9 +83,10 @@ export default function FutureTermPicker({
       })
       .catch(() => {
         if (active) setLoadError(true);
-      });
-    return () => { active = false; };
-  }, [term]);
+      })
+      .finally(() => window.clearTimeout(timeoutId));
+    return () => { active = false; window.clearTimeout(timeoutId); controller.abort(); };
+  }, [term, loadAttempt]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -310,9 +319,19 @@ export default function FutureTermPicker({
 
         <div className="flex-1 overflow-y-auto px-5 py-3 space-y-4">
           {loadError ? (
-            <p role="alert" className="text-sm py-6 text-center" style={{ color: "var(--danger)" }}>
-              {t("status.error")}
-            </p>
+            <div className="py-6 text-center space-y-3">
+              <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>
+                {t("status.error")}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLoadAttempt((n) => n + 1)}
+                className="inline-flex items-center justify-center rounded-xl border px-4 min-h-11 text-sm font-semibold"
+                style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
+              >
+                {t("status.retry")}
+              </button>
+            </div>
           ) : !data ? (
             <Loading>{t("status.connecting")}</Loading>
           ) : filtered.length === 0 ? (
@@ -336,7 +355,19 @@ export default function FutureTermPicker({
                       {t("trail.futureOtherGroup")}
                     </h3>
                   )}
-                  <ul className="pick-list">{unselectedList.map(renderRow)}</ul>
+                  <ul className="pick-list">{unselectedList.slice(0, limit).map(renderRow)}</ul>
+                  {unselectedList.length > limit && (
+                    <button
+                      type="button"
+                      onClick={() => setLimit((n) => n + FUTURE_PAGE_SIZE)}
+                      className="mt-2 w-full rounded-xl border min-h-11 text-sm font-medium"
+                      style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+                    >
+                      {lang === "th"
+                        ? `แสดงวิชาเพิ่ม (เหลืออีก ${unselectedList.length - limit} วิชา)`
+                        : `Show more (${unselectedList.length - limit} remaining)`}
+                    </button>
+                  )}
                 </section>
               )}
             </>

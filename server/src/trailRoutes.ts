@@ -11,7 +11,7 @@ import { buildTrail, nextTerm, parseTerm, termCreditLimit, termIndex, CREDIT_LIM
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
-import { creditExemptionsByCategory, curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
+import { buildCurriculumTrailCached, creditExemptionsByCategory, curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
 import { buildCurriculumTrail, checkEligibility, type RuleContext } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
@@ -337,15 +337,21 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
           .map((r) => r.course_code.slice(0, 3)),
       )
     : new Set<string>();
+  const classMap = new Map<string, string[]>();
+  for (const cs of db.prepare(
+    `SELECT course_code, weekday, start_time, end_time, kind FROM class_sessions WHERE term_id = ? AND course_code IN (${codes.map(() => "?").join(",")}) ORDER BY id`,
+  ).all(term, ...codes) as { course_code: string; weekday: number; start_time: string; end_time: string; kind: string | null }[]) {
+    let list = classMap.get(cs.course_code);
+    if (!list) { list = []; classMap.set(cs.course_code, list); }
+    list.push(`${cs.weekday} ${cs.start_time}-${cs.end_time}|${cs.kind ?? ""}`);
+  }
   const rows = db.prepare(
-    `SELECT c.code, c.name_th, c.name_en, c.credits, pc.category AS programCategory, c.category AS courseCategory,
-            (SELECT GROUP_CONCAT(cs.weekday || ' ' || cs.start_time || '-' || cs.end_time || '|' || COALESCE(cs.kind, ''), ';')
-               FROM class_sessions cs WHERE cs.course_code = c.code AND cs.term_id = ?) AS classes
+    `SELECT c.code, c.name_th, c.name_en, c.credits, pc.category AS programCategory, c.category AS courseCategory
      FROM courses c
      LEFT JOIN program_courses pc ON pc.course_code = c.code
           AND pc.program_id = ?
      WHERE c.code IN (${codes.map(() => "?").join(",")})`,
-  ).all(term, programId, ...codes) as (Omit<ThisTermCourse, "registered" | "suggested" | "category" | keyof CourseExam> & { programCategory: string | null; courseCategory: string | null })[];
+  ).all(programId, ...codes) as (Omit<ThisTermCourse, "registered" | "suggested" | "category" | "classes" | keyof CourseExam> & { programCategory: string | null; courseCategory: string | null })[];
   const mine = new Set(registered), plan = new Set(suggested);
   const chosenSections = termCourseSections(db, userId, term);
   const exams = courseExams(db, term, rows.map((r) => r.code));
@@ -357,7 +363,7 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
         const legacy = !programCategory && programId && entryYear !== null && entryYear <= 64
           ? classifyPre2565LegacyCourse(programId, r.code, majorPrefixes)
           : null;
-        return { ...r, category: programCategory ?? legacy ?? courseCategory, ...overrides.get(r.code), ...exams[r.code], ...(chosenSections[r.code] ? { section: chosenSections[r.code] } : {}), registered: mine.has(r.code), suggested: plan.has(r.code) };
+        return { ...r, classes: classMap.get(r.code)?.join(";") ?? null, category: programCategory ?? legacy ?? courseCategory, ...overrides.get(r.code), ...exams[r.code], ...(chosenSections[r.code] ? { section: chosenSections[r.code] } : {}), registered: mine.has(r.code), suggested: plan.has(r.code) };
       })
       .sort((a, b) => a.code.localeCompare(b.code)),
   };
@@ -550,24 +556,7 @@ export function createTrailRouter(db: DB): Router {
     if (!TERM_ID.test(term) || termIndex(term) <= nowIdx || termIndex(term) > nowIdx + TERM_LIMIT_HORIZON) {
       return res.status(400).json({ error: "เลือกภาคเรียนในอนาคต", code: "BAD_TERM" });
     }
-    const payload = trailPayload(db, userId);
-    if (!payload.available) return res.status(404).json({ error: "ยังไม่มีแผนการเรียนสำหรับสาขานี้", code: "NO_TRAIL" });
     const kind = parseTerm(term).kind;
-    const trailTerm = payload.trail.terms.find((t) => t.term === term);
-    const max = trailTerm?.max ?? termCreditLimit(term, payload.goal.maxPerTerm, payload.goal.termLimits);
-    const termPlans = payload.goal.termPlans ?? {};
-    const isManual = Array.isArray(termPlans[term]) && termPlans[term].length > 0;
-    const planned = isManual
-      ? termPlans[term]
-      : (trailTerm?.items.flatMap((i) => (i.code ? [i.code] : [])) ?? []);
-    const pinnedElsewhere: Record<string, string> = {};
-    for (const [t, codes] of Object.entries(termPlans)) {
-      if (t !== term) for (const c of codes) pinnedElsewhere[c] = t;
-    }
-    const plannedTermOf = new Map<string, string>();
-    for (const t of payload.trail.terms) {
-      for (const item of t.items) if (item.code && !plannedTermOf.has(item.code)) plannedTermOf.set(item.code, t.term);
-    }
 
     type FutureOption = {
       code: string;
@@ -586,13 +575,38 @@ export function createTrailRouter(db: DB): Router {
     };
 
     const state = curriculumState(db, userId);
-    if (state?.cohortSupported && state.resolved) {
-      const input = curriculumInput(db, userId, false, state);
-      if (!input) return res.status(404).json({ error: "ยังไม่มีแผนการเรียนสำหรับสาขานี้", code: "NO_TRAIL" });
+    if (state) {
+      const input = state.cohortSupported && state.resolved ? curriculumInput(db, userId, false, state) : null;
+      if (!input || !state.resolved) return res.status(404).json({ error: "ยังไม่มีแผนการเรียนสำหรับสาขานี้", code: "NO_TRAIL" });
+      input.maxPerTerm = input.maxPerTerm >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular
+        : Math.max(CREDIT_LIMITS.regularMin, Math.floor(input.maxPerTerm / 3) * 3);
+      const storedTarget = state.profile.trail_target;
+      const hasTarget = !!storedTarget && TERM_ID.test(storedTarget) && termIndex(storedTarget) > termIndex(input.currentTerm);
+      const trail = buildCurriculumTrailCached(db, {
+        ...input,
+        targetTerm: hasTarget ? input.targetTerm : regularAfter(input.currentTerm, 30),
+      });
+      const termLimits = input.termLimits ?? {};
+      const termPlans = input.termPlans ?? {};
+      const trailTerm = trail.terms.find((t) => t.term === term);
+      const max = trailTerm?.max ?? termCreditLimit(term, input.maxPerTerm, termLimits);
+      const isManual = Array.isArray(termPlans[term]) && termPlans[term].length > 0;
+      const planned = isManual
+        ? termPlans[term]
+        : (trailTerm?.items.flatMap((i) => (i.code ? [i.code] : [])) ?? []);
+      const pinnedElsewhere: Record<string, string> = {};
+      for (const [t, codes] of Object.entries(termPlans)) {
+        if (t !== term) for (const c of codes) pinnedElsewhere[c] = t;
+      }
+      const plannedTermOf = new Map<string, string>();
+      for (const t of trail.terms) {
+        for (const item of t.items) if (item.code && !plannedTermOf.has(item.code)) plannedTermOf.set(item.code, t.term);
+      }
+
       const doneNow = new Set([...input.passed, ...input.current]);
       const passedBefore = new Set([...input.passed, ...input.current]);
       const registeredBefore = new Set([...input.registered, ...input.passed, ...input.current]);
-      for (const t of payload.trail.terms) {
+      for (const t of trail.terms) {
         if (termIndex(t.term) < termIndex(term)) {
           for (const item of t.items) {
             if (item.code) {
@@ -608,6 +622,16 @@ export function createTrailRouter(db: DB): Router {
       const leaves = [...state.resolved.leaves].sort(
         (a, b) => (a.kind === "required" ? 0 : a.category === "FREE" ? 2 : 1) - (b.kind === "required" ? 0 : b.category === "FREE" ? 2 : 1),
       );
+      const concurrent = new Set(planned);
+      const ctx: RuleContext = {
+        passed: passedBefore,
+        concurrent,
+        registered: registeredBefore,
+        approvals: new Set(input.approvals),
+        courses: state.courses,
+        resolved: state.resolved,
+        future: true,
+      };
       const makeOption = (
         code: string,
         category: string,
@@ -619,16 +643,10 @@ export function createTrailRouter(db: DB): Router {
         const course = state.courses.get(code);
         if (!course || doneNow.has(code)) return null;
         const hist = input.history[code] ?? [];
-        const ctx: RuleContext = {
-          passed: passedBefore,
-          concurrent: new Set([...planned, code]),
-          registered: registeredBefore,
-          approvals: new Set(input.approvals),
-          courses: state.courses,
-          resolved: state.resolved!,
-          future: true,
-        };
+        const wasIn = concurrent.has(code);
+        if (!wasIn) concurrent.add(code);
         const check = checkEligibility(code, state.resolved!.rules, ctx, term);
+        if (!wasIn) concurrent.delete(code);
         return {
           code: course.code,
           name_th: course.name_th,
@@ -672,6 +690,22 @@ export function createTrailRouter(db: DB): Router {
     // Legacy BBA path
     const legacy = loadTrailInput(db, userId);
     if (!legacy) return res.status(404).json({ error: "ยังไม่มีแผนการเรียนสำหรับสาขานี้", code: "NO_TRAIL" });
+    const trail = buildTrail(legacy);
+    const trailTerm = trail.terms.find((t) => t.term === term);
+    const max = trailTerm?.max ?? termCreditLimit(term, legacy.maxPerTerm ?? CREDIT_LIMITS.regular, legacy.termLimits ?? {});
+    const termPlans = legacy.termPlans ?? {};
+    const isManual = Array.isArray(termPlans[term]) && termPlans[term].length > 0;
+    const planned = isManual
+      ? termPlans[term]
+      : (trailTerm?.items.flatMap((i) => (i.code ? [i.code] : [])) ?? []);
+    const pinnedElsewhere: Record<string, string> = {};
+    for (const [t, codes] of Object.entries(termPlans)) {
+      if (t !== term) for (const c of codes) pinnedElsewhere[c] = t;
+    }
+    const plannedTermOf = new Map<string, string>();
+    for (const t of trail.terms) {
+      for (const item of t.items) if (item.code && !plannedTermOf.has(item.code)) plannedTermOf.set(item.code, t.term);
+    }
     const doneNow = new Set([...legacy.passed, ...legacy.current]);
     const recordedOf = legacy.historyTerms.filter((t) => parseTerm(t).kind === kind).length;
     const rows = new Map<string, FutureOption>();
