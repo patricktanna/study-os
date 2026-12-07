@@ -1,3 +1,4 @@
+import { recordAiDimensions } from "./siteStats.js";
 /**
  * THE gateway for AI in Termtrail: the only code that can reach DeepSeek with a student's content.
  *
@@ -131,10 +132,11 @@ export type ModelCall = (extraInstruction?: string) => Promise<{ text: string; u
 
 /** Record token usage (the owner's AI cost). Never with a user_id: the record is not linked to her. */
 export function logUsage(db: DB, purpose: string, usage: Usage): void {
-  db.prepare(
+  const saved = db.prepare(
     `INSERT INTO ai_usage (created_at, model, purpose, input_tokens, output_tokens)
      VALUES (?, ?, ?, ?, ?)`,
   ).run(new Date().toISOString(), env.aiModel, purpose, usage.input_tokens, usage.output_tokens);
+  recordAiDimensions(db, Number(saved.lastInsertRowid));
 }
 
 /**

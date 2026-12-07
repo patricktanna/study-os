@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import SiteStats from "./screens/SiteStats.tsx";
+import { BASE } from "./base.ts";
 import { startAppUpdates } from "./serviceWorkerUpdates.ts";
 // The default font ships with the app, every weight it uses (owner 2026-12-02, decision 4(l): no
 // font from Google). The other choices load from the app when picked (fonts.ts).
@@ -13,7 +15,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    {window.location.pathname.replace(/\/$/, "") === `${BASE}/stats` ? <SiteStats /> : <App />}
   </StrictMode>,
 );
 

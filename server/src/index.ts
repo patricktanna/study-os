@@ -1,3 +1,4 @@
+import { createSiteStatsRouter, statsMiddleware, pruneSiteStats } from "./siteStats.js";
 /**
  * StudyOS backend entry point.
  * Public: /api/health, /api/auth/*.
@@ -125,6 +126,9 @@ app.use(
 );
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(statsMiddleware(db, env.sessionSecret));
+app.use("/api", createSiteStatsRouter(db, process.env.STATS_OWNER_EMAILS));
+if (isProd) { pruneSiteStats(db); setInterval(() => pruneSiteStats(db), 3600000).unref(); }
 // Every signed-in answer says whose it is, so an offline copy kept for another account on the same
 // device is never shown (accountHeader.ts, client/src/offlineCopy.ts).
 app.use("/api", markAccount);
