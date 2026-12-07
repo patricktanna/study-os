@@ -523,6 +523,7 @@ export type PlanData = {
   blocked: { course_code: string; name_th: string; name_en?: string | null; dueTo: string[] }[];
   gpa: GpaResult;
   gradeScale: PlanGradeScale[];
+  ungradedTransferCredits?: number;
 };
 
 // ---------- Phase 6: analytics ----------

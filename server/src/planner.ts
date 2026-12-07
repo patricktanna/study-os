@@ -9,7 +9,7 @@ import type { DB } from "./db.js";
 import { getSetting, setSetting } from "./api.js";
 import { courseResults, setResult, type CourseResult } from "./results.js";
 import { termIndex } from "./trail.js";
-import { courseOverridesForUser } from "./curriculum/service.js";
+import { creditExemptionsByCategory, courseOverridesForUser } from "./curriculum/service.js";
 
 type GradeScale = { grade: string; points: number };
 
@@ -114,7 +114,24 @@ export function gradesFor(db: DB, userId: string) {
     course_code, ...(names.get(course_code) as { name_th: string; name_en: string | null } | undefined ?? { name_th: course_code, name_en: null }), dueTo,
   }));
 
-  return { terms, before, blocked, gpa: calculateGpa(passedWithGrades(results), scale), gradeScale: scale };
+  const exemptionCredits = Object.values(creditExemptionsByCategory(db, userId)).reduce((s, n) => s + n, 0);
+  const hasTransfersTable = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
+  const ungradedTransferCodes = hasTransfersTable
+    ? new Set((db.prepare("SELECT course_code FROM credit_transfers WHERE user_id = ? AND counts_in_gpa = 0").all(userId) as { course_code: string }[]).map((r) => r.course_code))
+    : new Set<string>();
+  const ungradedTransferCourseCredits = results
+    .filter((r) => r.status === "PASSED" && !r.grade && ungradedTransferCodes.has(r.course_code))
+    .reduce((s, r) => s + r.credits, 0);
+  const ungradedTransferCredits = exemptionCredits + ungradedTransferCourseCredits;
+
+  return {
+    terms,
+    before,
+    blocked,
+    gpa: calculateGpa(passedWithGrades(results), scale),
+    gradeScale: scale,
+    ...(ungradedTransferCredits > 0 ? { ungradedTransferCredits } : {}),
+  };
 }
 
 export function createPlannerRouter(db: DB): Router {

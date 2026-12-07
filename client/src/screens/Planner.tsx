@@ -101,7 +101,7 @@ type SetStatus = (code: string, status: string, grade: string | null | undefined
 type ScheduleRetake = (code: string, originalTermId: string) => Promise<void>;
 
 function ResultsTab({ data, retakes, onSetStatus, onScheduleRetake }: { data: PlanData; retakes: RetakeExam[]; onSetStatus: SetStatus; onScheduleRetake: ScheduleRetake }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const nothing = data.terms.length === 0 && data.before.length === 0;
   return (
     <>
@@ -115,6 +115,13 @@ function ResultsTab({ data, retakes, onSetStatus, onScheduleRetake }: { data: Pl
         <p className="text-sm mt-1" style={{ color: "var(--text-tertiary)" }}>
           {data.gpa.gpa == null ? t("plan.gpaNoData") : t("grades.gpaOver", { n: data.gpa.courseCount, credits: data.gpa.totalCredits })}
         </p>
+        {(data.ungradedTransferCredits ?? 0) > 0 && (
+          <p className="text-xs mt-1.5" style={{ color: "var(--text-secondary)" }}>
+            {lang === "th"
+              ? `ไม่รวมหน่วยกิตเทียบโอน/ยกเว้นที่ไม่มีเกรด (+${data.ungradedTransferCredits} หน่วยกิต) ซึ่งนับครบในหน้า "ปริญญา"`
+              : `Excludes +${data.ungradedTransferCredits} ungraded transfer/exemption credits (counted toward graduation in Trail).`}
+          </p>
+        )}
       </Card>
 
       {nothing && (

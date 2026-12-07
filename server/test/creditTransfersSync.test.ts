@@ -74,6 +74,7 @@ describe("credit transfers stay counted in planner, prerequisites and passed his
     // Counted in passedCourses, trail planner, and history summary — excluded from GPA
     expect(passedCourses(db, id)).toContain("MGT2101");
     expect(gradesFor(db, id).gpa).toMatchObject({ gpa: null, totalCredits: 0 });
+    expect(gradesFor(db, id).ungradedTransferCredits).toBe(3);
 
     const afterTransfer = (await req(id, "trail")).body;
     const afterCodes: string[] = afterTransfer.trail.terms.flatMap((t: any) => t.items.map((i: any) => i.code));

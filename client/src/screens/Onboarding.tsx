@@ -5,7 +5,7 @@ import Icon from "../components/Icon.tsx";
 import { listUniversities } from "../data/universityList.ts";
 import { useUniversity } from "../components/UniversityPicker.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
-import { CampusField, ProgrammeTrackField, programmeTrackRequired, programmeTrackValid, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
+import { CampusField, MultiTrackFacultyHint, ProgrammeTrackField, programmeTracksSummary, programmeTrackRequired, programmeTrackValid, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import type { HistorySummary } from "../components/PastCoursesCard.tsx";
 import { programmeForYear } from "../trackSelection.ts";
@@ -231,12 +231,16 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               }}
             >
               <option value="">{t("onboard.select_program")}</option>
-              {programs.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {name(p)} ({p.degree}{entryYear && programmeYearSupported(p, entryYear, entryTerm) ? `, ${programmeForYear(p,entryYearBE(entryYear),entryTerm)?.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
-                </option>
-              ))}
+              {programs.map((p) => {
+                const trs = programmeTracksSummary(p, lang);
+                return (
+                  <option key={p.id} value={p.id}>
+                    {name(p)}{trs ? ` — ${trs}` : ""} ({p.degree}{entryYear && programmeYearSupported(p, entryYear, entryTerm) ? `, ${programmeForYear(p,entryYearBE(entryYear),entryTerm)?.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
+                  </option>
+                );
+              })}
             </select>
+            {facultyId && <MultiTrackFacultyHint programs={programs} />}
           </div>
 
           {needsTrack && <ProgrammeTrackField tracks={selectedProgramme!.tracks!} value={trackId} onChange={setTrackId} disabled={busy || loadingProfile} />}

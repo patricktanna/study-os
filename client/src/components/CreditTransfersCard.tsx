@@ -135,6 +135,11 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
                   ? "วิชาที่เทียบโอนจะถูกนับเป็นวิชาที่ผ่าน ใช้ผ่านเงื่อนไขวิชาบังคับก่อน และแสดงในรายการ \"วิชาที่ผ่านแล้ว\" อัตโนมัติ โดยไม่นำเกรดจากสถาบันอื่นมาคำนวณ GPA สะสม"
                   : "Transferred courses automatically count as passed for graduation & prerequisites and appear in \"Courses already passed\", without adding external grades to cumulative GPA."}
               </p>
+              <p className="text-xs rounded-lg px-2.5 py-1.5" style={{ backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
+                {lang === "th"
+                  ? "ไม่มีรหัสวิชา (เช่น \"วิชาเลือกอิสระ 6 หน่วยกิต\" หรือโอนเหมาหมวด)? ให้กรอกในข้อ 2 ด้านล่าง"
+                  : "No RU course code (e.g. \"6 cr. Free Electives\" or block transfer)? Enter it in section 2 below."}
+              </p>
               <form onSubmit={addCourseTransfer} className="space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input required value={courseCode} onChange={(e) => setCourseCode(e.target.value)} maxLength={16}
@@ -196,12 +201,12 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
             {/* Category-level / block exemptions */}
             <div className="space-y-2 pt-3 border-t" style={{ borderColor: "var(--border)" }}>
               <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-                {lang === "th" ? "2. ยกเว้นหน่วยกิตแบบเหมาหมวด / รายหมวดวิชา" : "2. Category-level / block credit exemptions"}
+                {lang === "th" ? "2. เทียบโอนแบบเหมาหมวด / ไม่ระบุรหัสวิชา (เช่น วิชาเลือกอิสระ, ศึกษาทั่วไป)" : "2. Block / uncoded credit transfers & exemptions (e.g. Free Electives, GE)"}
               </h3>
               <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
                 {lang === "th"
-                  ? "สำหรับผู้ได้รับอนุมัติยกเว้นเป็นหมวดวิชา เช่น หมวดศึกษาทั่วไปหรือเลือกเสรี ระบบจะหักหน่วยกิตที่เหลือในหมวดนั้นให้โดยไม่สมมติรหัสวิชาบังคับก่อน"
-                  : "For approved block exemptions (e.g. GE or free electives), remaining credits in that category are reduced without fabricating prerequisite passes."}
+                  ? "ใช้กรอกหน่วยกิตเทียบโอนหรือยกเว้นที่ใบเทียบโอนไม่ได้ระบุรหัสวิชา เช่น \"วิชาเลือกอิสระ 6 หน่วยกิต\" หรือยกเว้นหมวดศึกษาทั่วไป ระบบจะหักหน่วยกิตที่เหลือในหมวดนั้นให้โดยไม่คิดเกรดใน GPA และไม่สมมติรหัสวิชาบังคับก่อน"
+                  : "Use for approved transfers/exemptions with no RU course code (e.g. \"6 cr. Free Electives\" or GE block exemptions). Remaining credits in that category are reduced without affecting GPA or fabricating prerequisite passes."}
               </p>
               {(summary?.transferCount ?? 0) > 0 && (
                 <p className="text-xs rounded-lg px-2.5 py-2" style={{ backgroundColor: "rgba(245, 158, 11, 0.12)", color: "var(--warning, #b45309)" }}>
