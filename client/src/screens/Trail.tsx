@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, putJSON, type RetakeExam } from "../api.ts";
 import { formatDate, timeRange, weekdayName } from "../format.ts";
-import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseChip } from "../components/CourseTitle.tsx";
 import TermCoursesPicker, { ChooseCoursesCard, EditCoursesButton } from "../components/TermCourses.tsx";
 import Icon from "../components/Icon.tsx";
@@ -513,7 +513,14 @@ export default function Trail() {
         </p>
         {!ticking && <CreditAllocationNotice allocation={trail.creditAllocation} phase="current" courses={data.names} />}
         <div className="mb-3 flex flex-wrap gap-x-3 items-center justify-between">
-          <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{anyOn ? t("trail.termLoadRegistered") : t("trail.termLoadApplied", { courses: planNow?.items.length ?? 0, credits: planNow?.credits ?? suggestedCredits, max: planNow?.max ?? termLimits[data.currentTerm] ?? (data.currentTerm.startsWith("S/") ? data.limits.summer : goal.maxPerTerm) })}</p>
+          <div className="inline-flex items-center gap-1.5">
+            <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{anyOn ? t("trail.termLoadRegistered") : t("trail.termLoadApplied", { courses: planNow?.items.length ?? 0, credits: planNow?.credits ?? suggestedCredits, max: planNow?.max ?? termLimits[data.currentTerm] ?? (data.currentTerm.startsWith("S/") ? data.limits.summer : goal.maxPerTerm) })}</p>
+            {!anyOn && (
+              <InfoTip label={t("trail.nowInfoAria")} align="left">
+                {t("trail.nowInfoBody")}
+              </InfoTip>
+            )}
+          </div>
           {!anyOn && <button disabled={busy} onClick={() => setLoadEditor(data.currentTerm)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>}
         </div>
         {tickFailed && (
