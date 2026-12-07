@@ -179,4 +179,38 @@ describe("on-demand lecture import", () => {
     expect(db.prepare("SELECT shared_transcript_id IS NOT NULL ok FROM course_lectures WHERE course_code=? AND session_no=1 AND source='ru-vod-subtitle'").get(older)).toBeDefined();
     expect((await (await req(`/lectures/summaries/${older}/102`)).json())).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
   });
+
+  it("links RU course aliases (e.g. LAW3067 -> LAW3167, LAW4001 <-> LAW4101) to one shared transcript without duplicating listings", async () => {
+    const makeAliasSession = (folderCourse: string, aliases: string[], u: string) => {
+      const dir = join(root, folderCourse, "2569/2/central/off1/session-01");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "source.json"), JSON.stringify({ course: folderCourse, aliases, session: 1, status: "available", campus: "central", source_url: u, offering_id: "off1" }));
+      for (const f of ["approval.json", "transcript-reviewed.txt", "summary-draft.md", "summary-review.json"])
+        writeFileSync(join(dir, f), readFileSync(join(root, course, "2569/2/session-01", f)));
+      writeFileSync(join(dir, "summary-manifest.json"), JSON.stringify({ source_url: u, session: 1, model: "deepseek-flash" }));
+    };
+
+    // Case 1: folder code LAW3067 is absent from catalogue, alias LAW3167 is in catalogue.
+    makeAliasSession("LAW3067", ["LAW3067", "LAW3167"], "https://ondemand.ru.ac.th/lessons/law3067-1/?course_offering_id=off1");
+    const r3067 = readyCourse(root, "LAW3067");
+    expect(r3067.lectures[0]?.aliases).toEqual(["LAW3067", "LAW3167"]);
+    expect(importOnDemandCourse(db, r3067.lectures)).toEqual({ course: "LAW3167", campus: "central", recordings: 1, numbering: "plain" });
+    expect((await (await req("/lectures/summaries/LAW3167/1")).json())).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
+
+    // Case 2: both LAW4001 (legacy) and LAW4101 (current) exist in catalogue -> one shared transcript, both codes linked.
+    makeAliasSession("LAW4001", ["LAW4001", "LAW4101"], "https://ondemand.ru.ac.th/lessons/law4001-1/?course_offering_id=off1");
+    const r4001 = readyCourse(root, "LAW4001");
+    expect(importOnDemandCourse(db, r4001.lectures)).toEqual({ course: "LAW4001", campus: "central", recordings: 1, numbering: "plain" });
+    const rows = db.prepare("SELECT id, course_code, shared_transcript_id FROM course_lectures WHERE course_code IN ('LAW4001','LAW4101') AND source='ru-ondemand' ORDER BY course_code").all() as { id: number; course_code: string; shared_transcript_id: number }[];
+    expect(rows.map((r) => r.course_code)).toEqual(["LAW4001", "LAW4101"]);
+    expect(rows[0].shared_transcript_id).toBe(rows[1].shared_transcript_id);
+    // Re-importing is idempotent and keeps the same shared_transcript_id.
+    importOnDemandCourse(db, r4001.lectures);
+    const rowsAfter = db.prepare("SELECT course_code, shared_transcript_id FROM course_lectures WHERE course_code IN ('LAW4001','LAW4101') AND source='ru-ondemand' ORDER BY course_code").all() as { course_code: string; shared_transcript_id: number }[];
+    expect(rowsAfter.map((r) => r.shared_transcript_id)).toEqual([rows[0].shared_transcript_id, rows[0].shared_transcript_id]);
+    // Listing deduplicates to a single entry (preferring LAW4101 for non-LAW users since LAW4101 is the current programme code).
+    const list = await (await req("/lectures", trial)).json() as { courses: { code: string }[] };
+    const listed4001 = list.courses.filter((c) => c.code === "LAW4001" || c.code === "LAW4101").map((c) => c.code);
+    expect(listed4001).toEqual(["LAW4101"]);
+  });
 });

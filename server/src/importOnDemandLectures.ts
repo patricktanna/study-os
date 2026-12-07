@@ -18,8 +18,8 @@ export const sourceOf = (campus: Campus) => (campus === "regional" ? "ru-ondeman
 
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
-type Source = { course: string; session: number; status: string; campus?: string; source_url: string; offering_id?: string };
-export type ReadyLecture = { course: string; campus: Campus; session: number; offering: string; section: number; multiSection?: boolean; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
+type Source = { course: string; aliases?: string[]; session: number; status: string; campus?: string; source_url: string; offering_id?: string };
+export type ReadyLecture = { course: string; aliases?: string[]; campus: Campus; session: number; offering: string; section: number; multiSection?: boolean; url: string; cues: Cue[]; summary: string; model: string; reviewedAt: string };
 export type ReadyCourseResult = { lectures: ReadyLecture[]; blocked: string[]; totalAvailable: number; multiSection: boolean };
 type Cue = { startMs: number; endMs: number; text: string };
 
@@ -102,7 +102,8 @@ export function readyCourse(root: string, course: string, campus: Campus = "cent
     const offering = source.offering_id ?? "";
     if (lectures.some((l) => l.session === source.session && l.offering === offering)) { blocked.push(`${folder}: two ${campus} recordings for session ${source.session}`); continue; }
     const section = allOfferings.indexOf(offering) + 1;
-    lectures.push({ course, campus, session: source.session, offering, section, multiSection, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
+    const aliases = source.aliases?.length ? [...new Set([course, ...source.aliases])] : undefined;
+    lectures.push({ course, ...(aliases ? { aliases } : {}), campus, session: source.session, offering, section, multiSection, url: source.source_url, cues, summary, model: String(manifest.model), reviewedAt: review.reviewed_at ? String(review.reviewed_at)
       : new Date(Number(review.reviewed_unix) * 1000).toISOString() });
   }
   if (!totalAvailable && !blocked.length) blocked.push(`${course}: no recordings`);
@@ -127,26 +128,58 @@ export function importOnDemandCourse(db: DB, lectures: ReadyLecture[], collected
        model = excluded.model, prompt_version = excluded.prompt_version, created_at = excluded.created_at
      WHERE summary_md <> excluded.summary_md OR model <> excluded.model`);
   const link = db.prepare("UPDATE course_lectures SET shared_transcript_id = ? WHERE id = ?");
+  const inCatalog = db.prepare("SELECT 1 FROM courses WHERE code = ?");
+  const inProgram = db.prepare("SELECT 1 FROM program_courses WHERE course_code = ? LIMIT 1");
+  const existingShared = db.prepare(
+    "SELECT id, shared_transcript_id FROM course_lectures WHERE course_code = ? AND session_no = ? AND source = ?");
+  const resolveCodes = (l: ReadyLecture) => {
+    const candidates = [...new Set([l.course, ...(l.aliases ?? [])])];
+    return candidates.filter((c) => !!inCatalog.get(c));
+  };
   // A course that already has recordings from another source (an older term), or several sections
   // this term (including across partial releases), gets this term's numbered section × 100 + session
   // (101, 102…; 201…), so lecture numbers never collide and older lectures, with students' notes on
   // them, are left alone. Display: lectureLabel.ts.
-  const course = lectures[0]?.course;
+  const firstCodes = resolveCodes(lectures[0]);
+  const course = firstCodes.includes(lectures[0].course) ? lectures[0].course : (firstCodes[0] ?? lectures[0].course);
   const campus = lectures[0]?.campus ?? "central";
-  const older = course !== undefined && !!db.prepare(
-    "SELECT 1 FROM course_lectures WHERE course_code = ? AND source NOT LIKE 'ru-ondemand%' LIMIT 1").get(course);
-  const alreadyTermNumbered = course !== undefined && !!db.prepare(
-    "SELECT 1 FROM course_lectures WHERE course_code = ? AND source = ? AND session_no >= ? LIMIT 1").get(course, sourceOf(campus), TERM_BASE);
+  const older = firstCodes.some((c) => !!db.prepare(
+    "SELECT 1 FROM course_lectures WHERE course_code = ? AND source NOT LIKE 'ru-ondemand%' LIMIT 1").get(c));
+  const alreadyTermNumbered = firstCodes.some((c) => !!db.prepare(
+    "SELECT 1 FROM course_lectures WHERE course_code = ? AND source = ? AND session_no >= ? LIMIT 1").get(c, sourceOf(campus), TERM_BASE));
   const offset = older || alreadyTermNumbered || lectures.some((l) => l.section > 1 || l.multiSection);
   const numberOf = (l: ReadyLecture) => (offset ? l.section * TERM_BASE + l.session : l.session);
   return db.transaction(() => {
     for (const l of lectures) {
       if (l.session >= TERM_BASE) throw new Error(`${l.course} session ${l.session} is too large to number`);
-      if (!db.prepare("SELECT 1 FROM courses WHERE code = ?").get(l.course)) throw new Error(`${l.course} is not in the catalogue`);
-      const { id } = addLecture.get(l.course, numberOf(l), l.url, sourceOf(l.campus)) as { id: number };
-      save.run(id, l.course, numberOf(l), l.url, JSON.stringify(l.cues), l.cues.length, Math.max(...l.cues.map((c) => c.endMs)), collectedAt);
-      saveSummary.run(id, l.summary, l.model, l.reviewedAt);
-      link.run(id, id);
+      const codes = resolveCodes(l);
+      if (!codes.length) throw new Error(`${l.course} is not in the catalogue`);
+      const sessionNo = numberOf(l);
+      const src = sourceOf(l.campus);
+      // Preserve an existing shared_transcript_id if this lecture was already published under any
+      // alias so re-imports and alias backfills never orphan student notes/edits; otherwise prefer
+      // the current programme code (matching importSavedLectures.ts).
+      let existingPrimaryId: number | null = null;
+      let existingPrimaryCode: string | null = null;
+      for (const code of codes) {
+        const row = existingShared.get(code, sessionNo, src) as { id: number; shared_transcript_id: number | null } | undefined;
+        if (row?.shared_transcript_id != null) {
+          existingPrimaryId = row.shared_transcript_id;
+          existingPrimaryCode = code;
+          break;
+        }
+      }
+      const primaryCode = existingPrimaryCode
+        ?? [...codes].reverse().find((c) => !!inProgram.get(c))
+        ?? codes[0];
+      const rows = codes.map((code) => ({
+        code,
+        id: (addLecture.get(code, sessionNo, l.url, src) as { id: number }).id,
+      }));
+      const primaryId = existingPrimaryId ?? rows.find((r) => r.code === primaryCode)!.id;
+      save.run(primaryId, primaryCode, sessionNo, l.url, JSON.stringify(l.cues), l.cues.length, Math.max(...l.cues.map((c) => c.endMs)), collectedAt);
+      saveSummary.run(primaryId, l.summary, l.model, l.reviewedAt);
+      for (const r of rows) link.run(primaryId, r.id);
     }
     return { course, campus, recordings: lectures.length, numbering: offset ? "term" : "plain" };
   })();
