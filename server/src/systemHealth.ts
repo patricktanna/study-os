@@ -240,8 +240,8 @@ export class SystemHealthMonitor {
   private elP95Ms = 0;
   private elMaxMs = 0;
 
-  private hostMemUsedBytes = Math.max(0, os.totalmem() - os.freemem());
-  private hostMemAvailBytes = os.freemem();
+  private hostMemUsedBytes = 0;
+  private hostMemAvailBytes = os.totalmem();
   private hostMemSource: 'vm_stat' | 'os_freemem' = 'os_freemem';
 
   private storageLastAt = 0;

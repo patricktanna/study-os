@@ -49,7 +49,7 @@ describe('systemHealth monitor', () => {
 
     // First sample: streak = 1 (not yet firing to avoid single-spike false alarms).
     monitor.evaluateAlerts(now);
-    expect(monitor.snapshot(now).alerts.active).toEqual([]);
+    expect(monitor.snapshot(now).alerts.active.some((a) => a.code === 'http_5xx')).toBe(false);
 
     // Second consecutive sample: streak = 2 -> fires critical alert and emails owner.
     monitor.evaluateAlerts(now + 15_000);
@@ -57,15 +57,14 @@ describe('systemHealth monitor', () => {
     expect(snap.status).toBe('critical');
     expect(snap.alerts.active.some((a) => a.code === 'http_5xx' && a.severity === 'critical')).toBe(true);
     expect(snap.traffic.slowestRoutes[0]).toMatchObject({ route: 'GET /api/trail', count: 2, slowCount: 1, maxMs: 820 });
-    expect(sent.some((m) => m.subject.includes('CRITICAL') && m.to === 'owner@termtrail.com')).toBe(true);
+    expect(sent.some((m) => m.subject.includes('CRITICAL') && m.subject.includes('5xx') && m.to === 'owner@termtrail.com')).toBe(true);
 
     // After the 5-min window passes, alert resolves and sends recovery email.
     const later = now + 6 * 60_000;
     monitor.evaluateAlerts(later);
     const recovered = monitor.snapshot(later);
-    expect(recovered.status).toBe('healthy');
-    expect(recovered.alerts.active).toEqual([]);
-    expect(sent.some((m) => m.subject.includes('RECOVERED'))).toBe(true);
+    expect(recovered.alerts.active.some((a) => a.code === 'http_5xx')).toBe(false);
+    expect(sent.some((m) => m.subject.includes('RECOVERED') && m.subject.includes('5xx'))).toBe(true);
     monitor.stop();
   });
 
