@@ -6,17 +6,82 @@ export type Resolved = { leaves: Requirement[]; choices: ChoicePrompt[]; pending
 export function ruleAppliesToRequirements(rule: CourseRule, resolved: Resolved): boolean {
   return !rule.whenRequirement || resolved.leaves.some(r => r.id === rule.whenRequirement || r.id.startsWith(rule.whenRequirement + '/'));
 }
-export const creditsOf = (codes: Iterable<string>, courses: Map<string, CourseDefinition>) => [...codes].reduce((n, c) => n + (courses.get(c)?.credits ?? 0), 0);
+export const creditsOf = (codes: Iterable<string>, courses: Map<string, CourseDefinition>) => {
+  let total = 0;
+  for (const c of codes) total += courses.get(c)?.credits ?? 0;
+  return total;
+};
 export function matchesFilter(code: string, f: CourseFilter): boolean {
   const level = Number(code.slice(3));
   return (!f.prefixes?.length || f.prefixes.some(p => code.startsWith(p))) &&
     (f.minLevel === undefined || level >= f.minLevel) && (f.maxLevel === undefined || level <= f.maxLevel) && !f.exclude?.includes(code);
 }
+type CourseIndex = { size: number; active: CourseDefinition[]; byPrefix3: Map<string, CourseDefinition[]> };
+const courseIndexes = new WeakMap<Map<string, CourseDefinition>, CourseIndex>();
+function courseIndexFor(courses: Map<string, CourseDefinition>): CourseIndex {
+  const cached = courseIndexes.get(courses);
+  if (cached && cached.size === courses.size) return cached;
+  const active: CourseDefinition[] = [];
+  const byPrefix3 = new Map<string, CourseDefinition[]>();
+  for (const course of courses.values()) {
+    if (course.catalogueOnly) continue;
+    active.push(course);
+    const p3 = course.code.slice(0, 3);
+    let bucket = byPrefix3.get(p3);
+    if (!bucket) { bucket = []; byPrefix3.set(p3, bucket); }
+    bucket.push(course);
+  }
+  const index = { size: courses.size, active, byPrefix3 };
+  courseIndexes.set(courses, index);
+  return index;
+}
 export function allowedCodes(r: Requirement, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>): string[] {
-  const codes = r.codes ?? [...courses.keys()].filter(c => !courses.get(c)?.catalogueOnly && (!r.filter || matchesFilter(c, r.filter)));
+  const filter = r.filter;
+  const creditFilter = filter?.credits;
   // Explicit handbook lists establish degree eligibility, including courses passed
   // before the current offering archive. Scheduling checks availability separately.
-  return [...new Set(codes)].filter(c => courses.has(c) && (!r.filter || matchesFilter(c, r.filter)) && (!r.filter?.credits || r.filter.credits.includes(courses.get(c)!.credits)) && (!!r.codes || !regionalCodes || regionalCodes.has(c)));
+  if (r.codes) {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const c of r.codes) {
+      if (seen.has(c)) continue;
+      seen.add(c);
+      const course = courses.get(c);
+      if (!course) continue;
+      if (filter && !matchesFilter(c, filter)) continue;
+      if (creditFilter && !creditFilter.includes(course.credits)) continue;
+      out.push(c);
+    }
+    return out;
+  }
+  const index = courseIndexFor(courses);
+  const out: string[] = [];
+  if (filter?.prefixes?.length && filter.prefixes.every(p => p.length >= 3)) {
+    const seenPrefixes = new Set<string>();
+    for (const p of filter.prefixes) {
+      const p3 = p.slice(0, 3);
+      if (seenPrefixes.has(p3)) continue;
+      seenPrefixes.add(p3);
+      const bucket = index.byPrefix3.get(p3);
+      if (!bucket) continue;
+      for (const course of bucket) {
+        const c = course.code;
+        if (regionalCodes && !regionalCodes.has(c)) continue;
+        if (!matchesFilter(c, filter)) continue;
+        if (creditFilter && !creditFilter.includes(course.credits)) continue;
+        out.push(c);
+      }
+    }
+    return out;
+  }
+  for (const course of index.active) {
+    const c = course.code;
+    if (regionalCodes && !regionalCodes.has(c)) continue;
+    if (filter && !matchesFilter(c, filter)) continue;
+    if (creditFilter && !creditFilter.includes(course.credits)) continue;
+    out.push(c);
+  }
+  return out;
 }
 const fixedCodes = (rs: Requirement[], selections: Choices): string[] => rs.flatMap(r => r.kind === 'required' ? r.codes ?? [] : r.kind === 'all' ? fixedCodes(r.children ?? [], selections) : r.kind === 'select' ? fixedCodes(r.options?.find(o => o.id === selections[r.id])?.requirements ?? [], selections) : []);
 const sum = (rs: Requirement[]) => rs.reduce((n, r) => n + r.credits, 0);
@@ -136,44 +201,78 @@ export function resolveRequirements(programme: CurriculumProgram, track: Curricu
   return out;
 }
 export type RequirementProgress = { id: string; name_th: string; name_en: string; category: string; required: number; earned: number; allocatedCredits: number; exemptCredits?: number; codes: string[]; missingCodes: string[]; complete: boolean; remainingCourses: number; allowed: string[] };
-type AllocationMetadata = { courses: Map<string, CourseDefinition>; regionalCodes?: Set<string>; eligibility: Map<string,string[]>; ordered: Requirement[]; scarcity: Map<string,number> };
+type AllocationMetadata = {
+  courses: Map<string, CourseDefinition>;
+  regionalCodes?: Set<string>;
+  eligibility: Map<string, string[]>;
+  sortedEligibility: Map<string, string[]>;
+  eligibilityRank: Map<string, Map<string, number>>;
+  ordered: Requirement[];
+  scarcity: Map<string, number>;
+};
 // A plan reuses the same immutable requirements/catalogue for every tentative course.
 // Only catalogue-derived metadata is cached; passed courses and allocations are always recomputed.
-const allocationMetadata = new WeakMap<Resolved,AllocationMetadata>();
-function metadataFor(resolved: Resolved, courses: Map<string,CourseDefinition>, regionalCodes?: Set<string>): AllocationMetadata {
-  const cached=allocationMetadata.get(resolved);
-  if(cached?.courses===courses&&cached.regionalCodes===regionalCodes)return cached;
-  const eligibility=new Map(resolved.leaves.map(r=>[r.id,allowedCodes(r,courses,regionalCodes)]));
-  const rank=(r:Requirement)=>r.kind==='required'?0:r.category==='FREE'?3:r.category==='MINOR'?1:2;
-  const ordered=[...resolved.leaves].sort((a,b)=>rank(a)-rank(b)||eligibility.get(a.id)!.length-eligibility.get(b.id)!.length);
-  const scarcity=new Map<string,number>();
-  for(const codes of eligibility.values())for(const code of codes)scarcity.set(code,(scarcity.get(code)??0)+1);
-  const result={courses,regionalCodes,eligibility,ordered,scarcity};allocationMetadata.set(resolved,result);return result;
+const allocationMetadata = new WeakMap<Resolved, AllocationMetadata>();
+function metadataFor(resolved: Resolved, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>): AllocationMetadata {
+  const cached = allocationMetadata.get(resolved);
+  if (cached?.courses === courses && cached.regionalCodes === regionalCodes) return cached;
+  const eligibility = new Map(resolved.leaves.map(r => [r.id, allowedCodes(r, courses, regionalCodes)]));
+  const rank = (r: Requirement) => r.kind === 'required' ? 0 : r.category === 'FREE' ? 3 : r.category === 'MINOR' ? 1 : 2;
+  const ordered = [...resolved.leaves].sort((a, b) => rank(a) - rank(b) || eligibility.get(a.id)!.length - eligibility.get(b.id)!.length);
+  const scarcity = new Map<string, number>();
+  for (const codes of eligibility.values()) for (const code of codes) scarcity.set(code, (scarcity.get(code) ?? 0) + 1);
+  const sortedEligibility = new Map<string, string[]>();
+  const eligibilityRank = new Map<string, Map<string, number>>();
+  for (const r of ordered) {
+    const codes = eligibility.get(r.id)!;
+    const sorted = [...codes].sort((a, b) => (scarcity.get(a) ?? 0) - (scarcity.get(b) ?? 0) || courses.get(b)!.credits - courses.get(a)!.credits || a.localeCompare(b));
+    sortedEligibility.set(r.id, sorted);
+    const rankMap = new Map<string, number>();
+    for (let idx = 0; idx < sorted.length; idx++) rankMap.set(sorted[idx], idx);
+    eligibilityRank.set(r.id, rankMap);
+  }
+  const result = { courses, regionalCodes, eligibility, sortedEligibility, eligibilityRank, ordered, scarcity };
+  allocationMetadata.set(resolved, result);
+  return result;
 }
 
 /** Each passed course is consumed once. Compulsory and narrow pools take priority over free electives. Category-level credit exemptions apply to remaining unfilled credits in that category without fabricating prerequisite course passes. */
 export function allocate(resolved: Resolved, done: Set<string>, courses: Map<string, CourseDefinition>, regionalCodes?: Set<string>, exemptions?: Record<string, number>): { groups: RequirementProgress[]; used: Set<string>; unallocated: string[]; complete: boolean; credits: number; remaining: number } {
-  const {eligibility,ordered,scarcity}=metadataFor(resolved,courses,regionalCodes);
+  const { eligibility, sortedEligibility, eligibilityRank, ordered } = metadataFor(resolved, courses, regionalCodes);
   const assignments: string[][] = ordered.map(() => []);
+  const assignedCreditTotals = new Array<number>(ordered.length).fill(0);
   const owner = new Map<string, number>();
   const credit = (code: string) => courses.get(code)!.credits;
-  const available=ordered.map(r=>eligibility.get(r.id)!.filter(c=>done.has(c)).sort((a,b)=>(scarcity.get(a)??0)-(scarcity.get(b)??0)||credit(b)-credit(a)||a.localeCompare(b)));
-  const assignedCredits = (i: number) => creditsOf(assignments[i], courses);
+  const available = ordered.map(r => {
+    if (done.size === 0) return [];
+    const sorted = sortedEligibility.get(r.id)!;
+    if (sorted.length <= done.size * 4) return sorted.filter(c => done.has(c));
+    const rankMap = eligibilityRank.get(r.id)!;
+    const matched: string[] = [];
+    for (const c of done) if (rankMap.has(c)) matched.push(c);
+    matched.sort((a, b) => rankMap.get(a)! - rankMap.get(b)!);
+    return matched;
+  });
+  const assignedCredits = (i: number) => assignedCreditTotals[i];
   const full = (i: number) => ordered[i].kind === 'required'
     ? (ordered[i].codes ?? []).every(c => assignments[i].includes(c))
-    : assignedCredits(i) >= ordered[i].credits && assignments[i].length >= (ordered[i].minCourses ?? 0);
+    : assignedCreditTotals[i] >= ordered[i].credits && assignments[i].length >= (ordered[i].minCourses ?? 0);
   const fits = (i: number, code: string) => (ordered[i].maxCourses === undefined || assignments[i].length < ordered[i].maxCourses!) &&
-    (ordered[i].maxCredits === undefined || assignedCredits(i) + credit(code) <= ordered[i].maxCredits!);
-  const candidatesFor = (i: number) => [...available[i].filter(c=>!owner.has(c)),...available[i].filter(c=>owner.has(c))];
-  const add = (i: number, code: string) => { assignments[i].push(code); owner.set(code,i); };
-  const remove = (i: number, code: string) => { assignments[i] = assignments[i].filter(c => c !== code); owner.delete(code); };
+    (ordered[i].maxCredits === undefined || assignedCreditTotals[i] + credit(code) <= ordered[i].maxCredits!);
+  const candidatesFor = (i: number) => [...available[i].filter(c => !owner.has(c)), ...available[i].filter(c => owner.has(c))];
+  const add = (i: number, code: string) => { assignments[i].push(code); assignedCreditTotals[i] += credit(code); owner.set(code, i); };
+  const remove = (i: number, code: string) => {
+    const idx = assignments[i].indexOf(code);
+    if (idx !== -1) { assignments[i].splice(idx, 1); assignedCreditTotals[i] -= credit(code); }
+    owner.delete(code);
+  };
   // Reserve compulsory courses first; all later repairs move only elective allocations.
-  for (let i=0;i<ordered.length;i++) {
-    for (const code of candidatesFor(i)) {
+  for (let i = 0; i < ordered.length; i++) {
+    for (const code of available[i]) {
       if (owner.has(code)) continue;
       if (ordered[i].kind !== 'required' && full(i)) break;
-      if (!fits(i,code)) continue;
-      add(i,code);
+      if (!fits(i, code)) continue;
+      add(i, code);
     }
   }
   // Whole-course augmenting paths recover valid allocations missed by a greedy pass.
@@ -181,7 +280,12 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
   let repairBudget = 20000;
   const restore = (snapshot: string[][]) => {
     owner.clear();
-    snapshot.forEach((codes,i) => { assignments[i] = [...codes]; codes.forEach(c => owner.set(c,i)); });
+    snapshot.forEach((codes, i) => {
+      assignments[i] = [...codes];
+      let sumCr = 0;
+      for (const c of codes) { owner.set(c, i); sumCr += credit(c); }
+      assignedCreditTotals[i] = sumCr;
+    });
   };
   const repair = (i: number, targetCredits: number, targetCount: number, protectedGroups: Set<number>, seen: Set<string>): boolean => {
     if (assignedCredits(i) >= targetCredits && assignments[i].length >= targetCount) return true;

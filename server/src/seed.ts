@@ -11,6 +11,7 @@
 import { openDb, type DB } from "./db.js";
 import { env } from "./env.js";
 import { rebuildTermSchedule } from "./termSchedule.js";
+import { clearCurriculumCache } from "./curriculum/service.js";
 
 type Category = "GE" | "CORE" | "MAJOR_REQ" | "MAJOR_ELEC" | "FREE";
 
@@ -276,6 +277,7 @@ export function seedDatabase(db: DB, { reset = true }: { reset?: boolean } = {})
   // (term_offerings, migration 032). Rebuilt here because the seed has just
   // added courses the migration could not see on a brand-new database.
   rebuildTermSchedule(db, "2/69");
+  clearCurriculumCache(db);
 }
 
 function summarize(db: DB) {

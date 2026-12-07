@@ -30,11 +30,18 @@ export function createStagePolicy(input:{entryYear?:number|null;track:Curriculum
   };
   input.track.requirements.forEach(collect);
   const remember=(code:string,year:number)=>years.set(code,Math.min(years.get(code)??Infinity,year));
-  for(const entry of input.track.plan){
-    if(entry.code)remember(entry.code,entry.year);
-    if(entry.requirementId){
-      const ids=descendants.get(entry.requirementId)??new Set([entry.requirementId]);
-      for(const leaf of resolved.leaves.filter(leaf=>leaf.category!=='FREE'&&leaf.category!=='GE'&&[...ids].some(id=>leaf.id===id||leaf.id.startsWith(id+'/'))))for(const code of allowedCodes(leaf,courses))remember(code,entry.year);
+  const allowedCache = new Map<string, string[]>();
+  const nonFreeLeaves = resolved.leaves.filter(leaf => leaf.category !== 'FREE' && leaf.category !== 'GE');
+  for (const entry of input.track.plan) {
+    if (entry.code) remember(entry.code, entry.year);
+    if (entry.requirementId) {
+      const ids = [...(descendants.get(entry.requirementId) ?? [entry.requirementId])];
+      for (const leaf of nonFreeLeaves) {
+        if (!ids.some(id => leaf.id === id || leaf.id.startsWith(id + '/'))) continue;
+        let codes = allowedCache.get(leaf.id);
+        if (!codes) { codes = allowedCodes(leaf, courses); allowedCache.set(leaf.id, codes); }
+        for (const code of codes) remember(code, entry.year);
+      }
     }
   }
   const applicable=resolved.rules.filter(rule=>ruleAppliesToRequirements(rule,resolved));
