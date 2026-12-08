@@ -6,11 +6,13 @@ import express from "express";
 import { openDb, type DB } from "../src/db.js";
 import { findOrCreateUser } from "../src/auth.js";
 import {
+  createLineEventBus,
   createLineWebhookRouter,
   createOwnerLineRouter,
   DEFAULT_AUTO_ACK_TEXT,
   DEFAULT_THANK_YOU_REPLY_TEXT,
   DEFAULT_THANK_YOU_REPLY_TEXT_EN,
+  deriveLineEventsToken,
   isThankYouMessage,
   isTrivialAckMessage,
   purgeExpiredLineMessages,
@@ -64,6 +66,7 @@ beforeAll(async () => {
   studentId = findOrCreateUser(db, { email: STUDENT_EMAIL });
 
   const app = express();
+  const eventBus = createLineEventBus();
   const cfg = {
     channelSecret: SECRET,
     channelAccessToken: TOKEN,
@@ -71,6 +74,8 @@ beforeAll(async () => {
     autoAck: false,
     fetcher: mockFetch,
     now: () => fakeNow,
+    eventBus,
+    eventDebounceMs: 40,
   };
   app.use("/api/line", createLineWebhookRouter(db, cfg));
   app.use("/api/line-auto", createLineWebhookRouter(db, { ...cfg, autoAck: true }));
@@ -492,5 +497,140 @@ describe("LINE OA support webhook and owner triage API", () => {
     const reopened = (await (await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/messages`, { headers: { "x-test-user": ownerId } })).json()) as any;
     expect(reopened.conversation.status).toBe("open");
     expect(reopened.conversation.unreadCount).toBe(1);
+  });
+
+  it("streams debounced SSE events on loopback + owner routes and blocks proxied or unauthenticated requests", async () => {
+    const eventsToken = deriveLineEventsToken(SECRET);
+
+    // Proxied request (e.g. via Cloudflare Tunnel) is always rejected with 404
+    const proxied = await fetch(`${base}/api/line/events`, {
+      headers: {
+        authorization: `Bearer ${eventsToken}`,
+        "cf-connecting-ip": "203.0.113.5",
+      },
+    });
+    expect(proxied.status).toBe(404);
+
+    // Missing or invalid bearer token -> 401
+    const unauth = await fetch(`${base}/api/line/events`);
+    expect(unauth.status).toBe(401);
+    const badTok = await fetch(`${base}/api/line/events`, {
+      headers: { authorization: `Bearer ${"0".repeat(64)}` },
+    });
+    expect(badTok.status).toBe(401);
+
+    // Non-owner on /api/owner-line/events -> 403
+    const nonOwner = await fetch(`${base}/api/owner-line/events`, {
+      headers: { "x-test-user": studentId },
+    });
+    expect(nonOwner.status).toBe(403);
+
+    // Connect both loopback SSE and owner SSE
+    const ac1 = new AbortController();
+    const ac2 = new AbortController();
+    const sse1 = await fetch(`${base}/api/line/events`, {
+      headers: { authorization: `Bearer ${eventsToken}` },
+      signal: ac1.signal,
+    });
+    const sse2 = await fetch(`${base}/api/owner-line/events`, {
+      headers: { "x-test-user": ownerId },
+      signal: ac2.signal,
+    });
+    expect(sse1.status).toBe(200);
+    expect(sse2.status).toBe(200);
+
+    const readEvents = (res: Response) => {
+      const received: Array<{ event: string; data: any }> = [];
+      const reader = res.body!.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      const pump = (async () => {
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            while (buf.includes("\n\n")) {
+              const idx = buf.indexOf("\n\n");
+              const chunk = buf.slice(0, idx);
+              buf = buf.slice(idx + 2);
+              let ev = "message";
+              let dataLine = "";
+              for (const line of chunk.split("\n")) {
+                if (line.startsWith("event:")) ev = line.slice(6).trim();
+                else if (line.startsWith("data:")) dataLine += line.slice(5).trim();
+              }
+              if (dataLine) received.push({ event: ev, data: JSON.parse(dataLine) });
+            }
+          }
+        } catch {
+          // Aborted at end of test
+        }
+      })();
+      return { received, pump };
+    };
+
+    const s1 = readEvents(sse1);
+    const s2 = readEvents(sse2);
+    await new Promise((r) => setTimeout(r, 30));
+
+    // Initial snapshot arrives immediately on connect
+    expect(s1.received[0]?.event).toBe("snapshot");
+    expect(s2.received[0]?.event).toBe("snapshot");
+
+    // Two rapid messages from the same student coalesce into ONE debounced inbound event
+    const sendAuto = (id: string, text: string) => {
+      const body = JSON.stringify({
+        events: [
+          {
+            type: "message",
+            replyToken: `TOK_${id}`,
+            timestamp: fakeNow,
+            source: { type: "user", userId: "U_SSE_USER" },
+            message: { id, type: "text", text },
+          },
+        ],
+      });
+      return fetch(`${base}/api/line-auto/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-line-signature": sign(body) },
+        body,
+      });
+    };
+
+    await sendAuto("SSE_MSG_1", "พี่คะ");
+    await new Promise((r) => setTimeout(r, 15));
+    await sendAuto("SSE_MSG_2", "เข้าหน้ารายวิชาไม่ได้ค่ะ");
+    await new Promise((r) => setTimeout(r, 90));
+
+    const inbound1 = s1.received.filter((e) => e.event === "inbound" && e.data.sourceId === "U_SSE_USER");
+    const inbound2 = s2.received.filter((e) => e.event === "inbound" && e.data.sourceId === "U_SSE_USER");
+    expect(inbound1).toHaveLength(1);
+    expect(inbound2).toHaveLength(1);
+    expect(inbound1[0].data.unreadCount).toBe(2);
+
+    // Pure thank-you on a brand-new user (closed automatically) must NOT fire an inbound event
+    const thxBody = JSON.stringify({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_SSE_THX",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_SSE_THANKS" },
+          message: { id: "SSE_THX_1", type: "text", text: "ขอบคุณมากๆ ค่ะ" },
+        },
+      ],
+    });
+    await fetch(`${base}/api/line-auto/webhook`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-line-signature": sign(thxBody) },
+      body: thxBody,
+    });
+    await new Promise((r) => setTimeout(r, 80));
+    expect(s1.received.filter((e) => e.event === "inbound" && e.data.sourceId === "U_SSE_THANKS")).toHaveLength(0);
+
+    ac1.abort();
+    ac2.abort();
+    await Promise.all([s1.pump, s2.pump]);
   });
 });

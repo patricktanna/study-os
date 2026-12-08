@@ -17,6 +17,7 @@
  * - Messages older than 30 days are automatically purged.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { EventEmitter } from "node:events";
 import express, { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
@@ -27,6 +28,31 @@ const PROFILE_REFRESH_MS = 24 * 60 * 60 * 1000;
 const PURGE_INTERVAL_MS = 60 * 60 * 1000;
 const AUTO_ACK_COOLDOWN_MS = 15 * 60 * 1000;
 const AUTO_ACK_INFLIGHT_LOCK_MS = 60 * 1000;
+const DEFAULT_EVENT_DEBOUNCE_MS = 10_000;
+const SSE_HEARTBEAT_MS = 25_000;
+
+export type LineInboundEvent = {
+  type: "inbound";
+  sourceId: string;
+  sourceType: "user" | "group" | "room";
+  unreadCount: number;
+  lastMessageAt: string;
+  at: string;
+};
+
+const defaultLineEventBus = new EventEmitter();
+defaultLineEventBus.setMaxListeners(50);
+
+export function createLineEventBus(): EventEmitter {
+  const bus = new EventEmitter();
+  bus.setMaxListeners(50);
+  return bus;
+}
+
+/** Deterministic bearer token derived from LINE_CHANNEL_SECRET for strictly loopback-only SSE listeners. */
+export function deriveLineEventsToken(channelSecret: string): string {
+  return createHmac("sha256", channelSecret).update("termtrail:line-events:v1").digest("hex");
+}
 
 export const DEFAULT_AUTO_ACK_TEXT =
   "รับข้อความแล้วนะคะ ☺️ น้องเทอมกำลังดูรายละเอียดให้อยู่ รอสักครู่ประมาณ 3–5 นาทีจะรีบมาตอบให้ค่ะ 💖 (ถ้ามีภาพหน้าจอส่งเพิ่มเติมมาได้เลยนะคะ)";
@@ -46,6 +72,8 @@ export type LineSupportConfig = {
   thankYouReplyText?: string;
   fetcher?: typeof fetch;
   now?: () => number;
+  eventBus?: EventEmitter;
+  eventDebounceMs?: number;
 };
 
 type LineWebhookEvent = {
@@ -357,16 +385,152 @@ async function refreshProfileIfStale(
   }
 }
 
+function getEventDebounceMs(cfg: LineSupportConfig): number {
+  if (cfg.eventDebounceMs !== undefined) return Math.max(0, cfg.eventDebounceMs);
+  const raw = Number(process.env.LINE_EVENT_DEBOUNCE_MS ?? DEFAULT_EVENT_DEBOUNCE_MS);
+  return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_EVENT_DEBOUNCE_MS;
+}
+
+function isStrictLoopbackRequest(req: Request): boolean {
+  // Any proxy header means the request came via Cloudflare Tunnel / reverse proxy, never direct loopback.
+  if (
+    req.get("cf-connecting-ip") ||
+    req.get("x-forwarded-for") ||
+    req.get("x-forwarded-host") ||
+    req.get("x-forwarded-proto")
+  ) {
+    return false;
+  }
+  const addr = req.socket.remoteAddress ?? "";
+  return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
+}
+
+function verifyBearerToken(authHeader: string | undefined, expectedToken: string): boolean {
+  if (!authHeader || !expectedToken) return false;
+  const m = /^Bearer\s+([0-9a-f]{64})$/i.exec(authHeader.trim());
+  if (!m) return false;
+  const expected = Buffer.from(expectedToken.toLowerCase(), "utf8");
+  const provided = Buffer.from(m[1].toLowerCase(), "utf8");
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
+}
+
+function serveLineEventsSse(
+  db: DB,
+  bus: EventEmitter,
+  nowFn: () => number,
+  req: Request,
+  res: Response,
+): void {
+  res.status(200);
+  res.set({
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-store, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  res.flushHeaders?.();
+
+  const openRows = db
+    .prepare(
+      `SELECT source_id
+       FROM line_support_contacts
+       WHERE status = 'open' OR unread_count > 0
+       ORDER BY last_message_at DESC
+       LIMIT 30`,
+    )
+    .all() as Array<{ source_id: string }>;
+  const snapshot = {
+    type: "snapshot",
+    openCount: openRows.length,
+    sourceIds: openRows.map((r) => r.source_id),
+    at: new Date(nowFn()).toISOString(),
+  };
+  res.write(`event: snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`);
+
+  const onInbound = (ev: LineInboundEvent) => {
+    if (!res.writableEnded) {
+      res.write(`event: inbound\ndata: ${JSON.stringify(ev)}\n\n`);
+    }
+  };
+  bus.on("inbound", onInbound);
+
+  const heartbeat = setInterval(() => {
+    if (!res.writableEnded) {
+      res.write(": ping\n\n");
+    }
+  }, SSE_HEARTBEAT_MS);
+  heartbeat.unref?.();
+
+  const cleanup = () => {
+    bus.off("inbound", onInbound);
+    clearInterval(heartbeat);
+  };
+  req.on("close", cleanup);
+  res.on("close", cleanup);
+}
+
 /**
  * Public webhook router mounted BEFORE `express.json()` so HMAC-SHA256 runs on the exact raw body.
  * Endpoint: `POST /api/line/webhook`
+ * Loopback-only event stream: `GET /api/line/events` (rejects proxied requests; Bearer HMAC token).
  */
 export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Router {
   const router = Router();
   const fetcher = cfg.fetcher ?? fetch;
   const nowFn = cfg.now ?? (() => Date.now());
+  const bus = cfg.eventBus ?? defaultLineEventBus;
+  const debounceMs = getEventDebounceMs(cfg);
   let lastPurgeMs = 0;
   const pendingAutoAck = new Map<string, number>();
+  const pendingInboundNotify = new Map<string, ReturnType<typeof setTimeout>>();
+
+  const scheduleInboundNotify = (sourceId: string) => {
+    const prev = pendingInboundNotify.get(sourceId);
+    if (prev) clearTimeout(prev);
+    const emitNow = () => {
+      pendingInboundNotify.delete(sourceId);
+      try {
+        const row = db
+          .prepare(
+            `SELECT source_id, source_type, status, unread_count, last_message_at
+             FROM line_support_contacts
+             WHERE source_id = ?`,
+          )
+          .get(sourceId) as
+          | { source_id: string; source_type: "user" | "group" | "room"; status: string; unread_count: number; last_message_at: string }
+          | undefined;
+        if (!row || (row.status !== "open" && row.unread_count <= 0)) return;
+        const payload: LineInboundEvent = {
+          type: "inbound",
+          sourceId: row.source_id,
+          sourceType: row.source_type,
+          unreadCount: row.unread_count,
+          lastMessageAt: row.last_message_at,
+          at: new Date(nowFn()).toISOString(),
+        };
+        bus.emit("inbound", payload);
+      } catch {
+        // DB may be closed during shutdown/tests; ignore best-effort event emission.
+      }
+    };
+    const timer = setTimeout(emitNow, debounceMs);
+    timer.unref?.();
+    pendingInboundNotify.set(sourceId, timer);
+  };
+
+  router.get("/events", (req: Request, res: Response) => {
+    if (!isStrictLoopbackRequest(req)) {
+      return res.status(404).json({ error: "Not found" });
+    }
+    const secret = getSecret(cfg);
+    if (!secret) {
+      return res.status(503).json({ error: "LINE webhook not configured", code: "LINE_NOT_CONFIGURED" });
+    }
+    if (!verifyBearerToken(req.get("authorization"), deriveLineEventsToken(secret))) {
+      return res.status(401).json({ error: "Invalid LINE events token", code: "BAD_LINE_EVENTS_TOKEN" });
+    }
+    serveLineEventsSse(db, bus, nowFn, req, res);
+  });
 
   router.post("/webhook", express.raw({ type: "application/json", limit: "2mb" }), (req: Request, res: Response) => {
     const secret = getSecret(cfg);
@@ -393,6 +557,7 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
     let stored = 0;
     const toEnrich = new Map<string, "user" | "group" | "room">();
     const toAutoReply = new Map<string, { replyToken: string; replyAtMs: number; messageType: "auto_ack" | "auto_welcome"; text: string }>();
+    const toNotifyInbound = new Set<string>();
 
     const existingContactStmt = db.prepare(
       `SELECT status FROM line_support_contacts WHERE source_id = ?`,
@@ -456,6 +621,9 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
         const r = insertMessage.run(src.sourceId, src.lineUserId, src.sourceId, msgId, summary.type, summary.text, summary.meta, atIso);
         if (r.changes > 0) {
           stored++;
+          if (!handleThankYouClosed) {
+            toNotifyInbound.add(src.sourceId);
+          }
           if (autoAckOn && src.sourceType === "user" && replyToken) {
             const inflightAt = pendingAutoAck.get(src.sourceId);
             const inflightActive = inflightAt !== undefined && nowMs - inflightAt < AUTO_ACK_INFLIGHT_LOCK_MS;
@@ -511,6 +679,11 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
       }
     }
 
+    // Debounced real-time notification for SSE listeners (batches multi-bubble messages + screenshots).
+    for (const sourceId of toNotifyInbound) {
+      scheduleInboundNotify(sourceId);
+    }
+
     return res.status(200).json({ ok: true, received: events.length, stored });
   });
 
@@ -524,6 +697,7 @@ export function createOwnerLineRouter(db: DB, cfg: LineSupportConfig = {}): Rout
   const router = Router();
   const fetcher = cfg.fetcher ?? fetch;
   const nowFn = cfg.now ?? (() => Date.now());
+  const bus = cfg.eventBus ?? defaultLineEventBus;
 
   const requireOwner = (req: Request, res: Response): boolean => {
     const owners = ownerSet(cfg.ownerEmails);
@@ -540,6 +714,11 @@ export function createOwnerLineRouter(db: DB, cfg: LineSupportConfig = {}): Rout
     }
     return true;
   };
+
+  router.get("/events", (req, res) => {
+    if (!requireOwner(req, res)) return;
+    serveLineEventsSse(db, bus, nowFn, req, res);
+  });
 
   router.get("/status", (req, res) => {
     if (!requireOwner(req, res)) return;
