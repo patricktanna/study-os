@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { LanguageProvider, LanguageToggle, useT } from "./i18n.tsx";
 import { getJSON, postJSON, reloadIfOtherPolicy, NOTICE_REQUIRED, SIGNED_OUT } from "./api.ts";
 import { setDraftOwner } from "./noteDraft.ts";
@@ -121,7 +121,10 @@ function usePullToRefresh(onRefresh: () => void) {
   return { pull, refreshing };
 }
 
-function Shell({ canViewStats = false }: { canViewStats?: boolean }) {
+const StatsOwnerContext = createContext(false);
+
+function Shell() {
+  const canViewStats = useContext(StatsOwnerContext);
   const { t, lang } = useT();
   const [tab, setTab] = useState<Tab>(() => readLectureLink() ? "library" : "today");
   // The library reads the same target on its first render, before this effect consumes the link.
@@ -676,7 +679,9 @@ function AuthGate() {
       <SubscriptionProvider>
         {/* Her answer to the AI notice, per account (another account gets its own; aiConsent.ts). */}
         <AiConsentProvider key={user.id}>
-          <Shell canViewStats={!!user.can_view_stats} />
+          <StatsOwnerContext.Provider value={!!user.can_view_stats}>
+            <Shell />
+          </StatsOwnerContext.Provider>
         </AiConsentProvider>
       </SubscriptionProvider>
       {noticeDue(user) && <PrivacyNotice layer user={user} seen={user.notice_seen} onDone={refreshUser} />}
