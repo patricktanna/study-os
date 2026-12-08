@@ -373,7 +373,12 @@ export default function Trail() {
             </select>
           </label>
           <div>
-            <span className="block text-xs font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{t("trail.summers")}</span>
+            <span className="flex items-center justify-between gap-1.5 text-xs font-medium mb-1" style={{ color: "var(--text-secondary)" }}>
+              <span>{t("trail.summers")}</span>
+              <InfoTip label={t("trail.summersInfoAria")}>
+                {t("trail.summersInfoBody", { regular: data.limits.summer, grad: data.limits.graduatingSummer ?? 18 })}
+              </InfoTip>
+            </span>
             <button
               role="switch"
               aria-checked={goal.summers}
