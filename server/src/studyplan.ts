@@ -646,8 +646,12 @@ export function createStudyPlanRouter(db: DB): Router {
     const userId = req.user!.id;
     const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start, lecture_minutes, max_lectures_per_day } = req.body;
     const update: Partial<PlanSettings> = {};
-    if (weekday_hours != null && weekday_hours >= 0.5 && weekday_hours <= 12) update.weekday_hours = weekday_hours;
-    if (weekend_hours != null && weekend_hours >= 0.5 && weekend_hours <= 16) update.weekend_hours = weekend_hours;
+    if (weekday_hours != null && Number.isFinite(Number(weekday_hours)) && Number(weekday_hours) >= 0 && Number(weekday_hours) <= 12) {
+      update.weekday_hours = Number(weekday_hours);
+    }
+    if (weekend_hours != null && Number.isFinite(Number(weekend_hours)) && Number(weekend_hours) >= 0 && Number(weekend_hours) <= 16) {
+      update.weekend_hours = Number(weekend_hours);
+    }
     if (reading_speed != null && reading_speed >= 1 && reading_speed <= 100) update.reading_speed = reading_speed;
     if (Array.isArray(blocked_dates)) update.blocked_dates = [...new Set(blocked_dates.filter((d: unknown): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(0, 366);
     if (workday_hours != null && workday_hours >= 0 && workday_hours <= 12) update.workday_hours = workday_hours;

@@ -337,4 +337,30 @@ describe("review fixes (Phase 73)", () => {
     expect((await call(u, "PUT", "/studyplan/courses/MKT2101/chapters", { count: 0 })).status).toBe(200);
     expect((await call(u, "GET", "/studyplan/courses")).body.courses[0].chapters).toEqual([]);
   });
+
+  it("honours 0 hours on weekends (or weekdays) and skips scheduling tasks on those days", async () => {
+    const u = student("zero-weekend@example.com", "bus-mkt", ["MKT2101", "RAM1111"]);
+    chapters(u, "MKT2101", 4, 15);
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "MKT2101", lecture_count: 6 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "RAM1111", lecture_count: 6 });
+    const put = await call(u, "PUT", "/studyplan/settings", {
+      weekday_hours: 6, weekend_hours: 0, lecture_minutes: 100, max_lectures_per_day: 2,
+    });
+    expect(put.status).toBe(200);
+    expect(put.body.weekend_hours).toBe(0);
+
+    await call(u, "POST", "/studyplan/generate");
+    const plan = await tasksOf(u);
+    expect(plan.tasks.length).toBeGreaterThan(0);
+    const weekendTasks = plan.tasks.filter((t: { date: string }) => {
+      const day = new Date(`${t.date}T12:00:00Z`).getUTCDay();
+      return day === 0 || day === 6;
+    });
+    expect(weekendTasks).toEqual([]);
+
+    // Also allow 0 weekday hours when studying strictly on weekends.
+    const putWkndOnly = await call(u, "PUT", "/studyplan/settings", { weekday_hours: 0, weekend_hours: 6 });
+    expect(putWkndOnly.status).toBe(200);
+    expect(putWkndOnly.body.weekday_hours).toBe(0);
+  });
 });

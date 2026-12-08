@@ -13,7 +13,7 @@ import {
   type QuizQuestion,
   type ApiError,
 } from "../api.ts";
-import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseMockExams } from "../components/CourseMockExams.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import Icon from "../components/Icon.tsx";
@@ -74,7 +74,10 @@ export default function Mock() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("mock.title")}</h1>
+      <div className="flex items-center gap-2">
+        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("mock.title")}</h1>
+        <InfoTip label={t("mock.infoAria")} align="left">{t("mock.infoBody")}</InfoTip>
+      </div>
 
       {!readingPaper && <div className="flex gap-1 rounded-lg p-1" style={{ backgroundColor: "var(--bg-surface-hover)" }}>
         {(["exam", "history", "settings"] as Tab[]).map((tb) => (

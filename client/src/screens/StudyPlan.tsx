@@ -174,6 +174,10 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const generate = async () => {
     setGenerating(true);
     try {
+      await putJSON("/api/studyplan/settings", {
+        weekday_hours: Number.isFinite(settings.weekday_hours) ? Math.min(12, Math.max(0, settings.weekday_hours)) : 2,
+        weekend_hours: Number.isFinite(settings.weekend_hours) ? Math.min(16, Math.max(0, settings.weekend_hours)) : 5,
+      });
       for (const c of courses) {
         const raw = lectureDrafts[c.course_code];
         if (raw === undefined) continue;
@@ -210,7 +214,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
           <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.weekdayHours")}
             <input
-              type="number" step="0.5" min="0.5" max="12"
+              type="number" step="0.5" min="0" max="12"
               value={settings.weekday_hours}
               onChange={(e) => saveField("weekday_hours", Number(e.target.value))}
               className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
@@ -220,7 +224,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
           <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.weekendHours")}
             <input
-              type="number" step="0.5" min="0.5" max="16"
+              type="number" step="0.5" min="0" max="16"
               value={settings.weekend_hours}
               onChange={(e) => saveField("weekend_hours", Number(e.target.value))}
               className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
@@ -276,23 +280,23 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
               ))}
             </select>
           </label>
-          <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+          <label className="text-sm min-w-0" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.weekdayStart")}
             <input
               type="time"
               value={settings.weekday_start ?? "19:00"}
               onChange={(e) => saveField("weekday_start", e.target.value)}
-              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+              className="mt-1 w-full min-w-0 rounded-lg border px-3 py-2 text-sm min-h-11"
               style={inputStyle}
             />
           </label>
-          <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+          <label className="text-sm min-w-0" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.weekendStart")}
             <input
               type="time"
               value={settings.weekend_start ?? "09:00"}
               onChange={(e) => saveField("weekend_start", e.target.value)}
-              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+              className="mt-1 w-full min-w-0 rounded-lg border px-3 py-2 text-sm min-h-11"
               style={inputStyle}
             />
           </label>
