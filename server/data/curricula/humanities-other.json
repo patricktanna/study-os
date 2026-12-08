@@ -23959,6 +23959,3924 @@
             }
           ]
         }
+      ],
+      "cohortVariants": [
+        {
+          "id": "law",
+          "facultyId": "fac-law",
+          "facultyName_th": "นิติศาสตร์",
+          "facultyName_en": "Law",
+          "name_th": "นิติศาสตร์",
+          "name_en": "Law",
+          "degree": "LL.B.",
+          "campus": "central",
+          "totalCredits": 140,
+          "cohort": {
+            "entryFrom": 2564,
+            "entryTo": 2564,
+            "curriculumYear": 2563,
+            "note": "Verified ordinary LL.B. requirements in official 2564 central admission handbook (2563 curriculum, 140 credits). Count only the student's recorded accepted credits, never an automatic waiver."
+          },
+          "sources": [
+            {
+              "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+            }
+          ],
+          "globalRuleOverrides": [
+            {
+              "code": "ENG1001",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  6
+                ],
+                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+              }
+            },
+            {
+              "code": "ENG1002",
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  6
+                ],
+                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+              }
+            }
+          ],
+          "tracks": [
+            {
+              "id": "standard",
+              "name_th": "หลักสูตรนิติศาสตรบัณฑิต",
+              "name_en": "Bachelor of Laws",
+              "requirements": [
+                {
+                  "id": "ge",
+                  "name_th": "วิชาศึกษาทั่วไป",
+                  "name_en": "General education",
+                  "category": "GE",
+                  "credits": 30,
+                  "kind": "all",
+                  "source": {
+                    "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                    "pages": [
+                      5,
+                      6
+                    ],
+                    "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                  },
+                  "children": [
+                    {
+                      "id": "ge-humanities",
+                      "name_th": "กลุ่มวิชามนุษยศาสตร์",
+                      "name_en": "Humanities",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "select",
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                      },
+                      "options": [
+                        {
+                          "id": "hum-with-civ",
+                          "name_th": "มนุษยศาสตร์ทั่วไป 1 วิชา + อารยธรรม 1 วิชา",
+                          "name_en": "1 general humanities + 1 civilization course",
+                          "requirements": [
+                            {
+                              "id": "ge-hum-general",
+                              "name_th": "มนุษยศาสตร์ทั่วไป",
+                              "name_en": "General humanities",
+                              "category": "GE",
+                              "credits": 3,
+                              "kind": "pool",
+                              "codes": [
+                                "PSY1001",
+                                "PHI1000",
+                                "PHI1001",
+                                "PHI1002",
+                                "PHI1003",
+                                "PHI1005",
+                                "PHI1007",
+                                "HIS1201"
+                              ],
+                              "minCourses": 1,
+                              "maxCourses": 1,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            },
+                            {
+                              "id": "ge-hum-civ",
+                              "name_th": "อารยธรรม (เลือกได้ไม่เกิน 1 วิชา)",
+                              "name_en": "Civilization (max 1 course)",
+                              "category": "GE",
+                              "credits": 3,
+                              "kind": "pool",
+                              "codes": [
+                                "HIS1001",
+                                "HIS1002",
+                                "HIS1003"
+                              ],
+                              "minCourses": 1,
+                              "maxCourses": 1,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hum-general-only",
+                          "name_th": "มนุษยศาสตร์ทั่วไป 2 วิชา",
+                          "name_en": "2 general humanities courses",
+                          "requirements": [
+                            {
+                              "id": "ge-hum-general-two",
+                              "name_th": "มนุษยศาสตร์ทั่วไป",
+                              "name_en": "General humanities",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "pool",
+                              "codes": [
+                                "PSY1001",
+                                "PHI1000",
+                                "PHI1001",
+                                "PHI1002",
+                                "PHI1003",
+                                "PHI1005",
+                                "PHI1007",
+                                "HIS1201"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ge-social",
+                      "name_th": "กลุ่มวิชาสังคมศาสตร์",
+                      "name_en": "Social sciences",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                      },
+                      "children": [
+                        {
+                          "id": "ge-social-ram",
+                          "name_th": "ความรู้คู่คุณธรรม",
+                          "name_en": "Knowledge and Morality",
+                          "category": "GE",
+                          "credits": 3,
+                          "kind": "required",
+                          "codes": [
+                            "RAM1000"
+                          ],
+                          "minCourses": 1,
+                          "maxCourses": 1,
+                          "source": {
+                            "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                            "pages": [
+                              5
+                            ],
+                            "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                          }
+                        },
+                        {
+                          "id": "ge-social-elective",
+                          "name_th": "สังคมศาสตร์เลือก",
+                          "name_en": "Social science elective",
+                          "category": "GE",
+                          "credits": 3,
+                          "kind": "pool",
+                          "codes": [
+                            "ECO1003",
+                            "POL1100",
+                            "SOC1003",
+                            "SOC2033",
+                            "SOC4077"
+                          ],
+                          "minCourses": 1,
+                          "maxCourses": 1,
+                          "source": {
+                            "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                            "pages": [
+                              5
+                            ],
+                            "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ge-sci-math",
+                      "name_th": "กลุ่มวิชาวิทยาศาสตร์และคณิตศาสตร์",
+                      "name_en": "Science and mathematics",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "codes": [
+                        "BIO1001",
+                        "BIO2202",
+                        "CMS1004",
+                        "INT1005",
+                        "MTH1003",
+                        "PHY1001",
+                        "SCI1003",
+                        "STA1003"
+                      ],
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                      }
+                    },
+                    {
+                      "id": "ge-thai",
+                      "name_th": "กลุ่มวิชาภาษาไทย",
+                      "name_en": "Thai language",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "required",
+                      "codes": [
+                        "THA1001",
+                        "THA1003"
+                      ],
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                      }
+                    },
+                    {
+                      "id": "ge-foreign-language",
+                      "name_th": "กลุ่มวิชาภาษาต่างประเทศ (1 ภาษา 2 วิชาติดต่อกัน)",
+                      "name_en": "Foreign language (1 language, 2 consecutive courses)",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "select",
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                        "pages": [
+                          5,
+                          6
+                        ],
+                        "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                      },
+                      "options": [
+                        {
+                          "id": "english",
+                          "name_th": "ภาษาอังกฤษ (ENG1001–ENG1002)",
+                          "name_en": "English (ENG1001–ENG1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-english",
+                              "name_th": "ภาษาอังกฤษ (ENG1001–ENG1002)",
+                              "name_en": "English (ENG1001–ENG1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "ENG1001",
+                                "ENG1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "french",
+                          "name_th": "ภาษาฝรั่งเศส (FRE1011–FRE1012)",
+                          "name_en": "French (FRE1011–FRE1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-french",
+                              "name_th": "ภาษาฝรั่งเศส (FRE1011–FRE1012)",
+                              "name_en": "French (FRE1011–FRE1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "FRE1011",
+                                "FRE1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "german",
+                          "name_th": "ภาษาเยอรมัน (GER1011–GER1012)",
+                          "name_en": "German (GER1011–GER1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-german",
+                              "name_th": "ภาษาเยอรมัน (GER1011–GER1012)",
+                              "name_en": "German (GER1011–GER1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "GER1011",
+                                "GER1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "spanish",
+                          "name_th": "ภาษาสเปน (SPN1011–SPN1012)",
+                          "name_en": "Spanish (SPN1011–SPN1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-spanish",
+                              "name_th": "ภาษาสเปน (SPN1011–SPN1012)",
+                              "name_en": "Spanish (SPN1011–SPN1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "SPN1011",
+                                "SPN1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "japanese",
+                          "name_th": "ภาษาญี่ปุ่น (JPN1011–JPN1012)",
+                          "name_en": "Japanese (JPN1011–JPN1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-japanese",
+                              "name_th": "ภาษาญี่ปุ่น (JPN1011–JPN1012)",
+                              "name_en": "Japanese (JPN1011–JPN1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "JPN1011",
+                                "JPN1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "russian",
+                          "name_th": "ภาษารัสเซีย (RUS1011–RUS1012)",
+                          "name_en": "Russian (RUS1011–RUS1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-russian",
+                              "name_th": "ภาษารัสเซีย (RUS1011–RUS1012)",
+                              "name_en": "Russian (RUS1011–RUS1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "RUS1011",
+                                "RUS1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "chinese",
+                          "name_th": "ภาษาจีน (CHI1001–CHI1002)",
+                          "name_en": "Chinese (CHI1001–CHI1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-chinese",
+                              "name_th": "ภาษาจีน (CHI1001–CHI1002)",
+                              "name_en": "Chinese (CHI1001–CHI1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "CHI1001",
+                                "CHI1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "malay",
+                          "name_th": "ภาษามลายู (MAL1001–MAL1002)",
+                          "name_en": "Malay (MAL1001–MAL1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-malay",
+                              "name_th": "ภาษามลายู (MAL1001–MAL1002)",
+                              "name_en": "Malay (MAL1001–MAL1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "MAL1001",
+                                "MAL1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "greek",
+                          "name_th": "ภาษากรีก (GRK1011–GRK1012)",
+                          "name_en": "Greek (GRK1011–GRK1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-greek",
+                              "name_th": "ภาษากรีก (GRK1011–GRK1012)",
+                              "name_en": "Greek (GRK1011–GRK1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "GRK1011",
+                                "GRK1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "khmer",
+                          "name_th": "ภาษาเขมร (KHM1001–KHM1002)",
+                          "name_en": "Khmer (KHM1001–KHM1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-khmer",
+                              "name_th": "ภาษาเขมร (KHM1001–KHM1002)",
+                              "name_en": "Khmer (KHM1001–KHM1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "KHM1001",
+                                "KHM1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "myanmar",
+                          "name_th": "ภาษาเมียนมา (MMR1011–MMR1012)",
+                          "name_en": "Myanmar (MMR1011–MMR1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-myanmar",
+                              "name_th": "ภาษาเมียนมา (MMR1011–MMR1012)",
+                              "name_en": "Myanmar (MMR1011–MMR1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "MMR1011",
+                                "MMR1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "lao",
+                          "name_th": "ภาษาลาว (LAO1001–LAO1002)",
+                          "name_en": "Lao (LAO1001–LAO1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-lao",
+                              "name_th": "ภาษาลาว (LAO1001–LAO1002)",
+                              "name_en": "Lao (LAO1001–LAO1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "LAO1001",
+                                "LAO1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "vietnamese",
+                          "name_th": "ภาษาเวียดนาม (VNM1001–VNM1002)",
+                          "name_en": "Vietnamese (VNM1001–VNM1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-vietnamese",
+                              "name_th": "ภาษาเวียดนาม (VNM1001–VNM1002)",
+                              "name_en": "Vietnamese (VNM1001–VNM1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "VNM1001",
+                                "VNM1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "korean",
+                          "name_th": "ภาษาเกาหลี (KOR1001–KOR1002)",
+                          "name_en": "Korean (KOR1001–KOR1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-korean",
+                              "name_th": "ภาษาเกาหลี (KOR1001–KOR1002)",
+                              "name_en": "Korean (KOR1001–KOR1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "KOR1001",
+                                "KOR1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hindi",
+                          "name_th": "ภาษาฮินดี (HIN1001–HIN1002)",
+                          "name_en": "Hindi (HIN1001–HIN1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-hindi",
+                              "name_th": "ภาษาฮินดี (HIN1001–HIN1002)",
+                              "name_en": "Hindi (HIN1001–HIN1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "HIN1001",
+                                "HIN1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "arabic",
+                          "name_th": "ภาษาอาหรับ (ARA1001–ARA1002)",
+                          "name_en": "Arabic (ARA1001–ARA1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-arabic",
+                              "name_th": "ภาษาอาหรับ (ARA1001–ARA1002)",
+                              "name_en": "Arabic (ARA1001–ARA1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "ARA1001",
+                                "ARA1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "law-required",
+                  "name_th": "วิชาบังคับ",
+                  "name_en": "Required courses",
+                  "category": "MAJOR_REQ",
+                  "credits": 92,
+                  "kind": "required",
+                  "codes": [
+                    "LAW1101",
+                    "LAW1102",
+                    "LAW1103",
+                    "LAW1106",
+                    "LAW2101",
+                    "LAW2102",
+                    "LAW2103",
+                    "LAW2104",
+                    "LAW2105",
+                    "LAW2106",
+                    "LAW2107",
+                    "LAW2108",
+                    "LAW2109",
+                    "LAW2110",
+                    "LAW2111",
+                    "LAW2112",
+                    "LAW2113",
+                    "LAW3101",
+                    "LAW3102",
+                    "LAW3103",
+                    "LAW3104",
+                    "LAW3105",
+                    "LAW3106",
+                    "LAW3107",
+                    "LAW3108",
+                    "LAW3109",
+                    "LAW3110",
+                    "LAW3111",
+                    "LAW3112",
+                    "LAW3117",
+                    "LAW4101",
+                    "LAW4102",
+                    "LAW4103",
+                    "LAW4104",
+                    "LAW4105",
+                    "LAW4106",
+                    "LAW4107",
+                    "LAW4108",
+                    "LAW4109",
+                    "LAW4110"
+                  ],
+                  "source": {
+                    "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                    "pages": [
+                      6,
+                      7,
+                      8
+                    ],
+                    "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                  }
+                },
+                {
+                  "id": "elective-plan",
+                  "name_th": "วิชาเลือกกฎหมายและเลือกเสรี",
+                  "name_en": "Law electives and free electives",
+                  "category": "MAJOR_ELEC",
+                  "credits": 18,
+                  "kind": "all",
+                  "source": {
+                    "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      10
+                    ],
+                    "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                  },
+                  "children": [
+                    {
+                      "id": "law-elective",
+                      "name_th": "วิชาเลือกกฎหมาย",
+                      "name_en": "Law electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 12,
+                      "kind": "pool",
+                      "codes": [
+                        "LAW3131",
+                        "LAW3132",
+                        "LAW3133",
+                        "LAW3134",
+                        "LAW3135",
+                        "LAW3136",
+                        "LAW3138",
+                        "LAW3155",
+                        "LAW3168",
+                        "LAW3169",
+                        "LAW4173",
+                        "LAW3137",
+                        "LAW3156",
+                        "LAW3161",
+                        "LAW3162",
+                        "LAW3163",
+                        "LAW3164",
+                        "LAW3165",
+                        "LAW3167",
+                        "LAW4137",
+                        "LAW4138",
+                        "LAW4143",
+                        "LAW4154",
+                        "LAW4159",
+                        "LAW4169",
+                        "LAW4170",
+                        "LAW4171",
+                        "LAW4176",
+                        "LAW4177",
+                        "LAW4180",
+                        "LAW4183",
+                        "LAW4184",
+                        "LAW4185",
+                        "LAW4186",
+                        "LAW4187",
+                        "LAW4190",
+                        "LAW4191",
+                        "LAW4192",
+                        "LAW4193",
+                        "LAW4194",
+                        "LAW4195",
+                        "LAW4131",
+                        "LAW4132",
+                        "LAW4133",
+                        "LAW4134",
+                        "LAW4135",
+                        "LAW4136",
+                        "LAW4149",
+                        "LAW4160",
+                        "LAW4161",
+                        "LAW4163",
+                        "LAW4188",
+                        "LAW4189",
+                        "LAW3139",
+                        "LAW3140",
+                        "LAW3141",
+                        "LAW3142",
+                        "LAW3143",
+                        "LAW3144",
+                        "LAW3145",
+                        "LAW3146",
+                        "LAW3147",
+                        "LAW3149",
+                        "LAW3150",
+                        "LAW3151",
+                        "LAW3152",
+                        "LAW3153",
+                        "LAW3154",
+                        "LAW4144",
+                        "LAW4145",
+                        "LAW4150",
+                        "LAW4151",
+                        "LAW4178",
+                        "LAW4179",
+                        "LAW4181",
+                        "LAW3148",
+                        "LAW3157",
+                        "LAW3158",
+                        "LAW3159",
+                        "LAW3160",
+                        "LAW3170",
+                        "LAW3171",
+                        "LAW4146",
+                        "LAW4147",
+                        "LAW4148",
+                        "LAW4152",
+                        "LAW4153",
+                        "LAW4155",
+                        "LAW4156",
+                        "LAW4157",
+                        "LAW4158",
+                        "LAW4164",
+                        "LAW4165",
+                        "LAW4166",
+                        "LAW4167",
+                        "LAW4168",
+                        "LAW4172",
+                        "LAW4174",
+                        "LAW4175",
+                        "LAW4182",
+                        "LAW4196"
+                      ],
+                      "minCourses": 4,
+                      "maxCourses": 4,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                        "pages": [
+                          8,
+                          9,
+                          10
+                        ],
+                        "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                      }
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "filter": {
+                        "campus": "central",
+                        "exclude": [
+                          "LAW1104",
+                          "LAW1105",
+                          "LAW2114",
+                          "LAW2115",
+                          "LAW2116",
+                          "LAW3113",
+                          "LAW3114",
+                          "LAW3115",
+                          "LAW3116"
+                        ],
+                        "credits": [
+                          3
+                        ]
+                      },
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                        "pages": [
+                          10
+                        ],
+                        "note": "Official 2564 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 1bb6472733b330de833a4a07fd607494d2794afc9356dddac41018d612510fdb"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rules": [],
+              "plan": [
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "THA1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-foreign-language",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-humanities",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-social-elective",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-sci-math",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "LAW1101"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "LAW1102"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "THA1003"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "RAM1000"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-foreign-language",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-humanities",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-sci-math",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "LAW1103"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "LAW1106"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2101"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2102"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2103"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2104"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2105"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2106"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2107"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2108"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2109"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2110"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2111"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2112"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2113"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3101"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3102"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3103"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3104"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3105"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3106"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3112"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3107"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3108"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3109"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3110"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3111"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3117"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4101"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4102"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4103"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4104"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4105"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "requirementId": "elective-plan",
+                  "credits": 6
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4106"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4107"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4108"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4109"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4110"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                }
+              ],
+              "notes": [
+                {
+                  "th": "ช่องวิชาเลือกในแผนไม่ได้ระบุว่าเป็นวิชาเลือกกฎหมายหรือเลือกเสรี ต้องจัดให้รวมเป็นวิชาเลือกกฎหมาย 12 หน่วยกิตและเลือกเสรี 6 หน่วยกิต",
+                  "en": "The plan labels six slots Elective; allocate 12 law-elective and 6 free-elective credits without inventing a prescribed semester for either category."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "law",
+          "facultyId": "fac-law",
+          "facultyName_th": "นิติศาสตร์",
+          "facultyName_en": "Law",
+          "name_th": "นิติศาสตร์",
+          "name_en": "Law",
+          "degree": "LL.B.",
+          "campus": "central",
+          "totalCredits": 140,
+          "cohort": {
+            "entryFrom": 2563,
+            "entryTo": 2563,
+            "curriculumYear": 2563,
+            "note": "Verified ordinary LL.B. requirements in official 2563 central admission handbook (2563 curriculum, 140 credits). Count only the student's recorded accepted credits, never an automatic waiver."
+          },
+          "sources": [
+            {
+              "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+            }
+          ],
+          "globalRuleOverrides": [
+            {
+              "code": "ENG1001",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  6
+                ],
+                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+              }
+            },
+            {
+              "code": "ENG1002",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  6
+                ],
+                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+              }
+            }
+          ],
+          "tracks": [
+            {
+              "id": "standard",
+              "name_th": "หลักสูตรนิติศาสตรบัณฑิต",
+              "name_en": "Bachelor of Laws",
+              "requirements": [
+                {
+                  "id": "ge",
+                  "name_th": "วิชาศึกษาทั่วไป",
+                  "name_en": "General education",
+                  "category": "GE",
+                  "credits": 30,
+                  "kind": "all",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                    "pages": [
+                      5,
+                      6
+                    ],
+                    "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                  },
+                  "children": [
+                    {
+                      "id": "ge-humanities",
+                      "name_th": "กลุ่มวิชามนุษยศาสตร์",
+                      "name_en": "Humanities",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "select",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                      },
+                      "options": [
+                        {
+                          "id": "hum-with-civ",
+                          "name_th": "มนุษยศาสตร์ทั่วไป 1 วิชา + อารยธรรม 1 วิชา",
+                          "name_en": "1 general humanities + 1 civilization course",
+                          "requirements": [
+                            {
+                              "id": "ge-hum-general",
+                              "name_th": "มนุษยศาสตร์ทั่วไป",
+                              "name_en": "General humanities",
+                              "category": "GE",
+                              "credits": 3,
+                              "kind": "pool",
+                              "codes": [
+                                "PSY1001",
+                                "PHI1000",
+                                "PHI1001",
+                                "PHI1002",
+                                "PHI1003",
+                                "PHI1005",
+                                "PHI1007",
+                                "HIS1201"
+                              ],
+                              "minCourses": 1,
+                              "maxCourses": 1,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            },
+                            {
+                              "id": "ge-hum-civ",
+                              "name_th": "อารยธรรม (เลือกได้ไม่เกิน 1 วิชา)",
+                              "name_en": "Civilization (max 1 course)",
+                              "category": "GE",
+                              "credits": 3,
+                              "kind": "pool",
+                              "codes": [
+                                "HIS1001",
+                                "HIS1002",
+                                "HIS1003"
+                              ],
+                              "minCourses": 1,
+                              "maxCourses": 1,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hum-general-only",
+                          "name_th": "มนุษยศาสตร์ทั่วไป 2 วิชา",
+                          "name_en": "2 general humanities courses",
+                          "requirements": [
+                            {
+                              "id": "ge-hum-general-two",
+                              "name_th": "มนุษยศาสตร์ทั่วไป",
+                              "name_en": "General humanities",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "pool",
+                              "codes": [
+                                "PSY1001",
+                                "PHI1000",
+                                "PHI1001",
+                                "PHI1002",
+                                "PHI1003",
+                                "PHI1005",
+                                "PHI1007",
+                                "HIS1201"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ge-social",
+                      "name_th": "กลุ่มวิชาสังคมศาสตร์",
+                      "name_en": "Social sciences",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                      },
+                      "children": [
+                        {
+                          "id": "ge-social-ram",
+                          "name_th": "ความรู้คู่คุณธรรม",
+                          "name_en": "Knowledge and Morality",
+                          "category": "GE",
+                          "credits": 3,
+                          "kind": "required",
+                          "codes": [
+                            "RAM1000"
+                          ],
+                          "minCourses": 1,
+                          "maxCourses": 1,
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                            "pages": [
+                              5
+                            ],
+                            "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                          }
+                        },
+                        {
+                          "id": "ge-social-elective",
+                          "name_th": "สังคมศาสตร์เลือก",
+                          "name_en": "Social science elective",
+                          "category": "GE",
+                          "credits": 3,
+                          "kind": "pool",
+                          "codes": [
+                            "ECO1003",
+                            "POL1100",
+                            "SOC1003",
+                            "SOC2033",
+                            "SOC4077"
+                          ],
+                          "minCourses": 1,
+                          "maxCourses": 1,
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                            "pages": [
+                              5
+                            ],
+                            "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ge-sci-math",
+                      "name_th": "กลุ่มวิชาวิทยาศาสตร์และคณิตศาสตร์",
+                      "name_en": "Science and mathematics",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "codes": [
+                        "BIO1001",
+                        "BIO2202",
+                        "CMS1004",
+                        "INT1005",
+                        "MTH1003",
+                        "PHY1001",
+                        "SCI1003",
+                        "STA1003"
+                      ],
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                      }
+                    },
+                    {
+                      "id": "ge-thai",
+                      "name_th": "กลุ่มวิชาภาษาไทย",
+                      "name_en": "Thai language",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "required",
+                      "codes": [
+                        "THA1001",
+                        "THA1003"
+                      ],
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                      }
+                    },
+                    {
+                      "id": "ge-foreign-language",
+                      "name_th": "กลุ่มวิชาภาษาต่างประเทศ (1 ภาษา 2 วิชาติดต่อกัน)",
+                      "name_en": "Foreign language (1 language, 2 consecutive courses)",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "select",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                        "pages": [
+                          5,
+                          6
+                        ],
+                        "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                      },
+                      "options": [
+                        {
+                          "id": "english",
+                          "name_th": "ภาษาอังกฤษ (ENG1001–ENG1002)",
+                          "name_en": "English (ENG1001–ENG1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-english",
+                              "name_th": "ภาษาอังกฤษ (ENG1001–ENG1002)",
+                              "name_en": "English (ENG1001–ENG1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "ENG1001",
+                                "ENG1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "french",
+                          "name_th": "ภาษาฝรั่งเศส (FRE1011–FRE1012)",
+                          "name_en": "French (FRE1011–FRE1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-french",
+                              "name_th": "ภาษาฝรั่งเศส (FRE1011–FRE1012)",
+                              "name_en": "French (FRE1011–FRE1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "FRE1011",
+                                "FRE1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "german",
+                          "name_th": "ภาษาเยอรมัน (GER1011–GER1012)",
+                          "name_en": "German (GER1011–GER1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-german",
+                              "name_th": "ภาษาเยอรมัน (GER1011–GER1012)",
+                              "name_en": "German (GER1011–GER1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "GER1011",
+                                "GER1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "spanish",
+                          "name_th": "ภาษาสเปน (SPN1011–SPN1012)",
+                          "name_en": "Spanish (SPN1011–SPN1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-spanish",
+                              "name_th": "ภาษาสเปน (SPN1011–SPN1012)",
+                              "name_en": "Spanish (SPN1011–SPN1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "SPN1011",
+                                "SPN1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "japanese",
+                          "name_th": "ภาษาญี่ปุ่น (JPN1011–JPN1012)",
+                          "name_en": "Japanese (JPN1011–JPN1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-japanese",
+                              "name_th": "ภาษาญี่ปุ่น (JPN1011–JPN1012)",
+                              "name_en": "Japanese (JPN1011–JPN1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "JPN1011",
+                                "JPN1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "russian",
+                          "name_th": "ภาษารัสเซีย (RUS1011–RUS1012)",
+                          "name_en": "Russian (RUS1011–RUS1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-russian",
+                              "name_th": "ภาษารัสเซีย (RUS1011–RUS1012)",
+                              "name_en": "Russian (RUS1011–RUS1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "RUS1011",
+                                "RUS1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "chinese",
+                          "name_th": "ภาษาจีน (CHI1001–CHI1002)",
+                          "name_en": "Chinese (CHI1001–CHI1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-chinese",
+                              "name_th": "ภาษาจีน (CHI1001–CHI1002)",
+                              "name_en": "Chinese (CHI1001–CHI1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "CHI1001",
+                                "CHI1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "malay",
+                          "name_th": "ภาษามลายู (MAL1001–MAL1002)",
+                          "name_en": "Malay (MAL1001–MAL1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-malay",
+                              "name_th": "ภาษามลายู (MAL1001–MAL1002)",
+                              "name_en": "Malay (MAL1001–MAL1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "MAL1001",
+                                "MAL1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "greek",
+                          "name_th": "ภาษากรีก (GRK1011–GRK1012)",
+                          "name_en": "Greek (GRK1011–GRK1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-greek",
+                              "name_th": "ภาษากรีก (GRK1011–GRK1012)",
+                              "name_en": "Greek (GRK1011–GRK1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "GRK1011",
+                                "GRK1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "khmer",
+                          "name_th": "ภาษาเขมร (KHM1001–KHM1002)",
+                          "name_en": "Khmer (KHM1001–KHM1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-khmer",
+                              "name_th": "ภาษาเขมร (KHM1001–KHM1002)",
+                              "name_en": "Khmer (KHM1001–KHM1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "KHM1001",
+                                "KHM1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "myanmar",
+                          "name_th": "ภาษาเมียนมา (MMR1011–MMR1012)",
+                          "name_en": "Myanmar (MMR1011–MMR1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-myanmar",
+                              "name_th": "ภาษาเมียนมา (MMR1011–MMR1012)",
+                              "name_en": "Myanmar (MMR1011–MMR1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "MMR1011",
+                                "MMR1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "lao",
+                          "name_th": "ภาษาลาว (LAO1001–LAO1002)",
+                          "name_en": "Lao (LAO1001–LAO1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-lao",
+                              "name_th": "ภาษาลาว (LAO1001–LAO1002)",
+                              "name_en": "Lao (LAO1001–LAO1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "LAO1001",
+                                "LAO1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "vietnamese",
+                          "name_th": "ภาษาเวียดนาม (VNM1001–VNM1002)",
+                          "name_en": "Vietnamese (VNM1001–VNM1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-vietnamese",
+                              "name_th": "ภาษาเวียดนาม (VNM1001–VNM1002)",
+                              "name_en": "Vietnamese (VNM1001–VNM1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "VNM1001",
+                                "VNM1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "korean",
+                          "name_th": "ภาษาเกาหลี (KOR1001–KOR1002)",
+                          "name_en": "Korean (KOR1001–KOR1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-korean",
+                              "name_th": "ภาษาเกาหลี (KOR1001–KOR1002)",
+                              "name_en": "Korean (KOR1001–KOR1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "KOR1001",
+                                "KOR1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hindi",
+                          "name_th": "ภาษาฮินดี (HIN1001–HIN1002)",
+                          "name_en": "Hindi (HIN1001–HIN1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-hindi",
+                              "name_th": "ภาษาฮินดี (HIN1001–HIN1002)",
+                              "name_en": "Hindi (HIN1001–HIN1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "HIN1001",
+                                "HIN1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "arabic",
+                          "name_th": "ภาษาอาหรับ (ARA1001–ARA1002)",
+                          "name_en": "Arabic (ARA1001–ARA1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-arabic",
+                              "name_th": "ภาษาอาหรับ (ARA1001–ARA1002)",
+                              "name_en": "Arabic (ARA1001–ARA1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "ARA1001",
+                                "ARA1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "law-required",
+                  "name_th": "วิชาบังคับ",
+                  "name_en": "Required courses",
+                  "category": "MAJOR_REQ",
+                  "credits": 92,
+                  "kind": "required",
+                  "codes": [
+                    "LAW1101",
+                    "LAW1102",
+                    "LAW1103",
+                    "LAW1106",
+                    "LAW2101",
+                    "LAW2102",
+                    "LAW2103",
+                    "LAW2104",
+                    "LAW2105",
+                    "LAW2106",
+                    "LAW2107",
+                    "LAW2108",
+                    "LAW2109",
+                    "LAW2110",
+                    "LAW2111",
+                    "LAW2112",
+                    "LAW2113",
+                    "LAW3101",
+                    "LAW3102",
+                    "LAW3103",
+                    "LAW3104",
+                    "LAW3105",
+                    "LAW3106",
+                    "LAW3107",
+                    "LAW3108",
+                    "LAW3109",
+                    "LAW3110",
+                    "LAW3111",
+                    "LAW3112",
+                    "LAW3117",
+                    "LAW4101",
+                    "LAW4102",
+                    "LAW4103",
+                    "LAW4104",
+                    "LAW4105",
+                    "LAW4106",
+                    "LAW4107",
+                    "LAW4108",
+                    "LAW4109",
+                    "LAW4110"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                    "pages": [
+                      6,
+                      7,
+                      8
+                    ],
+                    "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                  }
+                },
+                {
+                  "id": "elective-plan",
+                  "name_th": "วิชาเลือกกฎหมายและเลือกเสรี",
+                  "name_en": "Law electives and free electives",
+                  "category": "MAJOR_ELEC",
+                  "credits": 18,
+                  "kind": "all",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      10
+                    ],
+                    "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                  },
+                  "children": [
+                    {
+                      "id": "law-elective",
+                      "name_th": "วิชาเลือกกฎหมาย",
+                      "name_en": "Law electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 12,
+                      "kind": "pool",
+                      "codes": [
+                        "LAW3131",
+                        "LAW3132",
+                        "LAW3133",
+                        "LAW3134",
+                        "LAW3135",
+                        "LAW3136",
+                        "LAW3138",
+                        "LAW3155",
+                        "LAW3168",
+                        "LAW3169",
+                        "LAW4173",
+                        "LAW3137",
+                        "LAW3156",
+                        "LAW3161",
+                        "LAW3162",
+                        "LAW3163",
+                        "LAW3164",
+                        "LAW3165",
+                        "LAW3167",
+                        "LAW4137",
+                        "LAW4138",
+                        "LAW4143",
+                        "LAW4154",
+                        "LAW4159",
+                        "LAW4169",
+                        "LAW4170",
+                        "LAW4171",
+                        "LAW4176",
+                        "LAW4177",
+                        "LAW4180",
+                        "LAW4183",
+                        "LAW4184",
+                        "LAW4185",
+                        "LAW4186",
+                        "LAW4187",
+                        "LAW4190",
+                        "LAW4191",
+                        "LAW4192",
+                        "LAW4193",
+                        "LAW4194",
+                        "LAW4195",
+                        "LAW4131",
+                        "LAW4132",
+                        "LAW4133",
+                        "LAW4134",
+                        "LAW4135",
+                        "LAW4136",
+                        "LAW4149",
+                        "LAW4160",
+                        "LAW4161",
+                        "LAW4163",
+                        "LAW4188",
+                        "LAW4189",
+                        "LAW3139",
+                        "LAW3140",
+                        "LAW3141",
+                        "LAW3142",
+                        "LAW3143",
+                        "LAW3144",
+                        "LAW3145",
+                        "LAW3146",
+                        "LAW3147",
+                        "LAW3149",
+                        "LAW3150",
+                        "LAW3151",
+                        "LAW3152",
+                        "LAW3153",
+                        "LAW3154",
+                        "LAW4144",
+                        "LAW4145",
+                        "LAW4150",
+                        "LAW4151",
+                        "LAW4178",
+                        "LAW4179",
+                        "LAW4181",
+                        "LAW3157",
+                        "LAW3158",
+                        "LAW3159",
+                        "LAW3160",
+                        "LAW3170",
+                        "LAW3171",
+                        "LAW4146",
+                        "LAW4147",
+                        "LAW4152",
+                        "LAW4153",
+                        "LAW4155",
+                        "LAW4156",
+                        "LAW4157",
+                        "LAW4158",
+                        "LAW4164",
+                        "LAW4165",
+                        "LAW4166",
+                        "LAW4167",
+                        "LAW4168",
+                        "LAW4172",
+                        "LAW4174",
+                        "LAW4175",
+                        "LAW4182",
+                        "LAW4196"
+                      ],
+                      "minCourses": 4,
+                      "maxCourses": 4,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                        "pages": [
+                          8,
+                          9,
+                          10
+                        ],
+                        "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                      }
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "filter": {
+                        "campus": "central",
+                        "exclude": [
+                          "LAW1104",
+                          "LAW2115",
+                          "LAW2116",
+                          "LAW3115"
+                        ],
+                        "credits": [
+                          3
+                        ]
+                      },
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                        "pages": [
+                          10
+                        ],
+                        "note": "Official 2563 central admission handbook; 2563 LL.B. revision (140 credits). SHA256 4c7edda46b05ccfc39ad148d009b5aa6df76cccf24bbee5430e0b0b20c0b1d77"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rules": [],
+              "plan": [
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "THA1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-foreign-language",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-humanities",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-social-elective",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-sci-math",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "LAW1101"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "LAW1102"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "THA1003"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "RAM1000"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-foreign-language",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-humanities",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-sci-math",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "LAW1103"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "LAW1106"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2101"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2102"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2103"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2104"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2105"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2106"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2107"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2108"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2109"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2110"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2111"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2112"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2113"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3101"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3102"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3103"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3104"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3105"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3106"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3112"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3107"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3108"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3109"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3110"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3111"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3117"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4101"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4102"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4103"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4104"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4105"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "requirementId": "elective-plan",
+                  "credits": 6
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4106"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4107"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4108"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4109"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4110"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                }
+              ],
+              "notes": [
+                {
+                  "th": "ช่องวิชาเลือกในแผนไม่ได้ระบุว่าเป็นวิชาเลือกกฎหมายหรือเลือกเสรี ต้องจัดให้รวมเป็นวิชาเลือกกฎหมาย 12 หน่วยกิตและเลือกเสรี 6 หน่วยกิต",
+                  "en": "The plan labels six slots Elective; allocate 12 law-elective and 6 free-elective credits without inventing a prescribed semester for either category."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "law",
+          "facultyId": "fac-law",
+          "facultyName_th": "นิติศาสตร์",
+          "facultyName_en": "Law",
+          "name_th": "นิติศาสตร์",
+          "name_en": "Law",
+          "degree": "LL.B.",
+          "campus": "central",
+          "totalCredits": 139,
+          "cohort": {
+            "entryFrom": 2562,
+            "entryTo": 2562,
+            "curriculumYear": 2560,
+            "note": "Verified ordinary LL.B. requirements in official 2562 central admission handbook (2560 curriculum, 139 credits). Count only the student's recorded accepted credits, never an automatic waiver."
+          },
+          "sources": [
+            {
+              "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+            }
+          ],
+          "globalRuleOverrides": [
+            {
+              "code": "ENG1001",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  6
+                ],
+                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+              }
+            },
+            {
+              "code": "ENG1002",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  6
+                ],
+                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+              }
+            }
+          ],
+          "tracks": [
+            {
+              "id": "standard",
+              "name_th": "หลักสูตรนิติศาสตรบัณฑิต",
+              "name_en": "Bachelor of Laws",
+              "requirements": [
+                {
+                  "id": "ge",
+                  "name_th": "วิชาศึกษาทั่วไป",
+                  "name_en": "General education",
+                  "category": "GE",
+                  "credits": 30,
+                  "kind": "all",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                    "pages": [
+                      5,
+                      6
+                    ],
+                    "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                  },
+                  "children": [
+                    {
+                      "id": "ge-humanities",
+                      "name_th": "กลุ่มวิชามนุษยศาสตร์",
+                      "name_en": "Humanities",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "select",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                      },
+                      "options": [
+                        {
+                          "id": "hum-with-civ",
+                          "name_th": "มนุษยศาสตร์ทั่วไป 1 วิชา + อารยธรรม 1 วิชา",
+                          "name_en": "1 general humanities + 1 civilization course",
+                          "requirements": [
+                            {
+                              "id": "ge-hum-general",
+                              "name_th": "มนุษยศาสตร์ทั่วไป",
+                              "name_en": "General humanities",
+                              "category": "GE",
+                              "credits": 3,
+                              "kind": "pool",
+                              "codes": [
+                                "PSY1001",
+                                "PHI1000",
+                                "PHI1001",
+                                "PHI1002",
+                                "PHI1003",
+                                "PHI1005",
+                                "PHI1007",
+                                "HIS1201"
+                              ],
+                              "minCourses": 1,
+                              "maxCourses": 1,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            },
+                            {
+                              "id": "ge-hum-civ",
+                              "name_th": "อารยธรรม (เลือกได้ไม่เกิน 1 วิชา)",
+                              "name_en": "Civilization (max 1 course)",
+                              "category": "GE",
+                              "credits": 3,
+                              "kind": "pool",
+                              "codes": [
+                                "HIS1001",
+                                "HIS1002",
+                                "HIS1003"
+                              ],
+                              "minCourses": 1,
+                              "maxCourses": 1,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hum-general-only",
+                          "name_th": "มนุษยศาสตร์ทั่วไป 2 วิชา",
+                          "name_en": "2 general humanities courses",
+                          "requirements": [
+                            {
+                              "id": "ge-hum-general-two",
+                              "name_th": "มนุษยศาสตร์ทั่วไป",
+                              "name_en": "General humanities",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "pool",
+                              "codes": [
+                                "PSY1001",
+                                "PHI1000",
+                                "PHI1001",
+                                "PHI1002",
+                                "PHI1003",
+                                "PHI1005",
+                                "PHI1007",
+                                "HIS1201"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ge-social",
+                      "name_th": "กลุ่มวิชาสังคมศาสตร์",
+                      "name_en": "Social sciences",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "all",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                      },
+                      "children": [
+                        {
+                          "id": "ge-social-ram",
+                          "name_th": "ความรู้คู่คุณธรรม",
+                          "name_en": "Knowledge and Morality",
+                          "category": "GE",
+                          "credits": 3,
+                          "kind": "required",
+                          "codes": [
+                            "RAM1000"
+                          ],
+                          "minCourses": 1,
+                          "maxCourses": 1,
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                            "pages": [
+                              5
+                            ],
+                            "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                          }
+                        },
+                        {
+                          "id": "ge-social-elective",
+                          "name_th": "สังคมศาสตร์เลือก",
+                          "name_en": "Social science elective",
+                          "category": "GE",
+                          "credits": 3,
+                          "kind": "pool",
+                          "codes": [
+                            "ECO1003",
+                            "POL1100",
+                            "SOC1003",
+                            "SOC2033",
+                            "SOC4077"
+                          ],
+                          "minCourses": 1,
+                          "maxCourses": 1,
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                            "pages": [
+                              5
+                            ],
+                            "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ge-sci-math",
+                      "name_th": "กลุ่มวิชาวิทยาศาสตร์และคณิตศาสตร์",
+                      "name_en": "Science and mathematics",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "codes": [
+                        "BIO1001",
+                        "BIO2202",
+                        "CMS1004",
+                        "INT1005",
+                        "MTH1003",
+                        "PHY1001",
+                        "SCI1003",
+                        "STA1003"
+                      ],
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                      }
+                    },
+                    {
+                      "id": "ge-thai",
+                      "name_th": "กลุ่มวิชาภาษาไทย",
+                      "name_en": "Thai language",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "required",
+                      "codes": [
+                        "THA1001",
+                        "THA1003"
+                      ],
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                        "pages": [
+                          5
+                        ],
+                        "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                      }
+                    },
+                    {
+                      "id": "ge-foreign-language",
+                      "name_th": "กลุ่มวิชาภาษาต่างประเทศ (1 ภาษา 2 วิชาติดต่อกัน)",
+                      "name_en": "Foreign language (1 language, 2 consecutive courses)",
+                      "category": "GE",
+                      "credits": 6,
+                      "kind": "select",
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                        "pages": [
+                          5,
+                          6
+                        ],
+                        "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                      },
+                      "options": [
+                        {
+                          "id": "english",
+                          "name_th": "ภาษาอังกฤษ (ENG1001–ENG1002)",
+                          "name_en": "English (ENG1001–ENG1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-english",
+                              "name_th": "ภาษาอังกฤษ (ENG1001–ENG1002)",
+                              "name_en": "English (ENG1001–ENG1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "ENG1001",
+                                "ENG1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "french",
+                          "name_th": "ภาษาฝรั่งเศส (FRE1011–FRE1012)",
+                          "name_en": "French (FRE1011–FRE1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-french",
+                              "name_th": "ภาษาฝรั่งเศส (FRE1011–FRE1012)",
+                              "name_en": "French (FRE1011–FRE1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "FRE1011",
+                                "FRE1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "german",
+                          "name_th": "ภาษาเยอรมัน (GER1011–GER1012)",
+                          "name_en": "German (GER1011–GER1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-german",
+                              "name_th": "ภาษาเยอรมัน (GER1011–GER1012)",
+                              "name_en": "German (GER1011–GER1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "GER1011",
+                                "GER1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "spanish",
+                          "name_th": "ภาษาสเปน (SPN1011–SPN1012)",
+                          "name_en": "Spanish (SPN1011–SPN1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-spanish",
+                              "name_th": "ภาษาสเปน (SPN1011–SPN1012)",
+                              "name_en": "Spanish (SPN1011–SPN1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "SPN1011",
+                                "SPN1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "japanese",
+                          "name_th": "ภาษาญี่ปุ่น (JPN1011–JPN1012)",
+                          "name_en": "Japanese (JPN1011–JPN1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-japanese",
+                              "name_th": "ภาษาญี่ปุ่น (JPN1011–JPN1012)",
+                              "name_en": "Japanese (JPN1011–JPN1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "JPN1011",
+                                "JPN1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "russian",
+                          "name_th": "ภาษารัสเซีย (RUS1011–RUS1012)",
+                          "name_en": "Russian (RUS1011–RUS1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-russian",
+                              "name_th": "ภาษารัสเซีย (RUS1011–RUS1012)",
+                              "name_en": "Russian (RUS1011–RUS1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "RUS1011",
+                                "RUS1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "chinese",
+                          "name_th": "ภาษาจีน (CHI1001–CHI1002)",
+                          "name_en": "Chinese (CHI1001–CHI1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-chinese",
+                              "name_th": "ภาษาจีน (CHI1001–CHI1002)",
+                              "name_en": "Chinese (CHI1001–CHI1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "CHI1001",
+                                "CHI1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "malay",
+                          "name_th": "ภาษามลายู (MAL1001–MAL1002)",
+                          "name_en": "Malay (MAL1001–MAL1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-malay",
+                              "name_th": "ภาษามลายู (MAL1001–MAL1002)",
+                              "name_en": "Malay (MAL1001–MAL1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "MAL1001",
+                                "MAL1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "greek",
+                          "name_th": "ภาษากรีก (GRK1011–GRK1012)",
+                          "name_en": "Greek (GRK1011–GRK1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-greek",
+                              "name_th": "ภาษากรีก (GRK1011–GRK1012)",
+                              "name_en": "Greek (GRK1011–GRK1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "GRK1011",
+                                "GRK1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "khmer",
+                          "name_th": "ภาษาเขมร (KHM1001–KHM1002)",
+                          "name_en": "Khmer (KHM1001–KHM1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-khmer",
+                              "name_th": "ภาษาเขมร (KHM1001–KHM1002)",
+                              "name_en": "Khmer (KHM1001–KHM1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "KHM1001",
+                                "KHM1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "myanmar",
+                          "name_th": "ภาษาเมียนมา (MMR1011–MMR1012)",
+                          "name_en": "Myanmar (MMR1011–MMR1012)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-myanmar",
+                              "name_th": "ภาษาเมียนมา (MMR1011–MMR1012)",
+                              "name_en": "Myanmar (MMR1011–MMR1012)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "MMR1011",
+                                "MMR1012"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "lao",
+                          "name_th": "ภาษาลาว (LAO1001–LAO1002)",
+                          "name_en": "Lao (LAO1001–LAO1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-lao",
+                              "name_th": "ภาษาลาว (LAO1001–LAO1002)",
+                              "name_en": "Lao (LAO1001–LAO1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "LAO1001",
+                                "LAO1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "vietnamese",
+                          "name_th": "ภาษาเวียดนาม (VNM1001–VNM1002)",
+                          "name_en": "Vietnamese (VNM1001–VNM1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-vietnamese",
+                              "name_th": "ภาษาเวียดนาม (VNM1001–VNM1002)",
+                              "name_en": "Vietnamese (VNM1001–VNM1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "VNM1001",
+                                "VNM1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "korean",
+                          "name_th": "ภาษาเกาหลี (KOR1001–KOR1002)",
+                          "name_en": "Korean (KOR1001–KOR1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-korean",
+                              "name_th": "ภาษาเกาหลี (KOR1001–KOR1002)",
+                              "name_en": "Korean (KOR1001–KOR1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "KOR1001",
+                                "KOR1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hindi",
+                          "name_th": "ภาษาฮินดี (HIN1001–HIN1002)",
+                          "name_en": "Hindi (HIN1001–HIN1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-hindi",
+                              "name_th": "ภาษาฮินดี (HIN1001–HIN1002)",
+                              "name_en": "Hindi (HIN1001–HIN1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "HIN1001",
+                                "HIN1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "arabic",
+                          "name_th": "ภาษาอาหรับ (ARA1001–ARA1002)",
+                          "name_en": "Arabic (ARA1001–ARA1002)",
+                          "requirements": [
+                            {
+                              "id": "ge-lang-arabic",
+                              "name_th": "ภาษาอาหรับ (ARA1001–ARA1002)",
+                              "name_en": "Arabic (ARA1001–ARA1002)",
+                              "category": "GE",
+                              "credits": 6,
+                              "kind": "required",
+                              "codes": [
+                                "ARA1001",
+                                "ARA1002"
+                              ],
+                              "minCourses": 2,
+                              "maxCourses": 2,
+                              "source": {
+                                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                                "pages": [
+                                  5,
+                                  6
+                                ],
+                                "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "law-required",
+                  "name_th": "วิชาบังคับ",
+                  "name_en": "Required courses",
+                  "category": "MAJOR_REQ",
+                  "credits": 94,
+                  "kind": "required",
+                  "codes": [
+                    "LAW1001",
+                    "LAW1002",
+                    "LAW1003",
+                    "LAW2001",
+                    "LAW2002",
+                    "LAW2003",
+                    "LAW2004",
+                    "LAW2005",
+                    "LAW2006",
+                    "LAW2007",
+                    "LAW2008",
+                    "LAW2009",
+                    "LAW2010",
+                    "LAW2011",
+                    "LAW2012",
+                    "LAW2013",
+                    "LAW3001",
+                    "LAW3002",
+                    "LAW3003",
+                    "LAW3004",
+                    "LAW3005",
+                    "LAW3006",
+                    "LAW3007",
+                    "LAW3008",
+                    "LAW3009",
+                    "LAW3010",
+                    "LAW3011",
+                    "LAW3012",
+                    "LAW4001",
+                    "LAW4002",
+                    "LAW4003",
+                    "LAW4004",
+                    "LAW4005",
+                    "LAW4006",
+                    "LAW4007",
+                    "LAW4008",
+                    "LAW4009",
+                    "LAW4010"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                    "pages": [
+                      7,
+                      8
+                    ],
+                    "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                  }
+                },
+                {
+                  "id": "elective-plan",
+                  "name_th": "วิชาเลือกกฎหมายและเลือกเสรี",
+                  "name_en": "Law electives and free electives",
+                  "category": "MAJOR_ELEC",
+                  "credits": 15,
+                  "kind": "all",
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      11
+                    ],
+                    "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                  },
+                  "children": [
+                    {
+                      "id": "law-elective",
+                      "name_th": "วิชาเลือกกฎหมาย",
+                      "name_en": "Law electives",
+                      "category": "MAJOR_ELEC",
+                      "credits": 9,
+                      "kind": "pool",
+                      "codes": [
+                        "LAW3056",
+                        "LAW3061",
+                        "LAW3062",
+                        "LAW3063",
+                        "LAW3064",
+                        "LAW3065",
+                        "LAW4038",
+                        "LAW4043",
+                        "LAW4044",
+                        "LAW4045",
+                        "LAW4046",
+                        "LAW4047",
+                        "LAW4071",
+                        "LAW4076",
+                        "LAW4077",
+                        "LAW4078",
+                        "LAW4079",
+                        "LAW4080",
+                        "LAW4081",
+                        "LAW4082",
+                        "LAW4083",
+                        "LAW4084",
+                        "LAW4085",
+                        "LAW4086",
+                        "LAW4087",
+                        "LAW3031",
+                        "LAW3032",
+                        "LAW3039",
+                        "LAW3040",
+                        "LAW3041",
+                        "LAW3042",
+                        "LAW3043",
+                        "LAW3044",
+                        "LAW3045",
+                        "LAW3046",
+                        "LAW3047",
+                        "LAW3049",
+                        "LAW3050",
+                        "LAW3051",
+                        "LAW3052",
+                        "LAW3053",
+                        "LAW3054",
+                        "LAW3066",
+                        "LAW3033",
+                        "LAW3034",
+                        "LAW3035",
+                        "LAW3036",
+                        "LAW3037",
+                        "LAW3038",
+                        "LAW3055",
+                        "LAW4048",
+                        "LAW4073",
+                        "LAW4031",
+                        "LAW4032",
+                        "LAW4033",
+                        "LAW4034",
+                        "LAW4035",
+                        "LAW4036",
+                        "LAW4049",
+                        "LAW4060",
+                        "LAW4061",
+                        "LAW4070",
+                        "LAW4037",
+                        "LAW4050",
+                        "LAW4063",
+                        "LAW4066",
+                        "LAW4067",
+                        "LAW4068",
+                        "LAW4069",
+                        "LAW4072",
+                        "LAW4074",
+                        "LAW4075",
+                        "LAW3048",
+                        "LAW3057",
+                        "LAW3058",
+                        "LAW3059",
+                        "LAW3060",
+                        "LAW4051",
+                        "LAW4052",
+                        "LAW4053",
+                        "LAW4054",
+                        "LAW4055",
+                        "LAW4056",
+                        "LAW4057",
+                        "LAW4058",
+                        "LAW4059",
+                        "LAW4062",
+                        "LAW4064",
+                        "LAW4065"
+                      ],
+                      "minCourses": 3,
+                      "maxCourses": 3,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                        "pages": [
+                          8,
+                          9,
+                          10,
+                          11
+                        ],
+                        "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                      }
+                    },
+                    {
+                      "id": "free",
+                      "name_th": "วิชาเลือกเสรี",
+                      "name_en": "Free electives",
+                      "category": "FREE",
+                      "credits": 6,
+                      "kind": "pool",
+                      "filter": {
+                        "campus": "central",
+                        "exclude": [
+                          "LAW1004",
+                          "LAW1005",
+                          "LAW2014",
+                          "LAW2015",
+                          "LAW2016",
+                          "LAW3013",
+                          "LAW3014",
+                          "LAW3015",
+                          "LAW3016",
+                          "LAW4011",
+                          "LAW4012",
+                          "LAW4013",
+                          "LAW4014",
+                          "LAW4015",
+                          "LAW4016",
+                          "LAW4017"
+                        ],
+                        "credits": [
+                          3
+                        ]
+                      },
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                        "pages": [
+                          11
+                        ],
+                        "note": "Official 2562 central admission handbook; 2560 LL.B. revision (139 credits). SHA256 f20bd88e03b88e618f83a784ee47cad5a909f04424cc8826b19ca41d50eda222"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rules": [],
+              "plan": [
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "THA1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-foreign-language",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-humanities",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "requirementId": "ge-sci-math",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "LAW1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "LAW1002"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "THA1003"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-foreign-language",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-humanities",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-social-elective",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "RAM1000"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "requirementId": "ge-sci-math",
+                  "credits": 3
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "LAW1003"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2001"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2002"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2003"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2004"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2005"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "LAW2006"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2007"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2008"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2009"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2010"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2011"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2012"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2013"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3001"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3002"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3003"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3004"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3005"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "LAW3006"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3007"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3008"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3009"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3010"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3011"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "LAW3012"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4001"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4002"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4003"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4004"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "LAW4005"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4006"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4007"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4008"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4009"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "LAW4010"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "requirementId": "elective-plan",
+                  "credits": 3
+                }
+              ],
+              "notes": [
+                {
+                  "th": "ช่องวิชาเลือกในแผนไม่ได้ระบุว่าเป็นวิชาเลือกกฎหมายหรือเลือกเสรี ต้องจัดให้รวมเป็นวิชาเลือกกฎหมาย 9 หน่วยกิตและเลือกเสรี 6 หน่วยกิต (หลักสูตรปรับปรุง พ.ศ. 2560 รวม 139 หน่วยกิต)",
+                  "en": "The plan labels five slots Elective; allocate 9 law-elective and 6 free-elective credits without inventing a prescribed semester for either category (2560 revised curriculum, 139 credits)."
+                }
+              ]
+            }
+          ]
+        }
       ]
     },
     {

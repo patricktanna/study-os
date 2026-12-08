@@ -67,7 +67,7 @@ describe('programme-owned picker groups', () => {
   });
   it('does not apply a newer cohort to an older student or inherit choices in another programme preview', async () => {
     select('law');
-    db.prepare("UPDATE user_profiles SET entry_year='64' WHERE user_id=?").run(user);
+    db.prepare("UPDATE user_profiles SET entry_year='61' WHERE user_id=?").run(user);
     expect(await get('/catalog/courses')).toEqual([]);
     expect((await get('/term-courses')).groups).toEqual([{id:'CURRENT_OFFERINGS',category:'OFFERED',name_th:'วิชาที่เปิดสอนเทอมนี้',name_en:'Courses offered this term'}]);
     expect((await get('/catalog/courses?program_id=reg-law')).find((c: any) => c.code === 'LAW1102')).toMatchObject({ category: 'MAJOR_REQ' });

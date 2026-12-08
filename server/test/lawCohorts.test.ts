@@ -69,7 +69,38 @@ describe('central Law admission handbooks for 2567–2569', () => {
   });
 
   it('does not infer an unverified earlier or future cohort from the audited admission years', () => {
-    for (const entry_year of ['64','2570']) expect(curriculumSupport(db, { program_id: 'law', entry_year }).status).toBe('unsupported_cohort');
+    for (const entry_year of ['61','2570']) expect(curriculumSupport(db, { program_id: 'law', entry_year }).status).toBe('unsupported_cohort');
+  });
+
+  it.each([
+    { year: '62', total: 139, reqCredits: 94, reqCount: 38, sampleReq: 'LAW1001', elecCredits: 9, elecCount: 89 },
+    { year: '63', total: 140, reqCredits: 92, reqCount: 40, sampleReq: 'LAW1102', elecCredits: 12, elecCount: 99 },
+    { year: '64', total: 140, reqCredits: 92, reqCount: 40, sampleReq: 'LAW1102', elecCredits: 12, elecCount: 101 },
+  ])('provides verified historical Law requirements and complete plan for entry $year', ({ year, total, reqCredits, reqCount, sampleReq, elecCredits, elecCount }) => {
+    const user = findOrCreateUser(db, { email: `law-historical-${year}@test.invalid` });
+    const choices = JSON.stringify({ 'ge-humanities': 'hum-with-civ', 'ge-foreign-language': 'english' });
+    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id='fac-law',program_id='law',entry_year=?,entry_term='1',curriculum_selections=?,trail_target='2/80',trail_max=22,onboarded=1 WHERE user_id=?").run(year, choices, user);
+    expect(curriculumSupport(db, { university_id: 'ru', program_id: 'law', entry_year: year }).status).toBe('verified');
+    const view = curriculumView(db, user)!;
+    expect(view).toMatchObject({ cohortSupported: true, trackId: 'standard', programme: { totalCredits: total } });
+    const required = view.groups.find(group => group.id === 'law-required')!;
+    expect(required.required).toBe(reqCredits);
+    expect(required.allowed).toHaveLength(reqCount);
+    expect(required.allowed).toContain(sampleReq);
+    expect(view.groups.filter(group => group.category === 'GE').reduce((sum, group) => sum + group.required, 0)).toBe(30);
+    const elec = view.groups.find(group => group.id === 'law-elective')!;
+    expect(elec.required).toBe(elecCredits);
+    expect(elec.allowed).toHaveLength(elecCount);
+    expect(view.groups.find(group => group.category === 'FREE')?.required).toBe(6);
+    const state = curriculumState(db, user)!, input = curriculumInput(db, user)!;
+    const plan = buildCurriculumTrail(input);
+    expect(plan.unplaced).toEqual([]);
+    expect(plan.finishTerm).not.toBeNull();
+    expect(plan.credits).toEqual({ total, done: 0, thisTerm: 0, left: total });
+    expect(plan.terms.reduce((sum, term) => sum + term.credits, 0)).toBe(total);
+    expect(plan.terms.every(term => term.credits <= term.max)).toBe(true);
+    const plannedCodes = new Set(plan.terms.flatMap(term => term.items.flatMap(item => item.code ? [item.code] : [])));
+    expect(allocate(state.resolved!, plannedCodes, state.courses).complete).toBe(true);
   });
 
   it('preserves all nine passed Accounting credits for Law2568 while allocating only the six allowed free credits', () => {
