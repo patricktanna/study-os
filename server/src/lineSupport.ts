@@ -3,10 +3,16 @@
  *
  * Security & privacy invariants:
  * - Webhook requests are authenticated via HMAC-SHA256 (`X-Line-Signature`) against the raw body.
- * - Instant smart auto-ack (enabled by default unless `LINE_AUTO_ACK=off`): on a user's first
- *   substantive 1:1 message (skipping stickers / brief thank-yous / duplicates / groups, with a
- *   15-minute cooldown per pending turn), the webhook sends a single free `replyToken` acknowledgment
- *   logged as `outbound` / `auto_ack` while keeping the conversation `open` for triage.
+ * - Instant smart auto-reply (enabled by default unless `LINE_AUTO_ACK=off`):
+ *   1. On a user's first substantive 1:1 message (skipping stickers / brief thank-yous / duplicates /
+ *      groups, with a 15-minute cooldown per pending turn), the webhook sends a single free
+ *      `replyToken` acknowledgment logged as `outbound` / `auto_ack` while keeping the conversation
+ *      `open` for triage.
+ *   2. On a pure thank-you 1:1 message when the conversation is NOT currently `open` (already
+ *      `replied` / `resolved`, or a brand-new appreciation note), the webhook replies immediately
+ *      in น้องเทอม's warm style via free `replyToken` (`outbound` / `auto_welcome`, 15-min cooldown)
+ *      and keeps the conversation closed (`unread_count = 0`) so the triage bot never picks it up
+ *      as a new issue or replies again.
  * - Media/screenshots are streamed on demand from LINE's content API rather than written to disk.
  * - Messages older than 30 days are automatically purged.
  */
@@ -25,12 +31,19 @@ const AUTO_ACK_INFLIGHT_LOCK_MS = 60 * 1000;
 export const DEFAULT_AUTO_ACK_TEXT =
   "รับข้อความแล้วนะคะ ☺️ น้องเทอมกำลังดูรายละเอียดให้อยู่ รอสักครู่ประมาณ 3–5 นาทีจะรีบมาตอบให้ค่ะ 💖 (ถ้ามีภาพหน้าจอส่งเพิ่มเติมมาได้เลยนะคะ)";
 
+export const DEFAULT_THANK_YOU_REPLY_TEXT =
+  "น้องเทอมยินดีมากๆ เลยค่ะ ☺️💖 หากติดปัญหาหรืออยากสอบถามตรงไหน ทักหาน้องเทอมได้ตลอดเลยนะคะ สู้ๆ น้าา ✌🏻✨";
+
+export const DEFAULT_THANK_YOU_REPLY_TEXT_EN =
+  "You're so welcome! ☺️💖 Feel free to message Nong Term anytime if you need help — you've got this! ✌🏻✨";
+
 export type LineSupportConfig = {
   channelSecret?: string;
   channelAccessToken?: string;
   ownerEmails?: string;
   autoAck?: boolean;
   autoAckText?: string;
+  thankYouReplyText?: string;
   fetcher?: typeof fetch;
   now?: () => number;
 };
@@ -120,26 +133,64 @@ function getAutoAckText(cfg: LineSupportConfig): string {
   return (cfg.autoAckText ?? process.env.LINE_AUTO_ACK_TEXT ?? DEFAULT_AUTO_ACK_TEXT).trim() || DEFAULT_AUTO_ACK_TEXT;
 }
 
+function getThankYouReplyText(cfg: LineSupportConfig, inboundText: string | null): string {
+  const custom = (cfg.thankYouReplyText ?? process.env.LINE_THANK_YOU_REPLY_TEXT ?? "").trim();
+  if (custom) return custom;
+  const raw = inboundText ?? "";
+  const hasThai = /[\u0E00-\u0E7F]/.test(raw);
+  const hasLatin = /[A-Za-z]/.test(raw);
+  if (!hasThai && hasLatin) return DEFAULT_THANK_YOU_REPLY_TEXT_EN;
+  return DEFAULT_THANK_YOU_REPLY_TEXT;
+}
+
+function cleanMessageForAckCheck(trimmed: string): string {
+  return trimmed
+    .toLowerCase()
+    .replace(/\([a-z0-9_ -]{1,24}\)/gi, " ")
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Emoji_Modifier}\uFE0F\u200D]/gu, " ")
+    .replace(/[!.,~…\-_/\\:;'"“”‘’()[\]{}]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const TRIVIAL_ACK_TOKENS = new Set([
-  "ขอบคุณ", "ขอบคุณมาก", "ขอบคุณนะ", "ขอบคุณครับ", "ขอบคุณค่ะ", "ขอบคุณคะ", "ขอบคุณคับ", "ขอบคุณค่า",
+  "ขอบคุณ", "ขอบคุณมาก", "ขอบคุณนะ", "ขอบคุณครับ", "ขอบคุณค่ะ", "ขอบคุณคะ", "ขอบคุณคับ", "ขอบคุณค่า", "ขอบคุณค้าบ", "ขอบคุณคร้าบ",
   "ขอบคุณนะครับ", "ขอบคุณนะคะ", "ขอบคุณนะค่ะ", "ขอบคุณมากครับ", "ขอบคุณมากค่ะ", "ขอบคุณมากๆ", "ขอบคุณมากๆครับ", "ขอบคุณมากๆค่ะ",
-  "ขอบคุน", "ขอบใจ", "thanks", "thankyou", "thank", "you", "thx", "ty", "tysm",
+  "ขอบพระคุณ", "ขอบคุน", "ขอบใจ", "thanks", "thankyou", "thank", "you", "thx", "ty", "tysm",
   "โอเค", "โอเคครับ", "โอเคค่ะ", "โอเคคะ", "โอเคนะ", "โอเคนะครับ", "โอเคนะคะ", "เค", "เคครับ", "เคค่ะ", "ok", "okay", "kk",
-  "รับทราบ", "รับทราบครับ", "รับทราบค่ะ",
-  "ได้แล้ว", "ได้แล้วครับ", "ได้แล้วค่ะ", "ใช้ได้แล้ว", "ใช้ได้แล้วครับ", "ใช้ได้แล้วค่ะ",
+  "รับทราบ", "รับทราบครับ", "รับทราบค่ะ", "รับทราบค่า",
+  "ได้แล้ว", "ได้แล้วครับ", "ได้แล้วค่ะ", "ได้แล้วค่า", "ใช้ได้แล้ว", "ใช้ได้แล้วครับ", "ใช้ได้แล้วค่ะ",
   "เรียบร้อย", "เรียบร้อยแล้ว", "เรียบร้อยครับ", "เรียบร้อยค่ะ", "เรียบร้อยแล้วครับ", "เรียบร้อยแล้วค่ะ",
   "เข้าใจแล้ว", "เข้าใจแล้วครับ", "เข้าใจแล้วค่ะ", "อ๋อ", "อ่อ", "เก็ทแล้ว",
-  "ครับ", "ค่ะ", "คะ", "คับ", "ค่า", "จ้า", "จ๊ะ", "งับ", "น้า", "นะ", "นะครับ", "นะคะ", "นะค่ะ", "นะคับ", "มาก", "มากๆ", "เลย", "เลยครับ", "เลยค่ะ",
+  "ครับ", "ค่ะ", "คะ", "คับ", "ค่า", "ค้าบ", "คร้าบ", "จ้า", "จ๊ะ", "งับ", "น้า", "นะ", "นะครับ", "นะคะ", "นะค่ะ", "นะคับ", "มาก", "มากๆ", "เลย", "เลยครับ", "เลยค่ะ",
   "เยี่ยม", "เยี่ยมเลย", "ดีมาก", "ดีเลย", "สุดยอด", "น่ารัก", "น่ารักมาก", "ยินดี", "ยินดีครับ", "ยินดีค่ะ",
 ]);
 
 const TRIVIAL_ACK_PARTS_RE =
-  /^(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks|thankyou|thank|you|thx|ty|tysm|โอเค|เค|okay|ok|kk|รับทราบ|ใช้ได้แล้ว|ได้แล้ว|เรียบร้อยแล้ว|เรียบร้อย|เข้าใจแล้ว|อ๋อ|อ่อ|เก็ทแล้ว|เยี่ยมเลย|เยี่ยม|ดีมาก|ดีเลย|สุดยอด|น่ารักมาก|น่ารัก|ยินดี|มาก|ๆ|เลย|นะ|ครับ|ค่ะ|คะ|คับ|ค่า|จ้า|จ๊ะ|งับ|น้า|พี่|แอดมิน|แอด|า)+$/;
+  /^(?:ขอบพระคุณ|ขอบคุณ|ขอบคุน|ขอบใจ|thanks|thankyou|thank|you|thx|ty|tysm|โอเค|เค|okay|ok|kk|รับทราบ|ใช้ได้แล้ว|ได้แล้ว|เรียบร้อยแล้ว|เรียบร้อย|เข้าใจแล้ว|อ๋อ|อ่อ|เก็ทแล้ว|เยี่ยมเลย|เยี่ยม|ดีมาก|ดีเลย|สุดยอด|น่ารักมาก|น่ารัก|ยินดี|มาก|ๆ|เลย|นะ|ครับ|ค่ะ|คะ|คับ|ค่า|ค้าบ|คร้าบ|จ้า|จ๊ะ|งับ|น้า|พี่|น้องเทอม|น้อง|แอดมิน|แอด|า|้)+$/;
 
-const GRATITUDE_OPENING_RE = /^(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks?|thx|tysm|โอเค|รับทราบ|ได้แล้ว|เรียบร้อย|เข้าใจแล้ว|เยี่ยม|สุดยอด|น่ารัก|ดีมาก|ใช้ดี|ช่วยได้เยอะ|เป็นกำลังใจ)/i;
-const GRATITUDE_ANYWHERE_RE = /(?:ขอบคุณ|ขอบคุน|ขอบใจ|thanks?|thx|tysm|มีกำลังใจ|เป็นกำลังใจ|ช่วยได้เยอะ|ใช้ดีมาก)/i;
+const EXPLICIT_THANKS_RE = /(?:ขอบพระคุณ|ขอบคุณ|ขอบคุน|ขอบใจ|\bthanks?\b|\bthank\s*you+\b|\bthx+\b|\bty+\b|\btysm+\b)/i;
+const GRATITUDE_OPENING_RE = /^(?:ขอบพระคุณ|ขอบคุณ|ขอบคุน|ขอบใจ|thanks?|thx|tysm|โอเค|รับทราบ|ได้แล้ว|เรียบร้อย|เข้าใจแล้ว|เยี่ยม|สุดยอด|น่ารัก|ดีมาก|ใช้ดี|ช่วยได้เยอะ|เป็นกำลังใจ)/i;
+const GRATITUDE_ANYWHERE_RE = /(?:ขอบพระคุณ|ขอบคุณ|ขอบคุน|ขอบใจ|\bthanks?\b|\bthank\s*you+\b|\bthx+\b|\btysm+\b|มีกำลังใจ|เป็นกำลังใจ|ช่วยได้เยอะ|ใช้ดีมาก)/i;
 const QUESTION_OR_ISSUE_CUE_RE =
-  /[?？]|(?:ไหม|มั้ย|มั้ง|เหรอ|หรอ|หรือเปล่า|หรือยัง|ได้ป่าว|ได้ปะ|ยังไง|อย่างไร|ตรงไหน|ที่ไหน|อันไหน|ทำไม|เมื่อไหร่|เท่าไหร่|รบกวน|สอบถาม|ขอถาม|คำถาม|ถาม|ช่วยดู|ช่วยเช็ก|ช่วยเช็ค|ช่วยแก้|แก้ยังไง|ไม่ได้|ไม่ขึ้น|ไม่เจอ|ไม่ตรง|ไม่เห็น|ไม่ทราบ|ไม่รู้|หาย|ผิด|ค้าง|พัง|เด้ง|error|bug|แต่|อีกข้อ|อีกอย่าง|เพิ่มเติม|ฝาก|อยากให้|ขอเพิ่ม|เปลี่ยน|แล้วถ้า|ถ้า|ล่ะ|ต้อง|ควร|ปัญหา|แจ้ง|ติด)/i;
+  /[?？]|(?:ไหม|มั้ย|มั้ง|เหรอ|หรอ|หรือเปล่า|หรือยัง|ได้ป่าว|ได้ปะ|ยังไง|อย่างไร|ตรงไหน|ที่ไหน|อันไหน|ทำไม|เมื่อไหร่|เท่าไหร่|รบกวน|สอบถาม|ขอถาม|คำถาม|ถาม|ช่วยดู|ช่วยเช็ก|ช่วยเช็ค|ช่วยแก้|ช่วยเพิ่ม|แก้ยังไง|ไม่ได้|ไม่ขึ้น|ไม่เจอ|ไม่ตรง|ไม่เห็น|ไม่ทราบ|ไม่รู้|ยังไม่มี|หาย|ผิด|ค้าง|พัง|เด้ง|error|bug|แต่|อีกข้อ|อีกอย่าง|เพิ่มเติม|ฝาก|อยากให้|อยากเสนอ|เสนอ|ขอเพิ่ม|เปลี่ยน|แล้วถ้า|ถ้า|ล่ะ|ต้อง|ควร|ปัญหา|แจ้ง|ติด|ล่วงหน้า)/i;
+
+/**
+ * Returns true for pure Thai/English thank-you / appreciation messages (with zero question,
+ * problem, follow-up, or "in advance" cues) that can receive an instant Nong Term "you're welcome"
+ * reply without opening a triage ticket.
+ */
+export function isThankYouMessage(type: string, text: string | null): boolean {
+  if (type !== "text") return false;
+  const trimmed = (text ?? "").trim();
+  if (!trimmed || /[?？]/.test(trimmed)) return false;
+  const cleaned = cleanMessageForAckCheck(trimmed);
+  if (!cleaned || cleaned.length > 160) return false;
+  if (QUESTION_OR_ISSUE_CUE_RE.test(cleaned)) return false;
+  // Normalize repeated trailing letters (e.g. "thank youuu", "thxxx", "ขอบคุณค่าา", "มากๆๆ")
+  const normalized = cleaned.replace(/(.)\1{1,}/gu, "$1");
+  return EXPLICIT_THANKS_RE.test(cleaned) || EXPLICIT_THANKS_RE.test(normalized);
+}
 
 /** Returns true for stickers, empty/emoji-only messages, or thank-you/praise/acknowledgment closings that should not trigger an auto-ack. */
 export function isTrivialAckMessage(type: string, text: string | null): boolean {
@@ -148,12 +199,8 @@ export function isTrivialAckMessage(type: string, text: string | null): boolean 
   const trimmed = (text ?? "").trim();
   if (!trimmed) return true;
   if (/[?？]/.test(trimmed)) return false;
-  const cleaned = trimmed
-    .toLowerCase()
-    .replace(/\([a-z0-9_ -]{1,24}\)/gi, " ")
-    .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D]/gu, " ")
-    .replace(/[!.,~…\-_/\\:;'"“”‘’()[\]{}]+/g, " ")
-    .trim();
+  if (isThankYouMessage(type, text)) return true;
+  const cleaned = cleanMessageForAckCheck(trimmed);
   if (!cleaned) return true;
   const tokens = cleaned.split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return true;
@@ -163,9 +210,8 @@ export function isTrivialAckMessage(type: string, text: string | null): boolean 
     if (tokens.every((t) => TRIVIAL_ACK_TOKENS.has(t))) return true;
     if (TRIVIAL_ACK_PARTS_RE.test(joined)) return true;
   }
-  // Skip warm thank-you / appreciation closings (e.g. "ขอบคุณมากนะครับพี่ทำให้ผมมีกำลังใจเรียนต่อ😭😭😭")
-  // when there are zero question, follow-up, or problem cues.
-  if (cleaned.length <= 120 && !QUESTION_OR_ISSUE_CUE_RE.test(cleaned)) {
+  // Skip warm appreciation / acknowledgment closings when there are zero question, follow-up, or problem cues.
+  if (cleaned.length <= 160 && !QUESTION_OR_ISSUE_CUE_RE.test(cleaned)) {
     if (GRATITUDE_OPENING_RE.test(cleaned) || GRATITUDE_ANYWHERE_RE.test(cleaned)) {
       return true;
     }
@@ -173,33 +219,34 @@ export function isTrivialAckMessage(type: string, text: string | null): boolean 
   return false;
 }
 
-async function sendAutoAck(
+async function sendAutoReply(
   db: DB,
   sourceId: string,
   replyToken: string,
-  ackText: string,
+  replyText: string,
+  messageType: "auto_ack" | "auto_welcome",
   token: string,
   fetcher: typeof fetch,
-  ackAtMs: number,
-  pendingAutoAck: Map<string, number>,
+  replyAtMs: number,
+  pendingAutoReply: Map<string, number>,
 ): Promise<void> {
   try {
     const resp = await fetcher("https://api.line.me/v2/bot/message/reply", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ replyToken, messages: [{ type: "text", text: ackText }] }),
+      body: JSON.stringify({ replyToken, messages: [{ type: "text", text: replyText }] }),
       signal: AbortSignal.timeout(8_000),
     });
     if (!resp.ok) {
       return;
     }
-    const atIso = new Date(ackAtMs).toISOString();
+    const atIso = new Date(replyAtMs).toISOString();
     db.transaction(() => {
       db.prepare(
         `INSERT INTO line_support_messages (source_id, direction, message_type, text, created_at)
-         VALUES (?, 'outbound', 'auto_ack', ?, ?)`,
-      ).run(sourceId, ackText, atIso);
-      // Clear only the replyToken we just consumed; keep status='open' and unread_count intact for triage.
+         VALUES (?, 'outbound', ?, ?, ?)`,
+      ).run(sourceId, messageType, replyText, atIso);
+      // Clear only the replyToken we just consumed; preserve the contact's status & unread_count.
       db.prepare(
         `UPDATE line_support_contacts
          SET last_reply_token = NULL, last_reply_token_at = NULL
@@ -207,9 +254,9 @@ async function sendAutoAck(
       ).run(sourceId, replyToken);
     })();
   } catch {
-    // Best-effort instant acknowledgment; never fail webhook handling.
+    // Best-effort instant reply; never fail webhook handling.
   } finally {
-    pendingAutoAck.delete(sourceId);
+    pendingAutoReply.delete(sourceId);
   }
 }
 
@@ -345,8 +392,11 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
     const autoAckOn = Boolean(token) && isAutoAckEnabled(cfg);
     let stored = 0;
     const toEnrich = new Map<string, "user" | "group" | "room">();
-    const toAutoAck = new Map<string, { replyToken: string; ackAtMs: number }>();
+    const toAutoReply = new Map<string, { replyToken: string; replyAtMs: number; messageType: "auto_ack" | "auto_welcome"; text: string }>();
 
+    const existingContactStmt = db.prepare(
+      `SELECT status FROM line_support_contacts WHERE source_id = ?`,
+    );
     const upsertContact = db.prepare(
       `INSERT INTO line_support_contacts (source_id, source_type, status, last_reply_token, last_reply_token_at, last_message_at, unread_count)
        VALUES (?, ?, 'open', ?, ?, ?, 1)
@@ -356,6 +406,17 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
          last_reply_token_at = COALESCE(excluded.last_reply_token_at, line_support_contacts.last_reply_token_at),
          last_message_at = CASE WHEN excluded.last_message_at > line_support_contacts.last_message_at THEN excluded.last_message_at ELSE line_support_contacts.last_message_at END,
          unread_count = line_support_contacts.unread_count + 1`,
+    );
+    // For thank-you messages on non-open threads: record the contact/message without reopening for triage.
+    const upsertContactClosed = db.prepare(
+      `INSERT INTO line_support_contacts (source_id, source_type, status, last_reply_token, last_reply_token_at, last_message_at, unread_count)
+       VALUES (?, ?, 'resolved', ?, ?, ?, 0)
+       ON CONFLICT(source_id) DO UPDATE SET
+         status = CASE WHEN line_support_contacts.status = 'replied' THEN 'replied' ELSE 'resolved' END,
+         last_reply_token = COALESCE(excluded.last_reply_token, line_support_contacts.last_reply_token),
+         last_reply_token_at = COALESCE(excluded.last_reply_token_at, line_support_contacts.last_reply_token_at),
+         last_message_at = CASE WHEN excluded.last_message_at > line_support_contacts.last_message_at THEN excluded.last_message_at ELSE line_support_contacts.last_message_at END,
+         unread_count = 0`,
     );
     const insertMessage = db.prepare(
       `INSERT OR IGNORE INTO line_support_messages
@@ -370,6 +431,7 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
        LIMIT 1`,
     );
 
+    const ackText = getAutoAckText(cfg);
     db.transaction(() => {
       for (const ev of events) {
         if (ev.type !== "message" || !ev.message) continue;
@@ -382,25 +444,46 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
         const summary = summarizeMessage(ev.message);
         const msgId = typeof ev.message.id === "string" && ev.message.id ? ev.message.id : null;
 
-        upsertContact.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
+        const existing = existingContactStmt.get(src.sourceId) as { status: LineContactRow["status"] } | undefined;
+        const isThanks = src.sourceType === "user" && isThankYouMessage(summary.type, summary.text);
+        const handleThankYouClosed = autoAckOn && isThanks && existing?.status !== "open";
+
+        if (handleThankYouClosed) {
+          upsertContactClosed.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
+        } else {
+          upsertContact.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
+        }
         const r = insertMessage.run(src.sourceId, src.lineUserId, src.sourceId, msgId, summary.type, summary.text, summary.meta, atIso);
         if (r.changes > 0) {
           stored++;
-          if (
-            autoAckOn &&
-            src.sourceType === "user" &&
-            replyToken &&
-            !toAutoAck.has(src.sourceId) &&
-            !isTrivialAckMessage(summary.type, summary.text)
-          ) {
+          if (autoAckOn && src.sourceType === "user" && replyToken) {
             const inflightAt = pendingAutoAck.get(src.sourceId);
             const inflightActive = inflightAt !== undefined && nowMs - inflightAt < AUTO_ACK_INFLIGHT_LOCK_MS;
             if (!inflightActive) {
               const lastOut = latestOutboundStmt.get(src.sourceId) as { message_type: string; created_at: string } | undefined;
-              const recentAutoAck =
-                lastOut?.message_type === "auto_ack" && nowMs - Date.parse(lastOut.created_at) < AUTO_ACK_COOLDOWN_MS;
-              if (!recentAutoAck) {
-                toAutoAck.set(src.sourceId, { replyToken, ackAtMs: Math.max(nowMs, eventMs + 1) });
+              if (handleThankYouClosed) {
+                const recentWelcome =
+                  lastOut?.message_type === "auto_welcome" && nowMs - Date.parse(lastOut.created_at) < AUTO_ACK_COOLDOWN_MS;
+                // Do not overwrite an auto_ack already queued for a substantive message in the same batch.
+                if (!recentWelcome && toAutoReply.get(src.sourceId)?.messageType !== "auto_ack") {
+                  toAutoReply.set(src.sourceId, {
+                    replyToken,
+                    replyAtMs: Math.max(nowMs, eventMs + 1),
+                    messageType: "auto_welcome",
+                    text: getThankYouReplyText(cfg, summary.text),
+                  });
+                }
+              } else if (!isTrivialAckMessage(summary.type, summary.text)) {
+                const recentAutoAck =
+                  lastOut?.message_type === "auto_ack" && nowMs - Date.parse(lastOut.created_at) < AUTO_ACK_COOLDOWN_MS;
+                if (!recentAutoAck && toAutoReply.get(src.sourceId)?.messageType !== "auto_ack") {
+                  toAutoReply.set(src.sourceId, {
+                    replyToken,
+                    replyAtMs: Math.max(nowMs, eventMs + 1),
+                    messageType: "auto_ack",
+                    text: ackText,
+                  });
+                }
               }
             }
           }
@@ -420,12 +503,11 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
       }
     }
 
-    // Best-effort instant free replyToken auto-ack (never delays LINE's 200 OK; 0 push quota).
-    if (autoAckOn && toAutoAck.size > 0) {
-      const ackText = getAutoAckText(cfg);
-      for (const [sourceId, { replyToken, ackAtMs }] of toAutoAck) {
+    // Best-effort instant free replyToken auto-reply (never delays LINE's 200 OK; 0 push quota).
+    if (autoAckOn && toAutoReply.size > 0) {
+      for (const [sourceId, { replyToken, replyAtMs, messageType, text }] of toAutoReply) {
         pendingAutoAck.set(sourceId, nowMs);
-        void sendAutoAck(db, sourceId, replyToken, ackText, token, fetcher, ackAtMs, pendingAutoAck);
+        void sendAutoReply(db, sourceId, replyToken, text, messageType, token, fetcher, replyAtMs, pendingAutoAck);
       }
     }
 

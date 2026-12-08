@@ -9,6 +9,9 @@ import {
   createLineWebhookRouter,
   createOwnerLineRouter,
   DEFAULT_AUTO_ACK_TEXT,
+  DEFAULT_THANK_YOU_REPLY_TEXT,
+  DEFAULT_THANK_YOU_REPLY_TEXT_EN,
+  isThankYouMessage,
   isTrivialAckMessage,
   purgeExpiredLineMessages,
   verifyLineSignature,
@@ -244,9 +247,14 @@ describe("LINE OA support webhook and owner triage API", () => {
   it("classifies stickers and brief Thai/English thank-yous as trivial acks without suppressing real questions", () => {
     expect(isTrivialAckMessage("sticker", null)).toBe(true);
     expect(isTrivialAckMessage("text", "ขอบคุณค่ะ")).toBe(true);
+    expect(isTrivialAckMessage("text", "ขอบคุณค่าา")).toBe(true);
+    expect(isTrivialAckMessage("text", "ขอบคุณมากๆๆนะคะ")).toBe(true);
     expect(isTrivialAckMessage("text", "ขอบคุณมากเลยนะคะ 🙏")).toBe(true);
     expect(isTrivialAckMessage("text", "ขอบคุณมากนะครับพี่ทำให้ผมมีกำลังใจเรียนต่อ😭😭😭")).toBe(true);
     expect(isTrivialAckMessage("text", "ขอบคุณครับ เว็บดีมากเลย ช่วยจัดตารางง่ายขึ้นเยอะครับ 🙏")).toBe(true);
+    expect(isTrivialAckMessage("text", "กริ๊ดดด เร็วมากกก ขอบคุณมากๆๆนะคะ🫶🏻🫶🏻")).toBe(true);
+    expect(isTrivialAckMessage("text", "ขอบคุณมากครับ แก้ไขเร็วมาก")).toBe(true);
+    expect(isTrivialAckMessage("text", "ได้แล้วค่า ขอบคุณนะคะ")).toBe(true);
     expect(isTrivialAckMessage("text", "โอเคได้แล้วครับ")).toBe(true);
     expect(isTrivialAckMessage("text", "ok thanks!")).toBe(true);
     expect(isTrivialAckMessage("text", "(bow) 🙏✨")).toBe(true);
@@ -255,10 +263,30 @@ describe("LINE OA support webhook and owner triage API", () => {
     expect(isTrivialAckMessage("text", "ขอบคุณครับ แต่ยังมีอีกคำถาม")).toBe(false);
     expect(isTrivialAckMessage("text", "ขอบคุณครับ รบกวนสอบถามเรื่องเทียบโอนเพิ่มหน่อยครับ")).toBe(false);
     expect(isTrivialAckMessage("text", "ขอบคุณมากครับ แล้วถ้าเปลี่ยนสาขาล่ะครับ")).toBe(false);
+    expect(isTrivialAckMessage("text", "สวัสดีค่า ได้ลองใช้ Termtrail แล้วรู้สึกว่ามีประโยชน์มากๆ เลยค่ะ แต่อยากเสนอไอเดีย")).toBe(false);
     expect(isTrivialAckMessage("text", "ได้แล้วไหมคะ?")).toBe(false);
+
+    // Pure thank-you classifier (eligible for instant Nong Term "you're welcome" auto-reply)
+    expect(isThankYouMessage("text", "ขอบคุณค่ะ")).toBe(true);
+    expect(isThankYouMessage("text", "ขอบคุณค่าา")).toBe(true);
+    expect(isThankYouMessage("text", "ขอบคุณมากๆๆนะคะ")).toBe(true);
+    expect(isThankYouMessage("text", "ขอบคุณคร้าบ")).toBe(true);
+    expect(isThankYouMessage("text", "กริ๊ดดด เร็วมากกก ขอบคุณมากๆๆนะคะ🫶🏻🫶🏻")).toBe(true);
+    expect(isThankYouMessage("text", "ได้แล้วค่า ขอบคุณนะคะ")).toBe(true);
+    expect(isThankYouMessage("text", "ขอบคุณนะคะพี่ (Brown bow)")).toBe(true);
+    expect(isThankYouMessage("text", "ขอบคุณมากครับ แก้ไขเร็วมาก")).toBe(true);
+    expect(isThankYouMessage("text", "Thank you so much!!")).toBe(true);
+    expect(isThankYouMessage("text", "ok thanks!")).toBe(true);
+    expect(isThankYouMessage("text", "tysm")).toBe(true);
+    expect(isThankYouMessage("sticker", null)).toBe(false);
+    expect(isThankYouMessage("image", null)).toBe(false);
+    expect(isThankYouMessage("text", "โอเคได้แล้วครับ")).toBe(false);
+    expect(isThankYouMessage("text", "ขอบคุณล่วงหน้านะคะ")).toBe(false);
+    expect(isThankYouMessage("text", "ขอบคุณครับ แต่ยังมีอีกคำถาม")).toBe(false);
+    expect(isThankYouMessage("text", "ขอบคุณครับ รบกวนสอบถามเรื่องเทียบโอนเพิ่มหน่อยครับ")).toBe(false);
   });
 
-  it("sends exactly one free replyToken auto-ack per pending turn, skips stickers/thank-yous/groups, and keeps status open", async () => {
+  it("sends exactly one free replyToken auto-ack per pending turn, auto-welcomes thank-yous without reopening for triage, and keeps open issues open", async () => {
     const postAuto = async (payloadObj: unknown) => {
       const raw = JSON.stringify(payloadObj);
       return fetch(`${base}/api/line-auto/webhook`, {
@@ -268,7 +296,7 @@ describe("LINE OA support webhook and owner triage API", () => {
       });
     };
 
-    // 1. Sticker / thank-you / group message must NOT trigger auto-ack
+    // 1. Sticker / non-thanks ack / group message must NOT trigger auto-ack
     outboundCalls.length = 0;
     await postAuto({
       events: [
@@ -281,10 +309,10 @@ describe("LINE OA support webhook and owner triage API", () => {
         },
         {
           type: "message",
-          replyToken: "TOK_THANKS",
+          replyToken: "TOK_OK",
           timestamp: fakeNow + 500,
           source: { type: "user", userId: "U_TRIVIAL" },
-          message: { id: "THX_1", type: "text", text: "ขอบคุณมากค่ะ 🙏" },
+          message: { id: "OK_1", type: "text", text: "โอเคได้แล้วค่ะ" },
         },
         {
           type: "message",
@@ -332,7 +360,7 @@ describe("LINE OA support webhook and owner triage API", () => {
       "outbound:auto_ack",
     ]);
 
-    // 3. Rapid follow-up screenshot within 15 min AND duplicate delivery do NOT double-ack
+    // 3. Rapid follow-up screenshot, duplicate delivery, OR thank-you while STILL OPEN do NOT double-ack or prematurely close
     fakeNow += 60_000;
     outboundCalls.length = 0;
     await postAuto(firstBatch); // duplicate
@@ -345,12 +373,21 @@ describe("LINE OA support webhook and owner triage API", () => {
           source: { type: "user", userId: "U_AUTO_USER" },
           message: { id: "AUTO_IMG_2", type: "image" },
         },
+        {
+          type: "message",
+          replyToken: "TOK_AUTO_THX_OPEN",
+          timestamp: fakeNow + 500,
+          source: { type: "user", userId: "U_AUTO_USER" },
+          message: { id: "AUTO_THX_OPEN", type: "text", text: "ขอบคุณค่ะ" },
+        },
       ],
     });
     await new Promise((r) => setTimeout(r, 25));
     expect(outboundCalls.filter((c) => c.url.includes("/message/reply"))).toHaveLength(0);
+    const stillOpen = (await (await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/messages`, { headers: { "x-test-user": ownerId } })).json()) as any;
+    expect(stillOpen.conversation.status).toBe("open");
 
-    // 4. Owner replies & resolves (uses push because auto-ack consumed TOK_AUTO_1, or reply if TOK_AUTO_2 is fresh)
+    // 4. Owner replies & resolves
     fakeNow += 120_000;
     outboundCalls.length = 0;
     const ownerReply = await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/reply`, {
@@ -361,7 +398,7 @@ describe("LINE OA support webhook and owner triage API", () => {
     expect(ownerReply.status).toBe(200);
     expect(await ownerReply.json()).toMatchObject({ ok: true, method: "push", status: "resolved" });
 
-    // 5. User replies "ขอบคุณค่ะ" after resolve -> NO auto-ack
+    // 5. User replies "ขอบคุณค่าา" after resolve -> gets Nong Term's free you're-welcome reply, stays resolved & unread=0 (triage won't pick it up!)
     fakeNow += 30_000;
     outboundCalls.length = 0;
     await postAuto({
@@ -371,14 +408,67 @@ describe("LINE OA support webhook and owner triage API", () => {
           replyToken: "TOK_AUTO_3",
           timestamp: fakeNow,
           source: { type: "user", userId: "U_AUTO_USER" },
-          message: { id: "AUTO_THX_3", type: "text", text: "ขอบคุณค่ะ" },
+          message: { id: "AUTO_THX_3", type: "text", text: "ขอบคุณค่าา" },
+        },
+      ],
+    });
+    await new Promise((r) => setTimeout(r, 25));
+    const welcomeCalls = outboundCalls.filter((c) => c.url.includes("/message/reply"));
+    expect(welcomeCalls).toHaveLength(1);
+    expect(welcomeCalls[0].body).toEqual({
+      replyToken: "TOK_AUTO_3",
+      messages: [{ type: "text", text: DEFAULT_THANK_YOU_REPLY_TEXT }],
+    });
+    const afterThanks = (await (await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/messages`, { headers: { "x-test-user": ownerId } })).json()) as any;
+    expect(afterThanks.conversation.status).toBe("resolved");
+    expect(afterThanks.conversation.unreadCount).toBe(0);
+    expect(afterThanks.messages.at(-1)).toMatchObject({ direction: "outbound", type: "auto_welcome", text: DEFAULT_THANK_YOU_REPLY_TEXT });
+
+    // 5b. Immediate second thank-you bubble within 15 min -> NO duplicate auto-welcome and stays resolved & unread=0
+    fakeNow += 10_000;
+    outboundCalls.length = 0;
+    await postAuto({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_AUTO_3B",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_AUTO_USER" },
+          message: { id: "AUTO_THX_3B", type: "text", text: "ขอบคุณมากๆๆนะคะ 🙏" },
         },
       ],
     });
     await new Promise((r) => setTimeout(r, 25));
     expect(outboundCalls.filter((c) => c.url.includes("/message/reply"))).toHaveLength(0);
+    const afterThanks2 = (await (await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/messages`, { headers: { "x-test-user": ownerId } })).json()) as any;
+    expect(afterThanks2.conversation.status).toBe("resolved");
+    expect(afterThanks2.conversation.unreadCount).toBe(0);
 
-    // 6. User asks a brand-new question after being answered -> gets a fresh auto-ack!
+    // 5c. English thank-you on a brand-new user -> gets English Nong Term welcome & stays resolved (unread=0)
+    outboundCalls.length = 0;
+    await postAuto({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_EN_THX",
+          timestamp: fakeNow + 500,
+          source: { type: "user", userId: "U_EN_USER" },
+          message: { id: "EN_THX_1", type: "text", text: "Thank you so much!" },
+        },
+      ],
+    });
+    await new Promise((r) => setTimeout(r, 25));
+    const enWelcome = outboundCalls.filter((c) => c.url.includes("/message/reply"));
+    expect(enWelcome).toHaveLength(1);
+    expect(enWelcome[0].body).toEqual({
+      replyToken: "TOK_EN_THX",
+      messages: [{ type: "text", text: DEFAULT_THANK_YOU_REPLY_TEXT_EN }],
+    });
+    const enState = (await (await fetch(`${base}/api/owner-line/conversations/U_EN_USER/messages`, { headers: { "x-test-user": ownerId } })).json()) as any;
+    expect(enState.conversation.status).toBe("resolved");
+    expect(enState.conversation.unreadCount).toBe(0);
+
+    // 6. User asks a brand-new question after being answered -> reopens to open & gets a fresh auto-ack!
     fakeNow += 60_000;
     outboundCalls.length = 0;
     await postAuto({
@@ -395,6 +485,12 @@ describe("LINE OA support webhook and owner triage API", () => {
     await new Promise((r) => setTimeout(r, 25));
     const ackCalls2 = outboundCalls.filter((c) => c.url.includes("/message/reply"));
     expect(ackCalls2).toHaveLength(1);
-    expect((ackCalls2[0].body as any).replyToken).toBe("TOK_AUTO_4");
+    expect(ackCalls2[0].body).toEqual({
+      replyToken: "TOK_AUTO_4",
+      messages: [{ type: "text", text: DEFAULT_AUTO_ACK_TEXT }],
+    });
+    const reopened = (await (await fetch(`${base}/api/owner-line/conversations/U_AUTO_USER/messages`, { headers: { "x-test-user": ownerId } })).json()) as any;
+    expect(reopened.conversation.status).toBe("open");
+    expect(reopened.conversation.unreadCount).toBe(1);
   });
 });
