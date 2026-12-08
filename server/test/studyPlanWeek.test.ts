@@ -311,4 +311,30 @@ describe("review fixes (Phase 73)", () => {
     expect(icsRes.status).toBe(200);
     expect(await icsRes.text()).toContain(" · watch");
   });
+
+  it("resizes a course chapter count up, down, or to zero while preserving existing edited chapters", async () => {
+    const u = student("resizech@example.com", "bus-mkt", ["MKT2101"]);
+    chapters(u, "MKT2101", 4, 15);
+    let list = (await call(u, "GET", "/studyplan/courses")).body.courses[0].chapters;
+    expect(list).toHaveLength(4);
+    await call(u, "PUT", `/studyplan/chapters/${list[0].id}`, { page_count: 33 });
+
+    // Shrink 4 -> 2: keeps chapters 1 & 2 (with edited page_count=33) and removes 3 & 4.
+    expect((await call(u, "PUT", "/studyplan/courses/MKT2101/chapters", { count: 2 })).status).toBe(200);
+    list = (await call(u, "GET", "/studyplan/courses")).body.courses[0].chapters;
+    expect(list).toHaveLength(2);
+    expect(list[0].page_count).toBe(33);
+
+    // Grow 2 -> 5: keeps 1 & 2, appends 3..5.
+    expect((await call(u, "PUT", "/studyplan/courses/MKT2101/chapters", { count: 5, lang: "th" })).status).toBe(200);
+    list = (await call(u, "GET", "/studyplan/courses")).body.courses[0].chapters;
+    expect(list).toHaveLength(5);
+    expect(list[0].page_count).toBe(33);
+    expect(list[4].name).toBe("บทที่ 5");
+
+    // Set 0: clears all chapters; >40 rejected.
+    expect((await call(u, "PUT", "/studyplan/courses/MKT2101/chapters", { count: 41 })).status).toBe(400);
+    expect((await call(u, "PUT", "/studyplan/courses/MKT2101/chapters", { count: 0 })).status).toBe(200);
+    expect((await call(u, "GET", "/studyplan/courses")).body.courses[0].chapters).toEqual([]);
+  });
 });

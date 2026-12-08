@@ -82,6 +82,9 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const [dayOff, setDayOff] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
+  const [editingChaptersOf, setEditingChaptersOf] = useState<string | null>(null);
+  const [chapterEditDraft, setChapterEditDraft] = useState("");
+  const [chapterBusyCode, setChapterBusyCode] = useState<string | null>(null);
   const [lectureDrafts, setLectureDrafts] = useState<Record<string, string>>({});
   const loadCourses = () => getJSON<{ courses: PlanCourse[] }>("/api/studyplan/courses").then((c) => setCourses(c.courses));
   const [settings, setSettings] = useState<PlanSettings | null>(null);
@@ -123,6 +126,20 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
       setChapterCounts((prev) => ({ ...prev, [code]: "" }));
       await loadCourses();
     } catch { setSaveFailed(true); }
+  };
+  const updateChapterCount = async (code: string, rawCount: number) => {
+    const count = Math.min(40, Math.max(0, Math.round(rawCount)));
+    setChapterBusyCode(code);
+    setSaveFailed(false);
+    try {
+      await putJSON(`/api/studyplan/courses/${encodeURIComponent(code)}/chapters`, { count, lang });
+      await loadCourses();
+      setEditingChaptersOf(null);
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      setChapterBusyCode(null);
+    }
   };
   const saveCourseLectures = async (code: string, count: number) => {
     const clean = Math.min(80, Math.max(0, Math.round(count)));
@@ -326,9 +343,54 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
                   </span>
                 </div>
                 {c.chapters.length > 0 ? (
-                  <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
-                    {c.chapters.length} {t("sp.chapters")} · {c.total_pages} {t("sp.pages")}
-                  </p>
+                  <div className="mt-1 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                        {c.chapters.length} {t("sp.chapters")} · {c.total_pages} {t("sp.pages")}
+                      </p>
+                      {editingChaptersOf !== c.course_code && (
+                        <button
+                          type="button"
+                          onClick={() => { setEditingChaptersOf(c.course_code); setChapterEditDraft(String(c.chapters.length)); }}
+                          className="text-xs font-medium underline py-1"
+                          style={{ color: "var(--accent-text)" }}
+                        >
+                          {t("sp.editChapterCount")}
+                        </button>
+                      )}
+                    </div>
+                    {editingChaptersOf === c.course_code && (
+                      <div className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs" style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
+                        <label htmlFor={`edit-chapters-${c.course_code}`} className="flex-1 min-w-32">{t("sp.chapterCountHint")}</label>
+                        <input
+                          id={`edit-chapters-${c.course_code}`}
+                          type="number" min="0" max="40" inputMode="numeric"
+                          value={chapterEditDraft}
+                          onChange={(e) => setChapterEditDraft(e.target.value)}
+                          className="w-16 rounded border px-2 py-1 text-right text-sm min-h-10"
+                          style={inputStyle}
+                        />
+                        <button
+                          type="button"
+                          disabled={chapterBusyCode === c.course_code || chapterEditDraft.trim() === ""}
+                          onClick={() => void updateChapterCount(c.course_code, Number(chapterEditDraft) || 0)}
+                          className="px-3 rounded-lg text-xs font-medium min-h-10 disabled:opacity-50"
+                          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+                        >
+                          {t("sp.saveChapterCount")}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={chapterBusyCode === c.course_code}
+                          onClick={() => setEditingChaptersOf(null)}
+                          className="px-2 text-xs min-h-10"
+                          style={{ color: "var(--text-tertiary)" }}
+                        >
+                          {t("sp.cancelChapterCount")}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   // Nothing uploaded for it: the number of chapters is enough to plan the reading.
                   <div className="flex items-center gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>

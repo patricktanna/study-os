@@ -696,6 +696,44 @@ export function createStudyPlanRouter(db: DB): Router {
     res.json({ ok: true });
   });
 
+  // Resize a course's chapter list cleanly (keeps leading chapters & edited page counts intact; 0 removes all).
+  router.put("/studyplan/courses/:code/chapters", (req, res) => {
+    const userId = req.user!.id;
+    const courseCode = typeof req.params.code === "string" ? req.params.code.trim().toUpperCase() : "";
+    const count = Number(req.body?.count);
+    if (!courseCode || !Number.isInteger(count) || count < 0 || count > 40) {
+      return res.status(400).json({ error: "จำนวนบทต้องอยู่ระหว่าง 0–40" });
+    }
+    const lang = req.body?.lang === "en" ? "en" : "th";
+    const existing = db.prepare(
+      "SELECT id, sort_order FROM chapters WHERE user_id = ? AND course_code = ? ORDER BY sort_order ASC, id ASC",
+    ).all(userId, courseCode) as Array<{ id: number; sort_order: number }>;
+
+    db.transaction(() => {
+      if (count < existing.length) {
+        const toRemove = existing.slice(count);
+        for (const row of toRemove) {
+          db.prepare("UPDATE questions SET chapter_id = NULL WHERE chapter_id = ?").run(row.id);
+          db.prepare("UPDATE study_tasks SET chapter_id = NULL WHERE chapter_id = ?").run(row.id);
+          db.prepare("DELETE FROM material_chunks WHERE chapter_id = ?").run(row.id);
+          db.prepare("DELETE FROM chapters WHERE id = ? AND user_id = ?").run(row.id, userId);
+        }
+      } else if (count > existing.length) {
+        const now = new Date().toISOString();
+        const nextOrderBase = existing.length ? Math.max(...existing.map((r) => r.sort_order)) + 1 : 0;
+        const insert = db.prepare(
+          "INSERT INTO chapters (user_id, course_code, name, sort_order, ai_suggested, created_at) VALUES (?, ?, ?, ?, 0, ?)",
+        );
+        for (let i = existing.length; i < count; i++) {
+          const name = lang === "en" ? `Chapter ${i + 1}` : `บทที่ ${i + 1}`;
+          insert.run(userId, courseCode, name, nextOrderBase + (i - existing.length), now);
+        }
+      }
+    })();
+
+    res.json({ ok: true, count });
+  });
+
   // Generate a new study plan
   router.post("/studyplan/generate", (req, res) => {
     const userId = req.user!.id;
