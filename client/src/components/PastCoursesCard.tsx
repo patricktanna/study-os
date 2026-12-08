@@ -3,7 +3,7 @@ import { getJSON } from "../api.ts";
 import { shouldOfferPastCourses } from "../entryHistoryFlow.ts";
 import { usePlanningChanged } from "../planningChanges.ts";
 import { useT } from "../i18n.tsx";
-import { Card } from "./ui.tsx";
+import { Card, InfoTip } from "./ui.tsx";
 import Icon from "./Icon.tsx";
 
 export type HistorySummary = { entryYear: number | null; entryTerm: string; currentTerm: string; count: number; credits: number; undatedCount: number; transferredCount?: number; transferredCredits?: number; terms: { term_id: string | null; count: number; credits: number }[] };
@@ -36,7 +36,10 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
     <div className="flex items-start gap-3">
       <span className="mt-1" style={{ color: "var(--accent-text)" }}><Icon name="check" size={22} /></span>
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "วิชาที่ผ่านแล้ว" : "Courses already passed"}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "วิชาที่ผ่านแล้ว" : "Courses already passed"}</h2>
+          <InfoTip label={t("passed.infoAria")}>{t("passed.infoBody")}</InfoTip>
+        </div>
         {summary && <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
           {summary.count
             ? lang === "th"

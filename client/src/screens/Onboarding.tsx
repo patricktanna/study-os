@@ -5,6 +5,7 @@ import Icon from "../components/Icon.tsx";
 import { listUniversities } from "../data/universityList.ts";
 import { useUniversity } from "../components/UniversityPicker.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
+import { InfoTip } from "../components/ui.tsx";
 import { CampusField, MultiTrackFacultyHint, ProgrammeTrackField, programmeTracksSummary, programmeTrackRequired, programmeTrackValid, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import type { HistorySummary } from "../components/PastCoursesCard.tsx";
@@ -302,7 +303,10 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             {lang === "th" ? "สร้างบัญชีและบันทึกวิชาที่ผ่านแล้วได้ ข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าเรียนยังอยู่ระหว่างตรวจสอบ จึงยังไม่แสดงแผนจบการศึกษาอัตโนมัติ" : "You can continue and save your passed courses. Graduation planning for your entry year will become available once its curriculum requirements are verified."}
           </p>}
           {offerPastHistory && <div className="rounded-2xl border p-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}>
-            <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "เคยผ่านวิชามาแล้ว?" : "Already earned some credits?"}</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{lang === "th" ? "เคยผ่านวิชามาแล้ว?" : "Already earned some credits?"}</h2>
+              <InfoTip label={t("passed.infoAria")}>{t("passed.infoBody")}</InfoTip>
+            </div>
             <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
               {historyCount > 0
                 ? lang === "th" ? `บันทึกแล้ว ${historyCount} วิชา เพิ่มหรือแก้ไขได้ทุกเมื่อ` : `${historyCount} ${historyCount === 1 ? "course" : "courses"} saved. You can add or edit them anytime.`
