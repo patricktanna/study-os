@@ -17,6 +17,8 @@ import { formatDate } from "../format.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { navigateTo } from "../destinations.tsx";
+import { NongTerm } from "../components/NongTerm.tsx";
+import { recordCourseOrTermPass, type CelebrationEvent } from "../trailMilestones.ts";
 
 /**
  * Grades: how each course went, term by term, the grade average, a "what if" calculator and the
@@ -24,10 +26,11 @@ import { navigateTo } from "../destinations.tsx";
  * trail's (Trail.tsx); marking a course passed here is the same record the trail reads.
  */
 export default function Planner() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [data, setData] = useState<PlanData | null>(null);
   const [retakes, setRetakes] = useState<RetakeExam[]>([]);
   const [tab, setTab] = useState<"plan" | "whatif" | "scale">("plan");
+  const [celebration, setCelebration] = useState<CelebrationEvent | null>(null);
 
   const [failed, setFailed] = useState(false);
   function load() {
@@ -44,8 +47,16 @@ export default function Planner() {
   usePlanningChanged(change => { if (change.external && affectsCurrentCourses(change)) load(); });
 
   async function setStatus(courseCode: string, status: string, grade: string | null | undefined, termId?: string) {
+    const prevTerm = termId ? data?.terms.find((tm) => tm.term_id === termId) : undefined;
+    const prevItem = prevTerm?.items.find((it) => it.course_code === courseCode);
+    const newlyPassed = status === "PASSED" && prevItem?.status !== "PASSED";
     try {
       await postJSON("/api/enrollments", { course_code: courseCode, status, grade, term_id: termId });
+      if (newlyPassed) {
+        const realItems = (prevTerm?.items ?? []).filter((it) => !!it.course_code);
+        const termNowComplete = realItems.length > 0 && realItems.every((it) => it.course_code === courseCode || it.status === "PASSED");
+        setCelebration(recordCourseOrTermPass({ courseCode, termId, termNowComplete }));
+      }
       load();
     } catch { /* ignore */ }
   }
@@ -94,6 +105,56 @@ export default function Planner() {
           </button>
         ))}
       </div>
+
+      {celebration && (
+        <div
+          role="status"
+          className="span-all rounded-2xl border px-3.5 pt-3 pb-2.5 flex items-end gap-3 sm:gap-4 animate-fade-in"
+          style={{
+            backgroundColor: "color-mix(in srgb, var(--success) 10%, var(--bg-surface))",
+            borderColor: "color-mix(in srgb, var(--success) 34%, var(--border))",
+          }}
+        >
+          <div className="w-14 sm:w-16 shrink-0 self-end -mb-2.5">
+            <NongTerm pose={celebration.tier === "term" ? "excited" : "wink"} motion="celebrate" className="w-full nt-fade" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-1 pb-0.5">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm font-semibold" style={{ color: "var(--success)" }}>
+                {celebration.tier === "term"
+                  ? (lang === "th" ? `จบแผนภาค ${celebration.label ?? ""} ครบแล้ว!! 💛` : `Whole term ${celebration.label ?? ""} plan complete!! 💛`)
+                  : (lang === "th" ? `ผ่านวิชา ${celebration.label ?? ""} แล้ว!! ✨` : `Passed ${celebration.label ?? ""}!! ✨`)}
+              </p>
+              <button
+                type="button"
+                onClick={() => setCelebration(null)}
+                aria-label={lang === "th" ? "ปิด" : "Dismiss"}
+                className="tap-area text-xs px-1.5 py-0.5 rounded-lg shrink-0"
+                style={{ color: "var(--text-tertiary)" }}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              {celebration.tier === "term"
+                ? (lang === "th"
+                  ? "เก่งมากเลยที่สู้จนครบทุกวิชาของเทอมนี้ น้องเทอมภูมิใจในตัวเธอสุดๆ และดีใจมากที่ได้อยู่เห็นความสำเร็จนี้ไปด้วยกัน!"
+                  : "You finished every course you planned for the term! I'm so proud of you — and so glad I got to be right here to see it!")
+                : (lang === "th"
+                  ? "น้องเทอมภูมิใจในตัวเธอมากเลยนะ ดีใจที่ได้อยู่เห็นทุกก้าวไปด้วยกัน!"
+                  : "I'm so proud of you — and so glad I got to be right here with you to see it!")}
+            </p>
+            <button
+              type="button"
+              onClick={() => navigateTo("trail")}
+              className="inline-flex items-center gap-1 text-xs font-semibold pt-0.5 underline underline-offset-2"
+              style={{ color: "var(--accent-text)" }}
+            >
+              {lang === "th" ? "ดูความก้าวหน้าบนภูเขาของเธอ →" : "See your climb on My Trail →"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {tab === "plan" && <ResultsTab data={data} retakes={retakes} onSetStatus={setStatus} onScheduleRetake={scheduleRetake} />}
       {tab === "whatif" && <WhatIfTab gradeScale={data.gradeScale} currentGpa={data.gpa.gpa} />}

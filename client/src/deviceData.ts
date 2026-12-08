@@ -34,6 +34,7 @@ function clearLocal(userId: string): void {
     k === `studyos.quiz:${userId}` ||                          // a quiz in progress (screens/Quiz.tsx)
     k === `studyos.reminderDraft:${userId}` ||                 // a new reminder being written (components/Reminders.tsx)
     k.startsWith(`studyos.lectureQuiz.answers:${userId}:`) ||  // answers in a lecture quiz (components/LectureQuizzes.tsx)
+    k === `studyos.trailMilestones:${userId}` ||               // celebrated trail milestones (trailMilestones.ts)
     k === "studyos_mock_session");                             // a practice mock in progress (screens/Mock.tsx)
   drop(sessionStorage, (k) =>
     k === `studyos.lectureQuiz.open:${userId}` || k === JUST_ONBOARDED || k === "studyos.alerted" ||
