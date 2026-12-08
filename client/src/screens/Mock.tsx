@@ -18,6 +18,7 @@ import { CourseMockExams } from "../components/CourseMockExams.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import Icon from "../components/Icon.tsx";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
+import { navigateTo } from "../destinations.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
 import ReportAiButton from "../components/ReportAiButton.tsx";
 
@@ -279,6 +280,27 @@ function CourseList({
   return (
     <div className="wide-grid space-y-3">
       {error && <div className="span-all"><ErrorBox>{error}</ErrorBox></div>}
+
+      {inProgress.length === 0 && courses.every((c) => !c.available && c.daysToExam > 21) && (
+        <div
+          className="span-all rounded-xl border px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+          style={{
+            borderColor: "var(--border)",
+            backgroundColor: "var(--bg-surface-hover)",
+            color: "var(--text-secondary)",
+          }}
+        >
+          <span>{t("mock.lockedHint")}</span>
+          <button
+            type="button"
+            onClick={() => navigateTo("quiz")}
+            className="min-h-11 font-semibold underline shrink-0"
+            style={{ color: "var(--accent-text)" }}
+          >
+            {t("mock.goToQuiz")}
+          </button>
+        </div>
+      )}
 
       {inProgress.map((ip) => (
         <Card key={ip.id}>

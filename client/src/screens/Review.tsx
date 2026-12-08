@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, postJSON, type DueCard } from "../api.ts";
-import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
+import { navigateTo } from "../destinations.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import Icon from "../components/Icon.tsx";
 import ReportAiButton from "../components/ReportAiButton.tsx";
@@ -36,7 +37,10 @@ export default function Review() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("review.title")}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("review.title")}</h1>
+          <InfoTip label={t("review.infoAria")} align="left">{t("review.infoBody")}</InfoTip>
+        </div>
         {cards.length > 0 && idx < cards.length && (
           <span className="text-sm" style={{ color: "var(--text-tertiary)" }}>
             {t("review.progress", { n: idx + 1, total: cards.length })}
@@ -62,7 +66,17 @@ export default function Review() {
 
       {cards.length === 0 ? (
         <Card>
-          <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("review.empty")}</p>
+          <div className="text-center py-6 space-y-2">
+            <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("review.empty")}</p>
+            <button
+              type="button"
+              onClick={() => navigateTo("quiz")}
+              className="rounded-xl border px-4 min-h-11 text-sm font-semibold inline-flex items-center gap-1.5"
+              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+            >
+              {t("mock.goToQuiz")}
+            </button>
+          </div>
         </Card>
       ) : idx >= cards.length ? (
         <Done reviewed={cards.length} remembered={remembered} totalDue={totalDue} />
