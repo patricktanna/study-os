@@ -31,19 +31,39 @@ type Attempt = Progress & {
 type Change = { position: number; flagged?: boolean; choice?: number };
 const getAttempt = (id: number) => getJSON<Attempt>(base + "/attempts/" + id);
 
+type PendingCourse = { code: string; name_th: string; name_en: string | null };
+
 export function CourseMockExams({ history, legacy, onReading }: {
   history: boolean; legacy: ReactNode; onReading: (reading: boolean) => void;
 }) {
   const { t, lang } = useT();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [pendingCourses, setPendingCourses] = useState<PendingCourse[]>([]);
+  const [clickedPending, setClickedPending] = useState<string | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [load, setLoad] = useState(0);
   useEffect(() => {
     let live = true;
-    getJSON<Catalog>(base + "/catalog?forms=all").then(data => { if (live) setCatalog(data); })
-      .catch(() => { if (live) setError(true); });
+    Promise.all([
+      getJSON<Catalog>(base + "/catalog?forms=all"),
+      getJSON<{ chosen?: string[]; options?: Array<{ code: string; name_th: string; name_en: string | null }> }>("/api/term-courses").catch(() => null),
+    ]).then(([data, term]) => {
+      if (!live) return;
+      setCatalog(data);
+      const ready = new Set(data.courses.map((c) => c.code));
+      const optByCode = new Map((term?.options ?? []).map((o) => [o.code, o]));
+      setPendingCourses(
+        (term?.chosen ?? [])
+          .filter((code) => !ready.has(code))
+          .map((code) => ({
+            code,
+            name_th: optByCode.get(code)?.name_th ?? code,
+            name_en: optByCode.get(code)?.name_en ?? null,
+          })),
+      );
+    }).catch(() => { if (live) setError(true); });
     return () => { live = false; };
   }, [load]);
   const reading = attempt !== null;
@@ -67,11 +87,51 @@ export function CourseMockExams({ history, legacy, onReading }: {
       ? <PaperReview attempt={attempt} course={course} exit={exit} />
       : <PaperRunner key={attempt.id} initial={attempt} course={course} onFinish={setAttempt} exit={exit} />;
   }
+  const pendingList = !history && pendingCourses.length > 0 ? (
+    <div className="space-y-2">
+      <h3 className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>{t("mock.comingSoonCourses")}</h3>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        {pendingCourses.map((c) => {
+          const isOpen = clickedPending === c.code;
+          return (
+            <Card key={c.code} className="p-0 overflow-hidden">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setClickedPending(isOpen ? null : c.code)}
+                className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left min-h-11 transition-colors hover:bg-[var(--bg-surface-hover)]"
+              >
+                <div className="min-w-0 flex-1">
+                  <CourseTitle kind="exam" code={c.code} name_th={c.name_th} name_en={c.name_en} className="font-medium text-sm" />
+                </div>
+                <span className="text-xs font-medium shrink-0" style={{ color: "var(--text-tertiary)" }}>
+                  {t("quiz.comingSoonTag")} {isOpen ? "▾" : "›"}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="px-4 pb-3 pt-1 text-xs" style={{ color: "var(--text-secondary)", borderTop: "1px solid var(--border-light)" }}>
+                  {t("mock.courseWeekendNotice", { code: c.code })}
+                </div>
+              )}
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  ) : null;
+
   if (!catalog && !error) return <Loading>{t("status.connecting")}</Loading>;
-  if (!catalog || (catalog.courses.length === 0 && catalog.history.length === 0)) return <>
+  if (!catalog || (catalog.courses.length === 0 && catalog.history.length === 0)) return <div className="space-y-4">
     {error && <ErrorBox onRetry={reload} />}
+    {!history && (
+      pendingList ?? (
+        <Card>
+          <p className={quiet}>{t("mock.weekendNotice")}</p>
+        </Card>
+      )
+    )}
     {legacy}
-  </>;
+  </div>;
 
   if (history && catalog.history.length === 0) return <>{legacy}</>;
   const byCourse = new Map<string, Course[]>();
@@ -117,6 +177,7 @@ export function CourseMockExams({ history, legacy, onReading }: {
         </Card>;
       })}</div>
       <p className="text-xs text-[var(--text-secondary)]">{t("quiz.disclaimer")}</p>
+      {pendingList}
     </>}
     <details className="border-t border-[var(--border)] pt-2"><summary className="min-h-11 cursor-pointer py-3 font-medium">{t(history ? "paper.customHistory" : "paper.custom")}</summary>{legacy}</details>
   </div>;

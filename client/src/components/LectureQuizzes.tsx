@@ -41,9 +41,12 @@ function rememberOpen(id: number | null) {
   } catch { /* The catalog also offers resume and review. */ }
 }
 
+type PendingCourse = { code: string; name_th: string; name_en: string | null };
+
 export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }: { initialCourseCode?: string; onTaking: (taking: boolean) => void; onEmpty: () => void }) {
   const { t, lang } = useT();
   const [courses, setCourses] = useState<Course[] | null>(null);
+  const [pendingCourses, setPendingCourses] = useState<PendingCourse[]>([]);
   const [refresh, setRefresh] = useState(0);
   const [failed, setFailed] = useState(false);
   const [courseCode, setCourseCode] = useState(initialCourseCode ?? "");
@@ -57,11 +60,23 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
   useEffect(() => {
     let active = true;
     setFailed(false);
-    getJSON<{ courses: Course[] }>(api + "/catalog").then(data => {
-      if (active) {
-        setCourses(data.courses);
-        if (data.courses.length === 0) onEmpty();
-      }
+    Promise.all([
+      getJSON<{ courses: Course[] }>(api + "/catalog"),
+      getJSON<{ chosen?: string[]; options?: Array<{ code: string; name_th: string; name_en: string | null }> }>("/api/term-courses").catch(() => null),
+    ]).then(([data, term]) => {
+      if (!active) return;
+      setCourses(data.courses);
+      const ready = new Set(data.courses.map((c) => c.code));
+      const optByCode = new Map((term?.options ?? []).map((o) => [o.code, o]));
+      const missing = (term?.chosen ?? [])
+        .filter((code) => !ready.has(code))
+        .map((code) => ({
+          code,
+          name_th: optByCode.get(code)?.name_th ?? code,
+          name_en: optByCode.get(code)?.name_en ?? null,
+        }));
+      setPendingCourses(missing);
+      if (data.courses.length === 0 && missing.length === 0) onEmpty();
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [refresh, onEmpty]);
@@ -84,7 +99,8 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
   }, []);
   useEffect(() => { onTaking(attempt !== null); }, [attempt, onTaking]);
 
-  const course = courses?.find(c => c.code === courseCode) ?? courses?.[0];
+  const selectedPending = pendingCourses.find((c) => c.code === courseCode) ?? (courses?.length === 0 ? pendingCourses[0] : undefined);
+  const course = selectedPending ? undefined : courses?.find(c => c.code === courseCode) ?? courses?.[0];
   const lecture = scope === "course" ? undefined : course?.lectures.find(l => String(l.no) === scope) ?? course?.lectures[0];
   const scopeTitle = (no: number | null) => no === null ? t("quiz.wholeCourse") : t("quiz.lectureN", { n: no });
   const setTitle = (no: number | null, slot: number) => no === null ? t("quiz.wholeCourse") : t("quiz.setN", { n: slot });
@@ -122,20 +138,23 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
 
   if (failed) return <ErrorBox onRetry={() => setRefresh(n => n + 1)}/>;
   if (!courses) return <Loading>{t("status.connecting")}</Loading>;
-  if (!course) return <Card><p className={subtle}>{t("quiz.noLectureSets")}</p></Card>;
+  if (!course && !selectedPending) return <Card><p className={subtle}>{t("quiz.noLectureSets")}</p></Card>;
 
+  const selectedCode = course?.code ?? selectedPending?.code ?? "";
   const no = lecture?.no ?? null;
-  const slots = lecture?.quizzes ?? [course.course_quiz];
+  const slots = lecture?.quizzes ?? (course ? [course.course_quiz] : []);
   return <Card><div className="space-y-4">
     <div className="grid gap-3 sm:grid-cols-2">
       <div>
         <label htmlFor="lecture-quiz-course" className={subtle}>{t("field.course")}</label>
-        <select id="lecture-quiz-course" value={course.code} className={select} disabled={busy} onChange={e => {
+        <select id="lecture-quiz-course" value={selectedCode} className={select} disabled={busy} onChange={e => {
           setCourseCode(e.target.value); setScope(""); setActionFailed(false);
         }}>
           {courses.map(c => <option key={c.code} value={c.code}>{c.code} · {lang === "en" ? c.name_en || c.name_th : c.name_th || c.name_en}</option>)}
+          {pendingCourses.map(c => <option key={c.code} value={c.code}>{c.code} · {lang === "en" ? c.name_en || c.name_th : c.name_th || c.name_en} ({t("quiz.comingSoonTag")})</option>)}
         </select>
       </div>
+      {course && (
       <div>
         <label htmlFor="lecture-quiz-scope" className={subtle}>{t("quiz.chooseScope")}</label>
         <select id="lecture-quiz-scope" value={no ?? "course"} className={select} disabled={busy}
@@ -144,7 +163,14 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
           <option value="course">{t("quiz.wholeCourse")}</option>
         </select>
       </div>
+      )}
     </div>
+    {selectedPending ? (
+      <div className="rounded-xl border p-4 text-sm" style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
+        {t("quiz.courseWeekendNotice", { code: selectedPending.code })}
+      </div>
+    ) : course && (
+    <>
     <p className={subtle}>{t(lecture ? "quiz.lectureSets" : "quiz.courseCount")}</p>
     <ul className="divide-y divide-[var(--border-light)]">
       {slots.map(s => {
@@ -178,6 +204,8 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
     </ul>
     {actionFailed && <ErrorBox/>}
     <p className="text-xs text-[var(--text-secondary)]">{t("quiz.disclaimer")}</p>
+    </>
+    )}
   </div></Card>;
 }
 

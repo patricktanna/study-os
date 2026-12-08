@@ -16,6 +16,7 @@ import ReportAiButton from "./ReportAiButton.tsx";
 import { nearestCue, stampPattern, summaryCitations, type Cue } from "../lectureCitations.ts";
 import { OnDemandLinks } from "./OnDemandLinks.tsx";
 import type { OnDemandCourse } from "../onDemand.ts";
+import { SUPPORT_LINKS } from "../support/supportContact.ts";
 
 export type Lecture = { no: number; url: string; has_summary: boolean; transcript: { cues: number; minutes: number } | null };
 export type LectureCourse = { code: string; name_th: string; name_en: string | null; mine?: boolean; lectures: Lecture[]; onDemand?: OnDemandCourse };
@@ -216,6 +217,23 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
     </div>
     <OnDemandLinks code={code}/>
     {error && <ErrorBox>{error}</ErrorBox>}
+    {tab === "notes" && !lecture.has_summary && (
+      <Card>
+        <div className="space-y-2">
+          <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("lec.aiSummary")}</h3>
+          <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("lec.summaryPendingNotice")}</p>
+          <a
+            href={SUPPORT_LINKS.friend}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 min-h-11 text-sm font-medium"
+            style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+          >
+            {t("lec.contactLineSupport")} ↗
+          </a>
+        </div>
+      </Card>
+    )}
     {readingSummary && (summary ? <>
       {summaryHeading(summary.summary_md)}
       <div className="flex items-center flex-wrap gap-3 text-sm">

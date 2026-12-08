@@ -27,6 +27,7 @@ import { inNativeApp } from "../native.ts";
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import ReportAiButton from "../components/ReportAiButton.tsx";
 import { OfficialStudyNotes } from "../components/OfficialStudyNotes.tsx";
+import { SUPPORT_LINKS } from "../support/supportContact.ts";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
 import { SavedLecture, LectureShortcuts, loadLectureCourses, loadLectureList, type OpenLecture, type LectureCourse, type UnrecordedCourse } from "../components/SavedLecture.tsx";
@@ -71,7 +72,26 @@ function LinkedLecture({ target, onBack }: { target: string; onBack: () => void 
     </button>
     {which ? <SavedLecture which={which} onDeleted={onBack} />
       : status === "loading" ? <Loading>{t("status.connecting")}</Loading>
-      : status === "missing" ? <ErrorBox>{t(target.includes("@") ? "lib.transcriptMissing" : "lec.summaryUnavailable")}</ErrorBox>
+      : status === "missing" ? (
+        target.includes("@") ? (
+          <ErrorBox>{t("lib.transcriptMissing")}</ErrorBox>
+        ) : (
+          <Card>
+            <div className="space-y-2">
+              <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("lec.summaryPendingNotice")}</p>
+              <a
+                href={SUPPORT_LINKS.friend}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 min-h-11 text-sm font-medium"
+                style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+              >
+                {t("lec.contactLineSupport")} ↗
+              </a>
+            </div>
+          </Card>
+        )
+      )
       : <ErrorBox onRetry={() => setRetry(n => n + 1)}>{t("lib.loadFailed")}</ErrorBox>}
   </div>;
 }
@@ -332,7 +352,12 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
               <CourseChip code={c.code} className="mr-1.5" />
               {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
             </span>
-            <span className="block text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>{t("onDemand.noSavedNotes")}</span>
+            <span className="block text-xs mt-1 mb-2" style={{ color: "var(--text-tertiary)" }}>
+              {t("lec.summaryPendingNotice")}{" "}
+              <a href={SUPPORT_LINKS.friend} target="_blank" rel="noreferrer" className="underline font-medium" style={{ color: "var(--accent-text)" }}>
+                {t("lec.contactLineSupport")} ↗
+              </a>
+            </span>
             <OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/>
           </li>
         ))}
