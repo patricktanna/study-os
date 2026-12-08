@@ -121,7 +121,7 @@ function usePullToRefresh(onRefresh: () => void) {
   return { pull, refreshing };
 }
 
-function Shell() {
+function Shell({ canViewStats = false }: { canViewStats?: boolean }) {
   const { t, lang } = useT();
   const [tab, setTab] = useState<Tab>(() => readLectureLink() ? "library" : "today");
   // The library reads the same target on its first render, before this effect consumes the link.
@@ -263,7 +263,7 @@ function Shell() {
     </button>
   );
   // Who is signed in, and signing out: the first letter of her email, at the far right (Account.tsx).
-  const accountMenu = (up = false) => <AccountMenu onSettings={() => open("settings")} up={up} />;
+  const accountMenu = (up = false) => <AccountMenu onSettings={() => open("settings")} up={up} showStats={canViewStats} />;
 
   return (
     <div data-layout={layout} className="min-h-dvh flex flex-col" style={{ backgroundColor: "var(--bg-base)" }}>
@@ -556,6 +556,8 @@ type User = {
   notice_sha256?: string;
   /** The generation of her data (raised by Reset account), for the offline copy (offlineCopy.ts). */
   data_epoch?: number;
+  /** True only for accounts listed in STATS_OWNER_EMAILS on the server. */
+  can_view_stats?: boolean;
 };
 
 /** Must the notice be shown? Only when the server says so (an older server has no notice at all). */
@@ -674,7 +676,7 @@ function AuthGate() {
       <SubscriptionProvider>
         {/* Her answer to the AI notice, per account (another account gets its own; aiConsent.ts). */}
         <AiConsentProvider key={user.id}>
-          <Shell />
+          <Shell canViewStats={!!user.can_view_stats} />
         </AiConsentProvider>
       </SubscriptionProvider>
       {noticeDue(user) && <PrivacyNotice layer user={user} seen={user.notice_seen} onDone={refreshUser} />}

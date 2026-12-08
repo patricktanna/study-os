@@ -154,12 +154,13 @@ async function runGraphql(
   granularity: 'hourly' | 'daily',
   effectiveStart: string,
   end: string,
+  exactWindow?: { from: string; to: string },
 ): Promise<{ series: RawGroup[]; totals: RawGroup[]; error?: string }> {
   const variables = granularity === 'hourly'
     ? {
         zoneTag: zoneId,
-        since: new Date(effectiveStart + 'T00:00:00+07:00').toISOString(),
-        until: new Date(new Date(end + 'T00:00:00+07:00').getTime() + 86400000).toISOString(),
+        since: exactWindow?.from ?? new Date(effectiveStart + 'T00:00:00+07:00').toISOString(),
+        until: exactWindow?.to ?? new Date(new Date(end + 'T00:00:00+07:00').getTime() + 86400000).toISOString(),
       }
     : {
         zoneTag: zoneId,
@@ -202,6 +203,7 @@ export async function fetchCloudflareEdgeStats(
     fetcher?: typeof fetch;
     now?: number;
     bypassCache?: boolean;
+    exactWindow?: { from: string; to: string };
   } = {},
 ): Promise<CloudflareEdgeReport> {
   const zoneId = (opts.zoneId ?? process.env.CLOUDFLARE_ZONE_ID ?? '').trim();
@@ -221,7 +223,10 @@ export async function fetchCloudflareEdgeStats(
     };
   }
 
-  const cacheKey = `${zoneId}:${start}:${end}:${cadence}`;
+  const exactWindow = opts.exactWindow;
+  const cacheKey = exactWindow
+    ? `${zoneId}:${exactWindow.from}:${exactWindow.to}:${cadence}`
+    : `${zoneId}:${start}:${end}:${cadence}`;
   if (!opts.bypassCache) {
     const hit = cache.get(cacheKey);
     if (hit && hit.expiresAt > now) return hit.data;
@@ -229,16 +234,16 @@ export async function fetchCloudflareEdgeStats(
 
   const fetcher = opts.fetcher ?? fetch;
   const spanDays = Math.round((Date.parse(end + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86400000) + 1;
-  let granularity: 'hourly' | 'daily' = cadence === 'hourly' && spanDays <= 3 ? 'hourly' : 'daily';
+  let granularity: 'hourly' | 'daily' = exactWindow ? 'hourly' : (cadence === 'hourly' && spanDays <= 3 ? 'hourly' : 'daily');
   let effectiveStart = start;
   const notes: string[] = [];
 
-  if (cadence === 'hourly' && spanDays > 3) {
+  if (!exactWindow && cadence === 'hourly' && spanDays > 3) {
     notes.push('Showing daily Cloudflare edge buckets because ranges over 3 days exceed hourly edge retention.');
   }
 
   try {
-    let result = await runGraphql(fetcher, token, zoneId, granularity, effectiveStart, end);
+    let result = await runGraphql(fetcher, token, zoneId, granularity, effectiveStart, end, exactWindow);
 
     // Gracefully clamp when the selected range exceeds the Cloudflare plan's retention window
     // (Free zones typically keep ~3 days hourly and ~30 days daily).
@@ -288,8 +293,8 @@ export async function fetchCloudflareEdgeStats(
     const seriesByCode = new Map<number, number>();
 
     if (granularity === 'hourly') {
-      const fromMs = Date.parse(effectiveStart + 'T00:00:00+07:00');
-      const toMs = Date.parse(end + 'T00:00:00+07:00') + 86400000;
+      const fromMs = exactWindow ? Date.parse(exactWindow.from) : Date.parse(effectiveStart + 'T00:00:00+07:00');
+      const toMs = exactWindow ? Date.parse(exactWindow.to) : Date.parse(end + 'T00:00:00+07:00') + 86400000;
       for (let at = fromMs; at < toMs; at += 3600000) {
         const p = periodOf(new Date(at).toISOString(), 'hourly');
         if (!grouped.has(p)) grouped.set(p, blankBucket(p));

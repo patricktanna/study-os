@@ -34,7 +34,7 @@ export function AccountLetter({ account, size = 28 }: { account: Account | null;
  * of the side menu): opens a small menu with her email, Settings, the privacy policy (in a sheet:
  * owner 2026-12-02, decision 4(h)), the support page and Sign out (owner 2026-11-16).
  */
-export function AccountMenu({ onSettings, up = false, size = 28 }: { onSettings: () => void; /** open upwards (at the foot of the side menu) */ up?: boolean; size?: number }) {
+export function AccountMenu({ onSettings, up = false, size = 28, showStats = false }: { onSettings: () => void; /** open upwards (at the foot of the side menu) */ up?: boolean; size?: number; showStats?: boolean }) {
   const { t, lang } = useT();
   const account = useAccount();
   const [open, setOpen] = useState(false);
@@ -87,6 +87,17 @@ export function AccountMenu({ onSettings, up = false, size = 28 }: { onSettings:
             <Icon name="settings" size={18} />
             {t("nav.settings")}
           </button>
+          {showStats && (
+            <a
+              href={withBase("/stats")}
+              onClick={() => setOpen(false)}
+              className="w-full flex items-center gap-3 rounded-xl px-2 min-h-11 text-sm text-left"
+              style={{ color: "var(--text-primary)" }}
+            >
+              <Icon name="chartBar" size={18} />
+              {t("account.siteStats")}
+            </a>
+          )}
           <button
             onClick={() => { setOpen(false); setPolicy(true); }}
             className="w-full flex items-center gap-3 rounded-xl px-2 min-h-11 text-sm text-left"

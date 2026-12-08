@@ -125,7 +125,7 @@ const PLATFORM_LABELS: Record<string, string> = {
 export default function SiteStats() { return <ThemeProvider><Dashboard /></ThemeProvider>; }
 
 function Dashboard() {
-  const [start, setStart] = useState(today), [end, setEnd] = useState(today), [cadence, setCadence] = useState('hourly');
+  const [start, setStart] = useState(today), [end, setEnd] = useState(today), [windowMode, setWindowMode] = useState<'24h' | null>(null), [cadence, setCadence] = useState('hourly');
   const [major, setMajor] = useState(''), [course, setCourse] = useState(''), [feature, setFeature] = useState('');
   const [data, setData] = useState<Report | null>(null), [error, setError] = useState(''), [loading, setLoading] = useState(true), [status, setStatus] = useState(0), [refresh, setRefresh] = useState(0);
   const [cfData, setCfData] = useState<CloudflareReport | null>(null), [cfLoading, setCfLoading] = useState(true), [cfChart, setCfChart] = useState<CfChartKey>('uniques'), [cfActive, setCfActive] = useState<number | null>(null);
@@ -138,23 +138,33 @@ function Dashboard() {
 
   useEffect(() => {
     const control = new AbortController(); setLoading(true); setError(''); setData(null); setActive(null);
-    const query = new URLSearchParams({ start, end, cadence, ...(major ? { major } : {}), ...(course ? { course } : {}), ...(feature ? { feature } : {}) });
+    const query = new URLSearchParams({
+      ...(windowMode === '24h' ? { window: '24h' } : { start, end }),
+      cadence,
+      ...(major ? { major } : {}),
+      ...(course ? { course } : {}),
+      ...(feature ? { feature } : {}),
+    });
     fetch(withBase('/api/owner-stats?' + query), { credentials: 'same-origin', cache: 'no-store', signal: control.signal })
       .then(async (r) => { setStatus(r.status); const result = await r.json(); if (!r.ok) throw new Error(result.error || 'Could not load statistics'); setData(result); })
       .catch((e) => { if (e.name !== 'AbortError') setError(e.message); })
       .finally(() => { if (!control.signal.aborted) setLoading(false); });
     return () => control.abort();
-  }, [start, end, cadence, major, course, feature, refresh]);
+  }, [start, end, windowMode, cadence, major, course, feature, refresh]);
 
   useEffect(() => {
     const control = new AbortController(); setCfLoading(true); setCfActive(null);
-    const query = new URLSearchParams({ start, end, cadence, ...(refresh > 0 ? { refresh: '1' } : {}) });
+    const query = new URLSearchParams({
+      ...(windowMode === '24h' ? { window: '24h' } : { start, end }),
+      cadence,
+      ...(refresh > 0 ? { refresh: '1' } : {}),
+    });
     fetch(withBase('/api/owner-stats/cloudflare?' + query), { credentials: 'same-origin', cache: 'no-store', signal: control.signal })
       .then(async (r) => { if (!r.ok) { setCfData(null); return; } setCfData(await r.json()); })
       .catch(() => { if (!control.signal.aborted) setCfData(null); })
       .finally(() => { if (!control.signal.aborted) setCfLoading(false); });
     return () => control.abort();
-  }, [start, end, cadence, refresh]);
+  }, [start, end, windowMode, cadence, refresh]);
 
   useEffect(() => {
     const control = new AbortController();
@@ -171,7 +181,19 @@ function Dashboard() {
     return () => window.clearInterval(timer);
   }, [sysAuto]);
 
-  function preset(days: number) { setEnd(today()); setStart(new Date(Date.parse(today() + 'T12:00:00Z') - (days - 1) * 86400000).toISOString().slice(0, 10)); }
+  function handleSelectRange(nextStart: string, nextEnd: string) {
+    setWindowMode(null);
+    setStart(nextStart);
+    setEnd(nextEnd);
+  }
+  function handleSelectLast24h() {
+    const t = today();
+    const yesterday = new Date(Date.parse(t + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+    setStart(yesterday);
+    setEnd(t);
+    setWindowMode('24h');
+    setCadence('hourly');
+  }
   const total = data?.total;
   const activeChart: ChartKey = chart ?? (data?.collectionStarted ? 'visitors' : 'aiCalls');
   const activeBreakdown = breakdown ?? (data?.collectionStarted ? 'major' : 'feature');
@@ -188,14 +210,124 @@ function Dashboard() {
   return <main className="site-stats">
     <header className="stats-header"><div><a href={withBase('/')} className="stats-brand"><Logo /> <span>Termtrail</span></a><p className="stats-eyebrow">OWNER DASHBOARD · BANGKOK TIME</p><h1>Site performance</h1><p>Traffic, AI usage, missing course data and sitewide bug triage in one place.</p></div><ThemeToggle /></header>
     <section className="stats-panel stats-filters" aria-label="Date range and filters">
-      <div className="stats-range"><label>From<input aria-label="Start date" type="date" value={start} max={end} onChange={(e) => setStart(e.target.value)} /></label><span aria-hidden="true">→</span><label>Through<input aria-label="End date" type="date" value={end} min={start} max={today()} onChange={(e) => setEnd(e.target.value)} /></label><label>Time interval<select value={cadence} onChange={(e) => setCadence(e.target.value)}><option value="hourly">Hourly</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><button onClick={() => setRefresh((n) => n + 1)} disabled={loading}>Refresh</button></div>
-      <StatsDateRange start={start} end={end} today={today()} onStart={setStart} onEnd={setEnd} />
-      <div className="stats-presets">{[1, 7, 30, 90].map((d) => <button key={d} onClick={() => preset(d)}>{d === 1 ? 'Today' : `Last ${d} days`}</button>)}<span>Inclusive dates · up to 90 days · weeks start Monday</span></div>
-      <div className="stats-dimensions">{[['Major', major, setMajor, 'major'], ['Course', course, setCourse, 'course'], ['App feature', feature, setFeature, 'feature']].map(([label, value, setter, key]) => <label key={String(key)}>{String(label)}<select value={String(value)} onChange={(e) => (setter as (v: string) => void)(e.target.value)}><option value="">All</option>{[...new Set([...(data?.options[String(key)] ?? []), ...(value ? [String(value)] : [])])].map((v) => <option key={v} value={v}>{data?.labels[String(key)]?.[v] ?? v}</option>)}</select></label>)}<button onClick={() => { setMajor(''); setCourse(''); setFeature(''); }}>Clear filters</button></div>
+      <div className="stats-filter-row">
+        <StatsDateRange
+          start={start}
+          end={end}
+          today={today()}
+          windowMode={windowMode}
+          onSelectRange={handleSelectRange}
+          onSelectLast24h={handleSelectLast24h}
+        />
+        <label className="stats-filter-control stats-filter-interval">
+          Time interval
+          <select value={cadence} onChange={(e) => setCadence(e.target.value)}>
+            <option value="hourly">Hourly</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </label>
+        {[['Major', major, setMajor, 'major'], ['Course', course, setCourse, 'course'], ['App feature', feature, setFeature, 'feature']].map(([label, value, setter, key]) => (
+          <label className="stats-filter-control" key={String(key)}>
+            {String(label)}
+            <select value={String(value)} onChange={(e) => (setter as (v: string) => void)(e.target.value)}>
+              <option value="">All</option>
+              {[...new Set([...(data?.options[String(key)] ?? []), ...(value ? [String(value)] : [])])].map((v) => (
+                <option key={v} value={v}>{data?.labels[String(key)]?.[v] ?? v}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <div className="stats-filter-actions">
+          {(major || course || feature) && (
+            <button type="button" onClick={() => { setMajor(''); setCourse(''); setFeature(''); }}>Clear</button>
+          )}
+          <button type="button" onClick={() => setRefresh((n) => n + 1)} disabled={loading}>Refresh</button>
+        </div>
+      </div>
     </section>
     {error && <section className="stats-panel" role="alert"><h2>{status === 401 ? 'Sign in required' : status === 403 ? 'Owner access only' : 'Could not load statistics'}</h2><p>{error}</p>{status === 401 && <p><a href={withBase('/')}>Sign in to Termtrail</a>, then return to /stats.</p>}</section>}
     {loading && <p role="status">Loading statistics…</p>}
     {data && total && <>
+      <div className="stats-cards">{[
+        ['Signed-in visitors', number(total.visitors), total.visitors === null ? `${number(data.accountsLastSignedIn)} accounts last signed in during this range (non-historical snapshot)` : 'Estimated distinct accounts; anonymous visitors unmeasured'],
+        ['In-app DeepSeek calls', number(total.aiCalls), `${number(total.inputTokens)} input · ${number(total.outputTokens)} output tokens`],
+        ['Estimated API cost', `${usd(total.costLow)} – ${usd(total.costHigh)}`, 'Current-rate range, not a billed invoice'],
+        ['Server error rate', percent(total.errorRate), `${number(total.errors)} HTTP 5xx / ${number(total.requests)} measured requests`],
+      ].map(([label, value, note]) => <section className="stats-panel" key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></section>)}</div>
+
+      <section className="stats-panel">
+        <div className="stats-section-head">
+          <div>
+            <h2>Cloudflare edge traffic (all visitors)</h2>
+            <p>Zone-level HTTP traffic already observed by Cloudflare (includes anonymous visitors, landing page, static assets, bots and CDN/tunnel errors; Cloudflare Web Analytics stays off; not filtered by major/course).</p>
+          </div>
+          {cfData?.available && <label>Metric<select value={cfChart} onChange={(e) => { setCfChart(e.target.value as CfChartKey); setCfActive(null); }}>{cfMetricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label>}
+        </div>
+        {cfLoading && !cfData ? <p role="status">Loading Cloudflare edge traffic…</p> : !cfData ? <p>Cloudflare edge traffic could not be loaded right now.</p> : !cfData.available ? (
+          <p>{cfData.reason}</p>
+        ) : (() => {
+          const cfRows = cfData.series;
+          const cfVals = cfRows.map((r) => r[cfChart]);
+          const cfCeil = Math.max(...cfVals, 1);
+          const cfLabel = (v: number) => cfChart === 'bytes' ? formatBytes(v) : number(v);
+          return <>
+            {cfData.note && <p style={{ marginBottom: '12px' }}>{cfData.note}</p>}
+            <div className="stats-cards" style={{ marginBottom: '16px' }}>{(() => {
+              const fiveXxCodes = (cfData.total.statusBreakdown ?? []).filter((x) => x.status >= 500 && x.status < 600);
+              const fiveXxDetail = fiveXxCodes.length > 0
+                ? fiveXxCodes.map((x) => `${x.status}: ${number(x.requests)}`).join(' · ')
+                : 'No 5xx errors in range';
+              return [
+                ['Edge unique visitors', cfData.total.uniques === null ? '—' : number(cfData.total.uniques), 'IP-based across termtrail.com (includes anonymous & bots)'],
+                ['Total edge requests', number(cfData.total.requests), `${percent(cfData.total.cacheRatio)} cached · ${number(cfData.total.pageViews)} page views`],
+                ['Bandwidth served', formatBytes(cfData.total.bytes), `${number(cfData.total.status2xx)} 2xx · ${number(cfData.total.status3xx)} 3xx`],
+                ['Edge 500 / 5xx / 4xx', `${number(cfData.total.status500 ?? 0)} / ${number(cfData.total.status5xx)} / ${number(cfData.total.status4xx)}`, `${fiveXxDetail} (${percent(cfData.total.errorRate5xx)} 5xx)`],
+              ];
+            })().map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
+            <div className="stats-chart" role="img" aria-label={`${cfMetricOptions.find((x) => x[0] === cfChart)?.[1]} by ${cfData.granularity} interval`}>
+              <div className="stats-axis"><span>{cfLabel(cfCeil)}</span><span>0</span></div>
+              <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+                <line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />
+                {cfRows.map((r, i) => {
+                  const v = r[cfChart];
+                  return <rect key={r.period} x={i * 1000 / Math.max(cfRows.length, 1)} y={195 - v / cfCeil * 180} width={Math.max(.3, 1000 / Math.max(cfRows.length, 1) - 1)} height={Math.max(1, v / cfCeil * 180)} rx="1" fill="var(--accent)" opacity={cfActive === null || cfActive === i ? .9 : .35} onMouseEnter={() => setCfActive(i)} onClick={() => setCfActive(i)}><title>{r.period}: {cfLabel(v)}</title></rect>;
+                })}
+              </svg>
+            </div>
+            <div className="stats-chart-labels"><span>{cfRows[0]?.period}</span><span>{cfRows.at(-1)?.period}</span></div>
+            <p className="stats-chart-detail" aria-live="polite">{cfActive !== null && cfRows[cfActive] ? `${cfRows[cfActive].period}: ${cfLabel(cfRows[cfActive][cfChart])}` : 'Hover or tap a bar for its value. Exact values are in the table below.'}</p>
+            {(cfData.total.statusBreakdown?.length ?? 0) > 0 && (
+              <details open={(cfData.total.status5xx ?? 0) > 0}>
+                <summary>Cloudflare HTTP status code breakdown ({cfData.total.statusBreakdown.length} codes)</summary>
+                <div className="stats-table-wrap">
+                  <table>
+                    <thead><tr><th scope="col">HTTP status</th><th scope="col">Requests</th><th scope="col">Share</th></tr></thead>
+                    <tbody>
+                      {cfData.total.statusBreakdown.map((s) => (
+                        <tr key={s.status}>
+                          <th scope="row">
+                            <span className={s.status >= 500 ? 'stats-badge stats-badge-5xx' : s.status >= 400 ? 'stats-badge stats-badge-4xx' : ''}>
+                              {s.status}
+                            </span>
+                          </th>
+                          <td>{number(s.requests)}</td>
+                          <td>{percent(cfData.total.requests ? s.requests / cfData.total.requests : null)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+            <details><summary>View exact Cloudflare edge values</summary><div className="stats-table-wrap"><table><thead><tr><th scope="col">Period (Bangkok)</th><th scope="col">Unique IPs</th><th scope="col">Requests</th><th scope="col">Page views</th><th scope="col">Cached</th><th scope="col">Bandwidth</th><th scope="col">2xx</th><th scope="col">4xx</th><th scope="col">500</th><th scope="col">5xx</th></tr></thead><tbody>{cfRows.map((r) => <tr key={r.period}><th scope="row">{r.period}</th><td>{number(r.uniques)}</td><td>{number(r.requests)}</td><td>{number(r.pageViews)}</td><td>{number(r.cachedRequests)}</td><td>{formatBytes(r.bytes)}</td><td>{number(r.status2xx)}</td><td>{number(r.status4xx)}</td><td>{number(r.status500 ?? 0)}</td><td>{number(r.status5xx)}</td></tr>)}</tbody></table></div></details>
+          </>;
+        })()}
+      </section>
+
+      {!data.collectionEnabled && <aside className="stats-notice">New visitor, crash, error-hotspot, missing-course and zero-result search tracking is off pending review and activation of the updated privacy disclosures. Historical AI usage is available; missing tracking history is not zero traffic.</aside>}
+
       <section className="stats-panel" aria-label="Mac mini server health">
         <div className="stats-section-head">
           <div>
@@ -373,83 +505,6 @@ function Dashboard() {
                 </div>
               </details>
             )}
-          </>;
-        })()}
-      </section>
-
-      {!data.collectionEnabled && <aside className="stats-notice">New visitor, crash, error-hotspot, missing-course and zero-result search tracking is off pending review and activation of the updated privacy disclosures. Historical AI usage is available; missing tracking history is not zero traffic.</aside>}
-      <div className="stats-cards">{[
-        ['Signed-in visitors', number(total.visitors), total.visitors === null ? `${number(data.accountsLastSignedIn)} accounts last signed in during this range (non-historical snapshot)` : 'Estimated distinct accounts; anonymous visitors unmeasured'],
-        ['In-app DeepSeek calls', number(total.aiCalls), `${number(total.inputTokens)} input · ${number(total.outputTokens)} output tokens`],
-        ['Estimated API cost', `${usd(total.costLow)} – ${usd(total.costHigh)}`, 'Current-rate range, not a billed invoice'],
-        ['Server error rate', percent(total.errorRate), `${number(total.errors)} HTTP 5xx / ${number(total.requests)} measured requests`],
-      ].map(([label, value, note]) => <section className="stats-panel" key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></section>)}</div>
-
-      <section className="stats-panel">
-        <div className="stats-section-head">
-          <div>
-            <h2>Cloudflare edge traffic (all visitors)</h2>
-            <p>Zone-level HTTP traffic already observed by Cloudflare (includes anonymous visitors, landing page, static assets, bots and CDN/tunnel errors; Cloudflare Web Analytics stays off; not filtered by major/course).</p>
-          </div>
-          {cfData?.available && <label>Metric<select value={cfChart} onChange={(e) => { setCfChart(e.target.value as CfChartKey); setCfActive(null); }}>{cfMetricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label>}
-        </div>
-        {cfLoading && !cfData ? <p role="status">Loading Cloudflare edge traffic…</p> : !cfData ? <p>Cloudflare edge traffic could not be loaded right now.</p> : !cfData.available ? (
-          <p>{cfData.reason}</p>
-        ) : (() => {
-          const cfRows = cfData.series;
-          const cfVals = cfRows.map((r) => r[cfChart]);
-          const cfCeil = Math.max(...cfVals, 1);
-          const cfLabel = (v: number) => cfChart === 'bytes' ? formatBytes(v) : number(v);
-          return <>
-            {cfData.note && <p style={{ marginBottom: '12px' }}>{cfData.note}</p>}
-            <div className="stats-cards" style={{ marginBottom: '16px' }}>{(() => {
-              const fiveXxCodes = (cfData.total.statusBreakdown ?? []).filter((x) => x.status >= 500 && x.status < 600);
-              const fiveXxDetail = fiveXxCodes.length > 0
-                ? fiveXxCodes.map((x) => `${x.status}: ${number(x.requests)}`).join(' · ')
-                : 'No 5xx errors in range';
-              return [
-                ['Edge unique visitors', cfData.total.uniques === null ? '—' : number(cfData.total.uniques), 'IP-based across termtrail.com (includes anonymous & bots)'],
-                ['Total edge requests', number(cfData.total.requests), `${percent(cfData.total.cacheRatio)} cached · ${number(cfData.total.pageViews)} page views`],
-                ['Bandwidth served', formatBytes(cfData.total.bytes), `${number(cfData.total.status2xx)} 2xx · ${number(cfData.total.status3xx)} 3xx`],
-                ['Edge 500 / 5xx / 4xx', `${number(cfData.total.status500 ?? 0)} / ${number(cfData.total.status5xx)} / ${number(cfData.total.status4xx)}`, `${fiveXxDetail} (${percent(cfData.total.errorRate5xx)} 5xx)`],
-              ];
-            })().map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
-            <div className="stats-chart" role="img" aria-label={`${cfMetricOptions.find((x) => x[0] === cfChart)?.[1]} by ${cfData.granularity} interval`}>
-              <div className="stats-axis"><span>{cfLabel(cfCeil)}</span><span>0</span></div>
-              <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
-                <line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />
-                {cfRows.map((r, i) => {
-                  const v = r[cfChart];
-                  return <rect key={r.period} x={i * 1000 / Math.max(cfRows.length, 1)} y={195 - v / cfCeil * 180} width={Math.max(.3, 1000 / Math.max(cfRows.length, 1) - 1)} height={Math.max(1, v / cfCeil * 180)} rx="1" fill="var(--accent)" opacity={cfActive === null || cfActive === i ? .9 : .35} onMouseEnter={() => setCfActive(i)} onClick={() => setCfActive(i)}><title>{r.period}: {cfLabel(v)}</title></rect>;
-                })}
-              </svg>
-            </div>
-            <div className="stats-chart-labels"><span>{cfRows[0]?.period}</span><span>{cfRows.at(-1)?.period}</span></div>
-            <p className="stats-chart-detail" aria-live="polite">{cfActive !== null && cfRows[cfActive] ? `${cfRows[cfActive].period}: ${cfLabel(cfRows[cfActive][cfChart])}` : 'Hover or tap a bar for its value. Exact values are in the table below.'}</p>
-            {(cfData.total.statusBreakdown?.length ?? 0) > 0 && (
-              <details open={(cfData.total.status5xx ?? 0) > 0}>
-                <summary>Cloudflare HTTP status code breakdown ({cfData.total.statusBreakdown.length} codes)</summary>
-                <div className="stats-table-wrap">
-                  <table>
-                    <thead><tr><th scope="col">HTTP status</th><th scope="col">Requests</th><th scope="col">Share</th></tr></thead>
-                    <tbody>
-                      {cfData.total.statusBreakdown.map((s) => (
-                        <tr key={s.status}>
-                          <th scope="row">
-                            <span className={s.status >= 500 ? 'stats-badge stats-badge-5xx' : s.status >= 400 ? 'stats-badge stats-badge-4xx' : ''}>
-                              {s.status}
-                            </span>
-                          </th>
-                          <td>{number(s.requests)}</td>
-                          <td>{percent(cfData.total.requests ? s.requests / cfData.total.requests : null)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            )}
-            <details><summary>View exact Cloudflare edge values</summary><div className="stats-table-wrap"><table><thead><tr><th scope="col">Period (Bangkok)</th><th scope="col">Unique IPs</th><th scope="col">Requests</th><th scope="col">Page views</th><th scope="col">Cached</th><th scope="col">Bandwidth</th><th scope="col">2xx</th><th scope="col">4xx</th><th scope="col">500</th><th scope="col">5xx</th></tr></thead><tbody>{cfRows.map((r) => <tr key={r.period}><th scope="row">{r.period}</th><td>{number(r.uniques)}</td><td>{number(r.requests)}</td><td>{number(r.pageViews)}</td><td>{number(r.cachedRequests)}</td><td>{formatBytes(r.bytes)}</td><td>{number(r.status2xx)}</td><td>{number(r.status4xx)}</td><td>{number(r.status500 ?? 0)}</td><td>{number(r.status5xx)}</td></tr>)}</tbody></table></div></details>
           </>;
         })()}
       </section>

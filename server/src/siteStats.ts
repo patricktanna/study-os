@@ -560,9 +560,16 @@ export type ClientCrash = {
   occurrences: number; visitors: number; lastSeenAt: string;
 };
 
-export function statsReport(db: DB, start: string, end: string, cadence: Cadence, filters: Partial<Dimensions> = {}) {
-  const from = new Date(start + 'T00:00:00+07:00').toISOString();
-  const to = new Date(new Date(end + 'T00:00:00+07:00').getTime() + 86400000).toISOString();
+export function statsReport(
+  db: DB,
+  start: string,
+  end: string,
+  cadence: Cadence,
+  filters: Partial<Dimensions> = {},
+  exactWindow?: { from: string; to: string },
+) {
+  const from = exactWindow?.from ?? new Date(start + 'T00:00:00+07:00').toISOString();
+  const to = exactWindow?.to ?? new Date(new Date(end + 'T00:00:00+07:00').getTime() + 86400000).toISOString();
   const match = (d: Dimensions) => Object.entries(filters).every(([k, v]) => !v || d[k as keyof Dimensions] === v);
   const usage = db.prepare(`SELECT a.*,COALESCE(d.major,'Unattributed') major,COALESCE(d.course,'Unattributed') course,
     COALESCE(d.feature,a.purpose,'Unattributed') feature FROM ai_usage a LEFT JOIN ai_stat_dimensions d ON d.usage_id=a.id
@@ -715,13 +722,29 @@ export function statsReport(db: DB, start: string, end: string, cadence: Cadence
 export function createSiteStatsRouter(db: DB, ownerEmails = process.env.STATS_OWNER_EMAILS ?? '', systemHealth?: SystemHealthMonitor) {
   const owners = new Set(ownerEmails.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)); const router = Router();
   const parseRange = (req: Request) => {
-    const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    const nowMs = Date.now();
+    const today = new Date(nowMs + 7 * 3600000).toISOString().slice(0, 10);
+    const windowParam = req.query.window;
+    if (windowParam !== undefined) {
+      if (windowParam !== '24h') return null;
+      const cadence = req.query.cadence ?? 'hourly';
+      if (!['hourly', 'daily', 'weekly', 'monthly'].includes(String(cadence))) return null;
+      const currentHourEnd = (Math.floor(nowMs / 3600000) + 1) * 3600000;
+      const fromMs = currentHourEnd - 24 * 3600000;
+      const start = new Date(fromMs + 7 * 3600000).toISOString().slice(0, 10);
+      return {
+        start,
+        end: today,
+        cadence: cadence as Cadence,
+        exactWindow: { from: new Date(fromMs).toISOString(), to: new Date(currentHourEnd).toISOString() },
+      };
+    }
     const start = req.query.start ?? today, end = req.query.end ?? today, cadence = req.query.cadence ?? 'daily';
     const validDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
     if (!validDate(start) || !validDate(end) || start > end || end > today || Date.parse(end) - Date.parse(start) > 89 * 86400000 || !['hourly', 'daily', 'weekly', 'monthly'].includes(String(cadence))) {
       return null;
     }
-    return { start, end, cadence: cadence as Cadence };
+    return { start, end, cadence: cadence as Cadence, exactWindow: undefined };
   };
   const checkOwner = (req: Request, res: Response): boolean => {
     res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
@@ -732,18 +755,21 @@ export function createSiteStatsRouter(db: DB, ownerEmails = process.env.STATS_OW
   };
   router.get('/owner-stats', (req, res) => {
     if (!checkOwner(req, res)) return;
-    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'major', 'course', 'feature'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
+    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'window', 'major', 'course', 'feature'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
     const range = parseRange(req);
     if (!range) return res.status(400).json({ error: 'Choose a valid date range of up to 90 days, ending no later than today.' });
     const filters: Partial<Dimensions> = {}; for (const key of ['major', 'course', 'feature'] as const) { const value = req.query[key]; if (value !== undefined && (typeof value !== 'string' || value.length > 160)) return res.status(400).json({ error: 'Invalid filter' }); if (value) filters[key] = value as string; }
-    return res.json(statsReport(db, range.start, range.end, range.cadence, filters));
+    return res.json(statsReport(db, range.start, range.end, range.cadence, filters, range.exactWindow));
   });
   router.get('/owner-stats/cloudflare', async (req, res) => {
     if (!checkOwner(req, res)) return;
-    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'refresh'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
+    if (Object.keys(req.query).some((k) => !['start', 'end', 'cadence', 'window', 'refresh'].includes(k))) return res.status(400).json({ error: 'Invalid filter' });
     const range = parseRange(req);
     if (!range) return res.status(400).json({ error: 'Choose a valid date range of up to 90 days, ending no later than today.' });
-    const report = await fetchCloudflareEdgeStats(range.start, range.end, range.cadence, { bypassCache: req.query.refresh === '1' });
+    const report = await fetchCloudflareEdgeStats(range.start, range.end, range.cadence, {
+      bypassCache: req.query.refresh === '1',
+      exactWindow: range.exactWindow,
+    });
     return res.json(report);
   });
   router.get('/owner-stats/system', (req, res) => {

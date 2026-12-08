@@ -24,7 +24,33 @@ describe('owner dashboard security and date validation',()=>{
   const allowed=await fetch(url+'/api/owner-stats',{headers:{'x-test-user':owner}});expect(allowed.status).toBe(200);expect(allowed.headers.get('cache-control')).toContain('no-store');
  });
  it('rejects malformed, reversed, future and excessive ranges and bad cadence',async()=>{
-  for(const query of ['start=2026-02-30','start=2026-12-07&end=2026-12-06','end=2099-01-01','start=2020-01-01','cadence=evil','major[x]=bad'])expect((await fetch(url+'/api/owner-stats?'+query,{headers:{'x-test-user':owner}})).status).toBe(400);
+  for(const query of ['start=2026-02-30','start=2026-12-07&end=2026-12-06','end=2099-01-01','start=2020-01-01','cadence=evil','window=12h','major[x]=bad'])expect((await fetch(url+'/api/owner-stats?'+query,{headers:{'x-test-user':owner}})).status).toBe(400);
+ });
+ it('supports rolling 24-hour window on /api/owner-stats',async()=>{
+  const r=await fetch(url+'/api/owner-stats?window=24h&cadence=hourly',{headers:{'x-test-user':owner}});
+  expect(r.status).toBe(200);
+  const body=await r.json() as {series:{period:string}[];cadence:string};
+  expect(body.cadence).toBe('hourly');
+  expect(body.series).toHaveLength(24);
+ });
+ it('exposes can_view_stats on /api/auth/me only for STATS_OWNER_EMAILS',async()=>{
+  const { setupAuth } = await import('../src/auth.js');
+  const prev=process.env.STATS_OWNER_EMAILS;
+  process.env.STATS_OWNER_EMAILS='owner@test';
+  const authApp=express();
+  authApp.use((req,_res,next)=>{const em=req.get('x-email');if(em)(req as any).user={id:'u',email:em};next();});
+  authApp.use('/api',setupAuth(db,{signupsClosed:false,invited:new Set()}));
+  const srv=authApp.listen(0,'127.0.0.1');await new Promise(r=>srv.once('listening',r));
+  const base='http://127.0.0.1:'+(srv.address() as AddressInfo).port;
+  try{
+   const ownerMe=await (await fetch(base+'/api/auth/me',{headers:{'x-email':'OWNER@test'}})).json() as Record<string,unknown>;
+   const studentMe=await (await fetch(base+'/api/auth/me',{headers:{'x-email':'student@test'}})).json() as Record<string,unknown>;
+   expect(ownerMe.can_view_stats).toBe(true);
+   expect('can_view_stats' in studentMe).toBe(false);
+  }finally{
+   srv.close();
+   if(prev===undefined)delete process.env.STATS_OWNER_EMAILS;else process.env.STATS_OWNER_EMAILS=prev;
+  }
  });
 });
 describe('aggregate visitors and operational errors',()=>{
@@ -235,6 +261,19 @@ describe('Cloudflare edge traffic analytics',()=>{
   if(clamped.available){
    expect(clamped.effectiveStart).toBe('2026-11-08');
    expect(clamped.note).toContain('30-day retention');
+  }
+
+  // Rolling 24-hour exactWindow passes exact ISO bounds and yields 24 hourly buckets.
+  const win=await fetchCloudflareEdgeStats('2026-12-06','2026-12-07','hourly',{
+   zoneId:'zone-1',token:'tok-1',fetcher:mockFetch,now:Date.parse('2026-12-07T05:00:00Z'),bypassCache:true,
+   exactWindow:{from:'2026-12-06T06:00:00.000Z',to:'2026-12-07T06:00:00.000Z'},
+  });
+  expect(win.available).toBe(true);
+  if(win.available){
+   expect(win.granularity).toBe('hourly');
+   expect(win.series).toHaveLength(24);
+   expect(win.series[0]?.period).toBe('2026-12-06T13:00');
+   expect(win.series.at(-1)?.period).toBe('2026-12-07T12:00');
   }
  });
 });

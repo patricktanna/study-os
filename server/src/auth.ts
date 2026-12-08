@@ -341,7 +341,21 @@ export function setupAuth(
 
   // Not logged (owner 2026-12-02, decision 4(j)): asking who is signed in leaves no line in the logs.
   router.get("/auth/me", (req: Request, res: Response) => {
-    res.json(req.user ?? null);
+    if (!req.user) {
+      res.json(null);
+      return;
+    }
+    const owners = new Set(
+      (process.env.STATS_OWNER_EMAILS ?? "")
+        .split(",")
+        .map((x) => x.trim().toLowerCase())
+        .filter(Boolean),
+    );
+    if (owners.has(req.user.email.toLowerCase())) {
+      res.json({ ...req.user, can_view_stats: true });
+      return;
+    }
+    res.json(req.user);
   });
 
   router.post("/auth/logout", (req: Request, res: Response) => {
