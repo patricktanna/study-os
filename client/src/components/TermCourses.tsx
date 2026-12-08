@@ -714,10 +714,10 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         aria-modal="true"
         aria-label={t("tc.title")}
         onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-lg flex flex-col rounded-t-3xl md:rounded-3xl border animate-slide-up"
+        className="w-full md:max-w-lg flex flex-col overflow-hidden rounded-t-3xl md:rounded-3xl border animate-slide-up"
         style={{ height: "min(92dvh, 760px)", backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}
       >
-        <div className="flex items-start justify-between gap-2 px-5 pt-5">
+        <div className="shrink-0 flex items-start justify-between gap-2 px-5 pt-4 md:pt-5">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{t("tc.title")}</h2>
             <p className="text-sm mt-0.5" style={{ color: "var(--text-secondary)" }}>{t("tc.hint", { term: data?.term ?? "" })}</p>
@@ -735,7 +735,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         </div>
 
         {data && !hintDismissed && !returning && ((data.chosen.length === 0 && suggested.length > 0) || data.chosen.length > 0) && (
-          <div className="mx-5 mt-3 rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
+          <div className="shrink-0 mx-5 mt-2 rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
             <span>{data.chosen.length === 0 ? t("tc.prefillHint") : t("tc.editHint", { n: data.chosen.length })}</span>
             <button type="button" onClick={() => setHintDismissed(true)} aria-label={t("tc.dismissHint")} className="shrink-0 opacity-70 hover:opacity-100">
               <Icon name="x" size={14} />
@@ -744,7 +744,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
         )}
 
         {returning && (
-          <div className="mx-5 mt-3 rounded-xl px-3 py-2 text-sm space-y-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
+          <div className="shrink-0 mx-5 mt-2 rounded-xl px-3 py-2 text-sm space-y-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-primary)" }}>
             <p>{t("tc.returning")}</p>
             {returning === "older" && <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{t("tc.olderCurriculum")}</p>}
             <button onClick={() => setMarkingPassed(true)} className="rounded-lg px-3 min-h-11 text-sm font-semibold" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
@@ -753,8 +753,8 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </div>
         )}
 
-        {data?.planningState==='UNSUPPORTED_COHORT' && <div className="px-5 pt-3"><CohortPlanningNotice chosen={picked.size} /></div>}
-        {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 pt-3 pb-2 flex gap-2">
+        {data?.planningState==='UNSUPPORTED_COHORT' && <div className="shrink-0 px-5 pt-2"><CohortPlanningNotice chosen={picked.size} /></div>}
+        {data?.planningState!=='CHOOSE_TRACK' && <div className="shrink-0 px-5 pt-2.5 pb-1.5 flex gap-2">
           <input
             type="search"
             value={query}
@@ -778,7 +778,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </button>
         </div>}
 
-        <div className="flex-1 overflow-y-auto px-3 pb-2">
+        <div className="flex-1 min-h-36 overflow-y-auto px-3 pb-2">
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
           {!data && error && (
             <div className="py-8 px-4 text-center space-y-3">
@@ -974,66 +974,70 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           )}
         </div>
 
-        {data?.planningState!=='CHOOSE_TRACK' && <div className="px-5 py-3 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+        {data?.planningState!=='CHOOSE_TRACK' && <div className="shrink-0 px-5 pt-2.5 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           {data && error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
-          {savedWarnings.length > 0 && (
-            <div role="status" className="text-xs mb-2 rounded-xl border p-3 space-y-1.5" style={{ color: "var(--amber-text)", borderColor: "var(--amber-text)", backgroundColor: "var(--warning-bg, var(--bg-base))" }}>
-              <p className="font-semibold">
-                {lang === "th"
-                  ? "บันทึกวิชาที่ลงทะเบียนแล้ว — หมายเหตุตามเงื่อนไขหลักสูตร (ไม่บล็อกการบันทึก):"
-                  : "Registration saved — curriculum notes (not blocking):"}
-              </p>
-              <ul className="list-disc pl-4 space-y-0.5">
-                {savedWarnings.map((w, idx) => (
-                  <li key={`${w.code}-${idx}`}>{w.code ? `${w.code}: ` : ""}{w.reasons.join(" · ")}</li>
-                ))}
-              </ul>
-              <p style={{ color: "var(--text-secondary)" }}>
-                {lang === "th"
-                  ? "หากผ่านวิชาบังคับก่อนแล้วแต่ยังไม่ได้บันทึกประวัติ หรือลงเรียนควบคู่/ได้รับอนุมัติจากคณะ สามารถใช้งานต่อได้ทันที"
-                  : "If you already passed the prerequisite without logging it yet, or have concurrent/faculty approval, you can continue right away."}
-              </p>
-              <button type="button" onClick={onClose} className="mt-1 rounded-lg px-3 min-h-9 text-xs font-semibold" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
-                {lang === "th" ? "เสร็จสิ้น" : "Done"}
-              </button>
+          {(savedWarnings.length > 0 || (data && !returning) || data?.creditLimit != null || data?.choiceGroups) && (
+            <div data-tc-notices className="max-h-[min(8.5rem,20dvh)] overflow-y-auto space-y-2 mb-2 pr-0.5">
+              {savedWarnings.length > 0 && (
+                <div role="status" className="text-xs rounded-xl border p-2.5 space-y-1.5" style={{ color: "var(--amber-text)", borderColor: "var(--amber-text)", backgroundColor: "var(--warning-bg, var(--bg-base))" }}>
+                  <p className="font-semibold">
+                    {lang === "th"
+                      ? "บันทึกวิชาที่ลงทะเบียนแล้ว — หมายเหตุตามเงื่อนไขหลักสูตร (ไม่บล็อกการบันทึก):"
+                      : "Registration saved — curriculum notes (not blocking):"}
+                  </p>
+                  <ul className="list-disc pl-4 space-y-0.5">
+                    {savedWarnings.map((w, idx) => (
+                      <li key={`${w.code}-${idx}`}>{w.code ? `${w.code}: ` : ""}{w.reasons.join(" · ")}</li>
+                    ))}
+                  </ul>
+                  <p style={{ color: "var(--text-secondary)" }}>
+                    {lang === "th"
+                      ? "หากผ่านวิชาบังคับก่อนแล้วแต่ยังไม่ได้บันทึกประวัติ หรือลงเรียนควบคู่/ได้รับอนุมัติจากคณะ สามารถใช้งานต่อได้ทันที"
+                      : "If you already passed the prerequisite without logging it yet, or have concurrent/faculty approval, you can continue right away."}
+                  </p>
+                  <button type="button" onClick={onClose} className="mt-1 rounded-lg px-3 min-h-9 text-xs font-semibold" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+                    {lang === "th" ? "เสร็จสิ้น" : "Done"}
+                  </button>
+                </div>
+              )}
+              {data && !returning && (
+                <div className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2" style={{ borderColor: graduatingDraft ? "var(--amber-text)" : "var(--border-light)", backgroundColor: graduatingDraft ? "var(--warning-bg, var(--bg-base))" : "var(--bg-base)" }}>
+                  <label className="flex items-center gap-2 text-xs font-medium cursor-pointer flex-1 min-w-0" style={{ color: graduatingDraft ? "var(--amber-text)" : "var(--text-primary)" }}>
+                    <input
+                      type="checkbox"
+                      checked={graduatingDraft}
+                      disabled={busy}
+                      onChange={(e) => setGraduatingDraft(e.target.checked)}
+                      className="w-4 h-4 accent-current shrink-0"
+                    />
+                    <span className="truncate">{t("tc.graduatingToggle", { term: data.term, n: graduatingCreditCap })}</span>
+                  </label>
+                  <InfoTip label={t("tc.graduatingInfoAria", { term: data.term })}>
+                    {t("tc.graduatingInfoBody", { term: data.term })}
+                  </InfoTip>
+                </div>
+              )}
+              {data?.creditLimit != null && (graduatingDraft ? (
+                pickedCredits > effectiveGraduatingCap ? (
+                  <p role="status" className="text-xs rounded-xl border p-2.5" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
+                    {t("tc.graduatingOverCap", { picked: pickedCredits, max: effectiveGraduatingCap })}
+                  </p>
+                ) : (
+                  <p role="status" className="text-xs px-1" style={{ color: 'var(--amber-text)' }}>
+                    {t("tc.graduatingStatus", { term: data.term, picked: pickedCredits, max: effectiveGraduatingCap })}
+                  </p>
+                )
+              ) : (
+                pickedCredits > data.creditLimit && <p role="status" className="text-xs rounded-xl border p-2.5" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
+                  {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน (กรณีขอจบหรือได้รับอนุมัติจากมหาวิทยาลัย สามารถกดบันทึกวิชาที่ลงทะเบียนจริงได้เลย · การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย)` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit (graduating or university-approved registrations can still be saved here · saving in Termtrail is not university approval).`}{" "}
+                  <button type="button" onClick={() => setGraduatingDraft(true)} className="underline font-medium" style={{ color: "var(--accent-text)" }}>
+                    {t("tc.graduatingQuickEnable", { term: data.term, n: graduatingCreditCap })}
+                  </button>
+                </p>
+              ))}
+              {data?.choiceGroups && <ChoiceQuotaWarnings groups={data.choiceGroups} selected={picked} courses={data.options} contained />}
             </div>
           )}
-          {data && !returning && (
-            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-2" style={{ borderColor: graduatingDraft ? "var(--amber-text)" : "var(--border-light)", backgroundColor: graduatingDraft ? "var(--warning-bg, var(--bg-base))" : "var(--bg-base)" }}>
-              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer flex-1 min-w-0" style={{ color: graduatingDraft ? "var(--amber-text)" : "var(--text-primary)" }}>
-                <input
-                  type="checkbox"
-                  checked={graduatingDraft}
-                  disabled={busy}
-                  onChange={(e) => setGraduatingDraft(e.target.checked)}
-                  className="w-4 h-4 accent-current shrink-0"
-                />
-                <span className="truncate">{t("tc.graduatingToggle", { term: data.term, n: graduatingCreditCap })}</span>
-              </label>
-              <InfoTip label={t("tc.graduatingInfoAria", { term: data.term })}>
-                {t("tc.graduatingInfoBody", { term: data.term })}
-              </InfoTip>
-            </div>
-          )}
-          {data?.creditLimit != null && (graduatingDraft ? (
-            pickedCredits > effectiveGraduatingCap ? (
-              <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
-                {t("tc.graduatingOverCap", { picked: pickedCredits, max: effectiveGraduatingCap })}
-              </p>
-            ) : (
-              <p role="status" className="text-xs mb-2 px-1" style={{ color: 'var(--amber-text)' }}>
-                {t("tc.graduatingStatus", { term: data.term, picked: pickedCredits, max: effectiveGraduatingCap })}
-              </p>
-            )
-          ) : (
-            pickedCredits > data.creditLimit && <p role="status" className="text-sm mb-2 rounded-xl border p-3" style={{ color: 'var(--amber-text)', borderColor: 'var(--border-light)' }}>
-              {lang === 'th' ? `เลือก ${pickedCredits} หน่วยกิต เกินเกณฑ์ปกติ ${data.creditLimit} หน่วยกิตต่อภาคเรียน (กรณีขอจบหรือได้รับอนุมัติจากมหาวิทยาลัย สามารถกดบันทึกวิชาที่ลงทะเบียนจริงได้เลย · การบันทึกใน Termtrail ไม่ใช่การอนุมัติจากมหาวิทยาลัย)` : `You selected ${pickedCredits} credits, above the normal ${data.creditLimit}-credit term limit (graduating or university-approved registrations can still be saved here · saving in Termtrail is not university approval).`}{" "}
-              <button type="button" onClick={() => setGraduatingDraft(true)} className="underline font-medium" style={{ color: "var(--accent-text)" }}>
-                {t("tc.graduatingQuickEnable", { term: data.term, n: graduatingCreditCap })}
-              </button>
-            </p>
-          ))}
-          {data?.choiceGroups && <ChoiceQuotaWarnings groups={data.choiceGroups} selected={picked} courses={data.options} />}
           {/* Live as she ticks: how the week and the finals look, and a full preview before saving. */}
           {data && pickedCourses.length > 0 && <div className="mb-2"><FitSummary courses={pickedCourses} windows={data.windows} onPreview={() => setPreviewing(true)} /></div>}
           <p className="text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>

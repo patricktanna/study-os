@@ -61,4 +61,15 @@ describe('degree choice quota warnings do not prevent actual registration',()=>{
     const recorded=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{allocation:passed,phase:'passed',courses})));
     expect(recorded).toContain('9 passed credits recorded · 3 count toward your degree · 6 above requirements');expect(recorded).toContain('Your passed-course history and grades are kept in full.');
   });
+  it('supports contained mode inside a bounded scroll drawer without nested maxHeight',async()=>{
+    const {createElement}=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
+    const {LanguageProvider}=await import(new URL('../../client/src/i18n.tsx',import.meta.url).href);
+    const {ChoiceQuotaWarnings}=await import(new URL('../../client/src/components/CreditWarnings.tsx',import.meta.url).href);
+    vi.stubGlobal('localStorage',{getItem:()=> 'th'});
+    const html=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(ChoiceQuotaWarnings,{groups:[group],selected:new Set(['RAM1101','RAM1102']),courses,contained:true})));
+    expect(html).toContain('data-choice-quota-warning');
+    expect(html).not.toContain('30dvh');
+    expect(html).toContain('RAM1101');
+    expect(html).toContain('RAM1102');
+  });
 });

@@ -5,13 +5,13 @@ import { CourseChip } from './CourseTitle.tsx';
 type NamedCourse = { code: string; name_th: string; name_en: string | null };
 const warningStyle = { borderColor: 'color-mix(in srgb, var(--amber-text) 45%, transparent)', backgroundColor: 'color-mix(in srgb, var(--amber-text) 7%, var(--bg-surface))', color: 'var(--text-primary)' };
 
-export function ChoiceQuotaWarnings({ groups, selected, courses }: { groups: ChoiceQuotaGroup[]; selected: ReadonlySet<string>; courses: NamedCourse[] }) {
+export function ChoiceQuotaWarnings({ groups, selected, courses, contained }: { groups: ChoiceQuotaGroup[]; selected: ReadonlySet<string>; courses: NamedCourse[]; contained?: boolean }) {
   const { t, lang } = useT();
   const warnings = choiceQuotaWarnings(groups, selected);
   if (!warnings.length) return null;
   const names = new Map(courses.map(course => [course.code, lang === 'en' && course.name_en ? course.name_en : (course.name_th || course.name_en)]));
   const courseList = (codes: string[]) => codes.map(code => `${code}${names.has(code) ? ` ${names.get(code)}` : ''}`).join(' · ');
-  return <div data-choice-quota-warning role="status" aria-live="polite" className="mb-3 rounded-xl border p-3 space-y-2 overflow-y-auto" style={{ ...warningStyle, maxHeight: 'min(15rem, 30dvh)' }}>
+  return <div data-choice-quota-warning role="status" aria-live="polite" className={`${contained ? '' : 'mb-3 overflow-y-auto '}rounded-xl border p-3 space-y-2`} style={contained ? warningStyle : { ...warningStyle, maxHeight: 'min(15rem, 30dvh)' }}>
     <p className="text-sm font-semibold" style={{ color: 'var(--amber-text)' }}>{t('tc.choiceQuotaTitle')}</p>
     {warnings.map(group => <div key={group.id} data-choice-group={group.id} className="text-xs space-y-1">
       <p className="font-semibold">{lang === 'en' && group.name_en ? group.name_en : (group.name_th || group.name_en)}</p>
