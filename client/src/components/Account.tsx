@@ -11,6 +11,7 @@ import { LegalSheet } from "./LegalDoc.tsx";
 import { signOut } from "../signOut.ts";
 import { accountEmail, accountInitial } from "../accountInitial.ts";
 import { withBase } from "../base.ts";
+import { inNativeApp } from "../native.ts";
 
 export type Account = { id: string; email: string };
 export const AccountContext = createContext<Account | null>(null);
@@ -115,6 +116,17 @@ export function AccountMenu({ onSettings, up = false, size = 28, showStats = fal
             <Icon name="info" size={18} />
             {t("support.link")}
           </a>
+          {!inNativeApp() && (
+            <a
+              href={withBase("/coffee")}
+              onClick={() => setOpen(false)}
+              className="w-full flex items-center gap-3 rounded-xl px-2 min-h-11 text-sm text-left"
+              style={{ color: "var(--text-primary)" }}
+            >
+              <Icon name="sparkles" size={18} />
+              {t("account.supportUs")}
+            </a>
+          )}
           <button
             onClick={async () => {
               setLeaving(true);
