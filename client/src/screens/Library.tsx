@@ -299,9 +299,17 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
 
   return (
     <Card>
-      <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("lib.lectures")}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("lib.lectures")}</h2>
+        <InfoTip label={t("lib.lecturesInfoAria")}>{t("lib.lecturesInfoBody")}</InfoTip>
+      </div>
       {loadFailed && <ErrorBox onRetry={load}>{t("lib.loadFailed")}</ErrorBox>}
       <p className="text-xs mt-0.5 mb-2" style={{ color: "var(--text-tertiary)" }}>{t("lib.lecturesHint")}</p>
+      {!grouped && !loadFailed && (
+        <p className="text-xs rounded-xl px-3 py-2 mb-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-secondary)" }}>
+          {t("lib.lecturesPickHint")}
+        </p>
+      )}
 
       <AnnotationSearch onOpen={(code, no, annotationId, source) => {
         const lecture = courses.find((c) => c.code === code)?.lectures.find((l) => l.no === no);
