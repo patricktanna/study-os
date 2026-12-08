@@ -77,6 +77,16 @@ export default function StudyPlan() {
   );
 }
 
+export function CoursesChaptersHeading() {
+  const { t } = useT();
+  return (
+    <div className="flex items-center gap-2 mb-3">
+      <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("sp.coursesChapters")}</h3>
+      <InfoTip label={t("sp.chaptersInfoAria")} align="left">{t("sp.chaptersInfoBody")}</InfoTip>
+    </div>
+  );
+}
+
 function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
   const { t, lang } = useT();
   const [dayOff, setDayOff] = useState("");
@@ -332,7 +342,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
 
       {courses.length > 0 ? (
         <Card>
-          <h3 className="font-semibold mb-3" style={{ color: "var(--text-primary)" }}>{t("sp.coursesChapters")}</h3>
+          <CoursesChaptersHeading />
           <div className="space-y-3">
             {courses.map((c) => (
               <div
