@@ -6,6 +6,7 @@ import { getJSON, putJSON } from "../api.ts";
 import { addHistoryCourse, findHistoryCourses, groupHistory, historyCredits, historySignature, historyTermLabel, normalizeCourseCode, termsForHistoryEdit, type HistoryCourse, type HistoryRecord, type HistoryTerm } from "../passedHistory.ts";
 import { CourseTitle } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
+import { InfoTip } from "./ui.tsx";
 import "./passedPicker.css";
 
 type HistoryResponse = {
@@ -39,7 +40,7 @@ function targetFor(term: string | null, terms: HistoryTerm[]): Target {
 function TermFields({ value, onChange, terms, disabled = false }: {
   value: Target; onChange: (target: Target) => void; terms: HistoryTerm[]; disabled?: boolean;
 }) {
-  const { lang } = useT();
+  const { t, lang } = useT();
   const id = useId();
   const years = [...new Set(terms.map(term => term.academicYear))].sort((a, b) => b - a);
   const semesters = terms.filter(term => String(term.academicYear) === value.year);
@@ -74,7 +75,7 @@ function TermFields({ value, onChange, terms, disabled = false }: {
 
 /** One local draft: changes reach the account only after the student presses Save. */
 export default function PassedPicker({ onClose, onSaved }: { onClose: () => void; onSaved?: (count: number) => void }) {
-  const { lang } = useT();
+  const { t, lang } = useT();
   const id = useId();
   const overlay = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -261,7 +262,10 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
               <h2 ref={heading} tabIndex={-1} id={`${id}-title`}>{lang === "th" ? "วิชาที่ผ่านแล้ว" : "Courses you've passed"}</h2>
               <p>{lang === "th" ? "เลือกภาคเรียน แล้วเพิ่มวิชาที่คุณสอบผ่าน แก้ไขภายหลังได้เสมอ" : "Choose a term, then add the courses you passed. You can update this anytime."}</p>
             </div>
-            <button className="passed-icon" aria-label={lang === "th" ? "ปิด" : "Close"} onClick={close} disabled={busy}><Icon name="x" size={20} /></button>
+            <div className="flex items-center gap-1 shrink-0 -mt-2 -mr-2">
+              <InfoTip label={t("passed.infoAria")}>{t("passed.infoBody")}</InfoTip>
+              <button className="passed-icon" aria-label={lang === "th" ? "ปิด" : "Close"} onClick={close} disabled={busy}><Icon name="x" size={20} /></button>
+            </div>
           </header>
           {data && !loading && !moving && <div className="passed-nav" aria-label={lang === "th" ? "จัดการประวัติการเรียน" : "Manage course history"}>
             <button aria-pressed={view === "add"} disabled={busy} onClick={() => setView("add")}>{lang === "th" ? "เพิ่มวิชา" : "Add courses"}</button>
