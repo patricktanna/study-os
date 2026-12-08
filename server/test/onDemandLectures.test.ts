@@ -140,10 +140,38 @@ describe("on-demand lecture import", () => {
     expect(await urls(other)).toEqual([[1, url(1)], [2, url(2)]]);
     db.prepare("UPDATE programs SET campus='regional' WHERE id='bus-mkt'").run();
     try {
-      expect(await urls(other)).toEqual([[1, regionalUrl], [2, url(2)]]);
-      expect(await urls(trial)).toEqual([[1, regionalUrl], [2, url(2)]]);
+      // Once a course has any regional recording, its central on-demand ones are hidden from her.
+      expect(await urls(other)).toEqual([[1, regionalUrl]]);
+      expect(await urls(trial)).toEqual([[1, regionalUrl]]);
       expect((await (await req(`/lectures/summaries/${course}/1`)).json())).toMatchObject({ summary_md: "สรุป 1 [00:20]" });
+      expect((await req(`/lectures/summaries/${course}/2`)).status).toBe(404);
     } finally { db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run(); }
+  });
+
+  it("never shows a regional student central section-numbered lectures beside differently numbered regional ones", async () => {
+    // The LAW case: central has two sections (101–103, 201–203), regional one offering numbered 1–7.
+    const code = "MKT2101";
+    const ins = db.prepare("INSERT INTO course_lectures (course_code, session_no, url, source) VALUES (?, ?, ?, ?)");
+    const centralNos = [101, 102, 103, 201, 202, 203];
+    const regionalNos = [1, 2, 3, 4, 5, 6, 7];
+    for (const n of centralNos) ins.run(code, n, `https://ondemand.ru.ac.th/lessons/c-${n}/`, "ru-ondemand");
+    const nos = async (user: string, c: string) => ((await (await req("/lectures", user)).json()) as { courses: { code: string; lectures: { no: number }[] }[] })
+      .courses.find((x) => x.code === c)?.lectures.map((l) => l.no);
+    // A course with no regional recordings: a regional student still sees the central ones.
+    db.prepare("UPDATE programs SET campus='regional' WHERE id='bus-mkt'").run();
+    try { expect(await nos(other, code)).toEqual(centralNos); }
+    finally { db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run(); }
+    for (const n of regionalNos) ins.run(code, n, `https://ondemand.ru.ac.th/lessons/r-${n}/`, "ru-ondemand-regional");
+    try {
+      // Central students are unchanged: only central lectures.
+      expect(await nos(other, code)).toEqual(centralNos);
+      db.prepare("UPDATE programs SET campus='regional' WHERE id='bus-mkt'").run();
+      // The regional student sees only the regional set, never both.
+      expect(await nos(other, code)).toEqual(regionalNos);
+    } finally {
+      db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run();
+      db.prepare("DELETE FROM course_lectures WHERE course_code = ? AND source IN ('ru-ondemand', 'ru-ondemand-regional')").run(code);
+    }
   });
 
   it("keeps section numbering stable (101/201) across partial-course releases of multi-section courses", async () => {
