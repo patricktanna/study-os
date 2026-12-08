@@ -128,12 +128,39 @@ body {
   transition: background-color var(--transition), color var(--transition);
 }
 
-/* iOS zoom fix */
-input,
-textarea,
-select {
-  font-size: 16px;
-  font-family: var(--font-sans);
+/* Base form typography + iOS zoom fix (16px on touch/narrow screens so Safari doesn't zoom on focus) */
+@layer base {
+  input,
+  textarea,
+  select {
+    font-family: var(--font-sans);
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Single-line <select>: fixed 44px height, vertically centered text, custom chevron */
+select:where(:not([multiple])) {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 2.75rem;
+  line-height: 1.25;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238f8a9d' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.95rem 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 * {
@@ -218,14 +245,14 @@ input {
   .timegrid-scroll { max-height: calc(100dvh - 4.5rem); }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1120px) {
   /* Today: calendar on the left, to-dos and the day's lists beside it. */
   [data-layout="sidebar"] .today-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
-    column-gap: 1.25rem;
-    row-gap: 1rem;
+    column-gap: 1.5rem;
+    row-gap: 1.25rem;
     align-items: start;
   }
   [data-layout="sidebar"] .today-grid > * { margin-top: 0; }
@@ -239,7 +266,7 @@ input {
   [data-layout="sidebar"] .wide-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem 1rem;
+    gap: 1rem 1.25rem;
     align-items: start;
   }
   [data-layout="sidebar"] .wide-grid > * { margin-top: 0; }

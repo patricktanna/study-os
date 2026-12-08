@@ -218,9 +218,10 @@ export function ConfirmDialog({
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const flush = /\b!?p-0\b/.test(className);
   return (
     <div
-      className={`rounded-2xl px-4 py-3 border animate-fade-in ${className}`}
+      className={`rounded-2xl ${flush ? "" : "px-4 py-3.5 md:px-5 md:py-4 lg:px-6 lg:py-5"} border animate-fade-in ${className}`}
       style={{
         backgroundColor: "var(--bg-surface)",
         borderColor: "var(--border-light)",
@@ -318,14 +319,14 @@ export function InfoTip({ label, children, align = "right" }: { label: string; c
         onClick={() => setOpen((v) => !v)}
         aria-label={label}
         aria-expanded={open}
-        className="w-9 h-9 inline-flex items-center justify-center rounded-full border transition-colors"
+        className="tap-area w-7 h-7 inline-flex items-center justify-center rounded-full border transition-colors shrink-0"
         style={{
           borderColor: open ? "var(--accent-text)" : "var(--border)",
           backgroundColor: open ? "var(--accent-light)" : "transparent",
           color: open ? "var(--accent-text)" : "var(--text-tertiary)",
         }}
       >
-        <Icon name="info" size={16} />
+        <Icon name="info" size={14} />
       </button>
       {open && (
         <div

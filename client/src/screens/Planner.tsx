@@ -180,7 +180,7 @@ function GradeSelect({ code, value, gradeScale, onChange }: { code: string; valu
       aria-label={t("plan.gradeOf", { code })}
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value || null)}
-      className="text-sm rounded border px-1 py-1 w-16 min-h-11"
+      className="text-sm rounded border pl-2.5 w-20 min-h-11"
       style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
     >
       <option value="">{t("plan.selectGrade")}</option>
@@ -248,7 +248,7 @@ function ItemRow({ item, termId, retakes, gradeScale, onSetStatus, onScheduleRet
           value={item.status ?? "PLANNED"}
           // Changing the result keeps the grade already chosen (the server keeps it when none is sent).
           onChange={(e) => onSetStatus(code, e.target.value, undefined, termId)}
-          className="text-sm rounded border px-1.5 py-1 min-h-11"
+          className="text-sm rounded border pl-2.5 min-h-11"
           style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
         >
           <option value="PLANNED">{t("plan.status.PLANNED")}</option>
@@ -321,7 +321,7 @@ function WhatIfTab({ gradeScale, currentGpa }: { gradeScale: PlanGradeScale[]; c
   const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
 
   return (
-    <div className="span-all max-w-3xl space-y-4">
+    <div className="span-all max-w-5xl space-y-4">
       <Card>
         <h2 className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>{t("plan.whatIf")}</h2>
         <p className="text-sm mb-3" style={{ color: "var(--text-tertiary)" }}>
@@ -341,7 +341,7 @@ function WhatIfTab({ gradeScale, currentGpa }: { gradeScale: PlanGradeScale[]; c
               <select aria-label={t("field.grade")}
                 value={entry.grade}
                 onChange={(e) => updateEntry(i, "grade", e.target.value)}
-                className="text-sm border rounded px-2 py-1.5 w-16 min-h-11"
+                className="text-sm border rounded pl-2.5 w-20 min-h-11"
                 style={inputStyle}
               >
                 <option value="">{t("plan.grade")}</option>

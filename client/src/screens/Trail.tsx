@@ -346,26 +346,26 @@ export default function Trail() {
 
       {/* The goal */}
       <Card>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block">
-            <span className="block text-xs font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{t("trail.goal")}</span>
+        <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
+          <label className="block min-w-0">
+            <span className="flex items-center min-h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>{t("trail.goal")}</span>
             <select
               value={goal.target}
               disabled={busy}
               onChange={(e) => setGoal({ target: e.target.value })}
-              className="w-full rounded-xl border px-3 text-sm min-h-11"
+              className="w-full h-11 rounded-xl border pl-3.5 text-sm"
               style={fieldStyle}
             >
               {data.targets.map((id) => <option key={id} value={id}>{termName(id)}</option>)}
             </select>
           </label>
-          <label className="block">
-            <span className="block text-xs font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{t("trail.maxPerTerm")}</span>
+          <label className="block min-w-0">
+            <span className="flex items-center min-h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>{t("trail.maxPerTerm")}</span>
             <select
               value={goal.maxPerTerm}
               disabled={busy}
               onChange={(e) => setGoal({ maxPerTerm: Number(e.target.value) })}
-              className="w-full rounded-xl border px-3 text-sm min-h-11"
+              className="w-full h-11 rounded-xl border pl-3.5 text-sm"
               style={fieldStyle}
             >
               {maxChoices.map((n) => (
@@ -373,16 +373,16 @@ export default function Trail() {
               ))}
             </select>
           </label>
-          <div>
-            <span className="flex items-center justify-between gap-1.5 text-xs font-medium mb-1" style={{ color: "var(--text-secondary)" }}>
-              <span className="inline-flex items-center gap-1">
+          <div className="min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <span className="inline-flex items-center gap-1 min-w-0">
                 <Icon name="sun" size={14} style={{ color: "var(--accent-2, var(--accent-text))", flexShrink: 0 }} />
-                <span>{t("trail.summers")}</span>
+                <span className="truncate">{t("trail.summers")}</span>
               </span>
               <InfoTip label={t("trail.summersInfoAria")}>
                 {t("trail.summersInfoBody", { regular: data.limits.summer, grad: data.limits.graduatingSummer ?? 18 })}
               </InfoTip>
-            </span>
+            </div>
             <button
               type="button"
               role="switch"
@@ -390,10 +390,10 @@ export default function Trail() {
               aria-label={t("trail.summers")}
               disabled={busy}
               onClick={() => setGoal({ summers: !goal.summers })}
-              className="w-full rounded-xl border px-3 min-h-11 flex items-center justify-between gap-2 text-sm disabled:opacity-50"
+              className="w-full h-11 rounded-xl border px-3.5 flex items-center justify-between gap-2 text-sm disabled:opacity-50"
               style={goal.summers ? { borderColor: "var(--accent-text)", backgroundColor: "var(--accent-light)", color: "var(--text-primary)" } : fieldStyle}
             >
-              <span>{t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
+              <span className="truncate">{t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
               <span className="relative inline-block w-11 h-6 shrink-0 rounded-full transition-colors" style={{ backgroundColor: goal.summers ? "var(--accent)" : "color-mix(in srgb, var(--text-tertiary) 38%, transparent)" }}>
                 <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all" style={{ left: goal.summers ? 22 : 2 }} />
               </span>

@@ -399,7 +399,10 @@ function Shell() {
             className="sticky top-0 z-10 backdrop-blur-md border-b"
             style={{ backgroundColor: "color-mix(in srgb, var(--bg-surface) 85%, transparent)", borderColor: "var(--border-light)", paddingTop: "env(safe-area-inset-top)" }}
           >
-            <div className="flex justify-end items-center px-3 py-0.5" style={{ paddingRight: "max(0.75rem, env(safe-area-inset-right))" }}>
+            <div
+              className={`flex justify-end items-center ${layout === "sidebar" ? "px-6 py-1" : "px-3 py-0.5"}`}
+              style={{ paddingRight: layout === "sidebar" ? "max(1.5rem, env(safe-area-inset-right))" : "max(0.75rem, env(safe-area-inset-right))" }}
+            >
               <ThemeToggle />
               <LanguageToggle />
               {accountMenu()}
@@ -422,20 +425,30 @@ function Shell() {
         {/* A privacy policy change announced ahead of its date (components/PolicyBanner.tsx). */}
         <PolicyBanner />
 
-        {/* Screen content. Wide screens get more room; reading and form screens keep a reading width. */}
+        {/* Screen content. Wide screens get generous room on desktop; reading/form screens stay comfortably wide instead of cramped. */}
         <main
-          className={`flex-1 px-5 py-5 w-full mx-auto ${layout === "phone" ? "pb-36" : ""} ${
-            layout === "sidebar" && !(tab === "settings" || destination(tab).narrow) ? "max-w-6xl" : "max-w-3xl"
+          className={`flex-1 w-full mx-auto ${
+            layout === "sidebar"
+              ? "px-8 py-7"
+              : layout === "rail"
+                ? "px-6 py-5"
+                : "px-5 py-5 pb-36"
+          } ${
+            layout === "sidebar"
+              ? (tab === "settings" || destination(tab).narrow ? "max-w-5xl" : "max-w-7xl")
+              : "max-w-3xl"
           }`}
-          style={{ paddingRight: "max(1.25rem, env(safe-area-inset-right))" }}
+          style={{ paddingRight: layout === "sidebar" ? "max(2rem, env(safe-area-inset-right))" : layout === "rail" ? "max(1.5rem, env(safe-area-inset-right))" : "max(1.25rem, env(safe-area-inset-right))" }}
         >
           <LayoutContext.Provider value={layout}>
             {section && section.pages.length > 1 && (layout !== "sidebar" || section.id === "study") && (
               <div
                 role="tablist"
                 aria-label={t(section.label)}
-                className="section-tabs flex gap-1 overflow-x-auto -mx-5 px-4 mb-4 border-b"
-                style={{ borderColor: "var(--border-light)", marginTop: "-0.75rem" }}
+                className={`section-tabs flex gap-1 overflow-x-auto border-b ${
+                  layout === "sidebar" ? "-mx-8 px-7 mb-6" : layout === "rail" ? "-mx-6 px-5 mb-5" : "-mx-5 px-4 mb-4"
+                }`}
+                style={{ borderColor: "var(--border-light)", marginTop: layout === "sidebar" ? "-1rem" : "-0.75rem" }}
               >
                 {section.pages.map((id) => (
                   <button
