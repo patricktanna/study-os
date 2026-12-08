@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { withBase } from "../base.ts";
 import { APP_STORE_URL, inNativeApp } from "../native.ts";
 import { ThemeProvider, ThemeToggle } from "../components/ui.tsx";
@@ -29,6 +29,33 @@ function CoffeePage() {
   const { t, lang } = useT();
   const app = t("app.name");
   const th = lang === "th";
+  const [saving, setSaving] = useState(false);
+
+  async function saveQr() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch(withBase("/support-qr.jpg"));
+      const blob = await res.blob();
+      const file = new File([blob], "termtrail-promptpay-qr.jpg", { type: blob.type || "image/jpeg" });
+      if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `${app} PromptPay QR` });
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "termtrail-promptpay-qr.jpg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      // User cancelled share sheet or fetch failed; QR remains visible to screenshot/save directly.
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <main
@@ -89,15 +116,16 @@ function CoffeePage() {
           </div>
 
           <div className="space-y-2.5">
-            <a
-              href={withBase("/support-qr.jpg")}
-              download="termtrail-promptpay-qr.jpg"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-12 text-sm font-semibold no-underline"
+            <button
+              type="button"
+              onClick={saveQr}
+              disabled={saving}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-12 text-sm font-semibold disabled:opacity-60"
               style={{ backgroundColor: "var(--accent)", color: "#fff" }}
             >
               <Icon name="download" size={18} />
               <span>{th ? "บันทึกภาพ QR (สำหรับเปิดในแอปธนาคาร)" : "Save QR image (for mobile banking apps)"}</span>
-            </a>
+            </button>
 
             <p className="text-xs leading-relaxed text-center" style={{ color: "var(--text-tertiary)" }}>
               {th
