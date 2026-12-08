@@ -409,13 +409,13 @@ export default function TrailHero({
   const heroKicker = complete
     ? (lang === "th" ? `ถึงยอดเขาแล้ว · ครบ ${total} หน่วยกิต` : `SUMMIT REACHED · ${total} CREDITS`)
     : offTrail
-      ? (lang === "th" ? "สะดุดนิดหน่อย · มาช่วยกันปรับเส้นทาง" : "DETOUR ON THE TRAIL · LET'S COURSE-CORRECT")
+      ? (lang === "th" ? "ปรับจังหวะเส้นทาง · ลุยต่อให้ลงตัว" : "RECALIBRATE YOUR ROUTE")
       : (lang === "th" ? `ตามแผนจบ ${termName(finishTerm ?? target)}` : `ON TRACK FOR ${termName(finishTerm ?? target).toUpperCase()}`);
 
   const heroHeadline = complete
     ? (lang === "th" ? "พิชิตยอดเขาสำเร็จแล้ว! 🎉" : "You conquered the mountain! 🎉")
     : !achievable
-      ? (lang === "th" ? `อาจจบไม่ทัน ${termName(target)} — ปรับแผนได้นะ` : `Not by ${termName(target)} yet — we can fix it`)
+      ? (lang === "th" ? `ปรับแผนให้จบ ${termName(target)} หรือเลือกเป้าใหม่ที่ลงตัว` : `Tune your plan to reach ${termName(target)} or set a new pace`)
       : (lang === "th" ? `พิชิตไปแล้ว ${pctTotal}% ของเส้นทาง!` : `${pctTotal}% up the mountain!`);
 
   const heroSub = complete
@@ -436,17 +436,17 @@ export default function TrailHero({
       : "Every single credit conquered — I'm beyond proud of you, and so grateful I got to be here with you to see it!";
   } else if (offTrail) {
     contextualTitle = lang === "th"
-      ? "น้องเทอม: ไม่เป็นไรเลย! หลุดแผนบ้างเป็นเรื่องปกติ มาแก้กันนะ"
-      : "Nong Termie: Don't stress — detours happen to everyone! Let's get back on track.";
+      ? "น้องเทอม: ปรับแผนให้ลงตัว แล้วเดินหน้าต่ออย่างมั่นใจกัน!"
+      : "Nong Termie: Let's tune your route so every term works at its best.";
     contextualBody = !achievable && earliestTerm
       ? t(customizedTermCount ? "trail.termLoadEarliest" : "trail.earliest", { term: termName(earliestTerm), n: Math.min(pace || 22, 22) })
       : pendingRetakeCount > 0
         ? (lang === "th"
-          ? `มีวิชาสอบซ่อมค้างอยู่ ${pendingRetakeCount} วิชา ลองปรับแผนหรือทักไลน์มาให้น้องเทอมช่วยดูได้นะ`
-          : `You have ${pendingRetakeCount} pending retake${pendingRetakeCount === 1 ? "" : "s"} — adjust your plan below or message me on LINE if you want help.`)
+          ? `มีวิชาสอบซ่อม ${pendingRetakeCount} วิชาที่พร้อมเก็บคืน — ปรับจังหวะแผนด้านล่าง หรือทักไลน์มาวางแผนด้วยกันได้นะ`
+          : `You have ${pendingRetakeCount} retake${pendingRetakeCount === 1 ? "" : "s"} lined up to conquer — adjust your schedule below or message me on LINE to map it out together.`)
         : (lang === "th"
-          ? "มีบางวิชายังวางลงแผนไม่ได้ ลองปรับเป้าหมายหรือทักไลน์มาให้น้องเทอมช่วยดูได้เลยนะ"
-          : "Some courses couldn't fit yet — try adjusting your target or message me on LINE for a hand.");
+          ? "มีบางวิชายังวางลงแผนไม่ได้ ลองปรับเป้าหมายหรือทักไลน์มาช่วยกันจัดตารางได้เลยนะ"
+          : "A few courses still need room in the schedule — adjust your target below or message me on LINE to map it out together.");
   } else if (done === 0 && thisTerm === 0) {
     contextualTitle = lang === "th" ? "น้องเทอม: พร้อมเริ่มก้าวแรกไปด้วยกันนะ!" : "Nong Termie: Ready for step one together!";
     contextualBody = lang === "th"
@@ -513,8 +513,8 @@ export default function TrailHero({
         ? { bg: "color-mix(in srgb, var(--warning) 10%, var(--bg-surface))", border: "color-mix(in srgb, var(--warning) 35%, var(--border))" }
         : { bg: "color-mix(in srgb, var(--accent-light) 50%, var(--bg-surface))", border: "color-mix(in srgb, var(--accent) 26%, var(--border))" };
 
-  const coachPose = celebration || mode === "summit" ? "excited" : mode === "offtrack" ? "worried" : done > 0 ? "wink" : "wave";
-  const coachMotion = celebration || mode === "summit" ? "celebrate" : mode === "offtrack" ? "encourage" : "idle";
+  const coachPose = celebration || mode === "summit" ? "excited" : mode === "offtrack" ? "determined" : done > 0 ? "wink" : "wave";
+  const coachMotion = celebration || mode === "summit" ? "celebrate" : mode === "offtrack" ? "determined" : "idle";
   const showSummerQuickAction = !complete && !summersOn && !!otherSummersEarliest && otherSummersEarliest !== earliestTerm;
 
   return (

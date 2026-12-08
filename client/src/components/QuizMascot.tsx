@@ -15,36 +15,36 @@ export type QuizOutcome = "correct" | "partial" | "incorrect";
 const CHEERS: Record<QuizOutcome, { th: readonly string[]; en: readonly string[] }> = {
   correct: {
     th: [
-      "เก่งมากเลย! น้องเทอมปรบมือให้เลยนะ",
-      "ถูกต้องเป๊ะเลย! ไปต่อข้อถัดไปกัน",
-      "เยี่ยมมาก! จำแม่นแบบนี้สอบผ่านฉลุยแน่",
+      "เฉียบมาก! ความเข้าใจแน่นขนาดนี้ ไปต่อให้สุดเลย",
+      "แม่นยำมาก! รักษามาตรฐานนี้ไว้เลยนะ",
+      "ยอดเยี่ยมเลย! เก็บรายละเอียดได้ครบถ้วนมาก",
     ],
     en: [
-      "Spot on! You're doing awesome!",
-      "Nice work! Keep that momentum going!",
-      "You nailed it! Ready for the next one?",
+      "Sharp thinking — that kind of clarity shows!",
+      "Nailed it! That mastery is paying off.",
+      "Spot on — keep building on that precision.",
     ],
   },
   partial: {
     th: [
-      "เกือบครบแล้ว! อีกนิดเดียวก็เป๊ะเลย สู้ๆ นะ",
-      "มาถูกทางแล้ว! ดูจุดเสริมอีกนิดนึงนะ",
+      "มาถูกทางและจับแก่นได้แล้ว เติมรายละเอียดอีกนิดเดียวก็สมบูรณ์แบบเลย",
+      "พื้นฐานแน่นแล้ว เพิ่มมุมมองอีกนิดเดียวก็เต็มร้อย",
     ],
     en: [
-      "So close! You're right on the right track!",
-      "Almost full marks — great effort!",
+      "Strong foundation — one more detail and you've mastered this completely.",
+      "You've got the core insight; sharpen the last piece and it's airtight.",
     ],
   },
   incorrect: {
     th: [
-      "ฮึบ! ผูกผ้าคาดหัวสู้ต่อ กดดูคำอธิบายแล้วเก็บไว้ใช้ตอนสอบจริงกัน!",
-      "ไม่เป็นไรเลย! ผิดตรงนี้ดีกว่าไปผิดในห้องสอบ รอบหน้าเป๊ะแน่นอน สู้ๆ นะ!",
-      "ตั้งหลักใหม่แล้วลุยต่อ! มาดูเหตุผลของข้อนี้กันเลย",
+      "ข้อนี้เก็บรายละเอียดเพิ่มอีกนิดเดียว ก็แม่นขึ้นอีกระดับแล้ว — ไปดูคำอธิบายกัน",
+      "จุดนี้แหละที่จะทำให้เธอแกร่งขึ้นกว่าเดิม มาเก็บหลักคิดของข้อนี้ไว้ให้แม่นเลย",
+      "ฝึกตรงนี้คือการลับคมก่อนลงสนามจริง มาดูเหตุผลแล้วลุยข้อต่อไปกัน",
     ],
     en: [
-      "Game face on! Peek at the explanation and you'll crush this next time!",
-      "Better to catch it here than in the exam — let's lock this one in and keep going!",
-      "No sweat! Let's check why and come back even stronger on the next one!",
+      "Every sharp edge gets honed on the tough ones — let's lock this concept in.",
+      "This is how mastery is built. Check the reasoning and carry it into the next one.",
+      "Great concept to sharpen now — once this clicks, it's yours for good.",
     ],
   },
 };
