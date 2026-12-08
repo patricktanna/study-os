@@ -74,7 +74,7 @@ describe('historical central Humanities, Law, HRD and Mass Communication', () =>
     for (const programme of programmes) {
       for (const year of [2565,2566,2567,2568,2569]) expect(curriculumSupport(db, { program_id: programme.id, entry_year: String(year) }).status, `${programme.id}/${year}`).toBe('verified');
       expect(programmeDefinition(db, programme.id, 2569)?.tracks).toEqual(programme.tracks);
-      expect(curriculumSupport(db, { program_id: programme.id, entry_year: '2564' }).status).toBe('unsupported_cohort');
+      expect(curriculumSupport(db, { program_id: programme.id, entry_year: programme.id === 'law' ? '2561' : '2564' }).status).toBe('unsupported_cohort');
     }
   });
   it('uses the nine historical compulsory Sociology track courses, rather than thirteen later alternatives', () => {

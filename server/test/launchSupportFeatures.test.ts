@@ -135,10 +135,10 @@ describe("launch support open items (7 Dec 2026)", () => {
 
   it("lets older students (IDs 62–64) onboard with their real entry year and record 2562–2564 history without applying 2569 rules", async () => {
     for (const year of ["2562", "2563", "2564"]) {
-      const user = newUser("law", "69");
+      const user = newUser("political-science", "69");
       const r = await req(user, "/profile", "PUT", {
-        university_id: "ru", campus: "central", faculty_id: "fac-law",
-        program_id: "law", entry_year: year, entry_term: "1",
+        university_id: "ru", campus: "central", faculty_id: "fac-pol",
+        program_id: "political-science", entry_year: year, entry_term: "1",
       });
       expect(r.status).toBe(200);
       expect(r.body.curriculum_support).toMatchObject({ status: "unsupported_cohort", entryYear: Number(year) });
