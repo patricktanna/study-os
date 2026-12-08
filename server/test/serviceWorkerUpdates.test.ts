@@ -26,12 +26,25 @@ afterEach(()=>{stop?.();vi.unstubAllGlobals();vi.restoreAllMocks();});
 function start(){stop=updates.startAppUpdates(oldVersion);}
 
 describe('new app files require an explicit safe page reload',()=>{
-  it('does not prompt on first install or automatically reload when another worker takes control',async()=>{
+  it('does not prompt on first install or same-version worker swaps, and never auto-reloads when a newer worker takes control',async()=>{
     workers.controller=null;registration.active=null;start();await settled();
-    workers.controller=new Worker();workers.dispatchEvent(new Event('controllerchange'));
+    workers.controller=new Worker();workers.dispatchEvent(new Event('controllerchange'));await settled();
     expect(updates.appUpdateState().available).toBe(false);
-    workers.controller=new Worker();workers.dispatchEvent(new Event('controllerchange'));
-    expect(updates.appUpdateState().available).toBe(true);expect(browser.location.reload).not.toHaveBeenCalled();
+    // Worker swap while page is ALREADY on the latest version must NOT show a reload popup.
+    workers.controller=new Worker();workers.dispatchEvent(new Event('controllerchange'));await settled();
+    expect(updates.appUpdateState().available).toBe(false);
+    // Worker swap when a genuinely newer version is deployed announces without auto-reloading.
+    serverVersion=newVersion;indexVersion=newVersion;
+    workers.controller=new Worker();workers.dispatchEvent(new Event('controllerchange'));await settled();
+    expect(updates.appUpdateState()).toMatchObject({available:true,version:newVersion});expect(browser.location.reload).not.toHaveBeenCalled();
+  });
+  it('does not prompt for a waiting worker when already running the latest version, and clears stale prompts if versions match',async()=>{
+    registration.waiting=new Worker();start();await settled();
+    expect(updates.appUpdateState().available).toBe(false);
+    serverVersion=newVersion;now+=61_000;browser.dispatchEvent(new Event('focus'));await settled();
+    expect(updates.appUpdateState()).toMatchObject({available:true,version:newVersion});
+    serverVersion=oldVersion;now+=61_000;browser.dispatchEvent(new Event('focus'));await settled();
+    expect(updates.appUpdateState()).toMatchObject({available:false,version:null,error:null});
   });
   it('detects a newer deterministic version after resume, throttles checks and leaves offline work intact',async()=>{
     start();await settled();expect(updates.appUpdateState().available).toBe(false);

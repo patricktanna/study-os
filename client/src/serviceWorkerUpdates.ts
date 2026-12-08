@@ -10,6 +10,8 @@ function publish(change: Partial<AppUpdateState>) { state = { ...state, ...chang
 let applyUpdate: (() => Promise<void>) | null = null;
 export async function reloadUpdatedApp(): Promise<void> { await applyUpdate?.(); }
 
+const VERSION_RE = /^[a-f0-9]{20}$/;
+
 /** Conservative guard for editors which have their own close warning rather than setUnsaved. */
 export function updateWouldInterruptWork(): boolean {
   if (unsavedReason()) return true;
@@ -27,14 +29,44 @@ export function startAppUpdates(version: string, base = '/'): () => void {
   let workerChanged = false;
   const workerListeners = new Map<ServiceWorker, () => void>();
   const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-  const announce = (next: string | null = state.version) => {
-    if (!stopped) publish({ available: true, version: next ?? 'worker-update' });
+
+  const announce = (next: string) => {
+    if (!stopped && next !== version) publish({ available: true, version: next });
   };
+  const clearAvailable = () => {
+    if (!stopped && state.available) publish({ available: false, version: null, error: null });
+  };
+
+  async function readInstalledIndexVersion(): Promise<string | null> {
+    try {
+      const response = await fetch(`${root}index.html`, { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(5_000) });
+      const html = response.ok ? await response.text() : '';
+      return /<meta\s+name="app-version"\s+content="([a-f0-9]{20})"\s*\/?\s*>/.exec(html)?.[1] ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Only prompt after confirming the incoming worker actually serves a newer version than this
+   * page. A user who freshly loaded the latest release can still witness an older SW swapping to
+   * the matching new SW; prompting them would show a broken/redundant reload banner.
+   */
+  async function verifyWorkerUpdate(): Promise<void> {
+    if (stopped) return;
+    const checkedOnline = await check(true, false);
+    if (stopped || checkedOnline) return;
+    const installed = await readInstalledIndexVersion();
+    if (installed && installed !== version) announce(installed);
+    else if (installed === version) clearAvailable();
+  }
+
   const watchWorker = (worker: ServiceWorker | null) => {
     if (!worker || workerListeners.has(worker)) return;
     const changed = () => {
       if (worker.state === 'activated' && previousController && worker !== previousController) {
-        workerChanged = true; announce();
+        workerChanged = true;
+        void verifyWorkerUpdate();
       }
     };
     worker.addEventListener('statechange', changed); workerListeners.set(worker, changed);
@@ -42,7 +74,10 @@ export function startAppUpdates(version: string, base = '/'): () => void {
   const updateFound = () => watchWorker(registration?.installing ?? null);
   const controllerChanged = () => {
     const next = workers?.controller ?? null;
-    if (previousController && next && next !== previousController) { workerChanged = true; announce(); }
+    if (previousController && next && next !== previousController) {
+      workerChanged = true;
+      void verifyWorkerUpdate();
+    }
     previousController = next;
   };
   workers?.addEventListener('controllerchange', controllerChanged);
@@ -51,10 +86,10 @@ export function startAppUpdates(version: string, base = '/'): () => void {
     if (stopped) return;
     reg.addEventListener('updatefound', updateFound);
     watchWorker(reg.installing);
-    if (reg.waiting) announce();
+    if (reg.waiting) void verifyWorkerUpdate();
   }).catch(() => { /* WKWebView/private mode may not allow a worker; the version check still works. */ }) ?? Promise.resolve();
 
-  async function check(force = false): Promise<boolean> {
+  async function check(force = false, refreshWorker = true): Promise<boolean> {
     if (stopped || (!force && document.visibilityState === 'hidden') || navigator.onLine === false) return false;
     if (pending) return pending;
     if (!force && Date.now() - lastChecked < 60_000) return false;
@@ -66,18 +101,22 @@ export function startAppUpdates(version: string, base = '/'): () => void {
         const response = await fetch(`${root}app-version.json`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10_000) });
         if (response.ok) {
           const next = await response.json() as { version?: unknown };
-          if (typeof next.version === 'string' && /^[a-f0-9]{20}$/.test(next.version)) {
+          if (typeof next.version === 'string' && VERSION_RE.test(next.version)) {
             verifiedOnline = true;
             if (next.version !== version) announce(next.version);
+            else clearAvailable();
           }
         }
       } catch { /* An offline check never replaces the page or discards a previously found update. */ }
-      await registered;
-      try { await registration?.update(); } catch { /* A failed install leaves the previous worker usable. */ }
+      if (refreshWorker) {
+        await registered;
+        try { await registration?.update(); } catch { /* A failed install leaves the previous worker usable. */ }
+      }
       return verifiedOnline;
     })().finally(() => { pending = null; });
     return pending;
   }
+
   async function reload(): Promise<void> {
     if (stopped || !state.available || state.busy) return;
     if (updateWouldInterruptWork()) { publish({ error: 'unsaved' }); return; }
@@ -85,6 +124,8 @@ export function startAppUpdates(version: string, base = '/'): () => void {
     try {
       // AuthGate must contact the server after reload: do not replace a usable offline session.
       if (!await check(true)) { publish({ error: 'retry' }); return; }
+      // If the server now reports our current version, no reload is needed.
+      if (!state.available) return;
       // Compatible with a waiting worker from any older installation. Only this button requests it.
       registration?.waiting?.postMessage({ type: 'SKIP_WAITING' });
       let ready = false;
@@ -92,10 +133,8 @@ export function startAppUpdates(version: string, base = '/'): () => void {
       do {
         // Read through the active worker. A server version marker alone cannot prove the cached
         // app has updated; reloading before activation would show the same old page again.
-        const response = await fetch(`${root}index.html`, { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(5_000) });
-        const html = response.ok ? await response.text() : '';
-        const installed = /<meta\s+name="app-version"\s+content="([a-f0-9]{20})"\s*\/?\s*>/.exec(html)?.[1];
-        const expected = state.version && state.version !== 'worker-update' ? state.version : null;
+        const installed = await readInstalledIndexVersion();
+        const expected = state.version && VERSION_RE.test(state.version) ? state.version : null;
         if (installed && installed !== version && (!expected || installed === expected)) { ready = true; break; }
         if (!registration?.installing && !registration?.waiting && !workerChanged) break;
         await pause(250);
