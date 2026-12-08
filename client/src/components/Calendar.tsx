@@ -652,6 +652,19 @@ function EventRow({
           )}
         </div>
       </div>
+      {prep && onOpen && (
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-haspopup="dialog"
+          aria-label={t("prep.openClass", { code: ev.course_code })}
+          className="shrink-0 self-center inline-flex items-center gap-1 rounded-full px-3 min-h-11 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-85"
+          style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+        >
+          <Icon name="bookOpen" size={14} />
+          {t("prep.cta")}
+        </button>
+      )}
 
     </li>
   );

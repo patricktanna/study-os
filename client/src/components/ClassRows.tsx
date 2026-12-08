@@ -1,8 +1,8 @@
 /**
- * A list of classes: the course, its time, and its room.
+ * A list of classes: the course, its time, its room, and a clear "Prep" CTA.
  * - The room is a button that opens the campus map on its building (RoomLink).
- * - When per-course prep data is supplied (Today & Timetable), tapping the class opens
- *   a ClassPrepSheet with lecture summaries / On-Demand, notes, study plan tasks, quiz, and exam date.
+ * - Tapping the class or its right-justified "Prep" button opens ClassPrepSheet
+ *   with lecture summaries / On-Demand, notes, study plan tasks, quiz, and exam date.
  */
 import { useState } from "react";
 import type { ClassSession, CoursePrepSummary } from "../api.ts";
@@ -31,7 +31,7 @@ export default function ClassRows({
 
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="space-y-2.5">
         {classes.map((c, i) => {
           const prep = coursePrep?.[c.course_code];
           const openTasks = prep ? prep.todayTasks.filter((task) => !task.done).length : 0;
@@ -74,23 +74,40 @@ export default function ClassRows({
           );
 
           return (
-            <li key={`${c.course_code}-${i}`} className="flex items-center justify-between gap-2 text-sm">
+            <li
+              key={`${c.course_code}-${i}`}
+              className="flex items-center justify-between gap-2.5 text-sm rounded-xl border px-3 py-2"
+              style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-surface)" }}
+            >
               {prep ? (
                 <button
                   type="button"
                   onClick={() => setActive(c)}
                   aria-haspopup="dialog"
                   aria-label={t("prep.openClass", { code: c.course_code })}
-                  className="flex-1 min-w-0 flex items-center justify-between gap-2 text-left rounded-xl border px-3 py-2 min-h-11 transition-colors hover:bg-[var(--bg-surface-hover)]"
-                  style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-surface)" }}
+                  className="flex-1 min-w-0 text-left py-0.5 rounded-lg"
                 >
-                  <div className="min-w-0 flex-1">{body}</div>
-                  <Icon name="chevronRight" size={16} style={{ color: "var(--text-tertiary)", flexShrink: 0 }} />
+                  {body}
                 </button>
               ) : (
-                <div className="flex-1 min-w-0 py-1">{body}</div>
+                <div className="flex-1 min-w-0 py-0.5">{body}</div>
               )}
-              <RoomLink room={c.room} />
+              <div className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center shrink-0">
+                <RoomLink room={c.room} />
+                {prep && (
+                  <button
+                    type="button"
+                    onClick={() => setActive(c)}
+                    aria-haspopup="dialog"
+                    aria-label={t("prep.openClass", { code: c.course_code })}
+                    className="inline-flex items-center gap-1 rounded-full px-3 min-h-11 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-85"
+                    style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+                  >
+                    <Icon name="bookOpen" size={14} />
+                    {t("prep.cta")}
+                  </button>
+                )}
+              </div>
             </li>
           );
         })}
