@@ -28,6 +28,7 @@ import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts
 import ReportAiButton from "../components/ReportAiButton.tsx";
 import { OfficialStudyNotes } from "../components/OfficialStudyNotes.tsx";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
+import { navigateTo } from "../destinations.tsx";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
 import { SavedLecture, LectureShortcuts, loadLectureCourses, loadLectureList, type OpenLecture, type LectureCourse, type UnrecordedCourse } from "../components/SavedLecture.tsx";
@@ -158,6 +159,7 @@ function LibraryContents() {
         <MaterialDetail
           material={selected}
           onViewPages={() => setView("pages")}
+          onOpenLecture={(tr) => { setTranscript(tr); setView("transcript"); }}
           onReload={load}
           onBack={() => { setView("list"); setSelected(null); }}
         />
@@ -682,10 +684,11 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
 }
 
 function MaterialDetail({
-  material, onViewPages, onReload, onBack,
+  material, onViewPages, onOpenLecture, onReload, onBack,
 }: {
   material: Material;
   onViewPages: () => void;
+  onOpenLecture: (tr: OpenLecture) => void;
   onReload: () => void;
   onBack: () => void;
 }) {
@@ -695,6 +698,40 @@ function MaterialDetail({
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [parsed, setParsed] = useState<number | null>(null);
+  const [showToNote, setShowToNote] = useState(false);
+  const [noteTitle, setNoteTitle] = useState(() => material.filename.replace(/\.[^.]{1,8}$/, "").trim() || material.filename);
+  const [courseLectures, setCourseLectures] = useState<LectureCourse["lectures"]>([]);
+  const [selectedLectureNo, setSelectedLectureNo] = useState<string>("");
+  const [startPage, setStartPage] = useState<string>("");
+  const [endPage, setEndPage] = useState<string>("");
+  const [createdNote, setCreatedNote] = useState<{
+    id: number;
+    title: string;
+    lectureNo: number | null;
+    aiOff: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    setNoteTitle(material.filename.replace(/\.[^.]{1,8}$/, "").trim() || material.filename);
+    setSelectedLectureNo("");
+    setStartPage("");
+    setEndPage("");
+    setCreatedNote(null);
+    setShowToNote(false);
+  }, [material.id, material.filename]);
+
+  useEffect(() => {
+    if (!showToNote) return;
+    let active = true;
+    loadLectureCourses()
+      .then((list) => {
+        if (!active) return;
+        const found = list.find((c) => c.code === material.course_code);
+        setCourseLectures(found?.lectures ?? []);
+      })
+      .catch(() => { /* optional lecture picker */ });
+    return () => { active = false; };
+  }, [showToNote, material.course_code]);
 
   useEffect(() => {
     if (material.upload_status !== "processing") return;
@@ -729,6 +766,41 @@ function MaterialDetail({
     try {
       const res = await ai.runAi(() => postJSON<{ parsed: number }>(`/api/materials/${material.id}/parse-exam`, {}));
       if (res) setParsed(res.parsed);
+    } catch (e) {
+      const err2 = e as ApiError;
+      if (handleSubscriptionError(err2, showPaywall)) { setBusy(""); return; }
+      setErr(err2?.error ?? t("status.failed"));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function handleAddToNote() {
+    setBusy("to_note");
+    setErr("");
+    try {
+      const lecNo = selectedLectureNo ? Number(selectedLectureNo) : null;
+      const sp = startPage.trim() ? Number(startPage) : null;
+      const ep = endPage.trim() ? Number(endPage) : null;
+      const res = await postJSON<{
+        id: number;
+        title: string;
+        lecture_no: number | null;
+        ai_off?: boolean;
+      }>(`/api/materials/${material.id}/to-note`, {
+        title: noteTitle.trim() || undefined,
+        lecture_no: lecNo,
+        start_page: sp,
+        end_page: ep,
+        combine: lecNo !== null,
+      });
+      setCreatedNote({
+        id: res.id,
+        title: res.title,
+        lectureNo: res.lecture_no ?? null,
+        aiOff: Boolean(res.ai_off),
+      });
+      setShowToNote(false);
     } catch (e) {
       const err2 = e as ApiError;
       if (handleSubscriptionError(err2, showPaywall)) { setBusy(""); return; }
@@ -783,6 +855,49 @@ function MaterialDetail({
           {t("lib.parsedN").replace("{n}", String(parsed))}
         </div>
       )}
+      {createdNote && (
+        <div
+          role="status"
+          className="rounded-xl text-sm px-4 py-3 space-y-2"
+          style={{ backgroundColor: "var(--success-bg)", color: "var(--success)" }}
+        >
+          <p className="font-medium">
+            {createdNote.lectureNo
+              ? t("lib.toNoteSavedLecture", {
+                  title: createdNote.title,
+                  lecture: lectureLabel(t, createdNote.lectureNo),
+                })
+              : t("lib.toNoteSaved", { title: createdNote.title })}
+          </p>
+          {createdNote.aiOff && (
+            <p className="text-xs opacity-90">{t("lib.toNoteSavedAiOff")}</p>
+          )}
+          <div className="flex flex-wrap gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => navigateTo("notes")}
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold min-h-9"
+              style={{ backgroundColor: "var(--bg-surface)", color: "var(--accent-text)" }}
+            >
+              {t("lib.toNoteOpenNotes")}
+            </button>
+            {createdNote.lectureNo !== null && (() => {
+              const targetLecture = courseLectures.find((l) => l.no === createdNote.lectureNo);
+              if (!targetLecture?.has_summary) return null;
+              return (
+                <button
+                  type="button"
+                  onClick={() => onOpenLecture({ code: material.course_code, lecture: targetLecture, tab: "notes" })}
+                  className="rounded-lg px-3 py-1.5 text-xs font-semibold min-h-9"
+                  style={{ backgroundColor: "var(--bg-surface)", color: "var(--accent-text)" }}
+                >
+                  {t("lib.toNoteOpenLecture")}
+                </button>
+              );
+            })()}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         {material.upload_status === "pending" && (
@@ -797,6 +912,17 @@ function MaterialDetail({
         )}
         {material.upload_status === "pending" && ai.available && ai.state !== "on" && ai.state !== "loading" && (
           <p className="col-span-2 text-xs" style={{ color: "var(--text-tertiary)" }}>{t("ai.off.scanned")}</p>
+        )}
+        {material.upload_status === "done" && (
+          <button
+            type="button"
+            onClick={() => { setShowToNote((v) => !v); setErr(""); }}
+            disabled={!!busy}
+            className="rounded-lg py-2 text-sm font-medium disabled:opacity-50 min-h-11"
+            style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+          >
+            {t("lib.toNote")}
+          </button>
         )}
         {material.upload_status === "done" && (
           <button
@@ -835,6 +961,87 @@ function MaterialDetail({
           {t("lib.delete")}
         </button>
       </div>
+
+      {material.upload_status === "done" && showToNote && (
+        <Card>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold text-sm" style={{ color: "var(--text-primary)" }}>{t("lib.toNoteTitle")}</h3>
+              <InfoTip label={t("lib.toNoteInfoAria")}>{t("lib.toNoteInfoBody")}</InfoTip>
+            </div>
+            <label className="block space-y-1">
+              <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>{t("lib.toNoteNameLabel")}</span>
+              <input
+                type="text"
+                value={noteTitle}
+                onChange={(e) => setNoteTitle(e.target.value)}
+                maxLength={200}
+                className="w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                style={{ backgroundColor: "var(--bg-input)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+              />
+            </label>
+            {courseLectures.length > 0 && (
+              <label className="block space-y-1">
+                <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>{t("lib.toNoteLectureLabel")}</span>
+                <select
+                  value={selectedLectureNo}
+                  onChange={(e) => setSelectedLectureNo(e.target.value)}
+                  className="w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                  style={{ backgroundColor: "var(--bg-input)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                >
+                  <option value="">{t("lib.toNoteStandalone")}</option>
+                  {courseLectures.map((l) => (
+                    <option key={l.no} value={String(l.no)}>
+                      {t("lib.toNoteLectureOption", { lecture: lectureLabel(t, l.no) })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {(material.total_pages ?? 1) > 1 && (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-secondary)" }}>
+                  <span className="font-medium">{t("lib.toNotePagesLabel")}</span>
+                  <span style={{ color: "var(--text-tertiary)" }}>{t("lib.toNotePagesAll", { total: material.total_pages ?? 1 })}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={material.total_pages ?? 500}
+                    placeholder={t("lib.toNotePageFrom")}
+                    aria-label={t("lib.toNotePageFrom")}
+                    value={startPage}
+                    onChange={(e) => setStartPage(e.target.value)}
+                    className="w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                    style={{ backgroundColor: "var(--bg-input)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={material.total_pages ?? 500}
+                    placeholder={t("lib.toNotePageTo")}
+                    aria-label={t("lib.toNotePageTo")}
+                    value={endPage}
+                    onChange={(e) => setEndPage(e.target.value)}
+                    className="w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                    style={{ backgroundColor: "var(--bg-input)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                  />
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleAddToNote}
+              disabled={busy === "to_note"}
+              className="w-full rounded-lg py-2 text-sm font-medium disabled:opacity-50 min-h-11"
+              style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+            >
+              {busy === "to_note" ? t("lib.toNoteSaving") : t("lib.toNoteSave")}
+            </button>
+          </div>
+        </Card>
+      )}
 
       {material.upload_status === "done" && (
         <ChapterManager courseCode={material.course_code} materialId={material.id} />

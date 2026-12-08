@@ -9,7 +9,10 @@ import multer from "multer";
 import { randomUUID } from "node:crypto";
 import { writeFile, mkdir, readFile, rename, stat, unlink } from "node:fs/promises";
 import { join, extname, basename } from "node:path";
+import { z } from "zod";
 import type { DB } from "./db.js";
+import type { LectureChanged } from "./createdLectureNotes.js";
+import { getLecture } from "./savedLectures.js";
 import { env } from "./env.js";
 import {
   extractPdfText,
@@ -24,6 +27,8 @@ import {
   aiAllowed,
   assertAiAllowed,
   aiText,
+  generateNoteLearning,
+  noteModelCall,
   sendAiError,
   AiConsentRequired,
 } from "./ai.js";
@@ -156,7 +161,18 @@ export function deleteMaterial(db: DB, userId: string, id: number): string[] | n
   return files;
 }
 
-export function createMaterialsRouter(db: DB): Router {
+const materialToNoteSchema = z.object({
+  title: z.string().trim().max(200).optional(),
+  lecture_no: z.number().int().min(1).max(200).nullable().optional(),
+  start_page: z.number().int().min(1).max(MAX_PAGES).nullable().optional(),
+  end_page: z.number().int().min(1).max(MAX_PAGES).nullable().optional(),
+  combine: z.boolean().optional(),
+});
+
+const MAX_NOTE_RAW_CHARS = 500_000;
+const MAX_NOTE_AI_INPUT_CHARS = 40_000;
+
+export function createMaterialsRouter(db: DB, onLectureChanged?: LectureChanged): Router {
   const router = Router();
 
   // --- List materials for a course ---
@@ -538,6 +554,148 @@ ${fullText.slice(0, 15000)}`,
       res.json({ parsed: saved.length, questions: saved });
     } catch (err) {
       sendAiError(res, err, "[StudyOS] materials error:");
+    }
+  });
+
+  // --- Turn an extracted document (or page range) into a private study note, optionally woven into a lecture's notes ---
+  router.post("/materials/:id/to-note", async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const id = Number(req.params.id);
+      const parsed = materialToNoteSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง" });
+      }
+      const { title, lecture_no, start_page, end_page, combine } = parsed.data;
+      if (start_page != null && end_page != null && start_page > end_page) {
+        return res.status(400).json({ error: "หน้าเริ่มต้นต้องไม่มากกว่าหน้าสุดท้าย" });
+      }
+
+      const mat = db.prepare("SELECT * FROM materials WHERE id = ? AND user_id = ?").get(id, userId) as
+        | { id: number; course_code: string; filename: string; upload_status: string }
+        | undefined;
+      if (!mat) return res.status(404).json({ error: "ไม่พบเอกสาร" });
+
+      let lectureId: number | null = null;
+      let resolvedLectureNo: number | null = null;
+      if (lecture_no != null) {
+        const lecture = getLecture(db, userId, mat.course_code, lecture_no);
+        if (!lecture) return res.status(400).json({ error: "ไม่พบบทเรียนของวิชานี้" });
+        lectureId = lecture.id;
+        resolvedLectureNo = lecture_no;
+      }
+
+      const pages = (
+        start_page != null || end_page != null
+          ? db
+              .prepare(
+                `SELECT page_num, extracted_text
+                 FROM material_pages
+                 WHERE material_id = ? AND page_num BETWEEN ? AND ?
+                 ORDER BY page_num`,
+              )
+              .all(id, start_page ?? 1, end_page ?? MAX_PAGES)
+          : db
+              .prepare("SELECT page_num, extracted_text FROM material_pages WHERE material_id = ? ORDER BY page_num")
+              .all(id)
+      ) as Array<{ page_num: number; extracted_text: string | null }>;
+
+      const nonEmptyPages = pages
+        .map((p) => ({ page_num: p.page_num, text: (p.extracted_text ?? "").trim() }))
+        .filter((p) => p.text.length > 0);
+      if (nonEmptyPages.length === 0) {
+        return res.status(400).json({ error: "ยังไม่มีข้อความ ดึงข้อความจากเอกสารก่อน" });
+      }
+
+      const joined =
+        nonEmptyPages.length === 1
+          ? nonEmptyPages[0].text
+          : nonEmptyPages.map((p) => `[หน้า ${p.page_num}]\n${p.text}`).join("\n\n");
+      const rawText = joined.length > MAX_NOTE_RAW_CHARS ? joined.slice(0, MAX_NOTE_RAW_CHARS) : joined;
+
+      const defaultTitle = mat.filename.replace(/\.[^.]{1,8}$/, "").trim() || mat.filename;
+      const rangeSuffix =
+        start_page != null || end_page != null
+          ? ` (p.${start_page ?? nonEmptyPages[0].page_num}–${end_page ?? nonEmptyPages[nonEmptyPages.length - 1].page_num})`
+          : "";
+      const noteTitle = (title && title.length > 0 ? title : `${defaultTitle}${rangeSuffix}`).slice(0, 200);
+
+      // Follow the exact same AI consent rule as POST /api/notes:
+      // summarize only with current consent; otherwise still save the private note cleanly.
+      let aiOff = isAiConfigured() && !hasAiConsent(db, userId);
+      const summarizeOnSave = isAiConfigured() && aiAllowed(db, userId);
+      let learning = {
+        summary_md: "",
+        mindmap_md: "",
+        key_terms: [] as { term: string; definition: string }[],
+        topics: [] as string[],
+      };
+      let aiSkipped = false;
+      if (summarizeOnSave) {
+        try {
+          learning = await generateNoteLearning(
+            noteModelCall({ db, userId }, { text: rawText.slice(0, MAX_NOTE_AI_INPUT_CHARS), images: [] }),
+          );
+        } catch (err) {
+          if (err instanceof AiConsentRequired) aiOff = true;
+          else console.error("[StudyOS] material-to-note AI summary failed, saving note without it:", err);
+          aiSkipped = true;
+        }
+      } else {
+        aiSkipped = true;
+      }
+
+      const noteId = db.transaction(() => {
+        const info = db
+          .prepare(
+            `INSERT INTO notes
+               (user_id, course_code, lecture_id, created_at, title, raw_text, image_paths, handwriting_image_index,
+                ai_summary_md, ai_mindmap_md, ai_terms_json, ai_topics_json)
+             VALUES (@user_id, @course_code, @lecture_id, @created_at, @title, @raw_text, '[]', NULL,
+                     @ai_summary_md, @ai_mindmap_md, @ai_terms_json, @ai_topics_json)`,
+          )
+          .run({
+            user_id: userId,
+            course_code: mat.course_code,
+            lecture_id: lectureId,
+            created_at: new Date().toISOString(),
+            title: noteTitle,
+            raw_text: rawText,
+            ai_summary_md: learning.summary_md || null,
+            ai_mindmap_md: learning.mindmap_md || null,
+            ai_terms_json: JSON.stringify(learning.key_terms),
+            ai_topics_json: JSON.stringify(learning.topics),
+          });
+        const createdId = Number(info.lastInsertRowid);
+        if (mat.course_code) {
+          const insTopic = db.prepare("INSERT OR IGNORE INTO topics (course_code, name, mastery, user_id) VALUES (?, ?, 0, ?)");
+          for (const tag of learning.topics) insTopic.run(mat.course_code, tag, userId);
+        }
+        if (lectureId !== null && combine !== false && aiAllowed(db, userId)) {
+          db.prepare(
+            `INSERT INTO lecture_note_layouts(user_id, lecture_id, mode) VALUES (?, ?, 'combined')
+             ON CONFLICT(user_id, lecture_id) DO UPDATE SET mode = 'combined'`,
+          ).run(userId, lectureId);
+        }
+        return createdId;
+      })();
+
+      if (lectureId !== null) {
+        onLectureChanged?.(userId, lectureId);
+      }
+
+      return res.status(201).json({
+        id: noteId,
+        course_code: mat.course_code,
+        lecture_id: lectureId,
+        lecture_no: resolvedLectureNo,
+        title: noteTitle,
+        ...learning,
+        ai_skipped: aiSkipped,
+        ai_off: aiOff,
+      });
+    } catch (err) {
+      sendAiError(res, err, "[StudyOS] material-to-note failed:");
     }
   });
 

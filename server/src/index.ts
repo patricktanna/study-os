@@ -216,7 +216,7 @@ app.use("/api", createFlashcardsRouter(db));
 app.use("/api", createAnalyticsRouter(db));
 app.use("/api", createPlannerRouter(db));
 app.use("/api", createMockRouter(db));
-app.use("/api", createMaterialsRouter(db));
+app.use("/api", createMaterialsRouter(db, combinedNotes.changed));
 app.use("/api", createStudyPlanRouter(db));
 // Signed in: a one-time address for one of her files, for the Android app (downloadLinks.ts).
 app.use("/api", createDownloadRouter(db, downloadLinks));
