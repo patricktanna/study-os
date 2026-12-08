@@ -192,6 +192,9 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   const shown = (transcript?.cues ?? []).map((c, idx) => ({ c, idx })).filter(({ c }) => !q || c.text.toLowerCase().includes(q));
   // The AI summary's heading with its notice, and "Report this AI result" for the summary shown under it
   // (the whole summary in the notes tab, its first paragraph above the transcript). Not while she has
+  const isTouchDevice =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0);
   // edited it: the text shown is then hers, not the AI's (review fix 2026-12-03).
   const summaryHeading = (shown: string) => <div className="flex flex-wrap items-baseline gap-x-2">
     <h3 className="shrink-0 font-semibold">{t("lec.aiSummary")}</h3>
@@ -219,7 +222,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
         {summary.edited && <span>{t("lec.edited")}</span>}
         {draft === null ? <>
           <button className="min-h-11" style={ { color: "var(--accent-text)" } } onClick={() => setDraft(summary.summary_md)}>{t("lec.edit")}</button>
-          <span style={{ color: "var(--text-secondary)" }}>{t("lec.markToAnnotate")}</span>
+          {isTouchDevice && <span style={{ color: "var(--text-secondary)" }}>{t("lec.markToAnnotate")}</span>}
           {summary.edited && <button className="min-h-11" onClick={() => setConfirm("restore")}>{t("lec.restore")}</button>}
         </> : <>
           <button className="min-h-11" disabled={busy || !draft.trim()} onClick={() => void saveEdit()}>{t("lec.save")}</button>

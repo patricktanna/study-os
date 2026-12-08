@@ -140,7 +140,7 @@ export default function Notes() {
 
       {view.screen === "courses" && (
         <>
-          {!query.trim() && <LectureLinks initialCourse={lectureCourse} onRead={which => {
+          {!query.trim() && <LectureLinks initialCourse={lectureCourse} showOnDemand={false} onRead={which => {
             setLectureCourse(which.code);
             setOpenLecture(which);
           }}/>}

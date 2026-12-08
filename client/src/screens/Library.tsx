@@ -156,7 +156,7 @@ function LibraryContents() {
  *   (/collector/ru-vod.js) runs on the RU site in their signed-in browser and
  *   saves a .json file, which is imported here. See docs/LECTURE_TRANSCRIPTS_PLAN.md.
  */
-export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLecture) => void; initialCourse?: string }) {
+export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { onRead: (t: OpenLecture) => void; initialCourse?: string; showOnDemand?: boolean }) {
   const { t, lang } = useT();
   const [courses, setCourses] = useState<LectureCourse[]>([]);
   const [unrecorded, setUnrecorded] = useState<UnrecordedCourse[]>([]);
@@ -223,11 +223,12 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
     }
   }
 
-  if (courses.length === 0 && unrecorded.length === 0 && !loadFailed) return null;
+  if (courses.length === 0 && (!showOnDemand || unrecorded.length === 0) && !loadFailed) return null;
   // Her own courses for the term first; the rest (trial access shows every recorded subject) fold
   // away under "Other subjects". With no courses chosen yet, the list stays as one.
   const mine = courses.filter((c) => c.mine);
-  const grouped = mine.length > 0 || unrecorded.length > 0;
+  const visibleUnrecorded = showOnDemand ? unrecorded : [];
+  const grouped = mine.length > 0 || visibleUnrecorded.length > 0;
   const others = grouped ? courses.filter((c) => !c.mine) : courses;
   const othersOpen = !grouped || showOthers;
   const courseItem = (c: LectureCourse) => {
@@ -254,9 +255,12 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
           </span>
           <span aria-hidden style={{ color: "var(--text-tertiary)" }}>{isOpen ? "▾" : "▸"}</span>
         </button>
-        <div className="px-3 pb-3"><OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/></div>
         {isOpen && (
-          <ul className="px-3 pb-3 space-y-1.5">
+          <>
+            {showOnDemand && (
+              <div className="px-3 pb-2"><OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/></div>
+            )}
+            <ul className="px-3 pb-3 space-y-1.5">
             {c.lectures.map((l) => (
               <li key={l.no} className="flex flex-wrap items-center gap-2">
                 <span className="basis-full sm:basis-auto sm:flex-1 min-w-0 text-sm" style={{ color: "var(--text-primary)" }}>
@@ -294,6 +298,7 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
               </li>
             ))}
           </ul>
+          </>
         )}
       </li>
     );
@@ -321,7 +326,7 @@ export function LectureLinks({ onRead, initialCourse }: { onRead: (t: OpenLectur
       }}/>
 
       {grouped && <ul className="space-y-1.5">
-        {[...mine, ...unrecorded].sort((x, y) => x.code.localeCompare(y.code)).map((c) => "lectures" in c ? courseItem(c as LectureCourse) : (
+        {[...mine, ...visibleUnrecorded].sort((x, y) => x.code.localeCompare(y.code)).map((c) => "lectures" in c ? courseItem(c as LectureCourse) : (
           <li key={c.code} className="rounded-xl border px-3 py-3" style={{ borderColor: "var(--border-light)" }}>
             <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
               <CourseChip code={c.code} className="mr-1.5" />
