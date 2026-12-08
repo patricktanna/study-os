@@ -54,15 +54,15 @@ async function req(user: string, path: string, method = "GET", body?: unknown) {
 }
 
 describe("Bachelor of Thai Traditional Medicine (พท.บ., Special Programme)", () => {
-  it("adds the programme under Faculty of Science without altering the 12 existing B.Sc. programmes or inventing TTM courses", () => {
+  it("adds the programme under Faculty of Science without altering the 13 B.Sc. programmes or inventing TTM courses", () => {
     const user = findOrCreateUser(db, { email: `ttm-${++seq}@test` });
     const sciPrograms = db
       .prepare("SELECT id, degree, total_credits, campus FROM programs WHERE faculty_id = 'fac-sci' ORDER BY id")
       .all() as { id: string; degree: string; total_credits: number; campus: string }[];
 
-    expect(sciPrograms).toHaveLength(13);
+    expect(sciPrograms).toHaveLength(14);
     const bscPrograms = sciPrograms.filter((p) => p.id !== "central-science-thai-traditional-medicine");
-    expect(bscPrograms).toHaveLength(12);
+    expect(bscPrograms).toHaveLength(13);
     expect(bscPrograms.every((p) => p.degree === "B.Sc.")).toBe(true);
 
     expect(sciPrograms.find((p) => p.id === "central-science-thai-traditional-medicine")).toEqual({
