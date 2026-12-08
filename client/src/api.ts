@@ -69,6 +69,7 @@ export type ClassSession = {
 
 export type WeekData = {
   term: string;
+  campus?: "central" | "regional";
   classes: ClassSession[];
   noScheduledLectures?: { course_code: string; name_th: string; name_en: string | null }[];
   unscheduledCourses?: { course_code: string; name_th: string; name_en: string | null }[];

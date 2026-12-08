@@ -97,4 +97,17 @@ describe('course-picker notices describe the student’s current state', () => {
     expect(html).toContain('ACC2133'); expect(html).toContain(lang === 'th' ? 'วิชาที่ไม่มีบรรยายตามตาราง' : 'No scheduled lecture');
     expect(html).toContain(lang === 'th' ? 'ตารางสอบ' : 'Exams page');
   });
+  it.each(['th', 'en'])('explains regional campus timetable absence under unscheduledCourses in %s', async lang => {
+    vi.stubGlobal('localStorage', { getItem: () => lang });
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { UnscheduledCourses } = await import(new URL('../../client/src/screens/Week.tsx', import.meta.url).href);
+    const courses = [{ course_code: 'LAW1102', name_th: 'หลักกฎหมายเอกชน', name_en: 'Principle of Private Law' }];
+    const regionalHtml = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(UnscheduledCourses, { courses, campus: 'regional' })));
+    expect(regionalHtml).toContain('LAW1102');
+    expect(regionalHtml).toContain(lang === 'th' ? 'ส่วนภูมิภาค' : 'Regional Campus');
+    const centralHtml = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(UnscheduledCourses, { courses, campus: 'central' })));
+    expect(centralHtml).not.toContain(lang === 'th' ? 'ส่วนภูมิภาค' : 'Regional Campus');
+  });
 });
