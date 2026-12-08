@@ -28,7 +28,6 @@ import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts
 import ReportAiButton from "../components/ReportAiButton.tsx";
 import { OfficialStudyNotes } from "../components/OfficialStudyNotes.tsx";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
-import { navigateTo } from "../destinations.tsx";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
 import { SavedLecture, LectureShortcuts, loadLectureCourses, loadLectureList, type OpenLecture, type LectureCourse, type UnrecordedCourse } from "../components/SavedLecture.tsx";
@@ -875,7 +874,7 @@ function MaterialDetail({
           <div className="flex flex-wrap gap-2 pt-0.5">
             <button
               type="button"
-              onClick={() => navigateTo("notes")}
+              onClick={() => window.dispatchEvent(new CustomEvent("studyos:navigate", { detail: "notes" }))}
               className="rounded-lg px-3 py-1.5 text-xs font-semibold min-h-9"
               style={{ backgroundColor: "var(--bg-surface)", color: "var(--accent-text)" }}
             >
