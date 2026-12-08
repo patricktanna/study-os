@@ -119,4 +119,30 @@ describe("review fixes (Phase 73)", () => {
     expect(leave.date).toBe(leaveBefore.date);
     expect(leave.note).toContain("10 Jan 2027");
   });
+
+  it("creates, moves, and cleans up untouched retake exam reminders when a retake is dated, moved, or resolved", () => {
+    const u = student("retake-rem@example.com", []);
+    const info = db.prepare(
+      "INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, start_time, end_time) VALUES (?, 'MKT2101', '1/69', 'ซ่อม 1/69', 'central', '2027-01-22', '09:30', '12:00')",
+    ).run(u);
+    const id = Number(info.lastInsertRowid);
+    syncUniversityReminders(db, u, "th", NOW);
+    const firstKey = `retake:${id}:2027-01-22`;
+    expect(mine(u).find((r) => r.source_key === firstKey)).toMatchObject({
+      date: "2027-01-21",
+      time: "19:00",
+      title: "พรุ่งนี้สอบซ่อม MKT2101",
+    });
+
+    // Moving the retake exam date replaces the untouched reminder cleanly.
+    db.prepare("UPDATE retake_exams SET exam_date = '2027-01-25' WHERE id = ?").run(id);
+    syncUniversityReminders(db, u, "th", NOW);
+    expect(mine(u).map((r) => r.source_key)).not.toContain(firstKey);
+    expect(mine(u).map((r) => r.source_key)).toContain(`retake:${id}:2027-01-25`);
+
+    // Marking the retake PASSED removes the untouched reminder.
+    db.prepare("UPDATE retake_exams SET status = 'PASSED' WHERE id = ?").run(id);
+    syncUniversityReminders(db, u, "th", NOW);
+    expect(mine(u).map((r) => r.source_key)).not.toContain(`retake:${id}:2027-01-25`);
+  });
 });

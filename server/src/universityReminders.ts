@@ -102,7 +102,7 @@ export function universityReminders(db: DB): UniversityReminder[] {
 }
 
 /** Her own: these follow her courses, so one she no longer needs (a dropped course) is taken away. */
-const PERSONAL = /^(final|etbooked|own|seat|leave):/;
+const PERSONAL = /^(final|etbooked|own|seat|leave|retake):/;
 /** The evening before an exam: time to pack and sleep. */
 const EVE = "19:00";
 const ETEST_PERIOD_TH: Record<number, string> = { 1: "รอบ 1", 2: "รอบ 2", 3: "รอบ 3", 4: "รอบ 4" };
@@ -266,7 +266,7 @@ export function syncUniversityReminders(db: DB, userId: string, lang: Lang, now 
     // Only this term's: a new term must not take away the last term's reminders still ahead.
     for (const g of db.prepare("SELECT source_key, reminder_id, title, note, date, time FROM reminder_sources WHERE user_id = ?").all(userId) as (Given & { source_key: string })[]) {
       if (!PERSONAL.test(g.source_key) || wanted.has(g.source_key) || g.date < today) continue;
-      if (!g.source_key.includes(`:${term}`)) continue;
+      if (!g.source_key.startsWith("retake:") && !g.source_key.includes(`:${term}`)) continue;
       const cur = g.reminder_id === null ? undefined : (reminderOf.get(g.reminder_id, userId) as { id: number; title: string; note: string | null; date: string; time: string } | undefined);
       // She deleted it: keep the record, so it never comes back. She edited it: it is hers.
       if (!cur || !(cur.title === g.title && cur.note === g.note && cur.date === g.date && cur.time === g.time)) continue;

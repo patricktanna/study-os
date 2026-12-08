@@ -633,6 +633,11 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
                 ? "ช่วงสอบซ่อม 1/69: ส่วนกลาง 21–26 ม.ค. 2570 · ส่วนภูมิภาค 30–31 ม.ค. และ 6–7 ก.พ. 2570 (กด + เพิ่มวิชาสอบซ่อม แล้วพิมพ์รหัสวิชาเพื่อดูวันและคาบสอบของแต่ละวิชาได้ทันที)"
                 : "Retake 1/69 window: Central 21–26 Jan 2027 · Regional 30–31 Jan & 6–7 Feb 2027 (tap + Add retake and type a course code to preview its exact date and slot)."}
             </p>
+            <p className="mt-1.5">
+              {lang === "th"
+                ? "เปิดแจ้งเตือนเด้งบนเครื่องได้ที่ วันนี้ → ต้องทำ → แจ้งเตือนแม้ปิดแอป (หรือซิงก์ปฏิทินด้านบน)"
+                : "Turn on device alerts under Today → To-dos → Notify me when the app is closed (or sync to your calendar above)."}
+            </p>
             <p className="mt-2">
               <RuLink href="http://www.regis.ru.ac.th/index.php/schedule/mr30_central">{lang === "th" ? "ตารางสอบซ่อม ม.รามฯ" : "RU retake timetable"}</RuLink>
             </p>

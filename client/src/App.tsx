@@ -1,4 +1,4 @@
-import { Suspense, createContext, lazy, useContext, useEffect, useRef, useState } from "react";
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { LanguageProvider, LanguageToggle, useT } from "./i18n.tsx";
 import { getJSON, postJSON, reloadIfOtherPolicy, NOTICE_REQUIRED, SIGNED_OUT } from "./api.ts";
 import { setDraftOwner } from "./noteDraft.ts";
@@ -28,6 +28,7 @@ import { setDone, REMINDERS_CHANGED } from "./components/Reminders.tsx";
 import { CourseChip } from "./components/CourseTitle.tsx";
 import { formatTime } from "./format.ts";
 import { clearLectureLink, readLectureLink, rememberLectureLink } from "./lectureLink.ts";
+import { affectsCurrentCourses, usePlanningChanged } from "./planningChanges.ts";
 
 /** What the main area shows: one of the pages, or Settings. */
 type Tab = DestId | "settings";
@@ -138,13 +139,17 @@ function Shell() {
   const online = useOnline();
 
   // The university's key dates (e-Testing registration, …) as reminders in her own list, in the
-  // language she reads the app in (server/src/universityReminders.ts). Asked on start and when
-  // the language changes; screens showing reminders reload if anything was added or reworded.
-  useEffect(() => {
+  // language she reads the app in (server/src/universityReminders.ts). Asked on start, when the
+  // language changes, and after course/exam/retake edits; screens reload if anything changed.
+  const syncUniversityReminders = useCallback(() => {
     postJSON<{ changed: number }>("/api/reminders/university", { lang })
       .then((r) => { if (r.changed > 0) window.dispatchEvent(new Event(REMINDERS_CHANGED)); })
       .catch(() => { /* offline: asked again next time */ });
   }, [lang]);
+  useEffect(() => { syncUniversityReminders(); }, [syncUniversityReminders]);
+  usePlanningChanged((change) => {
+    if (!change.external && affectsCurrentCourses(change)) syncUniversityReminders();
+  });
 
   // Screens can ask to open another screen (see navigateTo / openSettings in destinations.tsx).
   const pendingSettingsSection = useRef<string | null>(null);
