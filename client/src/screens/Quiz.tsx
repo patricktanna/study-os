@@ -18,6 +18,7 @@ import { useSubscription, handleSubscriptionError } from "../components/Subscrip
 import { useAiConsent } from "../components/AiConsent.tsx";
 import LectureQuizzes from "../components/LectureQuizzes.tsx";
 import ReportAiButton from "../components/ReportAiButton.tsx";
+import { consumeCourseFocus } from "../courseFocus.ts";
 
 type Phase = "setup" | "loading" | "quiz" | "done";
 
@@ -48,8 +49,11 @@ function clearProgress() {
 export default function Quiz() {
   const { t } = useT();
   const [resumed] = useState(loadProgress);
+  const [courseFocus] = useState(() => consumeCourseFocus("quiz"));
   const [phase, setPhase] = useState<Phase>(resumed ? "quiz" : "setup");
-  const [source, setSource] = useState<"auto" | "transcripts" | "personal">(resumed ? "personal" : "auto");
+  const [source, setSource] = useState<"auto" | "transcripts" | "personal">(
+    resumed ? "personal" : courseFocus?.action === "personal-quiz" ? "personal" : courseFocus?.action === "lecture-quiz" ? "transcripts" : "auto",
+  );
   const selectedSource = source === "auto" ? "transcripts" : source;
   const onEmptyCatalog = useCallback(() => setSource(s => s === "auto" ? "personal" : s), []);
   const [takingLectureQuiz, setTakingLectureQuiz] = useState(false);
@@ -85,11 +89,12 @@ export default function Quiz() {
           ))}
         </div>
       )}
-      {phase === "setup" && selectedSource === "transcripts" && <LectureQuizzes onTaking={setTakingLectureQuiz} onEmpty={onEmptyCatalog}/>}
+      {phase === "setup" && selectedSource === "transcripts" && <LectureQuizzes initialCourseCode={courseFocus?.code} onTaking={setTakingLectureQuiz} onEmpty={onEmptyCatalog}/>}
       {source === "personal" && (phase === "setup" || phase === "loading") && (
         // Stay mounted while loading so the error message and picked source survive a failed request.
         <div hidden={phase === "loading"}>
           <Setup
+            initialCourseCode={courseFocus?.code}
             onStart={(qs) => {
               setQuestions(qs);
               setResults([]);
@@ -119,10 +124,12 @@ export default function Quiz() {
 }
 
 function Setup({
+  initialCourseCode,
   onStart,
   onLoading,
   onError,
 }: {
+  initialCourseCode?: string;
   onStart: (qs: QuizQuestion[]) => void;
   onLoading: () => void;
   onError: () => void;
@@ -132,12 +139,12 @@ function Setup({
   const ai = useAiConsent();
   const [notes, setNotes] = useState<NoteListItem[] | null>(null);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
-  const [mode, setMode] = useState<"note" | "course" | "material">("note");
+  const [mode, setMode] = useState<"note" | "course" | "material">(initialCourseCode ? "course" : "note");
   const [noteId, setNoteId] = useState("");
-  const [courseCode, setCourseCode] = useState("");
+  const [courseCode, setCourseCode] = useState(initialCourseCode ?? "");
   const [error, setError] = useState<string | null>(null);
 
-  const [matCourseCode, setMatCourseCode] = useState("");
+  const [matCourseCode, setMatCourseCode] = useState(initialCourseCode ?? "");
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [chapterId, setChapterId] = useState("");
   const [difficulty, setDifficulty] = useState("0");
@@ -155,6 +162,13 @@ function Setup({
     ]).then(([n, c]) => {
       setNotes(n.notes);
       setAllCourses(c.courses);
+      if (initialCourseCode) {
+        const hasNoteForCourse = n.notes.some((item) => item.course_code === initialCourseCode);
+        if (!hasNoteForCourse) {
+          setMode("material");
+          setMatCourseCode(initialCourseCode);
+        }
+      }
     }).catch(() => setLoadFailed(true));
   }, [attempt]);
 

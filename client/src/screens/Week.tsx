@@ -72,7 +72,11 @@ export default function Week() {
         days.map((wd) => (
           <Card key={wd}>
             <h2 className="font-semibold mb-2" style={{ color: "var(--accent-text)" }}>{weekdayName(wd, lang)}</h2>
-            <ClassRows classes={byDay.get(wd)!} />
+            <ClassRows
+              classes={byDay.get(wd)!}
+              coursePrep={data.coursePrep}
+              onTaskToggled={() => setAttempt((n) => n + 1)}
+            />
           </Card>
         ))
       )}

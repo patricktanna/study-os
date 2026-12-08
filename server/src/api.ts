@@ -19,6 +19,7 @@ import { readTermLimits } from "./termLimits.js";
 import { offeringWarnings } from "./offeringWarnings.js";
 import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
 import { entryYearOf } from "./trailRoutes.js";
+import { buildCoursePrepMap } from "./coursePrep.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
 const TZ = "Asia/Bangkok";
@@ -423,6 +424,18 @@ export function createApiRouter(db: DB): Router {
     ].sort((a, b) => a.daysLeft - b.daysLeft || (a.start ?? "").localeCompare(b.start ?? ""));
     const nextExam = upcoming[0] ?? null;
 
+    const nextClasses = todayClasses.length === 0 ? nextClassDay(allClasses, weekday) : null;
+    const shownClasses = todayClasses.length > 0 ? todayClasses : nextClasses?.classes ?? [];
+    const study = studyToday(db, term, userId);
+    const coursePrep = buildCoursePrepMap(
+      db,
+      userId,
+      term,
+      today,
+      shownClasses.map((c) => c.course_code),
+      study.tasks,
+    );
+
     res.json({
       term,
       campus: campusOf(db, userId),
@@ -431,7 +444,7 @@ export function createApiRouter(db: DB): Router {
       weekday,
       classes: todayClasses,
       // With no class today, the next day that has some: Today shows where to go next.
-      nextClasses: todayClasses.length === 0 ? nextClassDay(allClasses, weekday) : null,
+      nextClasses,
       nextExam: nextExam
         ? {
             course_code: nextExam.course_code,
@@ -451,7 +464,8 @@ export function createApiRouter(db: DB): Router {
       // How many courses the student chose for this term (0 = not chosen: the whole program shows).
       chosenCourses: termCourses(db, userId, term).length,
       canChooseCourses: hasCatalog(db, userId),
-      studyToday: studyToday(db, term, userId),
+      studyToday: study,
+      coursePrep,
     });
   });
 
@@ -658,6 +672,16 @@ export function createApiRouter(db: DB): Router {
     const unscheduledCourses = unscheduledCodes.length > 0
       ? (db.prepare(`SELECT code AS course_code, name_th, name_en FROM courses WHERE code IN (${unscheduledCodes.map(() => "?").join(",")}) ORDER BY code`).all(...unscheduledCodes) as { course_code: string; name_th: string; name_en: string | null }[])
       : [];
+    const today = bangkokToday();
+    const study = studyToday(db, term, userId);
+    const coursePrep = buildCoursePrepMap(
+      db,
+      userId,
+      term,
+      today,
+      classes.map((c) => c.course_code),
+      study.tasks,
+    );
     res.json({
       term,
       campus,
@@ -666,6 +690,7 @@ export function createApiRouter(db: DB): Router {
       noScheduledLectures: noScheduled,
       unscheduledCourses,
       chosen: chosenCodes.length > 0,
+      coursePrep,
     });
   });
 

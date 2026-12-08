@@ -22,6 +22,7 @@ import { OnDemandLinks } from "../components/OnDemandLinks.tsx";
 import { hasPendingUpload, takePendingUpload } from "../shareIntake.ts";
 import { BASE } from "../base.ts";
 import { readLectureLink } from "../lectureLink.ts";
+import { consumeCourseFocus } from "../courseFocus.ts";
 import { inNativeApp } from "../native.ts";
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import ReportAiButton from "../components/ReportAiButton.tsx";
@@ -77,6 +78,7 @@ function LinkedLecture({ target, onBack }: { target: string; onBack: () => void 
 
 function LibraryContents() {
   const { t } = useT();
+  const [focusedCourse] = useState(() => consumeCourseFocus("library")?.code);
   const [view, setView] = useState<View>("list");
   const [materials, setMaterials] = useState<Material[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -118,7 +120,7 @@ function LibraryContents() {
         </button>
       )}
 
-      {view === "list" && <LectureLinks initialCourse={transcript?.code} onRead={(tr) => { setTranscript(tr); setView("transcript"); }} />}
+      {view === "list" && <LectureLinks initialCourse={transcript?.code ?? focusedCourse} onRead={(tr) => { setTranscript(tr); setView("transcript"); }} />}
       {view === "list" && <OfficialStudyNotes />}
       {view === "transcript" && transcript && (
         <SavedLecture which={transcript} onDeleted={() => { setView("list"); setTranscript(null); }} />

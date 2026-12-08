@@ -16,6 +16,7 @@ import {
 } from "../api.ts";
 import { setUnsaved } from "../unsaved.ts";
 import { consumeNoteFormRequest } from "../shareIntake.ts";
+import { consumeCourseFocus } from "../courseFocus.ts";
 import { formatDate, formatTime } from "../format.ts";
 import { PrivateNoteSummary } from "../components/PrivateNoteSummary.tsx";
 import { AddButton, Card, ConfirmDialog, ErrorBox, LayoutContext, Loading } from "../components/ui.tsx";
@@ -58,11 +59,22 @@ type View =
 export default function Notes() {
   const layout = useContext(LayoutContext);
   const { t } = useT();
-  // Opens straight on the form when something was just shared into the app.
-  const [view, setView] = useState<View>(() => (consumeNoteFormRequest() ? { screen: "add" } : { screen: "courses" }));
+  const [courseFocus] = useState(() => consumeCourseFocus("notes"));
+  // Opens straight on the form when something was just shared into the app, or "+ New note" from a class prep sheet.
+  const [view, setView] = useState<View>(() =>
+    consumeNoteFormRequest() || courseFocus?.action === "new-note" ? { screen: "add" } : { screen: "courses" },
+  );
+  const [addCourseCode, setAddCourseCode] = useState<string | undefined>(() =>
+    courseFocus?.action === "new-note" ? courseFocus.code : undefined,
+  );
+  const [pendingCourseOpen, setPendingCourseOpen] = useState<string | undefined>(() =>
+    courseFocus && courseFocus.action !== "new-note" ? courseFocus.code : undefined,
+  );
   const [result, setResult] = useState<NoteLearning | null>(null);
   const [openLecture, setOpenLecture] = useState<OpenLecture | null>(null);
-  const [lectureCourse, setLectureCourse] = useState<string>();
+  const [lectureCourse, setLectureCourse] = useState<string | undefined>(() =>
+    courseFocus && courseFocus.action !== "new-note" ? courseFocus.code : undefined,
+  );
   const [refreshKey, setRefreshKey] = useState(0);
   const [query, setQuery] = useState(""); // kept here so it survives opening a result and coming back
   // An unfinished note waiting in this browser (see noteDraft.ts).
@@ -96,12 +108,13 @@ export default function Notes() {
           <>
             {/* On a phone the main button floats at the bottom; this one at the top is the same action, for convenience (owner 2026-11-16). */}
             {layout === "phone" && (
-              <AddButton inline label={t("notes.addShort")} onClick={() => { setResult(null); setView({ screen: "add" }); }} />
+              <AddButton inline label={t("notes.addShort")} onClick={() => { setResult(null); setAddCourseCode(undefined); setView({ screen: "add" }); }} />
             )}
             <AddButton
               label={t("notes.addShort")}
               onClick={() => {
                 setResult(null);
+                setAddCourseCode(undefined);
                 setView({ screen: "add" });
               }}
             />
@@ -135,6 +148,8 @@ export default function Notes() {
           {!query.trim() && (
             <CourseList
               key={refreshKey}
+              initialCourse={pendingCourseOpen}
+              onConsumedInitial={() => setPendingCourseOpen(undefined)}
               onSelectGroup={(g) => setView({ screen: "course-notes", group: g })}
             />
           )}
@@ -174,11 +189,13 @@ export default function Notes() {
           />
         ) : (
           <AddNote
+            initialCourseCode={addCourseCode}
             onCreated={saved => {
+              setAddCourseCode(undefined);
               if (saved.handwriting_image_index != null && saved.id) setView({ screen: "view", noteId: saved.id });
               else setResult(saved);
             }}
-            onCancel={() => setView({ screen: "courses" })}
+            onCancel={() => { setAddCourseCode(undefined); setView({ screen: "courses" }); }}
           />
         ))}
     </div>
@@ -249,7 +266,15 @@ function NoteSearch({ query, onQuery, onOpen }: { query: string; onQuery: (q: st
   );
 }
 
-function CourseList({ onSelectGroup }: { onSelectGroup: (g: CourseGroup) => void }) {
+function CourseList({
+  initialCourse,
+  onConsumedInitial,
+  onSelectGroup,
+}: {
+  initialCourse?: string;
+  onConsumedInitial?: () => void;
+  onSelectGroup: (g: CourseGroup) => void;
+}) {
   const { t } = useT();
   const [groups, setGroups] = useState<CourseGroup[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -272,7 +297,13 @@ function CourseList({ onSelectGroup }: { onSelectGroup: (g: CourseGroup) => void
           }
           map.get(key)!.notes.push(n);
         }
-        setGroups(Array.from(map.values()));
+        const list = Array.from(map.values());
+        setGroups(list);
+        if (initialCourse) {
+          onConsumedInitial?.();
+          const hit = list.find((g) => g.code === initialCourse);
+          if (hit) onSelectGroup(hit);
+        }
       })
       .catch(() => setFailed(true)); // not "no notes yet": the list could not be read
   }, [attempt]);
@@ -740,11 +771,13 @@ export function LectureNoteForm({ code, sessionNo, onSaved, onCancel, onBusyChan
 
 function AddNote({
   lecture,
+  initialCourseCode,
   onCreated,
   onCancel,
   onBusyChange,
 }: {
   lecture?: { code: string; sessionNo: number };
+  initialCourseCode?: string;
   onCreated: (r: NoteLearning & { id: number }) => void;
   onCancel: () => void;
   onBusyChange?: (busy: boolean) => void;
@@ -753,7 +786,7 @@ function AddNote({
   const ai = useAiConsent();
   const [courses, setCourses] = useState<Course[]>([]);
   const [draftKey] = useState(() => noteDraftKey(lecture));
-  const [courseCode, setCourseCode] = useState(lecture?.code ?? "");
+  const [courseCode, setCourseCode] = useState(lecture?.code ?? initialCourseCode ?? "");
   const [lectureNo, setLectureNo] = useState(lecture ? String(lecture.sessionNo) : "");
   const lectureCourses = useLectureCourses();
   const lectureCourse = lectureCourses.find((c) => c.code === courseCode);

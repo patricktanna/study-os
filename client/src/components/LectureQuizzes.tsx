@@ -41,12 +41,12 @@ function rememberOpen(id: number | null) {
   } catch { /* The catalog also offers resume and review. */ }
 }
 
-export default function LectureQuizzes({ onTaking, onEmpty }: { onTaking: (taking: boolean) => void; onEmpty: () => void }) {
+export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }: { initialCourseCode?: string; onTaking: (taking: boolean) => void; onEmpty: () => void }) {
   const { t, lang } = useT();
   const [courses, setCourses] = useState<Course[] | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [courseCode, setCourseCode] = useState("");
+  const [courseCode, setCourseCode] = useState(initialCourseCode ?? "");
   // The first lecture is preselected. "course" selects the course-wide question pool.
   const [scope, setScope] = useState("");
   const [attempt, setAttempt] = useState<Attempt | null>(null);

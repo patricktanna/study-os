@@ -8,6 +8,29 @@ import { POLICY_SHA256, POLICY_VERSION } from "./legal/policy.ts";
 /** A study task of today, from her active plan. */
 export type TodayStudyTask = { id: number; course_code: string; name_th: string; name_en: string | null; task_type: "read" | "quiz" | "review" | "mock"; description: string; minutes: number; done: number };
 
+export type CoursePrepExam = {
+  date: string;
+  slot: string | null;
+  kind: "etesting" | "final" | "own" | "retake";
+  start: string | null;
+  end: string | null;
+  seat: string | null;
+  daysLeft: number;
+};
+
+/** Per-course prep metadata for Today's classes and Timetable rows. */
+export type CoursePrepSummary = {
+  summaries: number;
+  recordings: number;
+  hasOnDemand: boolean;
+  notes: number;
+  quizReady: boolean;
+  hasLectureQuiz: boolean;
+  dueCards: number;
+  nextExam: CoursePrepExam | null;
+  todayTasks: TodayStudyTask[];
+};
+
 export type TodayData = {
   term: string;
   today: string;
@@ -34,6 +57,7 @@ export type TodayData = {
   chosenCourses: number;
   canChooseCourses: boolean;
   studyToday: { hasPlan: boolean; tasks: TodayStudyTask[]; overdue: number };
+  coursePrep?: Record<string, CoursePrepSummary>;
 };
 
 export type ReminderRule = {
@@ -75,6 +99,7 @@ export type WeekData = {
   unscheduledCourses?: { course_code: string; name_th: string; name_en: string | null }[];
   /** False until the student has chosen their courses for the term. */
   chosen?: boolean;
+  coursePrep?: Record<string, CoursePrepSummary>;
 };
 
 export type Exam = {

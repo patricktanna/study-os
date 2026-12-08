@@ -273,7 +273,11 @@ export default function Today() {
             {t("today.nextClasses", { day: weekdayName(data.nextClasses.weekday, lang) })}
           </p>
         )}
-        <ClassRows classes={data.classes.length > 0 ? data.classes : data.nextClasses?.classes ?? []} />
+        <ClassRows
+          classes={data.classes.length > 0 ? data.classes : data.nextClasses?.classes ?? []}
+          coursePrep={data.coursePrep}
+          onTaskToggled={load}
+        />
       </Card>
 
       <StudyTodayCard data={data.studyToday} dueCards={data.dueFlashcards} onChanged={load} />
