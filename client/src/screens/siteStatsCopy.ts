@@ -36,6 +36,63 @@ export type StatsCopy = {
   thenReturnStats: string;
   loadingStats: string;
   notCollected: string;
+  // Tabs & new insight sections
+  tabsAria: string;
+  tabUserStats: string;
+  tabSitePerf: string;
+  requestsLatencyTitle: string;
+  requestsLatencyNote: (lat: string, clientErrs: string) => string;
+  kpiHoverHint: string;
+  majorsTitle: string;
+  majorsDesc: string;
+  majorsViewTop: string;
+  majorsViewFaculty: string;
+  majorsViewCampus: string;
+  majorsOther: (n: number) => string;
+  majorsOtherSub: string;
+  majorsUnsetFooter: (unset: string, total: string) => string;
+  majorsViewAll: (n: number) => string;
+  majorsColMajor: string;
+  majorsColFaculty: string;
+  majorsColCampus: string;
+  majorsColUsers: string;
+  campusCentral: string;
+  campusRegional: string;
+  campusCentralFull: string;
+  campusRegionalFull: string;
+  campusUnset: string;
+  majorsCountLabel: (n: number) => string;
+  adoptionTitle: string;
+  adoptionDesc: string;
+  adoptionSteps: {
+    total: string;
+    onboarded: string;
+    courses: string;
+    passed: string;
+    retakes: string;
+    studyPlan: string;
+    calendar: string;
+    push: string;
+    etesting: string;
+  };
+  cohortsTitle: string;
+  cohortsDesc: string;
+  cohortPrefix: string;
+  cohortUnset: string;
+  topCoursesTitle: string;
+  topCoursesDesc: string;
+  topCoursesAll: string;
+  topCoursesMissing: string;
+  topCoursesStudents: string;
+  topCoursesSummaries: string;
+  topCoursesQuizzes: string;
+  topCoursesEmpty: string;
+  missingBadge: string;
+  viewExactUserSeries: string;
+  totalAccountsCol: string;
+  active24hCol: string;
+  signupsCol: string;
+  loggedInCol: string;
   // Top account & adoption cards
   totalAccounts: string;
   onboardedNote: (n: string, pct: string) => string;
@@ -256,6 +313,62 @@ const EN: StatsCopy = {
   thenReturnStats: ', then return to /stats.',
   loadingStats: 'Loading statistics…',
   notCollected: 'Not collected',
+  tabsAria: 'Dashboard sections',
+  tabUserStats: 'User stats',
+  tabSitePerf: 'Site performance',
+  requestsLatencyTitle: 'App server requests & latency',
+  requestsLatencyNote: (lat, ce) => `Avg latency ${lat} · ${ce} 4xx responses`,
+  kpiHoverHint: 'Hover or tap a point for exact value',
+  majorsTitle: 'Distribution of majors',
+  majorsDesc: 'Live account breakdown across RU majors, faculties, and campuses (aggregate counts only).',
+  majorsViewTop: 'Top 10 majors',
+  majorsViewFaculty: 'By faculty',
+  majorsViewCampus: 'Campus',
+  majorsOther: (n) => `Other ${n} majors`,
+  majorsOtherSub: 'Remaining majors combined',
+  majorsUnsetFooter: (unset, total) => `Excludes ${unset} accounts without a major selected yet (${total} total profiles)`,
+  majorsViewAll: (n) => `View all ${n} majors`,
+  majorsColMajor: 'Major',
+  majorsColFaculty: 'Faculty',
+  majorsColCampus: 'Campus',
+  majorsColUsers: 'Users',
+  campusCentral: 'Central',
+  campusRegional: 'Regional',
+  campusCentralFull: 'Central Campus (Hua Mak)',
+  campusRegionalFull: 'Regional Campuses',
+  campusUnset: 'Not selected yet',
+  majorsCountLabel: (n) => `${n} ${n === 1 ? 'major' : 'majors'}`,
+  adoptionTitle: 'Feature adoption funnel',
+  adoptionDesc: 'How far accounts progress through core features — spots drop-offs and under-discovered tools.',
+  adoptionSteps: {
+    total: 'Total accounts',
+    onboarded: 'Completed onboarding',
+    courses: 'Picked term courses',
+    passed: 'Recorded passed courses',
+    retakes: 'Added retake exams',
+    studyPlan: 'Created study plan',
+    calendar: 'Calendar sync subscribed',
+    push: 'Push notifications enabled',
+    etesting: 'e-Testing bookings',
+  },
+  cohortsTitle: 'Students by entry year',
+  cohortsDesc: 'Distribution of RU entry cohorts (รหัส) to prioritize historical curriculum support.',
+  cohortPrefix: 'Cohort ',
+  cohortUnset: 'Not set',
+  topCoursesTitle: 'Top enrolled courses & content coverage',
+  topCoursesDesc: 'Most-enrolled courses right now alongside live lecture summary and quiz bank counts — filter for 0 summaries to spot high-impact content gaps.',
+  topCoursesAll: 'All top courses',
+  topCoursesMissing: 'Missing summaries (0)',
+  topCoursesStudents: 'Enrolled students',
+  topCoursesSummaries: 'Lecture summaries',
+  topCoursesQuizzes: 'Quiz banks',
+  topCoursesEmpty: 'No courses match this filter.',
+  missingBadge: '0 summaries',
+  viewExactUserSeries: 'View exact user time-series values',
+  totalAccountsCol: 'Total accounts',
+  active24hCol: 'Active (24h)',
+  signupsCol: 'New sign-ups',
+  loggedInCol: 'Logged-in users',
   totalAccounts: 'Total accounts',
   onboardedNote: (n, pct) => `${n} completed onboarding (${pct})`,
   newSignupsRange: 'New sign-ups (in range)',
@@ -418,7 +531,8 @@ const EN: StatsCopy = {
   metricOptions: [
     ['loggedInUsers', 'Logged-in users (peak hours)'],
     ['signups', 'New sign-ups'],
-    ['visitors', 'Signed-in visitors (estimated)'],
+    ['totalAccounts', 'Total accounts (cumulative)'],
+    ['active24h', 'Rolling 24h active users'],
     ['requests', 'Requests'],
     ['aiCalls', 'AI calls'],
     ['inputTokens', 'Input tokens'],
@@ -514,6 +628,62 @@ const TH: StatsCopy = {
   thenReturnStats: ' แล้วกลับมาเปิดหน้า /stats อีกครั้ง',
   loadingStats: 'กำลังโหลดสถิติ…',
   notCollected: 'ยังไม่เก็บข้อมูล',
+  tabsAria: 'หมวดหมู่แดชบอร์ด',
+  tabUserStats: 'สถิติผู้ใช้',
+  tabSitePerf: 'ประสิทธิภาพระบบ',
+  requestsLatencyTitle: 'คำขอและความหน่วงเซิร์ฟเวอร์',
+  requestsLatencyNote: (lat, ce) => `เวลาตอบกลับเฉลี่ย ${lat} · 4xx ${ce} ครั้ง`,
+  kpiHoverHint: 'วางเมาส์หรือแตะบนกราฟเพื่อดูตัวเลข',
+  majorsTitle: 'การกระจายตามสาขาวิชา',
+  majorsDesc: 'จำนวนบัญชีนักศึกษาแยกตามสาขาวิชา คณะ และส่วนกลาง/ส่วนภูมิภาคแบบเรียลไทม์ (นับรวมกลุ่มเท่านั้น)',
+  majorsViewTop: '10 สาขายอดนิยม',
+  majorsViewFaculty: 'แยกตามคณะ',
+  majorsViewCampus: 'ส่วนกลาง / ภูมิภาค',
+  majorsOther: (n) => `อีก ${n} สาขา`,
+  majorsOtherSub: 'รวมสาขาอื่น ๆ ที่เหลือ',
+  majorsUnsetFooter: (unset, total) => `ยังไม่รวม ${unset} บัญชีที่ยังไม่ได้เลือกสาขา (ทั้งหมด ${total} โปรไฟล์)`,
+  majorsViewAll: (n) => `ดูครบทั้ง ${n} สาขา`,
+  majorsColMajor: 'สาขาวิชา',
+  majorsColFaculty: 'คณะ',
+  majorsColCampus: 'วิทยาเขต',
+  majorsColUsers: 'จำนวนผู้ใช้',
+  campusCentral: 'ส่วนกลาง',
+  campusRegional: 'ภูมิภาค',
+  campusCentralFull: 'ส่วนกลาง (หัวหมาก)',
+  campusRegionalFull: 'ส่วนภูมิภาค',
+  campusUnset: 'ยังไม่เลือกสาขา',
+  majorsCountLabel: (n) => `${n} สาขา`,
+  adoptionTitle: 'อัตราการใช้งานแต่ละฟีเจอร์',
+  adoptionDesc: 'สัดส่วนบัญชีที่ใช้งานแต่ละฟีเจอร์หลัก เพื่อดูจุดที่ผู้ใช้หลุดหรือยังไม่เจอฟีเจอร์',
+  adoptionSteps: {
+    total: 'บัญชีทั้งหมด',
+    onboarded: 'ตั้งค่าเริ่มต้นเสร็จแล้ว',
+    courses: 'เลือกวิชาที่เรียนเทอมนี้',
+    passed: 'บันทึกวิชาที่ผ่านแล้ว',
+    retakes: 'เพิ่มรายการสอบซ่อม',
+    studyPlan: 'สร้างแผนอ่านหนังสือ',
+    calendar: 'ซิงก์ปฏิทิน',
+    push: 'เปิดแจ้งเตือน Push',
+    etesting: 'จองสอบ e-Testing',
+  },
+  cohortsTitle: 'นักศึกษาแยกตามปีที่เข้าศึกษา',
+  cohortsDesc: 'จำนวนผู้ใช้ตามรหัสปีเข้าศึกษา เพื่อจัดลำดับการทำหลักสูตรย้อนหลัง',
+  cohortPrefix: 'รหัส ',
+  cohortUnset: 'ยังไม่ระบุ',
+  topCoursesTitle: 'รายวิชายอดนิยมและความพร้อมของสรุปคำบรรยาย',
+  topCoursesDesc: 'รายวิชาที่มีนักศึกษาเลือกเรียนมากที่สุดเทียบกับจำนวนสรุปคำบรรยายและคลังแบบทดสอบที่มีในระบบ — กรองเฉพาะ 0 สรุปเพื่อดูวิชาที่ควรทำเพิ่มก่อน',
+  topCoursesAll: 'ทุกวิชายอดนิยม',
+  topCoursesMissing: 'ยังไม่มีสรุป (0)',
+  topCoursesStudents: 'นักศึกษาที่ลงเรียน',
+  topCoursesSummaries: 'สรุปคำบรรยาย',
+  topCoursesQuizzes: 'ชุดแบบทดสอบ',
+  topCoursesEmpty: 'ไม่มีรายวิชาที่ตรงกับตัวกรองนี้',
+  missingBadge: 'ยังไม่มีสรุป',
+  viewExactUserSeries: 'ดูตารางข้อมูลผู้ใช้ตามช่วงเวลาแบบละเอียด',
+  totalAccountsCol: 'บัญชีสะสม',
+  active24hCol: 'ใช้งาน 24 ชม.',
+  signupsCol: 'สมัครใหม่',
+  loggedInCol: 'ล็อกอินในช่วง',
   totalAccounts: 'บัญชีผู้ใช้ทั้งหมด',
   onboardedNote: (n, pct) => `ตั้งค่าเริ่มต้นแล้ว ${n} บัญชี (${pct})`,
   newSignupsRange: 'สมัครใหม่ (ในช่วงที่เลือก)',
@@ -676,7 +846,8 @@ const TH: StatsCopy = {
   metricOptions: [
     ['loggedInUsers', 'ผู้ใช้ที่ล็อกอิน (ช่วงเวลาพีค)'],
     ['signups', 'บัญชีสมัครใหม่'],
-    ['visitors', 'ผู้เข้าใช้งานที่ล็อกอิน (ประมาณ)'],
+    ['totalAccounts', 'บัญชีผู้ใช้ทั้งหมด (สะสม)'],
+    ['active24h', 'ผู้ใช้งานรอบ 24 ชม.'],
     ['requests', 'จำนวนคำขอ'],
     ['aiCalls', 'การเรียกใช้ AI'],
     ['inputTokens', 'โทเค็นขาเข้า'],

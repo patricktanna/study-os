@@ -286,7 +286,10 @@ describe('Cloudflare edge traffic analytics',()=>{
   const bkkToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
   db.prepare(`INSERT INTO users (id, email, created_at, last_login_at) VALUES (?, ?, ?, ?)`).run('u1', 'u1@test.local', isoNow, isoNow);
   db.prepare(`INSERT INTO users (id, email, created_at, last_login_at) VALUES (?, ?, ?, ?)`).run('u2', 'u2@test.local', isoOld, isoOld);
-  db.prepare(`INSERT INTO user_profiles (user_id, onboarded) VALUES ('u1', 1), ('u2', 0)`).run();
+  db.prepare(`INSERT INTO user_profiles (user_id, faculty_id, program_id, entry_year, onboarded) VALUES ('u1', 'fac-law', 'law', '69', 1), ('u2', NULL, NULL, NULL, 0)`).run();
+  db.prepare(`INSERT OR IGNORE INTO plan_terms (term_id, ord, max_credits) VALUES ('2/69', 0, 21)`).run();
+  db.prepare(`INSERT OR IGNORE INTO courses (code, name_th, credits, category) VALUES ('LAW1101', 'หลักกฎหมายมหาชน', 3, 'MAJOR_REQ')`).run();
+  db.prepare(`INSERT INTO plan_items (user_id, term_id, course_code) VALUES ('u1', '2/69', 'LAW1101')`).run();
   db.prepare(`INSERT INTO sessions (sid, data, expires) VALUES ('s1', '{}', ?), ('s2', '{}', ?)`).run(Date.now() + 60000, Date.now() - 60000);
 
   const report = statsReport(db, bkkToday, bkkToday, 'hourly');
@@ -298,6 +301,14 @@ describe('Cloudflare edge traffic analytics',()=>{
   expect(report.accounts.activeSessions).toBe(1);
   expect(report.series.reduce((sum, r) => sum + (r.loggedInUsers ?? 0), 0)).toBe(1);
   expect(report.series.reduce((sum, r) => sum + (r.signups ?? 0), 0)).toBe(1);
+  expect(report.series.at(-1)?.totalAccounts).toBe(2);
+  expect(Math.max(...report.series.map((r) => r.active24h ?? 0))).toBeGreaterThanOrEqual(1);
+  expect(report.majorDistribution).toMatchObject({ totalProfiles: 2, selectedTotal: 1, unsetCount: 1 });
+  expect(report.majorDistribution.majors[0]).toMatchObject({ id: 'law', users: 1 });
+  expect(report.userInsights.entryYears).toEqual([{ year: '69', users: 1 }, { year: 'unset', users: 1 }]);
+  expect(report.userInsights.adoption).toMatchObject({ totalUsers: 2, onboarded: 1, withCourses: 1 });
+  expect(report.userInsights.topCourses[0]).toMatchObject({ code: 'LAW1101', students: 1 });
+  expect(JSON.stringify(report)).not.toContain('u1@test.local');
   expect(report.labelsTh).toBeTruthy();
  });
 });

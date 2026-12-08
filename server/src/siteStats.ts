@@ -588,9 +588,15 @@ export function statsReport(
   } catch { /* Graceful fallback before migrations 094/095. */ }
 
   const options = Object.fromEntries((['major', 'course', 'feature'] as const).map((k) => [k, [...new Set([...usage, ...buckets, ...errorRows, ...gapRows].map((x) => x[k]))].sort()]));
-  const total = blank(); const series = new Map<string, Metric & { loggedInUsers?: number; signups?: number }>(); const groups = { major: new Map<string, Metric>(), course: new Map<string, Metric>(), feature: new Map<string, Metric>() };
+  const total = blank(); const series = new Map<string, Metric & { loggedInUsers?: number; signups?: number; totalAccounts?: number; active24h?: number }>(); const groups = { major: new Map<string, Metric>(), course: new Map<string, Metric>(), feature: new Map<string, Metric>() };
   // Include empty periods so gaps never look like uninterrupted traffic.
-  for (let at = new Date(from).getTime(); at < new Date(to).getTime(); at += 3600000) series.set(periodOf(new Date(at).toISOString(), cadence), { ...blank(), loggedInUsers: 0, signups: 0 });
+  const bucketEndMs = new Map<string, number>();
+  const toMs = new Date(to).getTime();
+  for (let at = new Date(from).getTime(); at < toMs; at += 3600000) {
+    const p = periodOf(new Date(at).toISOString(), cadence);
+    if (!series.has(p)) series.set(p, { ...blank(), loggedInUsers: 0, signups: 0, totalAccounts: 0, active24h: 0 });
+    bucketEndMs.set(p, Math.min(at + 3600000, toMs));
+  }
   const targets = (d: Dimensions, at: string) => [total, series.get(periodOf(at, cadence))!, ...(['major', 'course', 'feature'] as const).map((k) => {
     if (!groups[k].has(d[k])) groups[k].set(d[k], blank()); return groups[k].get(d[k])!;
   })];
@@ -699,18 +705,46 @@ export function statsReport(
     .sort((a, b) => b.visitors - a.visitors || b.occurrences - a.occurrences)
     .slice(0, 100);
 
-  const signins = db.prepare(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).get(from, to) as { count: number };
-  // Bucket aggregate logged-in users and new sign-ups into the same time series for peak-hour tracking (counts only).
+  const majorFilter = filters.major && filters.major !== UNKNOWN ? filters.major : null;
+  const parseTsMs = (ts: string) => {
+    const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(ts) ? ts.replace(' ', 'T') + 'Z' : ts;
+    return Date.parse(norm);
+  };
+  const signins = majorFilter
+    ? db.prepare(`SELECT COUNT(*) count FROM users u JOIN user_profiles up ON up.user_id=u.id WHERE up.program_id=? AND julianday(u.last_login_at)>=julianday(?) AND julianday(u.last_login_at)<julianday(?)`).get(majorFilter, from, to) as { count: number }
+    : db.prepare(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).get(from, to) as { count: number };
+  // Bucket aggregate logged-in users, new sign-ups, cumulative total accounts, and rolling 24h DAU into the time series (counts only).
   try {
-    const loginRows = db.prepare(`SELECT last_login_at FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).all(from, to) as { last_login_at: string }[];
+    const loginRows = (majorFilter
+      ? db.prepare(`SELECT u.last_login_at FROM users u JOIN user_profiles up ON up.user_id=u.id WHERE up.program_id=? AND julianday(u.last_login_at)>=julianday(?) AND julianday(u.last_login_at)<julianday(?)`).all(majorFilter, from, to)
+      : db.prepare(`SELECT last_login_at FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).all(from, to)) as { last_login_at: string }[];
     for (const r of loginRows) {
       const bucket = series.get(periodOf(r.last_login_at, cadence));
       if (bucket) bucket.loggedInUsers = (bucket.loggedInUsers ?? 0) + 1;
     }
-    const signupRows = db.prepare(`SELECT created_at FROM users WHERE julianday(created_at)>=julianday(?) AND julianday(created_at)<julianday(?)`).all(from, to) as { created_at: string }[];
+    const signupRows = (majorFilter
+      ? db.prepare(`SELECT u.created_at FROM users u JOIN user_profiles up ON up.user_id=u.id WHERE up.program_id=? AND julianday(u.created_at)>=julianday(?) AND julianday(u.created_at)<julianday(?)`).all(majorFilter, from, to)
+      : db.prepare(`SELECT created_at FROM users WHERE julianday(created_at)>=julianday(?) AND julianday(created_at)<julianday(?)`).all(from, to)) as { created_at: string }[];
     for (const r of signupRows) {
       const bucket = series.get(periodOf(r.created_at, cadence));
       if (bucket) bucket.signups = (bucket.signups ?? 0) + 1;
+    }
+    const usersBefore = (majorFilter
+      ? db.prepare(`SELECT COUNT(*) count FROM users u JOIN user_profiles up ON up.user_id=u.id WHERE up.program_id=? AND julianday(u.created_at)<julianday(?)`).get(majorFilter, from)
+      : db.prepare(`SELECT COUNT(*) count FROM users WHERE julianday(created_at)<julianday(?)`).get(from)) as { count: number };
+    let runningTotal = usersBefore?.count ?? 0;
+    const fromMinus24Iso = new Date(new Date(from).getTime() - 24 * 3600000).toISOString();
+    const rollingLoginRows = (majorFilter
+      ? db.prepare(`SELECT u.last_login_at FROM users u JOIN user_profiles up ON up.user_id=u.id WHERE up.program_id=? AND julianday(u.last_login_at)>=julianday(?) AND julianday(u.last_login_at)<julianday(?)`).all(majorFilter, fromMinus24Iso, to)
+      : db.prepare(`SELECT last_login_at FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).all(fromMinus24Iso, to)) as { last_login_at: string }[];
+    const loginTimes = rollingLoginRows.map((r) => parseTsMs(r.last_login_at)).filter(Number.isFinite).sort((a, b) => a - b);
+    const upperBound = (arr: number[], x: number) => { let lo = 0, hi = arr.length; while (lo < hi) { const mid = (lo + hi) >>> 1; if (arr[mid] <= x) lo = mid + 1; else hi = mid; } return lo; };
+    for (const [period, bucket] of series) {
+      runningTotal += bucket.signups ?? 0;
+      bucket.totalAccounts = runningTotal;
+      const endMs = bucketEndMs.get(period) ?? toMs;
+      const rolling24h = upperBound(loginTimes, endMs) - upperBound(loginTimes, endMs - 24 * 3600000);
+      bucket.active24h = Math.max(rolling24h, bucket.visitors ?? 0);
     }
   } catch { /* Graceful fallback for minimal test schemas. */ }
   const nowMs = Date.now();
@@ -746,6 +780,127 @@ export function statsReport(
     withStudyPlan: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM study_plans`),
     withCalendarSync: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM calendar_feeds`),
   };
+
+  // Aggregate-only major distribution, entry-year cohorts, feature adoption funnel, and top enrolled courses vs summary coverage.
+  let majorDistribution: {
+    totalProfiles: number;
+    selectedTotal: number;
+    unsetCount: number;
+    majors: { id: string; name_th: string; name_en: string; faculty_th: string; faculty_en: string; campus: 'central' | 'regional'; users: number }[];
+  } = { totalProfiles: 0, selectedTotal: 0, unsetCount: 0, majors: [] };
+  let userInsights: {
+    entryYears: { year: string; users: number }[];
+    adoption: { totalUsers: number; onboarded: number; withCourses: number; withPassed: number; withStudyPlan: number; withCalendarSync: number; withPush: number; withRetakes: number; withEtesting: number };
+    topCourses: { code: string; name_th: string; name_en: string; students: number; summaries: number; quizBanks: number }[];
+  } = {
+    entryYears: [],
+    adoption: {
+      totalUsers: accounts.total,
+      onboarded: accounts.onboarded,
+      withCourses: accounts.withCourses,
+      withPassed: 0,
+      withStudyPlan: accounts.withStudyPlan,
+      withCalendarSync: accounts.withCalendarSync,
+      withPush: 0,
+      withRetakes: 0,
+      withEtesting: 0,
+    },
+    topCourses: [],
+  };
+  try {
+    const rawMajors = db.prepare(`
+      SELECT
+        COALESCE(NULLIF(up.program_id, ''), '__unset__') AS major_id,
+        COALESCE(p.name_th, up.program_id, '') AS name_th,
+        COALESCE(p.name_en, p.name_th, up.program_id, '') AS name_en,
+        COALESCE(f.name_th, 'ไม่ระบุคณะ') AS faculty_th,
+        COALESCE(f.name_en, f.name_th, 'Other') AS faculty_en,
+        COALESCE(p.campus, 'central') AS campus,
+        COUNT(*) AS users
+      FROM user_profiles up
+      LEFT JOIN programs p ON p.id = up.program_id
+      LEFT JOIN faculties f ON f.id = COALESCE(p.faculty_id, up.faculty_id)
+      GROUP BY major_id
+      ORDER BY users DESC
+    `).all() as { major_id: string; name_th: string; name_en: string; faculty_th: string; faculty_en: string; campus: string; users: number }[];
+    const unsetRow = rawMajors.find((r) => r.major_id === '__unset__');
+    const selected = rawMajors
+      .filter((r) => r.major_id !== '__unset__')
+      .map((r) => ({
+        id: r.major_id,
+        name_th: r.name_th,
+        name_en: r.name_en,
+        faculty_th: r.faculty_th,
+        faculty_en: r.faculty_en,
+        campus: (r.campus === 'regional' ? 'regional' : 'central') as 'central' | 'regional',
+        users: r.users,
+      }));
+    const selectedTotal = selected.reduce((sum, r) => sum + r.users, 0);
+    const unsetCount = unsetRow?.users ?? 0;
+    majorDistribution = { totalProfiles: selectedTotal + unsetCount, selectedTotal, unsetCount, majors: selected };
+    options.major = [...new Set([...options.major, ...selected.map((m) => m.id)])].sort();
+  } catch { /* Graceful fallback for minimal test schemas. */ }
+  try {
+    const rawYears = db.prepare(`SELECT COALESCE(NULLIF(entry_year, ''), 'unset') AS yr, COUNT(*) AS users FROM user_profiles GROUP BY yr`).all() as { yr: string; users: number }[];
+    const yearMap = new Map<string, number>();
+    for (const r of rawYears) {
+      let key = r.yr;
+      if (/^25\d{2}$/.test(key)) key = key.slice(2);
+      else if (/^20\d{2}$/.test(key)) key = String(Number(key) + 543).slice(2);
+      yearMap.set(key, (yearMap.get(key) ?? 0) + r.users);
+    }
+    userInsights.entryYears = [...yearMap.entries()]
+      .map(([year, users]) => ({ year, users }))
+      .sort((a, b) => (a.year === 'unset' ? 1 : b.year === 'unset' ? -1 : b.year.localeCompare(a.year)));
+    userInsights.adoption = {
+      totalUsers: accounts.total,
+      onboarded: accounts.onboarded,
+      withCourses: accounts.withCourses,
+      withPassed: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM passed_courses`),
+      withStudyPlan: accounts.withStudyPlan,
+      withCalendarSync: accounts.withCalendarSync,
+      withPush: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM push_subscriptions`),
+      withRetakes: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM retake_exams`),
+      withEtesting: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM etesting_bookings`),
+    };
+    const courseRows = (majorFilter
+      ? db.prepare(`
+          SELECT
+            pi.course_code AS code,
+            COALESCE(c.name_th, '') AS name_th,
+            COALESCE(c.name_en, '') AS name_en,
+            COUNT(DISTINCT pi.user_id) AS students
+          FROM plan_items pi
+          JOIN user_profiles up ON up.user_id = pi.user_id
+          LEFT JOIN courses c ON c.code = pi.course_code
+          WHERE up.program_id = ? AND pi.course_code IS NOT NULL AND pi.course_code <> ''
+          GROUP BY pi.course_code
+          ORDER BY students DESC
+          LIMIT 40
+        `).all(majorFilter)
+      : db.prepare(`
+          SELECT
+            pi.course_code AS code,
+            COALESCE(c.name_th, '') AS name_th,
+            COALESCE(c.name_en, '') AS name_en,
+            COUNT(DISTINCT pi.user_id) AS students
+          FROM plan_items pi
+          LEFT JOIN courses c ON c.code = pi.course_code
+          WHERE pi.course_code IS NOT NULL AND pi.course_code <> ''
+          GROUP BY pi.course_code
+          ORDER BY students DESC
+          LIMIT 40
+        `).all()) as { code: string; name_th: string; name_en: string; students: number }[];
+    const sumStmt = db.prepare(`SELECT COUNT(DISTINCT sls.transcript_id) count FROM course_lectures cl JOIN shared_lecture_summaries sls ON sls.transcript_id = cl.shared_transcript_id WHERE cl.course_code = ?`);
+    const quizStmt = db.prepare(`SELECT COUNT(DISTINCT qb.id) count FROM course_lectures cl JOIN lecture_quiz_banks qb ON qb.shared_transcript_id = cl.shared_transcript_id WHERE cl.course_code = ?`);
+    userInsights.topCourses = courseRows.map((c) => {
+      let summaries = 0, quizBanks = 0;
+      try { summaries = (sumStmt.get(c.code) as { count: number } | undefined)?.count ?? 0; } catch {}
+      try { quizBanks = (quizStmt.get(c.code) as { count: number } | undefined)?.count ?? 0; } catch {}
+      return { ...c, summaries, quizBanks };
+    });
+  } catch { /* Graceful fallback for minimal test schemas. */ }
+
   return {
     start, end, cadence, timezone: 'Asia/Bangkok', collectionEnabled: statsEnabled(), collectionStarted: begun, total,
     series: [...series].map(([period, metrics]) => ({ period, ...metrics })),
@@ -764,6 +919,8 @@ export function statsReport(
       course: Object.fromEntries((db.prepare('SELECT code,name_th,name_en FROM courses').all() as { code: string; name_th: string | null; name_en: string | null }[]).map((c) => [c.code, c.code + ((c.name_th || c.name_en) ? ' · ' + (c.name_th || c.name_en) : '')])),
     },
     accounts,
+    majorDistribution,
+    userInsights,
     accountsLastSignedIn: signins.count,
     pricing: { checked: '2026-12-07', url: 'https://api-docs.deepseek.com/quick_start/pricing/', currency: 'USD' },
     generatedAt: new Date().toISOString(),

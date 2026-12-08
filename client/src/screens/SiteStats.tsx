@@ -7,11 +7,35 @@ import Logo from '../components/Logo.tsx';
 import { statsCopy, type StatsCopy } from './siteStatsCopy.ts';
 import './SiteStats.css';
 
-type Metrics = { visitors: number | null; requests: number; errors: number; clientErrors: number; errorRate: number | null; latencyMs: number | null; aiCalls: number; inputTokens: number; outputTokens: number; costLow: number; costHigh: number; unpricedCalls: number; loggedInUsers?: number; signups?: number };
+type Metrics = {
+  visitors: number | null;
+  requests: number;
+  errors: number;
+  clientErrors: number;
+  errorRate: number | null;
+  latencyMs: number | null;
+  aiCalls: number;
+  inputTokens: number;
+  outputTokens: number;
+  costLow: number;
+  costHigh: number;
+  unpricedCalls: number;
+  loggedInUsers?: number;
+  signups?: number;
+  totalAccounts?: number;
+  active24h?: number;
+};
 type ErrorHotspot = { method: string; route: string; statusCode: number; errorCode: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type MissingDataGap = { gapKind: string; route: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type SearchMiss = { surface: string; query: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
 type ClientCrash = { kind: string; screen: string; errorName: string; location: string; platform: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
+type MajorDistRow = { id: string; name_th: string; name_en: string; faculty_th: string; faculty_en: string; campus: 'central' | 'regional'; users: number };
+type MajorDistribution = { totalProfiles: number; selectedTotal: number; unsetCount: number; majors: MajorDistRow[] };
+type UserInsights = {
+  entryYears: { year: string; users: number }[];
+  adoption: { totalUsers: number; onboarded: number; withCourses: number; withPassed: number; withStudyPlan: number; withCalendarSync: number; withPush: number; withRetakes: number; withEtesting: number };
+  topCourses: { code: string; name_th: string; name_en: string; students: number; summaries: number; quizBanks: number }[];
+};
 type CloudflareBucket = { period: string; uniques: number; requests: number; pageViews: number; cachedRequests: number; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; status500: number };
 type CloudflareStatusCount = { status: number; requests: number };
 type CloudflareReport =
@@ -53,15 +77,18 @@ type Report = {
   errorHotspots?: ErrorHotspot[]; clientCrashes?: ClientCrash[]; missingData?: MissingDataGap[]; searchMisses?: SearchMiss[];
   options: Record<string, string[]>; labels: Record<string, Record<string, string>>; labelsTh?: Record<string, Record<string, string>>;
   accounts?: { total: number; onboarded: number; newInRange: number; newLast24h: number; dau: number; mau: number; activeSessions: number; withCourses: number; withStudyPlan: number; withCalendarSync: number };
+  majorDistribution?: MajorDistribution;
+  userInsights?: UserInsights;
   accountsLastSignedIn: number; generatedAt: string; pricing: { url: string; checked: string };
 };
 
-type ChartKey = 'loggedInUsers' | 'signups' | 'visitors' | 'requests' | 'aiCalls' | 'inputTokens' | 'outputTokens' | 'costHigh' | 'errorRate';
-type CfChartKey = 'uniques' | 'requests' | 'status500' | 'status5xx' | 'status4xx' | 'bytes';
+type StatsTab = 'user' | 'performance';
+type MajorView = 'top' | 'faculty' | 'campus';
 type SysChartKey = 'nodeCpuPct' | 'eventLoopP95Ms' | 'hostCpuPct' | 'hostMemUsedPct' | 'reqPerMin' | 'p95Ms';
 
 const today = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
 const percent = (n: number | null) => n === null ? '—' : (n * 100).toFixed(2) + '%';
+const pct1 = (n: number, denom: number) => denom > 0 ? ((n / denom) * 100).toFixed(1) + '%' : '0.0%';
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 const formatBytes = (bytes: number) => {
   if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(2) + ' GB';
@@ -86,6 +113,8 @@ function formatUptime(seconds: number, lang: Lang): string {
   return `${m}m`;
 }
 
+const FACULTY_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#db2777', '#2563eb', '#7c3aed', '#059669', '#ea580c', '#64748b'];
+
 export default function SiteStats() {
   return (
     <ThemeProvider>
@@ -96,24 +125,158 @@ export default function SiteStats() {
   );
 }
 
+function KpiTimeSeriesCard({
+  label,
+  value,
+  note,
+  points,
+  formatVal,
+  kind = 'bar',
+  accentColor = 'var(--accent)',
+  hoverHint,
+  noDataText,
+  available = true,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  points: { period: string; value: number | null; extra?: string }[];
+  formatVal: (v: number | null) => string;
+  kind?: 'bar' | 'area';
+  accentColor?: string;
+  hoverHint: string;
+  noDataText: string;
+  available?: boolean;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const nums = points.map((p) => p.value ?? 0);
+  const maxVal = Math.max(...nums, 0);
+  const minVal = kind === 'area' && nums.length > 1 ? Math.min(...nums) : 0;
+  const domainMin = kind === 'area' && maxVal > minVal ? Math.max(0, Math.floor(minVal * 0.95)) : 0;
+  const domainSpan = Math.max(maxVal - domainMin, kind === 'bar' ? 1e-9 : 1);
+  const ceiling = maxVal > 0 ? maxVal : 1;
+
+  const activePoint = hovered !== null && points[hovered] ? points[hovered] : null;
+  const n = Math.max(points.length, 1);
+
+  return (
+    <section className="stats-kpi-card">
+      <div className="stats-kpi-head">
+        <div style={{ minWidth: 0 }}>
+          <p className="stats-eyebrow">{label}</p>
+          <strong className="stats-value">{value}</strong>
+        </div>
+      </div>
+      <p className="stats-kpi-note">{note}</p>
+      {!available || points.length === 0 ? (
+        <p style={{ marginTop: 'auto', fontSize: '13px' }}>{noDataText}</p>
+      ) : (
+        <>
+          <div className="stats-mini-chart" role="img" aria-label={label}>
+            <div className="stats-mini-axis">
+              <span>{formatVal(maxVal)}</span>
+              <span>{formatVal(domainMin)}</span>
+            </div>
+            <svg viewBox="0 0 400 104" preserveAspectRatio="none" onMouseLeave={() => setHovered(null)}>
+              <line x1="0" x2="400" y1="98" y2="98" stroke="currentColor" opacity=".18" />
+              <line x1="0" x2="400" y1="50" y2="50" stroke="currentColor" opacity=".08" strokeDasharray="3 3" />
+              {kind === 'area' && points.length > 1 ? (() => {
+                const coords = points.map((p, i) => {
+                  const x = (i / (points.length - 1)) * 400;
+                  const y = 96 - ((Math.max(p.value ?? 0, domainMin) - domainMin) / domainSpan) * 88;
+                  return { x, y };
+                });
+                const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+                const areaPath = `${linePath} L400,98 L0,98 Z`;
+                const sliceW = 400 / points.length;
+                return (
+                  <>
+                    <path d={areaPath} fill={accentColor} opacity=".16" />
+                    <path d={linePath} fill="none" stroke={accentColor} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+                    {hovered !== null && coords[hovered] && (
+                      <>
+                        <line x1={coords[hovered].x} x2={coords[hovered].x} y1="6" y2="98" stroke={accentColor} strokeWidth="1" opacity=".45" vectorEffect="non-scaling-stroke" />
+                        <circle cx={coords[hovered].x} cy={coords[hovered].y} r="4" fill={accentColor} />
+                      </>
+                    )}
+                    {points.map((p, i) => (
+                      <rect
+                        key={p.period}
+                        x={i * sliceW}
+                        y="0"
+                        width={sliceW}
+                        height="104"
+                        fill="transparent"
+                        onMouseEnter={() => setHovered(i)}
+                        onClick={() => setHovered(i)}
+                      >
+                        <title>{p.period}: {formatVal(p.value)}{p.extra ? ` (${p.extra})` : ''}</title>
+                      </rect>
+                    ))}
+                  </>
+                );
+              })() : (
+                points.map((p, i) => {
+                  const v = p.value ?? 0;
+                  const ratio = maxVal > 0 ? v / ceiling : 0;
+                  const h = p.value === null ? 0 : Math.max(v > 0 ? 3 : 1, ratio * 90);
+                  const w = Math.max(1.2, 400 / n - 1.5);
+                  const x = (i * 400) / n + 0.5;
+                  return (
+                    <g key={p.period} onMouseEnter={() => setHovered(i)} onClick={() => setHovered(i)}>
+                      <rect x={(i * 400) / n} y="0" width={400 / n} height="104" fill="transparent" />
+                      <rect
+                        x={x}
+                        y={98 - h}
+                        width={w}
+                        height={h}
+                        rx="1.5"
+                        fill={accentColor}
+                        opacity={hovered === null || hovered === i ? (v > 0 ? 0.92 : 0.22) : 0.32}
+                      />
+                      <title>{p.period}: {formatVal(p.value)}{p.extra ? ` (${p.extra})` : ''}</title>
+                    </g>
+                  );
+                })
+              )}
+            </svg>
+          </div>
+          <div className="stats-mini-footer">
+            <span>{points[0]?.period}</span>
+            <span>{points.at(-1)?.period}</span>
+          </div>
+          <div className="stats-mini-detail" aria-live="polite">
+            {activePoint
+              ? `${activePoint.period}: ${formatVal(activePoint.value)}${activePoint.extra ? ` · ${activePoint.extra}` : ''}`
+              : hoverHint}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Dashboard() {
   const { t, lang } = useT();
   const copy = statsCopy(lang);
   const number = (n: number | null) => n === null ? copy.notCollected : n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
+  const [tab, setTab] = useState<StatsTab>('user');
   const [start, setStart] = useState(today), [end, setEnd] = useState(today), [windowMode, setWindowMode] = useState<'24h' | null>(null), [cadence, setCadence] = useState('hourly');
   const [major, setMajor] = useState(''), [course, setCourse] = useState(''), [feature, setFeature] = useState('');
   const [data, setData] = useState<Report | null>(null), [error, setError] = useState(''), [loading, setLoading] = useState(true), [status, setStatus] = useState(0), [refresh, setRefresh] = useState(0);
-  const [cfData, setCfData] = useState<CloudflareReport | null>(null), [cfLoading, setCfLoading] = useState(true), [cfChart, setCfChart] = useState<CfChartKey>('uniques'), [cfActive, setCfActive] = useState<number | null>(null);
+  const [cfData, setCfData] = useState<CloudflareReport | null>(null), [cfLoading, setCfLoading] = useState(true);
   const [sysData, setSysData] = useState<SystemHealthReport | null>(null), [sysLoading, setSysLoading] = useState(true), [sysAuto, setSysAuto] = useState(true), [sysChart, setSysChart] = useState<SysChartKey>('nodeCpuPct'), [sysActive, setSysActive] = useState<number | null>(null), [sysTick, setSysTick] = useState(0);
-  const [breakdown, setBreakdown] = useState<string | null>(null), [chart, setChart] = useState<ChartKey | null>(null), [active, setActive] = useState<number | null>(null);
+  const [majorView, setMajorView] = useState<MajorView>('top');
+  const [courseFilter, setCourseFilter] = useState<'all' | 'missing'>('all');
+  const [breakdown, setBreakdown] = useState<string | null>(null);
   const [errFilter, setErrFilter] = useState<'all' | '5xx' | '4xx'>('all');
   const [crashPlatform, setCrashPlatform] = useState('');
   const [gapFilter, setGapFilter] = useState('');
   const [surfaceFilter, setSurfaceFilter] = useState('');
 
   useEffect(() => {
-    const control = new AbortController(); setLoading(true); setError(''); setData(null); setActive(null);
+    const control = new AbortController(); setLoading(true); setError(''); setData(null);
     const query = new URLSearchParams({
       ...(windowMode === '24h' ? { window: '24h' } : { start, end }),
       cadence,
@@ -129,7 +292,7 @@ function Dashboard() {
   }, [start, end, windowMode, cadence, major, course, feature, refresh]);
 
   useEffect(() => {
-    const control = new AbortController(); setCfLoading(true); setCfActive(null);
+    const control = new AbortController(); setCfLoading(true);
     const query = new URLSearchParams({
       ...(windowMode === '24h' ? { window: '24h' } : { start, end }),
       cadence,
@@ -170,13 +333,10 @@ function Dashboard() {
     setWindowMode('24h');
     setCadence('hourly');
   }
-  const total = data?.total;
-  const activeChart: ChartKey = chart ?? (data?.collectionStarted ? 'visitors' : 'loggedInUsers');
-  const activeBreakdown = breakdown ?? (data?.collectionStarted ? 'major' : 'feature');
-  const chartRows = data?.series ?? []; const values = chartRows.map((r) => r[activeChart] ?? null); const ceiling = Math.max(...values.map((x) => x ?? 0), 1);
-  const valueLabel = (value: number | null | undefined) => activeChart === 'errorRate' ? percent(value ?? null) : activeChart === 'costHigh' ? (value === null || value === undefined) ? '—' : usd(value) : number(value ?? null);
-  const chartAvailable = activeChart === 'visitors' ? !!data?.collectionStarted : activeChart === 'errorRate' ? !!total?.requests : true;
 
+  const total = data?.total;
+  const activeBreakdown = breakdown ?? (data?.collectionStarted ? 'major' : 'feature');
+  const series = data?.series ?? [];
   const filteredErrors = (data?.errorHotspots ?? []).filter((e) => errFilter === 'all' ? true : errFilter === '5xx' ? e.statusCode >= 500 : e.statusCode < 500);
   const filteredCrashes = (data?.clientCrashes ?? []).filter((c) => !crashPlatform || c.platform === crashPlatform);
   const filteredGaps = (data?.missingData ?? []).filter((g) => !gapFilter || g.gapKind === gapFilter);
@@ -186,6 +346,96 @@ function Dashboard() {
     if (lang === 'th' && data?.labelsTh?.[dim]?.[val]) return data.labelsTh[dim][val];
     return data?.labels[dim]?.[val] ?? val;
   };
+
+  // Build major distribution bars based on selected view (Top 10 Majors / By Faculty / Campus)
+  const majorDist = data?.majorDistribution;
+  const facultyColorMap = new Map<string, string>();
+  if (majorDist) {
+    let idx = 0;
+    for (const m of majorDist.majors) {
+      if (!facultyColorMap.has(m.faculty_en)) {
+        facultyColorMap.set(m.faculty_en, FACULTY_PALETTE[idx % FACULTY_PALETTE.length]);
+        idx++;
+      }
+    }
+  }
+  const majorBars = (() => {
+    if (!majorDist || majorDist.majors.length === 0) return [];
+    const sel = majorDist.selectedTotal || 1;
+    if (majorView === 'top') {
+      const top = majorDist.majors.slice(0, 10).map((m) => ({
+        key: m.id,
+        title: `${lang === 'th' ? m.name_th : m.name_en} (${m.campus === 'regional' ? copy.campusRegional : copy.campusCentral})`,
+        sub: lang === 'th' ? m.faculty_th : m.faculty_en,
+        users: m.users,
+        denom: sel,
+        color: facultyColorMap.get(m.faculty_en) ?? 'var(--accent)',
+      }));
+      const rest = majorDist.majors.slice(10);
+      if (rest.length > 0) {
+        top.push({
+          key: '__other__',
+          title: copy.majorsOther(rest.length),
+          sub: copy.majorsOtherSub,
+          users: rest.reduce((s, r) => s + r.users, 0),
+          denom: sel,
+          color: 'var(--text-tertiary)',
+        });
+      }
+      return top;
+    }
+    if (majorView === 'faculty') {
+      const map = new Map<string, { title: string; users: number; count: number; color: string }>();
+      for (const m of majorDist.majors) {
+        const key = m.faculty_en;
+        const cur = map.get(key) ?? {
+          title: lang === 'th' ? m.faculty_th : m.faculty_en,
+          users: 0,
+          count: 0,
+          color: facultyColorMap.get(m.faculty_en) ?? 'var(--accent)',
+        };
+        cur.users += m.users;
+        cur.count += 1;
+        map.set(key, cur);
+      }
+      return [...map.entries()]
+        .sort((a, b) => b[1].users - a[1].users)
+        .map(([k, v]) => ({
+          key: k,
+          title: v.title,
+          sub: copy.majorsCountLabel(v.count),
+          users: v.users,
+          denom: sel,
+          color: v.color,
+        }));
+    }
+    const central = majorDist.majors.filter((m) => m.campus === 'central');
+    const regional = majorDist.majors.filter((m) => m.campus === 'regional');
+    const cSum = central.reduce((s, m) => s + m.users, 0);
+    const rSum = regional.reduce((s, m) => s + m.users, 0);
+    const allTotal = majorDist.totalProfiles || 1;
+    return [
+      { key: 'central', title: copy.campusCentralFull, sub: copy.majorsCountLabel(central.length), users: cSum, denom: sel, color: '#4f46e5' },
+      { key: 'regional', title: copy.campusRegionalFull, sub: copy.majorsCountLabel(regional.length), users: rSum, denom: sel, color: '#0d9488' },
+      { key: 'unset', title: copy.campusUnset, sub: '', users: majorDist.unsetCount, denom: allTotal, color: 'var(--text-tertiary)' },
+    ];
+  })();
+  const majorBarsMax = Math.max(...majorBars.map((b) => b.users), 1);
+
+  const insights = data?.userInsights;
+  const topCourses = (insights?.topCourses ?? []).filter((c) => courseFilter === 'all' ? true : c.summaries === 0);
+  const adoptionRows = insights ? [
+    { key: 'total', label: copy.adoptionSteps.total, count: insights.adoption.totalUsers, color: '#4f46e5' },
+    { key: 'onboarded', label: copy.adoptionSteps.onboarded, count: insights.adoption.onboarded, color: '#4f46e5' },
+    { key: 'courses', label: copy.adoptionSteps.courses, count: insights.adoption.withCourses, color: '#0d9488' },
+    { key: 'passed', label: copy.adoptionSteps.passed, count: insights.adoption.withPassed, color: '#0d9488' },
+    { key: 'retakes', label: copy.adoptionSteps.retakes, count: insights.adoption.withRetakes, color: '#d97706' },
+    { key: 'studyPlan', label: copy.adoptionSteps.studyPlan, count: insights.adoption.withStudyPlan, color: '#2563eb' },
+    { key: 'calendar', label: copy.adoptionSteps.calendar, count: insights.adoption.withCalendarSync, color: '#7c3aed' },
+    { key: 'push', label: copy.adoptionSteps.push, count: insights.adoption.withPush, color: '#db2777' },
+    { key: 'etesting', label: copy.adoptionSteps.etesting, count: insights.adoption.withEtesting, color: '#059669' },
+  ] : [];
+  const adoptionBase = Math.max(insights?.adoption.totalUsers ?? 0, 1);
 
   return <main className="site-stats">
     <header className="stats-header">
@@ -200,6 +450,7 @@ function Dashboard() {
         <ThemeToggle />
       </div>
     </header>
+
     <section className="stats-panel stats-filters" aria-label={copy.filtersAria}>
       <div className="stats-filter-row">
         <StatsDateRange
@@ -238,24 +489,354 @@ function Dashboard() {
         </div>
       </div>
     </section>
+
+    <nav className="stats-tabs" role="tablist" aria-label={copy.tabsAria}>
+      <button type="button" role="tab" aria-selected={tab === 'user'} onClick={() => setTab('user')}>
+        {copy.tabUserStats}
+      </button>
+      <button type="button" role="tab" aria-selected={tab === 'performance'} onClick={() => setTab('performance')}>
+        {copy.tabSitePerf}
+      </button>
+    </nav>
+
     {error && <section className="stats-panel" role="alert"><h2>{status === 401 ? copy.signInRequired : status === 403 ? copy.ownerOnly : copy.couldNotLoad}</h2><p>{error}</p>{status === 401 && <p><a href={withBase('/')}>{copy.signInToApp} {t('app.name')}</a>{copy.thenReturnStats}</p>}</section>}
     {loading && <p role="status">{copy.loadingStats}</p>}
-    {data && total && <>
+
+    {data && total && tab === 'user' && <>
       {data.accounts && (
-        <div className="stats-cards">{[
-          [copy.totalAccounts, number(data.accounts.total), copy.onboardedNote(number(data.accounts.onboarded), percent(data.accounts.total ? data.accounts.onboarded / data.accounts.total : null))],
-          [copy.dauMauTitle, `${number(data.accounts.dau)} / ${number(data.accounts.mau)}`, copy.dauMauNote(percent(data.accounts.mau ? data.accounts.dau / data.accounts.mau : null), number(data.accounts.activeSessions))],
-          [copy.newSignupsRange, `+${number(data.accounts.newInRange)}`, copy.newSignupsSubNote(number(data.accounts.newLast24h), number(data.accounts.withCourses))],
-          [copy.loggedInUsersTitle, number(data.accountsLastSignedIn), copy.studyPlanCalNote(number(data.accounts.withStudyPlan), number(data.accounts.withCalendarSync))],
-        ].map(([label, value, note]) => <section className="stats-panel" key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></section>)}</div>
+        <div className="stats-kpi-grid">
+          <KpiTimeSeriesCard
+            label={copy.totalAccounts}
+            value={number(data.accounts.total)}
+            note={copy.onboardedNote(number(data.accounts.onboarded), percent(data.accounts.total ? data.accounts.onboarded / data.accounts.total : null))}
+            points={series.map((r) => ({ period: r.period, value: r.totalAccounts ?? null }))}
+            formatVal={number}
+            kind="area"
+            hoverHint={copy.kpiHoverHint}
+            noDataText={copy.noMeasuredData}
+          />
+          <KpiTimeSeriesCard
+            label={copy.dauMauTitle}
+            value={`${number(data.accounts.dau)} / ${number(data.accounts.mau)}`}
+            note={copy.dauMauNote(percent(data.accounts.mau ? data.accounts.dau / data.accounts.mau : null), number(data.accounts.activeSessions))}
+            points={series.map((r) => ({ period: r.period, value: r.active24h ?? null }))}
+            formatVal={number}
+            kind="area"
+            accentColor="#0d9488"
+            hoverHint={copy.kpiHoverHint}
+            noDataText={copy.noMeasuredData}
+          />
+          <KpiTimeSeriesCard
+            label={copy.newSignupsRange}
+            value={`+${number(data.accounts.newInRange)}`}
+            note={copy.newSignupsSubNote(number(data.accounts.newLast24h), number(data.accounts.withCourses))}
+            points={series.map((r) => ({ period: r.period, value: r.signups ?? 0 }))}
+            formatVal={number}
+            kind="bar"
+            accentColor="#2563eb"
+            hoverHint={copy.kpiHoverHint}
+            noDataText={copy.noMeasuredData}
+          />
+          <KpiTimeSeriesCard
+            label={copy.loggedInUsersTitle}
+            value={number(data.accountsLastSignedIn)}
+            note={copy.studyPlanCalNote(number(data.accounts.withStudyPlan), number(data.accounts.withCalendarSync))}
+            points={series.map((r) => ({ period: r.period, value: r.loggedInUsers ?? 0 }))}
+            formatVal={number}
+            kind="bar"
+            accentColor="#7c3aed"
+            hoverHint={copy.kpiHoverHint}
+            noDataText={copy.noMeasuredData}
+          />
+        </div>
       )}
 
-      <div className="stats-cards">{[
-        [copy.signedInVisitors, number(total.visitors), total.visitors === null ? copy.accountsLastSignedInNote(number(data.accountsLastSignedIn)) : copy.estimatedVisitorsNote],
-        [copy.aiCallsTitle, number(total.aiCalls), copy.tokensNote(number(total.inputTokens), number(total.outputTokens))],
-        [copy.estApiCost, `${usd(total.costLow)} – ${usd(total.costHigh)}`, copy.estApiCostNote],
-        [copy.serverErrorRate, percent(total.errorRate), copy.serverErrorRateNote(number(total.errors), number(total.requests))],
-      ].map(([label, value, note]) => <section className="stats-panel" key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></section>)}</div>
+      {majorDist && majorDist.majors.length > 0 && (
+        <section className="stats-panel">
+          <div className="stats-section-head">
+            <div>
+              <h2>{copy.majorsTitle}</h2>
+              <p>{copy.majorsDesc}</p>
+            </div>
+            <div className="stats-segmented" role="group" aria-label={copy.majorsTitle}>
+              <button type="button" aria-pressed={majorView === 'top'} onClick={() => setMajorView('top')}>{copy.majorsViewTop}</button>
+              <button type="button" aria-pressed={majorView === 'faculty'} onClick={() => setMajorView('faculty')}>{copy.majorsViewFaculty}</button>
+              <button type="button" aria-pressed={majorView === 'campus'} onClick={() => setMajorView('campus')}>{copy.majorsViewCampus}</button>
+            </div>
+          </div>
+          <div className="stats-hbar-list">
+            {majorBars.map((row) => (
+              <div className="stats-hbar-row" key={row.key}>
+                <div className="stats-hbar-label" title={`${row.title}${row.sub ? ` (${row.sub})` : ''}`}>
+                  <div className="stats-hbar-title">{row.title}</div>
+                  {row.sub && <div className="stats-hbar-sub">{row.sub}</div>}
+                </div>
+                <div className="stats-hbar-track">
+                  <div className="stats-hbar-fill" style={{ width: `${Math.max(1.5, (row.users / majorBarsMax) * 100)}%`, background: row.color }} />
+                </div>
+                <div className="stats-hbar-num">
+                  <strong>{number(row.users)}</strong>
+                  <span>({pct1(row.users, row.denom)})</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="stats-footer-row">
+            <span>{copy.majorsUnsetFooter(number(majorDist.unsetCount), number(majorDist.totalProfiles))}</span>
+            <span>{number(majorDist.selectedTotal)} · {copy.majorsCountLabel(majorDist.majors.length)}</span>
+          </div>
+          <details>
+            <summary>{copy.majorsViewAll(majorDist.majors.length)}</summary>
+            <div className="stats-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{copy.majorsColMajor}</th>
+                    <th scope="col">{copy.majorsColFaculty}</th>
+                    <th scope="col">{copy.majorsColCampus}</th>
+                    <th scope="col">{copy.majorsColUsers}</th>
+                    <th scope="col">{copy.share}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {majorDist.majors.map((m) => (
+                    <tr key={m.id}>
+                      <th scope="row">{lang === 'th' ? m.name_th : m.name_en}</th>
+                      <td>{lang === 'th' ? m.faculty_th : m.faculty_en}</td>
+                      <td>{m.campus === 'regional' ? copy.campusRegional : copy.campusCentral}</td>
+                      <td>{number(m.users)}</td>
+                      <td>{pct1(m.users, majorDist.selectedTotal)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+      )}
+
+      {insights && (
+        <div className="stats-two-col">
+          <section className="stats-panel">
+            <h2>{copy.adoptionTitle}</h2>
+            <p>{copy.adoptionDesc}</p>
+            <div className="stats-hbar-list">
+              {adoptionRows.map((row) => (
+                <div className="stats-hbar-row" key={row.key}>
+                  <div className="stats-hbar-label"><div className="stats-hbar-title">{row.label}</div></div>
+                  <div className="stats-hbar-track">
+                    <div className="stats-hbar-fill" style={{ width: `${Math.max(row.count > 0 ? 1.5 : 0, (row.count / adoptionBase) * 100)}%`, background: row.color }} />
+                  </div>
+                  <div className="stats-hbar-num">
+                    <strong>{number(row.count)}</strong>
+                    <span>({pct1(row.count, adoptionBase)})</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="stats-panel">
+            <h2>{copy.cohortsTitle}</h2>
+            <p>{copy.cohortsDesc}</p>
+            <div className="stats-hbar-list">
+              {(() => {
+                const maxYr = Math.max(...insights.entryYears.map((y) => y.users), 1);
+                const totYr = Math.max(insights.entryYears.reduce((s, y) => s + y.users, 0), 1);
+                return insights.entryYears.map((y) => (
+                  <div className="stats-hbar-row" key={y.year}>
+                    <div className="stats-hbar-label">
+                      <div className="stats-hbar-title">{y.year === 'unset' ? copy.cohortUnset : `${copy.cohortPrefix}${y.year}`}</div>
+                    </div>
+                    <div className="stats-hbar-track">
+                      <div className="stats-hbar-fill" style={{ width: `${Math.max(1.5, (y.users / maxYr) * 100)}%`, background: y.year === 'unset' ? 'var(--text-tertiary)' : '#4f46e5' }} />
+                    </div>
+                    <div className="stats-hbar-num">
+                      <strong>{number(y.users)}</strong>
+                      <span>({pct1(y.users, totYr)})</span>
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {insights && insights.topCourses.length > 0 && (
+        <section className="stats-panel">
+          <div className="stats-section-head">
+            <div>
+              <h2>{copy.topCoursesTitle}</h2>
+              <p>{copy.topCoursesDesc}</p>
+            </div>
+            <div className="stats-segmented" role="group" aria-label={copy.topCoursesTitle}>
+              <button type="button" aria-pressed={courseFilter === 'all'} onClick={() => setCourseFilter('all')}>{copy.topCoursesAll}</button>
+              <button type="button" aria-pressed={courseFilter === 'missing'} onClick={() => setCourseFilter('missing')}>{copy.topCoursesMissing}</button>
+            </div>
+          </div>
+          <div className="stats-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{copy.course}</th>
+                  <th scope="col">{copy.topCoursesStudents}</th>
+                  <th scope="col">{copy.topCoursesSummaries}</th>
+                  <th scope="col">{copy.topCoursesQuizzes}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topCourses.length ? topCourses.map((c) => (
+                  <tr key={c.code}>
+                    <th scope="row">
+                      <code>{c.code}</code>{(lang === 'th' ? c.name_th || c.name_en : c.name_en || c.name_th) ? ` · ${lang === 'th' ? c.name_th || c.name_en : c.name_en || c.name_th}` : ''}
+                    </th>
+                    <td><strong>{number(c.students)}</strong></td>
+                    <td>{c.summaries === 0 ? <span className="stats-badge stats-badge-4xx">{copy.missingBadge}</span> : number(c.summaries)}</td>
+                    <td>{number(c.quizBanks)}</td>
+                  </tr>
+                )) : <tr><td colSpan={4}>{copy.topCoursesEmpty}</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <section className="stats-panel">
+        <div className="stats-section-head">
+          <div>
+            <h2>{copy.zeroSearchTitle}</h2>
+            <p>{copy.zeroSearchDesc}</p>
+          </div>
+          <label>{copy.searchBox}<select value={surfaceFilter} onChange={(e) => setSurfaceFilter(e.target.value)}><option value="">{copy.allSearchBoxes}</option>{Object.entries(copy.surfaceLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        </div>
+        <div className="stats-table-wrap">
+          <table>
+            <thead><tr><th scope="col">{copy.searchedTerm}</th><th scope="col">{copy.searchBox}</th><th scope="col">{copy.major}</th><th scope="col">{copy.affectedEst}</th><th scope="col">{copy.searchesCol}</th><th scope="col">{copy.lastSeenBkk}</th></tr></thead>
+            <tbody>
+              {filteredSearches.length ? filteredSearches.map((s) => (
+                <tr key={`${s.surface}:${s.query}:${s.major}`}>
+                  <th scope="row"><code>{s.query}</code></th>
+                  <td>{copy.surfaceLabels[s.surface] ?? s.surface}</td>
+                  <td>{labelFor('major', s.major)}</td>
+                  <td>{number(s.visitors)}</td>
+                  <td>{number(s.occurrences)}</td>
+                  <td>{bkkTime(s.lastSeenAt, lang)}</td>
+                </tr>
+              )) : <tr><td colSpan={6}>{data.collectionEnabled ? copy.noZeroSearches : copy.collectionOffShort}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="stats-panel">
+        <div className="stats-section-head">
+          <div>
+            <h2>{copy.missingDataTitle}</h2>
+            <p>{copy.missingDataDesc}</p>
+          </div>
+          <label>{copy.gapType}<select value={gapFilter} onChange={(e) => setGapFilter(e.target.value)}><option value="">{copy.allGapTypes}</option>{Object.entries(copy.gapLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        </div>
+        <div className="stats-table-wrap">
+          <table>
+            <thead><tr><th scope="col">{copy.course}</th><th scope="col">{copy.missingDataCol}</th><th scope="col">{copy.major}</th><th scope="col">{copy.route}</th><th scope="col">{copy.affectedEst}</th><th scope="col">{copy.hitsCol}</th><th scope="col">{copy.lastSeenBkk}</th></tr></thead>
+            <tbody>
+              {filteredGaps.length ? filteredGaps.map((g) => (
+                <tr key={`${g.gapKind}:${g.route}:${g.major}:${g.course}`}>
+                  <th scope="row">{labelFor('course', g.course)}</th>
+                  <td>{copy.gapLabels[g.gapKind] ?? g.gapKind}</td>
+                  <td>{labelFor('major', g.major)}</td>
+                  <td><code>{g.route}</code></td>
+                  <td>{number(g.visitors)}</td>
+                  <td>{number(g.occurrences)}</td>
+                  <td>{bkkTime(g.lastSeenAt, lang)}</td>
+                </tr>
+              )) : <tr><td colSpan={7}>{data.collectionEnabled ? copy.noMissingData : copy.collectionOffShort}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="stats-panel">
+        <details>
+          <summary>{copy.viewExactUserSeries}</summary>
+          <div className="stats-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{copy.periodBkk}</th>
+                  <th scope="col">{copy.totalAccountsCol}</th>
+                  <th scope="col">{copy.active24hCol}</th>
+                  <th scope="col">{copy.signupsCol}</th>
+                  <th scope="col">{copy.loggedInCol}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {series.map((r) => (
+                  <tr key={r.period}>
+                    <th scope="row">{r.period}</th>
+                    <td>{number(r.totalAccounts ?? null)}</td>
+                    <td>{number(r.active24h ?? null)}</td>
+                    <td>{number(r.signups ?? 0)}</td>
+                    <td>{number(r.loggedInUsers ?? 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </>}
+
+    {data && total && tab === 'performance' && <>
+      <div className="stats-kpi-grid">
+        <KpiTimeSeriesCard
+          label={copy.aiCallsTitle}
+          value={number(total.aiCalls)}
+          note={copy.tokensNote(number(total.inputTokens), number(total.outputTokens))}
+          points={series.map((r) => ({ period: r.period, value: r.aiCalls, extra: `${number(r.inputTokens)} in · ${number(r.outputTokens)} out` }))}
+          formatVal={number}
+          kind="bar"
+          accentColor="#4f46e5"
+          hoverHint={copy.kpiHoverHint}
+          noDataText={copy.noMeasuredData}
+        />
+        <KpiTimeSeriesCard
+          label={copy.estApiCost}
+          value={`${usd(total.costLow)} – ${usd(total.costHigh)}`}
+          note={copy.estApiCostNote}
+          points={series.map((r) => ({ period: r.period, value: r.costHigh, extra: `${usd(r.costLow)} – ${usd(r.costHigh)}` }))}
+          formatVal={(v) => v === null ? '—' : usd(v)}
+          kind="bar"
+          accentColor="#d97706"
+          hoverHint={copy.kpiHoverHint}
+          noDataText={copy.noMeasuredData}
+        />
+        <KpiTimeSeriesCard
+          label={copy.serverErrorRate}
+          value={percent(total.errorRate)}
+          note={copy.serverErrorRateNote(number(total.errors), number(total.requests))}
+          points={series.map((r) => ({ period: r.period, value: r.errorRate ?? 0, extra: `${number(r.errors)} / ${number(r.requests)}` }))}
+          formatVal={(v) => percent(v)}
+          kind="bar"
+          accentColor="#dc2626"
+          hoverHint={copy.kpiHoverHint}
+          noDataText={copy.noMeasuredData}
+          available={!!total.requests}
+        />
+        <KpiTimeSeriesCard
+          label={copy.requestsLatencyTitle}
+          value={number(total.requests)}
+          note={copy.requestsLatencyNote(total.latencyMs === null ? copy.notAvailable : `${number(total.latencyMs)} ms`, number(total.clientErrors))}
+          points={series.map((r) => ({ period: r.period, value: r.requests, extra: r.latencyMs !== null ? `${number(r.latencyMs)} ms avg` : undefined }))}
+          formatVal={number}
+          kind="bar"
+          accentColor="#0d9488"
+          hoverHint={copy.kpiHoverHint}
+          noDataText={copy.noMeasuredData}
+          available={!!total.requests}
+        />
+      </div>
 
       <section className="stats-panel">
         <div className="stats-section-head">
@@ -263,41 +844,64 @@ function Dashboard() {
             <h2>{copy.cfTitle}</h2>
             <p>{copy.cfDesc}</p>
           </div>
-          {cfData?.available && <label>{copy.metric}<select value={cfChart} onChange={(e) => { setCfChart(e.target.value as CfChartKey); setCfActive(null); }}>{copy.cfMetricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label>}
         </div>
         {cfLoading && !cfData ? <p role="status">{copy.cfLoading}</p> : !cfData ? <p>{copy.cfLoadFailed}</p> : !cfData.available ? (
           <p>{cfData.reason}</p>
         ) : (() => {
           const cfRows = cfData.series;
-          const cfVals = cfRows.map((r) => r[cfChart]);
-          const cfCeil = Math.max(...cfVals, 1);
-          const cfLabel = (v: number) => cfChart === 'bytes' ? formatBytes(v) : number(v);
+          const fiveXxCodes = (cfData.total.statusBreakdown ?? []).filter((x) => x.status >= 500 && x.status < 600);
+          const fiveXxDetail = fiveXxCodes.length > 0
+            ? fiveXxCodes.map((x) => `${x.status}: ${number(x.requests)}`).join(' · ')
+            : copy.cfNo5xx;
+          const errSeriesKey: 'status5xx' | 'status4xx' = cfData.total.status5xx > 0 ? 'status5xx' : 'status4xx';
           return <>
             {cfData.note && <p style={{ marginBottom: '12px' }}>{cfData.note}</p>}
-            <div className="stats-cards" style={{ marginBottom: '16px' }}>{(() => {
-              const fiveXxCodes = (cfData.total.statusBreakdown ?? []).filter((x) => x.status >= 500 && x.status < 600);
-              const fiveXxDetail = fiveXxCodes.length > 0
-                ? fiveXxCodes.map((x) => `${x.status}: ${number(x.requests)}`).join(' · ')
-                : copy.cfNo5xx;
-              return [
-                [copy.cfEdgeUniques, cfData.total.uniques === null ? '—' : number(cfData.total.uniques), copy.cfEdgeUniquesNote],
-                [copy.cfTotalRequests, number(cfData.total.requests), copy.cfTotalRequestsNote(percent(cfData.total.cacheRatio), number(cfData.total.pageViews))],
-                [copy.cfBandwidth, formatBytes(cfData.total.bytes), copy.cfBandwidthNote(number(cfData.total.status2xx), number(cfData.total.status3xx))],
-                [copy.cfErrors, `${number(cfData.total.status500 ?? 0)} / ${number(cfData.total.status5xx)} / ${number(cfData.total.status4xx)}`, `${fiveXxDetail} (${percent(cfData.total.errorRate5xx)} 5xx)`],
-              ];
-            })().map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
-            <div className="stats-chart" role="img" aria-label={`${copy.cfMetricOptions.find((x) => x[0] === cfChart)?.[1]} (${cfData.granularity})`}>
-              <div className="stats-axis"><span>{cfLabel(cfCeil)}</span><span>0</span></div>
-              <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
-                <line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />
-                {cfRows.map((r, i) => {
-                  const v = r[cfChart];
-                  return <rect key={r.period} x={i * 1000 / Math.max(cfRows.length, 1)} y={195 - v / cfCeil * 180} width={Math.max(.3, 1000 / Math.max(cfRows.length, 1) - 1)} height={Math.max(1, v / cfCeil * 180)} rx="1" fill="var(--accent)" opacity={cfActive === null || cfActive === i ? .9 : .35} onMouseEnter={() => setCfActive(i)} onClick={() => setCfActive(i)}><title>{r.period}: {cfLabel(v)}</title></rect>;
-                })}
-              </svg>
+            <div className="stats-kpi-grid" style={{ marginBottom: '12px' }}>
+              <KpiTimeSeriesCard
+                label={copy.cfEdgeUniques}
+                value={cfData.total.uniques === null ? '—' : number(cfData.total.uniques)}
+                note={copy.cfEdgeUniquesNote}
+                points={cfRows.map((r) => ({ period: r.period, value: r.uniques }))}
+                formatVal={number}
+                kind="bar"
+                accentColor="#4f46e5"
+                hoverHint={copy.kpiHoverHint}
+                noDataText={copy.noMeasuredData}
+              />
+              <KpiTimeSeriesCard
+                label={copy.cfTotalRequests}
+                value={number(cfData.total.requests)}
+                note={copy.cfTotalRequestsNote(percent(cfData.total.cacheRatio), number(cfData.total.pageViews))}
+                points={cfRows.map((r) => ({ period: r.period, value: r.requests, extra: `${number(r.pageViews)} ${copy.pageViews}` }))}
+                formatVal={number}
+                kind="bar"
+                accentColor="#2563eb"
+                hoverHint={copy.kpiHoverHint}
+                noDataText={copy.noMeasuredData}
+              />
+              <KpiTimeSeriesCard
+                label={copy.cfBandwidth}
+                value={formatBytes(cfData.total.bytes)}
+                note={copy.cfBandwidthNote(number(cfData.total.status2xx), number(cfData.total.status3xx))}
+                points={cfRows.map((r) => ({ period: r.period, value: r.bytes }))}
+                formatVal={(v) => v === null ? '—' : formatBytes(v)}
+                kind="bar"
+                accentColor="#0d9488"
+                hoverHint={copy.kpiHoverHint}
+                noDataText={copy.noMeasuredData}
+              />
+              <KpiTimeSeriesCard
+                label={copy.cfErrors}
+                value={`${number(cfData.total.status500 ?? 0)} / ${number(cfData.total.status5xx)} / ${number(cfData.total.status4xx)}`}
+                note={`${fiveXxDetail} (${percent(cfData.total.errorRate5xx)} 5xx)`}
+                points={cfRows.map((r) => ({ period: r.period, value: r[errSeriesKey], extra: `5xx: ${number(r.status5xx)} · 4xx: ${number(r.status4xx)}` }))}
+                formatVal={number}
+                kind="bar"
+                accentColor={cfData.total.status5xx > 0 ? '#dc2626' : '#d97706'}
+                hoverHint={copy.kpiHoverHint}
+                noDataText={copy.noMeasuredData}
+              />
             </div>
-            <div className="stats-chart-labels"><span>{cfRows[0]?.period}</span><span>{cfRows.at(-1)?.period}</span></div>
-            <p className="stats-chart-detail" aria-live="polite">{cfActive !== null && cfRows[cfActive] ? `${cfRows[cfActive].period}: ${cfLabel(cfRows[cfActive][cfChart])}` : copy.cfChartHover}</p>
             {(cfData.total.statusBreakdown?.length ?? 0) > 0 && (
               <details open={(cfData.total.status5xx ?? 0) > 0}>
                 <summary>{copy.cfStatusBreakdown(cfData.total.statusBreakdown.length)}</summary>
@@ -507,68 +1111,6 @@ function Dashboard() {
         })()}
       </section>
 
-      <section className="stats-panel"><div className="stats-section-head"><h2>{copy.overTime}</h2><label>{copy.metric}<select value={activeChart} onChange={(e) => { setChart(e.target.value as ChartKey); setActive(null); }}>{copy.metricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label></div>
-        {!chartAvailable ? <p>{copy.noMeasuredData}</p> : <><div className="stats-chart" role="img" aria-label={`${copy.metricOptions.find((x) => x[0] === activeChart)?.[1]} (${cadence})`}>
-          <div className="stats-axis"><span>{valueLabel(ceiling)}</span><span>0</span></div><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />{chartRows.map((r, i) => { const v = r[activeChart] ?? null; return <rect key={r.period} x={i * 1000 / chartRows.length} y={195 - (v ?? 0) / ceiling * 180} width={Math.max(.3, 1000 / chartRows.length - 1)} height={Math.max(v === null ? 0 : 1, (v ?? 0) / ceiling * 180)} rx="1" fill="var(--accent)" opacity={active === null || active === i ? .9 : .35} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)}><title>{r.period}: {valueLabel(v)}</title></rect>; })}</svg>
-        </div><div className="stats-chart-labels"><span>{chartRows[0]?.period}</span><span>{chartRows.at(-1)?.period}</span></div><p className="stats-chart-detail" aria-live="polite">{active !== null && chartRows[active] ? `${chartRows[active].period}: ${valueLabel(chartRows[active][activeChart])}` : copy.chartHover}</p></>}
-        <details><summary>{copy.viewExactSeries}</summary><MetricTable rows={chartRows.map((r) => ({ ...r, name: r.period }))} label={copy.periodBkk} copy={copy} /></details>
-      </section>
-
-      <section className="stats-panel">
-        <div className="stats-section-head">
-          <div>
-            <h2>{copy.zeroSearchTitle}</h2>
-            <p>{copy.zeroSearchDesc}</p>
-          </div>
-          <label>{copy.searchBox}<select value={surfaceFilter} onChange={(e) => setSurfaceFilter(e.target.value)}><option value="">{copy.allSearchBoxes}</option>{Object.entries(copy.surfaceLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        </div>
-        <div className="stats-table-wrap">
-          <table>
-            <thead><tr><th scope="col">{copy.searchedTerm}</th><th scope="col">{copy.searchBox}</th><th scope="col">{copy.major}</th><th scope="col">{copy.affectedEst}</th><th scope="col">{copy.searchesCol}</th><th scope="col">{copy.lastSeenBkk}</th></tr></thead>
-            <tbody>
-              {filteredSearches.length ? filteredSearches.map((s) => (
-                <tr key={`${s.surface}:${s.query}:${s.major}`}>
-                  <th scope="row"><code>{s.query}</code></th>
-                  <td>{copy.surfaceLabels[s.surface] ?? s.surface}</td>
-                  <td>{labelFor('major', s.major)}</td>
-                  <td>{number(s.visitors)}</td>
-                  <td>{number(s.occurrences)}</td>
-                  <td>{bkkTime(s.lastSeenAt, lang)}</td>
-                </tr>
-              )) : <tr><td colSpan={6}>{data.collectionEnabled ? copy.noZeroSearches : copy.collectionOffShort}</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="stats-panel">
-        <div className="stats-section-head">
-          <div>
-            <h2>{copy.missingDataTitle}</h2>
-            <p>{copy.missingDataDesc}</p>
-          </div>
-          <label>{copy.gapType}<select value={gapFilter} onChange={(e) => setGapFilter(e.target.value)}><option value="">{copy.allGapTypes}</option>{Object.entries(copy.gapLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        </div>
-        <div className="stats-table-wrap">
-          <table>
-            <thead><tr><th scope="col">{copy.course}</th><th scope="col">{copy.missingDataCol}</th><th scope="col">{copy.major}</th><th scope="col">{copy.route}</th><th scope="col">{copy.affectedEst}</th><th scope="col">{copy.hitsCol}</th><th scope="col">{copy.lastSeenBkk}</th></tr></thead>
-            <tbody>
-              {filteredGaps.length ? filteredGaps.map((g) => (
-                <tr key={`${g.gapKind}:${g.route}:${g.major}:${g.course}`}>
-                  <th scope="row">{labelFor('course', g.course)}</th>
-                  <td>{copy.gapLabels[g.gapKind] ?? g.gapKind}</td>
-                  <td>{labelFor('major', g.major)}</td>
-                  <td><code>{g.route}</code></td>
-                  <td>{number(g.visitors)}</td>
-                  <td>{number(g.occurrences)}</td>
-                  <td>{bkkTime(g.lastSeenAt, lang)}</td>
-                </tr>
-              )) : <tr><td colSpan={7}>{data.collectionEnabled ? copy.noMissingData : copy.collectionOffShort}</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       <section className="stats-panel">
         <div className="stats-section-head">
           <div>
@@ -636,9 +1178,10 @@ function Dashboard() {
         </div>
         <MetricTable rows={(data.breakdowns[activeBreakdown] ?? []).map((r) => ({ ...r, name: labelFor(activeBreakdown, r.name) }))} label={copy.breakdownLabels[activeBreakdown] ?? activeBreakdown} copy={copy} />
         <p>{copy.breakdownNote}</p>
+        <details style={{ marginTop: '12px' }}><summary>{copy.viewExactSeries}</summary><MetricTable rows={series.map((r) => ({ ...r, name: r.period }))} label={copy.periodBkk} copy={copy} /></details>
       </section>
+
       <section className="stats-panel stats-notes"><h2>{copy.notesTitle}</h2><ul>
-        <li>{copy.note1}</li>
         <li>{copy.note2(number(total.clientErrors), total.latencyMs === null ? copy.notAvailable : number(total.latencyMs) + ' ms')}</li>
         <li>{copy.note3}</li>
         <li>{copy.note4}</li>
@@ -652,5 +1195,5 @@ function Dashboard() {
 
 function MetricTable({ rows, label, copy }: { rows: (Metrics & { name: string })[]; label: string; copy: StatsCopy }) {
   const number = (n: number | null) => n === null ? copy.notCollected : n.toLocaleString('en-US', { maximumFractionDigits: 0 });
-  return <div className="stats-table-wrap"><table><thead><tr>{[label, copy.visitorsCol, copy.requests, copy.errors5xxCol, copy.errorRateCol, '4xx', copy.aiCallsCol, copy.inputTokensCol, copy.outputTokensCol, copy.estUsdCol].map((x) => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{rows.length ? rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{number(r.visitors)}</td><td>{number(r.requests)}</td><td>{number(r.errors)}</td><td>{percent(r.errorRate)}</td><td>{number(r.clientErrors)}</td><td>{number(r.aiCalls)}</td><td>{number(r.inputTokens)}</td><td>{number(r.outputTokens)}</td><td>{usd(r.costLow)}–{usd(r.costHigh)}{r.unpricedCalls > 0 ? copy.plusUnpriced : ''}</td></tr>) : <tr><td colSpan={10}>{copy.noRecordsMatch}</td></tr>}</tbody></table></div>;
+  return <div className="stats-table-wrap"><table><thead><tr>{[label, copy.requests, copy.errors5xxCol, copy.errorRateCol, '4xx', copy.aiCallsCol, copy.inputTokensCol, copy.outputTokensCol, copy.estUsdCol].map((x) => <th key={x} scope="col">{x}</th>)}</tr></thead><tbody>{rows.length ? rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{number(r.requests)}</td><td>{number(r.errors)}</td><td>{percent(r.errorRate)}</td><td>{number(r.clientErrors)}</td><td>{number(r.aiCalls)}</td><td>{number(r.inputTokens)}</td><td>{number(r.outputTokens)}</td><td>{usd(r.costLow)}–{usd(r.costHigh)}{r.unpricedCalls > 0 ? copy.plusUnpriced : ''}</td></tr>) : <tr><td colSpan={9}>{copy.noRecordsMatch}</td></tr>}</tbody></table></div>;
 }
