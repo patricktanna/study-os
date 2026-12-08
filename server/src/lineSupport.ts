@@ -606,10 +606,12 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
         const msgId = typeof ev.message.id === "string" && ev.message.id ? ev.message.id : null;
 
         const existing = existingContactStmt.get(src.sourceId) as { status: LineContactRow["status"] } | undefined;
+        const isSticker = summary.type === "sticker";
         const isThanks = src.sourceType === "user" && isThankYouMessage(summary.type, summary.text);
         const handleThankYouClosed = autoAckOn && isThanks && existing?.status !== "open";
+        const keepStickerClosed = isSticker && existing?.status !== "open";
 
-        if (handleThankYouClosed) {
+        if (handleThankYouClosed || keepStickerClosed) {
           upsertContactClosed.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
         } else {
           upsertContact.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
@@ -617,7 +619,7 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
         const r = insertMessage.run(src.sourceId, src.lineUserId, src.sourceId, msgId, summary.type, summary.text, summary.meta, atIso);
         if (r.changes > 0) {
           stored++;
-          if (!handleThankYouClosed) {
+          if (!handleThankYouClosed && !isSticker) {
             toNotifyInbound.add(src.sourceId);
           }
           if (autoAckOn && src.sourceType === "user" && replyToken) {

@@ -630,6 +630,31 @@ describe("LINE OA support webhook and owner triage API", () => {
     await new Promise((r) => setTimeout(r, 80));
     expect(s1.received.filter((e) => e.event === "inbound" && e.data.sourceId === "U_SSE_THANKS")).toHaveLength(0);
 
+    // Standalone sticker must NOT open the thread, send any auto-reply, or fire an inbound SSE event
+    outboundCalls.length = 0;
+    const stickerBody = JSON.stringify({
+      events: [
+        {
+          type: "message",
+          replyToken: "TOK_SSE_STICKER",
+          timestamp: fakeNow,
+          source: { type: "user", userId: "U_SSE_STICKER" },
+          message: { id: "SSE_STK_1", type: "sticker", packageId: "1", stickerId: "2" },
+        },
+      ],
+    });
+    await fetch(`${base}/api/line-auto/webhook`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-line-signature": sign(stickerBody) },
+      body: stickerBody,
+    });
+    await new Promise((r) => setTimeout(r, 80));
+    expect(outboundCalls.filter((c) => c.url.includes("/message/reply"))).toHaveLength(0);
+    expect(s1.received.filter((e) => e.event === "inbound" && e.data.sourceId === "U_SSE_STICKER")).toHaveLength(0);
+    const stkState = (await (await fetch(`${base}/api/owner-line/conversations/U_SSE_STICKER/messages`, { headers: { "x-test-user": ownerId } })).json()) as any;
+    expect(stkState.conversation.status).toBe("resolved");
+    expect(stkState.conversation.unreadCount).toBe(0);
+
     ac1.abort();
     ac2.abort();
     await Promise.all([s1.pump, s2.pump]);
