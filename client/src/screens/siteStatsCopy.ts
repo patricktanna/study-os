@@ -36,6 +36,20 @@ export type StatsCopy = {
   thenReturnStats: string;
   loadingStats: string;
   notCollected: string;
+  // Top account & adoption cards
+  totalAccounts: string;
+  onboardedNote: (n: string, pct: string) => string;
+  newSignupsRange: string;
+  newLast24hNote: (n: string) => string;
+  loggedInUsersTitle: string;
+  activeSessionsNote: (n: string) => string;
+  dauMauTitle: string;
+  dauMauNote: (ratio: string, sessions: string) => string;
+  newSignupsSubNote: (n24: string, courses: string) => string;
+  pickedCoursesTitle: string;
+  ofAllAccountsNote: (pct: string) => string;
+  studyPlanCalTitle: string;
+  studyPlanCalNote: (sp: string, cal: string) => string;
   // Top KPI cards
   signedInVisitors: string;
   accountsLastSignedInNote: (n: string) => string;
@@ -242,6 +256,19 @@ const EN: StatsCopy = {
   thenReturnStats: ', then return to /stats.',
   loadingStats: 'Loading statistics…',
   notCollected: 'Not collected',
+  totalAccounts: 'Total accounts',
+  onboardedNote: (n, pct) => `${n} completed onboarding (${pct})`,
+  newSignupsRange: 'New sign-ups (in range)',
+  newLast24hNote: (n) => `+${n} new accounts in last 24h`,
+  loggedInUsersTitle: 'Logged-in users (in range)',
+  activeSessionsNote: (n) => `${n} active sessions right now`,
+  dauMauTitle: 'DAU / MAU',
+  dauMauNote: (ratio, sessions) => `DAU/MAU ${ratio} · ${sessions} active sessions`,
+  newSignupsSubNote: (n24, courses) => `+${n24} in last 24h · ${courses} picked courses`,
+  pickedCoursesTitle: 'Picked courses',
+  ofAllAccountsNote: (pct) => `${pct} of all accounts`,
+  studyPlanCalTitle: 'Study Plan / Calendar Sync',
+  studyPlanCalNote: (sp, cal) => `${sp} Study Plan · ${cal} Calendar Sync`,
   signedInVisitors: 'Signed-in visitors',
   accountsLastSignedInNote: (n) => `${n} accounts last signed in during this range (non-historical snapshot)`,
   estimatedVisitorsNote: 'Estimated distinct accounts; anonymous visitors unmeasured',
@@ -389,6 +416,8 @@ const EN: StatsCopy = {
   note7: (accounts) => `${accounts} accounts currently have their last sign-in within this range (unfiltered). This is not historical visitor activity: a later sign-in moves an account into a newer period.`,
   updatedAt: (ts) => `Updated ${ts} Bangkok time.`,
   metricOptions: [
+    ['loggedInUsers', 'Logged-in users (peak hours)'],
+    ['signups', 'New sign-ups'],
     ['visitors', 'Signed-in visitors (estimated)'],
     ['requests', 'Requests'],
     ['aiCalls', 'AI calls'],
@@ -485,6 +514,19 @@ const TH: StatsCopy = {
   thenReturnStats: ' แล้วกลับมาเปิดหน้า /stats อีกครั้ง',
   loadingStats: 'กำลังโหลดสถิติ…',
   notCollected: 'ยังไม่เก็บข้อมูล',
+  totalAccounts: 'บัญชีผู้ใช้ทั้งหมด',
+  onboardedNote: (n, pct) => `ตั้งค่าเริ่มต้นแล้ว ${n} บัญชี (${pct})`,
+  newSignupsRange: 'สมัครใหม่ (ในช่วงที่เลือก)',
+  newLast24hNote: (n) => `สมัครใหม่ +${n} บัญชีใน 24 ชม. ล่าสุด`,
+  loggedInUsersTitle: 'ผู้ใช้ที่ล็อกอิน (ในช่วงที่เลือก)',
+  activeSessionsNote: (n) => `เซสชันที่ล็อกอินอยู่ตอนนี้ ${n} เซสชัน`,
+  dauMauTitle: 'DAU / MAU (รายวัน / รายเดือน)',
+  dauMauNote: (ratio, sessions) => `สัดส่วน DAU/MAU ${ratio} · ล็อกอินค้างอยู่ ${sessions} เซสชัน`,
+  newSignupsSubNote: (n24, courses) => `24 ชม. ล่าสุด +${n24} · เลือกวิชาแล้ว ${courses} บัญชี`,
+  pickedCoursesTitle: 'เลือกวิชาเรียนแล้ว',
+  ofAllAccountsNote: (pct) => `คิดเป็น ${pct} ของบัญชีทั้งหมด`,
+  studyPlanCalTitle: 'แผนอ่าน / ซิงก์ปฏิทิน',
+  studyPlanCalNote: (sp, cal) => `สร้างแผนอ่าน ${sp} · ซิงก์ปฏิทิน ${cal} บัญชี`,
   signedInVisitors: 'ผู้เข้าใช้งานที่ล็อกอิน',
   accountsLastSignedInNote: (n) => `มี ${n} บัญชีที่เข้าสู่ระบบครั้งล่าสุดในช่วงเวลานี้ (ภาพรวมปัจจุบัน ไม่ใช่ย้อนหลัง)`,
   estimatedVisitorsNote: 'จำนวนบัญชีไม่ซ้ำโดยประมาณ (ไม่รวมผู้เข้าชมที่ยังไม่ล็อกอิน)',
@@ -632,6 +674,8 @@ const TH: StatsCopy = {
   note7: (accounts) => `มี ${accounts} บัญชีที่เข้าสู่ระบบครั้งล่าสุดในช่วงเวลานี้ (ไม่ได้กรองตามตัวกรอง) ตัวเลขนี้ไม่ใช่สถิติย้อนหลัง หากบัญชีนั้นล็อกอินใหม่ในวันถัดไปจะย้ายไปนับในวันใหม่`,
   updatedAt: (ts) => `อัปเดตล่าสุด ${ts} (เวลาไทย)`,
   metricOptions: [
+    ['loggedInUsers', 'ผู้ใช้ที่ล็อกอิน (ช่วงเวลาพีค)'],
+    ['signups', 'บัญชีสมัครใหม่'],
     ['visitors', 'ผู้เข้าใช้งานที่ล็อกอิน (ประมาณ)'],
     ['requests', 'จำนวนคำขอ'],
     ['aiCalls', 'การเรียกใช้ AI'],

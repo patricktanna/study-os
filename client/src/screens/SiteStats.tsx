@@ -7,7 +7,7 @@ import Logo from '../components/Logo.tsx';
 import { statsCopy, type StatsCopy } from './siteStatsCopy.ts';
 import './SiteStats.css';
 
-type Metrics = { visitors: number | null; requests: number; errors: number; clientErrors: number; errorRate: number | null; latencyMs: number | null; aiCalls: number; inputTokens: number; outputTokens: number; costLow: number; costHigh: number; unpricedCalls: number };
+type Metrics = { visitors: number | null; requests: number; errors: number; clientErrors: number; errorRate: number | null; latencyMs: number | null; aiCalls: number; inputTokens: number; outputTokens: number; costLow: number; costHigh: number; unpricedCalls: number; loggedInUsers?: number; signups?: number };
 type ErrorHotspot = { method: string; route: string; statusCode: number; errorCode: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type MissingDataGap = { gapKind: string; route: string; feature: string; major: string; course: string; occurrences: number; visitors: number; lastSeenAt: string };
 type SearchMiss = { surface: string; query: string; major: string; occurrences: number; visitors: number; lastSeenAt: string };
@@ -52,10 +52,11 @@ type Report = {
   total: Metrics; series: (Metrics & { period: string })[]; breakdowns: Record<string, (Metrics & { name: string })[]>;
   errorHotspots?: ErrorHotspot[]; clientCrashes?: ClientCrash[]; missingData?: MissingDataGap[]; searchMisses?: SearchMiss[];
   options: Record<string, string[]>; labels: Record<string, Record<string, string>>; labelsTh?: Record<string, Record<string, string>>;
+  accounts?: { total: number; onboarded: number; newInRange: number; newLast24h: number; dau: number; mau: number; activeSessions: number; withCourses: number; withStudyPlan: number; withCalendarSync: number };
   accountsLastSignedIn: number; generatedAt: string; pricing: { url: string; checked: string };
 };
 
-type ChartKey = 'visitors' | 'requests' | 'aiCalls' | 'inputTokens' | 'outputTokens' | 'costHigh' | 'errorRate';
+type ChartKey = 'loggedInUsers' | 'signups' | 'visitors' | 'requests' | 'aiCalls' | 'inputTokens' | 'outputTokens' | 'costHigh' | 'errorRate';
 type CfChartKey = 'uniques' | 'requests' | 'status500' | 'status5xx' | 'status4xx' | 'bytes';
 type SysChartKey = 'nodeCpuPct' | 'eventLoopP95Ms' | 'hostCpuPct' | 'hostMemUsedPct' | 'reqPerMin' | 'p95Ms';
 
@@ -170,10 +171,10 @@ function Dashboard() {
     setCadence('hourly');
   }
   const total = data?.total;
-  const activeChart: ChartKey = chart ?? (data?.collectionStarted ? 'visitors' : 'aiCalls');
+  const activeChart: ChartKey = chart ?? (data?.collectionStarted ? 'visitors' : 'loggedInUsers');
   const activeBreakdown = breakdown ?? (data?.collectionStarted ? 'major' : 'feature');
-  const chartRows = data?.series ?? []; const values = chartRows.map((r) => r[activeChart]); const ceiling = Math.max(...values.map((x) => x ?? 0), 1);
-  const valueLabel = (value: number | null) => activeChart === 'errorRate' ? percent(value) : activeChart === 'costHigh' ? value === null ? '—' : usd(value) : number(value);
+  const chartRows = data?.series ?? []; const values = chartRows.map((r) => r[activeChart] ?? null); const ceiling = Math.max(...values.map((x) => x ?? 0), 1);
+  const valueLabel = (value: number | null | undefined) => activeChart === 'errorRate' ? percent(value ?? null) : activeChart === 'costHigh' ? (value === null || value === undefined) ? '—' : usd(value) : number(value ?? null);
   const chartAvailable = activeChart === 'visitors' ? !!data?.collectionStarted : activeChart === 'errorRate' ? !!total?.requests : true;
 
   const filteredErrors = (data?.errorHotspots ?? []).filter((e) => errFilter === 'all' ? true : errFilter === '5xx' ? e.statusCode >= 500 : e.statusCode < 500);
@@ -240,6 +241,15 @@ function Dashboard() {
     {error && <section className="stats-panel" role="alert"><h2>{status === 401 ? copy.signInRequired : status === 403 ? copy.ownerOnly : copy.couldNotLoad}</h2><p>{error}</p>{status === 401 && <p><a href={withBase('/')}>{copy.signInToApp} {t('app.name')}</a>{copy.thenReturnStats}</p>}</section>}
     {loading && <p role="status">{copy.loadingStats}</p>}
     {data && total && <>
+      {data.accounts && (
+        <div className="stats-cards">{[
+          [copy.totalAccounts, number(data.accounts.total), copy.onboardedNote(number(data.accounts.onboarded), percent(data.accounts.total ? data.accounts.onboarded / data.accounts.total : null))],
+          [copy.dauMauTitle, `${number(data.accounts.dau)} / ${number(data.accounts.mau)}`, copy.dauMauNote(percent(data.accounts.mau ? data.accounts.dau / data.accounts.mau : null), number(data.accounts.activeSessions))],
+          [copy.newSignupsRange, `+${number(data.accounts.newInRange)}`, copy.newSignupsSubNote(number(data.accounts.newLast24h), number(data.accounts.withCourses))],
+          [copy.loggedInUsersTitle, number(data.accountsLastSignedIn), copy.studyPlanCalNote(number(data.accounts.withStudyPlan), number(data.accounts.withCalendarSync))],
+        ].map(([label, value, note]) => <section className="stats-panel" key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></section>)}</div>
+      )}
+
       <div className="stats-cards">{[
         [copy.signedInVisitors, number(total.visitors), total.visitors === null ? copy.accountsLastSignedInNote(number(data.accountsLastSignedIn)) : copy.estimatedVisitorsNote],
         [copy.aiCallsTitle, number(total.aiCalls), copy.tokensNote(number(total.inputTokens), number(total.outputTokens))],
@@ -499,7 +509,7 @@ function Dashboard() {
 
       <section className="stats-panel"><div className="stats-section-head"><h2>{copy.overTime}</h2><label>{copy.metric}<select value={activeChart} onChange={(e) => { setChart(e.target.value as ChartKey); setActive(null); }}>{copy.metricOptions.map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select></label></div>
         {!chartAvailable ? <p>{copy.noMeasuredData}</p> : <><div className="stats-chart" role="img" aria-label={`${copy.metricOptions.find((x) => x[0] === activeChart)?.[1]} (${cadence})`}>
-          <div className="stats-axis"><span>{valueLabel(ceiling)}</span><span>0</span></div><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />{chartRows.map((r, i) => { const v = r[activeChart]; return <rect key={r.period} x={i * 1000 / chartRows.length} y={195 - (v ?? 0) / ceiling * 180} width={Math.max(.3, 1000 / chartRows.length - 1)} height={Math.max(v === null ? 0 : 1, (v ?? 0) / ceiling * 180)} rx="1" fill="var(--accent)" opacity={active === null || active === i ? .9 : .35} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)}><title>{r.period}: {valueLabel(v)}</title></rect>; })}</svg>
+          <div className="stats-axis"><span>{valueLabel(ceiling)}</span><span>0</span></div><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><line x1="0" x2="1000" y1="195" y2="195" stroke="currentColor" opacity=".2" />{chartRows.map((r, i) => { const v = r[activeChart] ?? null; return <rect key={r.period} x={i * 1000 / chartRows.length} y={195 - (v ?? 0) / ceiling * 180} width={Math.max(.3, 1000 / chartRows.length - 1)} height={Math.max(v === null ? 0 : 1, (v ?? 0) / ceiling * 180)} rx="1" fill="var(--accent)" opacity={active === null || active === i ? .9 : .35} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)}><title>{r.period}: {valueLabel(v)}</title></rect>; })}</svg>
         </div><div className="stats-chart-labels"><span>{chartRows[0]?.period}</span><span>{chartRows.at(-1)?.period}</span></div><p className="stats-chart-detail" aria-live="polite">{active !== null && chartRows[active] ? `${chartRows[active].period}: ${valueLabel(chartRows[active][activeChart])}` : copy.chartHover}</p></>}
         <details><summary>{copy.viewExactSeries}</summary><MetricTable rows={chartRows.map((r) => ({ ...r, name: r.period }))} label={copy.periodBkk} copy={copy} /></details>
       </section>

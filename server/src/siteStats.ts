@@ -588,9 +588,9 @@ export function statsReport(
   } catch { /* Graceful fallback before migrations 094/095. */ }
 
   const options = Object.fromEntries((['major', 'course', 'feature'] as const).map((k) => [k, [...new Set([...usage, ...buckets, ...errorRows, ...gapRows].map((x) => x[k]))].sort()]));
-  const total = blank(); const series = new Map<string, Metric>(); const groups = { major: new Map<string, Metric>(), course: new Map<string, Metric>(), feature: new Map<string, Metric>() };
+  const total = blank(); const series = new Map<string, Metric & { loggedInUsers?: number; signups?: number }>(); const groups = { major: new Map<string, Metric>(), course: new Map<string, Metric>(), feature: new Map<string, Metric>() };
   // Include empty periods so gaps never look like uninterrupted traffic.
-  for (let at = new Date(from).getTime(); at < new Date(to).getTime(); at += 3600000) series.set(periodOf(new Date(at).toISOString(), cadence), blank());
+  for (let at = new Date(from).getTime(); at < new Date(to).getTime(); at += 3600000) series.set(periodOf(new Date(at).toISOString(), cadence), { ...blank(), loggedInUsers: 0, signups: 0 });
   const targets = (d: Dimensions, at: string) => [total, series.get(periodOf(at, cadence))!, ...(['major', 'course', 'feature'] as const).map((k) => {
     if (!groups[k].has(d[k])) groups[k].set(d[k], blank()); return groups[k].get(d[k])!;
   })];
@@ -700,6 +700,52 @@ export function statsReport(
     .slice(0, 100);
 
   const signins = db.prepare(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).get(from, to) as { count: number };
+  // Bucket aggregate logged-in users and new sign-ups into the same time series for peak-hour tracking (counts only).
+  try {
+    const loginRows = db.prepare(`SELECT last_login_at FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<julianday(?)`).all(from, to) as { last_login_at: string }[];
+    for (const r of loginRows) {
+      const bucket = series.get(periodOf(r.last_login_at, cadence));
+      if (bucket) bucket.loggedInUsers = (bucket.loggedInUsers ?? 0) + 1;
+    }
+    const signupRows = db.prepare(`SELECT created_at FROM users WHERE julianday(created_at)>=julianday(?) AND julianday(created_at)<julianday(?)`).all(from, to) as { created_at: string }[];
+    for (const r of signupRows) {
+      const bucket = series.get(periodOf(r.created_at, cadence));
+      if (bucket) bucket.signups = (bucket.signups ?? 0) + 1;
+    }
+  } catch { /* Graceful fallback for minimal test schemas. */ }
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const h24Iso = new Date(nowMs - 24 * 3600000).toISOString();
+  const d30Iso = new Date(nowMs - 30 * 86400000).toISOString();
+  const safeCount = (sql: string, ...args: unknown[]) => {
+    try { return (db.prepare(sql).get(...args) as { count: number } | undefined)?.count ?? 0; } catch { return 0; }
+  };
+  const sketchVisitorsSince = (sinceIso: string): number | null => {
+    if (!begun) return null;
+    try {
+      const rows = db.prepare(`SELECT visitor_sketch FROM site_stat_buckets WHERE hour>=?`).all(sinceIso) as { visitor_sketch: string }[];
+      if (!rows.length) return null;
+      const merged = new Uint8Array(1024);
+      for (const r of rows) mergeSketch(merged, decodeSketch(r.visitor_sketch));
+      return estimateVisitors(merged);
+    } catch { return null; }
+  };
+  const dauLogin = safeCount(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<=julianday(?)`, h24Iso, nowIso);
+  const mauLogin = safeCount(`SELECT COUNT(*) count FROM users WHERE julianday(last_login_at)>=julianday(?) AND julianday(last_login_at)<=julianday(?)`, d30Iso, nowIso);
+  const dauSketch = sketchVisitorsSince(h24Iso);
+  const mauSketch = sketchVisitorsSince(d30Iso);
+  const accounts = {
+    total: safeCount(`SELECT COUNT(*) count FROM users`),
+    onboarded: safeCount(`SELECT COUNT(*) count FROM user_profiles WHERE onboarded = 1`),
+    newInRange: safeCount(`SELECT COUNT(*) count FROM users WHERE julianday(created_at)>=julianday(?) AND julianday(created_at)<julianday(?)`, from, to),
+    newLast24h: safeCount(`SELECT COUNT(*) count FROM users WHERE julianday(created_at)>=julianday(?) AND julianday(created_at)<=julianday(?)`, h24Iso, nowIso),
+    dau: dauSketch !== null ? Math.max(dauSketch, dauLogin) : dauLogin,
+    mau: mauSketch !== null ? Math.max(mauSketch, mauLogin) : mauLogin,
+    activeSessions: safeCount(`SELECT COUNT(*) count FROM sessions WHERE expires >= ?`, nowMs),
+    withCourses: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM plan_items`),
+    withStudyPlan: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM study_plans`),
+    withCalendarSync: safeCount(`SELECT COUNT(DISTINCT user_id) count FROM calendar_feeds`),
+  };
   return {
     start, end, cadence, timezone: 'Asia/Bangkok', collectionEnabled: statsEnabled(), collectionStarted: begun, total,
     series: [...series].map(([period, metrics]) => ({ period, ...metrics })),
@@ -717,6 +763,7 @@ export function statsReport(
       major: Object.fromEntries((db.prepare('SELECT id,name_th,name_en FROM programs').all() as { id: string; name_th: string | null; name_en: string | null }[]).map((p) => [p.id, p.name_th || p.name_en || p.id])),
       course: Object.fromEntries((db.prepare('SELECT code,name_th,name_en FROM courses').all() as { code: string; name_th: string | null; name_en: string | null }[]).map((c) => [c.code, c.code + ((c.name_th || c.name_en) ? ' · ' + (c.name_th || c.name_en) : '')])),
     },
+    accounts,
     accountsLastSignedIn: signins.count,
     pricing: { checked: '2026-12-07', url: 'https://api-docs.deepseek.com/quick_start/pricing/', currency: 'USD' },
     generatedAt: new Date().toISOString(),

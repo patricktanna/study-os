@@ -276,4 +276,28 @@ describe('Cloudflare edge traffic analytics',()=>{
    expect(win.series.at(-1)?.period).toBe('2026-12-07T12:00');
   }
  });
+
+ it('reports aggregate account, DAU/MAU, session, and per-hour login/signup counts', () => {
+  const db = openDb(':memory:');
+  db.prepare(`DELETE FROM users`).run();
+  const now = new Date();
+  const isoNow = now.toISOString();
+  const isoOld = new Date(now.getTime() - 10 * 86400000).toISOString();
+  const bkkToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+  db.prepare(`INSERT INTO users (id, email, created_at, last_login_at) VALUES (?, ?, ?, ?)`).run('u1', 'u1@test.local', isoNow, isoNow);
+  db.prepare(`INSERT INTO users (id, email, created_at, last_login_at) VALUES (?, ?, ?, ?)`).run('u2', 'u2@test.local', isoOld, isoOld);
+  db.prepare(`INSERT INTO user_profiles (user_id, onboarded) VALUES ('u1', 1), ('u2', 0)`).run();
+  db.prepare(`INSERT INTO sessions (sid, data, expires) VALUES ('s1', '{}', ?), ('s2', '{}', ?)`).run(Date.now() + 60000, Date.now() - 60000);
+
+  const report = statsReport(db, bkkToday, bkkToday, 'hourly');
+  expect(report.accounts.total).toBe(2);
+  expect(report.accounts.onboarded).toBe(1);
+  expect(report.accounts.newInRange).toBe(1);
+  expect(report.accounts.dau).toBe(1);
+  expect(report.accounts.mau).toBe(2);
+  expect(report.accounts.activeSessions).toBe(1);
+  expect(report.series.reduce((sum, r) => sum + (r.loggedInUsers ?? 0), 0)).toBe(1);
+  expect(report.series.reduce((sum, r) => sum + (r.signups ?? 0), 0)).toBe(1);
+  expect(report.labelsTh).toBeTruthy();
+ });
 });
