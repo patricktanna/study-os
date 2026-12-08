@@ -1,8 +1,6 @@
-import { navigateTo } from "./destinations.tsx";
-
 /**
  * One-shot course handoff when opening Library, Notes, or Quiz from Today's classes or Timetable.
- * Kept in memory so each destination consumes it once on mount without leaving stale filters behind.
+ * Kept in memory (with no screen imports so SSR/Node tests importing Library/Notes stay pure).
  */
 export type CourseFocus = {
   dest: "library" | "notes" | "quiz";
@@ -10,6 +8,7 @@ export type CourseFocus = {
   action?: "new-note" | "lecture-quiz" | "personal-quiz";
 };
 
+const NAVIGATE_EVENT = "studyos:navigate";
 let pending: CourseFocus | null = null;
 
 export function navigateToCourse(
@@ -18,7 +17,9 @@ export function navigateToCourse(
   action?: CourseFocus["action"],
 ) {
   pending = { dest, code, action };
-  navigateTo(dest);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: dest }));
+  }
 }
 
 export function consumeCourseFocus(dest: CourseFocus["dest"]): CourseFocus | null {
