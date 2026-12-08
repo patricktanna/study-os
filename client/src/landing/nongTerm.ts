@@ -67,7 +67,7 @@ export const CSS = `
 .nt-fig.nt-motion-determined .nt-body{animation:nt-game-bob 1.15s ease-in-out infinite alternate}
 .nt-fig.nt-motion-determined .nt-arm{transform-origin:300px 400px;animation:nt-fist-pump .85s ease-in-out infinite alternate}
 .nt-fig.nt-motion-determined .nt-headbob{transform-origin:200px 300px;animation:nt-game-nod 1.4s ease-in-out infinite alternate}
-.nt-fig.nt-motion-determined .nt-tails{transform-origin:101px 161px;animation:nt-tails-flutter .9s ease-in-out infinite alternate}
+.nt-fig.nt-motion-determined .nt-tails{transform-origin:97px 144px;animation:nt-tails-flutter .9s ease-in-out infinite alternate}
 .nt-fig.nt-motion-explain .nt-body{animation:nt-breathe 1.8s ease-in-out infinite alternate}
 .nt-fig.nt-motion-explain .nt-headbob{transform-origin:200px 300px;animation:nt-explain-nod 1.6s ease-in-out infinite alternate}
 .nt-fig.nt-motion-explain .nt-arm{transform-origin:300px 400px;animation:nt-explain-point 1.45s ease-in-out infinite alternate}
@@ -82,7 +82,7 @@ export const CSS = `
 @keyframes nt-encourage-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 @keyframes nt-sweat-bob{from{transform:translateY(0) scale(1)}to{transform:translateY(5px) scale(.94)}}
 @keyframes nt-game-bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-@keyframes nt-fist-pump{from{transform:rotate(-142deg)}to{transform:rotate(-126deg)}}
+@keyframes nt-fist-pump{from{transform:rotate(-155deg)}to{transform:rotate(-144deg)}}
 @keyframes nt-game-nod{from{transform:rotate(-1.5deg)}to{transform:rotate(2.5deg)}}
 @keyframes nt-tails-flutter{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
 @keyframes nt-explain-nod{0%{transform:rotate(-2.5deg)}50%{transform:rotate(2.8deg) translateY(2px)}100%{transform:rotate(-1.8deg)}}

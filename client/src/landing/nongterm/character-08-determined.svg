@@ -22,50 +22,50 @@
             <path d="M139 512 h20 M141 520 h16 M137 528 h24" stroke="#fff" stroke-width="4" stroke-linecap="round" />
           </g>
           <circle cx="150" cy="552" r="22" fill="#ffd9c0" stroke="#e8b294" stroke-width="3" />
-          <!-- determined fist-pump arm -->
-          <g id="n-arm" transform="rotate(-136 300 400)">
+          <!-- determined raised fist-pump arm (kept cleanly inside viewBox 0..400) -->
+          <g id="n-arm" transform="rotate(-152 300 400)">
             <path d="M284 392 C282 440 284 488 286 522 L316 522 C318 488 320 440 316 392 Z" fill="#fafaff" stroke="#cfcae6" stroke-width="4" stroke-linejoin="round" />
             <circle cx="301" cy="542" r="23" fill="#ffd9c0" stroke="#e8b294" stroke-width="3" />
             <rect id="n-finger" x="295" y="552" width="13" height="34" rx="6.5" fill="#ffd9c0" stroke="#e8b294" stroke-width="3" opacity="0" />
           </g>
           <!-- head -->
-          <g id="n-head" transform="rotate(3 200 330)">
+          <g id="n-head" transform="rotate(2 200 330)">
             <g id="n-headbob">
-              <!-- fluttering sweatband tails on the left side -->
+              <!-- chunky fluttering sweatband tails tied on the left -->
               <g id="n-tails">
-                <path d="M100 158 Q74 146 58 130 L68 120 Q84 136 104 150 Z" fill="#fafaff" stroke="#cfcae6" stroke-width="3" stroke-linejoin="round" />
-                <path d="M100 162 Q74 170 60 186 L72 193 Q85 178 104 168 Z" fill="#fafaff" stroke="#cfcae6" stroke-width="3" stroke-linejoin="round" />
+                <path d="M98 130 Q68 116 48 96 L62 84 Q80 103 104 121 Z" fill="#fafaff" stroke="#cfcae6" stroke-width="3.5" stroke-linejoin="round" />
+                <path d="M98 138 Q68 148 50 170 L66 180 Q82 160 104 147 Z" fill="#fafaff" stroke="#cfcae6" stroke-width="3.5" stroke-linejoin="round" />
               </g>
+              <!-- bob hair back mass -->
               <path d="M88 232 C76 122 140 72 200 72 C260 72 324 122 312 232 L320 304 C302 322 270 316 262 302 L262 244 L138 244 L138 302 C130 316 98 322 80 304 Z" fill="#2b1b3d" />
+              <!-- face -->
               <ellipse cx="200" cy="206" rx="98" ry="104" fill="#ffd9c0" />
-              <ellipse cx="143" cy="246" rx="17" ry="9" fill="#ff8fa6" opacity="0.62" />
-              <ellipse cx="257" cy="246" rx="17" ry="9" fill="#ff8fa6" opacity="0.62" />
+              <ellipse cx="143" cy="248" rx="17" ry="9" fill="#ff8fa6" opacity="0.62" />
+              <ellipse cx="257" cy="248" rx="17" ry="9" fill="#ff8fa6" opacity="0.62" />
               <g id="n-eyeL"><g id="n-eyeLb">
-                <ellipse cx="163" cy="212" rx="13" ry="17" fill="#2b1b3d" />
-                <circle cx="167" cy="205" r="5" fill="#fff" /><circle cx="159" cy="219" r="2.5" fill="#fff" />
+                <ellipse cx="163" cy="216" rx="13" ry="17" fill="#2b1b3d" />
+                <circle cx="167" cy="209" r="5" fill="#fff" /><circle cx="159" cy="223" r="2.5" fill="#fff" />
               </g></g>
               <g id="n-eyeR"><g id="n-eyeRb">
-                <ellipse cx="237" cy="212" rx="13" ry="17" fill="#2b1b3d" />
-                <circle cx="241" cy="205" r="5" fill="#fff" /><circle cx="233" cy="219" r="2.5" fill="#fff" />
+                <ellipse cx="237" cy="216" rx="13" ry="17" fill="#2b1b3d" />
+                <circle cx="241" cy="209" r="5" fill="#fff" /><circle cx="233" cy="223" r="2.5" fill="#fff" />
               </g></g>
-              <!-- determined eyebrows angled gently inward -->
-              <path id="n-browL" transform="translate(0 3) rotate(12 163 180)" d="M146 183 Q163 175 179 181" fill="none" stroke="#2b1b3d" stroke-width="6.5" stroke-linecap="round" />
-              <path id="n-browR" transform="translate(0 3) rotate(-12 237 180)" d="M221 181 Q237 175 254 183" fill="none" stroke="#2b1b3d" stroke-width="6.5" stroke-linecap="round" />
-              <path d="M197 233 Q201 238 205 233" fill="none" stroke="#e0a283" stroke-width="3" stroke-linecap="round" />
+              <!-- determined eyebrows -->
+              <path id="n-browL" transform="translate(0 7) rotate(13 163 180)" d="M146 183 Q163 175 179 181" fill="none" stroke="#2b1b3d" stroke-width="6.5" stroke-linecap="round" />
+              <path id="n-browR" transform="translate(0 7) rotate(-13 237 180)" d="M221 181 Q237 175 254 183" fill="none" stroke="#2b1b3d" stroke-width="6.5" stroke-linecap="round" />
+              <path d="M197 236 Q201 241 205 236" fill="none" stroke="#e0a283" stroke-width="3" stroke-linecap="round" />
               <!-- resolute confident smile -->
-              <path id="n-smile" d="M184 260 Q200 270 216 257" fill="none" stroke="#7a2038" stroke-width="5.5" stroke-linecap="round" />
-              <path id="n-mouth" d="M186 257 Q200 255 214 257 Q210 270 200 270 Q190 270 186 257 Z" fill="#6b1730" stroke="#4a0f22" stroke-width="3" stroke-linejoin="round" opacity="0" />
-              <ellipse id="n-tongue" cx="200" cy="266" rx="8" ry="4" fill="#ff7a90" opacity="0" />
-              <!-- bangs -->
-              <path d="M100 176 C100 112 146 84 200 84 C254 84 300 112 300 176 C286 162 270 151 258 141 C252 158 240 166 228 169 C226 151 220 141 212 133 C200 153 180 163 160 166 C165 153 166 146 165 139 C150 153 130 166 100 176 Z" fill="#2b1b3d" />
-              <!-- study sweatband wrapped cleanly across forehead -->
-              <path d="M98 153 Q200 137 302 153 L300 171 Q200 155 100 171 Z" fill="#fafaff" stroke="#cfcae6" stroke-width="3" stroke-linejoin="round" />
-              <path d="M100 159.5 Q200 143.5 300 159.5 L299 165.5 Q200 149.5 101 165.5 Z" fill="#7c5cff" />
-              <!-- little gold emblem at center of sweatband + side knot -->
-              <path d="M200 145 L202.8 151.2 L209.5 152.2 L204.2 156.5 L205.5 163 L200 159.6 L194.5 163 L195.8 156.5 L190.5 152.2 L197.2 151.2 Z" fill="#ffc940" />
-              <circle cx="101" cy="161" r="8.5" fill="#fafaff" stroke="#cfcae6" stroke-width="3" />
+              <path id="n-smile" d="M184 262 Q200 272 216 259" fill="none" stroke="#7a2038" stroke-width="5.5" stroke-linecap="round" />
+              <path id="n-mouth" d="M186 259 Q200 257 214 259 Q210 272 200 272 Q190 272 186 259 Z" fill="#6b1730" stroke="#4a0f22" stroke-width="3" stroke-linejoin="round" opacity="0" />
+              <ellipse id="n-tongue" cx="200" cy="268" rx="8" ry="4" fill="#ff7a90" opacity="0" />
+              <!-- official kit crown & iconic spiky bangs (100% preserved below the sweatband!) -->
+              <path transform="translate(0 8)" d="M100 176 C100 112 146 84 200 84 C254 84 300 112 300 176 C286 162 270 151 258 141 C252 158 240 166 228 169 C226 151 220 141 212 133 C200 153 180 163 160 166 C165 153 166 146 165 139 C150 153 130 166 100 176 Z" fill="#2b1b3d" />
+              <!-- chunky athletic study sweatband sitting cleanly above the spiky bangs -->
+              <path d="M95 122 Q200 100 305 122 L302 150 Q200 128 98 150 Z" fill="#fafaff" stroke="#cfcae6" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M96.5 131 Q200 109 303.5 131 L302.5 142 Q200 120 97.5 142 Z" fill="#ff5a79" />
+              <circle cx="97" cy="135" r="11" fill="#fafaff" stroke="#cfcae6" stroke-width="3.5" />
               <!-- gold hair clip always on the right side (kit rule 1) -->
-              <rect x="246" y="112" width="34" height="12" rx="6" fill="#ffc940" transform="rotate(-24 263 118)" />
+              <rect x="242" y="92" width="34" height="12" rx="6" fill="#ffc940" transform="rotate(-24 259 98)" />
               <path id="n-sweat" d="M318 118 C318 118 305 140 305 149 C305 156 311 162 318 162 C325 162 331 156 331 149 C331 140 318 118 318 118 Z" fill="#9bdcff" stroke="#3a8fd0" stroke-width="3" opacity="0" />
             </g>
           </g>
