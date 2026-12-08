@@ -191,4 +191,19 @@ describe("generated quiz routes keep the answer on the server until submission",
     expect(db.prepare("SELECT count(*) AS n FROM questions").get()).toEqual(before);
     expect(response.body).not.toHaveProperty("questions");
   });
+  it.each([
+    { path: "/quiz/generate", body: () => ({ source: "note", note_id: noteId, type: "mcq" }) },
+    { path: "/quiz/generate", body: () => ({ source: "course", course_code: "ACC1101", type: "mcq" }) },
+    { path: "/quiz/generate-from-material", body: () => ({ course_code: "ACC1101", type: "mcq" }) },
+  ])("enforces mcq-only format on $path", async ({ path, body }) => {
+    model.questions = [{ topic: "Geo", question: "What is the capital?", type: "short", choices: [], model_answer: "Bangkok", source_page: 1 }];
+    const rejected = await post(path, body());
+    expect(rejected.status).toBe(502);
+
+    model.questions = [{ ...question, explanation: "Because Bangkok is the capital.", source_page: 1 }];
+    const accepted = await post(path, body());
+    expect(accepted.status).toBe(201);
+    expect(accepted.body.questions).toHaveLength(1);
+    expect(accepted.body.questions[0].type).toBe("mcq");
+  });
 });

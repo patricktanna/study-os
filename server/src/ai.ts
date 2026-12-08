@@ -491,23 +491,62 @@ export const QuestionsSchema = z.object({
 });
 export type GeneratedQuestion = z.infer<typeof GeneratedQuestionSchema>;
 
+export type QuizFormat = "mixed" | "mcq" | "short";
+
+export function parseQuizFormat(raw: unknown): QuizFormat {
+  return raw === "mcq" || raw === "short" ? raw : "mixed";
+}
+
+export function quizFormatInstruction(format: QuizFormat): string {
+  if (format === "mcq") return 'ทุกข้อต้องเป็นปรนัย 4 ตัวเลือก (type "mcq") เท่านั้น ห้ามออกข้ออัตนัย';
+  if (format === "short") return 'ทุกข้อต้องเป็นอัตนัยสั้น (type "short") เท่านั้น ห้ามออกข้อปรนัย';
+  return 'ผสมแบบอัตนัยสั้น (type "short") และปรนัย 4 ตัวเลือก (type "mcq")';
+}
+
+export function questionsSchemaForFormat<T extends z.ZodType<GeneratedQuestion>>(
+  format: QuizFormat,
+  itemSchema: T = GeneratedQuestionSchema as unknown as T,
+) {
+  return z.object({
+    questions: z.array(itemSchema).min(1),
+  }).superRefine((data, ctx) => {
+    if (format === "mixed") return;
+    data.questions.forEach((q, idx) => {
+      if (q.type !== format) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["questions", idx, "type"],
+          message: `All questions must have type "${format}"`,
+        });
+      }
+    });
+  });
+}
+
 export function parseQuestions(raw: string) {
   return QuestionsSchema.parse(extractJson(raw));
 }
 
-export function generateQuestions(call: ModelCall) {
-  return generateValidated(call, QuestionsSchema);
+export function generateQuestions(call: ModelCall, format: QuizFormat = "mixed") {
+  return generateValidated(call, questionsSchemaForFormat(format));
 }
 
-export function quizModelCall(who: AiUser, input: { sourceText: string; count: number }): ModelCall {
+export function quizModelCall(
+  who: AiUser,
+  input: { sourceText: string; count: number; type?: QuizFormat },
+): ModelCall {
+  const format = parseQuizFormat(input.type);
+  const exampleRows = [
+    ...(format !== "mcq" ? ['  {"topic":"หัวข้อ","question":"คำถาม","type":"short","choices":[],"model_answer":"คำตอบที่ถูก"}'] : []),
+    ...(format !== "short" ? ['  {"topic":"หัวข้อ","question":"คำถาม","type":"mcq","choices":["ตัวเลือก1","ตัวเลือก2","ตัวเลือก3","ตัวเลือก4"],"model_answer":"ข้อความตัวเลือกที่ถูก (ต้องตรงกับใน choices ข้อใดข้อหนึ่ง)","explanation":"เหตุผลสั้น ๆ ที่อ้างอิงเนื้อหาค่ะ"}'] : []),
+  ].join(",\n");
   const instruction = `สร้างชุดคำถามทบทวน ${input.count} ข้อ จากเนื้อหาด้านล่าง
-ผสมแบบอัตนัยสั้น (type "short") และปรนัย 4 ตัวเลือก (type "mcq")
+${quizFormatInstruction(format)}
 ตัวเลือกปรนัยต้องไม่ซ้ำกัน ไม่ใส่อักษรหรือเลขกำกับตัวเลือก และห้ามอ้างตำแหน่งตัวเลือก เช่น "ข้อ ก" หรือ "ทั้งหมดข้างต้น" เพราะระบบจะสลับลำดับตัวเลือก
 เพิ่ม explanation ภาษาไทยสั้น ๆ 1 ประโยค อธิบายเหตุผลที่คำตอบถูกจากเนื้อหาที่ให้ ใช้น้ำเสียงสุภาพลงท้ายค่ะเมื่อตอบนักศึกษา ระบบจะแสดงหลังตอบแล้วเท่านั้น
 ตอบกลับเป็น JSON เท่านั้น:
 { "questions": [
-  {"topic":"หัวข้อ","question":"คำถาม","type":"short","choices":[],"model_answer":"คำตอบที่ถูก"},
-  {"topic":"หัวข้อ","question":"คำถาม","type":"mcq","choices":["ตัวเลือก1","ตัวเลือก2","ตัวเลือก3","ตัวเลือก4"],"model_answer":"ข้อความตัวเลือกที่ถูก (ต้องตรงกับใน choices ข้อใดข้อหนึ่ง)","explanation":"เหตุผลสั้น ๆ ที่อ้างอิงเนื้อหาค่ะ"}
+${exampleRows}
 ]}
 ใช้เฉพาะเนื้อหาที่ให้ ถ้าออกนอกเนื้อหาให้ใส่ [นอกโน้ต — ตรวจกับตำราก่อน]`;
   return async (extra?: string) => {

@@ -6,6 +6,9 @@ import {
   parseGrade,
   generateQuestions,
   gradeAnswer,
+  parseQuizFormat,
+  quizFormatInstruction,
+  questionsSchemaForFormat,
   AiError,
   type ModelCall,
 } from "../src/ai.js";
@@ -43,6 +46,26 @@ describe("Phase 4 — generate/grade retry", () => {
     const call: ModelCall = async () => ({ text: QUESTIONS_JSON, usage });
     const out = await generateQuestions(call);
     expect(out.questions).toHaveLength(2);
+  });
+
+  it("enforces requested quiz format (mcq / short) in generateQuestions", async () => {
+    const mixedCall: ModelCall = async () => ({ text: QUESTIONS_JSON, usage });
+    await expect(generateQuestions(mixedCall, "mcq")).rejects.toBeInstanceOf(AiError);
+    await expect(generateQuestions(mixedCall, "short")).rejects.toBeInstanceOf(AiError);
+
+    const mcqOnlyCall: ModelCall = async () => ({
+      text: JSON.stringify({ questions: [JSON.parse(QUESTIONS_JSON).questions[1]] }),
+      usage,
+    });
+    const out = await generateQuestions(mcqOnlyCall, "mcq");
+    expect(out.questions).toHaveLength(1);
+    expect(out.questions[0].type).toBe("mcq");
+
+    expect(parseQuizFormat("mcq")).toBe("mcq");
+    expect(parseQuizFormat("short")).toBe("short");
+    expect(parseQuizFormat("unknown")).toBe("mixed");
+    expect(quizFormatInstruction("mcq")).toContain('type "mcq"');
+    expect(() => questionsSchemaForFormat("mcq").parse(JSON.parse(QUESTIONS_JSON))).toThrow();
   });
 
   it("throws AiError when grading never returns valid JSON", async () => {

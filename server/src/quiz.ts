@@ -18,6 +18,9 @@ import {
   generateQuestions,
   GeneratedQuestionSchema,
   generateValidated,
+  parseQuizFormat,
+  questionsSchemaForFormat,
+  quizFormatInstruction,
   quizModelCall,
   gradeAnswer,
   gradeModelCall,
@@ -96,6 +99,7 @@ export function createQuizRouter(db: DB): Router {
       assertAiAllowed(db, userId); // her consent, before any of her text is gathered
 
       const source = req.body.source as "note" | "course";
+      const questionType = parseQuizFormat(req.body.type);
       let sourceText: string | null = null;
       let noteId: number | null = null;
       let courseCode: string | null = null;
@@ -123,7 +127,8 @@ export function createQuizRouter(db: DB): Router {
       }
 
       const generated = await generateQuestions(
-        quizModelCall({ db, userId }, { sourceText, count: QUESTION_COUNT }),
+        quizModelCall({ db, userId }, { sourceText, count: QUESTION_COUNT, type: questionType }),
+        questionType,
       );
 
       const insert = db.prepare(
@@ -167,7 +172,7 @@ export function createQuizRouter(db: DB): Router {
       const courseCode = req.body.course_code as string;
       const chapterId = req.body.chapter_id ? Number(req.body.chapter_id) : null;
       const difficulty = req.body.difficulty ? Number(req.body.difficulty) : null; // 1-3
-      const questionType = (req.body.type as string) || "mixed"; // mcq, short, mixed
+      const questionType = parseQuizFormat(req.body.type);
       const count = Math.min(Number(req.body.count) || 10, 30);
 
       if (!courseCode) return res.status(400).json({ error: "ต้องระบุรหัสวิชา" });
@@ -207,15 +212,16 @@ export function createQuizRouter(db: DB): Router {
         noteId = cs.noteId; // made from her one note: it goes with that note
       }
 
-      const typeInstruction = questionType === "mcq"
-        ? "ทุกข้อเป็นปรนัย 4 ตัวเลือก (type \"mcq\")"
-        : questionType === "short"
-        ? "ทุกข้อเป็นอัตนัยสั้น (type \"short\")"
-        : "ผสมแบบอัตนัยสั้น (type \"short\") และปรนัย 4 ตัวเลือก (type \"mcq\")";
+      const typeInstruction = quizFormatInstruction(questionType);
 
       const diffInstruction = difficulty
         ? `ระดับความยาก: ${difficulty === 1 ? "ง่าย (จำ/เข้าใจ)" : difficulty === 2 ? "ปานกลาง (ประยุกต์)" : "ยาก (วิเคราะห์/สังเคราะห์)"}`
         : "";
+
+      const exampleRows = [
+        ...(questionType !== "mcq" ? [`  {"topic":"หัวข้อ","question":"คำถาม","type":"short","choices":[],"model_answer":"คำตอบ","difficulty":${difficulty || 2},"explanation":"คำอธิบาย","source_page":null}`] : []),
+        ...(questionType !== "short" ? [`  {"topic":"หัวข้อ","question":"คำถาม","type":"mcq","choices":["ตัวเลือก1","ตัวเลือก2","ตัวเลือก3","ตัวเลือก4"],"model_answer":"ตัวเลือก1","difficulty":${difficulty || 2},"explanation":"คำอธิบาย","source_page":null}`] : []),
+      ].join(",\n");
 
       const instruction = `สร้างชุดคำถามทบทวน ${count} ข้อ จากเนื้อหาด้านล่าง
 ${typeInstruction}
@@ -224,16 +230,17 @@ ${diffInstruction}
 ทุกข้อต้องมี source_page ระบุหน้าที่เนื้อหาอ้างอิงอยู่ (ถ้ารู้) และ explanation ภาษาไทยสั้น ๆ 1 ประโยคที่อธิบายว่าทำไมคำตอบถึงถูกจากเนื้อหา ใช้น้ำเสียงสุภาพลงท้ายค่ะเมื่อตอบนักศึกษา
 ตอบกลับเป็น JSON เท่านั้น:
 { "questions": [
-  {"topic":"หัวข้อ","question":"คำถาม","type":"short","choices":[],"model_answer":"คำตอบ","difficulty":${difficulty || 2},"explanation":"คำอธิบาย","source_page":null}
+${exampleRows}
 ]}
 ใช้เฉพาะเนื้อหาที่ให้ ถ้าออกนอกเนื้อหาให้ใส่ [นอกโน้ต — ตรวจกับตำราก่อน]`;
 
-      const EnhancedQuestionsSchema = z.object({
-        questions: z.array(GeneratedQuestionSchema.safeExtend({
+      const EnhancedQuestionsSchema = questionsSchemaForFormat(
+        questionType,
+        GeneratedQuestionSchema.safeExtend({
           difficulty: z.number().int().min(1).max(3).default(2),
           source_page: z.number().nullable().default(null),
-        })).min(1),
-      });
+        }),
+      );
 
       const call: import("./ai.js").ModelCall = (extra?: string) =>
         aiText({ db, userId }, "quiz_gen_material",

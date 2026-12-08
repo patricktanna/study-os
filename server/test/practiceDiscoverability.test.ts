@@ -11,6 +11,8 @@ describe("practice screens discoverability (Mock & Review)", () => {
       "mock.goToQuiz",
       "review.infoAria",
       "review.infoBody",
+      "quiz.infoAria",
+      "quiz.infoBody",
     ]) {
       const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
       expect(matches, key).toHaveLength(2);
@@ -29,5 +31,10 @@ describe("practice screens discoverability (Mock & Review)", () => {
     expect(reviewSrc).toContain('t("review.infoBody")');
     expect(reviewSrc).toContain('navigateTo("quiz")');
     expect(reviewSrc).toContain('t("mock.goToQuiz")');
+
+    const quizSrc = read("client/src/screens/Quiz.tsx");
+    expect(quizSrc).toContain('<InfoTip label={t("quiz.infoAria")}>{t("quiz.infoBody")}</InfoTip>');
+    expect(quizSrc).toContain('mode !== "material" && formatSelect');
+    expect(quizSrc).toContain("type: qType");
   });
 });

@@ -10,7 +10,7 @@ import {
   type Course,
   type Chapter,
 } from "../api.ts";
-import { Card, ConfirmDialog, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ConfirmDialog, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { draftOwner } from "../noteDraft.ts";
 import { setUnsaved } from "../unsaved.ts";
 import Icon from "../components/Icon.tsx";
@@ -192,8 +192,8 @@ function Setup({
       } else {
         const body =
           mode === "note"
-            ? { source: "note", note_id: Number(noteId) }
-            : { source: "course", course_code: courseCode };
+            ? { source: "note", note_id: Number(noteId), type: qType }
+            : { source: "course", course_code: courseCode, type: qType };
         if (mode === "note" && !noteId) { onError(); return; }
         if (mode === "course" && !courseCode) { onError(); return; }
         const r = await ai.runAi(() => postJSON<{ questions: QuizQuestion[] }>("/api/quiz/generate", body));
@@ -219,10 +219,24 @@ function Setup({
     color: "var(--text-primary)",
   };
 
+  const formatSelect = (
+    <div>
+      <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("quiz.format")}</label>
+      <select aria-label={t("quiz.format")} value={qType} onChange={(e) => setQType(e.target.value)} className="w-full rounded-lg border px-2 py-1 text-sm min-h-11" style={selectStyle}>
+        <option value="mixed">{t("quiz.format.mixed")}</option>
+        <option value="mcq">{t("quiz.format.mcq")}</option>
+        <option value="short">{t("quiz.format.short")}</option>
+      </select>
+    </div>
+  );
+
   return (
     <Card>
       <div className="space-y-3">
-        <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("quiz.pickSource")}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("quiz.pickSource")}</h2>
+          <InfoTip label={t("quiz.infoAria")}>{t("quiz.infoBody")}</InfoTip>
+        </div>
 
         <div className="flex gap-2">
           {modes.map((m) => (
@@ -272,6 +286,8 @@ function Setup({
           </select>
         )}
 
+        {mode !== "material" && formatSelect}
+
         {mode === "material" && (
           <div className="space-y-2">
             <select aria-label={t("field.course")}
@@ -308,14 +324,7 @@ function Setup({
                   <option value="3">{t("quiz.diff.3")}</option>
                 </select>
               </div>
-              <div>
-                <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("quiz.format")}</label>
-                <select aria-label={t("quiz.format")} value={qType} onChange={(e) => setQType(e.target.value)} className="w-full rounded-lg border px-2 py-1 text-sm min-h-11" style={selectStyle}>
-                  <option value="mixed">{t("quiz.format.mixed")}</option>
-                  <option value="mcq">{t("quiz.format.mcq")}</option>
-                  <option value="short">{t("quiz.format.short")}</option>
-                </select>
-              </div>
+              {formatSelect}
               <div>
                 <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("quiz.count")}</label>
                 <select aria-label={t("quiz.count")} value={count} onChange={(e) => setCount(e.target.value)} className="w-full rounded-lg border px-2 py-1 text-sm min-h-11" style={selectStyle}>
