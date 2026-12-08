@@ -505,7 +505,12 @@ export default function Trail() {
 
       {/* Where she stands */}
       <Card>
-        <h2 className="font-semibold mb-2" style={{ color: "var(--text-primary)" }}>{t("trail.progressTitle")}</h2>
+        <div className="flex items-center gap-1.5 mb-2">
+          <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("trail.progressTitle")}</h2>
+          <InfoTip label={t("trail.progressInfoAria")} align="left">
+            {t("trail.progressInfoBody", { total: trail.credits.total })}
+          </InfoTip>
+        </div>
         <div className="flex h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--bg-surface-hover)" }} aria-hidden="true">
           <span style={{ width: pct(trail.credits.done), backgroundColor: "var(--success)" }} />
           <span style={{ width: pct(trail.credits.thisTerm), backgroundColor: "var(--accent)" }} />

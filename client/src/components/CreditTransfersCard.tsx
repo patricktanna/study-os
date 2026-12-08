@@ -113,8 +113,8 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
                 align="left"
               >
                 {lang === "th"
-                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิเดิม และกรณีย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา"
-                  : "Supports external/prior-degree transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions."}
+                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิ ปวส. (เทียบโอนตรง) และย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา (อย่ากรอกซ้ำทั้งข้อ 1 ข้อ 2 และวิชาที่ผ่านแล้ว)"
+                  : "Supports external/diploma direct transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions (avoid duplicating the same credits across sections 1, 2, and passed courses)."}
               </InfoTip>
             </div>
             <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
