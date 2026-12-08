@@ -372,13 +372,100 @@ export default function Trail() {
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const setupSection = (
+    <div id="trail-setup-panel" className="space-y-4 scroll-mt-20">
+      <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
+      {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
+      {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
+
+      {/* The goal (+ term-by-term limits + credit transfers & exemptions) */}
+      <Card>
+        <div className="grid gap-4 md:grid-cols-3 md:items-end">
+          <label className="flex flex-col justify-end min-w-0">
+            <span className="flex items-center h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <span className="truncate">{t("trail.goal")}</span>
+            </span>
+            <select
+              value={goal.target}
+              disabled={busy}
+              onChange={(e) => setGoal({ target: e.target.value })}
+              className="w-full h-11 rounded-xl border pl-3.5 text-sm"
+              style={fieldStyle}
+            >
+              {data.targets.map((id) => <option key={id} value={id}>{termName(id)}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col justify-end min-w-0">
+            <span className="flex items-center h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <span className="truncate">{t("trail.maxPerTerm")}</span>
+            </span>
+            <select
+              value={goal.maxPerTerm}
+              disabled={busy}
+              onChange={(e) => setGoal({ maxPerTerm: Number(e.target.value) })}
+              className="w-full h-11 rounded-xl border pl-3.5 text-sm"
+              style={fieldStyle}
+            >
+              {maxChoices.map((n) => (
+                <option key={n} value={n}>{n === data.limits.regular ? t("trail.maxLimit", { n }) : t("trail.credits", { n })}</option>
+              ))}
+            </select>
+          </label>
+          <div className="flex flex-col justify-end min-w-0">
+            <div className="flex items-center justify-between gap-1.5 h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <span className="inline-flex items-center gap-1 min-w-0">
+                <Icon name="sun" size={14} style={{ color: "var(--accent-2, var(--accent-text))", flexShrink: 0 }} />
+                <span className="truncate">{t("trail.summers")}</span>
+              </span>
+              <InfoTip label={t("trail.summersInfoAria")}>
+                {t("trail.summersInfoBody", { regular: data.limits.summer, grad: data.limits.graduatingSummer ?? 18 })}
+              </InfoTip>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={goal.summers}
+              aria-label={t("trail.summers")}
+              disabled={busy}
+              onClick={() => setGoal({ summers: !goal.summers })}
+              className="w-full h-11 rounded-xl border px-3.5 flex items-center justify-between gap-2 text-sm disabled:opacity-50"
+              style={goal.summers ? { borderColor: "var(--accent-text)", backgroundColor: "var(--accent-light)", color: "var(--text-primary)" } : fieldStyle}
+            >
+              <span className="truncate">{t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
+              <span className="relative inline-block w-11 h-6 shrink-0 rounded-full transition-colors" style={{ backgroundColor: goal.summers ? "var(--accent)" : "color-mix(in srgb, var(--text-tertiary) 38%, transparent)" }}>
+                <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all" style={{ left: goal.summers ? 22 : 2 }} />
+              </span>
+            </button>
+          </div>
+        </div>
+        {/* Said while the plan is worked out again, and if the change could not be saved. */}
+        <p className="text-sm mt-2 min-h-5" aria-live="polite" style={{ color: goalFailed ? "var(--danger)" : "var(--text-tertiary)" }}>
+          {saving ? t("trail.replanning") : goalFailed ? t("trail.goalFailed") : data.goal.isDefault ? t("trail.startingGoal") : ""}
+        </p>
+        <div className="border-t pt-3 mt-2" style={{ borderColor: "var(--border-light)" }}>
+          <button disabled={busy} onClick={() => setLoadEditor("")} aria-haspopup="dialog" className="min-h-11 px-3 rounded-xl border text-sm font-medium disabled:opacity-50" style={fieldStyle}>{t("trail.termLoadTitle")}</button>
+          <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>{t(customizedTerms.length ? "trail.termLoadSummary" : "trail.termLoadStart", { n: customizedTerms.length })}</p>
+          {customizedTerms.length > 0 && <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>{customizedTerms.map(term => <li key={term}><button disabled={busy} onClick={() => setLoadEditor(term)} className="min-h-11 underline disabled:opacity-50">{termName(term)} · {t(termLimits[term] === 0 ? "trail.termLoadSkip" : "trail.credits", { n: termLimits[term] })}</button></li>)}</ul>}
+          {loadsSaved && <p role="status" className="text-sm mt-2" style={{ color: "var(--success)" }}>{t("trail.termLoadSaved")}</p>}
+        </div>
+        <CreditTransfersCard embedded onChanged={() => { setHistoryRevision(n => n + 1); load(); }} disabled={busy} />
+      </Card>
+    </div>
+  );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
         <button
           type="button"
-          onClick={() => setSetupOpen(!showSetup)}
+          onClick={() => {
+            const next = !showSetup;
+            setSetupOpen(next);
+            if (next && isSetupComplete) {
+              requestAnimationFrame(() => document.getElementById("trail-setup-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+            }
+          }}
           aria-expanded={showSetup}
           className="inline-flex items-center gap-1.5 rounded-xl border px-3 min-h-10 text-xs font-semibold transition-colors"
           style={{
@@ -394,7 +481,7 @@ export default function Trail() {
       </div>
 
       {/* Compact 1-line summary bar once setup is done so the Mountain Hero takes center stage */}
-      {!showSetup && (
+      {isSetupComplete && !showSetup && (
         <div
           className="rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
           style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}
@@ -431,87 +518,8 @@ export default function Trail() {
         </div>
       )}
 
-      {/* Setup & Goal controls: shown automatically during first setup, or on demand via Edit */}
-      {showSetup && (
-        <div className="space-y-4">
-          <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
-          <CreditTransfersCard onChanged={() => { setHistoryRevision(n => n + 1); load(); }} disabled={busy} />
-          {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
-          {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
-
-          {/* The goal */}
-          <Card>
-            <div className="grid gap-4 md:grid-cols-3 md:items-end">
-              <label className="flex flex-col justify-end min-w-0">
-                <span className="flex items-center h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
-                  <span className="truncate">{t("trail.goal")}</span>
-                </span>
-                <select
-                  value={goal.target}
-                  disabled={busy}
-                  onChange={(e) => setGoal({ target: e.target.value })}
-                  className="w-full h-11 rounded-xl border pl-3.5 text-sm"
-                  style={fieldStyle}
-                >
-                  {data.targets.map((id) => <option key={id} value={id}>{termName(id)}</option>)}
-                </select>
-              </label>
-              <label className="flex flex-col justify-end min-w-0">
-                <span className="flex items-center h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
-                  <span className="truncate">{t("trail.maxPerTerm")}</span>
-                </span>
-                <select
-                  value={goal.maxPerTerm}
-                  disabled={busy}
-                  onChange={(e) => setGoal({ maxPerTerm: Number(e.target.value) })}
-                  className="w-full h-11 rounded-xl border pl-3.5 text-sm"
-                  style={fieldStyle}
-                >
-                  {maxChoices.map((n) => (
-                    <option key={n} value={n}>{n === data.limits.regular ? t("trail.maxLimit", { n }) : t("trail.credits", { n })}</option>
-                  ))}
-                </select>
-              </label>
-              <div className="flex flex-col justify-end min-w-0">
-                <div className="flex items-center justify-between gap-1.5 h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
-                  <span className="inline-flex items-center gap-1 min-w-0">
-                    <Icon name="sun" size={14} style={{ color: "var(--accent-2, var(--accent-text))", flexShrink: 0 }} />
-                    <span className="truncate">{t("trail.summers")}</span>
-                  </span>
-                  <InfoTip label={t("trail.summersInfoAria")}>
-                    {t("trail.summersInfoBody", { regular: data.limits.summer, grad: data.limits.graduatingSummer ?? 18 })}
-                  </InfoTip>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={goal.summers}
-                  aria-label={t("trail.summers")}
-                  disabled={busy}
-                  onClick={() => setGoal({ summers: !goal.summers })}
-                  className="w-full h-11 rounded-xl border px-3.5 flex items-center justify-between gap-2 text-sm disabled:opacity-50"
-                  style={goal.summers ? { borderColor: "var(--accent-text)", backgroundColor: "var(--accent-light)", color: "var(--text-primary)" } : fieldStyle}
-                >
-                  <span className="truncate">{t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
-                  <span className="relative inline-block w-11 h-6 shrink-0 rounded-full transition-colors" style={{ backgroundColor: goal.summers ? "var(--accent)" : "color-mix(in srgb, var(--text-tertiary) 38%, transparent)" }}>
-                    <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all" style={{ left: goal.summers ? 22 : 2 }} />
-                  </span>
-                </button>
-              </div>
-            </div>
-            {/* Said while the plan is worked out again, and if the change could not be saved. */}
-            <p className="text-sm mt-2 min-h-5" aria-live="polite" style={{ color: goalFailed ? "var(--danger)" : "var(--text-tertiary)" }}>
-              {saving ? t("trail.replanning") : goalFailed ? t("trail.goalFailed") : data.goal.isDefault ? t("trail.startingGoal") : ""}
-            </p>
-            <div className="border-t pt-3 mt-2" style={{ borderColor: "var(--border-light)" }}>
-              <button disabled={busy} onClick={() => setLoadEditor("")} aria-haspopup="dialog" className="min-h-11 px-3 rounded-xl border text-sm font-medium disabled:opacity-50" style={fieldStyle}>{t("trail.termLoadTitle")}</button>
-              <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>{t(customizedTerms.length ? "trail.termLoadSummary" : "trail.termLoadStart", { n: customizedTerms.length })}</p>
-              {customizedTerms.length > 0 && <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>{customizedTerms.map(term => <li key={term}><button disabled={busy} onClick={() => setLoadEditor(term)} className="min-h-11 underline disabled:opacity-50">{termName(term)} · {t(termLimits[term] === 0 ? "trail.termLoadSkip" : "trail.credits", { n: termLimits[term] })}</button></li>)}</ul>}
-              {loadsSaved && <p role="status" className="text-sm mt-2" style={{ color: "var(--success)" }}>{t("trail.termLoadSaved")}</p>}
-            </div>
-          </Card>
-        </div>
-      )}
+      {/* First-time setup stays above the hero; once set up, setup opens below Journey so far */}
+      {!isSetupComplete && showSetup && setupSection}
 
       {/* The plan counts this term's courses as done: ask for them if they are not chosen. */}
       <ChooseCoursesCard onChanged={() => load()} onTrail />
@@ -571,6 +579,9 @@ export default function Trail() {
           </>}
         </div>
       </TrailHero>
+
+      {/* Once setup is complete, expanded setup + Goal + Credit transfers live cleanly right under Journey so far */}
+      {isSetupComplete && showSetup && setupSection}
 
       {!!trail.conditional?.length && <div className="rounded-xl px-4 py-3 text-sm" style={{ backgroundColor: "var(--warning-bg, var(--bg-surface))", color: "var(--text-secondary)" }}>
         <p className="font-medium">{lang === "th" ? "แผนนี้ยังขึ้นอยู่กับเงื่อนไขต่อไปนี้" : "This plan depends on these conditions"}</p>

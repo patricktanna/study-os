@@ -11,7 +11,7 @@ const CATEGORIES: CreditExemptionRecord["category"][] = [
 const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
 
 /** Dedicated credit-transfer and category-level exemption panel (การเทียบโอนและยกเว้นหมวดวิชา). */
-export default function CreditTransfersCard({ onChanged, disabled = false }: { onChanged?: () => void; disabled?: boolean }) {
+export default function CreditTransfersCard({ onChanged, disabled = false, embedded = false }: { onChanged?: () => void; disabled?: boolean; embedded?: boolean }) {
   const { lang } = useT();
   const [data, setData] = useState<CreditTransfersData | null>(null);
   const [open, setOpen] = useState(false);
@@ -118,13 +118,12 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
   }
 
   const summary = data?.summary;
-  return (
-    <Card>
+  const content = (
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-1.5">
-              <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>
+              <h2 className={embedded ? "text-sm font-semibold" : "font-semibold"} style={{ color: "var(--text-primary)" }}>
                 {lang === "th" ? "เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา" : "Credit transfers & category exemptions"}
               </h2>
               <InfoTip
@@ -342,6 +341,13 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
           </div>
         )}
       </div>
-    </Card>
   );
+  if (embedded) {
+    return (
+      <div className="border-t pt-3 mt-3" style={{ borderColor: "var(--border-light)" }}>
+        {content}
+      </div>
+    );
+  }
+  return <Card>{content}</Card>;
 }
