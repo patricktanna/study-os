@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.tsx';
+import { useT, type Lang } from '../i18n.tsx';
+import { statsCopy } from '../screens/siteStatsCopy.ts';
 
 export type StatsRangeProps = {
   start: string;
@@ -16,9 +18,9 @@ const shiftDays = (dateStr: string, delta: number) =>
 const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000);
 
-function formatShortDate(dateStr: string, withYear = true) {
+function formatShortDate(dateStr: string, lang: Lang, withYear = true) {
   const d = new Date(dateStr + 'T12:00:00Z');
-  return d.toLocaleDateString('en-GB', {
+  return d.toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', {
     day: 'numeric',
     month: 'short',
     ...(withYear ? { year: 'numeric' } : {}),
@@ -26,13 +28,14 @@ function formatShortDate(dateStr: string, withYear = true) {
   });
 }
 
-function formatTriggerLabel(start: string, end: string, today: string, windowMode: '24h' | null) {
-  if (windowMode === '24h') return 'Last 24 hours';
+function formatTriggerLabel(start: string, end: string, today: string, windowMode: '24h' | null, lang: Lang) {
+  const copy = statsCopy(lang);
+  if (windowMode === '24h') return copy.last24h;
   if (start === end) {
-    return start === today ? `Today · ${formatShortDate(today)}` : formatShortDate(start);
+    return start === today ? `${copy.today} · ${formatShortDate(today, lang)}` : formatShortDate(start, lang);
   }
   const sameYear = start.slice(0, 4) === end.slice(0, 4);
-  return `${formatShortDate(start, !sameYear)} – ${formatShortDate(end, true)}`;
+  return `${formatShortDate(start, lang, !sameYear)} – ${formatShortDate(end, lang, true)}`;
 }
 
 export default function StatsDateRange({
@@ -43,6 +46,8 @@ export default function StatsDateRange({
   onSelectRange,
   onSelectLast24h,
 }: StatsRangeProps) {
+  const { lang } = useT();
+  const copy = statsCopy(lang);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -97,7 +102,7 @@ export default function StatsDateRange({
 
   return (
     <div ref={box} className="stats-date-field">
-      <span className="stats-field-label" id="stats-date-label">Date range</span>
+      <span className="stats-field-label" id="stats-date-label">{copy.dateRange}</span>
       <button
         type="button"
         className="stats-date-trigger"
@@ -107,25 +112,25 @@ export default function StatsDateRange({
         onClick={() => setOpen((o) => !o)}
       >
         <Icon name="calendar" size={16} />
-        <span className="stats-date-trigger-text">{formatTriggerLabel(start, end, today, windowMode)}</span>
+        <span className="stats-date-trigger-text">{formatTriggerLabel(start, end, today, windowMode, lang)}</span>
         <span className="stats-date-caret" aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>
 
       {open && (
-        <div className="stats-date-popover" role="dialog" aria-label="Choose date range">
-          <div className="stats-quick-ranges" role="group" aria-label="Quick select time ranges">
+        <div className="stats-date-popover" role="dialog" aria-label={copy.chooseDateRange}>
+          <div className="stats-quick-ranges" role="group" aria-label={copy.quickRangesAria}>
             <button
               type="button"
               data-active={activePreset === '24h'}
               onClick={applyLast24h}
             >
-              Last 24 hours
+              {copy.last24h}
             </button>
             {[
-              [1, 'Today'],
-              [7, 'Last 7 days'],
-              [30, 'Last 30 days'],
-              [90, 'Last 90 days'],
+              [1, copy.today],
+              [7, copy.last7d],
+              [30, copy.last30d],
+              [90, copy.last90d],
             ].map(([days, label]) => (
               <button
                 key={String(days)}
@@ -141,27 +146,29 @@ export default function StatsDateRange({
           <div className="stats-calendars">
             <Calendar
               key={'start' + start.slice(0, 7)}
-              title="Start date"
+              title={copy.startDate}
               selected={start}
               start={start}
               end={end}
               today={today}
+              lang={lang}
               onSelect={handleStart}
             />
             <Calendar
               key={'end' + end.slice(0, 7)}
-              title="End date"
+              title={copy.endDate}
               selected={end}
               start={start}
               end={end}
               today={today}
+              lang={lang}
               onSelect={handleEnd}
             />
           </div>
 
           <div className="stats-popover-footer">
-            <span>Inclusive dates · up to 90 days · weeks start Monday</span>
-            <button type="button" className="stats-popover-done" onClick={() => setOpen(false)}>Done</button>
+            <span>{copy.popoverFooter}</span>
+            <button type="button" className="stats-popover-done" onClick={() => setOpen(false)}>{copy.done}</button>
           </div>
         </div>
       )}
@@ -175,6 +182,7 @@ function Calendar({
   start,
   end,
   today,
+  lang,
   onSelect,
 }: {
   title: string;
@@ -182,8 +190,10 @@ function Calendar({
   start: string;
   end: string;
   today: string;
+  lang: Lang;
   onSelect: (v: string) => void;
 }) {
+  const copy = statsCopy(lang);
   const [month, setMonth] = useState(monthOf(selected || today));
   const date = new Date(month + 'T12:00:00Z');
   const shift = (n: number) => {
@@ -194,15 +204,15 @@ function Calendar({
   const leading = (date.getUTCDay() + 6) % 7;
   const count = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
   return (
-    <section aria-label={title + ' calendar'}>
+    <section aria-label={`${title} ${copy.calendarSuffix}`}>
       <p className="stats-eyebrow">{title}</p>
       <div className="stats-calendar-heading">
-        <button type="button" aria-label={title + ': previous month'} onClick={() => shift(-1)}>‹</button>
-        <strong>{date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</strong>
-        <button type="button" aria-label={title + ': next month'} onClick={() => shift(1)} disabled={month >= monthOf(today)}>›</button>
+        <button type="button" aria-label={`${title}: ${copy.prevMonth}`} onClick={() => shift(-1)}>‹</button>
+        <strong>{date.toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</strong>
+        <button type="button" aria-label={`${title}: ${copy.nextMonth}`} onClick={() => shift(1)} disabled={month >= monthOf(today)}>›</button>
       </div>
       <div className="stats-calendar-grid">
-        {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => <span key={d}>{d}</span>)}
+        {copy.weekdays.map((d) => <span key={d}>{d}</span>)}
         {Array.from({ length: leading }, (_, i) => <span key={'blank' + i} />)}
         {Array.from({ length: count }, (_, i) => {
           const day = month.slice(0, 8) + String(i + 1).padStart(2, '0');

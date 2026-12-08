@@ -713,6 +713,10 @@ export function statsReport(
       major: Object.fromEntries((db.prepare('SELECT id,name_en FROM programs').all() as { id: string; name_en: string }[]).map((p) => [p.id, p.name_en || p.id])),
       course: Object.fromEntries((db.prepare('SELECT code,name_en FROM courses').all() as { code: string; name_en: string }[]).map((c) => [c.code, c.code + (c.name_en ? ' · ' + c.name_en : '')])),
     },
+    labelsTh: {
+      major: Object.fromEntries((db.prepare('SELECT id,name_th,name_en FROM programs').all() as { id: string; name_th: string | null; name_en: string | null }[]).map((p) => [p.id, p.name_th || p.name_en || p.id])),
+      course: Object.fromEntries((db.prepare('SELECT code,name_th,name_en FROM courses').all() as { code: string; name_th: string | null; name_en: string | null }[]).map((c) => [c.code, c.code + ((c.name_th || c.name_en) ? ' · ' + (c.name_th || c.name_en) : '')])),
+    },
     accountsLastSignedIn: signins.count,
     pricing: { checked: '2026-12-07', url: 'https://api-docs.deepseek.com/quick_start/pricing/', currency: 'USD' },
     generatedAt: new Date().toISOString(),
