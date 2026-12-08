@@ -1,8 +1,7 @@
 import "./polyfills.ts";
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
-import SiteStats from "./screens/SiteStats.tsx";
 import { BASE } from "./base.ts";
 import { AppErrorBoundary, installCrashReporting } from "./crashReport.tsx";
 import { startAppUpdates } from "./serviceWorkerUpdates.ts";
@@ -15,12 +14,22 @@ import "@fontsource/ibm-plex-sans-thai-looped/600.css";
 import "@fontsource/ibm-plex-sans-thai-looped/700.css";
 import "./index.css";
 
+const SiteStats = lazy(() => import("./screens/SiteStats.tsx"));
+
 installCrashReporting();
+
+const isStatsRoute = window.location.pathname.replace(/\/$/, "") === `${BASE}/stats`;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppErrorBoundary>
-      {window.location.pathname.replace(/\/$/, "") === `${BASE}/stats` ? <SiteStats /> : <App />}
+      {isStatsRoute ? (
+        <Suspense fallback={<div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />}>
+          <SiteStats />
+        </Suspense>
+      ) : (
+        <App />
+      )}
     </AppErrorBoundary>
   </StrictMode>,
 );

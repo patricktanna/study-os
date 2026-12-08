@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Suspense, createContext, lazy, useContext, useEffect, useRef, useState } from "react";
 import { LanguageProvider, LanguageToggle, useT } from "./i18n.tsx";
 import { getJSON, postJSON, reloadIfOtherPolicy, NOTICE_REQUIRED, SIGNED_OUT } from "./api.ts";
 import { setDraftOwner } from "./noteDraft.ts";
 import { setBusyOwner } from "./busyTimes.ts";
 import { forgetOfflineCopy, setOfflineOwner } from "./offlineCopy.ts";
 import { withBase } from "./base.ts";
-import { ConfirmDialog, LayoutContext, ThemeProvider, ThemeToggle, useOnline, type Layout } from "./components/ui.tsx";
+import { ConfirmDialog, LayoutContext, Loading, ThemeProvider, ThemeToggle, useOnline, type Layout } from "./components/ui.tsx";
 import { unsavedReason } from "./unsaved.ts";
 import { syncPush } from "./push.ts";
 import { addSharedToDraft, offerUpload, requestNoteForm, sortShared, takeShared, takeSharedFiles } from "./shareIntake.ts";
@@ -14,13 +14,14 @@ import { AiConsentProvider } from "./components/AiConsent.tsx";
 import Icon from "./components/Icon.tsx";
 import Logo from "./components/Logo.tsx";
 import Login from "./screens/Login.tsx";
-import Onboarding from "./screens/Onboarding.tsx";
 import PrivacyNotice from "./components/PrivacyNotice.tsx";
 import PolicyBanner from "./components/PolicyBanner.tsx";
 import AppUpdatePrompt from "./components/AppUpdatePrompt.tsx";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
-import Settings from "./screens/Settings.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
+
+const Onboarding = lazy(() => import("./screens/Onboarding.tsx"));
+const Settings = lazy(() => import("./screens/Settings.tsx"));
 import { SECTIONS, destination, sectionOf, pageNamed, NAVIGATE_EVENT, OPEN_SETTINGS_EVENT, type DestId, type SectionId } from "./destinations.tsx";
 import { useReminderAlerts } from "./reminderAlerts.ts";
 import { setDone, REMINDERS_CHANGED } from "./components/Reminders.tsx";
@@ -435,7 +436,9 @@ function Shell() {
               </div>
             )}
             <div className="animate-fade-in">
-              <Screen key={`${tab}:${reloads}`} />
+              <Suspense fallback={<Loading>{t("status.loading")}</Loading>}>
+                <Screen key={`${tab}:${reloads}`} />
+              </Suspense>
             </div>
           </LayoutContext.Provider>
         </main>
@@ -665,13 +668,15 @@ function AuthGate() {
   if (noticeDue(user) && !shellShown) return <PrivacyNotice user={user} seen={user.notice_seen} onDone={refreshUser} />;
   if (!user.onboarded)
     return (
-      <Onboarding
-        onDone={() => {
-          // Next step for a new student: choose this term's courses. Today opens the picker by itself.
-          try { sessionStorage.setItem(JUST_ONBOARDED, "1"); } catch { /* ok */ }
-          refreshUser();
-        }}
-      />
+      <Suspense fallback={<div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />}>
+        <Onboarding
+          onDone={() => {
+            // Next step for a new student: choose this term's courses. Today opens the picker by itself.
+            try { sessionStorage.setItem(JUST_ONBOARDED, "1"); } catch { /* ok */ }
+            refreshUser();
+          }}
+        />
+      </Suspense>
     );
   shellFor.current = user.id;
   return (

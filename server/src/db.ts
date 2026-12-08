@@ -26,6 +26,12 @@ export function openDb(dbPath: string): DB {
   // BEFORE the migrations, on purpose: what a migration clears (066: the names and picture
   // addresses Google sent) is overwritten too (server/test/noNameOrPhoto.test.ts).
   db.pragma("secure_delete = ON");
+  db.pragma("busy_timeout = 5000");
+  db.pragma("temp_store = MEMORY");
+  if (dbPath !== ":memory:") {
+    // 64 MiB page cache in RAM (negative = KiB) so hot tables stay resident on the 200+ MB DB.
+    db.pragma("cache_size = -64000");
+  }
   runMigrations(db);
   return db;
 }

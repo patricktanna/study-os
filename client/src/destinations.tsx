@@ -13,23 +13,24 @@
  *   Practice — test myself, and see how I am doing (one Progress page)
  *   Degree   — the long view: the plan to graduate, grades, cost
  */
-import { useState, type ComponentType } from "react";
+import { lazy, useState, type ComponentType } from "react";
 import Today from "./screens/Today.tsx";
-import Notes from "./screens/Notes.tsx";
-import Quiz from "./screens/Quiz.tsx";
-import Review from "./screens/Review.tsx";
-import Week from "./screens/Week.tsx";
-import Exams from "./screens/Exams.tsx";
-import Progress from "./screens/Progress.tsx";
-import Planner from "./screens/Planner.tsx";
-import Mock from "./screens/Mock.tsx";
-import Library from "./screens/Library.tsx";
-import StudyPlan from "./screens/StudyPlan.tsx";
-import Costs from "./screens/Costs.tsx";
-import Reminders from "./screens/Reminders.tsx";
-import Trail from "./screens/Trail.tsx";
-import CampusMap from "./screens/CampusMap.tsx";
 import { ChooseCoursesCard } from "./components/TermCourses.tsx";
+
+const Notes = lazy(() => import("./screens/Notes.tsx"));
+const Quiz = lazy(() => import("./screens/Quiz.tsx"));
+const Review = lazy(() => import("./screens/Review.tsx"));
+const Week = lazy(() => import("./screens/Week.tsx"));
+const Exams = lazy(() => import("./screens/Exams.tsx"));
+const Progress = lazy(() => import("./screens/Progress.tsx"));
+const Planner = lazy(() => import("./screens/Planner.tsx"));
+const Mock = lazy(() => import("./screens/Mock.tsx"));
+const Library = lazy(() => import("./screens/Library.tsx"));
+const StudyPlan = lazy(() => import("./screens/StudyPlan.tsx"));
+const Costs = lazy(() => import("./screens/Costs.tsx"));
+const Reminders = lazy(() => import("./screens/Reminders.tsx"));
+const Trail = lazy(() => import("./screens/Trail.tsx"));
+const CampusMap = lazy(() => import("./screens/CampusMap.tsx"));
 
 import { SECTIONS, sectionOf, pageNamed, type DestId, type SectionId } from "./sections.ts";
 

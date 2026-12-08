@@ -276,10 +276,12 @@ if (isProd) {
   // If it is not running yet, open the app instead of answering 404; the shared
   // content is not read or stored here.
   app.post("/share", (_req, res) => res.redirect(303, `${env.basePath}/`));
-  app.get(["/sw.js", "/registerSW.js"], (_req, res, next) => {
+  app.get(["/sw.js", "/registerSW.js", "/app-version.json"], (_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
+  // Vite content-hashes everything under /assets: cache immutably at browser & Cloudflare edge.
+  app.use("/assets", express.static(join(env.clientDist, "assets"), { maxAge: "365d", immutable: true }));
   app.use(express.static(env.clientDist));
   // Missing build assets and association files must never receive the app's HTML shell.
   app.use(clientFallback(join(env.clientDist, "index.html")));
