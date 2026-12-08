@@ -8,7 +8,37 @@ import { readTermPlans } from '../termPlans.js';
 
 type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string; trail_term_plans?: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
+const hasStructuresTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='program_structures'").get();
 const hasExemptionTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_exemptions'").get();
+
+export type ProgramStructure = {
+  totalCredits: number;
+  coursePrefix?: string;
+  revisionNote?: { th: string; en: string };
+  scheduleNote?: { th: string; en: string };
+  examNote?: { th: string; en: string };
+  graduationConditions?: { th: string; en: string }[];
+  categories: {
+    id: string;
+    name_th: string;
+    name_en: string;
+    credits: number;
+    subgroups?: { name_th: string; name_en: string; credits: number }[];
+  }[];
+  contactNote?: { th: string; en: string };
+  sources?: { url: string; pages: number[]; note?: string }[];
+};
+
+export function programStructure(db: DB, programId: string): ProgramStructure | null {
+  if (!hasStructuresTable(db)) return null;
+  const row = db.prepare("SELECT structure_json FROM program_structures WHERE program_id = ?").get(programId) as { structure_json: string } | undefined;
+  if (!row) return null;
+  try {
+    return JSON.parse(row.structure_json) as ProgramStructure;
+  } catch {
+    return null;
+  }
+}
 const hasCreditTransfersTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
 function passedCourseCodes(db: DB, userId: string): string[] {
   const sql = hasCreditTransfersTable(db)
@@ -378,8 +408,47 @@ export function curriculumProgress(db:DB,userId:string,precomputedState?:ReturnT
   const input=precomputedInput!==undefined?precomputedInput:curriculumInput(db,userId,false,state);if(!input)return null;
   return allocate(state.resolved!,new Set(input.passed),state.courses,input.regionalCodes?new Set(input.regionalCodes):undefined,input.exemptions);
 }
+export function pendingCurriculumView(db: DB, userId: string) {
+  if (!hasSchema(db)) return null;
+  const profile = db.prepare("SELECT university_id, program_id, entry_year, entry_term FROM user_profiles WHERE user_id = ?").get(userId) as CurriculumProfile | undefined;
+  if (!profile?.program_id || (profile.university_id && profile.university_id !== "ru")) return null;
+  if (!isPendingVerificationProgramme(db, profile.program_id)) return null;
+  const prog = db.prepare("SELECT id, name_th, name_en, campus, total_credits FROM programs WHERE id = ?").get(profile.program_id) as {
+    id: string; name_th: string; name_en: string | null; campus: Campus; total_credits: number;
+  } | undefined;
+  if (!prog) return null;
+  const structure = programStructure(db, prog.id);
+  return {
+    programme: {
+      id: prog.id,
+      name_th: prog.name_th,
+      name_en: prog.name_en,
+      campus: prog.campus,
+      totalCredits: structure?.totalCredits ?? prog.total_credits,
+      cohort: { entryFrom: 0 },
+      sources: structure?.sources ?? [],
+    },
+    tracks: [],
+    trackId: null,
+    cohortSupported: false,
+    verificationPending: true,
+    entryYear: profileEntryYear(profile),
+    entryTerm: profile.entry_term ?? "1",
+    selections: {},
+    choices: [],
+    approvals: [],
+    approvalOptions: [],
+    preferences: [],
+    groups: [],
+    courseMeta: {},
+    notes: [],
+    unallocatedPassed: [],
+    ...(structure ? { structure } : {}),
+  };
+}
+
 export function curriculumView(db:DB,userId:string,precomputedState?:ReturnType<typeof curriculumState>,precomputedInput?:CurriculumInput|null) {
-  const s=precomputedState!==undefined?precomputedState:curriculumState(db,userId);if(!s)return null;
+  const s=precomputedState!==undefined?precomputedState:curriculumState(db,userId);if(!s)return pendingCurriculumView(db,userId);
   const progress=curriculumProgress(db,userId,s,precomputedInput);
   const groups = progress?.groups ?? [];
   const unallocatedPassed = progress?.unallocated ?? [];

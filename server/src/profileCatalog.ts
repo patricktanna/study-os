@@ -59,14 +59,15 @@ export function createProfileCatalogRouter(db: DB): Router {
         p.total_credits, p.campus,
         json_extract(cp.definition_json, '$.cohort.entryFrom') AS entry_from,
         json_extract(cp.definition_json, '$.cohort.entryTo') AS entry_to,
-        cp.definition_json
+        cp.definition_json,
+        EXISTS(SELECT 1 FROM program_credit_requirements pcr WHERE pcr.program_id = p.id) AS has_legacy
       FROM programs p LEFT JOIN curriculum_programs cp ON cp.program_id = p.id
       WHERE (? IS NULL OR p.faculty_id = ?) AND (? IS NULL OR p.campus = ?)
       ORDER BY p.rowid`).all(faculty ?? null, faculty ?? null, campus ?? null, campus ?? null);
-    return res.json((rows as (Record<string, unknown> & { definition_json: string | null })[]).map(({ definition_json, ...programme }) => {
+    return res.json((rows as (Record<string, unknown> & { definition_json: string | null; has_legacy: number })[]).map(({ definition_json, has_legacy, ...programme }) => {
       const definition=definition_json?JSON.parse(definition_json) as import('./curriculum/types.js').CurriculumProgram:null;
       const describe=(version:NonNullable<typeof definition>)=>({entry_from:version.cohort.entryFrom,entry_to:version.cohort.entryTo??null,entry_from_term:version.cohort.entryFromTerm,entry_to_term:version.cohort.entryToTerm,total_credits:version.totalCredits,tracks:version.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en}))});
-      return {...programme,...(definition?describe(definition):{tracks:[]}),cohort_variants:definition?.cohortVariants?.map(describe)??[]};
+      return {...programme,...(definition?describe(definition):{tracks:[]}),...(!definition && !has_legacy ? { verification_pending: true } : {}),cohort_variants:definition?.cohortVariants?.map(describe)??[]};
     }));
   });
 

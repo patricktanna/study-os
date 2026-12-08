@@ -4,7 +4,7 @@ import { formatClassSessions, lectureStatus, type Offering } from "../termSchedu
 import { termCourseSections } from "../api.js";
 import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, nextTerm, parseTerm, termIndex } from "../trail.js";
 import { allocate } from "./requirements.js";
-import { buildCurriculumTrailCached, curriculumInput, curriculumState, curriculumView, offeringTable } from "./service.js";
+import { buildCurriculumTrailCached, curriculumInput, curriculumState, curriculumView, offeringTable, pendingCurriculumView } from "./service.js";
 import type { Campus } from "./types.js";
 
 const regular = (term: string) => parseTerm(term).kind === "S" ? nextTerm(term, false) : term;
@@ -53,7 +53,10 @@ function summerRuns(db: DB, codes: string[], now: string, campus: Campus): Recor
 /** Same screen contract as legacy /trail; null deliberately hands legacy BBA back to its existing planner. */
 export function curriculumPayload(db: DB, userId: string) {
   const state = curriculumState(db, userId);
-  if (!state) return null;
+  if (!state) {
+    const pending = pendingCurriculumView(db, userId);
+    return pending ? { available: false as const, reason: 'UNSUPPORTED_COHORT' as const, curriculum: pending } : null;
+  }
   const input = curriculumInput(db, userId, false, state);
   const curriculum = curriculumView(db, userId, state, input)!;
   if (!input) return { available: false as const, reason: state.cohortSupported ? 'CHOOSE_TRACK' as const : 'UNSUPPORTED_COHORT' as const, curriculum };

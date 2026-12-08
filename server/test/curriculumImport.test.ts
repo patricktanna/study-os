@@ -65,8 +65,8 @@ describe("additive curriculum import",()=>{
     expect(stored).toEqual([...programmes].sort((a,b)=>a.id.localeCompare(b.id)));
     expect(stored.filter(p=>p.campus==="central")).toHaveLength(44);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
     expect(count(fresh,"SELECT count(*) n FROM curriculum_minors")).toBe(50);
-    // 48 versioned curricula (incl. cohort-versioned Psychology 2562–2569) + 10 legacy BBA.
-    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(58);
+    // 48 versioned curricula (incl. cohort-versioned Psychology 2562–2569) + 10 legacy BBA + 1 structure-only pending (Thai Traditional Medicine).
+    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(59);
     for(const p of stored) {
       expect(p.sources.length,p.id).toBeGreaterThan(0);
       for(const source of p.sources){expect(source.url,p.id).toMatch(/^https?:\/\//);expect(source.pages.length,p.id).toBeGreaterThan(0);}

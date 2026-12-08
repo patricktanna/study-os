@@ -6,7 +6,7 @@ import { consumeTrackFocus, TRACK_FOCUS_EVENT, requiresProgrammeTrack, validProg
 
 export type Campus = "central" | "regional";
 type Named = { id: string; name_th: string; name_en: string | null };
-export type CatalogProgramme = Named & { faculty_id: string; degree: string; total_credits: number; campus?: Campus; entry_from?: number | null; entry_to?: number | null; entry_from_term?: string; entry_to_term?: string; tracks?: Named[]; cohort_variants?: { entry_from: number; entry_to: number | null; entry_from_term?: string; entry_to_term?: string; total_credits: number; tracks: Named[] }[] };
+export type CatalogProgramme = Named & { faculty_id: string; degree: string; total_credits: number; campus?: Campus; entry_from?: number | null; entry_to?: number | null; entry_from_term?: string; entry_to_term?: string; verification_pending?: boolean; tracks?: Named[]; cohort_variants?: { entry_from: number; entry_to: number | null; entry_from_term?: string; entry_to_term?: string; total_credits: number; tracks: Named[] }[] };
 export type EntryYearChoices = { years: number[]; currentTerm: string };
 export const fetchEntryYearChoices = () => getJSON<EntryYearChoices>("/api/catalog/entry-years");
 export type CurriculumGroup = {
@@ -24,15 +24,33 @@ export type CurriculumGroup = {
   allowed: string[];
 };
 export type CourseMetaMap = Record<string, { name_th: string; name_en: string | null; credits: number }>;
+export type ProgramStructure = {
+  totalCredits: number;
+  coursePrefix?: string;
+  revisionNote?: { th: string; en: string };
+  scheduleNote?: { th: string; en: string };
+  examNote?: { th: string; en: string };
+  graduationConditions?: { th: string; en: string }[];
+  categories: {
+    id: string;
+    name_th: string;
+    name_en: string;
+    credits: number;
+    subgroups?: { name_th: string; name_en: string; credits: number }[];
+  }[];
+  contactNote?: { th: string; en: string };
+  sources?: { url: string; pages: number[]; note?: string }[];
+};
 export type CurriculumView = {
   programme: Named & { campus: Campus; totalCredits: number; cohort: { entryFrom: number; entryTo?: number }; sources: { url: string; pages: number[]; note?: string }[] };
-  tracks: Named[]; trackId: string | null; cohortSupported: boolean; entryYear?: number | null; entryTerm?: string;
+  tracks: Named[]; trackId: string | null; cohortSupported: boolean; verificationPending?: boolean; entryYear?: number | null; entryTerm?: string;
   selections: Record<string, string>;
   choices: (Named & { options: Named[]; selected: string | null })[];
   approvals: string[]; approvalOptions: Named[]; preferences: string[];
   groups: CurriculumGroup[];
   courseMeta?: CourseMetaMap;
   notes: { th: string; en: string }[]; unallocatedPassed: string[];
+  structure?: ProgramStructure;
 };
 
 const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border-light)", color: "var(--text-primary)" };
@@ -103,6 +121,7 @@ export function entryYearAllowed(value: string, choices: EntryYearChoices | null
   return year !== null && choices !== null && (choices.years.includes(year) || (existing !== undefined && year === entryYearBE(existing) && year < Math.min(...choices.years)));
 }
 export function programmeYearSupported(programme: CatalogProgramme | undefined, value: string, term="1"): boolean {
+  if (programme?.verification_pending) return false;
   programme=programmeForYear(programme,entryYearBE(value),term);
   if (!programme?.entry_from && !programme?.entry_to) return true;
   const year = entryYearBE(value);
@@ -176,14 +195,86 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
       </p>}
       {!current.cohortSupported && <div role="status" className="rounded-xl p-3 text-sm flex items-start gap-2" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--text-primary)" }}>
         <p className="flex-1">
-          {lang === "th" ? `บันทึกประวัติวิชาที่ผ่านและเลือกวิชาที่เรียนเทอมนี้ได้ แต่ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีและภาคที่คุณเข้าศึกษา${current.entryYear ? ` (${current.entryTerm ?? '1'}/${current.entryYear})` : ""} จึงยังไม่แสดงแผนเรียนหรือความครบถ้วนสำหรับจบการศึกษา` : `You can save past courses and choose this term’s courses. Degree requirements have not yet been verified for your admission year and term${current.entryYear ? ` (${current.entryTerm ?? '1'}/${current.entryYear})` : ""}, so a graduation plan and degree progress are not available yet.`}
+          {current.verificationPending
+            ? (lang === "th"
+              ? `ยังไม่มีแผนการเรียนสำหรับรุ่นที่เข้าศึกษา${current.entryYear ? ` (${current.entryTerm ?? "1"}/${current.entryYear})` : ""} และยังไม่มีรายวิชาเฉพาะหลักสูตรในระบบ ตอนนี้แสดงเฉพาะโครงสร้างหน่วยกิต — ยังบันทึกวิชาที่ผ่านแล้ว เลือกวิชาที่เรียนเทอมนี้ และกรอกวันสอบเองได้ตามปกติค่ะ`
+              : `No cohort study plan or major course list is available for your admission term${current.entryYear ? ` (${current.entryTerm ?? "1"}/${current.entryYear})` : ""} yet — only the credit structure is shown for now. You can still save past courses, choose offered courses, and enter your own exam dates.`)
+            : (lang === "th"
+              ? `บันทึกประวัติวิชาที่ผ่านและเลือกวิชาที่เรียนเทอมนี้ได้ แต่ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีและภาคที่คุณเข้าศึกษา${current.entryYear ? ` (${current.entryTerm ?? "1"}/${current.entryYear})` : ""} จึงยังไม่แสดงแผนเรียนหรือความครบถ้วนสำหรับจบการศึกษา`
+              : `You can save past courses and choose this term’s courses. Degree requirements have not yet been verified for your admission year and term${current.entryYear ? ` (${current.entryTerm ?? "1"}/${current.entryYear})` : ""}, so a graduation plan and degree progress are not available yet.`)}
         </p>
-        <InfoTip label={lang === "th" ? "ปีที่เข้าศึกษาที่รองรับ" : "Supported admission years"} align="right">
-          {lang === "th"
-            ? `ตอนนี้หลักสูตรนี้ตรวจสอบแล้วสำหรับรหัสปี ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo ? `–${current.programme.cohort.entryTo}` : " เป็นต้นไป"} ค่ะ ยังใช้งานแผนอ่านหนังสือ ตารางเรียน ตารางสอบ สรุปบทเรียน และแบบฝึกหัดได้ตามปกติ — หรือหากใช้หลักสูตรใหม่ สามารถปรับปีที่เข้าศึกษาด้านล่างได้เลยค่ะ`
-            : `Verified degree rules currently cover admission years ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo ? `–${current.programme.cohort.entryTo}` : "+"}. Study Plan, Timetable, Exams, Summaries, and Quizzes still work normally — or adjust your entry year below if following a newer curriculum.`}
+        <InfoTip label={lang === "th" ? (current.verificationPending ? "สถานะหลักสูตร" : "ปีที่เข้าศึกษาที่รองรับ") : (current.verificationPending ? "Programme status" : "Supported admission years")} align="right">
+          {current.verificationPending
+            ? (lang === "th"
+              ? "หลักสูตรนี้ยังรอแผนการศึกษาและรายวิชาประจำรุ่นจากสาขาวิชาหรือนักศึกษา หากมีรูปแผนการศึกษาสามารถส่งให้ทีมงานทาง LINE เพื่อเพิ่มรายวิชาให้ตรงรุ่นได้ค่ะ ส่วนแผนอ่านหนังสือ ตารางเรียน ตารางสอบ (กรอกวันสอบเอง) และคลังเอกสารใช้งานได้ตามปกติค่ะ"
+              : "This programme is awaiting an official cohort study plan and course list from the department or students. You can send your cohort’s study plan via LINE so we can add the courses for your entry year. Study Plan, Timetable, Exams (manual dates), and Library work normally.")
+            : (lang === "th"
+              ? `ตอนนี้หลักสูตรนี้ตรวจสอบแล้วสำหรับรหัสปี ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo ? `–${current.programme.cohort.entryTo}` : " เป็นต้นไป"} ค่ะ ยังใช้งานแผนอ่านหนังสือ ตารางเรียน ตารางสอบ สรุปบทเรียน และแบบฝึกหัดได้ตามปกติ — หรือหากใช้หลักสูตรใหม่ สามารถปรับปีที่เข้าศึกษาด้านล่างได้เลยค่ะ`
+              : `Verified degree rules currently cover admission years ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo ? `–${current.programme.cohort.entryTo}` : "+"}. Study Plan, Timetable, Exams, Summaries, and Quizzes still work normally — or adjust your entry year below if following a newer curriculum.`)}
         </InfoTip>
       </div>}
+      {!current.cohortSupported && current.structure && (
+        <details open className="rounded-xl border px-3 py-2.5 text-xs space-y-2" style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)" }}>
+          <summary className="cursor-pointer font-semibold flex items-center justify-between gap-2 min-h-8" style={{ color: "var(--accent-text)" }}>
+            <span>{lang === "th" ? "โครงสร้างหน่วยกิตหลักสูตร" : "Curriculum credit structure"}</span>
+            <span className="shrink-0 font-normal" style={{ color: "var(--text-tertiary)" }}>
+              {current.structure.totalCredits} {lang === "th" ? "นก." : "cr."}
+            </span>
+          </summary>
+          <div className="pt-2 border-t space-y-2" style={{ borderColor: "var(--border-light)" }}>
+            {current.structure.revisionNote && (
+              <p style={{ color: "var(--text-tertiary)" }}>
+                {lang === "en" ? current.structure.revisionNote.en : current.structure.revisionNote.th}
+              </p>
+            )}
+            {current.structure.scheduleNote && (
+              <p style={{ color: "var(--text-secondary)" }}>
+                {lang === "en" ? current.structure.scheduleNote.en : current.structure.scheduleNote.th}
+              </p>
+            )}
+            <ul className="space-y-1.5">
+              {current.structure.categories.map((cat) => (
+                <li key={cat.id} className="space-y-0.5">
+                  <div className="flex items-center justify-between gap-2 font-semibold" style={{ color: "var(--text-primary)" }}>
+                    <span>{lang === "en" ? cat.name_en : cat.name_th}</span>
+                    <span className="shrink-0">{cat.credits} {lang === "th" ? "นก." : "cr."}</span>
+                  </div>
+                  {cat.subgroups && cat.subgroups.length > 0 && (
+                    <ul className="pl-3 space-y-0.5" style={{ color: "var(--text-secondary)" }}>
+                      {cat.subgroups.map((sub, idx) => (
+                        <li key={idx} className="flex items-center justify-between gap-2">
+                          <span>• {lang === "en" ? sub.name_en : sub.name_th}</span>
+                          <span className="shrink-0">{sub.credits} {lang === "th" ? "นก." : "cr."}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {current.structure.graduationConditions && current.structure.graduationConditions.length > 0 && (
+              <div className="pt-1 border-t space-y-0.5" style={{ borderColor: "var(--border-light)", color: "var(--text-secondary)" }}>
+                <div className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                  {lang === "th" ? "เงื่อนไขจบการศึกษาเพิ่มเติม" : "Additional graduation requirements"}
+                </div>
+                {current.structure.graduationConditions.map((cond, idx) => (
+                  <p key={idx}>• {lang === "en" ? cond.en : cond.th}</p>
+                ))}
+              </div>
+            )}
+            {current.structure.examNote && (
+              <p style={{ color: "var(--text-tertiary)" }}>
+                {lang === "en" ? current.structure.examNote.en : current.structure.examNote.th}
+              </p>
+            )}
+            {current.structure.contactNote && (
+              <p style={{ color: "var(--text-tertiary)" }}>
+                {lang === "en" ? current.structure.contactNote.en : current.structure.contactNote.th}
+              </p>
+            )}
+          </div>
+        </details>
+      )}
       {current.cohortSupported && <>
       {showTrack && current.tracks.length > 1 && <div className="text-sm">
         <label htmlFor={`${id}-track`} className="block font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{t('track.label')}</label>
@@ -395,7 +486,7 @@ export function ProgrammeSettings({ onSaved, showCurriculum = true }: { onSaved?
         <form onSubmit={submit} className="space-y-3 mt-2">
           <CampusField value={campus} disabled={busy} onChange={value => { setCampus(value); setFaculty(""); setProgramme(""); setTrackId(''); setSaved(false); }} />
           <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "คณะ" : "Faculty"}</span><select value={faculty} required disabled={busy} onChange={e => { setFaculty(e.target.value); setProgramme(""); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกคณะ" : "Choose a faculty"}</option>{faculties.filter(f => availableFaculty.has(f.id)).map(f => <option key={f.id} value={f.id}>{name(f)}</option>)}</select></label>
-          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "หลักสูตร" : "Programme"}</span><select value={programme} required disabled={busy || !faculty} onChange={e => { setProgramme(e.target.value); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกหลักสูตร" : "Choose a programme"}</option>{inCampus.filter(p => p.faculty_id === faculty).map(p => { const trs = programmeTracksSummary(p, lang); return <option key={p.id} value={p.id}>{name(p)}{trs ? ` — ${trs}` : ""}{year && programmeYearSupported(p, year, term) ? ` (${programmeForYear(p,entryYearBE(year),term)?.total_credits})` : ""}</option>; })}</select></label>
+          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "หลักสูตร" : "Programme"}</span><select value={programme} required disabled={busy || !faculty} onChange={e => { setProgramme(e.target.value); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกหลักสูตร" : "Choose a programme"}</option>{inCampus.filter(p => p.faculty_id === faculty).map(p => { const trs = programmeTracksSummary(p, lang); const credits = programmeForYear(p, entryYearBE(year), term)?.total_credits ?? p.total_credits; return <option key={p.id} value={p.id}>{name(p)}{trs ? ` — ${trs}` : ""}{year && (programmeYearSupported(p, year, term) || p.verification_pending) ? ` (${credits})` : ""}</option>; })}</select></label>
           {faculty && <MultiTrackFacultyHint programs={inCampus.filter(p => p.faculty_id === faculty)} />}
           {needsTrack && <ProgrammeTrackField tracks={selected!.tracks!} value={trackId} disabled={busy} onChange={value=>{setTrackId(value);setSaved(false);}} />}
           <div className="grid grid-cols-2 gap-3">

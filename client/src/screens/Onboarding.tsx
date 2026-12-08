@@ -235,7 +235,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                 const trs = programmeTracksSummary(p, lang);
                 return (
                   <option key={p.id} value={p.id}>
-                    {name(p)}{trs ? ` — ${trs}` : ""} ({p.degree}{entryYear && programmeYearSupported(p, entryYear, entryTerm) ? `, ${programmeForYear(p,entryYearBE(entryYear),entryTerm)?.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
+                    {name(p)}{trs ? ` — ${trs}` : ""} ({p.degree}{entryYear && (programmeYearSupported(p, entryYear, entryTerm) || p.verification_pending) ? `, ${programmeForYear(p,entryYearBE(entryYear),entryTerm)?.total_credits ?? p.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
                   </option>
                 );
               })}

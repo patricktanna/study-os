@@ -940,6 +940,7 @@ export function createApiRouter(db: DB): Router {
       { program_id: string | null } | undefined;
     const programId = profileRow?.program_id;
     const curriculum = curriculumState(db, userId);
+    const pendingProgramme = !curriculum && isPendingVerificationProgramme(db, programId);
     let requiredCredits = 132;
     if (curriculum) {
       requiredCredits = curriculum.resolved
@@ -949,6 +950,10 @@ export function createApiRouter(db: DB): Router {
       const req2 = db.prepare("SELECT SUM(required_credits) AS total FROM program_credit_requirements WHERE program_id = ?")
         .get(programId) as { total: number | null } | undefined;
       if (req2?.total) requiredCredits = req2.total;
+      else if (pendingProgramme) {
+        const progRow = db.prepare("SELECT total_credits FROM programs WHERE id = ?").get(programId) as { total_credits: number } | undefined;
+        if (progRow?.total_credits) requiredCredits = progRow.total_credits;
+      }
     }
 
     const targetYearsRow = db.prepare("SELECT target_years FROM user_profiles WHERE user_id = ?").get(userId) as
@@ -957,6 +962,7 @@ export function createApiRouter(db: DB): Router {
     const totalTerms = targetYears * 2;
     const enrollmentFees = campus === "regional" ? 1700 : 2300;
     const totalProjection = enrollmentFees + totalTerms * (termMaintenance + itFee);
+    const projectionUnavailable = (curriculum && !curriculum.cohortSupported) || pendingProgramme;
 
     res.json({
       campus,
@@ -974,8 +980,8 @@ export function createApiRouter(db: DB): Router {
         retake_fee: retakeFee,
         total: semesterCost,
       },
-      projection_unavailable_reason: curriculum && !curriculum.cohortSupported ? "UNSUPPORTED_COHORT" : null,
-      projection: curriculum && !curriculum.cohortSupported ? null : {
+      projection_unavailable_reason: projectionUnavailable ? "UNSUPPORTED_COHORT" : null,
+      projection: projectionUnavailable ? null : {
         required_credits: requiredCredits,
         target_years: targetYears,
         total_terms: totalTerms,
