@@ -374,7 +374,10 @@ export default function Trail() {
           </label>
           <div>
             <span className="flex items-center justify-between gap-1.5 text-xs font-medium mb-1" style={{ color: "var(--text-secondary)" }}>
-              <span>{t("trail.summers")}</span>
+              <span className="inline-flex items-center gap-1">
+                <Icon name="sun" size={14} style={{ color: "var(--accent-2, var(--accent-text))", flexShrink: 0 }} />
+                <span>{t("trail.summers")}</span>
+              </span>
               <InfoTip label={t("trail.summersInfoAria")}>
                 {t("trail.summersInfoBody", { regular: data.limits.summer, grad: data.limits.graduatingSummer ?? 18 })}
               </InfoTip>
@@ -390,8 +393,8 @@ export default function Trail() {
               style={goal.summers ? { borderColor: "var(--accent-text)", backgroundColor: "var(--accent-light)", color: "var(--text-primary)" } : fieldStyle}
             >
               <span>{t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
-              <span className="relative inline-block w-11 h-6 shrink-0 rounded-full transition-colors" style={{ backgroundColor: goal.summers ? "var(--accent)" : "var(--border)" }}>
-                <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all" style={{ left: goal.summers ? 22 : 2 }} />
+              <span className="relative inline-block w-11 h-6 shrink-0 rounded-full transition-colors" style={{ backgroundColor: goal.summers ? "var(--accent)" : "color-mix(in srgb, var(--text-tertiary) 38%, transparent)" }}>
+                <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all" style={{ left: goal.summers ? 22 : 2 }} />
               </span>
             </button>
           </div>
@@ -461,10 +464,31 @@ export default function Trail() {
       )}
       {/* What summer terms change, both ways, so switching them always shows its effect. */}
       {trail.credits.left > 0 && summerLine && (
-        <p className="text-sm flex gap-2" style={{ color: "var(--text-secondary)" }}>
-          <Icon name="sun" size={16} style={{ marginTop: 2, flexShrink: 0, color: "var(--accent-2, var(--accent-text))" }} />
-          <span>{summerLine}</span>
-        </p>
+        !goal.summers ? (
+          <div
+            className="rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-sm"
+            style={{ backgroundColor: "var(--accent-light)", borderColor: "color-mix(in srgb, var(--accent) 28%, var(--border))", color: "var(--text-primary)" }}
+          >
+            <div className="flex items-start gap-2 min-w-0 flex-1">
+              <Icon name="sun" size={16} style={{ marginTop: 2, flexShrink: 0, color: "var(--accent-2, var(--accent-text))" }} />
+              <span>{summerLine}</span>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setGoal({ summers: true })}
+              className="rounded-xl px-3 min-h-9 text-xs font-semibold shrink-0 disabled:opacity-50"
+              style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+            >
+              {t("trail.enableSummers")}
+            </button>
+          </div>
+        ) : (
+          <p className="text-sm flex gap-2" style={{ color: "var(--text-secondary)" }}>
+            <Icon name="sun" size={16} style={{ marginTop: 2, flexShrink: 0, color: "var(--accent-2, var(--accent-text))" }} />
+            <span>{summerLine}</span>
+          </p>
+        )
       )}
       {trail.unplaced.length > 0 && (
         <div className="rounded-xl px-4 py-3 text-sm" style={{ backgroundColor: "var(--danger-bg)", color: "var(--danger)" }}>
@@ -601,6 +625,31 @@ export default function Trail() {
           <EditCoursesButton count={nowCourses.filter((c) => c.on).length} onClick={() => setEditing(true)} disabled={busy} />
         </div>
       </Card>
+
+      {/* Prompt right where students look for summer terms when summer is currently switched off. */}
+      {!complete && !goal.summers && laterTerms.length > 0 && (
+        <div
+          className="rounded-xl border border-dashed px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: "color-mix(in srgb, var(--accent) 42%, var(--border))", backgroundColor: "var(--bg-surface)" }}
+        >
+          <div className="flex items-start gap-2.5 min-w-0 flex-1">
+            <Icon name="sun" size={18} style={{ marginTop: 2, flexShrink: 0, color: "var(--accent-2, var(--accent-text))" }} />
+            <div className="min-w-0">
+              <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>{t("trail.summerHiddenTitle")}</p>
+              <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{t("trail.summerHiddenHint", { n: data.limits.summer })}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setGoal({ summers: true })}
+            className="rounded-xl px-3.5 min-h-10 text-sm font-semibold shrink-0 disabled:opacity-50"
+            style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)", border: "1px solid color-mix(in srgb, var(--accent) 32%, transparent)" }}
+          >
+            + {t("trail.enableSummers")}
+          </button>
+        </div>
+      )}
 
       {/* The terms after this one */}
       {laterTerms.map((term) => (
