@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { getJSON, putJSON } from "../api.ts";
 import { useT } from "../i18n.tsx";
-import { Card } from "./ui.tsx";
+import { Card, InfoTip } from "./ui.tsx";
 import { consumeTrackFocus, TRACK_FOCUS_EVENT, requiresProgrammeTrack, validProgrammeTrack, programmeForYear, programmeCohortMatches } from "../trackSelection.ts";
 
 export type Campus = "central" | "regional";
@@ -64,14 +64,18 @@ export function MultiTrackFacultyHint({ programs }: { programs: CatalogProgramme
   );
 }
 export function CampusField({ value, onChange, disabled }: { value: Campus; onChange: (value: Campus) => void; disabled?: boolean }) {
-  const { lang } = useT();
-  return <label className="block text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
-    <span className="block mb-1.5">{lang === "th" ? "ส่วนที่ศึกษา" : "Campus"}</span>
-    <select aria-label={lang === "th" ? "ส่วนที่ศึกษา" : "Campus"} value={value} disabled={disabled} onChange={e => onChange(e.target.value as Campus)} className={fieldClass} style={fieldStyle}>
+  const { t, lang } = useT();
+  const id = useId();
+  return <div className="block text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+    <div className="flex items-center gap-1.5 mb-1.5">
+      <label htmlFor={id}>{lang === "th" ? "ส่วนที่ศึกษา" : "Campus"}</label>
+      <InfoTip label={t("campus.infoAria")} align="left">{t("campus.infoBody")}</InfoTip>
+    </div>
+    <select id={id} aria-label={lang === "th" ? "ส่วนที่ศึกษา" : "Campus"} value={value} disabled={disabled} onChange={e => onChange(e.target.value as Campus)} className={fieldClass} style={fieldStyle}>
       <option value="central">{campusName("central", lang)}</option>
       <option value="regional">{campusName("regional", lang)}</option>
     </select>
-  </label>;
+  </div>;
 }
 export function entryYearBE(value: string): number | null {
   const normalized = value.trim().replace(/[๐-๙]/g, digit => String(digit.charCodeAt(0) - 0x0e50));
