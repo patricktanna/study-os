@@ -13,7 +13,7 @@ export const SHARED = new Set([
   "on_demand_state", "on_demand_entries", "official_study_notes",
   "_migrations", "sqlite_sequence", "app_secrets", "settings", "sessions", "users",
   "courses", "course_groups", "prerequisites", "plan_terms", "class_sessions", "exams",
-  "faculties", "programs", "program_credit_requirements", "program_courses", "program_plan_slots",
+  "faculties", "programs", "program_credit_requirements", "program_courses", "program_plan_slots", "program_structures",
   "etesting_courses", "etesting_schedule", "fee_structure", "term_offerings", "course_offering_history",
   "course_lectures", "shared_lecture_transcripts", "shared_lecture_summaries",
   "curriculum_programs", "curriculum_minors", "curriculum_global_rules", "regional_term_offerings", "regional_terms", "retake_offerings",
