@@ -391,18 +391,14 @@ function getEventDebounceMs(cfg: LineSupportConfig): number {
   return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_EVENT_DEBOUNCE_MS;
 }
 
-function isStrictLoopbackRequest(req: Request): boolean {
-  // Any proxy header means the request came via Cloudflare Tunnel / reverse proxy, never direct loopback.
-  if (
-    req.get("cf-connecting-ip") ||
-    req.get("x-forwarded-for") ||
-    req.get("x-forwarded-host") ||
-    req.get("x-forwarded-proto")
-  ) {
+function isDirectLocalRequest(req: Request): boolean {
+  // Cloudflare Tunnel / reverse proxies always attach x-forwarded-proto, x-forwarded-host, or cf-ray
+  // and send the public Host header; direct loopback calls (like local SSH/sidecar listeners) carry none.
+  if (req.get("x-forwarded-proto") || req.get("x-forwarded-host") || req.get("cf-ray")) {
     return false;
   }
-  const addr = req.socket.remoteAddress ?? "";
-  return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
+  const host = (req.get("host") ?? "").trim().toLowerCase();
+  return /^127\.0\.0\.1(:\d+)?$/.test(host) || /^localhost(:\d+)?$/.test(host) || /^\[::1\](:\d+)?$/.test(host);
 }
 
 function verifyBearerToken(authHeader: string | undefined, expectedToken: string): boolean {
@@ -519,7 +515,7 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
   };
 
   router.get("/events", (req: Request, res: Response) => {
-    if (!isStrictLoopbackRequest(req)) {
+    if (!isDirectLocalRequest(req)) {
       return res.status(404).json({ error: "Not found" });
     }
     const secret = getSecret(cfg);

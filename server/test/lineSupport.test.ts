@@ -506,7 +506,8 @@ describe("LINE OA support webhook and owner triage API", () => {
     const proxied = await fetch(`${base}/api/line/events`, {
       headers: {
         authorization: `Bearer ${eventsToken}`,
-        "cf-connecting-ip": "203.0.113.5",
+        "x-forwarded-proto": "https",
+        "cf-ray": "9999999999999999-BKK",
       },
     });
     expect(proxied.status).toBe(404);
