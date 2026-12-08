@@ -1,9 +1,8 @@
 /**
- * The iPhone app's page in the App Store, once it is released there. Until then this is null
- * and the front page's App Store button says "coming soon". The app's Apple ID is 6835044878,
- * so on release this becomes "https://apps.apple.com/app/id6835044878".
+ * The iPhone & iPad app's public page in the Thailand App Store (Apple ID 6835044878).
+ * Uses the /th/ storefront path because storefront-less /app/id6835044878 defaults to US (404).
  */
-export const APP_STORE_URL: string | null = null;
+export const APP_STORE_URL: string | null = "https://apps.apple.com/th/app/termtrail/id6835044878";
 
 /** The verified public Google Play listing, once approved and available. */
 export const GOOGLE_PLAY_URL: string | null = null;

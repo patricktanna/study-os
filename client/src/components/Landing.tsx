@@ -110,6 +110,7 @@ export function StoreButtons({ compact = false, signupsOpen = true }: { compact?
   const { t } = useT();
   if (inNativeApp()) return null;
   const waiting = APP_STORE_URL === null || GOOGLE_PLAY_URL === null;
+  const iosOnlyLive = APP_STORE_URL !== null && GOOGLE_PLAY_URL === null;
   return (
     <div className="w-full max-w-md" data-store-buttons>
       <div className="grid grid-cols-2 gap-2">
@@ -117,7 +118,7 @@ export function StoreButtons({ compact = false, signupsOpen = true }: { compact?
         <StoreBadge store="google" compact={compact} />
       </div>
       {waiting && <p className="mt-2 text-xs leading-relaxed text-center" style={{ color: "rgba(255,255,255,0.68)" }}>
-        {t("land.storeTiming")} {t(signupsOpen ? "land.storeRegister" : "land.storeRegisterLater")}
+        {t(iosOnlyLive ? "land.storeTimingPlay" : "land.storeTiming")} {t(signupsOpen ? (iosOnlyLive ? "land.storeRegisterPlay" : "land.storeRegister") : "land.storeRegisterLater")}
       </p>}
     </div>
   );
@@ -222,8 +223,8 @@ export default function LandingMore({ onSignIn, signupsOpen = true }: { onSignIn
             {/* The app's own icon, as it looks on the Home Screen. */}
             <img src={withBase("/apple-touch-icon.png")} alt="" width={56} height={56} className="w-14 h-14 rounded-2xl shrink-0" />
             <div className="flex-1">
-              <h2 className="text-lg font-bold">{t(APP_STORE_URL && GOOGLE_PLAY_URL ? "land.appTitle" : "land.appSoonTitle")}</h2>
-              <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.68)" }}>{t(APP_STORE_URL && GOOGLE_PLAY_URL ? "land.appBody" : "land.appSoonBody")}</p>
+              <h2 className="text-lg font-bold">{t(APP_STORE_URL && GOOGLE_PLAY_URL ? "land.appTitle" : APP_STORE_URL ? "land.appIosLiveTitle" : "land.appSoonTitle")}</h2>
+              <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.68)" }}>{t(APP_STORE_URL && GOOGLE_PLAY_URL ? "land.appBody" : APP_STORE_URL ? "land.appIosLiveBody" : "land.appSoonBody")}</p>
             </div>
             <StoreButtons signupsOpen={signupsOpen} />
           </div>
