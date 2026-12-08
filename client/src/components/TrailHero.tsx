@@ -624,7 +624,7 @@ export default function TrailHero({
                   <path
                     d={TRAIL_PATH}
                     fill="none"
-                    stroke="var(--accent)"
+                    stroke="#38bdf8"
                     strokeWidth="5.5"
                     strokeLinecap="round"
                     style={{
@@ -638,10 +638,10 @@ export default function TrailHero({
               {/* Clickable per-term stepping stones & little academic-year pennant flags */}
               <g>
                 {geom.stops.map((st) => {
-                  const fill = st.isSummit && complete ? "#ffc940" : st.isCurrent ? "var(--accent)" : "#24243e";
-                  const stroke = st.isSummit ? "#ffc940" : st.isCurrent ? "#eae8f4" : st.summer ? "#fbbf24" : "#9a8ee9";
+                  const fill = st.isSummit && complete ? "#ffc940" : st.isCurrent ? "#38bdf8" : "#24243e";
+                  const stroke = st.isSummit ? "#ffc940" : st.isCurrent ? "#ffffff" : st.summer ? "#fbbf24" : "#9a8ee9";
                   const r = st.isSummit ? 6 : st.isCurrent ? 5.2 : st.summer ? 3.5 : 4.2;
-                  const flagColor = st.isSummit ? "#fb7185" : st.isCurrent ? "#9a8ee9" : "#6d5cdf";
+                  const flagColor = st.isSummit ? "#fb7185" : st.isCurrent ? "#38bdf8" : "#6d5cdf";
                   const flagY = st.isSummit ? st.y - 26 : st.y - 4;
                   const label = st.isSummit ? `${st.term} 🎓` : st.yearStart ? st.year : st.term;
                   return (
@@ -851,13 +851,13 @@ export default function TrailHero({
           </div>
           <div className="flex h-3 rounded-full overflow-hidden" style={{ backgroundColor: "var(--bg-surface-hover)" }} aria-hidden="true">
             <span style={{ width: `${Math.min(100, Math.round((done / total) * 100))}%`, backgroundColor: "var(--success)" }} />
-            <span style={{ width: `${Math.min(100, Math.round((thisTerm / total) * 100))}%`, backgroundColor: "var(--accent)" }} />
+            <span style={{ width: `${Math.min(100, Math.round((thisTerm / total) * 100))}%`, backgroundColor: "#38bdf8" }} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
             <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{progressSummaryText}</p>
             <div className="flex flex-wrap items-center gap-3 text-xs" style={{ color: "var(--text-tertiary)" }}>
               <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--success)" }} />{done}</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--accent)" }} />+{thisTerm}</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: "#38bdf8" }} />+{thisTerm}</span>
               <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full border" style={{ borderColor: "var(--border)" }} />{left}</span>
             </div>
           </div>
