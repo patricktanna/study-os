@@ -1,7 +1,7 @@
 /**
  * Cute, encouraging Nong Termie reactions for quizzes:
- * - QuizAnswerReaction: celebrates right answers (excited / wink + gold sparkles) and gently cheers
- *   on wrong or partial answers (worried / wink + encouraging message).
+ * - QuizAnswerReaction: celebrates right answers (excited / wink + gold sparkles) and cheers
+ *   on wrong or partial answers (determined sweatband / wink + motivating message).
  * - QuizExplanationMascot: animated Nong Termie pointing and talking through the explanation.
  * - QuizResultMascot: cheerful Nong Termie on the quiz score summary card.
  */
@@ -88,6 +88,12 @@ const CHEERS: Record<QuizOutcome, { th: readonly string[]; en: readonly string[]
       "นี่แหละจังหวะอัปเลเวล! ดูเหตุผลให้เคลียร์แล้วไปเฉิดฉายข้อถัดไปกัน",
       "โจทย์หลอกเก่งนะข้อนี้ แต่เรารู้ทันแล้ว! ลองดูที่มาในคำอธิบายกัน",
       "โฟกัสเต็มร้อย! ทำความเข้าใจหลักการข้อนี้ให้ขาด แล้วไปลุยต่อด้วยกัน",
+      "การก้าวข้ามอุปสรรคคือเส้นทางสู่ความแข็งแกร่ง — แบบนี้แหละที่จะทำให้เธอเก่งขึ้นจริง สู้ๆ!",
+      "อุปสรรคตรงหน้าคือทางที่จะพาเราเก่งขึ้นอีกระดับ มาแกะข้อนี้ให้ขาดแล้วลุยต่อกัน สู้ๆ!",
+      "ความแกร่งไม่ได้เกิดจากข้อง่าย แต่เกิดจากข้อที่เราฝ่าฟันไปได้นี่แหละ! มาดูคำอธิบายกัน สู้ๆ นะ",
+      "ทุกด่านหินที่ผ่านไปได้จะทำให้เราแข็งแกร่งขึ้นเสมอ — น้องเทอมเอาใจช่วยอยู่ข้างๆ นะ สู้ๆ!",
+      "โจทย์ยากไม่ใช่กำแพง แต่คือบันไดสู่ความเก่ง! เก็บหลักคิดข้อนี้แล้วไปต่อกันเลย สู้ๆ!",
+      "ยิ่งเจอโจทย์ที่ท้าทาย ยิ่งได้ฝึกความแข็งแกร่งให้ตัวเอง — ผูกผ้าคาดหัวแน่นๆ แล้วลุยต่อ สู้ๆ!",
     ],
     en: [
       "Every sharp edge gets honed on the tough ones — let's lock this concept in.",
@@ -105,6 +111,12 @@ const CHEERS: Record<QuizOutcome, { th: readonly string[]; en: readonly string[]
       "Every tough rep makes the real exam feel lighter — let's see what makes this tick.",
       "Good challenge! Take ten seconds with the explanation and turn this into a strength.",
       "That's a sneaky exam angle — let's decode it now so you breeze past it next time!",
+      "Overcoming obstacles is the way — that's how you get stronger! Susu!",
+      "The obstacle in front of you is the path forward. Push through it and level up — susu!",
+      "Strength is built right here in the tough moments. Let's crack this one together — susu!",
+      "Every hurdle you clear makes the next climb feel lighter. That's how you grow stronger — susu!",
+      "Tough questions aren't roadblocks, they're how champions train! Check the why and keep going — susu!",
+      "Resistance is what makes you sharper and stronger. Game face on — susu!",
     ],
   },
 };
@@ -251,11 +263,15 @@ export function QuizResultMascot({ score, total }: { score: number; total: numbe
               "เยี่ยมมากที่ลุยจบครบชุด! ตอนนี้เห็นจุดที่ต้องลับคมชัดแล้ว มาดูคำอธิบายแล้วลุยรอบต่อไปกัน",
               "ได้แผนที่จุดสำคัญครบแล้ว! เก็บหลักคิดจากคำอธิบายแล้วมารอบหน้าดูความต่างกันเลย",
               "ทุกก้าวของการฝึกคือการสร้างความแกร่ง — ลองทบทวนเฉลยแล้วมาโชว์ฟอร์มรอบต่อไปกัน!",
+              "การก้าวข้ามอุปสรรคคือวิธีที่ทำให้เราแข็งแกร่งขึ้นจริง! เก็บจุดสำคัญจากรอบนี้แล้วกลับมาลุยใหม่ สู้ๆ!",
+              "ทุกด่านที่ท้าทายคือสนามฝึกให้เราแกร่งขึ้น — น้องเทอมเชื่อมั่นในตัวเธอนะ มาทบทวนแล้วลุยต่อกัน สู้ๆ!",
             ]
           : [
               "Awesome dedication finishing the whole set! Now you have a clear map of what to sharpen next.",
               "Every master starts by mapping the tough spots — unpack the explanations and watch your next run soar!",
               "Great training rep! Study the key insights below and come back ready to crush the rematch.",
+              "Overcoming obstacles is the way — that's how you get stronger! Review the key takeaways and come back firing — susu!",
+              "Every tough round builds real strength. Unpack the tricky spots below and keep climbing — susu!",
             ]);
   const message = pool[(score + total) % pool.length];
 
