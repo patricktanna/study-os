@@ -1412,7 +1412,7 @@ const STRINGS: Record<Lang, Dict> = {
     "week.unscheduledHintRegional": "โปรไฟล์เลือกวิทยาเขต \"ส่วนภูมิภาค\" จึงไม่มีตารางเรียนรายสัปดาห์แบบส่วนกลาง (ดูวันสอบได้ที่หน้าตารางสอบ หรือดูคลิปบรรยายในหน้าเนื้อหา · หากเรียนส่วนกลาง เปลี่ยนได้ที่ การตั้งค่า ⚙)",
     "week.chooseFirst": "เลือกวิชาที่ลงทะเบียนก่อน แล้วตารางเรียนของคุณจะแสดงที่นี่",
     "week.infoAria": "คำแนะนำตารางเรียน",
-    "week.infoBody": "ตารางนี้แสดงเฉพาะวิชาที่คุณเลือกไว้ในปุ่ม \"แก้ไขวิชา\" สำหรับนักศึกษาส่วนกลาง (ส่วนภูมิภาคไม่มีตารางเรียนรายสัปดาห์ จะแสดงเฉพาะกำหนดสอบและคลิปบรรยาย) หากมีวิชาเกิน/ขาด กด \"แก้ไขวิชา\" หรือเปลี่ยนวิทยาเขตที่ การตั้งค่า ⚙ ค่ะ",
+    "week.infoBody": "ตารางนี้แสดงเฉพาะวิชาที่คุณเลือกไว้ในปุ่ม \"แก้ไขวิชา\" สำหรับนักศึกษาส่วนกลาง (ส่วนภูมิภาคไม่มีตารางเรียนรายสัปดาห์ จะแสดงเฉพาะกำหนดสอบและคลิปบรรยาย) หากมีวิชาเกิน/ขาด กด \"แก้ไขวิชา\" หรือเปลี่ยนวิทยาเขตที่ การตั้งค่า ⚙ ค่ะ และหากอาจารย์เปลี่ยนเวลา/ห้องเรียนจาก ม.ร.30 สามารถเพิ่ม \"กิจกรรม\" ทำซ้ำทุกสัปดาห์ในหน้า วันนี้ → ปฏิทิน หรือส่งประกาศทาง LINE เพื่ออัปเดตให้ทั้งระบบได้ค่ะ",
     // exams screen
     "exams.title": "ตารางสอบ",
     "exams.finalsTitle": "สอบไล่ปกติ",
@@ -2916,7 +2916,7 @@ const STRINGS: Record<Lang, Dict> = {
     "week.unscheduledHintRegional": "Your profile is set to Regional Campus, which does not have a weekly central lecture timetable (check Exams for exam dates or Content for On-Demand videos · switch to Central in Settings ⚙ if you attend Hua Mak/Bang Na).",
     "week.chooseFirst": "Choose your courses first, and your classes will appear here.",
     "week.infoAria": "Timetable info",
-    "week.infoBody": "Shows weekly class sessions for courses saved under \"Edit courses\" on Central Campus (Regional Campus has no weekly lecture timetable — check Exams and Content instead; switch campus under Settings ⚙ anytime).",
+    "week.infoBody": "Shows weekly class sessions for courses saved under \"Edit courses\" on Central Campus (Regional Campus has no weekly lecture timetable — check Exams and Content instead; switch campus under Settings ⚙ anytime). If a lecturer changes a class time or room from ม.ร.30, add a weekly recurring Event under Today → Calendar or send the official notice via LINE support so we can update it for everyone.",
     "exams.title": "Exam schedule",
     "exams.finalsTitle": "Regular finals",
     "exams.chooseFirst": "Choose your courses first, and your exams will appear here.",
