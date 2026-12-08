@@ -628,6 +628,11 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
                 ? "ตารางสอบซ่อมแยกจากวันสอบไล่ปกติ ระบบดึงวันสอบซ่อม 1/69 อัตโนมัติจากตาราง สวป. ทั้งส่วนกลางและส่วนภูมิภาค เพื่อแจ้งเตือน นับถอยหลัง วางแผนทบทวน และเช็กเวลาชนโดยไม่แสดงเวลาเรียนในตารางเรียน"
                 : "Retake exams follow a separate schedule from regular finals. Official 1/69 Central & Regional retake dates auto-fill from RU's published timetable for countdowns, review planning, clash checks and reminders without showing class times."}
             </p>
+            <p className="mt-1.5">
+              {lang === "th"
+                ? "ช่วงสอบซ่อม 1/69: ส่วนกลาง 21–26 ม.ค. 2570 · ส่วนภูมิภาค 30–31 ม.ค. และ 6–7 ก.พ. 2570 (กด + เพิ่มวิชาสอบซ่อม แล้วพิมพ์รหัสวิชาเพื่อดูวันและคาบสอบของแต่ละวิชาได้ทันที)"
+                : "Retake 1/69 window: Central 21–26 Jan 2027 · Regional 30–31 Jan & 6–7 Feb 2027 (tap + Add retake and type a course code to preview its exact date and slot)."}
+            </p>
             <p className="mt-2">
               <RuLink href="http://www.regis.ru.ac.th/index.php/schedule/mr30_central">{lang === "th" ? "ตารางสอบซ่อม ม.รามฯ" : "RU retake timetable"}</RuLink>
             </p>
