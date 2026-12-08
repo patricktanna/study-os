@@ -6,6 +6,7 @@ import { useT } from "../i18n.tsx";
 import { draftOwner } from "../noteDraft.ts";
 import { Card, ErrorBox, Loading } from "./ui.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
+import { QuizAnswerReaction, QuizExplanationMascot, QuizResultMascot } from "./QuizMascot.tsx";
 
 const api = "/api/lecture-quizzes";
 const primary = "min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold text-white disabled:opacity-50";
@@ -285,10 +286,12 @@ function AttemptForm({ attempt, title, busy, onBusy, onGraded }: {
         <span>{option}</span>
       </label>)}
     </fieldset>
-    {checked && <div className="space-y-1">
-      <p role="status" className="font-semibold" style={{ color: question.correct ? "var(--success)" : "var(--danger)" }}>
-        {t(question.correct ? "quiz.correct" : "quiz.incorrect")}
-      </p>
+    {checked && <div className="space-y-2.5">
+      <QuizAnswerReaction
+        outcome={question.correct ? "correct" : "incorrect"}
+        seed={question.id}
+        headline={t(question.correct ? "quiz.correct" : "quiz.incorrect")}
+      />
       <QuestionExplanation key={question.id} attempt={saved} question={question}/>
     </div>}
     {failed && <ErrorBox/>}
@@ -327,7 +330,7 @@ function QuestionExplanation({ attempt, question }: { attempt: Attempt; question
     <button type="button" className="min-h-11 font-semibold text-[var(--accent-text)]" disabled={loading} aria-expanded={open}
       onClick={() => void toggle()}>{t(open ? "quiz.hideExplanation" : "quiz.showExplanation")}</button>
     {failed && <ErrorBox/>}
-    {open && details && <div className="space-y-2">
+    {open && details && <QuizExplanationMascot>
       {question.choice !== undefined && !question.correct && <p><strong>{t("quiz.yourAnswer")}</strong> · {question.options[question.choice]}</p>}
       <p><strong>{t("quiz.correctAnswer")}</strong> · {question.options[details.correct_index]}</p>
       <p>{details.explanation}</p>
@@ -337,7 +340,7 @@ function QuestionExplanation({ attempt, question }: { attempt: Attempt; question
           href={withBase(`/?view=lectures&transcript=${attempt.course_code}-${question.session_no}&at=${details.evidence_ms}`)}
           target="_blank" rel="noopener noreferrer">{t("quiz.openPassage", { n: question.session_no, time })}</a></footer>
       </blockquote>
-    </div>}
+    </QuizExplanationMascot>}
     {/* Shared by the answered question and final review. Only include an answer/explanation
         after the student has requested and received it; reporting never fetches hidden answers. */}
     <ReportAiButton key={`report-${question.id}-${details ? 'explanation' : 'question'}`} kind="lecture_quiz"
@@ -355,6 +358,7 @@ function Results({ attempt, title, busy, onRetake }: { attempt: Attempt; title: 
     <Card><div className="space-y-3">
       <p className={subtle}>{title}</p>
       <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">{t("quiz.scoreOf", { score: attempt.score ?? 0, total: attempt.questions.length })}</h2>
+      <QuizResultMascot score={attempt.score ?? 0} total={attempt.questions.length}/>
       <p className={subtle}>{t("quiz.retakeHint")}</p>
       <button type="button" disabled={busy} className={primary} onClick={onRetake}>{t("quiz.retake")}</button>
     </div></Card>

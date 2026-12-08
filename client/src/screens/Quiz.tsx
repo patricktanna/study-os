@@ -17,6 +17,7 @@ import Icon from "../components/Icon.tsx";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
 import LectureQuizzes from "../components/LectureQuizzes.tsx";
+import { QuizAnswerReaction, QuizExplanationMascot, QuizResultMascot } from "../components/QuizMascot.tsx";
 import ReportAiButton from "../components/ReportAiButton.tsx";
 import { consumeCourseFocus } from "../courseFocus.ts";
 
@@ -497,10 +498,20 @@ function Runner({
               excerpt={() => [q.question, ...q.choices.map((c, i) => `${i + 1}. ${c}`), result.modelAnswer, result.explanation ?? ""].filter((x) => x.trim()).join("\n")}
               ref={`question:${q.id}`}
             />
-            <div className="flex items-center gap-2">
-              <ScoreBadge score={result.score} />
-              <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{result.feedback}</span>
-            </div>
+            <QuizAnswerReaction
+              outcome={result.score === 2 ? "correct" : result.score === 1 ? "partial" : "incorrect"}
+              seed={q.id}
+              headline={
+                <>
+                  <ScoreBadge score={result.score} />
+                  <span>{t(result.score === 2 ? "quiz.correct" : "quiz.incorrect")}</span>
+                </>
+              }
+            >
+              {result.feedback && (
+                <p className="text-sm" style={{ color: "var(--text-primary)" }}>{result.feedback}</p>
+              )}
+            </QuizAnswerReaction>
             {/* A written answer is marked by AI: its marking is reportable on its own. Her answer goes in
                 by reference only, never its words (review fix 2026-12-03): it is saved with the attempt on this question. */}
             {q.type === "short" && (
@@ -516,10 +527,9 @@ function Runner({
               <span style={{ color: "var(--text-primary)" }}>{result.modelAnswer}</span>
             </div>
             {result.explanation?.trim() ? (
-              <div className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "var(--accent-light)" }}>
-                <span className="text-xs font-medium" style={{ color: "var(--accent-text)" }}>{t("quiz.explanation")}: </span>
-                <span style={{ color: "var(--text-primary)" }}>{result.explanation}</span>
-              </div>
+              <QuizExplanationMascot>
+                <p style={{ color: "var(--text-primary)" }}>{result.explanation}</p>
+              </QuizExplanationMascot>
             ) : q.type === "mcq" && (
               <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("quiz.explanationUnavailable")}</p>
             )}
@@ -619,20 +629,27 @@ function Summary({
 
   return (
     <Card>
-      <div className="text-center space-y-2 py-4">
-        <div style={{ color: "var(--accent-text)" }}><Icon name="trophy" size={40} /></div>
-        <h2 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>{t("quiz.doneTitle")}</h2>
-        <p className="font-semibold text-lg" style={{ color: "var(--accent-text)" }}>
-          {t("quiz.totalScore", { score: total, max })}
-        </p>
-        <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("quiz.cardsMade", { n: cards })}</p>
-        <button
-          onClick={onAgain}
-          className="mt-3 font-medium rounded-lg py-2 px-6 min-h-11"
-          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-        >
-          {t("quiz.again")}
-        </button>
+      <div className="space-y-3 py-3">
+        <div className="flex flex-col items-center text-center space-y-2">
+          <div style={{ color: "var(--accent-text)" }}><Icon name="trophy" size={36} /></div>
+          <h2 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>{t("quiz.doneTitle")}</h2>
+          <p className="font-semibold text-lg" style={{ color: "var(--accent-text)" }}>
+            {t("quiz.totalScore", { score: total, max })}
+          </p>
+        </div>
+        <div className="max-w-md mx-auto">
+          <QuizResultMascot score={total} total={max} />
+        </div>
+        <div className="text-center space-y-2">
+          <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("quiz.cardsMade", { n: cards })}</p>
+          <button
+            onClick={onAgain}
+            className="mt-1 font-medium rounded-lg py-2 px-6 min-h-11"
+            style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+          >
+            {t("quiz.again")}
+          </button>
+        </div>
       </div>
     </Card>
   );

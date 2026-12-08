@@ -5,7 +5,7 @@
  * app; until they arrive her place is kept, so nothing moves when she appears.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import type { NongTermPose } from "../landing/nongTerm.ts";
+import type { NongTermMotion, NongTermPose } from "../landing/nongTerm.ts";
 
 type Kit = typeof import("../landing/nongTerm.ts");
 
@@ -23,7 +23,7 @@ function loadKit(): Promise<Kit> {
   return loading;
 }
 
-export function NongTerm({ pose, className = "" }: { pose: NongTermPose; className?: string }) {
+export function NongTerm({ pose, motion = "idle", className = "" }: { pose: NongTermPose; motion?: NongTermMotion; className?: string }) {
   const [kit, setKit] = useState<Kit | null>(null);
   const [away, setAway] = useState(true);
   const el = useRef<SVGSVGElement>(null);
@@ -47,7 +47,7 @@ export function NongTerm({ pose, className = "" }: { pose: NongTermPose; classNa
       ref={el}
       aria-hidden="true"
       viewBox="0 40 400 560"
-      className={`nt-fig${away ? " nt-away" : ""} ${className}`}
+      className={`nt-fig${motion !== "idle" ? ` nt-motion-${motion}` : ""}${away ? " nt-away" : ""} ${className}`}
       style={{ aspectRatio: "400 / 560" }}
       // The owner's own drawing (docs/brand/nong-term/): no visitor's text is in it.
       dangerouslySetInnerHTML={kit ? { __html: kit.POSES[pose].split(kit.SCREEN_ID).join(screenId) } : undefined}

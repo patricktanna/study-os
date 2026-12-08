@@ -136,7 +136,7 @@ body {
     font-family: var(--font-sans);
   }
 }
-@media (max-width: 767px), (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
   input,
   textarea,
   select {
@@ -144,12 +144,13 @@ body {
   }
 }
 
-/* Single-line <select>: fixed 44px height, vertically centered text, custom chevron */
+/* Single-line <select>: fixed 44px height, block-level (no inline baseline gap), centered text, custom chevron */
 select:where(:not([multiple])) {
+  display: block;
   appearance: none;
   -webkit-appearance: none;
   height: 2.75rem;
-  line-height: 1.25;
+  line-height: normal;
   padding-top: 0;
   padding-bottom: 0;
   padding-right: 2.25rem;

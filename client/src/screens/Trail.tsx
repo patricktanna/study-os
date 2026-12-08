@@ -346,9 +346,11 @@ export default function Trail() {
 
       {/* The goal */}
       <Card>
-        <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
-          <label className="block min-w-0">
-            <span className="flex items-center min-h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>{t("trail.goal")}</span>
+        <div className="grid gap-4 md:grid-cols-3 md:items-end">
+          <label className="flex flex-col justify-end min-w-0">
+            <span className="flex items-center h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <span className="truncate">{t("trail.goal")}</span>
+            </span>
             <select
               value={goal.target}
               disabled={busy}
@@ -359,8 +361,10 @@ export default function Trail() {
               {data.targets.map((id) => <option key={id} value={id}>{termName(id)}</option>)}
             </select>
           </label>
-          <label className="block min-w-0">
-            <span className="flex items-center min-h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>{t("trail.maxPerTerm")}</span>
+          <label className="flex flex-col justify-end min-w-0">
+            <span className="flex items-center h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <span className="truncate">{t("trail.maxPerTerm")}</span>
+            </span>
             <select
               value={goal.maxPerTerm}
               disabled={busy}
@@ -373,8 +377,8 @@ export default function Trail() {
               ))}
             </select>
           </label>
-          <div className="min-w-0">
-            <div className="flex items-center justify-between gap-1.5 min-h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+          <div className="flex flex-col justify-end min-w-0">
+            <div className="flex items-center justify-between gap-1.5 h-7 text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
               <span className="inline-flex items-center gap-1 min-w-0">
                 <Icon name="sun" size={14} style={{ color: "var(--accent-2, var(--accent-text))", flexShrink: 0 }} />
                 <span className="truncate">{t("trail.summers")}</span>
