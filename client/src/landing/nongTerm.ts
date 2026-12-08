@@ -14,9 +14,10 @@ import talk from "./nongterm/character-02-talking.svg?raw";
 import wink from "./nongterm/character-07-wink.svg?raw";
 import excited from "./nongterm/character-06-excited.svg?raw";
 import worried from "./nongterm/character-05-worried.svg?raw";
+import determined from "./nongterm/character-08-determined.svg?raw";
 
-export type NongTermPose = "wave" | "point" | "talk" | "wink" | "excited" | "worried";
-export type NongTermMotion = "idle" | "celebrate" | "encourage" | "explain";
+export type NongTermPose = "wave" | "point" | "talk" | "wink" | "excited" | "worried" | "determined";
+export type NongTermMotion = "idle" | "celebrate" | "encourage" | "determined" | "explain";
 
 /** Stands in for the screen gradient's id in the markup; the component replaces it. */
 export const SCREEN_ID = "__NT_SCREEN__";
@@ -41,6 +42,7 @@ export const POSES: Record<NongTermPose, string> = {
   wink: inner(wink),
   excited: inner(excited),
   worried: inner(worried),
+  determined: inner(determined),
 };
 
 /** The kit's viewBox: half-body, 5 wide to 7 tall. */
@@ -62,12 +64,16 @@ export const CSS = `
 .nt-fig.nt-motion-encourage .nt-body{animation:nt-breathe 2.1s ease-in-out infinite alternate}
 .nt-fig.nt-motion-encourage .nt-headbob{transform-origin:200px 300px;animation:nt-encourage-sway 2.4s ease-in-out infinite alternate}
 .nt-fig.nt-motion-encourage .nt-sweat{transform-box:fill-box;transform-origin:center;animation:nt-sweat-bob 1.8s ease-in-out infinite alternate}
+.nt-fig.nt-motion-determined .nt-body{animation:nt-game-bob 1.15s ease-in-out infinite alternate}
+.nt-fig.nt-motion-determined .nt-arm{transform-origin:300px 400px;animation:nt-fist-pump .85s ease-in-out infinite alternate}
+.nt-fig.nt-motion-determined .nt-headbob{transform-origin:200px 300px;animation:nt-game-nod 1.4s ease-in-out infinite alternate}
+.nt-fig.nt-motion-determined .nt-tails{transform-origin:101px 161px;animation:nt-tails-flutter .9s ease-in-out infinite alternate}
 .nt-fig.nt-motion-explain .nt-body{animation:nt-breathe 1.8s ease-in-out infinite alternate}
 .nt-fig.nt-motion-explain .nt-headbob{transform-origin:200px 300px;animation:nt-explain-nod 1.6s ease-in-out infinite alternate}
 .nt-fig.nt-motion-explain .nt-arm{transform-origin:300px 400px;animation:nt-explain-point 1.45s ease-in-out infinite alternate}
 .nt-fig.nt-motion-explain .nt-mouth{transform-box:fill-box;transform-origin:center top;animation:nt-talk-mouth .72s ease-in-out infinite}
 .nt-fig.nt-motion-explain .nt-tongue{transform-box:fill-box;transform-origin:center top;animation:nt-talk-tongue .72s ease-in-out infinite}
-.nt-fig.nt-away .nt-body,.nt-fig.nt-away .nt-eyeLb,.nt-fig.nt-away .nt-eyeRb,.nt-fig.nt-away .nt-arm,.nt-fig.nt-away .nt-headbob,.nt-fig.nt-away .nt-mouth,.nt-fig.nt-away .nt-tongue,.nt-fig.nt-away .nt-sweat{animation:none}
+.nt-fig.nt-away .nt-body,.nt-fig.nt-away .nt-eyeLb,.nt-fig.nt-away .nt-eyeRb,.nt-fig.nt-away .nt-arm,.nt-fig.nt-away .nt-headbob,.nt-fig.nt-away .nt-mouth,.nt-fig.nt-away .nt-tongue,.nt-fig.nt-away .nt-sweat,.nt-fig.nt-away .nt-tails{animation:none}
 @keyframes nt-breathe{from{transform:translateY(0)}to{transform:translateY(7px)}}
 @keyframes nt-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.1)}}
 @keyframes nt-cheer-bounce{0%,100%{transform:translateY(0)}38%{transform:translateY(-11px)}70%{transform:translateY(3px)}}
@@ -75,6 +81,10 @@ export const CSS = `
 @keyframes nt-cheer-head{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}
 @keyframes nt-encourage-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 @keyframes nt-sweat-bob{from{transform:translateY(0) scale(1)}to{transform:translateY(5px) scale(.94)}}
+@keyframes nt-game-bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes nt-fist-pump{from{transform:rotate(-142deg)}to{transform:rotate(-126deg)}}
+@keyframes nt-game-nod{from{transform:rotate(-1.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes nt-tails-flutter{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
 @keyframes nt-explain-nod{0%{transform:rotate(-2.5deg)}50%{transform:rotate(2.8deg) translateY(2px)}100%{transform:rotate(-1.8deg)}}
 @keyframes nt-explain-point{from{transform:rotate(-149deg)}to{transform:rotate(-139deg)}}
 @keyframes nt-talk-mouth{0%,100%{transform:scaleY(.52)}25%{transform:scaleY(1.06)}52%{transform:scaleY(.66)}76%{transform:scaleY(1)}}
@@ -83,5 +93,5 @@ export const CSS = `
 .nt-sparkle{animation:nt-sparkle 1.8s ease-in-out infinite}
 .nt-sparkle-delay{animation:nt-sparkle 1.8s ease-in-out .55s infinite}
 .nt-fade{-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
-@media (prefers-reduced-motion: reduce){.nt-fig .nt-body,.nt-fig .nt-eyeLb,.nt-fig .nt-eyeRb,.nt-fig .nt-arm,.nt-fig .nt-headbob,.nt-fig .nt-mouth,.nt-fig .nt-tongue,.nt-fig .nt-sweat,.nt-sparkle,.nt-sparkle-delay{animation:none}}
+@media (prefers-reduced-motion: reduce){.nt-fig .nt-body,.nt-fig .nt-eyeLb,.nt-fig .nt-eyeRb,.nt-fig .nt-arm,.nt-fig .nt-headbob,.nt-fig .nt-mouth,.nt-fig .nt-tongue,.nt-fig .nt-sweat,.nt-fig .nt-tails,.nt-sparkle,.nt-sparkle-delay{animation:none}}
 `;

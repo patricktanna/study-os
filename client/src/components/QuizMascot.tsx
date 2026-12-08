@@ -37,14 +37,14 @@ const CHEERS: Record<QuizOutcome, { th: readonly string[]; en: readonly string[]
   },
   incorrect: {
     th: [
-      "ไม่เป็นไรนะ! กดดูคำอธิบายแล้วเก็บไว้ใช้ตอนสอบจริงกัน",
-      "เกือบแล้ว! ผิดตรงนี้ดีกว่าไปผิดในห้องสอบ สู้ๆ นะ",
-      "ค่อยๆ เรียนรู้ไปด้วยกันนะ มาดูเหตุผลของข้อนี้กันเลย",
+      "ฮึบ! ผูกผ้าคาดหัวสู้ต่อ กดดูคำอธิบายแล้วเก็บไว้ใช้ตอนสอบจริงกัน!",
+      "ไม่เป็นไรเลย! ผิดตรงนี้ดีกว่าไปผิดในห้องสอบ รอบหน้าเป๊ะแน่นอน สู้ๆ นะ!",
+      "ตั้งหลักใหม่แล้วลุยต่อ! มาดูเหตุผลของข้อนี้กันเลย",
     ],
     en: [
-      "No worries! Better to catch it here than in the exam — you've got this!",
-      "Good try! Peek at the explanation and you'll nail it next time.",
-      "Almost there! Every try gets you one step closer.",
+      "Game face on! Peek at the explanation and you'll crush this next time!",
+      "Better to catch it here than in the exam — let's lock this one in and keep going!",
+      "No sweat! Let's check why and come back even stronger on the next one!",
     ],
   },
 };
@@ -77,8 +77,8 @@ export function QuizAnswerReaction({
   const pose: NongTermPose =
     outcome === "correct" ? (Math.abs(seed) % 2 === 0 ? "excited" : "wink")
       : outcome === "partial" ? "wink"
-        : "worried";
-  const motion: NongTermMotion = outcome === "incorrect" ? "encourage" : "celebrate";
+        : "determined";
+  const motion: NongTermMotion = outcome === "incorrect" ? "determined" : "celebrate";
   const tone =
     outcome === "correct"
       ? {
