@@ -81,9 +81,11 @@ export default function ClassRows({
                   onClick={() => setActive(c)}
                   aria-haspopup="dialog"
                   aria-label={t("prep.openClass", { code: c.course_code })}
-                  className="flex-1 min-w-0 text-left rounded-xl -mx-2 px-2 py-1.5 min-h-11 transition-colors hover:bg-[var(--bg-surface-hover)]"
+                  className="flex-1 min-w-0 flex items-center justify-between gap-2 text-left rounded-xl border px-3 py-2 min-h-11 transition-colors hover:bg-[var(--bg-surface-hover)]"
+                  style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-surface)" }}
                 >
-                  {body}
+                  <div className="min-w-0 flex-1">{body}</div>
+                  <Icon name="chevronRight" size={16} style={{ color: "var(--text-tertiary)", flexShrink: 0 }} />
                 </button>
               ) : (
                 <div className="flex-1 min-w-0 py-1">{body}</div>

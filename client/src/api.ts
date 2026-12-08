@@ -261,6 +261,7 @@ export type CalendarData = {
   term: string;
   today: string;
   events: Record<string, CalEvent[]>;
+  coursePrep?: Record<string, CoursePrepSummary>;
 };
 
 /** Fired when the server says the student is no longer signed in. */

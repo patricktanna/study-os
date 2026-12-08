@@ -892,7 +892,17 @@ export function createApiRouter(db: DB): Router {
       list.sort((a, b) => (a.start_time ?? "99:99").localeCompare(b.start_time ?? "99:99"));
     }
 
-    res.json({ month, term, campus, lectureStatus: lectureStatus(db, term, campus), today: bangkokToday(), events });
+    const today = bangkokToday();
+    const coursePrep = buildCoursePrepMap(
+      db,
+      userId,
+      term,
+      today,
+      classes.map((c) => c.course_code),
+      studyToday(db, term, userId).tasks,
+    );
+
+    res.json({ month, term, campus, lectureStatus: lectureStatus(db, term, campus), today, events, coursePrep });
   });
 
   router.get("/exams", (req, res) => {

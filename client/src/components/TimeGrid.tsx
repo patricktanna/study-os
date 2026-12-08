@@ -177,7 +177,7 @@ export default function TimeGrid({ dates, eventsOn, today, now, onPickDay, onTog
                 const color = DOT_COLORS[dotOf(p.ev)];
                 const height = Math.max(y(p.end) - y(p.start) - 2, 18);
                 const tickable = !week && !!p.ev.reminder_id && p.ev.type !== "event" && !!onToggle;
-                const editable = !week && !!p.ev.reminder_id && !!onOpen;
+                const editable = ((!week && !!p.ev.reminder_id) || p.ev.type === "class") && !!onOpen;
                 const body = (
                   <>
                     {week && /^[A-Z]{3}\d{4}$/.test(p.ev.course_code) ? (

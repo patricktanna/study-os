@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
-import { getJSON, type CalendarData, type CalEvent } from "../api.ts";
+import { getJSON, type CalendarData, type CalEvent, type ClassSession, type CoursePrepSummary } from "../api.ts";
 import type { CampusStatus } from "../termFit.ts";
 import { CourseTitle, CourseChip } from "./CourseTitle.tsx";
 import { timeRange, formatTime } from "../format.ts";
@@ -12,6 +12,7 @@ import { AddButton } from "./ui.tsx";
 import TimeGrid from "./TimeGrid.tsx";
 import { CalendarSyncLink } from "./CalendarLinks.tsx";
 import { bangkokTime } from "../reminderAlerts.ts";
+import ClassPrepSheet from "./ClassPrepSheet.tsx";
 
 const DAY_KEYS = ["cal.mon", "cal.tue", "cal.wed", "cal.thu", "cal.fri", "cal.sat", "cal.sun"] as const;
 
@@ -167,6 +168,21 @@ export default function Calendar() {
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [prepClass, setPrepClass] = useState<ClassSession | null>(null);
+  const coursePrep = data?.coursePrep ?? Object.values(cache).find((c) => c.coursePrep)?.coursePrep;
+  const openClassPrep = (ev: CalEvent) => {
+    if (ev.type !== "class" || !ev.course_code || !coursePrep?.[ev.course_code]) return;
+    setPrepClass({
+      course_code: ev.course_code,
+      name_th: ev.name_th,
+      name_en: ev.name_en,
+      weekday: 1,
+      start_time: ev.start_time ?? "",
+      end_time: ev.end_time ?? "",
+      room: ev.room ?? null,
+      section: ev.section ?? null,
+    });
+  };
   // `keep`: stay on the day the student is looking at (after ticking something there).
   const reload = (m: string, keep?: string | null) => {
     setLoading(true);
@@ -327,7 +343,10 @@ export default function Calendar() {
             const end = Math.min(Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + 60, 23 * 60 + 59);
             setSheet({ date, time, end_time: `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}` });
           }}
-          onOpen={(ev) => ev.reminder_id && setSheet({ id: ev.reminder_id })}
+          onOpen={(ev) => {
+            if (ev.reminder_id) setSheet({ id: ev.reminder_id });
+            else if (ev.type === "class") openClassPrep(ev);
+          }}
         />
       )}
 
@@ -431,17 +450,21 @@ export default function Calendar() {
             </p>
           ) : (
             <ul className="space-y-1.5">
-              {selectedEvents.map((ev, i) => (
-                <EventRow
-                  key={i}
-                  ev={ev}
-                  t={t}
-                  // Reminders and to-dos can be ticked for this day right here; anything the
-                  // student added opens for editing when tapped.
-                  onToggle={ev.reminder_id && ev.type !== "event" ? () => setDone(ev.reminder_id!, selected, !ev.done) : undefined}
-                  onOpen={ev.reminder_id ? () => setSheet({ id: ev.reminder_id }) : undefined}
-                />
-              ))}
+              {selectedEvents.map((ev, i) => {
+                const prep = ev.type === "class" && ev.course_code ? coursePrep?.[ev.course_code] : undefined;
+                return (
+                  <EventRow
+                    key={i}
+                    ev={ev}
+                    t={t}
+                    prep={prep}
+                    // Reminders and to-dos can be ticked for this day right here; anything the
+                    // student added opens for editing when tapped, and classes open the prep sheet.
+                    onToggle={ev.reminder_id && ev.type !== "event" ? () => setDone(ev.reminder_id!, selected, !ev.done) : undefined}
+                    onOpen={ev.reminder_id ? () => setSheet({ id: ev.reminder_id }) : prep ? () => openClassPrep(ev) : undefined}
+                  />
+                );
+              })}
             </ul>
           )}
           <button
@@ -466,6 +489,14 @@ export default function Calendar() {
           onClose={() => setSheet(null)}
         />
       )}
+      {prepClass && coursePrep?.[prepClass.course_code] && (
+        <ClassPrepSheet
+          session={prepClass}
+          prep={coursePrep[prepClass.course_code]}
+          onClose={() => setPrepClass(null)}
+          onTaskToggled={() => reload(month, selected)}
+        />
+      )}
     </div>
   );
 }
@@ -473,11 +504,13 @@ export default function Calendar() {
 function EventRow({
   ev,
   t,
+  prep,
   onToggle,
   onOpen,
 }: {
   ev: CalEvent;
   t: (k: string, v?: Record<string, string | number>) => string;
+  prep?: CoursePrepSummary;
   onToggle?: () => void;
   onOpen?: () => void;
 }) {
@@ -571,6 +604,27 @@ function EventRow({
             <span className="text-xs flex items-center gap-1" style={{ color: "var(--text-tertiary)" }}>
               <Icon name="mapPin" size={12} />
               {ev.location}
+            </span>
+          )}
+          {prep && prep.summaries > 0 && (
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+              style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+            >
+              <Icon name="bookOpen" size={11} />
+              {t("prep.summaryChip", { n: prep.summaries })}
+            </span>
+          )}
+          {prep && prep.todayTasks.some((task) => !task.done) && (
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+              style={{
+                background: "color-mix(in srgb, var(--mark-study) 14%, transparent)",
+                color: "var(--mark-study)",
+              }}
+            >
+              <Icon name="check" size={11} />
+              {prep.todayTasks.filter((task) => !task.done).length}
             </span>
           )}
           {ev.slot && (
