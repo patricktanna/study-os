@@ -31,14 +31,15 @@ export function ownCoursesOnly(userId: string) {
 /** One listing per preloaded recording. Prefer the student's programme code when a recording has aliases. */
 /**
  * On-demand recordings exist per campus. A regional student sees a course's regional recordings
- * once it has any, and then none of its central on-demand ones: the two campuses can number their
- * lectures differently (central by section, 101…/201…; regional plain, 1…), so pairing them by
- * number would show both sets. A course with no regional recording still shows its central ones.
- * Everyone else never sees regional rows.
+ * once it has any, and then none of its central ones (neither ru-ondemand nor legacy
+ * ru-vod-subtitle): the two campuses can number their lectures differently (central by section,
+ * 101…/201…, or older VOD 2–16; regional plain, 1…), so pairing them by number would show both
+ * sets or let central VOD override matching regional session numbers. A course with no regional
+ * recording still shows its central ones. Everyone else never sees regional rows.
  */
 function campusSql(db: DB, userId: string) {
   return campusOf(db, userId) === "regional"
-    ? ` AND NOT (cl.source = 'ru-ondemand' AND EXISTS (SELECT 1 FROM course_lectures r
+    ? ` AND NOT (cl.source IN ('ru-ondemand', 'ru-vod-subtitle') AND EXISTS (SELECT 1 FROM course_lectures r
          WHERE r.course_code = cl.course_code AND r.source = 'ru-ondemand-regional'))`
     : ` AND cl.source <> 'ru-ondemand-regional'`;
 }

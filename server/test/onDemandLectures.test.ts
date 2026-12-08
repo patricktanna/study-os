@@ -174,6 +174,42 @@ describe("on-demand lecture import", () => {
     }
   });
 
+  it("hides central ru-vod-subtitle lectures and summaries for regional students once a course has regional recordings", async () => {
+    // The LAW1002 case: central has both ru-vod-subtitle (2–16) and ru-ondemand (102–203), while regional has 1–3.
+    const code = "MKT2101";
+    const insLec = db.prepare("INSERT INTO course_lectures (course_code, session_no, url, source) VALUES (?, ?, ?, ?)");
+    const insTx = db.prepare("INSERT INTO shared_lecture_transcripts (id, course_code, session_no, source_url, cues, cue_count, duration_ms, collected_at) VALUES (?, ?, ?, ?, '[]', 0, 1000, '2026-12-08')");
+    const insSum = db.prepare("INSERT INTO shared_lecture_summaries (transcript_id, summary_md, model, prompt_version, created_at) VALUES (?, ?, 'test', 'v1', '2026-12-08')");
+    const link = db.prepare("UPDATE course_lectures SET shared_transcript_id = ? WHERE id = ?");
+    const vodId = Number(insLec.run(code, 2, "https://vod.ru.ac.th/mkt2101-2", "ru-vod-subtitle").lastInsertRowid);
+    insTx.run(vodId, code, 2, "https://vod.ru.ac.th/mkt2101-2");
+    insSum.run(vodId, "CENTRAL VOD SUMMARY 2");
+    link.run(vodId, vodId);
+    insLec.run(code, 102, "https://ondemand.ru.ac.th/lessons/mkt2101-c-102/", "ru-ondemand");
+    insLec.run(code, 1, "https://ondemand.ru.ac.th/lessons/mkt2101-r-1/", "ru-ondemand-regional");
+    const regId = Number(insLec.run(code, 2, "https://ondemand.ru.ac.th/lessons/mkt2101-r-2/", "ru-ondemand-regional").lastInsertRowid);
+    insTx.run(regId, code, 2, "https://ondemand.ru.ac.th/lessons/mkt2101-r-2/");
+    insSum.run(regId, "REGIONAL SUMMARY 2");
+    link.run(regId, regId);
+    insLec.run(code, 3, "https://ondemand.ru.ac.th/lessons/mkt2101-r-3/", "ru-ondemand-regional");
+    const nos = async (user: string, c: string) => ((await (await req("/lectures", user)).json()) as { courses: { code: string; lectures: { no: number }[] }[] })
+      .courses.find((x) => x.code === c)?.lectures.map((l) => l.no);
+    try {
+      // Central student still gets central VOD + central on-demand and central VOD summary.
+      expect(await nos(other, code)).toEqual([2, 102]);
+      expect(await nos(trial, code)).toEqual([2, 102]);
+      expect(await (await req(`/lectures/summaries/${code}/2`)).json()).toMatchObject({ summary_md: "CENTRAL VOD SUMMARY 2" });
+      // Regional student sees only regional sessions (1, 2, 3) and regional summary on session 2.
+      db.prepare("UPDATE programs SET campus='regional' WHERE id='bus-mkt'").run();
+      expect(await nos(other, code)).toEqual([1, 2, 3]);
+      expect(await nos(trial, code)).toEqual([1, 2, 3]);
+      expect(await (await req(`/lectures/summaries/${code}/2`)).json()).toMatchObject({ summary_md: "REGIONAL SUMMARY 2" });
+    } finally {
+      db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run();
+      db.prepare("DELETE FROM course_lectures WHERE course_code = ? AND source IN ('ru-vod-subtitle', 'ru-ondemand', 'ru-ondemand-regional')").run(code);
+    }
+  });
+
   it("keeps section numbering stable (101/201) across partial-course releases of multi-section courses", async () => {
     const older = "ACC1103";
     expect(db.prepare("SELECT count(*) n FROM course_lectures WHERE course_code=? AND source='ru-vod-subtitle'").get(older)).toMatchObject({ n: expect.any(Number) });
