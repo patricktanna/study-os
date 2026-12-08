@@ -380,17 +380,19 @@ export default function Trail() {
               </InfoTip>
             </span>
             <button
+              type="button"
               role="switch"
               aria-checked={goal.summers}
+              aria-label={t("trail.summers")}
               disabled={busy}
               onClick={() => setGoal({ summers: !goal.summers })}
-              className="flex items-center gap-2 min-h-11"
-              style={{ color: "var(--text-primary)" }}
+              className="w-full rounded-xl border px-3 min-h-11 flex items-center justify-between gap-2 text-sm disabled:opacity-50"
+              style={goal.summers ? { borderColor: "var(--accent-text)", backgroundColor: "var(--accent-light)", color: "var(--text-primary)" } : fieldStyle}
             >
-              <span className="relative inline-block w-11 h-6 rounded-full transition-colors" style={{ backgroundColor: goal.summers ? "var(--accent)" : "var(--border)" }}>
+              <span>{t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
+              <span className="relative inline-block w-11 h-6 shrink-0 rounded-full transition-colors" style={{ backgroundColor: goal.summers ? "var(--accent)" : "var(--border)" }}>
                 <span className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all" style={{ left: goal.summers ? 22 : 2 }} />
               </span>
-              <span className="text-sm">{t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
             </button>
           </div>
         </div>
