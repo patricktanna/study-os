@@ -82,6 +82,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const [dayOff, setDayOff] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
+  const [lectureDrafts, setLectureDrafts] = useState<Record<string, string>>({});
   const loadCourses = () => getJSON<{ courses: PlanCourse[] }>("/api/studyplan/courses").then((c) => setCourses(c.courses));
   const [settings, setSettings] = useState<PlanSettings | null>(null);
   const [courses, setCourses] = useState<PlanCourse[]>([]);
@@ -123,6 +124,17 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
       await loadCourses();
     } catch { setSaveFailed(true); }
   };
+  const saveCourseLectures = async (code: string, count: number) => {
+    const clean = Math.min(80, Math.max(0, Math.round(count)));
+    setSaveFailed(false);
+    try {
+      await putJSON("/api/studyplan/lectures", { course_code: code, lecture_count: clean });
+      setCourses((prev) => prev.map((c) => (c.course_code === code ? { ...c, lecture_count: clean } : c)));
+      setLectureDrafts((prev) => ({ ...prev, [code]: clean > 0 ? String(clean) : "" }));
+    } catch {
+      setSaveFailed(true);
+    }
+  };
   const saveField = <K extends keyof PlanSettings>(field: K, value: PlanSettings[K]) => {
     const updated = { ...settings, [field]: value };
     setSettings(updated);
@@ -145,6 +157,12 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const generate = async () => {
     setGenerating(true);
     try {
+      for (const c of courses) {
+        const raw = lectureDrafts[c.course_code];
+        if (raw === undefined) continue;
+        const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
+        if (val !== (c.lecture_count ?? 0)) await saveCourseLectures(c.course_code, val);
+      }
       const res = await postJSON<{ taskCount: number; feasibility: string; warnings: string[] }>(
         "/api/studyplan/generate", {},
       );
@@ -212,6 +230,34 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
               style={inputStyle}
             />
             <span className="block text-xs mt-1">{t("sp.workdayHint")}</span>
+          </label>
+          <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+            {t("sp.lectureMinutes")}
+            <input
+              type="number" step="5" min="15" max="240"
+              value={settings.lecture_minutes ?? 60}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                if (Number.isFinite(n) && n >= 15 && n <= 240) saveField("lecture_minutes", Math.round(n));
+                else setSettings({ ...settings, lecture_minutes: e.target.value ? Math.round(Number(e.target.value)) : 60 });
+              }}
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+              style={inputStyle}
+            />
+          </label>
+          <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+            {t("sp.lecturesPerDay")}
+            <select
+              value={settings.max_lectures_per_day ?? 0}
+              onChange={(e) => saveField("max_lectures_per_day", Number(e.target.value))}
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+              style={inputStyle}
+            >
+              <option value={0}>{t("sp.lecturesUnlimited")}</option>
+              {[1, 2, 3, 4].map((n) => (
+                <option key={n} value={n}>{t("sp.lecturesPerDayOption", { n })}</option>
+              ))}
+            </select>
           </label>
           <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.weekdayStart")}
@@ -317,6 +363,38 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
                     ))}
                   </ul>
                 )}
+                <div className="flex flex-wrap items-center gap-2 mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
+                  <label htmlFor={`lectures-${c.course_code}`} className="flex-1 min-w-36 flex items-center gap-1.5">
+                    <Icon name="watch" size={14} style={{ color: "var(--accent-text)" }} />
+                    <span>{t("sp.lectureTapesLabel")}</span>
+                  </label>
+                  {c.ondemand_lectures != null && c.ondemand_lectures > 0 && (c.lecture_count ?? 0) !== c.ondemand_lectures && (
+                    <button
+                      type="button"
+                      onClick={() => void saveCourseLectures(c.course_code, c.ondemand_lectures!)}
+                      className="rounded-lg border px-2 min-h-9 text-xs font-medium"
+                      style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+                    >
+                      {t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
+                    </button>
+                  )}
+                  <input
+                    id={`lectures-${c.course_code}`}
+                    type="number" min="0" max="80" inputMode="numeric"
+                    value={lectureDrafts[c.course_code] ?? (c.lecture_count ? String(c.lecture_count) : "")}
+                    placeholder="0"
+                    onChange={(e) => setLectureDrafts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
+                    onBlur={() => {
+                      const raw = lectureDrafts[c.course_code];
+                      if (raw === undefined) return;
+                      const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
+                      if (val !== (c.lecture_count ?? 0)) void saveCourseLectures(c.course_code, val);
+                    }}
+                    className="w-16 rounded border px-2 py-1 text-right text-sm min-h-10"
+                    style={inputStyle}
+                  />
+                  <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("sp.tapesUnit")}</span>
+                </div>
               </div>
             ))}
           </div>
@@ -610,7 +688,7 @@ function IcsExportSection() {
   );
 }
 
-const TYPE_ICONS: Record<string, string> = { read: "bookOpen", quiz: "penTool", review: "rotateCcw", mock: "clipboard" };
+const TYPE_ICONS: Record<string, string> = { read: "bookOpen", watch: "watch", quiz: "penTool", review: "rotateCcw", mock: "clipboard" };
 
 function TaskRow({ task, onToggle }: { task: StudyTask; onToggle: (id: number) => void }) {
   return (

@@ -6,10 +6,12 @@
  */
 import { Router } from "express";
 import type { DB } from "./db.js";
-import { bangkokToday, daysBetween, addDaysISO, getSetting, setSetting, hasCatalog } from "./api.js";
+import { bangkokToday, daysBetween, addDaysISO, getSetting, setSetting, hasCatalog, currentTermId } from "./api.js";
+import { campusOf } from "./curriculum/service.js";
 import { myExams, type ExamKind } from "./myExams.js";
 import { pendingDatedRetakes } from "./retakeExams.js";
 import { occurrencesInRange } from "./reminders.js";
+import { lookupOnDemand } from "./onDemand.js";
 
 // ---- types ----
 
@@ -24,6 +26,10 @@ type PlanSettings = {
   weekday_start: string;
   /** Preferred start time (HH:MM) for Sat–Sun study sessions in exported calendar (.ics). */
   weekend_start: string;
+  /** Average minutes per recorded lecture video (default 60). */
+  lecture_minutes: number;
+  /** Maximum recorded lecture tapes per day (0 = no cap beyond daily hours). */
+  max_lectures_per_day: number;
 };
 /** Her own events adding up to this many hours make a "long day" (owner 2026-11-15: a working student's shift days). */
 export const LONG_DAY_HOURS = 6;
@@ -47,6 +53,8 @@ type CourseExam = {
   exam_kind: ExamKind | "retake"; // a booked e-Test, the final, a date she entered, or a retake exam
   chapters: ChapterInfo[];
   total_pages: number;
+  lecture_count: number;
+  ondemand_lectures: number | null;
 };
 
 type TaskInsert = {
@@ -54,6 +62,7 @@ type TaskInsert = {
   date: string;
   task_type: "read" | "quiz" | "review" | "mock";
   chapter_id: number | null;
+  lecture_no?: number | null;
   description: string;
   page_start: number | null;
   page_end: number | null;
@@ -68,6 +77,8 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 function getSettings(db: DB, userId: string): PlanSettings {
   const weekdayStart = getSetting(db, "sp_weekday_start", "19:00", userId);
   const weekendStart = getSetting(db, "sp_weekend_start", "09:00", userId);
+  const lectureMinutesRaw = Number(getSetting(db, "sp_lecture_minutes", "60", userId));
+  const maxLecturesRaw = Number(getSetting(db, "sp_max_lectures_per_day", "0", userId));
   return {
     weekday_hours: Number(getSetting(db, "sp_weekday_hours", "2", userId)),
     weekend_hours: Number(getSetting(db, "sp_weekend_hours", "5", userId)),
@@ -76,7 +87,23 @@ function getSettings(db: DB, userId: string): PlanSettings {
     workday_hours: Number(getSetting(db, "sp_workday_hours", "1", userId)),
     weekday_start: TIME_RE.test(weekdayStart) ? weekdayStart : "19:00",
     weekend_start: TIME_RE.test(weekendStart) ? weekendStart : "09:00",
+    lecture_minutes: Number.isFinite(lectureMinutesRaw) && lectureMinutesRaw >= 15 && lectureMinutesRaw <= 240 ? Math.round(lectureMinutesRaw) : 60,
+    max_lectures_per_day: Number.isInteger(maxLecturesRaw) && maxLecturesRaw >= 0 && maxLecturesRaw <= 10 ? maxLecturesRaw : 0,
   };
+}
+
+function getCourseLectureCounts(db: DB, userId: string): Record<string, number> {
+  try {
+    const raw = JSON.parse(getSetting(db, "sp_course_lectures", "{}", userId)) as Record<string, unknown>;
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const n = Number(v);
+      if (Number.isInteger(n) && n > 0 && n <= 80) out[k] = n;
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 function saveSettings(db: DB, s: Partial<PlanSettings>, userId: string): void {
@@ -87,6 +114,8 @@ function saveSettings(db: DB, s: Partial<PlanSettings>, userId: string): void {
   if (s.workday_hours != null) setSetting(db, "sp_workday_hours", String(s.workday_hours), userId);
   if (s.weekday_start != null) setSetting(db, "sp_weekday_start", s.weekday_start, userId);
   if (s.weekend_start != null) setSetting(db, "sp_weekend_start", s.weekend_start, userId);
+  if (s.lecture_minutes != null) setSetting(db, "sp_lecture_minutes", String(s.lecture_minutes), userId);
+  if (s.max_lectures_per_day != null) setSetting(db, "sp_max_lectures_per_day", String(s.max_lectures_per_day), userId);
 }
 
 /** Is the date a weekend (Sat=6, Sun=7)? */
@@ -147,6 +176,10 @@ function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExa
   const unique = [...byCourse.values()]
     .sort((a, b) => a.exam_date.localeCompare(b.exam_date) || a.course_code.localeCompare(b.course_code));
 
+  const lectureCounts = getCourseLectureCounts(db, userId);
+  const campus = campusOf(db, userId);
+  const termNow = currentTermId(db);
+
   return unique.map((e) => {
     const chapters = db.prepare(
       `SELECT ch.id, ch.course_code, ch.name, ch.sort_order,
@@ -161,7 +194,14 @@ function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExa
     ).all(userId, e.course_code, userId) as ChapterInfo[];
 
     const total_pages = chapters.reduce((sum, ch) => sum + ch.page_count, 0);
-    return { ...e, chapters, total_pages };
+    let ondemand_lectures: number | null = null;
+    try {
+      const od = lookupOnDemand(db, e.course_code, campus, termNow);
+      const own = od.links.filter((l) => l.campus === campus && l.lectureCount > 0);
+      const pool = own.length > 0 ? own : od.links.filter((l) => l.lectureCount > 0);
+      if (pool.length > 0) ondemand_lectures = Math.max(...pool.map((l) => l.lectureCount));
+    } catch { /* ignore if on-demand table absent */ }
+    return { ...e, chapters, total_pages, lecture_count: lectureCounts[e.course_code] ?? 0, ondemand_lectures };
   });
 }
 
@@ -172,7 +212,7 @@ const doneKey = (t: { task_type: string; chapter_id: number | null; page_start: 
   `${t.task_type}|${t.chapter_id}|${t.page_start}|${t.page_end}`;
 
 /** A task kept from the plan being replaced: done ones, and today's not yet done. */
-type Carried = { course_code: string; date: string; task_type: string; chapter_id: number | null; page_start: number | null; page_end: number | null; minutes: number; done: number };
+type Carried = { course_code: string; date: string; task_type: string; chapter_id: number | null; lecture_no?: number | null; page_start: number | null; page_end: number | null; minutes: number; done: number };
 
 function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
   tasks: TaskInsert[];
@@ -188,11 +228,12 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
     return { tasks: [], feasibility: "ok", warnings: ["ไม่พบวิชาที่มีตารางสอบข้างหน้า"] };
   }
 
-  // Build per-course work items: reading segments + quiz per chapter
+  // Build per-course work items: recorded lectures, reading segments + quiz per chapter
   type WorkItem = {
     course_code: string;
-    chapter_id: number;
+    chapter_id: number | null;
     chapter_name: string;
+    lecture_no: number | null;
     task_type: "read" | "quiz";
     page_start: number | null;
     page_end: number | null;
@@ -202,8 +243,9 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
   };
 
   // What is already done or kept: pages read per chapter (whatever the chunks were then), chapter
-  // quizzes done, and exam-week tasks already on a day.
+  // quizzes done, recorded lectures watched, and exam-week tasks already on a day.
   const done = new Set(carried.filter((t) => t.done && t.chapter_id != null).map(doneKey));
+  const doneLectures = new Set(carried.filter((t) => t.done && t.lecture_no != null).map((t) => `${t.course_code}|${t.lecture_no}`));
   const readPages = new Map<number, Set<number>>();
   for (const t of carried) {
     if (t.task_type !== "read" || !t.done || t.chapter_id == null || t.page_start == null || t.page_end == null) continue;
@@ -211,7 +253,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
     for (let p = t.page_start; p <= t.page_end; p++) set.add(p);
     readPages.set(t.chapter_id, set);
   }
-  const keptReview = new Set(carried.filter((t) => t.chapter_id == null).map((t) => `${t.course_code}|${t.date}|${t.task_type}`));
+  const keptReview = new Set(carried.filter((t) => t.chapter_id == null && t.lecture_no == null).map((t) => `${t.course_code}|${t.date}|${t.task_type}`));
   const allWork: WorkItem[] = [];
   const courseDeadlines: Record<string, string> = {}; // study deadline = exam_date - 8
   const noChapterCourses: string[] = [];
@@ -225,14 +267,29 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
       warnings.push(`${course.course_code}: เหลือไม่ถึง 8 วัน → เข้าช่วงทบทวนแล้ว`);
       continue;
     }
-    if (course.chapters.length === 0) {
+    if (course.chapters.length === 0 && course.lecture_count === 0) {
       noChapterCourses.push(course.course_code);
       continue;
     }
 
+    for (let k = 1; k <= course.lecture_count; k++) {
+      if (doneLectures.has(`${course.course_code}|${k}`)) continue;
+      allWork.push({
+        course_code: course.course_code,
+        chapter_id: null,
+        chapter_name: "",
+        lecture_no: k,
+        task_type: "read",
+        page_start: null,
+        page_end: null,
+        minutes: settings.lecture_minutes,
+        weight: 1 / Math.max(daysAvailable, 1),
+        description: `ฟังเทป ${course.course_code} ครั้งที่ ${k}/${course.lecture_count} (${settings.lecture_minutes} นาที)`,
+      });
+    }
+
     for (const ch of course.chapters) {
       const weaknessMultiplier = ch.mastery < 40 ? 1.5 : ch.mastery < 70 ? 1.2 : 1.0;
-      const readMinutes = Math.ceil((ch.page_count / settings.reading_speed) * 60);
       const quizMinutes = 20;
 
       // Split reading into ~45-min chunks
@@ -250,6 +307,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
           course_code: course.course_code,
           chapter_id: ch.id,
           chapter_name: ch.name,
+          lecture_no: null,
           task_type: "read",
           page_start: pageOffset,
           page_end: end,
@@ -265,6 +323,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
         course_code: course.course_code,
         chapter_id: ch.id,
         chapter_name: ch.name,
+        lecture_no: null,
         task_type: "quiz",
         page_start: null,
         page_end: null,
@@ -279,7 +338,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
   allWork.sort((a, b) => b.weight - a.weight);
   if (noChapterCourses.length > 0) {
     warnings.push(
-      `ยังไม่ได้ระบุจำนวนบทของ ${noChapterCourses.join(", ")} — ตอนนี้จึงจัดเฉพาะช่วงทบทวน 7 วันก่อนสอบ (ใส่จำนวนบทใน "ตั้งค่า" หรืออัปโหลดเอกสารใน "เนื้อหา" แล้วกดสร้างแผนใหม่เพื่อจัดตารางอ่านตั้งแต่พรุ่งนี้)`,
+      `ยังไม่ได้ระบุจำนวนบทหรือจำนวนเทปของ ${noChapterCourses.join(", ")} — ตอนนี้จึงจัดเฉพาะช่วงทบทวน 7 วันก่อนสอบ (ใส่จำนวนบท/เทปใน "ตั้งค่า" หรืออัปโหลดเอกสารใน "เนื้อหา" แล้วกดสร้างแผนใหม่เพื่อจัดตารางตั้งแต่พรุ่งนี้)`,
     );
   }
 
@@ -328,8 +387,10 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
   const courseKeys = Object.keys(workByCourse);
   const courseQueues: Record<string, WorkItem[]> = {};
   for (const ck of courseKeys) {
-    // Keep chapter order: sort by chapter sort_order, then read before quiz
+    // Keep lecture sequence first, then chapter order: read before quiz.
     courseQueues[ck] = workByCourse[ck].sort((a, b) => {
+      if ((a.lecture_no != null) !== (b.lecture_no != null)) return a.lecture_no != null ? -1 : 1;
+      if (a.lecture_no != null && b.lecture_no != null) return a.lecture_no - b.lecture_no;
       const chA = courses.find((c) => c.course_code === ck)?.chapters.find((ch) => ch.id === a.chapter_id);
       const chB = courses.find((c) => c.course_code === ck)?.chapters.find((ch) => ch.id === b.chapter_id);
       const orderA = chA?.sort_order ?? 0;
@@ -339,22 +400,41 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
       return (a.page_start ?? 0) - (b.page_start ?? 0);
     });
   }
-  for (const date of Object.keys(dayMinutes).sort()) {
+  const carriedLecturesByDate: Record<string, number> = {};
+  for (const t of carried) {
+    if (t.date in dayMinutes && t.lecture_no != null) {
+      carriedLecturesByDate[t.date] = (carriedLecturesByDate[t.date] ?? 0) + 1;
+    }
+  }
+  const datesList = Object.keys(dayMinutes).sort();
+  for (let dayIdx = 0; dayIdx < datesList.length; dayIdx++) {
+    const date = datesList[dayIdx];
     let remaining = dayMinutes[date];
-    for (const ck of courseKeys) {
-      const deadline = courseDeadlines[ck];
-      if (!deadline || date > deadline) continue;
-      const queue = courseQueues[ck];
-      while (queue.length > 0 && remaining >= 15) {
-        const item = queue[0];
-        if (item.minutes > remaining) break;
+    let lecturesToday = carriedLecturesByDate[date] ?? 0;
+    let placedAny = courseKeys.length > 0;
+    while (placedAny && remaining >= 15) {
+      placedAny = false;
+      for (let offset = 0; offset < courseKeys.length && remaining >= 15; offset++) {
+        const ck = courseKeys[(dayIdx + offset) % courseKeys.length];
+        const deadline = courseDeadlines[ck];
+        if (!deadline || date > deadline) continue;
+        const queue = courseQueues[ck];
+        const idx = queue.findIndex((item) => {
+          if (item.minutes > remaining) return false;
+          if (item.lecture_no != null && settings.max_lectures_per_day > 0 && lecturesToday >= settings.max_lectures_per_day) return false;
+          return true;
+        });
+        if (idx < 0) continue;
+        const [item] = queue.splice(idx, 1);
         tasks.push({
           course_code: item.course_code, date, task_type: item.task_type, chapter_id: item.chapter_id,
+          lecture_no: item.lecture_no,
           description: item.description, page_start: item.page_start, page_end: item.page_end,
           minutes: item.minutes, sort_order: sortCounter++,
         });
         remaining -= item.minutes;
-        queue.shift();
+        if (item.lecture_no != null) lecturesToday++;
+        placedAny = true;
       }
     }
     dayMinutes[date] = remaining;
@@ -405,7 +485,7 @@ function formatIcsTime(totalMinutes: number): string {
 }
 
 function tasksToICS(
-  tasks: Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string }>,
+  tasks: Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string; lecture_no?: number | null }>,
   settings: Pick<PlanSettings, "weekday_start" | "weekend_start">,
 ): string {
   const lines: string[] = [
@@ -434,7 +514,7 @@ function tasksToICS(
       `DTSTART;TZID=Asia/Bangkok:${dateClean}T${formatIcsTime(startMin)}`,
       `DTEND;TZID=Asia/Bangkok:${dateClean}T${formatIcsTime(endMin)}`,
       `SUMMARY:${escapeICS(t.description)}`,
-      `DESCRIPTION:${escapeICS(`${t.course_code} · ${t.task_type}`)}`,
+      `DESCRIPTION:${escapeICS(`${t.course_code} · ${t.lecture_no != null ? "watch" : t.task_type}`)}`,
       `UID:studyos-${t.date}-${t.course_code}-${idx}@studyos`,
       "END:VEVENT",
     );
@@ -534,7 +614,7 @@ function planFingerprint(db: DB, userId: string, from: string): string {
   const last = courses.map((c) => c.exam_date).sort().pop() ?? from;
   return JSON.stringify({
     settings,
-    courses: courses.map((c) => [c.course_code, c.exam_date, c.exam_kind, c.chapters.map((ch) => [ch.id, ch.page_count])]),
+    courses: courses.map((c) => [c.course_code, c.exam_date, c.exam_kind, c.lecture_count, c.chapters.map((ch) => [ch.id, ch.page_count])]),
     capacity: dayCapacity(db, userId, settings, addDaysISO(from, 1), addDaysISO(last, -1)),
   });
 }
@@ -564,7 +644,7 @@ export function createStudyPlanRouter(db: DB): Router {
   // Update planner settings
   router.put("/studyplan/settings", (req, res) => {
     const userId = req.user!.id;
-    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start } = req.body;
+    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start, lecture_minutes, max_lectures_per_day } = req.body;
     const update: Partial<PlanSettings> = {};
     if (weekday_hours != null && weekday_hours >= 0.5 && weekday_hours <= 12) update.weekday_hours = weekday_hours;
     if (weekend_hours != null && weekend_hours >= 0.5 && weekend_hours <= 16) update.weekend_hours = weekend_hours;
@@ -573,8 +653,29 @@ export function createStudyPlanRouter(db: DB): Router {
     if (workday_hours != null && workday_hours >= 0 && workday_hours <= 12) update.workday_hours = workday_hours;
     if (typeof weekday_start === "string" && TIME_RE.test(weekday_start)) update.weekday_start = weekday_start;
     if (typeof weekend_start === "string" && TIME_RE.test(weekend_start)) update.weekend_start = weekend_start;
+    if (lecture_minutes != null && Number.isFinite(Number(lecture_minutes)) && Number(lecture_minutes) >= 15 && Number(lecture_minutes) <= 240) {
+      update.lecture_minutes = Math.round(Number(lecture_minutes));
+    }
+    if (max_lectures_per_day != null && Number.isInteger(Number(max_lectures_per_day)) && Number(max_lectures_per_day) >= 0 && Number(max_lectures_per_day) <= 10) {
+      update.max_lectures_per_day = Number(max_lectures_per_day);
+    }
     saveSettings(db, update, userId);
     res.json({ ok: true, ...getSettings(db, userId) });
+  });
+
+  // Update per-course recorded lecture count for study planning
+  router.put("/studyplan/lectures", (req, res) => {
+    const userId = req.user!.id;
+    const code = typeof req.body?.course_code === "string" ? req.body.course_code.trim().toUpperCase() : "";
+    const count = Number(req.body?.lecture_count);
+    if (!code || !Number.isInteger(count) || count < 0 || count > 80) {
+      return res.status(400).json({ error: "ข้อมูลรหัสวิชาหรือจำนวนเทปไม่ถูกต้อง" });
+    }
+    const counts = getCourseLectureCounts(db, userId);
+    if (count === 0) delete counts[code];
+    else counts[code] = count;
+    setSetting(db, "sp_course_lectures", JSON.stringify(counts), userId);
+    res.json({ ok: true, course_lectures: counts });
   });
 
   // List courses available for planning (with exam + chapters)
@@ -619,19 +720,19 @@ export function createStudyPlanRouter(db: DB): Router {
 
     const planId = result.lastInsertRowid as number;
     const keep = db.prepare(
-      `INSERT INTO study_tasks (plan_id, course_code, date, task_type, chapter_id, description, page_start, page_end, minutes, sort_order, done, done_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO study_tasks (plan_id, course_code, date, task_type, chapter_id, lecture_no, description, page_start, page_end, minutes, sort_order, done, done_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
-    for (const t of doneBefore) keep.run(planId, t.course_code, t.date, t.task_type, t.chapter_id, t.description, t.page_start, t.page_end, t.minutes, t.done ? -1 : t.sort_order, t.done ? 1 : 0, t.done_at);
+    for (const t of doneBefore) keep.run(planId, t.course_code, t.date, t.task_type, t.chapter_id, t.lecture_no ?? null, t.description, t.page_start, t.page_end, t.minutes, t.done ? -1 : t.sort_order, t.done ? 1 : 0, t.done_at);
 
     const insert = db.prepare(
-      `INSERT INTO study_tasks (plan_id, course_code, date, task_type, chapter_id, description, page_start, page_end, minutes, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO study_tasks (plan_id, course_code, date, task_type, chapter_id, lecture_no, description, page_start, page_end, minutes, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
 
     const insertMany = db.transaction((items: TaskInsert[]) => {
       for (const t of items) {
-        insert.run(planId, t.course_code, t.date, t.task_type, t.chapter_id, t.description, t.page_start, t.page_end, t.minutes, t.sort_order);
+        insert.run(planId, t.course_code, t.date, t.task_type, t.chapter_id, t.lecture_no ?? null, t.description, t.page_start, t.page_end, t.minutes, t.sort_order);
       }
     });
     insertMany(tasks);
@@ -649,14 +750,15 @@ export function createStudyPlanRouter(db: DB): Router {
     if (!plan) return res.json({ plan: null, tasks: [], statuses: [] });
 
     const today = bangkokToday();
-    const tasks = db.prepare(
+    const rawTasks = db.prepare(
       `SELECT st.*, ch.name AS chapter_name, COALESCE(NULLIF(c.name_th,''),c.name_en) AS course_name
        FROM study_tasks st
        LEFT JOIN chapters ch ON ch.id = st.chapter_id
        JOIN courses c ON c.code = st.course_code
        WHERE st.plan_id = ?
        ORDER BY st.date ASC, st.sort_order ASC`,
-    ).all(plan.id);
+    ).all(plan.id) as Array<{ course_code: string; task_type: string; lecture_no?: number | null } & Record<string, unknown>>;
+    const tasks = rawTasks.map((t) => ({ ...t, task_type: t.lecture_no != null ? "watch" : t.task_type }));
 
     const statuses = getCourseStatuses(db, userId, plan.id, today);
     // Courses in the plan with no exam ahead any more (exam over, or no longer hers this term):
@@ -774,7 +876,7 @@ export function studyPlanIcs(db: DB, userId: string): string | null {
   const plan = db.prepare("SELECT id FROM study_plans WHERE status = 'active' AND user_id = ? ORDER BY id DESC LIMIT 1").get(userId) as { id: number } | undefined;
   if (!plan) return null;
   const tasks = db.prepare(
-    `SELECT date, description, minutes, course_code, task_type FROM study_tasks WHERE plan_id = ? AND done = 0 ORDER BY date, sort_order`,
-  ).all(plan.id) as Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string }>;
+    `SELECT date, description, minutes, course_code, task_type, lecture_no FROM study_tasks WHERE plan_id = ? AND done = 0 ORDER BY date, sort_order`,
+  ).all(plan.id) as Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string; lecture_no?: number | null }>;
   return tasksToICS(tasks, getSettings(db, userId));
 }

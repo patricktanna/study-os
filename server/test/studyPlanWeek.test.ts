@@ -265,4 +265,50 @@ describe("review fixes (Phase 73)", () => {
     const secondGen = (await call(u, "POST", "/studyplan/generate")).body;
     expect(secondGen.warnings).toEqual([]);
   });
+
+  it("plans recorded lecture tapes across courses respecting lecture_minutes, max_lectures_per_day, carry-over and ICS export", async () => {
+    const u = student("tapes@example.com", "bus-mkt", ["MKT2101", "RAM1111"]);
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 4, weekend_hours: 5, lecture_minutes: 60, max_lectures_per_day: 2 });
+    expect((await settingsOf(u))).toMatchObject({ lecture_minutes: 60, max_lectures_per_day: 2 });
+    expect((await call(u, "PUT", "/studyplan/lectures", { course_code: "MKT2101", lecture_count: 3 })).status).toBe(200);
+    expect((await call(u, "PUT", "/studyplan/lectures", { course_code: "RAM1111", lecture_count: 3 })).status).toBe(200);
+    expect((await call(u, "PUT", "/studyplan/lectures", { course_code: "RAM1111", lecture_count: 999 })).status).toBe(400);
+
+    const courses = (await call(u, "GET", "/studyplan/courses")).body.courses;
+    expect(courses.find((c: { course_code: string }) => c.course_code === "MKT2101").lecture_count).toBe(3);
+
+    const gen = (await call(u, "POST", "/studyplan/generate")).body;
+    expect(gen.warnings.some((w: string) => w.includes("ยังไม่ได้ระบุ"))).toBe(false);
+    let plan = await tasksOf(u);
+    const watches = plan.tasks.filter((t: { task_type: string }) => t.task_type === "watch");
+    expect(watches).toHaveLength(6);
+    expect(watches.every((t: { minutes: number }) => t.minutes === 60)).toBe(true);
+
+    // Every day has at most 2 lecture tasks, and the two courses alternate round-robin.
+    const byDate = new Map<string, typeof watches>();
+    for (const w of watches) {
+      const list = byDate.get(w.date) ?? [];
+      list.push(w);
+      byDate.set(w.date, list);
+    }
+    for (const [, list] of byDate) expect(list.length).toBeLessThanOrEqual(2);
+    const firstDayCourses = new Set((byDate.get([...byDate.keys()].sort()[0]) ?? []).map((t: { course_code: string }) => t.course_code));
+    expect(firstDayCourses).toEqual(new Set(["MKT2101", "RAM1111"]));
+
+    // Marking one lecture done carries it over across regeneration without duplicating lecture_no=1.
+    const firstMkt = watches.find((t: { course_code: string; lecture_no: number }) => t.course_code === "MKT2101" && t.lecture_no === 1);
+    await call(u, "POST", `/studyplan/tasks/${firstMkt.id}/toggle`);
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "MKT2101", lecture_count: 4 });
+    expect((await tasksOf(u)).plan.stale).toBe(true);
+    await call(u, "POST", "/studyplan/generate");
+    plan = await tasksOf(u);
+    const mktWatches = plan.tasks.filter((t: { task_type: string; course_code: string }) => t.task_type === "watch" && t.course_code === "MKT2101");
+    expect(mktWatches.map((t: { lecture_no: number }) => t.lecture_no).sort((a: number, b: number) => a - b)).toEqual([1, 2, 3, 4]);
+    expect(mktWatches.find((t: { lecture_no: number }) => t.lecture_no === 1).done).toBe(1);
+
+    as = u;
+    const icsRes = await fetch(`${base}/api/studyplan/ics`);
+    expect(icsRes.status).toBe(200);
+    expect(await icsRes.text()).toContain(" · watch");
+  });
 });

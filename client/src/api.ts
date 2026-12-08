@@ -658,6 +658,10 @@ export type PlanSettings = {
   weekday_start?: string;
   /** Preferred start time (HH:MM) for Sat–Sun study sessions in exported calendar (.ics). */
   weekend_start?: string;
+  /** Average minutes per recorded lecture video (default 60). */
+  lecture_minutes?: number;
+  /** Max recorded lecture tapes per day (0 = limited only by daily study hours). */
+  max_lectures_per_day?: number;
 };
 
 export type PlanChapter = {
@@ -678,6 +682,8 @@ export type PlanCourse = {
   exam_kind: "etesting" | "final" | "own" | "retake";
   chapters: PlanChapter[];
   total_pages: number;
+  lecture_count?: number;
+  ondemand_lectures?: number | null;
 };
 
 export type StudyTask = {
@@ -686,9 +692,10 @@ export type StudyTask = {
   course_code: string;
   course_name: string;
   date: string;
-  task_type: "read" | "quiz" | "review" | "mock";
+  task_type: "read" | "quiz" | "review" | "mock" | "watch";
   chapter_id: number | null;
   chapter_name: string | null;
+  lecture_no?: number | null;
   description: string;
   page_start: number | null;
   page_end: number | null;
