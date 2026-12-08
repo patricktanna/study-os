@@ -37,6 +37,7 @@ function clearLocal(userId: string): void {
     k === "studyos_mock_session");                             // a practice mock in progress (screens/Mock.tsx)
   drop(sessionStorage, (k) =>
     k === `studyos.lectureQuiz.open:${userId}` || k === JUST_ONBOARDED || k === "studyos.alerted" ||
+    k === "studyos.activeTab" ||                               // active screen remembered across refresh (App.tsx)
     k === "studyos.pendingShare");                             // something shared into the app, not yet used (shareIntake.ts)
 }
 

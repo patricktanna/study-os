@@ -125,10 +125,25 @@ function usePullToRefresh(onRefresh: () => void) {
 
 const StatsOwnerContext = createContext(false);
 
+const ACTIVE_TAB_KEY = "studyos.activeTab";
+function readSavedTab(): Tab {
+  try {
+    const saved = sessionStorage.getItem(ACTIVE_TAB_KEY);
+    if (saved === "settings") return "settings";
+    return pageNamed(saved) ?? "today";
+  } catch {
+    return "today";
+  }
+}
+
 function Shell() {
   const canViewStats = useContext(StatsOwnerContext);
   const { t, lang } = useT();
-  const [tab, setTab] = useState<Tab>(() => readLectureLink() ? "library" : "today");
+  const [tab, setTab] = useState<Tab>(() => (readLectureLink() ? "library" : readSavedTab()));
+  // Remember the active screen in this tab so hitting browser Refresh stays on the exact same page.
+  useEffect(() => {
+    try { sessionStorage.setItem(ACTIVE_TAB_KEY, tab); } catch { /* storage blocked */ }
+  }, [tab]);
   // The library reads the same target on its first render, before this effect consumes the link.
   useEffect(clearLectureLink, []);
   // The page each section was last left on: coming back to a section returns there.
