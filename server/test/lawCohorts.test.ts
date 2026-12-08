@@ -74,7 +74,7 @@ describe('central Law admission handbooks for 2567–2569', () => {
 
   it.each([
     { year: '62', total: 139, reqCredits: 94, reqCount: 38, sampleReq: 'LAW1001', elecCredits: 9, elecCount: 89 },
-    { year: '63', total: 140, reqCredits: 92, reqCount: 40, sampleReq: 'LAW1102', elecCredits: 12, elecCount: 99 },
+    { year: '63', total: 140, reqCredits: 92, reqCount: 40, sampleReq: 'LAW1102', elecCredits: 12, elecCount: 101 },
     { year: '64', total: 140, reqCredits: 92, reqCount: 40, sampleReq: 'LAW1102', elecCredits: 12, elecCount: 101 },
   ])('provides verified historical Law requirements and complete plan for entry $year', ({ year, total, reqCredits, reqCount, sampleReq, elecCredits, elecCount }) => {
     const user = findOrCreateUser(db, { email: `law-historical-${year}@test.invalid` });
@@ -101,6 +101,33 @@ describe('central Law admission handbooks for 2567–2569', () => {
     expect(plan.terms.every(term => term.credits <= term.max)).toBe(true);
     const plannedCodes = new Set(plan.terms.flatMap(term => term.items.flatMap(item => item.code ? [item.code] : [])));
     expect(allocate(state.resolved!, plannedCodes, state.courses).complete).toBe(true);
+  });
+
+  it('allocates LAW4148/LAW3148 to 2563 law electives and pre-2565 GE courses like SOC1003/HIS1001 to 2563 free electives without widening 2565+', () => {
+    const user63 = findOrCreateUser(db, { email: 'law-2563-electives-free@test.invalid' });
+    const choices = JSON.stringify({ 'ge-humanities': 'hum-general-only', 'ge-foreign-language': 'english' });
+    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id='fac-law',program_id='law',entry_year='2563',entry_term='1',curriculum_selections=?,trail_target='2/80',trail_max=22,onboarded=1 WHERE user_id=?").run(choices, user63);
+    const state63 = curriculumState(db, user63)!;
+    const passed63 = new Set([
+      'POL1100', 'PHI1003', 'PSY1001',
+      'LAW3131', 'LAW3132', 'LAW3133', 'LAW4148',
+      'SOC1003', 'HIS1001',
+    ]);
+    const alloc63 = allocate(state63.resolved!, passed63, state63.courses);
+    expect(alloc63.groups.find(g => g.id === 'ge-social-elective')?.codes).toEqual(['POL1100']);
+    expect(alloc63.groups.find(g => g.id === 'law-elective')).toMatchObject({ required: 12, earned: 12, complete: true });
+    expect(alloc63.groups.find(g => g.id === 'law-elective')?.codes).toContain('LAW4148');
+    expect(alloc63.groups.find(g => g.id === 'free')).toMatchObject({ required: 6, earned: 6, complete: true });
+    expect(alloc63.groups.find(g => g.id === 'free')?.codes).toEqual(expect.arrayContaining(['SOC1003', 'HIS1001']));
+    expect(alloc63.unallocated).toEqual([]);
+    expect(state63.resolved!.leaves.find(l => l.id === 'law-elective')?.codes).toEqual(expect.arrayContaining(['LAW3148', 'LAW4148']));
+
+    const user68 = findOrCreateUser(db, { email: 'law-2568-legacy-ge-isolated@test.invalid' });
+    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id='fac-law',program_id='law',entry_year='2568',entry_term='1',trail_target='2/80',trail_max=22,onboarded=1 WHERE user_id=?").run(user68);
+    const state68 = curriculumState(db, user68)!;
+    const alloc68 = allocate(state68.resolved!, new Set(['SOC1003', 'HIS1001']), state68.courses);
+    expect(alloc68.groups.find(g => g.id === 'free')?.codes).toEqual([]);
+    expect(alloc68.unallocated).toEqual(['SOC1003', 'HIS1001']);
   });
 
   it('preserves all nine passed Accounting credits for Law2568 while allocating only the six allowed free credits', () => {

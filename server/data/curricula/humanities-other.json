@@ -25272,6 +25272,698 @@
                 }
               ]
             }
+          ],
+          "courseOverrides": [
+            {
+              "code": "AGR1003",
+              "name_th": "",
+              "name_en": "Introduction to Agriculture",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "ART1003",
+              "name_th": "",
+              "name_en": "Art Appreciation",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "CMS1003",
+              "name_th": "",
+              "name_en": "Introduction to Chemistry",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "ECO1003",
+              "name_th": "เศรษฐศาสตร์ทั่วไป",
+              "name_en": "General Economics",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE1001",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 1",
+              "name_en": "French for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE1002",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 2",
+              "name_en": "French for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE2001",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 3",
+              "name_en": "French for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE2002",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 4",
+              "name_en": "French for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER1001",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 1",
+              "name_en": "German for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER1002",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 2",
+              "name_en": "German for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER2001",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 3",
+              "name_en": "German for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER2002",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 4",
+              "name_en": "German for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HED1101",
+              "name_th": "",
+              "name_en": "Health Promotion for Life",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HIS1001",
+              "name_th": "อารยธรรมตะวันตก",
+              "name_en": "Western Civilization",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HIS1002",
+              "name_th": "อารยธรรมตะวันออก",
+              "name_en": "Eastern Civilization",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "INT1004",
+              "name_th": "ความรู้เบื้องต้นเกี่ยวกับคอมพิวเตอร์ทางธุรกิจ",
+              "name_en": "Introduction to Computer for Business",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "INT1005",
+              "name_th": "ระบบคอมพิวเตอร์เบื้องต้น",
+              "name_en": "Introduction to Computer Systems",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN1001",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 1",
+              "name_en": "Basic Japanese 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN1002",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 2",
+              "name_en": "Basic Japanese 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN2001",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 3",
+              "name_en": "Basic Japanese 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN2002",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 4",
+              "name_en": "Basic Japanese 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR1001",
+              "name_th": "",
+              "name_en": "Fundamental Korean 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR1002",
+              "name_th": "",
+              "name_en": "Fundamental Korean 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR2001",
+              "name_th": "",
+              "name_en": "Fundamental Korean 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR2002",
+              "name_th": "",
+              "name_en": "Fundamental Korean 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "LIS1001",
+              "name_th": "สารสนเทศและเทคโนโลยีเพื่อการค้นคว้า",
+              "name_en": "Information and Technology for Searching",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "LIS1003",
+              "name_th": "การใช้ห้องสมุด",
+              "name_en": "Using the Library",
+              "credits": 1,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "MCS1150",
+              "name_th": "",
+              "name_en": "Introduction to Mass Communication",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1000",
+              "name_th": "หลักการดำรงชีวิตในสังคม",
+              "name_en": "Principles for Living in a Society",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1001",
+              "name_th": "วัฒนธรรมและศาสนา",
+              "name_en": "Culture and Religions",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1002",
+              "name_th": "",
+              "name_en": "Logic",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1003",
+              "name_th": "ปรัชญาเบื้องต้น",
+              "name_en": "Introduction to Philosophy",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1005",
+              "name_th": "ตรรกวิทยา",
+              "name_en": "Logic",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1007",
+              "name_th": "หลักการใช้เหตุผล",
+              "name_en": "Reasoning",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "POL1100",
+              "name_th": "รัฐศาสตร์ทั่วไป",
+              "name_en": "Introduction to Political Sciences",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PSY1001",
+              "name_th": "จิตวิทยาทั่วไป",
+              "name_en": "General Psychology",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RAM1000",
+              "name_th": "ความรู้คู่คุณธรรม",
+              "name_en": "Knowledge and Morality",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS1001",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 1",
+              "name_en": "Russian for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS1002",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 2",
+              "name_en": "Russian for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS2001",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 3",
+              "name_en": "Russian for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS2002",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 4",
+              "name_en": "Russian for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "SOC1003",
+              "name_th": "สังคมวิทยาและมานุษยวิทยาเบื้องต้น",
+              "name_en": "Introduction to Sociology and Anthropology",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "STA1003",
+              "name_th": "สถิติเบื้องต้น",
+              "name_en": "Introduction to Statistics",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1001",
+              "name_th": "ลักษณะและการใช้ภาษาไทย",
+              "name_en": "Structure of Thai and Its Usage",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1002",
+              "name_th": "",
+              "name_en": "Introduction to Thai Literature",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1003",
+              "name_th": "การเตรียมเพื่อการพูดและการเขียน",
+              "name_en": "Preparation for Speech and Writing",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2564/03_64.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2564 LL.B. cohorts."
+              }
+            }
           ]
         },
         {
@@ -26184,12 +26876,14 @@
                         "LAW4134",
                         "LAW4135",
                         "LAW4136",
+                        "LAW4148",
                         "LAW4149",
                         "LAW4160",
                         "LAW4161",
                         "LAW4163",
                         "LAW4188",
                         "LAW4189",
+                        "LAW3148",
                         "LAW3139",
                         "LAW3140",
                         "LAW3141",
@@ -26577,6 +27271,698 @@
                   "en": "The plan labels six slots Elective; allocate 12 law-elective and 6 free-elective credits without inventing a prescribed semester for either category."
                 }
               ]
+            }
+          ],
+          "courseOverrides": [
+            {
+              "code": "AGR1003",
+              "name_th": "",
+              "name_en": "Introduction to Agriculture",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "ART1003",
+              "name_th": "",
+              "name_en": "Art Appreciation",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "CMS1003",
+              "name_th": "",
+              "name_en": "Introduction to Chemistry",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "ECO1003",
+              "name_th": "เศรษฐศาสตร์ทั่วไป",
+              "name_en": "General Economics",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE1001",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 1",
+              "name_en": "French for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE1002",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 2",
+              "name_en": "French for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE2001",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 3",
+              "name_en": "French for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE2002",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 4",
+              "name_en": "French for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER1001",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 1",
+              "name_en": "German for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER1002",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 2",
+              "name_en": "German for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER2001",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 3",
+              "name_en": "German for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER2002",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 4",
+              "name_en": "German for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HED1101",
+              "name_th": "",
+              "name_en": "Health Promotion for Life",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HIS1001",
+              "name_th": "อารยธรรมตะวันตก",
+              "name_en": "Western Civilization",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HIS1002",
+              "name_th": "อารยธรรมตะวันออก",
+              "name_en": "Eastern Civilization",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "INT1004",
+              "name_th": "ความรู้เบื้องต้นเกี่ยวกับคอมพิวเตอร์ทางธุรกิจ",
+              "name_en": "Introduction to Computer for Business",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "INT1005",
+              "name_th": "ระบบคอมพิวเตอร์เบื้องต้น",
+              "name_en": "Introduction to Computer Systems",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN1001",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 1",
+              "name_en": "Basic Japanese 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN1002",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 2",
+              "name_en": "Basic Japanese 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN2001",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 3",
+              "name_en": "Basic Japanese 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN2002",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 4",
+              "name_en": "Basic Japanese 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR1001",
+              "name_th": "",
+              "name_en": "Fundamental Korean 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR1002",
+              "name_th": "",
+              "name_en": "Fundamental Korean 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR2001",
+              "name_th": "",
+              "name_en": "Fundamental Korean 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR2002",
+              "name_th": "",
+              "name_en": "Fundamental Korean 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "LIS1001",
+              "name_th": "สารสนเทศและเทคโนโลยีเพื่อการค้นคว้า",
+              "name_en": "Information and Technology for Searching",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "LIS1003",
+              "name_th": "การใช้ห้องสมุด",
+              "name_en": "Using the Library",
+              "credits": 1,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "MCS1150",
+              "name_th": "",
+              "name_en": "Introduction to Mass Communication",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1000",
+              "name_th": "หลักการดำรงชีวิตในสังคม",
+              "name_en": "Principles for Living in a Society",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1001",
+              "name_th": "วัฒนธรรมและศาสนา",
+              "name_en": "Culture and Religions",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1002",
+              "name_th": "",
+              "name_en": "Logic",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1003",
+              "name_th": "ปรัชญาเบื้องต้น",
+              "name_en": "Introduction to Philosophy",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1005",
+              "name_th": "ตรรกวิทยา",
+              "name_en": "Logic",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1007",
+              "name_th": "หลักการใช้เหตุผล",
+              "name_en": "Reasoning",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "POL1100",
+              "name_th": "รัฐศาสตร์ทั่วไป",
+              "name_en": "Introduction to Political Sciences",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PSY1001",
+              "name_th": "จิตวิทยาทั่วไป",
+              "name_en": "General Psychology",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RAM1000",
+              "name_th": "ความรู้คู่คุณธรรม",
+              "name_en": "Knowledge and Morality",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS1001",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 1",
+              "name_en": "Russian for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS1002",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 2",
+              "name_en": "Russian for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS2001",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 3",
+              "name_en": "Russian for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS2002",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 4",
+              "name_en": "Russian for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "SOC1003",
+              "name_th": "สังคมวิทยาและมานุษยวิทยาเบื้องต้น",
+              "name_en": "Introduction to Sociology and Anthropology",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "STA1003",
+              "name_th": "สถิติเบื้องต้น",
+              "name_en": "Introduction to Statistics",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1001",
+              "name_th": "ลักษณะและการใช้ภาษาไทย",
+              "name_en": "Structure of Thai and Its Usage",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1002",
+              "name_th": "",
+              "name_en": "Introduction to Thai Literature",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1003",
+              "name_th": "การเตรียมเพื่อการพูดและการเขียน",
+              "name_en": "Preparation for Speech and Writing",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/15/03-1_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_63.pdf",
+                "pages": [
+                  5,
+                  10
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2563 LL.B. cohorts."
+              }
             }
           ]
         },
@@ -27874,6 +29260,698 @@
                   "en": "The plan labels five slots Elective; allocate 9 law-elective and 6 free-elective credits without inventing a prescribed semester for either category (2560 revised curriculum, 139 credits)."
                 }
               ]
+            }
+          ],
+          "courseOverrides": [
+            {
+              "code": "AGR1003",
+              "name_th": "",
+              "name_en": "Introduction to Agriculture",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "ART1003",
+              "name_th": "",
+              "name_en": "Art Appreciation",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "CMS1003",
+              "name_th": "",
+              "name_en": "Introduction to Chemistry",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "ECO1003",
+              "name_th": "เศรษฐศาสตร์ทั่วไป",
+              "name_en": "General Economics",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE1001",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 1",
+              "name_en": "French for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE1002",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 2",
+              "name_en": "French for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE2001",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 3",
+              "name_en": "French for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "FRE2002",
+              "name_th": "ภาษาฝรั่งเศสเพื่อการสื่อสาร 4",
+              "name_en": "French for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER1001",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 1",
+              "name_en": "German for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER1002",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 2",
+              "name_en": "German for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER2001",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 3",
+              "name_en": "German for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "GER2002",
+              "name_th": "ภาษาเยอรมันเพื่อการสื่อสาร 4",
+              "name_en": "German for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HED1101",
+              "name_th": "",
+              "name_en": "Health Promotion for Life",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HIS1001",
+              "name_th": "อารยธรรมตะวันตก",
+              "name_en": "Western Civilization",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "HIS1002",
+              "name_th": "อารยธรรมตะวันออก",
+              "name_en": "Eastern Civilization",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "INT1004",
+              "name_th": "ความรู้เบื้องต้นเกี่ยวกับคอมพิวเตอร์ทางธุรกิจ",
+              "name_en": "Introduction to Computer for Business",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "INT1005",
+              "name_th": "ระบบคอมพิวเตอร์เบื้องต้น",
+              "name_en": "Introduction to Computer Systems",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN1001",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 1",
+              "name_en": "Basic Japanese 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN1002",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 2",
+              "name_en": "Basic Japanese 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN2001",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 3",
+              "name_en": "Basic Japanese 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "JPN2002",
+              "name_th": "ภาษาญี่ปุ่นชั้นต้น 4",
+              "name_en": "Basic Japanese 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR1001",
+              "name_th": "",
+              "name_en": "Fundamental Korean 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR1002",
+              "name_th": "",
+              "name_en": "Fundamental Korean 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR2001",
+              "name_th": "",
+              "name_en": "Fundamental Korean 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "KOR2002",
+              "name_th": "",
+              "name_en": "Fundamental Korean 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "LIS1001",
+              "name_th": "สารสนเทศและเทคโนโลยีเพื่อการค้นคว้า",
+              "name_en": "Information and Technology for Searching",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "LIS1003",
+              "name_th": "การใช้ห้องสมุด",
+              "name_en": "Using the Library",
+              "credits": 1,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "MCS1150",
+              "name_th": "",
+              "name_en": "Introduction to Mass Communication",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1000",
+              "name_th": "หลักการดำรงชีวิตในสังคม",
+              "name_en": "Principles for Living in a Society",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1001",
+              "name_th": "วัฒนธรรมและศาสนา",
+              "name_en": "Culture and Religions",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1002",
+              "name_th": "",
+              "name_en": "Logic",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1003",
+              "name_th": "ปรัชญาเบื้องต้น",
+              "name_en": "Introduction to Philosophy",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1005",
+              "name_th": "ตรรกวิทยา",
+              "name_en": "Logic",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PHI1007",
+              "name_th": "หลักการใช้เหตุผล",
+              "name_en": "Reasoning",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "POL1100",
+              "name_th": "รัฐศาสตร์ทั่วไป",
+              "name_en": "Introduction to Political Sciences",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "PSY1001",
+              "name_th": "จิตวิทยาทั่วไป",
+              "name_en": "General Psychology",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RAM1000",
+              "name_th": "ความรู้คู่คุณธรรม",
+              "name_en": "Knowledge and Morality",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS1001",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 1",
+              "name_en": "Russian for Communication 1",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS1002",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 2",
+              "name_en": "Russian for Communication 2",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS2001",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 3",
+              "name_en": "Russian for Communication 3",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "RUS2002",
+              "name_th": "ภาษารัสเซียเพื่อการสื่อสาร 4",
+              "name_en": "Russian for Communication 4",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "SOC1003",
+              "name_th": "สังคมวิทยาและมานุษยวิทยาเบื้องต้น",
+              "name_en": "Introduction to Sociology and Anthropology",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "STA1003",
+              "name_th": "สถิติเบื้องต้น",
+              "name_en": "Introduction to Statistics",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1001",
+              "name_th": "ลักษณะและการใช้ภาษาไทย",
+              "name_en": "Structure of Thai and Its Usage",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1002",
+              "name_th": "",
+              "name_en": "Introduction to Thai Literature",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
+            },
+            {
+              "code": "THA1003",
+              "name_th": "การเตรียมเพื่อการพูดและการเขียน",
+              "name_en": "Preparation for Speech and Writing",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/14/1552530855_03_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%99%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C_62.pdf",
+                "pages": [
+                  5,
+                  11
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562 LL.B. cohorts."
+              }
             }
           ]
         }
