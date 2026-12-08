@@ -561,7 +561,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
           });
           if (alreadyCandidate) continue;
           const existing = status.groups.find(g => !g.complete && (allowedSetByGroup.get(g.id)?.has(code) ?? false));
-          const grp: GroupRow = existing ?? { id: 'preparatory', name_th: 'วิชาเพิ่มเติมเพื่อให้ครบเงื่อนไข', name_en: 'Prerequisite course', category: 'FREE', required: 0, earned: 0, allocatedCredits: 0, codes: [], missingCodes: [code], complete: false, remainingCourses: 0, allowed: [code] };
+          const grp: GroupRow = existing ?? { id: 'preparatory', name_th: 'วิชาเพิ่มเติมเพื่อให้ครบเงื่อนไข', name_en: 'Prerequisite course', category: 'FREE', kind: 'required', required: 0, earned: 0, allocatedCredits: 0, codes: [], missingCodes: [code], complete: false, remainingCourses: 0, allowed: [code] };
           extraHeads.push(makeHead(code, grp, grp.category === 'FREE', grp.allowed.length));
         }
         if (extraHeads.length) {

@@ -148,4 +148,47 @@ describe("credit transfers stay counted in planner, prerequisites and passed his
     expect(stageWithGeExemption.remainingEarlier.get("MGT2201")).not.toContain("RAM1101");
     expect(stageWithGeExemption.remainingEarlier.get("MGT2201")).toContain("DBC2101");
   });
+
+  it("supports searching and transferring ACC3353 and space-normalized RAM1000, and exposes curriculum outlines", async () => {
+    const id = createStudent("bus-acc", "2564");
+
+    const searchAcc = await req(id, "credit-transfers/search?q=ACC3353");
+    expect(searchAcc.status).toBe(200);
+    expect(searchAcc.body.courses.some((c: any) => c.code === "ACC3353" && c.credits === 3)).toBe(true);
+
+    const searchRam = await req(id, "credit-transfers/search?q=ram%201000");
+    expect(searchRam.status).toBe(200);
+    expect(searchRam.body.courses.some((c: any) => c.code === "RAM1000")).toBe(true);
+
+    const addRam = await req(id, "credit-transfers/courses", "POST", {
+      course_code: "ram 1000",
+      transfer_type: "external",
+    });
+    expect(addRam.status).toBe(201);
+    expect(addRam.body.transfers.some((t: any) => t.course_code === "RAM1000")).toBe(true);
+
+    const addAcc = await req(id, "credit-transfers/courses", "POST", {
+      course_code: "ACC3353",
+      transfer_type: "external",
+    });
+    expect(addAcc.status).toBe(201);
+    expect(addAcc.body.transfers.some((t: any) => t.course_code === "ACC3353")).toBe(true);
+
+    const legacyTrail = (await req(id, "trail")).body;
+    expect(legacyTrail.available).toBe(true);
+    expect(legacyTrail.outline.groups.map((g: any) => g.category)).toEqual(["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"]);
+    const majorReq = legacyTrail.outline.groups.find((g: any) => g.category === "MAJOR_REQ");
+    expect(majorReq.kind).toBe("required");
+    expect(majorReq.allowed).toContain("ACC2201");
+    expect(legacyTrail.outline.courseMeta.ACC2201).toMatchObject({ credits: 3 });
+    const ge = legacyTrail.outline.groups.find((g: any) => g.category === "GE");
+    expect(ge.codes).toContain("RAM1000");
+    const majorElec = legacyTrail.outline.groups.find((g: any) => g.category === "MAJOR_ELEC");
+    expect(majorElec.codes).toContain("ACC3353");
+
+    const lawId = createStudent("law", "2569");
+    const lawTrail = (await req(lawId, "trail")).body;
+    expect(lawTrail.curriculum.groups.some((g: any) => g.kind === "required")).toBe(true);
+    expect(lawTrail.curriculum.courseMeta.LAW1101).toMatchObject({ credits: 2 });
+  });
 });

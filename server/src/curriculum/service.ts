@@ -381,10 +381,28 @@ export function curriculumProgress(db:DB,userId:string,precomputedState?:ReturnT
 export function curriculumView(db:DB,userId:string,precomputedState?:ReturnType<typeof curriculumState>,precomputedInput?:CurriculumInput|null) {
   const s=precomputedState!==undefined?precomputedState:curriculumState(db,userId);if(!s)return null;
   const progress=curriculumProgress(db,userId,s,precomputedInput);
+  const groups = progress?.groups ?? [];
+  const unallocatedPassed = progress?.unallocated ?? [];
+  const courseMeta: Record<string, { name_th: string; name_en: string | null; credits: number }> = {};
+  if (s.cohortSupported) {
+    for (const g of groups) {
+      const list = g.allowed.length <= 120 ? g.allowed : [];
+      for (const code of [...g.codes, ...g.missingCodes, ...list]) {
+        if (courseMeta[code]) continue;
+        const c = s.courses.get(code);
+        if (c) courseMeta[code] = { name_th: c.name_th, name_en: c.name_en, credits: c.credits };
+      }
+    }
+    for (const code of unallocatedPassed) {
+      if (courseMeta[code]) continue;
+      const c = s.courses.get(code);
+      if (c) courseMeta[code] = { name_th: c.name_th, name_en: c.name_en, credits: c.credits };
+    }
+  }
   return {programme:{id:s.programme.id,name_th:s.programme.name_th,name_en:s.programme.name_en,campus:s.programme.campus,totalCredits:s.programme.totalCredits,cohort:s.programme.cohort,sources:s.programme.sources},
     tracks:s.cohortSupported?s.programme.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en})):[],trackId:s.cohortSupported?s.track?.id??null:null,cohortSupported:s.cohortSupported,entryYear:profileEntryYear(s.profile),entryTerm:s.profile.entry_term??'1',
     selections:s.cohortSupported?s.selections:{},choices:s.cohortSupported?s.resolved?.choices??[]:[],approvals:s.cohortSupported?s.approvals:[],approvalOptions:approvalOptions(s),preferences:s.cohortSupported?s.preferences:[],
-    groups:progress?.groups??[],notes:s.cohortSupported?s.track?.notes??[]:[],unallocatedPassed:progress?.unallocated??[]};
+    groups,courseMeta,notes:s.cohortSupported?s.track?.notes??[]:[],unallocatedPassed};
 }
 export function curriculumSuggested(db:DB,userId:string) {
   const input=curriculumInput(db,userId,true);if(!input)return {term:'2/69',codes:[],credits:0};

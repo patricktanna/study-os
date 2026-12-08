@@ -9,13 +9,29 @@ type Named = { id: string; name_th: string; name_en: string | null };
 export type CatalogProgramme = Named & { faculty_id: string; degree: string; total_credits: number; campus?: Campus; entry_from?: number | null; entry_to?: number | null; entry_from_term?: string; entry_to_term?: string; tracks?: Named[]; cohort_variants?: { entry_from: number; entry_to: number | null; entry_from_term?: string; entry_to_term?: string; total_credits: number; tracks: Named[] }[] };
 export type EntryYearChoices = { years: number[]; currentTerm: string };
 export const fetchEntryYearChoices = () => getJSON<EntryYearChoices>("/api/catalog/entry-years");
+export type CurriculumGroup = {
+  id: string;
+  name_th: string;
+  name_en: string;
+  category: string;
+  kind?: "required" | "pool";
+  required: number;
+  earned: number;
+  exemptCredits?: number;
+  complete: boolean;
+  missingCodes: string[];
+  codes: string[];
+  allowed: string[];
+};
+export type CourseMetaMap = Record<string, { name_th: string; name_en: string | null; credits: number }>;
 export type CurriculumView = {
   programme: Named & { campus: Campus; totalCredits: number; cohort: { entryFrom: number; entryTo?: number }; sources: { url: string; pages: number[]; note?: string }[] };
   tracks: Named[]; trackId: string | null; cohortSupported: boolean; entryYear?: number | null; entryTerm?: string;
   selections: Record<string, string>;
   choices: (Named & { options: Named[]; selected: string | null })[];
   approvals: string[]; approvalOptions: Named[]; preferences: string[];
-  groups: { id: string; name_th: string; name_en: string; category: string; required: number; earned: number; complete: boolean; missingCodes: string[]; codes: string[]; allowed: string[] }[];
+  groups: CurriculumGroup[];
+  courseMeta?: CourseMetaMap;
   notes: { th: string; en: string }[]; unallocatedPassed: string[];
 };
 
@@ -158,9 +174,16 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
       {selectedCredits > current.programme.totalCredits && <p className="text-sm rounded-xl p-3" style={{ backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
         {lang === "th" ? `วิชาโทหรือทางเลือกที่คุณเลือกต้องเรียนรวม ${selectedCredits} หน่วยกิต สูงกว่าขั้นต่ำของหลักสูตรที่ ${current.programme.totalCredits} หน่วยกิต` : `Your selected minor or study options require ${selectedCredits} credits. The degree’s official minimum is ${current.programme.totalCredits} credits.`}
       </p>}
-      {!current.cohortSupported && <p role="status" className="rounded-xl p-3 text-sm" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--text-primary)" }}>
-        {lang === "th" ? `บันทึกประวัติวิชาที่ผ่านและเลือกวิชาที่เรียนเทอมนี้ได้ แต่ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีและภาคที่คุณเข้าศึกษา${current.entryYear ? ` (${current.entryTerm ?? '1'}/${current.entryYear})` : ""} จึงยังไม่แสดงแผนเรียนหรือความครบถ้วนสำหรับจบการศึกษา` : `You can save past courses and choose this term’s courses. Degree requirements have not yet been verified for your admission year and term${current.entryYear ? ` (${current.entryTerm ?? '1'}/${current.entryYear})` : ""}, so a graduation plan and degree progress are not available yet.`}
-      </p>}
+      {!current.cohortSupported && <div role="status" className="rounded-xl p-3 text-sm flex items-start gap-2" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--text-primary)" }}>
+        <p className="flex-1">
+          {lang === "th" ? `บันทึกประวัติวิชาที่ผ่านและเลือกวิชาที่เรียนเทอมนี้ได้ แต่ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีและภาคที่คุณเข้าศึกษา${current.entryYear ? ` (${current.entryTerm ?? '1'}/${current.entryYear})` : ""} จึงยังไม่แสดงแผนเรียนหรือความครบถ้วนสำหรับจบการศึกษา` : `You can save past courses and choose this term’s courses. Degree requirements have not yet been verified for your admission year and term${current.entryYear ? ` (${current.entryTerm ?? '1'}/${current.entryYear})` : ""}, so a graduation plan and degree progress are not available yet.`}
+        </p>
+        <InfoTip label={lang === "th" ? "ปีที่เข้าศึกษาที่รองรับ" : "Supported admission years"} align="right">
+          {lang === "th"
+            ? `ตอนนี้หลักสูตรนี้ตรวจสอบแล้วสำหรับรหัสปี ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo ? `–${current.programme.cohort.entryTo}` : " เป็นต้นไป"} ค่ะ ยังใช้งานแผนอ่านหนังสือ ตารางเรียน ตารางสอบ สรุปบทเรียน และแบบฝึกหัดได้ตามปกติ — หรือหากใช้หลักสูตรใหม่ สามารถปรับปีที่เข้าศึกษาด้านล่างได้เลยค่ะ`
+            : `Verified degree rules currently cover admission years ${current.programme.cohort.entryFrom}${current.programme.cohort.entryTo ? `–${current.programme.cohort.entryTo}` : "+"}. Study Plan, Timetable, Exams, Summaries, and Quizzes still work normally — or adjust your entry year below if following a newer curriculum.`}
+        </InfoTip>
+      </div>}
       {current.cohortSupported && <>
       {showTrack && current.tracks.length > 1 && <div className="text-sm">
         <label htmlFor={`${id}-track`} className="block font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{t('track.label')}</label>
@@ -211,6 +234,89 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
   </Card>;
 }
 
+export function CurriculumOutline({ groups, courseMeta = {}, totalCredits }: {
+  groups: CurriculumGroup[];
+  courseMeta?: CourseMetaMap;
+  totalCredits?: number;
+}) {
+  const { lang } = useT();
+  if (!groups.length) return null;
+  const courseTitle = (code: string) => {
+    const meta = courseMeta[code];
+    if (!meta) return "";
+    return lang === "en" && meta.name_en ? meta.name_en : meta.name_th;
+  };
+  return (
+    <details className="mt-3 rounded-xl border px-3 py-2 text-xs" style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)" }}>
+      <summary className="cursor-pointer font-semibold flex items-center justify-between gap-2 min-h-9" style={{ color: "var(--accent-text)" }}>
+        <span>{lang === "th" ? "ดูโครงสร้างและรายวิชาทั้งหมดในหลักสูตร" : "View all curriculum courses"}</span>
+        {totalCredits ? <span className="shrink-0 font-normal" style={{ color: "var(--text-tertiary)" }}>{totalCredits} {lang === "th" ? "นก." : "cr."}</span> : null}
+      </summary>
+      <div className="mt-2 pt-2 border-t space-y-3" style={{ borderColor: "var(--border-light)" }}>
+        <p style={{ color: "var(--text-tertiary)" }}>
+          {lang === "th"
+            ? "รายวิชาทั้งหมดในหลักสูตรที่เลือก เทียบกับวิชาที่บันทึกว่าผ่านหรือเทียบโอนแล้ว (✓)"
+            : "All courses in your selected curriculum compared with what you have passed or transferred (✓)."}
+        </p>
+        {groups.map((group) => {
+          const passedSet = new Set(group.codes);
+          const isOpenFree = (group.category === "FREE" && group.allowed.length === 0) || group.allowed.length > 120;
+          const allCodes = isOpenFree
+            ? [...new Set(group.codes)].sort()
+            : [...new Set([...group.codes, ...group.missingCodes, ...group.allowed])].sort();
+          const requiredCount = group.kind === "required" ? allCodes.length : null;
+          const passedCount = allCodes.filter((c) => passedSet.has(c)).length;
+          return (
+            <div key={group.id} className="space-y-1">
+              <div className="flex items-center justify-between gap-2 font-semibold" style={{ color: "var(--text-primary)" }}>
+                <span>
+                  {lang === "en" ? group.name_en : group.name_th}
+                  {group.kind === "required" && requiredCount !== null
+                    ? <span className="font-normal ml-1.5" style={{ color: "var(--text-tertiary)" }}>({passedCount}/{requiredCount} {lang === "th" ? "วิชา" : "courses"})</span>
+                    : !isOpenFree && allCodes.length > 0
+                      ? <span className="font-normal ml-1.5" style={{ color: "var(--text-tertiary)" }}>({lang === "th" ? `เลือกจาก ${allCodes.length} วิชา` : `choose from ${allCodes.length}`})</span>
+                      : null}
+                </span>
+                <span className="shrink-0" style={{ color: group.complete ? "var(--success)" : "var(--text-secondary)" }}>
+                  {group.required === 0 ? (group.complete ? (lang === "th" ? "ผ่าน" : "Done") : (lang === "th" ? "บังคับ" : "Req.")) : `${group.earned}/${group.required} ${lang === "th" ? "นก." : "cr."}`}
+                </span>
+              </div>
+              {isOpenFree && (
+                <p style={{ color: "var(--text-tertiary)" }}>
+                  {lang === "th"
+                    ? "เลือกเรียนวิชาใดก็ได้ที่เปิดสอนในมหาวิทยาลัย (ยกเว้นวิชาต้องห้ามในหลักสูตร)"
+                    : "Choose any university course (excluding curriculum-restricted courses)."}
+                </p>
+              )}
+              {allCodes.length > 0 && (
+                <ul className="space-y-1 pl-1">
+                  {allCodes.map((code) => {
+                    const done = passedSet.has(code);
+                    const meta = courseMeta[code];
+                    const title = courseTitle(code);
+                    return (
+                      <li key={code} className="flex items-start justify-between gap-2 py-0.5" style={{ color: done ? "var(--text-primary)" : "var(--text-secondary)" }}>
+                        <span className="min-w-0">
+                          <span className="inline-block w-4 font-bold" style={{ color: done ? "var(--success)" : "var(--text-tertiary)" }} aria-hidden="true">
+                            {done ? "✓" : "○"}
+                          </span>
+                          <span className="font-semibold">{code}</span>
+                          {title ? ` ${title}` : ""}
+                        </span>
+                        {meta ? <span className="shrink-0" style={{ color: "var(--text-tertiary)" }}>{meta.credits} {lang === "th" ? "นก." : "cr."}</span> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
 export function CurriculumProgress({ view }: { view: CurriculumView }) {
   const { lang } = useT();
   return <div className="space-y-3">
@@ -225,6 +331,7 @@ export function CurriculumProgress({ view }: { view: CurriculumView }) {
         <p className="break-words mt-1">{group.missingCodes.join(", ")}</p>
       </details>}
     </div>)}
+    <CurriculumOutline groups={view.groups} courseMeta={view.courseMeta} totalCredits={view.programme.totalCredits} />
     {view.unallocatedPassed.length > 0 && <details className="text-xs" style={{ color: "var(--text-tertiary)" }}>
       <summary className="cursor-pointer min-h-11 flex items-center">{lang === "th" ? "วิชาที่ผ่านแล้วและยังไม่ถูกนับในกลุ่มข้างต้น" : "Passed courses not allocated to these requirements"}</summary>
       <p>{view.unallocatedPassed.join(", ")}</p>

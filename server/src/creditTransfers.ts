@@ -46,7 +46,7 @@ export type CreditExemptionRecord = {
 
 const termPattern = /^[12S]\/\d{2}$/;
 const courseTransferSchema = z.object({
-  course_code: z.string().trim().toUpperCase().min(1).max(32),
+  course_code: z.string().transform((s) => s.normalize("NFKC").replace(/\s+/g, "").toUpperCase()).pipe(z.string().min(1).max(32)),
   transfer_type: z.enum(["external", "internal"]).default("external"),
   counts_in_gpa: z.boolean().optional(),
   grade: z.string().trim().max(4).nullable().optional(),
@@ -114,6 +114,29 @@ export function createCreditTransfersRouter(db: DB): Router {
 
   router.get("/credit-transfers", (req, res) => {
     res.json(listCreditTransfers(db, req.user!.id));
+  });
+
+  router.get("/credit-transfers/search", (req, res) => {
+    const raw = String(req.query.q ?? "").normalize("NFKC").trim();
+    if (!raw) return res.json({ courses: [] });
+    const codeQ = raw.replace(/\s+/g, "").toUpperCase();
+    const textQ = raw.toLocaleLowerCase();
+    const overrides = courseOverridesForUser(db, req.user!.id);
+    const rows = db.prepare(
+      `SELECT code, name_th, name_en, credits
+       FROM courses
+       WHERE code LIKE ? OR lower(name_th) LIKE ? OR lower(coalesce(name_en, '')) LIKE ?
+       ORDER BY CASE WHEN code = ? THEN 0 WHEN code LIKE ? THEN 1 ELSE 2 END, code
+       LIMIT 15`,
+    ).all(`%${codeQ}%`, `%${textQ}%`, `%${textQ}%`, codeQ, `${codeQ}%`) as Array<{
+      code: string;
+      name_th: string;
+      name_en: string | null;
+      credits: number;
+    }>;
+    res.json({
+      courses: rows.map((r) => ({ ...r, credits: overrides.get(r.code)?.credits ?? r.credits })),
+    });
   });
 
   router.post("/credit-transfers/courses", (req, res) => {

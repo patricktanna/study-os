@@ -17,7 +17,7 @@ import PastCoursesCard from "../components/PastCoursesCard.tsx";
 import CreditTransfersCard from "../components/CreditTransfersCard.tsx";
 import TermPreview, { FitSummary, RuLink, etRegistrationOver, type ExamWindows } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
-import CurriculumControls, { CurriculumProgress, ProgrammeSettings, curriculumCategory, type CurriculumView } from "../components/CurriculumControls.tsx";
+import CurriculumControls, { CurriculumOutline, CurriculumProgress, ProgrammeSettings, curriculumCategory, type CourseMetaMap, type CurriculumGroup, type CurriculumView } from "../components/CurriculumControls.tsx";
 import TermLoadEditor from "../components/TermLoadEditor.tsx";
 import FutureTermPicker from "../components/FutureTermPicker.tsx";
 import { termLimitsEqual, termOrder, type TermLimits } from "../termLoads.ts";
@@ -77,6 +77,7 @@ type TrailData =
       examWindows: ExamWindows;
       etestingBefore: Record<string, string>;
       categories: { category: string; required: number; passed: number }[];
+      outline?: { groups: CurriculumGroup[]; courseMeta: CourseMetaMap };
       /** The same plan with summer terms switched the other way. */
       otherSummers: { summers: boolean; achievable: boolean; earliestTerm: string | null };
       /** For courses in a summer term of the plan: how each ran in the latest past summer. */
@@ -521,17 +522,20 @@ export default function Trail() {
         <CreditAllocationNotice allocation={trail.creditAllocation} phase="passed" courses={data.names} />
         {/* Passed credits in each part of the curriculum */}
         <div className="mt-4 space-y-2">
-          {data.curriculum ? <CurriculumProgress view={data.curriculum} /> : data.categories.map((c) => (
-            <div key={c.category}>
-              <div className="flex justify-between text-xs" style={{ color: "var(--text-tertiary)" }}>
-                <span>{categoryName(c.category)}</span>
-                <span>{Math.max(0, c.passed)}/{c.required}</span>
+          {data.curriculum ? <CurriculumProgress view={data.curriculum} /> : <>
+            {data.categories.map((c) => (
+              <div key={c.category}>
+                <div className="flex justify-between text-xs" style={{ color: "var(--text-tertiary)" }}>
+                  <span>{categoryName(c.category)}</span>
+                  <span>{Math.max(0, c.passed)}/{c.required}</span>
+                </div>
+                <div className="h-1.5 rounded-full overflow-hidden mt-0.5" style={{ backgroundColor: "var(--border-light)" }}>
+                  <div className="h-full rounded-full" style={{ width: `${c.required > 0 ? Math.min(Math.max(0, c.passed / c.required) * 100, 100) : 0}%`, backgroundColor: "var(--success)" }} />
+                </div>
               </div>
-              <div className="h-1.5 rounded-full overflow-hidden mt-0.5" style={{ backgroundColor: "var(--border-light)" }}>
-                <div className="h-full rounded-full" style={{ width: `${c.required > 0 ? Math.min(Math.max(0, c.passed / c.required) * 100, 100) : 0}%`, backgroundColor: "var(--success)" }} />
-              </div>
-            </div>
-          ))}
+            ))}
+            {data.outline && <CurriculumOutline groups={data.outline.groups} courseMeta={data.outline.courseMeta} totalCredits={trail.credits.total} />}
+          </>}
         </div>
       </Card>
 

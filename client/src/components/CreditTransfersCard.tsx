@@ -20,6 +20,8 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
 
   // Course transfer form
   const [courseCode, setCourseCode] = useState("");
+  const [suggestions, setSuggestions] = useState<Array<{ code: string; name_th: string; name_en: string | null; credits: number }>>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [transferType, setTransferType] = useState<"external" | "internal">("external");
   const [countsInGpa, setCountsInGpa] = useState(false);
   const [grade, setGrade] = useState("");
@@ -37,13 +39,30 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
   const load = () => getJSON<CreditTransfersData>("/api/credit-transfers").then(setData).catch(() => {});
   useEffect(() => { load(); }, []);
 
+  useEffect(() => {
+    const q = courseCode.trim();
+    if (!showSuggestions || q.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      getJSON<{ courses: Array<{ code: string; name_th: string; name_en: string | null; credits: number }> }>(
+        `/api/credit-transfers/search?q=${encodeURIComponent(q)}`,
+      )
+        .then((res) => setSuggestions(res.courses))
+        .catch(() => setSuggestions([]));
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [courseCode, showSuggestions]);
+
   async function addCourseTransfer(e: React.FormEvent) {
     e.preventDefault();
-    if (!courseCode.trim()) return;
+    const normalized = courseCode.normalize("NFKC").replace(/\s+/g, "").toUpperCase();
+    if (!normalized) return;
     setBusy(true); setErr(null);
     try {
       const next = await postJSON<CreditTransfersData>("/api/credit-transfers/courses", {
-        course_code: courseCode.trim().toUpperCase(),
+        course_code: normalized,
         transfer_type: transferType,
         counts_in_gpa: countsInGpa,
         grade: grade.trim().toUpperCase() || null,
@@ -51,7 +70,7 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
         source_course_code: sourceCode.trim() || null,
       });
       setData(next);
-      setCourseCode(""); setGrade(""); setSourceCode("");
+      setCourseCode(""); setGrade(""); setSourceCode(""); setSuggestions([]); setShowSuggestions(false);
       onChanged?.();
     } catch (e2: unknown) {
       setErr((e2 as { error?: string })?.error ?? (lang === "th" ? "บันทึกการเทียบโอนไม่สำเร็จ" : "Could not save transfer"));
@@ -167,9 +186,36 @@ export default function CreditTransfersCard({ onChanged, disabled = false }: { o
               )}
               <form onSubmit={addCourseTransfer} className="space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input required value={courseCode} onChange={(e) => setCourseCode(e.target.value)} maxLength={16}
-                    placeholder={lang === "th" ? "รหัสวิชา ม.รามฯ (เช่น RAM1111)" : "RU course code"}
-                    className="rounded-lg border px-2 text-sm min-h-10 uppercase" style={fieldStyle} />
+                  <div className="relative">
+                    <input required value={courseCode}
+                      onFocus={() => setShowSuggestions(true)}
+                      onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                      onChange={(e) => { setCourseCode(e.target.value); setShowSuggestions(true); }} maxLength={32}
+                      placeholder={lang === "th" ? "รหัสหรือชื่อวิชา (เช่น RAM1000)" : "RU code or name (e.g. RAM1000)"}
+                      autoComplete="off"
+                      className="w-full rounded-lg border px-2 text-sm min-h-10 uppercase" style={fieldStyle} />
+                    {showSuggestions && suggestions.length > 0 && (
+                      <ul className="absolute left-0 right-0 z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border shadow-lg text-xs"
+                        style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)" }}>
+                        {suggestions.map((c) => (
+                          <li key={c.code}>
+                            <button type="button"
+                              onMouseDown={(ev) => {
+                                ev.preventDefault();
+                                setCourseCode(c.code);
+                                setShowSuggestions(false);
+                                setSuggestions([]);
+                              }}
+                              className="w-full text-left px-2.5 py-2 hover:opacity-80 flex items-center justify-between gap-2 border-b last:border-b-0"
+                              style={{ borderColor: "var(--border-light)", color: "var(--text-primary)" }}>
+                              <span className="truncate"><span className="font-semibold">{c.code}</span> · {lang === "en" && c.name_en ? c.name_en : c.name_th}</span>
+                              <span className="shrink-0" style={{ color: "var(--text-tertiary)" }}>{c.credits} {lang === "th" ? "นก." : "cr."}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                   <select value={transferType} onChange={(e) => {
                     const next = e.target.value as "external" | "internal";
                     setTransferType(next);

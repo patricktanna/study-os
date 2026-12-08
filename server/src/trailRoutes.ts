@@ -454,6 +454,69 @@ const termPlanSchema = z.object({
   codes: z.array(z.string().regex(COURSE_CODE)).max(MAX_COURSES_PER_TERM_PLAN).nullable(),
 }).strict();
 
+const LEGACY_CATEGORY_NAMES: Record<Category, { th: string; en: string }> = {
+  GE: { th: "วิชาศึกษาทั่วไป", en: "General education" },
+  CORE: { th: "วิชาแกน", en: "Core courses" },
+  MAJOR_REQ: { th: "วิชาเอกบังคับ", en: "Required major courses" },
+  MAJOR_ELEC: { th: "วิชาเอกเลือก", en: "Major electives" },
+  FREE: { th: "วิชาเลือกเสรี", en: "Free electives" },
+};
+
+function buildLegacyCurriculumOutline(db: DB, input: TrailInput, trail: ReturnType<typeof buildTrail>) {
+  const passedSet = new Set(input.passed);
+  const courseMeta: Record<string, { name_th: string; name_en: string | null; credits: number }> = {};
+  for (const c of input.courses) {
+    if (!courseMeta[c.code]) courseMeta[c.code] = { name_th: c.name_th ?? c.code, name_en: c.name_en ?? null, credits: c.credits };
+  }
+  const outsidePassed = (input.otherCourses ?? []).map((o) => o.code).filter((c) => passedSet.has(c));
+  if (outsidePassed.length > 0) {
+    const rows = db.prepare(`SELECT code, name_th, name_en, credits FROM courses WHERE code IN (${outsidePassed.map(() => "?").join(",")})`).all(...outsidePassed) as { code: string; name_th: string; name_en: string | null; credits: number }[];
+    for (const r of rows) courseMeta[r.code] = { name_th: r.name_th, name_en: r.name_en, credits: r.credits };
+  }
+  const groups = (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[])
+    .filter((cat) => (input.required[cat] ?? 0) > 0 || input.courses.some((c) => c.category === cat && passedSet.has(c.code)))
+    .map((cat) => {
+      const catCourses = input.courses.filter((c) => c.category === cat).sort((a, b) => a.code.localeCompare(b.code));
+      const required = input.required[cat] ?? 0;
+      const earned = trail.creditAllocation.byCategory[cat].passed;
+      if (cat === "FREE") {
+        const codes = [...new Set([...catCourses.filter((c) => passedSet.has(c.code)).map((c) => c.code), ...outsidePassed])].sort();
+        return {
+          id: `legacy-${cat}`,
+          name_th: LEGACY_CATEGORY_NAMES[cat].th,
+          name_en: LEGACY_CATEGORY_NAMES[cat].en,
+          category: cat,
+          kind: "pool" as const,
+          required,
+          earned,
+          complete: earned >= required,
+          codes,
+          missingCodes: [] as string[],
+          allowed: [] as string[],
+        };
+      }
+      const allowed = catCourses.map((c) => c.code);
+      const codes = allowed.filter((c) => passedSet.has(c));
+      const poolCredits = catCourses.reduce((sum, c) => sum + c.credits, 0);
+      const kind: "required" | "pool" = (cat === "CORE" || cat === "MAJOR_REQ") && poolCredits <= required ? "required" : "pool";
+      const missingCodes = kind === "required" ? allowed.filter((c) => !passedSet.has(c)) : [];
+      return {
+        id: `legacy-${cat}`,
+        name_th: LEGACY_CATEGORY_NAMES[cat].th,
+        name_en: LEGACY_CATEGORY_NAMES[cat].en,
+        category: cat,
+        kind,
+        required,
+        earned,
+        complete: earned >= required && (kind !== "required" || missingCodes.length === 0),
+        codes,
+        missingCodes,
+        allowed,
+      };
+    });
+  return { groups, courseMeta };
+}
+
 /**
  * Everything the trail screen shows: the goal, the plan, this term's courses and what switching
  * summers would change. Sent by GET /trail and, after a change, by PUT /trail/goal itself, so the
@@ -492,6 +555,7 @@ export function trailPayload(db: DB, userId: string) {
     categories: (() => {
       return (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[]).filter((c) => input.required[c] > 0).map((c) => ({ category: c, required: input.required[c], passed: trail.creditAllocation.byCategory[c].passed }));
     })(),
+    outline: buildLegacyCurriculumOutline(db, input, trail),
   };
 }
 
