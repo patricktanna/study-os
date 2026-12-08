@@ -14,7 +14,7 @@ import {
   type WhatIfResult,
 } from "../api.ts";
 import { formatDate } from "../format.ts";
-import { Card, ErrorBox, Loading } from "../components/ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { navigateTo } from "../destinations.tsx";
 
@@ -72,7 +72,12 @@ export default function Planner() {
 
   return (
     <div className="wide-grid space-y-4">
-      <h1 className="span-all text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("grades.title")}</h1>
+      <div className="span-all flex items-center gap-1.5">
+        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("grades.title")}</h1>
+        <InfoTip label={t("grades.infoAria")} align="left">
+          {t("grades.infoBody")}
+        </InfoTip>
+      </div>
       <div className="span-all flex gap-1 rounded-lg p-1" style={{ backgroundColor: "var(--bg-surface-hover)" }}>
         {tabs.map((tb) => (
           <button
