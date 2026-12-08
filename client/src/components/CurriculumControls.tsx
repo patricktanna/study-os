@@ -98,14 +98,15 @@ export function programmeTrackRequired(programme: CatalogProgramme | undefined, 
 export function programmeTrackValid(programme: CatalogProgramme | undefined, year: string, track: string, term="1"): boolean {
   return validProgrammeTrack(programme,entryYearBE(year),track,term);
 }
-export function ProgrammeTrackField({ tracks, value, onChange, disabled }: { tracks: Named[]; value: string; onChange: (value: string)=>void; disabled?: boolean }) {
-  const { t, lang } = useT(); const id=useId();
+export function ProgrammeTrackField({ tracks, value, onChange, disabled, id: customId }: { tracks: Named[]; value: string; onChange: (value: string)=>void; disabled?: boolean; id?: string }) {
+  const { t, lang } = useT(); const generatedId=useId(); const id = customId ?? generatedId;
   return <div>
     <label htmlFor={id} className="block text-sm font-medium mb-1.5" style={{color:'var(--text-secondary)'}}>{t('track.label')}</label>
-    <select id={id} required value={value} disabled={disabled} onChange={e=>onChange(e.target.value)} className={fieldClass} style={fieldStyle}>
+    <select id={id} required value={value} disabled={disabled} onChange={e=>onChange(e.target.value)} className={fieldClass} style={{...fieldStyle, borderColor: !value ? 'var(--accent)' : fieldStyle.borderColor}}>
       <option value="" disabled>{t('track.placeholder')}</option>
       {tracks.map(track=><option key={track.id} value={track.id}>{lang==='en'&&track.name_en?track.name_en:track.name_th}</option>)}
     </select>
+    {!value && <p className="text-xs mt-1.5" style={{color:'var(--accent-text)'}}>{t('track.pickHint')}</p>}
   </div>;
 }
 

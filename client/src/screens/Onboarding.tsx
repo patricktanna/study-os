@@ -243,7 +243,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             {facultyId && <MultiTrackFacultyHint programs={programs} />}
           </div>
 
-          {needsTrack && <ProgrammeTrackField tracks={selectedProgramme!.tracks!} value={trackId} onChange={setTrackId} disabled={busy || loadingProfile} />}
+          {needsTrack && <ProgrammeTrackField id="ob-track" tracks={selectedProgramme!.tracks!} value={trackId} onChange={setTrackId} disabled={busy || loadingProfile} />}
           </>)}
 
           {/* Entry year + term */}
@@ -312,9 +312,24 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               {historyCount > 0 ? lang === "th" ? "เพิ่มหรือแก้ไขวิชาที่ผ่านแล้ว" : "Add or edit past courses" : lang === "th" ? "เพิ่มวิชาที่ผ่านแล้ว" : "Add past courses"}
             </button>
             {!canContinue && !loadingProfile && !profileError && (
-              <p className="text-xs mt-1.5 text-center" style={{ color: "var(--text-tertiary)" }}>
-                {t(!facultyId ? "onboard.needFaculty" : !selectedProgramme ? "onboard.needProgram" : needsTrack && !trackOK ? "onboard.needTrack" : "onboard.needYearTerm")}
-              </p>
+              needsTrack && !trackOK ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById("ob-track");
+                    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    el?.focus();
+                  }}
+                  className="w-full text-xs mt-1.5 text-center underline underline-offset-2 min-h-8"
+                  style={{ color: "var(--accent-text)" }}
+                >
+                  {t("onboard.needTrack")}
+                </button>
+              ) : (
+                <p className="text-xs mt-1.5 text-center" style={{ color: "var(--text-tertiary)" }}>
+                  {t(!facultyId ? "onboard.needFaculty" : !selectedProgramme ? "onboard.needProgram" : "onboard.needYearTerm")}
+                </p>
+              )
             )}
           </div>}
           {(error || profileError) && <div role="alert" className="text-sm" style={{ color: "var(--danger)" }}>

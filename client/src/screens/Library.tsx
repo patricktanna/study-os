@@ -492,11 +492,12 @@ function StatusBadge({ status, pagesDone, totalPages }: { status: string; pagesD
   );
 }
 
-function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void }) {
+export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void }) {
   const { t } = useT();
   const [courseCode, setCourseCode] = useState("");
   const [kind, setKind] = useState("textbook");
   const [uploading, setUploading] = useState(false);
+  const [selectedFileName, setSelectedFileName] = useState("");
   const [err, setErr] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -509,6 +510,7 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
     one.items.add(file);
     fileRef.current.files = one.files;
     setSharedName(file.name);
+    setSelectedFileName(file.name);
   }, []);
 
   /** Why the server refused the file, in her language (its own text is Thai only). */
@@ -523,7 +525,8 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
 
   async function handleUpload() {
     const file = fileRef.current?.files?.[0];
-    if (!courseCode || !file) return;
+    if (!courseCode) { setErr(t("lib.needCourseHint")); return; }
+    if (!file) { setErr(t("lib.needFileHint")); return; }
     setUploading(true);
     setErr("");
     try {
@@ -554,6 +557,7 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
     const one = new DataTransfer();
     one.items.add(file);
     fileRef.current.files = one.files; // the file field now shows this file
+    setSelectedFileName(file.name);
     setErr("");
   }
 
@@ -575,11 +579,14 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
     )}
     <Card>
       <div className="space-y-3">
-        <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("lib.upload")}</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("lib.upload")}</h3>
+          <InfoTip label={t("lib.uploadInfoAria")}>{t("lib.uploadInfoBody")}</InfoTip>
+        </div>
         {err && <ErrorBox>{err}</ErrorBox>}
         <select aria-label={t("field.course")}
           value={courseCode}
-          onChange={(e) => setCourseCode(e.target.value)}
+          onChange={(e) => { setCourseCode(e.target.value); setErr(""); }}
           className="w-full rounded-lg border p-2 text-sm min-h-11"
           style={selectStyle}
         >
@@ -607,14 +614,30 @@ function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void
           type="file"
           aria-label={t("lib.pickFile")}
           accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f && !ACCEPT.test(f.name)) {
+              setErr(t("lib.uploadType"));
+              setSelectedFileName("");
+              e.target.value = "";
+              return;
+            }
+            setSelectedFileName(f?.name ?? "");
+            setErr("");
+          }}
           className="w-full text-sm min-h-11"
           style={{ color: "var(--text-secondary)" }}
         />
         {sharedName && <p role="status" className="text-sm" style={{ color: "var(--text-primary)" }}>{t("lib.sharedFile", { name: sharedName })}</p>}
         <p className="pointer-fine-only text-xs" style={{ color: "var(--text-tertiary)" }}>{t("lib.dropHint")}</p>
+        {(!courseCode || !selectedFileName) && (
+          <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+            {t(!courseCode ? "lib.needCourseHint" : "lib.needFileHint")}
+          </p>
+        )}
         <button
           onClick={handleUpload}
-          disabled={!courseCode || uploading}
+          disabled={!courseCode || !selectedFileName || uploading}
           className="w-full rounded-lg py-2 text-sm font-medium disabled:opacity-50 min-h-11"
           style={{ backgroundColor: "var(--accent)", color: "#fff" }}
         >
