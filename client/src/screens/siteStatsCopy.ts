@@ -39,7 +39,66 @@ export type StatsCopy = {
   // Tabs & new insight sections
   tabsAria: string;
   tabUserStats: string;
+  tabSupport: string;
   tabSitePerf: string;
+  // Customer Support tab
+  supportTitle: string;
+  supportDesc: string;
+  supportScopeRange: string;
+  supportScopeAllTime: string;
+  supportEmpty: string;
+  supportContactCount: string;
+  supportContactNote: (inbound: string, replies: string, avgMsgs: string) => string;
+  supportResolutionRate: string;
+  supportResolutionNote: (resolved: string, replied: string, open: string, handled: string) => string;
+  supportAvgResolution: string;
+  supportAvgResolutionNote: (median: string, turns: string, sla5m: string) => string;
+  supportAvgFirstReply: string;
+  supportAvgFirstReplyNote: (median: string, sla1m: string) => string;
+  supportEscalations: string;
+  supportEscalationsAllClear: string;
+  supportEscalationsNote: (followUp: string, staleOpen: string, review: string) => string;
+  supportDeployments: string;
+  supportDeploymentsNote: (done: string, queued: string, review: string, avgDeploy: string) => string;
+  supportDeploymentsEmpty: string;
+  supportVolumeChartTitle: string;
+  supportVolumeChartNote: (inbound: string, turns: string) => string;
+  supportSpeedChartTitle: string;
+  supportSpeedChartNote: (firstReply: string, resTime: string) => string;
+  supportStatusTitle: string;
+  supportStatusDesc: string;
+  supportStatusContacts: string;
+  supportStatusResolved: string;
+  supportStatusReplied: string;
+  supportStatusOpen: string;
+  supportFcrFooter: (singleTurn: string, multiTurn: string) => string;
+  supportSpeedDistTitle: string;
+  supportSpeedDistDesc: string;
+  supportSpeedBuckets: { under1m: string; m1to5: string; m5to15: string; m15to60: string; over60m: string };
+  supportSpeedFooter: (under1m: string, under5m: string) => string;
+  supportPeakHoursTitle: string;
+  supportPeakHoursDesc: string;
+  supportPeakHoursHover: string;
+  supportPeakHoursSummary: (peakHour: string, peakCount: string) => string;
+  supportHourDetail: (hourLabel: string, count: string, pct: string) => string;
+  supportQualityTitle: string;
+  supportQualityDesc: string;
+  supportMsgMixHeading: string;
+  supportMsgTypes: { text: string; image: string; sticker: string; video: string; other: string };
+  supportSignalsHeading: string;
+  supportSignalSingleTurn: string;
+  supportSignalMultiTurn: string;
+  supportSignalMsgsPerContact: string;
+  supportSignalAutoAck: string;
+  supportSignalDeployShare: string;
+  supportDeployKindsHeading: string;
+  supportDeployKindLabels: Record<string, string>;
+  supportSeriesTable: string;
+  supportColContacts: string;
+  supportColInbound: string;
+  supportColTurns: string;
+  supportColFirstReply: string;
+  supportColResolution: string;
   requestsLatencyTitle: string;
   requestsLatencyNote: (lat: string, clientErrs: string) => string;
   kpiHoverHint: string;
@@ -336,7 +395,65 @@ const EN: StatsCopy = {
   notCollected: 'Not collected',
   tabsAria: 'Dashboard sections',
   tabUserStats: 'User stats',
+  tabSupport: 'Customer support',
   tabSitePerf: 'Site performance',
+  supportTitle: 'LINE customer support',
+  supportDesc: 'Aggregate Nong Termie & LINE OA support volume, response speed, escalations, deployments, and improvement signals (zero PII).',
+  supportScopeRange: 'In range',
+  supportScopeAllTime: 'All time',
+  supportEmpty: 'No LINE support activity in this window.',
+  supportContactCount: 'Contact count',
+  supportContactNote: (inbound, replies, avgMsgs) => `${inbound} inbound · ${replies} replies · ${avgMsgs} msgs/contact`,
+  supportResolutionRate: 'Resolution rate',
+  supportResolutionNote: (resolved, replied, open, handled) => `${resolved} resolved · ${replied} follow-up · ${open} open (${handled} handled)`,
+  supportAvgResolution: 'Avg time to resolution',
+  supportAvgResolutionNote: (median, turns, sla5m) => `Median ${median} · ${turns} turns · ${sla5m} under 5m`,
+  supportAvgFirstReply: 'Avg time to first response',
+  supportAvgFirstReplyNote: (median, sla1m) => `Median ${median} · ${sla1m} under 1m (excl. auto-ack)`,
+  supportEscalations: 'Issues needing escalation',
+  supportEscalationsAllClear: 'All clear · 0 stale open · 0 overdue follow-up · 0 review queue',
+  supportEscalationsNote: (followUp, staleOpen, review) => `${followUp} overdue follow-up (>30m) · ${staleOpen} open >15m · ${review} review queue`,
+  supportDeployments: 'Responses needing deployment',
+  supportDeploymentsNote: (done, queued, review, avgDeploy) => `${done} deployed · ${queued} queued · ${review} needs review${avgDeploy ? ` · avg ${avgDeploy}` : ''}`,
+  supportDeploymentsEmpty: 'No tickets routed to Lane 2 Engineering yet.',
+  supportVolumeChartTitle: 'Support contacts over time',
+  supportVolumeChartNote: (inbound, turns) => `${inbound} inbound messages · ${turns} resolved turns in range`,
+  supportSpeedChartTitle: 'Avg resolution speed over time',
+  supportSpeedChartNote: (firstReply, resTime) => `In-range avg first reply ${firstReply} · avg resolution ${resTime}`,
+  supportStatusTitle: 'Ticket status breakdown',
+  supportStatusDesc: 'Current status across contacts in this view (aggregate counts only).',
+  supportStatusContacts: 'contacts',
+  supportStatusResolved: 'Resolved',
+  supportStatusReplied: 'Replied / Follow-up',
+  supportStatusOpen: 'Open',
+  supportFcrFooter: (singleTurn, multiTurn) => `Single-turn resolution: ${singleTurn} · Multi-turn contacts: ${multiTurn}`,
+  supportSpeedDistTitle: 'Resolution speed distribution',
+  supportSpeedDistDesc: 'How quickly student turns reach a final answer — spot slow tail cases to tighten automation.',
+  supportSpeedBuckets: { under1m: '< 1 min', m1to5: '1–5 min', m5to15: '5–15 min', m15to60: '15–60 min', over60m: '> 60 min' },
+  supportSpeedFooter: (under1m, under5m) => `First reply < 1m: ${under1m} · Resolved < 5m: ${under5m}`,
+  supportPeakHoursTitle: 'Peak support hours (Bangkok time)',
+  supportPeakHoursDesc: 'Inbound student message volume by hour of day (00:00–23:00 BKK) — plan quiet maintenance windows and staffing.',
+  supportPeakHoursHover: 'Hover or tap an hour bar for its exact inbound volume.',
+  supportPeakHoursSummary: (peakHour, peakCount) => `Busiest hour: ${peakHour} BKK (${peakCount} msgs)`,
+  supportHourDetail: (hourLabel, count, pct) => `${hourLabel} BKK: ${count} inbound messages (${pct})`,
+  supportQualityTitle: 'Support quality & improvement signals',
+  supportQualityDesc: 'Message formats, conversation friction, and engineering ticket mix to guide where to improve UX and docs.',
+  supportMsgMixHeading: 'Inbound message mix',
+  supportMsgTypes: { text: 'Text', image: 'Screenshots / Images', sticker: 'Stickers', video: 'Videos', other: 'Other' },
+  supportSignalsHeading: 'Improvement indicators',
+  supportSignalSingleTurn: 'First-contact resolution (1 turn)',
+  supportSignalMultiTurn: 'Returning / multi-turn contacts',
+  supportSignalMsgsPerContact: 'Avg inbound msgs / contact',
+  supportSignalAutoAck: '30s fallback auto-acks sent',
+  supportSignalDeployShare: 'Contacts needing a deploy',
+  supportDeployKindsHeading: 'Deployment tickets by type',
+  supportDeployKindLabels: { bug: 'Bug fix', feature: 'Feature / UX', data: 'Course / Data', other: 'Other' },
+  supportSeriesTable: 'View support metrics by period',
+  supportColContacts: 'Contacts',
+  supportColInbound: 'Inbound',
+  supportColTurns: 'Resolved turns',
+  supportColFirstReply: 'Avg first reply',
+  supportColResolution: 'Avg resolution',
   requestsLatencyTitle: 'App server requests & latency',
   requestsLatencyNote: (lat, ce) => `Avg latency ${lat} · ${ce} 4xx responses`,
   kpiHoverHint: 'Hover or tap a point for exact value',
@@ -672,7 +789,65 @@ const TH: StatsCopy = {
   notCollected: 'ยังไม่เก็บข้อมูล',
   tabsAria: 'หมวดหมู่แดชบอร์ด',
   tabUserStats: 'สถิติผู้ใช้',
+  tabSupport: 'บริการลูกค้า',
   tabSitePerf: 'ประสิทธิภาพระบบ',
+  supportTitle: 'บริการลูกค้าน้องเทอมมี่ (LINE OA)',
+  supportDesc: 'ภาพรวมจำนวนผู้ติดต่อ ความเร็วในการตอบกลับและการแก้ปัญหา เคสที่ต้องส่งต่อ งานที่ต้อง Deploy และสัญญาณพัฒนาบริการ (ไม่เก็บข้อมูลส่วนบุคคล)',
+  supportScopeRange: 'ช่วงที่เลือก',
+  supportScopeAllTime: 'ทั้งหมด',
+  supportEmpty: 'ยังไม่มีการติดต่อผ่าน LINE ในช่วงเวลานี้',
+  supportContactCount: 'จำนวนผู้ติดต่อ',
+  supportContactNote: (inbound, replies, avgMsgs) => `ข้อความเข้า ${inbound} · ตอบกลับ ${replies} · เฉลี่ย ${avgMsgs} ข้อความ/คน`,
+  supportResolutionRate: 'อัตราการแก้ไขสำเร็จ',
+  supportResolutionNote: (resolved, replied, open, handled) => `ปิดเคสแล้ว ${resolved} · รอติดตาม ${replied} · เปิดอยู่ ${open} (ดูแลแล้ว ${handled})`,
+  supportAvgResolution: 'เวลาเฉลี่ยในการปิดเคส',
+  supportAvgResolutionNote: (median, turns, sla5m) => `ค่ากลาง ${median} · ${turns} รอบ · จบใน 5 นาที ${sla5m}`,
+  supportAvgFirstReply: 'เวลาเฉลี่ยในการตอบครั้งแรก',
+  supportAvgFirstReplyNote: (median, sla1m) => `ค่ากลาง ${median} · ตอบใน 1 นาที ${sla1m} (ไม่นับข้อความรับเรื่องอัตโนมัติ)`,
+  supportEscalations: 'เคสที่ต้องส่งต่อ / ดูแลเพิ่มเติม',
+  supportEscalationsAllClear: 'เรียบร้อยดี · ไม่มีเคสค้าง >15 นาที · ไม่มีรอติดตามเกินกำหนด · ไม่มีคิวรอตรวจ',
+  supportEscalationsNote: (followUp, staleOpen, review) => `รอติดตาม >30 นาที ${followUp} · ค้างเปิด >15 นาที ${staleOpen} · คิวรอตรวจ ${review}`,
+  supportDeployments: 'เคสที่ต้องแก้โค้ดและ Deploy',
+  supportDeploymentsNote: (done, queued, review, avgDeploy) => `Deploy แล้ว ${done} · รอคิว ${queued} · รอตรวจ ${review}${avgDeploy ? ` · เฉลี่ย ${avgDeploy}` : ''}`,
+  supportDeploymentsEmpty: 'ยังไม่มีรายการส่งเข้าคิว Lane 2 Engineering',
+  supportVolumeChartTitle: 'จำนวนผู้ติดต่อตามช่วงเวลา',
+  supportVolumeChartNote: (inbound, turns) => `ข้อความเข้า ${inbound} ข้อความ · ปิดรอบแล้ว ${turns} รอบในช่วงนี้`,
+  supportSpeedChartTitle: 'ความเร็วในการปิดเคสตามช่วงเวลา',
+  supportSpeedChartNote: (firstReply, resTime) => `ตอบครั้งแรกเฉลี่ย ${firstReply} · ปิดเคสเฉลี่ย ${resTime}`,
+  supportStatusTitle: 'สัดส่วนสถานะเคส',
+  supportStatusDesc: 'สถานะปัจจุบันของผู้ติดต่อในช่วงที่เลือก (นับรวมกลุ่มเท่านั้น)',
+  supportStatusContacts: 'ผู้ติดต่อ',
+  supportStatusResolved: 'แก้ไขเรียบร้อย',
+  supportStatusReplied: 'ตอบแล้ว / รอติดตาม',
+  supportStatusOpen: 'เปิดค้างอยู่',
+  supportFcrFooter: (singleTurn, multiTurn) => `จบในรอบเดียว: ${singleTurn} · ติดต่อหลายรอบ: ${multiTurn}`,
+  supportSpeedDistTitle: 'การกระจายเวลาที่ใช้ปิดเคส',
+  supportSpeedDistDesc: 'ดูว่าคำถามส่วนใหญ่จบได้เร็วแค่ไหน และมีเคสที่ใช้เวลานานผิดปกติกี่เคส',
+  supportSpeedBuckets: { under1m: '< 1 นาที', m1to5: '1–5 นาที', m5to15: '5–15 นาที', m15to60: '15–60 นาที', over60m: '> 60 นาที' },
+  supportSpeedFooter: (under1m, under5m) => `ตอบครั้งแรก < 1 นาที: ${under1m} · ปิดเคส < 5 นาที: ${under5m}`,
+  supportPeakHoursTitle: 'ช่วงเวลาที่นักศึกษาทักมามากที่สุด (เวลาไทย)',
+  supportPeakHoursDesc: 'ปริมาณข้อความเข้าแยกตามชั่วโมง (00:00–23:00 น.) เพื่อวางแผนช่วงปรับปรุงระบบและดูแลช่วงพีค',
+  supportPeakHoursHover: 'วางเมาส์หรือแตะที่แท่งชั่วโมงเพื่อดูจำนวนข้อความ',
+  supportPeakHoursSummary: (peakHour, peakCount) => `ช่วงพีคที่สุด: ${peakHour} น. (${peakCount} ข้อความ)`,
+  supportHourDetail: (hourLabel, count, pct) => `${hourLabel} น.: ข้อความเข้า ${count} ข้อความ (${pct})`,
+  supportQualityTitle: 'สัญญาณคุณภาพและจุดพัฒนาบริการ',
+  supportQualityDesc: 'ประเภทข้อความที่นักศึกษาส่ง อัตราการจบในรอบเดียว และสัดส่วนงานวิศวกรรม เพื่อหาจุดปรับปรุงแอปและคู่มือ',
+  supportMsgMixHeading: 'สัดส่วนประเภทข้อความขาเข้า',
+  supportMsgTypes: { text: 'ข้อความ', image: 'ภาพหน้าจอ / รูปภาพ', sticker: 'สติกเกอร์', video: 'วิดีโอ', other: 'อื่น ๆ' },
+  supportSignalsHeading: 'ตัวชี้วัดเพื่อปรับปรุงบริการ',
+  supportSignalSingleTurn: 'จบเคสในรอบเดียว (First-contact)',
+  supportSignalMultiTurn: 'ผู้ติดต่อที่ทักซ้ำหลายรอบ',
+  supportSignalMsgsPerContact: 'ข้อความเข้าเฉลี่ยต่อคน',
+  supportSignalAutoAck: 'ข้อความรับเรื่องอัตโนมัติ (30 วิ)',
+  supportSignalDeployShare: 'สัดส่วนเคสที่ต้อง Deploy',
+  supportDeployKindsHeading: 'ประเภทงานที่ต้อง Deploy',
+  supportDeployKindLabels: { bug: 'แก้บั๊ก', feature: 'ฟีเจอร์ / UX', data: 'ข้อมูลรายวิชา', other: 'อื่น ๆ' },
+  supportSeriesTable: 'ดูตารางสถิติบริการลูกค้าตามช่วงเวลา',
+  supportColContacts: 'ผู้ติดต่อ',
+  supportColInbound: 'ข้อความเข้า',
+  supportColTurns: 'รอบที่ปิดได้',
+  supportColFirstReply: 'ตอบครั้งแรกเฉลี่ย',
+  supportColResolution: 'ปิดเคสเฉลี่ย',
   requestsLatencyTitle: 'คำขอและความหน่วงเซิร์ฟเวอร์',
   requestsLatencyNote: (lat, ce) => `เวลาตอบกลับเฉลี่ย ${lat} · 4xx ${ce} ครั้ง`,
   kpiHoverHint: 'วางเมาส์หรือแตะบนกราฟเพื่อดูตัวเลข',

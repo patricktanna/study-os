@@ -2,6 +2,7 @@ import { Router, type ErrorRequestHandler, type Request, type RequestHandler, ty
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac, randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { DB } from './db.js';
 import { POLICY_VERSION } from '../../client/src/legal/policy.js';
@@ -667,6 +668,464 @@ export function readSignInPlatformsFromLogs(logDir: string, fromMs: number, toMs
   return { inRange, allTime, daily };
 }
 
+export type SupportBucketCounts = {
+  under1m: number;
+  m1to5: number;
+  m5to15: number;
+  m15to60: number;
+  over60m: number;
+};
+export type SupportMessageTypes = {
+  text: number;
+  image: number;
+  sticker: number;
+  video: number;
+  other: number;
+};
+export type SupportDeploySummary = {
+  total: number;
+  pending: number;
+  inProgress: number;
+  done: number;
+  needsReview: number;
+  avgDeploySec: number | null;
+  byKind: Record<string, number>;
+};
+export type SupportWindowStats = {
+  contacts: number;
+  open: number;
+  replied: number;
+  resolved: number;
+  resolutionRate: number | null;
+  handledRate: number | null;
+  inboundMessages: number;
+  outboundReplies: number;
+  autoAcks: number;
+  turnsResolved: number;
+  avgResolutionSec: number | null;
+  medianResolutionSec: number | null;
+  avgFirstReplySec: number | null;
+  medianFirstReplySec: number | null;
+  slaUnder1mRate: number | null;
+  slaUnder5mRate: number | null;
+  singleTurnRate: number | null;
+  multiTurnContacts: number;
+  avgInboundPerContact: number | null;
+  speedBuckets: SupportBucketCounts;
+  messageTypes: SupportMessageTypes;
+  hourlyBkk: number[];
+  deployments: SupportDeploySummary;
+  needsEscalation: number;
+  staleOpen: number;
+  awaitingFollowUp: number;
+  queueNeedsReview: number;
+};
+export type CustomerSupportReport = {
+  inRange: SupportWindowStats;
+  allTime: SupportWindowStats;
+  series: {
+    period: string;
+    contacts: number;
+    resolvedTurns: number;
+    inboundMessages: number;
+    avgFirstReplySec: number | null;
+    avgResolutionSec: number | null;
+  }[];
+};
+
+function medianNum(sorted: number[]): number | null {
+  if (!sorted.length) return null;
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function emptySpeedBuckets(): SupportBucketCounts {
+  return { under1m: 0, m1to5: 0, m5to15: 0, m15to60: 0, over60m: 0 };
+}
+
+function emptyMessageTypes(): SupportMessageTypes {
+  return { text: 0, image: 0, sticker: 0, video: 0, other: 0 };
+}
+
+function emptyDeploySummary(): SupportDeploySummary {
+  return { total: 0, pending: 0, inProgress: 0, done: 0, needsReview: 0, avgDeploySec: null, byKind: {} };
+}
+
+function addSpeedBucket(b: SupportBucketCounts, sec: number): void {
+  if (sec < 60) b.under1m += 1;
+  else if (sec < 300) b.m1to5 += 1;
+  else if (sec < 900) b.m5to15 += 1;
+  else if (sec < 3600) b.m15to60 += 1;
+  else b.over60m += 1;
+}
+
+function addMessageType(t: SupportMessageTypes, rawType: string): void {
+  if (rawType === 'text') t.text += 1;
+  else if (rawType === 'image') t.image += 1;
+  else if (rawType === 'sticker') t.sticker += 1;
+  else if (rawType === 'video') t.video += 1;
+  else t.other += 1;
+}
+
+/**
+ * Aggregate-only counts from Lane 2 Engineering build_queue.jsonl (zero PII: reads only status, kind, timestamps).
+ */
+export function readBuildQueueSummary(
+  fromMs: number,
+  toMs: number,
+  queuePath = process.env.SUPPORT_BUILD_QUEUE_PATH ?? join(homedir(), '.gemini/antigravity/sidecar_data/line-support-triage/data/build_queue.jsonl'),
+): { inRange: SupportDeploySummary; allTime: SupportDeploySummary } {
+  const makeAcc = () => ({ summary: emptyDeploySummary(), deploySecs: [] as number[] });
+  const inAcc = makeAcc();
+  const allAcc = makeAcc();
+  const record = (acc: ReturnType<typeof makeAcc>, status: string, kind: string, deploySec: number | null) => {
+    acc.summary.total += 1;
+    if (status === 'pending') acc.summary.pending += 1;
+    else if (status === 'in_progress') acc.summary.inProgress += 1;
+    else if (status === 'done') {
+      acc.summary.done += 1;
+      if (deploySec !== null) acc.deploySecs.push(deploySec);
+    } else if (status === 'needs_review') acc.summary.needsReview += 1;
+    const normKind = /^[a-z0-9_-]{1,24}$/i.test(kind) ? kind.toLowerCase() : 'other';
+    acc.summary.byKind[normKind] = (acc.summary.byKind[normKind] ?? 0) + 1;
+  };
+  try {
+    const raw = readFileSync(queuePath, 'utf8');
+    for (const line of raw.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      let item: { status?: unknown; kind?: unknown; created_at?: unknown; updated_at?: unknown };
+      try { item = JSON.parse(trimmed); } catch { continue; }
+      const status = typeof item.status === 'string' ? item.status : '';
+      const kind = typeof item.kind === 'string' ? item.kind : 'other';
+      const createdMs = typeof item.created_at === 'string' ? Date.parse(item.created_at) : NaN;
+      const updatedMs = typeof item.updated_at === 'string' ? Date.parse(item.updated_at) : NaN;
+      const deploySec = Number.isFinite(createdMs) && Number.isFinite(updatedMs) && updatedMs >= createdMs
+        ? (updatedMs - createdMs) / 1000
+        : null;
+      record(allAcc, status, kind, deploySec);
+      if (Number.isFinite(createdMs) && createdMs >= fromMs && createdMs < toMs) {
+        record(inAcc, status, kind, deploySec);
+      }
+    }
+  } catch { /* Graceful fallback when build_queue.jsonl is not present on this host. */ }
+  const finalize = (acc: ReturnType<typeof makeAcc>): SupportDeploySummary => ({
+    ...acc.summary,
+    avgDeploySec: acc.deploySecs.length
+      ? Math.round(acc.deploySecs.reduce((a, b) => a + b, 0) / acc.deploySecs.length)
+      : null,
+  });
+  return { inRange: finalize(inAcc), allTime: finalize(allAcc) };
+}
+
+function summarizeSupportWindow(params: {
+  contactRows: { source_id: string; status: string; last_message_at: string }[];
+  inboundMessages: number;
+  outboundReplies: number;
+  autoAcks: number;
+  resolutionSecs: number[];
+  firstReplySecs: number[];
+  turnsBySource: Map<string, number>;
+  messageTypes: SupportMessageTypes;
+  hourlyBkk: number[];
+  deployments: SupportDeploySummary;
+  nowMs: number;
+}): SupportWindowStats {
+  const {
+    contactRows,
+    inboundMessages,
+    outboundReplies,
+    autoAcks,
+    resolutionSecs,
+    firstReplySecs,
+    turnsBySource,
+    messageTypes,
+    hourlyBkk,
+    deployments,
+    nowMs,
+  } = params;
+  let open = 0, replied = 0, resolved = 0;
+  let staleOpen = 0, awaitingFollowUp = 0;
+  const STALE_OPEN_MS = 15 * 60 * 1000;
+  const AWAITING_FOLLOWUP_MS = 30 * 60 * 1000;
+  for (const c of contactRows) {
+    const lastMs = Date.parse(c.last_message_at);
+    const ageMs = Number.isFinite(lastMs) ? Math.max(0, nowMs - lastMs) : 0;
+    if (c.status === 'resolved') {
+      resolved += 1;
+    } else if (c.status === 'replied') {
+      replied += 1;
+      if (ageMs >= AWAITING_FOLLOWUP_MS) awaitingFollowUp += 1;
+    } else {
+      open += 1;
+      if (ageMs >= STALE_OPEN_MS) staleOpen += 1;
+    }
+  }
+  const contacts = contactRows.length;
+  const resSorted = [...resolutionSecs].sort((a, b) => a - b);
+  const firstSorted = [...firstReplySecs].sort((a, b) => a - b);
+  const speedBuckets = emptySpeedBuckets();
+  for (const s of resSorted) addSpeedBucket(speedBuckets, s);
+  const firstUnder1m = firstSorted.filter((s) => s < 60).length;
+  const resUnder5m = resSorted.filter((s) => s < 300).length;
+
+  const statusBySource = new Map(contactRows.map((c) => [c.source_id, c.status]));
+  let contactsWithTurns = 0;
+  let singleTurnResolved = 0;
+  let multiTurnContacts = 0;
+  for (const [sid, turns] of turnsBySource) {
+    if (turns <= 0) continue;
+    contactsWithTurns += 1;
+    if (turns === 1 && statusBySource.get(sid) === 'resolved') singleTurnResolved += 1;
+    if (turns >= 2) multiTurnContacts += 1;
+  }
+
+  const queueNeedsReview = deployments.needsReview;
+  return {
+    contacts,
+    open,
+    replied,
+    resolved,
+    resolutionRate: contacts > 0 ? resolved / contacts : null,
+    handledRate: contacts > 0 ? (resolved + replied) / contacts : null,
+    inboundMessages,
+    outboundReplies,
+    autoAcks,
+    turnsResolved: resSorted.length,
+    avgResolutionSec: resSorted.length ? Math.round(resSorted.reduce((a, b) => a + b, 0) / resSorted.length) : null,
+    medianResolutionSec: resSorted.length ? Math.round(medianNum(resSorted)!) : null,
+    avgFirstReplySec: firstSorted.length ? Math.round(firstSorted.reduce((a, b) => a + b, 0) / firstSorted.length) : null,
+    medianFirstReplySec: firstSorted.length ? Math.round(medianNum(firstSorted)!) : null,
+    slaUnder1mRate: firstSorted.length ? firstUnder1m / firstSorted.length : null,
+    slaUnder5mRate: resSorted.length ? resUnder5m / resSorted.length : null,
+    singleTurnRate: contactsWithTurns > 0 ? singleTurnResolved / contactsWithTurns : null,
+    multiTurnContacts,
+    avgInboundPerContact: contacts > 0 ? Number((inboundMessages / contacts).toFixed(1)) : null,
+    speedBuckets,
+    messageTypes,
+    hourlyBkk,
+    deployments,
+    needsEscalation: staleOpen + awaitingFollowUp + queueNeedsReview,
+    staleOpen,
+    awaitingFollowUp,
+    queueNeedsReview,
+  };
+}
+
+/**
+ * Aggregate-only LINE customer support KPIs (contact count, resolution rate, avg & median time to resolution,
+ * first-reply speed, escalation count, deployment queue, peak hours, and conversation diagnostics).
+ * Strictly zero PII — never exposes source IDs, names, or message text.
+ */
+export function queryCustomerSupportStats(
+  db: DB,
+  fromMs: number,
+  toMs: number,
+  cadence: Cadence,
+  periods: string[],
+  nowMs = Date.now(),
+  buildQueuePath?: string,
+): CustomerSupportReport {
+  const emptyWindow = summarizeSupportWindow({
+    contactRows: [],
+    inboundMessages: 0,
+    outboundReplies: 0,
+    autoAcks: 0,
+    resolutionSecs: [],
+    firstReplySecs: [],
+    turnsBySource: new Map(),
+    messageTypes: emptyMessageTypes(),
+    hourlyBkk: Array(24).fill(0),
+    deployments: emptyDeploySummary(),
+    nowMs,
+  });
+  const emptySeries = periods.map((period) => ({
+    period,
+    contacts: 0,
+    resolvedTurns: 0,
+    inboundMessages: 0,
+    avgFirstReplySec: null as number | null,
+    avgResolutionSec: null as number | null,
+  }));
+  try {
+    const contactRows = db
+      .prepare(`SELECT source_id, status, last_message_at FROM line_support_contacts`)
+      .all() as { source_id: string; status: string; last_message_at: string }[];
+    const contactBySource = new Map(contactRows.map((c) => [c.source_id, c]));
+    const msgRows = db
+      .prepare(
+        `SELECT source_id, direction, message_type, created_at
+         FROM line_support_messages
+         ORDER BY source_id ASC, created_at ASC, id ASC`,
+      )
+      .all() as { source_id: string; direction: string; message_type: string; created_at: string }[];
+
+    const rangeContacts = new Set<string>();
+    const periodContacts = new Map<string, Set<string>>();
+    const periodInbound = new Map<string, number>();
+    const periodResSecs = new Map<string, number[]>();
+    const periodFirstSecs = new Map<string, number[]>();
+    for (const p of periods) {
+      periodContacts.set(p, new Set());
+      periodInbound.set(p, 0);
+      periodResSecs.set(p, []);
+      periodFirstSecs.set(p, []);
+    }
+
+    let allInbound = 0, allOutbound = 0, allAutoAcks = 0;
+    let rangeInbound = 0, rangeOutbound = 0, rangeAutoAcks = 0;
+    const allResSecs: number[] = [];
+    const allFirstSecs: number[] = [];
+    const rangeResSecs: number[] = [];
+    const rangeFirstSecs: number[] = [];
+    const allMsgTypes = emptyMessageTypes();
+    const rangeMsgTypes = emptyMessageTypes();
+    const allHourlyBkk = Array<number>(24).fill(0);
+    const rangeHourlyBkk = Array<number>(24).fill(0);
+    const allTurnsBySource = new Map<string, number>();
+    const rangeTurnsBySource = new Map<string, number>();
+
+    const NEW_TURN_GAP_MS = 30 * 60 * 1000;
+    let curSource: string | null = null;
+    let turnStartMs: number | null = null;
+    let firstReplyMs: number | null = null;
+    let lastReplyMs: number | null = null;
+
+    const flushTurn = () => {
+      if (curSource && turnStartMs !== null) {
+        allTurnsBySource.set(curSource, (allTurnsBySource.get(curSource) ?? 0) + 1);
+        const turnInRange = turnStartMs >= fromMs && turnStartMs < toMs;
+        if (turnInRange) {
+          rangeTurnsBySource.set(curSource, (rangeTurnsBySource.get(curSource) ?? 0) + 1);
+        }
+        if (firstReplyMs !== null && lastReplyMs !== null) {
+          const resSec = Math.max(0, (lastReplyMs - turnStartMs) / 1000);
+          const firstSec = Math.max(0, (firstReplyMs - turnStartMs) / 1000);
+          allResSecs.push(resSec);
+          allFirstSecs.push(firstSec);
+          if (turnInRange) {
+            rangeResSecs.push(resSec);
+            rangeFirstSecs.push(firstSec);
+            const p = periodOf(new Date(turnStartMs).toISOString(), cadence);
+            periodResSecs.get(p)?.push(resSec);
+            periodFirstSecs.get(p)?.push(firstSec);
+          }
+        }
+      }
+      turnStartMs = null;
+      firstReplyMs = null;
+      lastReplyMs = null;
+    };
+
+    for (const m of msgRows) {
+      if (m.source_id !== curSource) {
+        flushTurn();
+        curSource = m.source_id;
+      }
+      const tsMs = Date.parse(m.created_at);
+      if (!Number.isFinite(tsMs)) continue;
+      const inRange = tsMs >= fromMs && tsMs < toMs;
+      if (inRange) {
+        rangeContacts.add(m.source_id);
+        const p = periodOf(m.created_at, cadence);
+        periodContacts.get(p)?.add(m.source_id);
+      }
+
+      if (m.direction === 'inbound') {
+        allInbound += 1;
+        addMessageType(allMsgTypes, m.message_type);
+        const bkkHour = new Date(tsMs + 7 * 3600000).getUTCHours();
+        allHourlyBkk[bkkHour] += 1;
+        if (inRange) {
+          rangeInbound += 1;
+          addMessageType(rangeMsgTypes, m.message_type);
+          rangeHourlyBkk[bkkHour] += 1;
+          const p = periodOf(m.created_at, cadence);
+          if (periodInbound.has(p)) periodInbound.set(p, (periodInbound.get(p) ?? 0) + 1);
+        }
+        // Standalone stickers do not open a support turn.
+        if (m.message_type === 'sticker' && turnStartMs === null) continue;
+        if (turnStartMs === null) {
+          turnStartMs = tsMs;
+        } else if (lastReplyMs !== null && tsMs - lastReplyMs >= NEW_TURN_GAP_MS) {
+          flushTurn();
+          turnStartMs = tsMs;
+        }
+      } else if (m.direction === 'outbound') {
+        if (m.message_type === 'auto_ack') {
+          allAutoAcks += 1;
+          if (inRange) rangeAutoAcks += 1;
+          continue;
+        }
+        allOutbound += 1;
+        if (inRange) rangeOutbound += 1;
+        if (turnStartMs !== null && tsMs >= turnStartMs) {
+          if (firstReplyMs === null) firstReplyMs = tsMs;
+          lastReplyMs = tsMs;
+        }
+      }
+    }
+    flushTurn();
+
+    for (const c of contactRows) {
+      const tsMs = Date.parse(c.last_message_at);
+      if (Number.isFinite(tsMs) && tsMs >= fromMs && tsMs < toMs) {
+        rangeContacts.add(c.source_id);
+      }
+    }
+
+    const rangeContactRows = [...rangeContacts].map(
+      (id) => contactBySource.get(id) ?? { source_id: id, status: 'open', last_message_at: '' },
+    );
+    const deployments = readBuildQueueSummary(fromMs, toMs, buildQueuePath);
+
+    const series = periods.map((period) => {
+      const resSecs = periodResSecs.get(period) ?? [];
+      const firstSecs = periodFirstSecs.get(period) ?? [];
+      return {
+        period,
+        contacts: periodContacts.get(period)?.size ?? 0,
+        resolvedTurns: resSecs.length,
+        inboundMessages: periodInbound.get(period) ?? 0,
+        avgFirstReplySec: firstSecs.length ? Math.round(firstSecs.reduce((a, b) => a + b, 0) / firstSecs.length) : null,
+        avgResolutionSec: resSecs.length ? Math.round(resSecs.reduce((a, b) => a + b, 0) / resSecs.length) : null,
+      };
+    });
+
+    return {
+      inRange: summarizeSupportWindow({
+        contactRows: rangeContactRows,
+        inboundMessages: rangeInbound,
+        outboundReplies: rangeOutbound,
+        autoAcks: rangeAutoAcks,
+        resolutionSecs: rangeResSecs,
+        firstReplySecs: rangeFirstSecs,
+        turnsBySource: rangeTurnsBySource,
+        messageTypes: rangeMsgTypes,
+        hourlyBkk: rangeHourlyBkk,
+        deployments: deployments.inRange,
+        nowMs,
+      }),
+      allTime: summarizeSupportWindow({
+        contactRows,
+        inboundMessages: allInbound,
+        outboundReplies: allOutbound,
+        autoAcks: allAutoAcks,
+        resolutionSecs: allResSecs,
+        firstReplySecs: allFirstSecs,
+        turnsBySource: allTurnsBySource,
+        messageTypes: allMsgTypes,
+        hourlyBkk: allHourlyBkk,
+        deployments: deployments.allTime,
+        nowMs,
+      }),
+      series,
+    };
+  } catch {
+    return { inRange: emptyWindow, allTime: emptyWindow, series: emptySeries };
+  }
+}
+
 export function statsReport(
   db: DB,
   start: string,
@@ -1018,6 +1477,7 @@ export function statsReport(
       both: safeCount(`SELECT COUNT(*) count FROM users WHERE google_id IS NOT NULL AND apple_sub IS NOT NULL`),
     },
   };
+  const customerSupport = queryCustomerSupportStats(db, Date.parse(from), Date.parse(to), cadence, [...series.keys()]);
 
   return {
     start, end, cadence, timezone: 'Asia/Bangkok', collectionEnabled: statsEnabled(), collectionStarted: begun, total,
@@ -1040,6 +1500,7 @@ export function statsReport(
     majorDistribution,
     userInsights,
     signInPlatforms,
+    customerSupport,
     accountsLastSignedIn: signins.count,
     pricing: { checked: '2026-12-07', url: 'https://api-docs.deepseek.com/quick_start/pricing/', currency: 'USD' },
     generatedAt: new Date().toISOString(),

@@ -9,7 +9,7 @@ import type { AddressInfo } from 'node:net';
 import { openDb,type DB } from '../src/db.js';
 import { seedDatabase } from '../src/seed.js';
 import { findOrCreateUser } from '../src/auth.js';
-import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery,sanitizeCrashPayload,readSignInPlatformsFromLogs } from '../src/siteStats.js';
+import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery,sanitizeCrashPayload,readSignInPlatformsFromLogs,queryCustomerSupportStats } from '../src/siteStats.js';
 import { clearCloudflareStatsCache,fetchCloudflareEdgeStats } from '../src/cloudflareStats.js';
 let db:DB,server:Server,url:string,owner:string,student:string;
 beforeAll(async()=>{
@@ -341,6 +341,83 @@ describe('Cloudflare edge traffic analytics',()=>{
     ['2026-12-09', 1, 2],
    ]);
   } finally {
+   rmSync(dir, { recursive: true, force: true });
+  }
+ });
+
+ it('aggregates customer support KPIs, escalations, deployments, and peak hours with zero PII', () => {
+  const memDb = openDb(':memory:');
+  const dir = mkdtempSync(join(tmpdir(), 'termtrail-support-queue-'));
+  const queuePath = join(dir, 'build_queue.jsonl');
+  try {
+   const nowMs = Date.parse('2026-12-09T06:00:00.000Z'); // 13:00 BKK
+   const fromMs = Date.parse('2026-12-09T00:00:00+07:00');
+   const toMs = Date.parse('2026-12-10T00:00:00+07:00');
+
+   // c1: resolved in 1 turn (first reply 30s, final reply 120s), plus an earlier sticker & auto_ack
+   // c2: replied > 30m ago (counts as awaitingFollowUp escalation)
+   // c3: open > 15m ago (counts as staleOpen escalation)
+   // c4: replied 5m ago (active, NOT escalated yet)
+   memDb.prepare(`INSERT INTO line_support_contacts (source_id, source_type, display_name, status, last_message_at, unread_count) VALUES
+     ('U_secret_1', 'user', 'Secret Student A', 'resolved', '2026-12-09T03:02:00.000Z', 0),
+     ('U_secret_2', 'user', 'Secret Student B', 'replied',  '2026-12-09T04:00:00.000Z', 0),
+     ('U_secret_3', 'user', 'Secret Student C', 'open',     '2026-12-09T05:30:00.000Z', 1),
+     ('U_secret_4', 'user', 'Secret Student D', 'replied',  '2026-12-09T05:55:00.000Z', 0)
+   `).run();
+
+   memDb.prepare(`INSERT INTO line_support_messages (source_id, direction, message_type, text, created_at) VALUES
+     ('U_secret_1', 'inbound',  'sticker',  '[sticker]',          '2026-12-09T02:50:00.000Z'),
+     ('U_secret_1', 'inbound',  'text',     'Private msg one',    '2026-12-09T03:00:00.000Z'),
+     ('U_secret_1', 'outbound', 'auto_ack', 'Auto ack',           '2026-12-09T03:00:02.000Z'),
+     ('U_secret_1', 'outbound', 'text',     'First reply',        '2026-12-09T03:00:30.000Z'),
+     ('U_secret_1', 'outbound', 'text',     'Fix deployed',       '2026-12-09T03:02:00.000Z'),
+     ('U_secret_2', 'inbound',  'image',    '[image]',            '2026-12-09T03:55:00.000Z'),
+     ('U_secret_2', 'outbound', 'text',     'Checking with boss', '2026-12-09T03:56:00.000Z'),
+     ('U_secret_3', 'inbound',  'text',     'Hello anyone there', '2026-12-09T05:30:00.000Z'),
+     ('U_secret_4', 'inbound',  'text',     'Need deploy',        '2026-12-09T05:54:00.000Z'),
+     ('U_secret_4', 'outbound', 'text',     'Working on it',      '2026-12-09T05:55:00.000Z')
+   `).run();
+
+   writeFileSync(queuePath, [
+    JSON.stringify({ id: 'q1', status: 'done', kind: 'bug', source_id: 'U_secret_1', title: 'Private bug title', created_at: '2026-12-09T03:00:30.000Z', updated_at: '2026-12-09T03:02:00.000Z' }),
+    JSON.stringify({ id: 'q2', status: 'needs_review', kind: 'feature', source_id: 'U_secret_2', student_message: 'Secret request', created_at: '2026-12-09T04:00:00.000Z', updated_at: '2026-12-09T04:05:00.000Z' }),
+    JSON.stringify({ id: 'q3', status: 'pending', kind: 'data', source_id: 'U_secret_4', created_at: '2026-12-09T05:55:00.000Z', updated_at: '2026-12-09T05:55:00.000Z' }),
+   ].join('\n'));
+
+   const support = queryCustomerSupportStats(memDb, fromMs, toMs, 'daily', ['2026-12-09'], nowMs, queuePath);
+   expect(support.inRange.contacts).toBe(4);
+   expect(support.inRange.resolved).toBe(1);
+   expect(support.inRange.replied).toBe(2);
+   expect(support.inRange.open).toBe(1);
+   expect(support.inRange.resolutionRate).toBeCloseTo(0.25);
+   expect(support.inRange.handledRate).toBeCloseTo(0.75);
+   // First replies: 30s (c1, ignoring 2s auto_ack), 60s (c2), 60s (c4) -> avg 50s, median 60s
+   expect(support.inRange.avgFirstReplySec).toBe(50);
+   expect(support.inRange.medianFirstReplySec).toBe(60);
+   // Resolutions: 120s (c1), 60s (c2), 60s (c4) -> avg 80s, median 60s
+   expect(support.inRange.avgResolutionSec).toBe(80);
+   expect(support.inRange.medianResolutionSec).toBe(60);
+   expect(support.inRange.autoAcks).toBe(1);
+   // Escalations: 1 staleOpen (c3) + 1 awaitingFollowUp (c2) + 1 queueNeedsReview (q2) = 3 (c4 is fresh!)
+   expect(support.inRange.staleOpen).toBe(1);
+   expect(support.inRange.awaitingFollowUp).toBe(1);
+   expect(support.inRange.queueNeedsReview).toBe(1);
+   expect(support.inRange.needsEscalation).toBe(3);
+   // Deployments: 3 total (1 done in 90s, 1 pending, 1 needs_review)
+   expect(support.inRange.deployments).toMatchObject({ total: 3, done: 1, pending: 1, inProgress: 0, needsReview: 1, avgDeploySec: 90, byKind: { bug: 1, feature: 1, data: 1 } });
+   expect(support.inRange.messageTypes).toEqual({ text: 3, image: 1, sticker: 1, video: 0, other: 0 });
+   // 03:00Z = 10:00 BKK (2 inbound: sticker at 02:50Z=09:50 BKK, text at 03:00Z=10:00 BKK, image at 03:55Z=10:55 BKK)
+   expect(support.inRange.hourlyBkk[9]).toBe(1);
+   expect(support.inRange.hourlyBkk[10]).toBe(2);
+   expect(support.inRange.hourlyBkk[12]).toBe(2);
+
+   // Strictly zero PII in output
+   const serialized = JSON.stringify(support);
+   for (const secret of ['U_secret_1', 'Secret Student A', 'Private msg one', 'Private bug title', 'Secret request']) {
+    expect(serialized).not.toContain(secret);
+   }
+  } finally {
+   memDb.close();
    rmSync(dir, { recursive: true, force: true });
   }
  });

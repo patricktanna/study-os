@@ -53,6 +53,50 @@ type SignInPlatforms = {
   daily: DailyPlatformCounts[];
   linkedAccounts: { total: number; google: number; apple: number; both: number };
 };
+type SupportBucketCounts = { under1m: number; m1to5: number; m5to15: number; m15to60: number; over60m: number };
+type SupportMessageTypes = { text: number; image: number; sticker: number; video: number; other: number };
+type SupportDeploySummary = { total: number; pending: number; inProgress: number; done: number; needsReview: number; avgDeploySec: number | null; byKind: Record<string, number> };
+type SupportWindowStats = {
+  contacts: number;
+  open: number;
+  replied: number;
+  resolved: number;
+  resolutionRate: number | null;
+  handledRate: number | null;
+  inboundMessages: number;
+  outboundReplies: number;
+  autoAcks: number;
+  turnsResolved: number;
+  avgResolutionSec: number | null;
+  medianResolutionSec: number | null;
+  avgFirstReplySec: number | null;
+  medianFirstReplySec: number | null;
+  slaUnder1mRate: number | null;
+  slaUnder5mRate: number | null;
+  singleTurnRate: number | null;
+  multiTurnContacts: number;
+  avgInboundPerContact: number | null;
+  speedBuckets: SupportBucketCounts;
+  messageTypes: SupportMessageTypes;
+  hourlyBkk: number[];
+  deployments: SupportDeploySummary;
+  needsEscalation: number;
+  staleOpen: number;
+  awaitingFollowUp: number;
+  queueNeedsReview: number;
+};
+type CustomerSupportReport = {
+  inRange: SupportWindowStats;
+  allTime: SupportWindowStats;
+  series: {
+    period: string;
+    contacts: number;
+    resolvedTurns: number;
+    inboundMessages: number;
+    avgFirstReplySec: number | null;
+    avgResolutionSec: number | null;
+  }[];
+};
 type CloudflareBucket = { period: string; uniques: number; requests: number; pageViews: number; cachedRequests: number; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; status500: number };
 type CloudflareStatusCount = { status: number; requests: number };
 type CloudflareReport =
@@ -97,10 +141,11 @@ type Report = {
   majorDistribution?: MajorDistribution;
   userInsights?: UserInsights;
   signInPlatforms?: SignInPlatforms;
+  customerSupport?: CustomerSupportReport;
   accountsLastSignedIn: number; generatedAt: string; pricing: { url: string; checked: string };
 };
 
-type StatsTab = 'user' | 'performance';
+type StatsTab = 'user' | 'support' | 'performance';
 type MajorView = 'top' | 'faculty' | 'campus';
 type SysChartKey = 'nodeCpuPct' | 'eventLoopP95Ms' | 'hostCpuPct' | 'hostMemUsedPct' | 'reqPerMin' | 'p95Ms';
 
@@ -129,6 +174,22 @@ function formatUptime(seconds: number, lang: Lang): string {
   if (d > 0) return `${d}d ${h}h`;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
+}
+
+function formatDuration(seconds: number | null, lang: Lang): string {
+  if (seconds === null || !Number.isFinite(seconds)) return '—';
+  const s = Math.max(0, Math.round(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (lang === 'th') {
+    if (h > 0) return `${h} ชม. ${m} นาที`;
+    if (m > 0) return rem > 0 ? `${m} นาที ${rem} วิ` : `${m} นาที`;
+    return `${s} วิ`;
+  }
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return rem > 0 ? `${m}m ${rem}s` : `${m}m`;
+  return `${s}s`;
 }
 
 const FACULTY_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#db2777', '#2563eb', '#7c3aed', '#059669', '#ea580c', '#64748b'];
@@ -515,6 +576,440 @@ function PlatformSignInsSection({
   );
 }
 
+function CustomerSupportSection({
+  support,
+  copy,
+  lang,
+  number,
+}: {
+  support: CustomerSupportReport;
+  copy: StatsCopy;
+  lang: Lang;
+  number: (n: number | null) => string;
+}) {
+  const [scope, setScope] = useState<'inRange' | 'allTime'>(() => (support.inRange.contacts > 0 ? 'inRange' : 'allTime'));
+  const [hoveredStatus, setHoveredStatus] = useState<string | null>(null);
+  const [hoveredHour, setHoveredHour] = useState<number | null>(null);
+
+  const w = scope === 'inRange' ? support.inRange : support.allTime;
+  const pct = (n: number | null) => (n === null ? '—' : (n * 100).toFixed(1) + '%');
+  const dur = (sec: number | null) => formatDuration(sec, lang);
+  const queuedDeploys = w.deployments.pending + w.deployments.inProgress;
+
+  // Ticket status donut
+  const statusSlices = [
+    { key: 'resolved', label: copy.supportStatusResolved, value: w.resolved, color: '#10b981' },
+    { key: 'replied', label: copy.supportStatusReplied, value: w.replied, color: '#f59e0b' },
+    { key: 'open', label: copy.supportStatusOpen, value: w.open, color: '#ef4444' },
+  ];
+  const radius = 66;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  const statusArcs = statusSlices.map((s) => {
+    const frac = w.contacts > 0 ? s.value / w.contacts : 0;
+    const len = frac * circumference;
+    const arc = { ...s, frac, len, dashOffset: -offset };
+    offset += len;
+    return arc;
+  });
+  const activeStatus = statusSlices.find((s) => s.key === hoveredStatus) ?? null;
+
+  // Resolution speed buckets
+  const speedRows = [
+    { key: 'under1m', label: copy.supportSpeedBuckets.under1m, count: w.speedBuckets.under1m, color: '#10b981' },
+    { key: 'm1to5', label: copy.supportSpeedBuckets.m1to5, count: w.speedBuckets.m1to5, color: '#0d9488' },
+    { key: 'm5to15', label: copy.supportSpeedBuckets.m5to15, count: w.speedBuckets.m5to15, color: '#3b82f6' },
+    { key: 'm15to60', label: copy.supportSpeedBuckets.m15to60, count: w.speedBuckets.m15to60, color: '#f59e0b' },
+    { key: 'over60m', label: copy.supportSpeedBuckets.over60m, count: w.speedBuckets.over60m, color: '#ef4444' },
+  ];
+  const speedMax = Math.max(...speedRows.map((r) => r.count), 1);
+  const speedTotal = Math.max(w.turnsResolved, 1);
+
+  // Peak hours (Bangkok time, 00..23)
+  const hourly = w.hourlyBkk.length === 24 ? w.hourlyBkk : Array<number>(24).fill(0);
+  const maxHourVal = Math.max(...hourly, 1);
+  const totalHourly = hourly.reduce((a, b) => a + b, 0);
+  let peakHourIdx = 0;
+  for (let i = 1; i < hourly.length; i++) {
+    if (hourly[i] > hourly[peakHourIdx]) peakHourIdx = i;
+  }
+  const fmtHour = (h: number) => `${String(h).padStart(2, '0')}:00`;
+
+  // Message mix
+  const msgMixRows = [
+    { key: 'text', label: copy.supportMsgTypes.text, count: w.messageTypes.text, color: '#4f46e5' },
+    { key: 'image', label: copy.supportMsgTypes.image, count: w.messageTypes.image, color: '#0ea5e9' },
+    { key: 'sticker', label: copy.supportMsgTypes.sticker, count: w.messageTypes.sticker, color: '#f59e0b' },
+    { key: 'video', label: copy.supportMsgTypes.video, count: w.messageTypes.video, color: '#db2777' },
+    ...(w.messageTypes.other > 0 ? [{ key: 'other', label: copy.supportMsgTypes.other, count: w.messageTypes.other, color: '#64748b' }] : []),
+  ];
+  const msgMixTotal = Math.max(msgMixRows.reduce((s, r) => s + r.count, 0), 1);
+  const msgMixMax = Math.max(...msgMixRows.map((r) => r.count), 1);
+
+  const deployKinds = Object.entries(w.deployments.byKind).sort((a, b) => b[1] - a[1]);
+  const deployShare = w.contacts > 0 ? w.deployments.total / w.contacts : null;
+
+  return (
+    <>
+      <section className="stats-panel">
+        <div className="stats-support-head">
+          <div>
+            <h2>{copy.supportTitle}</h2>
+            <p>{copy.supportDesc}</p>
+          </div>
+          <div className="stats-segmented" role="group" aria-label={copy.supportTitle}>
+            <button type="button" aria-pressed={scope === 'inRange'} onClick={() => setScope('inRange')}>{copy.supportScopeRange}</button>
+            <button type="button" aria-pressed={scope === 'allTime'} onClick={() => setScope('allTime')}>{copy.supportScopeAllTime}</button>
+          </div>
+        </div>
+
+        <div className="stats-kpi-grid-3" style={{ marginBottom: 0 }}>
+          <div className="stats-panel" style={{ background: 'var(--bg-base)' }}>
+            <p className="stats-eyebrow">{copy.supportContactCount}</p>
+            <strong className="stats-value">{number(w.contacts)}</strong>
+            <p className="stats-kpi-note">
+              {copy.supportContactNote(
+                number(w.inboundMessages),
+                number(w.outboundReplies),
+                w.avgInboundPerContact !== null ? String(w.avgInboundPerContact) : '—',
+              )}
+            </p>
+          </div>
+
+          <div className="stats-panel" style={{ background: 'var(--bg-base)' }}>
+            <p className="stats-eyebrow">{copy.supportResolutionRate}</p>
+            <strong className="stats-value" style={{ color: w.resolutionRate !== null && w.resolutionRate >= 0.8 ? '#10b981' : undefined }}>
+              {pct(w.resolutionRate)}
+            </strong>
+            <p className="stats-kpi-note">
+              {copy.supportResolutionNote(number(w.resolved), number(w.replied), number(w.open), pct(w.handledRate))}
+            </p>
+          </div>
+
+          <div className="stats-panel" style={{ background: 'var(--bg-base)' }}>
+            <p className="stats-eyebrow">{copy.supportAvgResolution}</p>
+            <strong className="stats-value">{dur(w.avgResolutionSec)}</strong>
+            <p className="stats-kpi-note">
+              {copy.supportAvgResolutionNote(dur(w.medianResolutionSec), number(w.turnsResolved), pct(w.slaUnder5mRate))}
+            </p>
+          </div>
+
+          <div className="stats-panel" style={{ background: 'var(--bg-base)' }}>
+            <p className="stats-eyebrow">{copy.supportAvgFirstReply}</p>
+            <strong className="stats-value">{dur(w.avgFirstReplySec)}</strong>
+            <p className="stats-kpi-note">
+              {copy.supportAvgFirstReplyNote(dur(w.medianFirstReplySec), pct(w.slaUnder1mRate))}
+            </p>
+          </div>
+
+          <div className="stats-panel" style={{ background: 'var(--bg-base)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <p className="stats-eyebrow">{copy.supportEscalations}</p>
+              <span className={`stats-badge ${w.needsEscalation === 0 ? 'stats-badge-healthy' : w.staleOpen > 0 ? 'stats-badge-critical' : 'stats-badge-degraded'}`}>
+                {w.needsEscalation === 0 ? 'OK' : `${number(w.needsEscalation)}`}
+              </span>
+            </div>
+            <strong className="stats-value" style={{ color: w.needsEscalation === 0 ? '#10b981' : w.staleOpen > 0 ? '#dc2626' : '#d97706' }}>
+              {number(w.needsEscalation)}
+            </strong>
+            <p className="stats-kpi-note">
+              {w.needsEscalation === 0
+                ? copy.supportEscalationsAllClear
+                : copy.supportEscalationsNote(number(w.awaitingFollowUp), number(w.staleOpen), number(w.queueNeedsReview))}
+            </p>
+          </div>
+
+          <div className="stats-panel" style={{ background: 'var(--bg-base)' }}>
+            <p className="stats-eyebrow">{copy.supportDeployments}</p>
+            <strong className="stats-value">{number(w.deployments.total)}</strong>
+            <p className="stats-kpi-note">
+              {w.deployments.total === 0
+                ? copy.supportDeploymentsEmpty
+                : copy.supportDeploymentsNote(
+                    number(w.deployments.done),
+                    number(queuedDeploys),
+                    number(w.deployments.needsReview),
+                    w.deployments.avgDeploySec !== null ? dur(w.deployments.avgDeploySec) : '',
+                  )}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="stats-kpi-grid">
+        <KpiTimeSeriesCard
+          label={copy.supportVolumeChartTitle}
+          value={number(support.inRange.contacts)}
+          note={copy.supportVolumeChartNote(number(support.inRange.inboundMessages), number(support.inRange.turnsResolved))}
+          points={support.series.map((r) => ({
+            period: r.period,
+            value: r.contacts,
+            extra: `${number(r.inboundMessages)} ${copy.supportColInbound.toLowerCase()}`,
+          }))}
+          formatVal={number}
+          kind="bar"
+          accentColor="#4f46e5"
+          hoverHint={copy.kpiHoverHint}
+          noDataText={copy.supportEmpty}
+        />
+        <KpiTimeSeriesCard
+          label={copy.supportSpeedChartTitle}
+          value={dur(support.inRange.avgResolutionSec)}
+          note={copy.supportSpeedChartNote(dur(support.inRange.avgFirstReplySec), dur(support.inRange.avgResolutionSec))}
+          points={support.series.map((r) => ({
+            period: r.period,
+            value: r.avgResolutionSec,
+            extra: r.avgFirstReplySec !== null ? `${copy.supportColFirstReply}: ${dur(r.avgFirstReplySec)}` : undefined,
+          }))}
+          formatVal={(v) => dur(v)}
+          kind="bar"
+          accentColor="#0d9488"
+          hoverHint={copy.kpiHoverHint}
+          noDataText={copy.supportEmpty}
+        />
+      </div>
+
+      <div className="stats-two-col">
+        <section className="stats-panel">
+          <h2>{copy.supportStatusTitle}</h2>
+          <p>{copy.supportStatusDesc}</p>
+          {w.contacts === 0 ? (
+            <p className="stats-kpi-note" style={{ marginTop: 14 }}>{copy.supportEmpty}</p>
+          ) : (
+            <div className="stats-donut-layout">
+              <div className="stats-donut-wrap">
+                <svg viewBox="0 0 176 176" width="176" height="176" role="img" aria-label={copy.supportStatusTitle}>
+                  <circle cx="88" cy="88" r={radius} fill="none" stroke="var(--bg-base)" strokeWidth="22" />
+                  <g transform="rotate(-90 88 88)">
+                    {statusArcs.map((a) => a.len > 0 && (
+                      <circle
+                        key={a.key}
+                        cx="88"
+                        cy="88"
+                        r={radius}
+                        fill="none"
+                        stroke={a.color}
+                        strokeWidth={hoveredStatus === a.key ? 26 : 22}
+                        strokeDasharray={`${Math.max(0, a.len - 1.2)} ${circumference}`}
+                        strokeDashoffset={a.dashOffset}
+                        style={{ transition: 'stroke-width .15s ease, opacity .15s ease', opacity: hoveredStatus && hoveredStatus !== a.key ? 0.45 : 1, cursor: 'pointer' }}
+                        onMouseEnter={() => setHoveredStatus(a.key)}
+                        onMouseLeave={() => setHoveredStatus(null)}
+                      />
+                    ))}
+                  </g>
+                </svg>
+                <div className="stats-donut-center">
+                  {activeStatus ? (
+                    <>
+                      <strong>{pct1(activeStatus.value, w.contacts)}</strong>
+                      <span>{activeStatus.label} ({number(activeStatus.value)})</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>{number(w.contacts)}</strong>
+                      <span>{copy.supportStatusContacts}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="stats-donut-legend">
+                {statusSlices.map((s) => (
+                  <div
+                    key={s.key}
+                    className="stats-legend-row"
+                    data-active={hoveredStatus === s.key}
+                    onMouseEnter={() => setHoveredStatus(s.key)}
+                    onMouseLeave={() => setHoveredStatus(null)}
+                  >
+                    <span className="stats-legend-dot" style={{ background: s.color }} />
+                    <div className="stats-legend-label">
+                      <strong>{s.label}</strong>
+                    </div>
+                    <div className="stats-legend-val">
+                      <strong>{number(s.value)}</strong>
+                      <span>({pct1(s.value, w.contacts)})</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="stats-footer-row">
+            <span>{copy.supportFcrFooter(pct(w.singleTurnRate), number(w.multiTurnContacts))}</span>
+          </div>
+        </section>
+
+        <section className="stats-panel">
+          <h2>{copy.supportSpeedDistTitle}</h2>
+          <p>{copy.supportSpeedDistDesc}</p>
+          {w.turnsResolved === 0 ? (
+            <p className="stats-kpi-note" style={{ marginTop: 14 }}>{copy.supportEmpty}</p>
+          ) : (
+            <div className="stats-hbar-list">
+              {speedRows.map((row) => (
+                <div className="stats-hbar-row" key={row.key}>
+                  <div className="stats-hbar-label"><div className="stats-hbar-title">{row.label}</div></div>
+                  <div className="stats-hbar-track">
+                    <div className="stats-hbar-fill" style={{ width: `${Math.max(row.count > 0 ? 2 : 0, (row.count / speedMax) * 100)}%`, background: row.color }} />
+                  </div>
+                  <div className="stats-hbar-num">
+                    <strong>{number(row.count)}</strong>
+                    <span>({pct1(row.count, speedTotal)})</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="stats-footer-row">
+            <span>{copy.supportSpeedFooter(pct(w.slaUnder1mRate), pct(w.slaUnder5mRate))}</span>
+          </div>
+        </section>
+      </div>
+
+      <div className="stats-two-col">
+        <section className="stats-panel">
+          <h2>{copy.supportPeakHoursTitle}</h2>
+          <p>{copy.supportPeakHoursDesc}</p>
+          {totalHourly === 0 ? (
+            <p className="stats-kpi-note" style={{ marginTop: 14 }}>{copy.supportEmpty}</p>
+          ) : (
+            <>
+              <div className="stats-hour-chart" role="img" aria-label={copy.supportPeakHoursTitle}>
+                {hourly.map((count, h) => {
+                  const isPeak = count > 0 && count === hourly[peakHourIdx];
+                  const barPct = count > 0 ? Math.max(6, (count / maxHourVal) * 100) : 2;
+                  return (
+                    <div
+                      key={h}
+                      className="stats-hour-col"
+                      data-active={hoveredHour === h}
+                      onMouseEnter={() => setHoveredHour(h)}
+                      onMouseLeave={() => setHoveredHour(null)}
+                      onClick={() => setHoveredHour(h)}
+                      title={`${fmtHour(h)} BKK: ${number(count)}`}
+                    >
+                      <div
+                        className="stats-hour-bar"
+                        style={{
+                          height: `${barPct}%`,
+                          background: isPeak ? '#f59e0b' : 'var(--accent)',
+                          opacity: count === 0 ? 0.16 : hoveredHour === null || hoveredHour === h ? 0.92 : 0.4,
+                        }}
+                      />
+                      <span className="stats-hour-label">{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="stats-stacked-detail" aria-live="polite">
+                {hoveredHour !== null
+                  ? <strong>{copy.supportHourDetail(fmtHour(hoveredHour), number(hourly[hoveredHour]), pct1(hourly[hoveredHour], totalHourly))}</strong>
+                  : copy.supportPeakHoursHover}
+              </div>
+              <div className="stats-footer-row">
+                <span>{copy.supportPeakHoursSummary(fmtHour(peakHourIdx), number(hourly[peakHourIdx]))}</span>
+              </div>
+            </>
+          )}
+        </section>
+
+        <section className="stats-panel">
+          <h2>{copy.supportQualityTitle}</h2>
+          <p>{copy.supportQualityDesc}</p>
+
+          <div className="stats-subhead">{copy.supportMsgMixHeading}</div>
+          <div className="stats-hbar-list" style={{ marginTop: 8 }}>
+            {msgMixRows.map((row) => (
+              <div className="stats-hbar-row" key={row.key}>
+                <div className="stats-hbar-label"><div className="stats-hbar-title">{row.label}</div></div>
+                <div className="stats-hbar-track">
+                  <div className="stats-hbar-fill" style={{ width: `${Math.max(row.count > 0 ? 2 : 0, (row.count / msgMixMax) * 100)}%`, background: row.color }} />
+                </div>
+                <div className="stats-hbar-num">
+                  <strong>{number(row.count)}</strong>
+                  <span>({pct1(row.count, msgMixTotal)})</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="stats-subhead">{copy.supportSignalsHeading}</div>
+          <div className="stats-signal-list">
+            <div className="stats-signal-row">
+              <span>{copy.supportSignalSingleTurn}</span>
+              <strong>{pct(w.singleTurnRate)}</strong>
+            </div>
+            <div className="stats-signal-row">
+              <span>{copy.supportSignalMultiTurn}</span>
+              <strong>{number(w.multiTurnContacts)} ({pct1(w.multiTurnContacts, Math.max(w.contacts, 1))})</strong>
+            </div>
+            <div className="stats-signal-row">
+              <span>{copy.supportSignalMsgsPerContact}</span>
+              <strong>{w.avgInboundPerContact !== null ? String(w.avgInboundPerContact) : '—'}</strong>
+            </div>
+            <div className="stats-signal-row">
+              <span>{copy.supportSignalAutoAck}</span>
+              <strong>{number(w.autoAcks)}</strong>
+            </div>
+            <div className="stats-signal-row">
+              <span>{copy.supportSignalDeployShare}</span>
+              <strong>{number(w.deployments.total)} ({pct(deployShare)})</strong>
+            </div>
+          </div>
+
+          {deployKinds.length > 0 && (
+            <>
+              <div className="stats-subhead">{copy.supportDeployKindsHeading}</div>
+              <div className="stats-signal-list">
+                {deployKinds.map(([kind, count]) => (
+                  <div className="stats-signal-row" key={kind}>
+                    <span>{copy.supportDeployKindLabels[kind] ?? kind}</span>
+                    <strong>{number(count)}</strong>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+
+      <section className="stats-panel">
+        <details>
+          <summary>{copy.supportSeriesTable}</summary>
+          <div className="stats-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{copy.periodBkk}</th>
+                  <th scope="col">{copy.supportColContacts}</th>
+                  <th scope="col">{copy.supportColInbound}</th>
+                  <th scope="col">{copy.supportColTurns}</th>
+                  <th scope="col">{copy.supportColFirstReply}</th>
+                  <th scope="col">{copy.supportColResolution}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {support.series.map((r) => (
+                  <tr key={r.period}>
+                    <th scope="row">{r.period}</th>
+                    <td>{number(r.contacts)}</td>
+                    <td>{number(r.inboundMessages)}</td>
+                    <td>{number(r.resolvedTurns)}</td>
+                    <td>{dur(r.avgFirstReplySec)}</td>
+                    <td>{dur(r.avgResolutionSec)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </>
+  );
+}
+
 function Dashboard() {
   const { t, lang } = useT();
   const copy = statsCopy(lang);
@@ -752,6 +1247,17 @@ function Dashboard() {
     <nav className="stats-tabs" role="tablist" aria-label={copy.tabsAria}>
       <button type="button" role="tab" aria-selected={tab === 'user'} onClick={() => setTab('user')}>
         {copy.tabUserStats}
+      </button>
+      <button type="button" role="tab" aria-selected={tab === 'support'} onClick={() => setTab('support')}>
+        {copy.tabSupport}
+        {(data?.customerSupport?.allTime.needsEscalation ?? 0) > 0 && (
+          <span
+            className={`stats-badge ${(data?.customerSupport?.allTime.staleOpen ?? 0) > 0 ? 'stats-badge-critical' : 'stats-badge-degraded'}`}
+            style={{ marginLeft: 8 }}
+          >
+            {number(data?.customerSupport?.allTime.needsEscalation ?? 0)}
+          </span>
+        )}
       </button>
       <button type="button" role="tab" aria-selected={tab === 'performance'} onClick={() => setTab('performance')}>
         {copy.tabSitePerf}
@@ -1050,6 +1556,10 @@ function Dashboard() {
         </details>
       </section>
     </>}
+
+    {data && total && tab === 'support' && data.customerSupport && (
+      <CustomerSupportSection support={data.customerSupport} copy={copy} lang={lang} number={number} />
+    )}
 
     {data && total && tab === 'performance' && <>
       <div className="stats-kpi-grid">
