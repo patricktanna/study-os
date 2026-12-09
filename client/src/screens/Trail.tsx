@@ -129,6 +129,8 @@ export default function Trail() {
   const [resettingTerm, setResettingTerm] = useState<string | null>(null);
   const [pendingRetakes, setPendingRetakes] = useState<Set<string>>(new Set());
   const [setupOpen, setSetupOpen] = useState<boolean | null>(null);
+  const [transferOpenSignal, setTransferOpenSignal] = useState(0);
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<"trail-setup-panel" | "trail-credit-transfers" | null>(null);
   const [celebration, setCelebration] = useState<CelebrationEvent | null>(null);
 
   // Every request for the plan takes a number; only the latest one's answer is shown, so a slow
@@ -195,6 +197,44 @@ export default function Trail() {
     });
     if (ev) setCelebration(ev);
   }, [data, lang, t]);
+
+  const needsCurriculumSelection = !!(
+    data?.available &&
+    data.curriculum &&
+    ((data.curriculum.tracks.length > 0 && !data.curriculum.trackId) ||
+      data.curriculum.choices.some((c) => !c.selected))
+  );
+  const isSetupComplete = !!(
+    data?.available &&
+    !needsCurriculumSelection &&
+    (data.chosenThisTerm > 0 || data.passedCount > 0 || !data.goal.isDefault)
+  );
+  const showSetup = setupOpen ?? (!isSetupComplete || goalFailed || choiceFailed);
+
+  useEffect(() => {
+    if (!pendingScrollTarget || !data?.available || !showSetup) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const raf = requestAnimationFrame(() => {
+      if (cancelled) return;
+      const el = document.getElementById(pendingScrollTarget);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        setPendingScrollTarget(null);
+      } else {
+        timer = setTimeout(() => {
+          if (cancelled) return;
+          document.getElementById(pendingScrollTarget)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          setPendingScrollTarget(null);
+        }, 60);
+      }
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, [pendingScrollTarget, showSetup, data]);
 
   if (error) return <ErrorBox onRetry={() => load()} />;
   if (!data) return <Loading>{t("status.connecting")}</Loading>;
@@ -356,14 +396,6 @@ export default function Trail() {
       : c.text;
   const kindName = (k: "1" | "2" | "S") => t(k === "S" ? "trail.kindS" : k === "1" ? "trail.kind1" : "trail.kind2");
   const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
-
-  const needsCurriculumSelection = !!(
-    data.curriculum &&
-    ((data.curriculum.tracks.length > 0 && !data.curriculum.trackId) ||
-      data.curriculum.choices.some((c) => !c.selected))
-  );
-  const isSetupComplete = !needsCurriculumSelection && (data.chosenThisTerm > 0 || data.passedCount > 0 || !data.goal.isDefault);
-  const showSetup = setupOpen ?? (!isSetupComplete || goalFailed || choiceFailed);
   const programmeLabel = data.curriculum
     ? `${lang === "en" && data.curriculum.programme.name_en ? data.curriculum.programme.name_en : data.curriculum.programme.name_th}${data.curriculum.entryYear ? ` (${data.curriculum.entryYear})` : ""}`
     : null;
@@ -371,14 +403,20 @@ export default function Trail() {
     const el = document.getElementById(`trail-term-${termId.replace(/[^\w-]/g, "_")}`);
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  const openCreditTransfers = () => {
+    setSetupOpen(true);
+    setTransferOpenSignal((n) => n + 1);
+    setPendingScrollTarget("trail-credit-transfers");
+  };
 
   const setupSection = (
     <div id="trail-setup-panel" className="space-y-4 scroll-mt-20">
       <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
+      <CreditTransfersCard id="trail-credit-transfers" openSignal={transferOpenSignal} onChanged={() => { setHistoryRevision(n => n + 1); load(); }} disabled={busy} />
       {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
       {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
 
-      {/* The goal (+ term-by-term limits + credit transfers & exemptions) */}
+      {/* The goal (+ term-by-term limits) */}
       <Card>
         <div className="grid gap-4 md:grid-cols-3 md:items-end">
           <label className="flex flex-col justify-end min-w-0">
@@ -448,7 +486,6 @@ export default function Trail() {
           {customizedTerms.length > 0 && <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>{customizedTerms.map(term => <li key={term}><button disabled={busy} onClick={() => setLoadEditor(term)} className="min-h-11 underline disabled:opacity-50">{termName(term)} · {t(termLimits[term] === 0 ? "trail.termLoadSkip" : "trail.credits", { n: termLimits[term] })}</button></li>)}</ul>}
           {loadsSaved && <p role="status" className="text-sm mt-2" style={{ color: "var(--success)" }}>{t("trail.termLoadSaved")}</p>}
         </div>
-        <CreditTransfersCard embedded onChanged={() => { setHistoryRevision(n => n + 1); load(); }} disabled={busy} />
       </Card>
     </div>
   );
@@ -463,7 +500,9 @@ export default function Trail() {
             const next = !showSetup;
             setSetupOpen(next);
             if (next && isSetupComplete) {
-              requestAnimationFrame(() => document.getElementById("trail-setup-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+              setPendingScrollTarget("trail-setup-panel");
+            } else if (!next) {
+              setPendingScrollTarget(null);
             }
           }}
           aria-expanded={showSetup}
@@ -480,8 +519,8 @@ export default function Trail() {
         </button>
       </div>
 
-      {/* Compact 1-line summary bar once setup is done so the Mountain Hero takes center stage */}
-      {isSetupComplete && !showSetup && (
+      {/* Compact 1-line summary & quick-action bar once setup is done so the Mountain Hero takes center stage */}
+      {isSetupComplete && (
         <div
           className="rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
           style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}
@@ -504,6 +543,15 @@ export default function Trail() {
               style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}
             >
               {lang === "th" ? `วิชาที่ผ่าน (${data.passedCount})` : `Past courses (${data.passedCount})`}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={openCreditTransfers}
+              className="rounded-full border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
+              style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}
+            >
+              {t("trail.creditTransfersPill")}
             </button>
             <button
               type="button"

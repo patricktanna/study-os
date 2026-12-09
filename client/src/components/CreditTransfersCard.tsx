@@ -11,12 +11,16 @@ const CATEGORIES: CreditExemptionRecord["category"][] = [
 const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
 
 /** Dedicated credit-transfer and category-level exemption panel (การเทียบโอนและยกเว้นหมวดวิชา). */
-export default function CreditTransfersCard({ onChanged, disabled = false, embedded = false }: { onChanged?: () => void; disabled?: boolean; embedded?: boolean }) {
+export default function CreditTransfersCard({ onChanged, disabled = false, embedded = false, id = "trail-credit-transfers", openSignal = 0 }: { onChanged?: () => void; disabled?: boolean; embedded?: boolean; id?: string; openSignal?: number }) {
   const { lang } = useT();
   const [data, setData] = useState<CreditTransfersData | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(openSignal > 0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (openSignal > 0) setOpen(true);
+  }, [openSignal]);
 
   // Course transfer form
   const [courseCode, setCourseCode] = useState("");
@@ -344,10 +348,10 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
   );
   if (embedded) {
     return (
-      <div className="border-t pt-3 mt-3" style={{ borderColor: "var(--border-light)" }}>
+      <div id={id} className="border-t pt-3 mt-3 scroll-mt-20" style={{ borderColor: "var(--border-light)" }}>
         {content}
       </div>
     );
   }
-  return <Card>{content}</Card>;
+  return <div id={id} className="scroll-mt-20"><Card>{content}</Card></div>;
 }

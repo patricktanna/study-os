@@ -1,0 +1,64 @@
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const read = (rel: string) => readFileSync(new URL(`../../${rel}`, import.meta.url), "utf8");
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("Trail credit transfers 1-tap discoverability", () => {
+  it("keeps Thai and English i18n parity for trail.creditTransfersPill and trail.progressInfoBody", () => {
+    const src = read("client/src/i18n.tsx");
+    for (const key of ["trail.creditTransfersPill", "trail.progressInfoBody"]) {
+      const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+    }
+  });
+
+  it("renders CreditTransfersCard with #trail-credit-transfers anchor and opens immediately when openSignal > 0 (TH & EN)", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { default: CreditTransfersCard } = await import(
+      new URL("../../client/src/components/CreditTransfersCard.tsx", import.meta.url).href
+    );
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const collapsedTh = renderToStaticMarkup(
+      createElement(LanguageProvider, null, createElement(CreditTransfersCard, { openSignal: 0 })),
+    );
+    expect(collapsedTh).toContain('id="trail-credit-transfers"');
+    expect(collapsedTh).toContain("จัดการ");
+    expect(collapsedTh).not.toContain("1. เทียบโอนรายวิชา");
+
+    const openedTh = renderToStaticMarkup(
+      createElement(LanguageProvider, null, createElement(CreditTransfersCard, { openSignal: 1 })),
+    );
+    expect(openedTh).toContain('id="trail-credit-transfers"');
+    expect(openedTh).toContain("ซ่อน");
+    expect(openedTh).toContain("1. เทียบโอนรายวิชา");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const openedEn = renderToStaticMarkup(
+      createElement(LanguageProvider, null, createElement(CreditTransfersCard, { openSignal: 1 })),
+    );
+    expect(openedEn).toContain('id="trail-credit-transfers"');
+    expect(openedEn).toContain("Hide");
+    expect(openedEn).toContain("1. Course-level transfers");
+  });
+
+  it("wires 1-tap credit transfers pill, higher placement in setupSection, and post-commit scroll in Trail.tsx", () => {
+    const trailSrc = read("client/src/screens/Trail.tsx");
+    expect(trailSrc).toContain('t("trail.creditTransfersPill")');
+    expect(trailSrc).toContain("onClick={openCreditTransfers}");
+    expect(trailSrc).toContain('setPendingScrollTarget("trail-credit-transfers")');
+    expect(trailSrc).toContain('setPendingScrollTarget("trail-setup-panel")');
+    expect(trailSrc).toContain("<PastCoursesCard");
+    expect(trailSrc).toContain('<CreditTransfersCard id="trail-credit-transfers" openSignal={transferOpenSignal}');
+    const pastIdx = trailSrc.indexOf("<PastCoursesCard onOpen={() => setPicking(true)}");
+    const transferIdx = trailSrc.indexOf('<CreditTransfersCard id="trail-credit-transfers"');
+    const goalIdx = trailSrc.indexOf("value={goal.target}");
+    expect(pastIdx).toBeGreaterThan(-1);
+    expect(transferIdx).toBeGreaterThan(pastIdx);
+    expect(goalIdx).toBeGreaterThan(transferIdx);
+  });
+});
