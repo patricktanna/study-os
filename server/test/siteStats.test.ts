@@ -1,12 +1,15 @@
 import { describe,it,expect,beforeAll,afterAll,vi } from 'vitest';
 import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { openDb,type DB } from '../src/db.js';
 import { seedDatabase } from '../src/seed.js';
 import { findOrCreateUser } from '../src/auth.js';
-import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery,sanitizeCrashPayload } from '../src/siteStats.js';
+import { addVisitor,estimateVisitors,mergeSketch,statsReport,periodOf,costRange,createSiteStatsRouter,createSiteSignalsRouter,statsMiddleware,apiErrorHandler,pruneSiteStats,statsEnabled,normalizeRoute,sanitizeErrorCode,sanitizeCourseSearchQuery,sanitizeCrashPayload,readSignInPlatformsFromLogs } from '../src/siteStats.js';
 import { clearCloudflareStatsCache,fetchCloudflareEdgeStats } from '../src/cloudflareStats.js';
 let db:DB,server:Server,url:string,owner:string,student:string;
 beforeAll(async()=>{
@@ -310,5 +313,35 @@ describe('Cloudflare edge traffic analytics',()=>{
   expect(report.userInsights.topCourses[0]).toMatchObject({ code: 'LAW1101', students: 1 });
   expect(JSON.stringify(report)).not.toContain('u1@test.local');
   expect(report.labelsTh).toBeTruthy();
+  expect(report.signInPlatforms.linkedAccounts.total).toBe(2);
+ });
+
+ it('aggregates completed sign-ins by platform and Bangkok day from rotated server logs', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'termtrail-signin-logs-'));
+  try {
+   writeFileSync(join(dir, 'termtrail.out.2026-12-08.log'), [
+    '[StudyOS] sign-in 2026-12-08T03:00:00.000Z iOS browser: app: sheet opened, to Google',
+    '[StudyOS] sign-in 2026-12-08T03:00:05.000Z iOS app web view: app: code redeemed',
+    '[StudyOS] sign-in 2026-12-08T04:00:00.000Z iOS app web view: apple native: signed in',
+    '[StudyOS] sign-in 2026-12-08T05:00:00.000Z Android: web: back from Google, signed in',
+    '[StudyOS] sign-in 2026-12-08T06:00:00.000Z desktop: web: back from Google, signed in',
+   ].join('\n'));
+   writeFileSync(join(dir, 'termtrail.out.log'), [
+    '[StudyOS] sign-in 2026-12-09T02:00:00.000Z iOS app web view: app: code redeemed',
+    '[StudyOS] sign-in 2026-12-09T02:05:00.000Z iOS browser: web: back from Google, signed in',
+   ].join('\n'));
+
+   const fromMs = Date.parse('2026-12-09T00:00:00+07:00');
+   const toMs = Date.parse('2026-12-10T00:00:00+07:00');
+   const res = readSignInPlatformsFromLogs(dir, fromMs, toMs);
+   expect(res.inRange).toEqual({ total: 2, iosApp: 1, iosAppGoogle: 1, iosAppApple: 0, iosWeb: 1, androidApp: 0, androidWeb: 0, desktopWeb: 0 });
+   expect(res.allTime).toEqual({ total: 6, iosApp: 3, iosAppGoogle: 2, iosAppApple: 1, iosWeb: 1, androidApp: 0, androidWeb: 1, desktopWeb: 1 });
+   expect(res.daily.map((d) => [d.date, d.iosApp, d.total])).toEqual([
+    ['2026-12-08', 2, 4],
+    ['2026-12-09', 1, 2],
+   ]);
+  } finally {
+   rmSync(dir, { recursive: true, force: true });
+  }
  });
 });

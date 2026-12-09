@@ -36,6 +36,23 @@ type UserInsights = {
   adoption: { totalUsers: number; onboarded: number; withCourses: number; withPassed: number; withStudyPlan: number; withCalendarSync: number; withPush: number; withRetakes: number; withEtesting: number };
   topCourses: { code: string; name_th: string; name_en: string; students: number; summaries: number; quizBanks: number }[];
 };
+type PlatformCounts = {
+  total: number;
+  iosApp: number;
+  iosAppGoogle: number;
+  iosAppApple: number;
+  iosWeb: number;
+  androidApp: number;
+  androidWeb: number;
+  desktopWeb: number;
+};
+type DailyPlatformCounts = PlatformCounts & { date: string };
+type SignInPlatforms = {
+  inRange: PlatformCounts;
+  allTime: PlatformCounts;
+  daily: DailyPlatformCounts[];
+  linkedAccounts: { total: number; google: number; apple: number; both: number };
+};
 type CloudflareBucket = { period: string; uniques: number; requests: number; pageViews: number; cachedRequests: number; bytes: number; status2xx: number; status3xx: number; status4xx: number; status5xx: number; status500: number };
 type CloudflareStatusCount = { status: number; requests: number };
 type CloudflareReport =
@@ -79,6 +96,7 @@ type Report = {
   accounts?: { total: number; onboarded: number; newInRange: number; newLast24h: number; dau: number; mau: number; activeSessions: number; withCourses: number; withStudyPlan: number; withCalendarSync: number };
   majorDistribution?: MajorDistribution;
   userInsights?: UserInsights;
+  signInPlatforms?: SignInPlatforms;
   accountsLastSignedIn: number; generatedAt: string; pricing: { url: string; checked: string };
 };
 
@@ -253,6 +271,247 @@ function KpiTimeSeriesCard({
         </>
       )}
     </section>
+  );
+}
+
+function PlatformSignInsSection({
+  platforms,
+  copy,
+  number,
+}: {
+  platforms: SignInPlatforms;
+  copy: StatsCopy;
+  number: (n: number) => string;
+}) {
+  const [scope, setScope] = useState<'inRange' | 'allTime'>(() => (platforms.inRange.total > 0 ? 'inRange' : 'allTime'));
+  const [hoveredSlice, setHoveredSlice] = useState<string | null>(null);
+  const [trendMode, setTrendMode] = useState<'share' | 'volume'>('share');
+  const [hoveredDay, setHoveredDay] = useState<string | null>(null);
+
+  const counts = scope === 'inRange' ? platforms.inRange : platforms.allTime;
+  const slices = [
+    {
+      key: 'iosApp',
+      label: copy.platformsIosApp,
+      sub: counts.iosApp > 0 ? copy.platformsIosAppSub(number(counts.iosAppGoogle), number(counts.iosAppApple)) : '',
+      value: counts.iosApp,
+      color: '#6366f1',
+    },
+    { key: 'iosWeb', label: copy.platformsIosWeb, sub: '', value: counts.iosWeb, color: '#0ea5e9' },
+    ...(counts.androidApp > 0 || platforms.allTime.androidApp > 0
+      ? [{ key: 'androidApp', label: copy.platformsAndroidApp, sub: '', value: counts.androidApp, color: '#14b8a6' }]
+      : []),
+    { key: 'androidWeb', label: copy.platformsAndroidWeb, sub: '', value: counts.androidWeb, color: '#10b981' },
+    { key: 'desktopWeb', label: copy.platformsDesktop, sub: '', value: counts.desktopWeb, color: '#f59e0b' },
+  ];
+
+  const radius = 66;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  const arcs = slices.map((s) => {
+    const frac = counts.total > 0 ? s.value / counts.total : 0;
+    const len = frac * circumference;
+    const arc = { ...s, frac, len, dashOffset: -offset };
+    offset += len;
+    return arc;
+  });
+
+  const activeSlice = slices.find((s) => s.key === hoveredSlice) ?? null;
+  const recentDays = platforms.daily.slice(-14);
+  const maxDayTotal = Math.max(...recentDays.map((d) => d.total), 1);
+  const activeDay = recentDays.find((d) => d.date === hoveredDay) ?? recentDays[recentDays.length - 1] ?? null;
+
+  const shortDate = (iso: string) => {
+    const parts = iso.split('-');
+    return parts.length === 3 ? `${Number(parts[2])}/${Number(parts[1])}` : iso;
+  };
+
+  return (
+    <div className="stats-two-col">
+      <section className="stats-panel">
+        <div className="stats-section-head">
+          <div>
+            <h2>{copy.platformsTitle}</h2>
+            <p>{copy.platformsDesc}</p>
+          </div>
+          <div className="stats-segmented" role="group" aria-label={copy.platformsTitle}>
+            <button type="button" aria-pressed={scope === 'inRange'} onClick={() => setScope('inRange')}>{copy.platformsRange}</button>
+            <button type="button" aria-pressed={scope === 'allTime'} onClick={() => setScope('allTime')}>{copy.platformsAllTime}</button>
+          </div>
+        </div>
+
+        {counts.total === 0 ? (
+          <p className="stats-kpi-note" style={{ marginTop: 14 }}>{copy.platformsEmpty}</p>
+        ) : (
+          <div className="stats-donut-layout">
+            <div className="stats-donut-wrap">
+              <svg viewBox="0 0 176 176" width="176" height="176" role="img" aria-label={copy.platformsTitle}>
+                <circle cx="88" cy="88" r={radius} fill="none" stroke="var(--bg-base)" strokeWidth="22" />
+                <g transform="rotate(-90 88 88)">
+                  {arcs.map((a) => a.len > 0 && (
+                    <circle
+                      key={a.key}
+                      cx="88"
+                      cy="88"
+                      r={radius}
+                      fill="none"
+                      stroke={a.color}
+                      strokeWidth={hoveredSlice === a.key ? 26 : 22}
+                      strokeDasharray={`${Math.max(0, a.len - 1.2)} ${circumference}`}
+                      strokeDashoffset={a.dashOffset}
+                      style={{ transition: 'stroke-width .15s ease, opacity .15s ease', opacity: hoveredSlice && hoveredSlice !== a.key ? 0.45 : 1, cursor: 'pointer' }}
+                      onMouseEnter={() => setHoveredSlice(a.key)}
+                      onMouseLeave={() => setHoveredSlice(null)}
+                    />
+                  ))}
+                </g>
+              </svg>
+              <div className="stats-donut-center">
+                {activeSlice ? (
+                  <>
+                    <strong>{pct1(activeSlice.value, counts.total)}</strong>
+                    <span>{activeSlice.label} ({number(activeSlice.value)})</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>{number(counts.total)}</strong>
+                    <span>{copy.platformsSignIns}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="stats-donut-legend">
+              {slices.map((s) => (
+                <div
+                  key={s.key}
+                  className="stats-legend-row"
+                  data-active={hoveredSlice === s.key}
+                  onMouseEnter={() => setHoveredSlice(s.key)}
+                  onMouseLeave={() => setHoveredSlice(null)}
+                >
+                  <span className="stats-legend-dot" style={{ background: s.color }} />
+                  <div className="stats-legend-label">
+                    <strong>{s.label}</strong>
+                    {s.sub && <span>{s.sub}</span>}
+                  </div>
+                  <div className="stats-legend-val">
+                    <strong>{number(s.value)}</strong>
+                    <span>({pct1(s.value, counts.total)})</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="stats-footer-row">
+          <span>
+            {copy.platformsLinkedFooter(
+              number(platforms.linkedAccounts.apple),
+              number(platforms.linkedAccounts.google),
+              number(platforms.linkedAccounts.total),
+            )}
+          </span>
+        </div>
+      </section>
+
+      <section className="stats-panel">
+        <div className="stats-section-head">
+          <div>
+            <h2>{copy.platformsTrendTitle}</h2>
+            <p>{copy.platformsTrendDesc}</p>
+          </div>
+          <div className="stats-segmented" role="group" aria-label={copy.platformsTrendTitle}>
+            <button type="button" aria-pressed={trendMode === 'share'} onClick={() => setTrendMode('share')}>{copy.platformsModeShare}</button>
+            <button type="button" aria-pressed={trendMode === 'volume'} onClick={() => setTrendMode('volume')}>{copy.platformsModeVolume}</button>
+          </div>
+        </div>
+
+        {recentDays.length === 0 ? (
+          <p className="stats-kpi-note" style={{ marginTop: 14 }}>{copy.platformsEmpty}</p>
+        ) : (
+          <>
+            <div className="stats-stacked-chart" role="img" aria-label={copy.platformsTrendTitle}>
+              {recentDays.map((d) => {
+                const barHeightPct = trendMode === 'share' ? 100 : Math.max(4, (d.total / maxDayTotal) * 100);
+                const segs = [
+                  { key: 'iosApp', val: d.iosApp, color: '#6366f1' },
+                  { key: 'iosWeb', val: d.iosWeb, color: '#0ea5e9' },
+                  { key: 'androidApp', val: d.androidApp, color: '#14b8a6' },
+                  { key: 'androidWeb', val: d.androidWeb, color: '#10b981' },
+                  { key: 'desktopWeb', val: d.desktopWeb, color: '#f59e0b' },
+                ];
+                return (
+                  <div
+                    key={d.date}
+                    className="stats-stacked-col"
+                    data-active={activeDay?.date === d.date}
+                    onMouseEnter={() => setHoveredDay(d.date)}
+                    onClick={() => setHoveredDay(d.date)}
+                  >
+                    <div style={{ height: 144, width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                      <div className="stats-stacked-bar" style={{ height: `${barHeightPct}%`, flex: 'none' }}>
+                        {segs.map((seg) => seg.val > 0 && (
+                          <div
+                            key={seg.key}
+                            className="stats-stacked-seg"
+                            style={{ height: `${(seg.val / d.total) * 100}%`, background: seg.color }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <span className="stats-stacked-date">{shortDate(d.date)}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="stats-stacked-detail">
+              {activeDay ? (
+                <>
+                  <strong>{activeDay.date}</strong> ({number(activeDay.total)}):{' '}
+                  {copy.platformsIosApp} <strong>{number(activeDay.iosApp)}</strong> ({pct1(activeDay.iosApp, activeDay.total)}) ·{' '}
+                  {copy.platformsIosWeb} {number(activeDay.iosWeb)} ·{' '}
+                  {copy.platformsAndroidWeb} {number(activeDay.androidWeb + activeDay.androidApp)} ·{' '}
+                  {copy.platformsDesktop} {number(activeDay.desktopWeb)}
+                </>
+              ) : copy.platformsTrendHover}
+            </div>
+
+            <details>
+              <summary>{copy.platformsDailyTable}</summary>
+              <div className="stats-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{copy.platformsColDate}</th>
+                      <th scope="col">{copy.platformsIosApp}</th>
+                      <th scope="col">{copy.platformsIosWeb}</th>
+                      <th scope="col">{copy.platformsAndroidWeb}</th>
+                      <th scope="col">{copy.platformsDesktop}</th>
+                      <th scope="col">{copy.platformsColTotal}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...platforms.daily].reverse().map((d) => (
+                      <tr key={d.date}>
+                        <th scope="row">{d.date}</th>
+                        <td>{number(d.iosApp)} ({pct1(d.iosApp, d.total)})</td>
+                        <td>{number(d.iosWeb)}</td>
+                        <td>{number(d.androidWeb + d.androidApp)}</td>
+                        <td>{number(d.desktopWeb)}</td>
+                        <td><strong>{number(d.total)}</strong></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -549,6 +808,10 @@ function Dashboard() {
             noDataText={copy.noMeasuredData}
           />
         </div>
+      )}
+
+      {data.signInPlatforms && (
+        <PlatformSignInsSection platforms={data.signInPlatforms} copy={copy} number={number} />
       )}
 
       {majorDist && majorDist.majors.length > 0 && (

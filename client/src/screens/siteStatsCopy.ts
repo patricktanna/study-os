@@ -79,6 +79,27 @@ export type StatsCopy = {
   cohortsDesc: string;
   cohortPrefix: string;
   cohortUnset: string;
+  platformsTitle: string;
+  platformsDesc: string;
+  platformsRange: string;
+  platformsAllTime: string;
+  platformsSignIns: string;
+  platformsIosApp: string;
+  platformsIosAppSub: (google: string, apple: string) => string;
+  platformsIosWeb: string;
+  platformsAndroidApp: string;
+  platformsAndroidWeb: string;
+  platformsDesktop: string;
+  platformsLinkedFooter: (apple: string, google: string, total: string) => string;
+  platformsEmpty: string;
+  platformsTrendTitle: string;
+  platformsTrendDesc: string;
+  platformsModeShare: string;
+  platformsModeVolume: string;
+  platformsTrendHover: string;
+  platformsDailyTable: string;
+  platformsColDate: string;
+  platformsColTotal: string;
   topCoursesTitle: string;
   topCoursesDesc: string;
   topCoursesAll: string;
@@ -355,6 +376,27 @@ const EN: StatsCopy = {
   cohortsDesc: 'Distribution of RU entry cohorts (รหัส) to prioritize historical curriculum support.',
   cohortPrefix: 'Cohort ',
   cohortUnset: 'Not set',
+  platformsTitle: 'Sign-ins by platform',
+  platformsDesc: 'Completed sign-ins across native apps and browsers (from non-PII server sign-in logs).',
+  platformsRange: 'In range',
+  platformsAllTime: 'All time',
+  platformsSignIns: 'sign-ins',
+  platformsIosApp: 'iOS App',
+  platformsIosAppSub: (g, a) => `Google ${g} · Apple ${a}`,
+  platformsIosWeb: 'iOS Web',
+  platformsAndroidApp: 'Android App',
+  platformsAndroidWeb: 'Android Web',
+  platformsDesktop: 'Desktop Web',
+  platformsLinkedFooter: (apple, google, total) => `Linked accounts: ${apple} Apple · ${google} Google (${total} total)`,
+  platformsEmpty: 'No sign-in log entries in this window.',
+  platformsTrendTitle: 'Daily platform mix',
+  platformsTrendDesc: 'Watch native app adoption grow against mobile web and desktop day by day (Bangkok time).',
+  platformsModeShare: '100% share',
+  platformsModeVolume: 'Volume',
+  platformsTrendHover: 'Hover or tap a day for its exact breakdown.',
+  platformsDailyTable: 'View daily platform sign-in counts',
+  platformsColDate: 'Date (BKK)',
+  platformsColTotal: 'Total',
   topCoursesTitle: 'Top enrolled courses & content coverage',
   topCoursesDesc: 'Most-enrolled courses right now alongside live lecture summary and quiz bank counts — filter for 0 summaries to spot high-impact content gaps.',
   topCoursesAll: 'All top courses',
@@ -670,6 +712,27 @@ const TH: StatsCopy = {
   cohortsDesc: 'จำนวนผู้ใช้ตามรหัสปีเข้าศึกษา เพื่อจัดลำดับการทำหลักสูตรย้อนหลัง',
   cohortPrefix: 'รหัส ',
   cohortUnset: 'ยังไม่ระบุ',
+  platformsTitle: 'สัดส่วนการเข้าสู่ระบบตามแพลตฟอร์ม',
+  platformsDesc: 'จำนวนครั้งที่ล็อกอินสำเร็จแยกตามแอปและเว็บเบราว์เซอร์ (จากบันทึกการล็อกอินที่ไม่เก็บข้อมูลส่วนบุคคล)',
+  platformsRange: 'ช่วงที่เลือก',
+  platformsAllTime: 'ทั้งหมด',
+  platformsSignIns: 'ครั้ง',
+  platformsIosApp: 'แอป iOS',
+  platformsIosAppSub: (g, a) => `Google ${g} · Apple ${a}`,
+  platformsIosWeb: 'เว็บ iOS',
+  platformsAndroidApp: 'แอป Android',
+  platformsAndroidWeb: 'เว็บ Android',
+  platformsDesktop: 'เว็บคอมพิวเตอร์',
+  platformsLinkedFooter: (apple, google, total) => `บัญชีที่เชื่อมไว้: Apple ${apple} · Google ${google} (รวม ${total} บัญชี)`,
+  platformsEmpty: 'ยังไม่มีข้อมูลการเข้าสู่ระบบในช่วงเวลานี้',
+  platformsTrendTitle: 'แนวโน้มแพลตฟอร์มรายวัน',
+  platformsTrendDesc: 'ติดตามการเติบโตของแอปเทียบกับเว็บมือถือและคอมพิวเตอร์แบบรายวัน (เวลาไทย)',
+  platformsModeShare: 'สัดส่วน %',
+  platformsModeVolume: 'จำนวนครั้ง',
+  platformsTrendHover: 'วางเมาส์หรือแตะที่แท่งของแต่ละวันเพื่อดูตัวเลขละเอียด',
+  platformsDailyTable: 'ดูตารางจำนวนการล็อกอินแยกแพลตฟอร์มรายวัน',
+  platformsColDate: 'วันที่ (ไทย)',
+  platformsColTotal: 'รวม',
   topCoursesTitle: 'รายวิชายอดนิยมและความพร้อมของสรุปคำบรรยาย',
   topCoursesDesc: 'รายวิชาที่มีนักศึกษาเลือกเรียนมากที่สุดเทียบกับจำนวนสรุปคำบรรยายและคลังแบบทดสอบที่มีในระบบ — กรองเฉพาะ 0 สรุปเพื่อดูวิชาที่ควรทำเพิ่มก่อน',
   topCoursesAll: 'ทุกวิชายอดนิยม',

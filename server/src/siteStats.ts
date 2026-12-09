@@ -1,6 +1,8 @@
 import { Router, type ErrorRequestHandler, type Request, type RequestHandler, type Response } from 'express';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac, randomBytes } from 'node:crypto';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import type { DB } from './db.js';
 import { POLICY_VERSION } from '../../client/src/legal/policy.js';
 import { fetchCloudflareEdgeStats } from './cloudflareStats.js';
@@ -560,6 +562,111 @@ export type ClientCrash = {
   occurrences: number; visitors: number; lastSeenAt: string;
 };
 
+type SignInBucketKey = 'iosAppGoogle' | 'iosAppApple' | 'iosWeb' | 'androidApp' | 'androidWeb' | 'desktopWeb';
+export type PlatformCounts = {
+  total: number;
+  iosApp: number;
+  iosAppGoogle: number;
+  iosAppApple: number;
+  iosWeb: number;
+  androidApp: number;
+  androidWeb: number;
+  desktopWeb: number;
+};
+export type DailyPlatformCounts = PlatformCounts & { date: string };
+export type SignInPlatformsReport = {
+  inRange: PlatformCounts;
+  allTime: PlatformCounts;
+  daily: DailyPlatformCounts[];
+  linkedAccounts: { total: number; google: number; apple: number; both: number };
+};
+
+const SIGNIN_LOG_LINE_RE = /\[StudyOS\] sign-in (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z) (.+)$/;
+const signInLogCache = new Map<string, { mtimeMs: number; size: number; events: { tsMs: number; bkkDate: string; bucket: SignInBucketKey }[] }>();
+
+function emptyPlatformCounts(): PlatformCounts {
+  return { total: 0, iosApp: 0, iosAppGoogle: 0, iosAppApple: 0, iosWeb: 0, androidApp: 0, androidWeb: 0, desktopWeb: 0 };
+}
+
+function addPlatformEvent(target: PlatformCounts, bucket: SignInBucketKey): void {
+  target[bucket] += 1;
+  if (bucket === 'iosAppGoogle' || bucket === 'iosAppApple') target.iosApp += 1;
+  target.total += 1;
+}
+
+function classifySignInStep(step: string): SignInBucketKey | null {
+  if (step === 'iOS app web view: app: code redeemed') return 'iosAppGoogle';
+  if (step === 'iOS app web view: apple native: signed in' || step === 'iOS app web view: apple: code redeemed') return 'iosAppApple';
+  if (step === 'iOS browser: web: back from Google, signed in' || step === 'iOS browser: apple: code redeemed') return 'iosWeb';
+  if (step === 'Android: app: code redeemed' || step === 'Android: apple: code redeemed') return 'androidApp';
+  if (step === 'Android: web: back from Google, signed in') return 'androidWeb';
+  if (step === 'desktop: web: back from Google, signed in' || step === 'desktop: apple: code redeemed') return 'desktopWeb';
+  return null;
+}
+
+/**
+ * Aggregate completed sign-ins by platform from existing non-PII server sign-in logs (`LOG_DIR/termtrail.out*.log`).
+ * Strictly aggregate counts only (no user IDs, emails, or IPs); cached per file `(mtimeMs, size)`.
+ */
+export function readSignInPlatformsFromLogs(logDir: string, fromMs: number, toMs: number): Omit<SignInPlatformsReport, 'linkedAccounts'> {
+  const inRange = emptyPlatformCounts();
+  const allTime = emptyPlatformCounts();
+  const byDay = new Map<string, DailyPlatformCounts>();
+  const dir = logDir.trim() ? resolve(logDir.trim()) : '';
+  if (!dir) return { inRange, allTime, daily: [] };
+
+  let files: string[];
+  try {
+    files = readdirSync(dir).filter((f) => /^termtrail\.out(?:\.\d{4}-\d{2}-\d{2})?\.log$/.test(f)).sort();
+  } catch {
+    return { inRange, allTime, daily: [] };
+  }
+
+  for (const name of files) {
+    const full = join(dir, name);
+    let st;
+    try { st = statSync(full); } catch { continue; }
+    let cached = signInLogCache.get(full);
+    if (!cached || cached.mtimeMs !== st.mtimeMs || cached.size !== st.size) {
+      const events: { tsMs: number; bkkDate: string; bucket: SignInBucketKey }[] = [];
+      try {
+        const text = readFileSync(full, 'utf8');
+        for (const line of text.split('\n')) {
+          if (!line.includes('[StudyOS] sign-in ')) continue;
+          const m = SIGNIN_LOG_LINE_RE.exec(line.trim());
+          if (!m) continue;
+          const bucket = classifySignInStep(m[2].trim());
+          if (!bucket) continue;
+          const tsMs = Date.parse(m[1]);
+          if (!Number.isFinite(tsMs)) continue;
+          const bkkDate = new Date(tsMs + 7 * 3600000).toISOString().slice(0, 10);
+          events.push({ tsMs, bkkDate, bucket });
+        }
+      } catch { /* ignore unreadable rotated log */ }
+      cached = { mtimeMs: st.mtimeMs, size: st.size, events };
+      signInLogCache.set(full, cached);
+    }
+    for (const ev of cached.events) {
+      addPlatformEvent(allTime, ev.bucket);
+      if (ev.tsMs >= fromMs && ev.tsMs < toMs) {
+        addPlatformEvent(inRange, ev.bucket);
+      }
+      let dayRow = byDay.get(ev.bkkDate);
+      if (!dayRow) {
+        dayRow = { date: ev.bkkDate, ...emptyPlatformCounts() };
+        byDay.set(ev.bkkDate, dayRow);
+      }
+      addPlatformEvent(dayRow, ev.bucket);
+    }
+  }
+
+  const daily = [...byDay.values()]
+    .filter((d) => d.total > 0)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-30);
+  return { inRange, allTime, daily };
+}
+
 export function statsReport(
   db: DB,
   start: string,
@@ -901,6 +1008,17 @@ export function statsReport(
     });
   } catch { /* Graceful fallback for minimal test schemas. */ }
 
+  const logPlatforms = readSignInPlatformsFromLogs(process.env.LOG_DIR ?? '', Date.parse(from), Date.parse(to));
+  const signInPlatforms: SignInPlatformsReport = {
+    ...logPlatforms,
+    linkedAccounts: {
+      total: accounts.total,
+      google: safeCount(`SELECT COUNT(*) count FROM users WHERE google_id IS NOT NULL`),
+      apple: safeCount(`SELECT COUNT(*) count FROM users WHERE apple_sub IS NOT NULL`),
+      both: safeCount(`SELECT COUNT(*) count FROM users WHERE google_id IS NOT NULL AND apple_sub IS NOT NULL`),
+    },
+  };
+
   return {
     start, end, cadence, timezone: 'Asia/Bangkok', collectionEnabled: statsEnabled(), collectionStarted: begun, total,
     series: [...series].map(([period, metrics]) => ({ period, ...metrics })),
@@ -921,6 +1039,7 @@ export function statsReport(
     accounts,
     majorDistribution,
     userInsights,
+    signInPlatforms,
     accountsLastSignedIn: signins.count,
     pricing: { checked: '2026-12-07', url: 'https://api-docs.deepseek.com/quick_start/pricing/', currency: 'USD' },
     generatedAt: new Date().toISOString(),
