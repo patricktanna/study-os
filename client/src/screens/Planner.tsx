@@ -19,6 +19,7 @@ import { CourseTitle } from "../components/CourseTitle.tsx";
 import { navigateTo } from "../destinations.tsx";
 import { NongTerm } from "../components/NongTerm.tsx";
 import { recordCourseOrTermPass, type CelebrationEvent } from "../trailMilestones.ts";
+import { evaluateTargetGpa } from "../targetGpa.ts";
 
 /**
  * Grades: how each course went, term by term, the grade average, a "what if" calculator and the
@@ -157,7 +158,7 @@ export default function Planner() {
       )}
 
       {tab === "plan" && <ResultsTab data={data} retakes={retakes} onSetStatus={setStatus} onScheduleRetake={scheduleRetake} />}
-      {tab === "whatif" && <WhatIfTab gradeScale={data.gradeScale} currentGpa={data.gpa.gpa} />}
+      {tab === "whatif" && <WhatIfTab data={data} />}
       {tab === "scale" && <GradeScaleTab scale={data.gradeScale} onSaved={load} />}
     </div>
   );
@@ -357,7 +358,212 @@ function ItemRow({ item, termId, retakes, gradeScale, onSetStatus, onScheduleRet
 
 type HypoEntry = { course_code: string; grade: string };
 
-function WhatIfTab({ gradeScale, currentGpa }: { gradeScale: PlanGradeScale[]; currentGpa: number | null }) {
+function TargetGpaCard({ data }: { data: PlanData }) {
+  const { t } = useT();
+  const plannedUnpassedCredits = data.terms.reduce(
+    (sum, term) =>
+      sum +
+      term.items
+        .filter((it) => it.status !== "PASSED" && it.credits > 0)
+        .reduce((s, it) => s + it.credits, 0),
+    0,
+  );
+  const defaultTarget = data.gpa.gpa != null
+    ? (data.gpa.gpa < 2.5 ? "2.50" : data.gpa.gpa < 3.0 ? "3.00" : data.gpa.gpa < 3.25 ? "3.25" : "3.60")
+    : "3.00";
+  const defaultCredits = plannedUnpassedCredits > 0 ? String(plannedUnpassedCredits) : "18";
+
+  const [targetInput, setTargetInput] = useState(defaultTarget);
+  const [creditsInput, setCreditsInput] = useState(defaultCredits);
+
+  const parsedTarget = Number.parseFloat(targetInput);
+  const parsedCredits = Number.parseInt(creditsInput, 10);
+  const evaluation = evaluateTargetGpa({
+    currentCredits: data.gpa.totalCredits,
+    currentPoints: data.gpa.totalPoints,
+    targetGpa: parsedTarget,
+    futureCredits: parsedCredits,
+    gradeScale: data.gradeScale,
+  });
+
+  const targetPresets = [
+    { value: "2.00", label: t("plan.targetPresetPass") },
+    { value: "2.50", label: "2.50" },
+    { value: "3.00", label: "3.00" },
+    { value: "3.25", label: t("plan.targetPresetHonors2") },
+    { value: "3.60", label: t("plan.targetPresetHonors1") },
+  ];
+  const creditPresets = [
+    ...(plannedUnpassedCredits > 0
+      ? [{ value: String(plannedUnpassedCredits), label: t("plan.targetPlannedChip", { n: plannedUnpassedCredits }) }]
+      : []),
+    ...[12, 18, 24, 36]
+      .filter((n) => n !== plannedUnpassedCredits)
+      .map((n) => ({ value: String(n), label: `${n}` })),
+  ];
+
+  const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
+
+  const isStretch = evaluation?.status === "achievable" && evaluation.requiredAvg >= 3.5;
+  const pose = evaluation?.status === "guaranteed"
+    ? "excited" as const
+    : evaluation?.status === "maintain"
+      ? "wink" as const
+      : evaluation?.status === "unreachable" || isStretch
+        ? "determined" as const
+        : "wink" as const;
+  const motion = evaluation?.status === "guaranteed" || evaluation?.status === "maintain"
+    ? "celebrate" as const
+    : isStretch
+      ? "determined" as const
+      : "encourage" as const;
+  const accentTone = evaluation?.status === "unreachable"
+    ? "var(--warning, #d97706)"
+    : evaluation?.status === "guaranteed" || evaluation?.status === "maintain"
+      ? "var(--success)"
+      : "var(--accent-text)";
+
+  const encouragement = evaluation
+    ? evaluation.status === "guaranteed"
+      ? t("plan.targetMsgGuaranteed", { target: evaluation.targetGpa.toFixed(2) })
+      : evaluation.status === "maintain"
+        ? t("plan.targetMsgMaintain", { target: evaluation.targetGpa.toFixed(2), avg: evaluation.requiredAvg.toFixed(2), credits: evaluation.futureCredits })
+        : evaluation.status === "unreachable"
+          ? t("plan.targetMsgUnreachable", { credits: evaluation.futureCredits, maxGpa: evaluation.maxPossibleGpa.toFixed(2) })
+          : isStretch
+            ? t("plan.targetMsgStretch", { avg: evaluation.requiredAvg.toFixed(2), credits: evaluation.futureCredits })
+            : t("plan.targetMsgAchievable", { avg: evaluation.requiredAvg.toFixed(2), credits: evaluation.futureCredits })
+    : null;
+
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-2 mb-1">
+        <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("plan.targetTitle")}</h2>
+        <span className="text-xs font-medium shrink-0" style={{ color: "var(--text-tertiary)" }}>
+          {t("plan.whatIfCurrent", { gpa: data.gpa.gpa != null ? data.gpa.gpa.toFixed(2) : "–" })}
+        </span>
+      </div>
+      <p className="text-sm mb-3" style={{ color: "var(--text-tertiary)" }}>{t("plan.targetSubtitle")}</p>
+
+      <div className="flex flex-wrap gap-1.5 mb-3">
+        {targetPresets.map((p) => {
+          const active = Math.abs(parsedTarget - Number.parseFloat(p.value)) < 0.005;
+          return (
+            <button
+              key={p.value}
+              type="button"
+              onClick={() => setTargetInput(p.value)}
+              className="text-xs px-2.5 py-1.5 rounded-full border font-medium transition-colors"
+              style={{
+                borderColor: active ? "var(--accent)" : "var(--border)",
+                backgroundColor: active ? "var(--accent)" : "var(--bg-surface)",
+                color: active ? "#fff" : "var(--text-secondary)",
+              }}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label className="block space-y-1">
+          <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>{t("plan.targetGpaLabel")}</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0"
+            max="4"
+            step="0.05"
+            value={targetInput}
+            onChange={(e) => setTargetInput(e.target.value)}
+            className="w-full text-sm border rounded-lg px-3 py-2 min-h-11"
+            style={inputStyle}
+          />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>{t("plan.targetCreditsLabel")}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min="1"
+            max="200"
+            step="1"
+            value={creditsInput}
+            onChange={(e) => setCreditsInput(e.target.value)}
+            className="w-full text-sm border rounded-lg px-3 py-2 min-h-11"
+            style={inputStyle}
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 mt-2">
+        {creditPresets.map((cp) => {
+          const active = String(parsedCredits) === cp.value;
+          return (
+            <button
+              key={cp.value}
+              type="button"
+              onClick={() => setCreditsInput(cp.value)}
+              className="text-xs px-2.5 py-1 rounded-full border transition-colors"
+              style={{
+                borderColor: active ? "var(--accent)" : "var(--border)",
+                backgroundColor: active ? "color-mix(in srgb, var(--accent) 14%, var(--bg-surface))" : "transparent",
+                color: active ? "var(--accent-text)" : "var(--text-tertiary)",
+              }}
+            >
+              {cp.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {evaluation && encouragement && (
+        <div
+          role="status"
+          className="mt-4 rounded-2xl border px-3.5 pt-3 pb-2.5 flex items-end gap-3 sm:gap-4 animate-fade-in"
+          style={{
+            backgroundColor: `color-mix(in srgb, ${accentTone} 9%, var(--bg-surface))`,
+            borderColor: `color-mix(in srgb, ${accentTone} 32%, var(--border))`,
+          }}
+        >
+          <div className="w-16 sm:w-20 shrink-0 self-end -mb-2.5">
+            <NongTerm pose={pose} motion={motion} className="w-full nt-fade" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-1 pb-0.5">
+            <p className="text-sm sm:text-base font-bold" style={{ color: accentTone }}>
+              {evaluation.status === "unreachable"
+                ? t("plan.targetMaxPossible", { credits: evaluation.futureCredits, maxGpa: evaluation.maxPossibleGpa.toFixed(2) })
+                : evaluation.status === "guaranteed"
+                  ? `GPA ≥ ${evaluation.targetGpa.toFixed(2)} ✓`
+                  : evaluation.gradeBand
+                    ? t("plan.targetNeedAvg", { avg: evaluation.requiredAvg.toFixed(2), band: evaluation.gradeBand })
+                    : t("plan.targetNeedAvgOnly", { avg: evaluation.requiredAvg.toFixed(2) })}
+            </p>
+            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              {encouragement}
+            </p>
+            {evaluation.status === "unreachable" && evaluation.minCreditsAtMax != null && (
+              <p className="text-xs font-medium pt-0.5" style={{ color: "var(--text-primary)" }}>
+                {t("plan.targetMinCredits", { target: evaluation.targetGpa.toFixed(2), n: evaluation.minCreditsAtMax })}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {Number.isFinite(parsedTarget) && parsedTarget >= 3.25 && (
+        <p className="text-xs mt-2.5" style={{ color: "var(--text-tertiary)" }}>
+          {t("plan.targetHonorsNote")}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+function WhatIfTab({ data }: { data: PlanData }) {
+  const { gradeScale, gpa } = data;
+  const currentGpa = gpa.gpa;
   const { t } = useT();
   const [entries, setEntries] = useState<HypoEntry[]>([{ course_code: "", grade: "" }]);
   const [result, setResult] = useState<WhatIfResult | null>(null);
@@ -383,8 +589,10 @@ function WhatIfTab({ gradeScale, currentGpa }: { gradeScale: PlanGradeScale[]; c
 
   return (
     <div className="span-all max-w-5xl space-y-4">
+      <TargetGpaCard data={data} />
+
       <Card>
-        <h2 className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>{t("plan.whatIf")}</h2>
+        <h2 className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>{t("plan.whatIfSectionTitle")}</h2>
         <p className="text-sm mb-3" style={{ color: "var(--text-tertiary)" }}>
           {t("plan.whatIfCurrent", { gpa: currentGpa != null ? currentGpa.toFixed(2) : "–" })}
         </p>
