@@ -510,6 +510,50 @@ class QuizBankTest(unittest.TestCase):
         self.assertEqual([s["url"] for s in payload["sessions"]], ["fixture:regional"])
         self.assertNotIn(MARKER, proc.stdout)
 
+    def test_repair_excerpt_skips_silent_tail_chunks(self):
+        # 30 speech cues followed by 30 silence markers: repair pass must not get trapped in the silent tail.
+        cues = [
+            {"text": f"ช่วงที่ {i} อธิบายหลักการตัวอย่างข้อที่ {i} อย่างชัดเจนและครบถ้วน", "startMs": i * 20_000, "endMs": i * 20_000 + 20_000}
+            for i in range(30)
+        ] + [
+            {"text": "[ไม่มีเสียงพูดที่ตรวจพบ] [ช่วงเงียบต่อเนื่อง ผลถอดความหลอนตัดออก]", "startMs": (30 + i) * 20_000, "endMs": (30 + i) * 20_000 + 20_000}
+            for i in range(30)
+        ]
+        source = {**quiz.source_row("TEST", 9, "fixture:silent-tail", cues), "shared_transcript_id": 9}
+        seen = []
+
+        def fake(user, count, system=None, extra=None):
+            seen.append(user)
+            if len(seen) == 1:
+                # Pass 1 fills 24 slots from speech cues and leaves slot 25 invalid so attempt 1 triggers excerpt selection.
+                items = []
+                for i in range(count):
+                    items.append({
+                        "stem": f"คำถามช่วงพูดข้อ {i} {hashlib.sha256(f's-{i}'.encode()).hexdigest()} เป็นอย่างไร",
+                        "concept": "หลักการ", "correct": "คำตอบถูก",
+                        "distractors": ["ผิดหนึ่ง", "ผิดสอง", "ผิดสาม"],
+                        "explanation": "อธิบายตามเนื้อหาในคาบเรียน", "cue": i,
+                        "quote": "ไม่ตรงกับต้นฉบับ" if i == 24 else cues[i]["text"][:20],
+                    })
+                return items, {"model": quiz.MODEL, "response_id": "s-1", "usage": {}}
+            # Attempt 1 excerpt must contain real speech cues, not only silence markers.
+            self.assertIn("อธิบายหลักการตัวอย่าง", user)
+            return [{
+                "stem": f"คำถามแก้ไขข้อสุดท้าย {hashlib.sha256(b'last').hexdigest()} เป็นอย่างไร",
+                "concept": "หลักการ", "correct": "คำตอบถูก",
+                "distractors": ["ผิดหนึ่ง", "ผิดสอง", "ผิดสาม"],
+                "explanation": "อธิบายตามเนื้อหาในคาบเรียน", "cue": 0,
+                "quote": cues[0]["text"][:20],
+            }], {"model": quiz.MODEL, "response_id": "s-2", "usage": {}}
+
+        original = quiz.call_model
+        quiz.call_model = fake
+        try:
+            quiz.process_source("generate", source, self.folder / "silent", {})
+        finally:
+            quiz.call_model = original
+        self.assertEqual(len(seen), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

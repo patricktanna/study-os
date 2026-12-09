@@ -778,8 +778,18 @@ def generate(source, out, repairs, focus_repairs=None):
                 )
                 for g in range(count)
             }
+            def speech_chars(g):
+                lo = g * width
+                hi = min(len(cues), lo + width)
+                return sum(
+                    len(c["text"])
+                    for c in cues[lo:hi]
+                    if not c["text"].strip().startswith("[ไม่มีเสียงพูด")
+                )
+
+            eligible = [g for g in range(count) if speech_chars(g) >= 120] or list(range(count))
             group = min(
-                range(count),
+                eligible,
                 key=lambda g: (
                     coverage[g] / min(width, len(cues) - g * width),
                     (g - attempt) % count,
