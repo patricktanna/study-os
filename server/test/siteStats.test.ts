@@ -399,13 +399,14 @@ describe('Cloudflare edge traffic analytics',()=>{
    expect(support.inRange.avgResolutionSec).toBe(80);
    expect(support.inRange.medianResolutionSec).toBe(60);
    expect(support.inRange.autoAcks).toBe(1);
-   // Escalations: 1 staleOpen (c3) + 1 awaitingFollowUp (c2) + 1 queueNeedsReview (q2) = 3 (c4 is fresh!)
+   // Escalations: 1 staleOpen (c3) + 1 queueNeedsReview (q2) + 0 stuckTickets = 2 (replied/waiting-on-student c2 & c4 are NOT escalations!)
    expect(support.inRange.staleOpen).toBe(1);
    expect(support.inRange.awaitingFollowUp).toBe(1);
    expect(support.inRange.queueNeedsReview).toBe(1);
-   expect(support.inRange.needsEscalation).toBe(3);
+   expect(support.inRange.stuckTickets).toBe(0);
+   expect(support.inRange.needsEscalation).toBe(2);
    // Deployments: 3 total (1 done in 90s, 1 pending, 1 needs_review)
-   expect(support.inRange.deployments).toMatchObject({ total: 3, done: 1, pending: 1, inProgress: 0, needsReview: 1, avgDeploySec: 90, byKind: { bug: 1, feature: 1, data: 1 } });
+   expect(support.inRange.deployments).toMatchObject({ total: 3, done: 1, pending: 1, inProgress: 0, needsReview: 1, stuck: 0, avgDeploySec: 90, byKind: { bug: 1, feature: 1, data: 1 } });
    expect(support.inRange.messageTypes).toEqual({ text: 3, image: 1, sticker: 1, video: 0, other: 0 });
    // 03:00Z = 10:00 BKK (2 inbound: sticker at 02:50Z=09:50 BKK, text at 03:00Z=10:00 BKK, image at 03:55Z=10:55 BKK)
    expect(support.inRange.hourlyBkk[9]).toBe(1);

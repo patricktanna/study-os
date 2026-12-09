@@ -688,6 +688,7 @@ export type SupportDeploySummary = {
   inProgress: number;
   done: number;
   needsReview: number;
+  stuck: number;
   avgDeploySec: number | null;
   byKind: Record<string, number>;
 };
@@ -719,6 +720,7 @@ export type SupportWindowStats = {
   staleOpen: number;
   awaitingFollowUp: number;
   queueNeedsReview: number;
+  stuckTickets: number;
 };
 export type CustomerSupportReport = {
   inRange: SupportWindowStats;
@@ -748,7 +750,7 @@ function emptyMessageTypes(): SupportMessageTypes {
 }
 
 function emptyDeploySummary(): SupportDeploySummary {
-  return { total: 0, pending: 0, inProgress: 0, done: 0, needsReview: 0, avgDeploySec: null, byKind: {} };
+  return { total: 0, pending: 0, inProgress: 0, done: 0, needsReview: 0, stuck: 0, avgDeploySec: null, byKind: {} };
 }
 
 function addSpeedBucket(b: SupportBucketCounts, sec: number): void {
@@ -774,11 +776,13 @@ export function readBuildQueueSummary(
   fromMs: number,
   toMs: number,
   queuePath = process.env.SUPPORT_BUILD_QUEUE_PATH ?? join(homedir(), '.gemini/antigravity/sidecar_data/line-support-triage/data/build_queue.jsonl'),
+  nowMs = Date.now(),
 ): { inRange: SupportDeploySummary; allTime: SupportDeploySummary } {
+  const STUCK_TICKET_MS = 45 * 60 * 1000;
   const makeAcc = () => ({ summary: emptyDeploySummary(), deploySecs: [] as number[] });
   const inAcc = makeAcc();
   const allAcc = makeAcc();
-  const record = (acc: ReturnType<typeof makeAcc>, status: string, kind: string, deploySec: number | null) => {
+  const record = (acc: ReturnType<typeof makeAcc>, status: string, kind: string, deploySec: number | null, isStuck: boolean) => {
     acc.summary.total += 1;
     if (status === 'pending') acc.summary.pending += 1;
     else if (status === 'in_progress') acc.summary.inProgress += 1;
@@ -786,6 +790,7 @@ export function readBuildQueueSummary(
       acc.summary.done += 1;
       if (deploySec !== null) acc.deploySecs.push(deploySec);
     } else if (status === 'needs_review') acc.summary.needsReview += 1;
+    if (isStuck) acc.summary.stuck += 1;
     const normKind = /^[a-z0-9_-]{1,24}$/i.test(kind) ? kind.toLowerCase() : 'other';
     acc.summary.byKind[normKind] = (acc.summary.byKind[normKind] ?? 0) + 1;
   };
@@ -803,9 +808,10 @@ export function readBuildQueueSummary(
       const deploySec = Number.isFinite(createdMs) && Number.isFinite(updatedMs) && updatedMs >= createdMs
         ? (updatedMs - createdMs) / 1000
         : null;
-      record(allAcc, status, kind, deploySec);
+      const isStuck = (status === 'pending' || status === 'in_progress') && Number.isFinite(createdMs) && nowMs - createdMs >= STUCK_TICKET_MS;
+      record(allAcc, status, kind, deploySec, isStuck);
       if (Number.isFinite(createdMs) && createdMs >= fromMs && createdMs < toMs) {
-        record(inAcc, status, kind, deploySec);
+        record(inAcc, status, kind, deploySec, isStuck);
       }
     }
   } catch { /* Graceful fallback when build_queue.jsonl is not present on this host. */ }
@@ -881,6 +887,7 @@ function summarizeSupportWindow(params: {
   }
 
   const queueNeedsReview = deployments.needsReview;
+  const stuckTickets = deployments.stuck;
   return {
     contacts,
     open,
@@ -905,10 +912,13 @@ function summarizeSupportWindow(params: {
     messageTypes,
     hourlyBkk,
     deployments,
-    needsEscalation: staleOpen + awaitingFollowUp + queueNeedsReview,
+    // Waiting-on-student (`replied`) threads are NOT escalations; count only stale unanswered chats,
+    // Lane 2 `needs_review` items, and stuck (>45m) engineering tickets.
+    needsEscalation: staleOpen + queueNeedsReview + stuckTickets,
     staleOpen,
     awaitingFollowUp,
     queueNeedsReview,
+    stuckTickets,
   };
 }
 
@@ -1080,7 +1090,7 @@ export function queryCustomerSupportStats(
     const rangeContactRows = [...rangeContacts].map(
       (id) => contactBySource.get(id) ?? { source_id: id, status: 'open', last_message_at: '' },
     );
-    const deployments = readBuildQueueSummary(fromMs, toMs, buildQueuePath);
+    const deployments = readBuildQueueSummary(fromMs, toMs, buildQueuePath, nowMs);
 
     const series = periods.map((period) => {
       const resSecs = periodResSecs.get(period) ?? [];

@@ -55,7 +55,7 @@ type SignInPlatforms = {
 };
 type SupportBucketCounts = { under1m: number; m1to5: number; m5to15: number; m15to60: number; over60m: number };
 type SupportMessageTypes = { text: number; image: number; sticker: number; video: number; other: number };
-type SupportDeploySummary = { total: number; pending: number; inProgress: number; done: number; needsReview: number; avgDeploySec: number | null; byKind: Record<string, number> };
+type SupportDeploySummary = { total: number; pending: number; inProgress: number; done: number; needsReview: number; stuck?: number; avgDeploySec: number | null; byKind: Record<string, number> };
 type SupportWindowStats = {
   contacts: number;
   open: number;
@@ -84,6 +84,7 @@ type SupportWindowStats = {
   staleOpen: number;
   awaitingFollowUp: number;
   queueNeedsReview: number;
+  stuckTickets?: number;
 };
 type CustomerSupportReport = {
   inRange: SupportWindowStats;
@@ -715,7 +716,7 @@ function CustomerSupportSection({
             <p className="stats-kpi-note">
               {w.needsEscalation === 0
                 ? copy.supportEscalationsAllClear
-                : copy.supportEscalationsNote(number(w.awaitingFollowUp), number(w.staleOpen), number(w.queueNeedsReview))}
+                : copy.supportEscalationsNote(number(w.staleOpen), number(w.queueNeedsReview), number(w.stuckTickets ?? 0))}
             </p>
           </div>
 
