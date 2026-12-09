@@ -39,7 +39,18 @@ type Option = {
   class_status?: 'known' | 'none' | 'unknown' | 'unverified';
   registration_warnings?: { kind: 'cohort' | 'programme'; name_th: string; name_en: string }[];
   degree_eligibility?: 'unverified';
+  has_summary?: boolean;
+  has_practice?: boolean;
+  has_ondemand?: boolean;
+  popular_open?: boolean;
 };
+
+type ReadinessFilter = "ALL" | "POPULAR_OPEN" | "SUMMARY" | "PRACTICE" | "ONDEMAND" | "ETESTING";
+const ELECTIVE_GROUP_CATEGORIES = new Set(["FREE", "MAJOR_ELEC", "FACULTY_ELEC", "OTHER"]);
+const readinessScore = (o: Pick<Option, "has_summary" | "has_practice" | "popular_open" | "etesting" | "has_ondemand">) =>
+  (o.has_summary ? 4 : 0) + (o.has_practice ? 3 : 0) + (o.popular_open ? 2 : 0) + (o.etesting ? 1 : 0) + (o.has_ondemand ? 1 : 0);
+const sortElectiveItems = <T extends Option>(items: T[]) =>
+  [...items].sort((a, b) => readinessScore(b) - readinessScore(a) || a.code.localeCompare(b.code));
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
 type Data = { creditLimit?: number; graduatingLimit?: number; termLimits?: TermLimits; term: string; facultyManaged?: boolean; facultyId?: string | null; chosen: string[]; chosenSections?: Record<string, string>; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
 type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
@@ -383,6 +394,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [sections, setSections] = useState<Record<string, string>>({});
   const [query, setQuery] = useState("");
   const [onlyPicked, setOnlyPicked] = useState(false);
+  const [readinessFilter, setReadinessFilter] = useState<ReadinessFilter>("ALL");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [savedWarnings, setSavedWarnings] = useState<{ code: string; reasons: string[]; kind?: string }[]>([]);
@@ -409,7 +421,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
   const [baseTermLimits, setBaseTermLimits] = useState<TermLimits>({});
   const initialGraduating = useRef(false);
   const [visibleLimit, setVisibleLimit] = useState(TERM_COURSES_PAGE_SIZE);
-  useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked]);
+  useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked, readinessFilter]);
   const pickedCourses = useMemo(
     () => (data?.options ?? []).filter((o) => picked.has(o.code)).map((o) => ({ ...o, section: sections[o.code] ?? null })),
     [data, picked, sections],
@@ -521,11 +533,30 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const readinessChips = useMemo(() => {
+    const opts = data?.options ?? [];
+    const items: { id: ReadinessFilter; label: string }[] = [];
+    if (opts.some((o) => o.popular_open)) items.push({ id: "POPULAR_OPEN", label: t("tc.readinessFilterSuggested") });
+    if (opts.some((o) => o.has_summary)) items.push({ id: "SUMMARY", label: t("tc.readinessFilterSummary") });
+    if (opts.some((o) => o.has_practice)) items.push({ id: "PRACTICE", label: t("tc.readinessFilterPractice") });
+    if (opts.some((o) => o.has_ondemand)) items.push({ id: "ONDEMAND", label: t("tc.readinessFilterOndemand") });
+    if (opts.some((o) => o.etesting)) items.push({ id: "ETESTING", label: t("tc.readinessFilterEtesting") });
+    return items.length > 0 ? [{ id: "ALL" as const, label: t("tc.readinessFilterAll") }, ...items] : [];
+  }, [data, t]);
+
   const searchMatches = useMemo(() => {
     const options = data?.options ?? [];
-    if (!query.trim()) return options;
-    return options.filter((o) => courseMatchesQuery(o, query));
-  }, [data, query]);
+    const q = query.trim();
+    return options.filter((o) => {
+      if (q && !courseMatchesQuery(o, q)) return false;
+      if (readinessFilter === "POPULAR_OPEN" && !o.popular_open) return false;
+      if (readinessFilter === "SUMMARY" && !o.has_summary) return false;
+      if (readinessFilter === "PRACTICE" && !o.has_practice) return false;
+      if (readinessFilter === "ONDEMAND" && !o.has_ondemand) return false;
+      if (readinessFilter === "ETESTING" && !o.etesting) return false;
+      return true;
+    });
+  }, [data, query, readinessFilter]);
 
   const groups = useMemo<PickerGroup[]>(() => {
     const list = onlyPicked
@@ -547,10 +578,13 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           otherOffered.push(o);
         }
       }
-      const own = data.groups.map((group) => ({ ...group, items: byGroup.get(group.id) ?? [] }));
+      const own = data.groups.map((group) => {
+        const items = byGroup.get(group.id) ?? [];
+        return { ...group, items: ELECTIVE_GROUP_CATEGORIES.has(group.category) ? sortElectiveItems(items) : items };
+      });
       return [
         ...own,
-        { id: "OTHER", category: "OTHER", name_th: "วิชาอื่นที่เปิดสอน", name_en: "Other offered courses", items: otherOffered },
+        { id: "OTHER", category: "OTHER", name_th: "วิชาอื่นที่เปิดสอน", name_en: "Other offered courses", items: sortElectiveItems(otherOffered) },
         { id: "UNLISTED", category: "UNLISTED", name_th: "วิชาที่เคยเลือก แต่ไม่พบในประกาศเปิดสอนเทอมนี้", name_en: "Previously selected, not listed this term", items: unlisted },
       ].filter((group) => group.items.length > 0);
     }
@@ -572,8 +606,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     }
     return [
       { id: "TRAIL", category: "TRAIL", items: fromTrail },
-      ...CATEGORIES.map((c) => ({ id: c, category: c, items: byCat.get(c) ?? [] })),
-      { id: "OTHER", category: "OTHER", items: other },
+      ...CATEGORIES.map((c) => {
+        const items = byCat.get(c) ?? [];
+        return { id: c, category: c, items: ELECTIVE_GROUP_CATEGORIES.has(c) ? sortElectiveItems(items) : items };
+      }),
+      { id: "OTHER", category: "OTHER", items: sortElectiveItems(other) },
     ].filter((g) => g.items.length > 0);
   }, [data, searchMatches, onlyPicked, onlyPicked ? picked : null, onlyPicked ? pendingRetakeByCode : null, suggested]);
 
@@ -778,6 +815,33 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </button>
         </div>}
 
+        {data?.planningState!=='CHOOSE_TRACK' && readinessChips.length > 0 && (
+          <div className="shrink-0 px-5 pb-2 flex items-center gap-1.5 overflow-x-auto">
+            {readinessChips.map((chip) => {
+              const active = readinessFilter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setReadinessFilter(chip.id)}
+                  aria-pressed={active}
+                  className="shrink-0 rounded-full px-3 py-1 text-xs font-medium border transition-colors"
+                  style={{
+                    backgroundColor: active ? "var(--accent)" : "var(--bg-base)",
+                    borderColor: active ? "var(--accent)" : "var(--border-light)",
+                    color: active ? "#fff" : "var(--text-secondary)",
+                  }}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+            <InfoTip label={t("tc.readinessInfoAria")} align="right">
+              {t("tc.readinessInfoBody")}
+            </InfoTip>
+          </div>
+        )}
+
         <div className="flex-1 min-h-36 overflow-y-auto px-3 pb-2">
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
           {!data && error && (
@@ -881,6 +945,30 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                               <span className="ml-1.5 inline-block rounded-full border px-1.5 leading-4 align-middle" style={{ borderColor: "rgba(245,158,11,0.55)", color: "var(--amber-text)" }}>e-Testing</span>
                             )}
                           </span>
+                          {(o.has_summary || o.has_practice || o.has_ondemand || o.popular_open) && (
+                            <span className="flex flex-wrap items-center gap-1 mt-1 text-[11px]">
+                              {o.has_summary && (
+                                <span className="rounded-full px-2 py-0.5 font-medium" style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}>
+                                  {t("tc.tagSummary")}
+                                </span>
+                              )}
+                              {o.has_practice && (
+                                <span className="rounded-full px-2 py-0.5 font-medium" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-primary)" }}>
+                                  {t("tc.tagPractice")}
+                                </span>
+                              )}
+                              {o.has_ondemand && (
+                                <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
+                                  {t("tc.tagOndemand")}
+                                </span>
+                              )}
+                              {o.popular_open && (
+                                <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: "var(--warning-bg, var(--bg-surface-hover))", color: "var(--amber-text, var(--text-secondary))" }}>
+                                  {t("tc.tagPopularOpen")}
+                                </span>
+                              )}
+                            </span>
+                          )}
                           {/* The registrar's own note on who may register, as printed. */}
                           {worthShowing(o.note) && <span className="block text-xs mt-0.5 whitespace-pre-line" style={{ color: "var(--text-secondary)" }}>{o.note}</span>}
                           {o.degree_eligibility === 'unverified' && <span className="block text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>{lang === 'th' ? 'วิชานี้เปิดสอน แต่ยังไม่ยืนยันการนับหน่วยกิตในหลักสูตรของคุณ ตรวจสอบกับคณะได้ และยังบันทึกวิชาที่ลงทะเบียนจริงได้' : 'This course is offered, but its degree credit has not been verified for your programme. Check with your faculty; you can still save an actual registration.'}</span>}

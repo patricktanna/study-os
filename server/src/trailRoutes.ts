@@ -11,7 +11,8 @@ import { buildTrail, nextTerm, parseTerm, termCreditLimit, termIndex, CREDIT_LIM
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
-import { buildCurriculumTrailCached, creditExemptionsByCategory, curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
+import { buildCurriculumTrailCached, campusOf, creditExemptionsByCategory, curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
+import { courseReadinessFlags, getCourseReadinessIndex } from "./courseReadiness.js";
 import { buildCurriculumTrail, checkEligibility, type RuleContext } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
@@ -621,6 +622,7 @@ export function createTrailRouter(db: DB): Router {
       return res.status(400).json({ error: "เลือกภาคเรียนในอนาคต", code: "BAD_TERM" });
     }
     const kind = parseTerm(term).kind;
+    const readiness = getCourseReadinessIndex(db, userId, campusOf(db, userId), now);
 
     type FutureOption = {
       code: string;
@@ -636,6 +638,10 @@ export function createTrailRouter(db: DB): Router {
       of: number;
       plannedTerm: string | null;
       warnings: string[];
+      has_summary: boolean;
+      has_practice: boolean;
+      has_ondemand: boolean;
+      popular_open: boolean;
     };
 
     const state = curriculumState(db, userId);
@@ -725,6 +731,7 @@ export function createTrailRouter(db: DB): Router {
           of: recordedOf,
           plannedTerm: plannedTermOf.get(code) ?? null,
           warnings: check.reasons,
+          ...courseReadinessFlags(readiness, course.code, category),
         };
       };
       for (const leaf of leaves) {
@@ -790,6 +797,7 @@ export function createTrailRouter(db: DB): Router {
         of: recordedOf,
         plannedTerm: plannedTermOf.get(c.code) ?? null,
         warnings: [],
+        ...courseReadinessFlags(readiness, c.code, c.category),
       });
     }
     const extraCodes = [...planned, ...Object.keys(pinnedElsewhere)].filter((c) => !rows.has(c) && !doneNow.has(c));
@@ -810,6 +818,7 @@ export function createTrailRouter(db: DB): Router {
           of: recordedOf,
           plannedTerm: plannedTermOf.get(c.code) ?? null,
           warnings: [],
+          ...courseReadinessFlags(readiness, c.code, "FREE"),
         });
       }
     }

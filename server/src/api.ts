@@ -20,6 +20,7 @@ import { offeringWarnings } from "./offeringWarnings.js";
 import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
 import { entryYearOf } from "./trailRoutes.js";
 import { buildCoursePrepMap } from "./coursePrep.js";
+import { courseReadinessFlags, getCourseReadinessIndex } from "./courseReadiness.js";
 
 // ---------- date helpers (Asia/Bangkok) ----------
 const TZ = "Asia/Bangkok";
@@ -519,6 +520,7 @@ export function createApiRouter(db: DB): Router {
         LEFT JOIN ${table} o ON c.code = o.course_code AND o.term_id = ?
         ORDER BY c.code`).all(term, userId, term, facultyExtraJson, term) as { code: string; sessions: string; offered_code: string | null; catalogue_only: number }[];
       const exams = courseExams(db, term, options.map(o => o.code), campus);
+      const readiness = getCourseReadinessIndex(db, userId, campus, term);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.
       return res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: status, facultyManaged, facultyId: state?.programme.facultyId ?? null, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
@@ -526,7 +528,7 @@ export function createApiRouter(db: DB): Router {
         try { parsedSessions = JSON.parse(sessions); } catch { /* ok */ }
         const classes = formatClassSessions(parsedSessions);
         const facultyCourse = facultyManaged && !offered_code && byCode.has(o.code);
-        return { ...o, classes,
+        const row = { ...o, classes,
           registration_warnings: warnings((o as { note?: string | null }).note),
           ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
           ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
@@ -537,6 +539,7 @@ export function createApiRouter(db: DB): Router {
           offering_status: offered_code || facultyCourse ? "listed" : "not_listed",
           class_status: campus === "regional" && status !== "verified" ? "unverified" : classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
         };
+        return { ...row, ...courseReadinessFlags(readiness, o.code, row.category) };
       }), windows: termExamWindows(db, term, campus) });
     }
     const programId = registrationProfile?.program_id ?? null;
@@ -580,6 +583,7 @@ export function createApiRouter(db: DB): Router {
     // Each course's final and whether it can be taken early by e-Testing, and the term's windows,
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
+    const readiness = getCourseReadinessIndex(db, userId, campus, term);
     res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, outside_program, ...o }) => {
       let classes: string | null = fallbackClassesByCode.get(o.code)?.join(";") ?? null;
       if (offering_sessions) {
@@ -593,7 +597,7 @@ export function createApiRouter(db: DB): Router {
         : null;
       const category = legacyCategory ?? o.category;
       const unverified = outside_program && !legacyCategory;
-      return { ...o, category, classes, ...exams[o.code], ...(unverified ? { degree_eligibility: 'unverified' as const } : {}), class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note) };
+      return { ...o, category, classes, ...exams[o.code], ...(unverified ? { degree_eligibility: 'unverified' as const } : {}), class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note), ...courseReadinessFlags(readiness, o.code, category) };
     }), windows: termExamWindows(db, term, campus) });
   });
 

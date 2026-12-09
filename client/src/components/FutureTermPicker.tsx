@@ -9,7 +9,7 @@ import { useT } from "../i18n.tsx";
 import { getJSON, putJSON, type ApiError } from "../api.ts";
 import { CourseChip } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
-import { isTopDialog, Loading } from "./ui.tsx";
+import { isTopDialog, InfoTip, Loading } from "./ui.tsx";
 import { courseMatchesQuery } from "../coursePickerDraft.ts";
 import { curriculumCategory } from "./CurriculumControls.tsx";
 
@@ -27,7 +27,16 @@ type FutureOption = {
   of: number;
   plannedTerm: string | null;
   warnings: string[];
+  has_summary?: boolean;
+  has_practice?: boolean;
+  has_ondemand?: boolean;
+  popular_open?: boolean;
 };
+
+type ReadinessFilter = "ALL" | "POPULAR_OPEN" | "SUMMARY" | "PRACTICE" | "ONDEMAND";
+const ELECTIVE_CATEGORIES = new Set(["FREE", "MAJOR_ELEC", "FACULTY_ELEC", "OTHER"]);
+const futureReadinessScore = (o: FutureOption) =>
+  (o.has_summary ? 4 : 0) + (o.has_practice ? 3 : 0) + (o.popular_open ? 2 : 0) + (o.has_ondemand ? 1 : 0);
 
 type FutureTermData = {
   term: string;
@@ -61,13 +70,14 @@ export default function FutureTermPicker({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState<string>("ALL");
+  const [readinessFilter, setReadinessFilter] = useState<ReadinessFilter>("ALL");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [limit, setLimit] = useState(FUTURE_PAGE_SIZE);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const sheet = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setLimit(FUTURE_PAGE_SIZE); }, [query, catFilter, term]);
+  useEffect(() => { setLimit(FUTURE_PAGE_SIZE); }, [query, catFilter, readinessFilter, term]);
 
   useEffect(() => {
     let active = true;
@@ -112,16 +122,34 @@ export default function FutureTermPicker({
     });
   }, [data]);
 
+  const readinessChips = useMemo(() => {
+    const opts = data?.options ?? [];
+    const items: { id: ReadinessFilter; label: string }[] = [];
+    if (opts.some((o) => o.popular_open)) items.push({ id: "POPULAR_OPEN", label: t("tc.readinessFilterSuggested") });
+    if (opts.some((o) => o.has_summary)) items.push({ id: "SUMMARY", label: t("tc.readinessFilterSummary") });
+    if (opts.some((o) => o.has_practice)) items.push({ id: "PRACTICE", label: t("tc.readinessFilterPractice") });
+    if (opts.some((o) => o.has_ondemand)) items.push({ id: "ONDEMAND", label: t("tc.readinessFilterOndemand") });
+    return items.length > 0 ? [{ id: "ALL" as const, label: t("tc.readinessFilterAll") }, ...items] : [];
+  }, [data, t]);
+
   const filtered = useMemo(() => {
     const opts = data?.options ?? [];
     const q = query.trim();
-    return opts.filter((o) => {
+    const list = opts.filter((o) => {
       if (catFilter === "SELECTED" && !selected.has(o.code)) return false;
       if (catFilter !== "ALL" && catFilter !== "SELECTED" && o.category !== catFilter) return false;
+      if (readinessFilter === "POPULAR_OPEN" && !o.popular_open) return false;
+      if (readinessFilter === "SUMMARY" && !o.has_summary) return false;
+      if (readinessFilter === "PRACTICE" && !o.has_practice) return false;
+      if (readinessFilter === "ONDEMAND" && !o.has_ondemand) return false;
       if (q && !courseMatchesQuery(o, q)) return false;
       return true;
     });
-  }, [data, query, catFilter, selected]);
+    if (ELECTIVE_CATEGORIES.has(catFilter) || readinessFilter !== "ALL") {
+      return [...list].sort((a, b) => futureReadinessScore(b) - futureReadinessScore(a) || a.code.localeCompare(b.code));
+    }
+    return list;
+  }, [data, query, catFilter, readinessFilter, selected]);
 
   const selectedList = useMemo(
     () => filtered.filter((o) => selected.has(o.code)),
@@ -209,9 +237,33 @@ export default function FutureTermPicker({
                 </span>
               )}
             </span>
-            {opt.warnings.length > 0 && (
+              {opt.warnings.length > 0 && (
               <span className="block text-xs mt-1" style={{ color: "var(--amber-text, var(--warning, var(--danger)))" }}>
                 {opt.warnings.join(" · ")}
+              </span>
+            )}
+            {(opt.has_summary || opt.has_practice || opt.has_ondemand || opt.popular_open) && (
+              <span className="flex flex-wrap items-center gap-1 mt-1 text-[11px]">
+                {opt.has_summary && (
+                  <span className="rounded-full px-2 py-0.5 font-medium" style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}>
+                    {t("tc.tagSummary")}
+                  </span>
+                )}
+                {opt.has_practice && (
+                  <span className="rounded-full px-2 py-0.5 font-medium" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-primary)" }}>
+                    {t("tc.tagPractice")}
+                  </span>
+                )}
+                {opt.has_ondemand && (
+                  <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
+                    {t("tc.tagOndemand")}
+                  </span>
+                )}
+                {opt.popular_open && (
+                  <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: "var(--warning-bg, var(--bg-surface-hover))", color: "var(--amber-text, var(--text-secondary))" }}>
+                    {t("tc.tagPopularOpen")}
+                  </span>
+                )}
               </span>
             )}
           </span>
@@ -313,6 +365,32 @@ export default function FutureTermPicker({
                   );
                 })}
               </div>
+              {readinessChips.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {readinessChips.map((chip) => {
+                    const active = readinessFilter === chip.id;
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => setReadinessFilter(chip.id)}
+                        aria-pressed={active}
+                        className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium border transition-colors"
+                        style={{
+                          backgroundColor: active ? "var(--accent-light)" : "var(--bg-base)",
+                          borderColor: active ? "var(--accent-text)" : "var(--border-light)",
+                          color: active ? "var(--accent-text)" : "var(--text-secondary)",
+                        }}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                  <InfoTip label={t("tc.readinessInfoAria")} align="right">
+                    {t("tc.readinessInfoBody")}
+                  </InfoTip>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -369,6 +447,32 @@ export default function FutureTermPicker({
                     </button>
                   )}
                 </section>
+              )}
+              {readinessChips.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {readinessChips.map((chip) => {
+                    const active = readinessFilter === chip.id;
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => setReadinessFilter(chip.id)}
+                        aria-pressed={active}
+                        className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium border transition-colors"
+                        style={{
+                          backgroundColor: active ? "var(--accent-light)" : "var(--bg-base)",
+                          borderColor: active ? "var(--accent-text)" : "var(--border-light)",
+                          color: active ? "var(--accent-text)" : "var(--text-secondary)",
+                        }}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                  <InfoTip label={t("tc.readinessInfoAria")} align="right">
+                    {t("tc.readinessInfoBody")}
+                  </InfoTip>
+                </div>
               )}
             </>
           )}
