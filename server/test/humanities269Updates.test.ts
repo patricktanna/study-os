@@ -81,14 +81,24 @@ describe("Faculty of Humanities Term 2/2569 schedule updates (migration 116)", (
     ]);
 
     const his2202 = db
-      .prepare("SELECT instructor FROM class_sessions WHERE term_id = '2/69' AND course_code = 'HIS2202'")
-      .get() as { instructor: string };
-    expect(his2202.instructor).toBe("BADHAMA");
+      .prepare("SELECT teachers, sessions FROM term_offerings WHERE term_id = '2/69' AND course_code = 'HIS2202'")
+      .get() as { teachers: string; sessions: string };
+    expect(his2202.teachers).toBe("BADHAMA");
+    expect(JSON.parse(his2202.sessions)).toEqual([
+      { kind: "", text: "ไม่มีบรรยาย", weekday: null, start: null, end: null, room: "" },
+    ]);
 
     const his4005 = db
-      .prepare("SELECT instructor FROM class_sessions WHERE term_id = '2/69' AND course_code = 'HIS4005'")
-      .get() as { instructor: string };
-    expect(his4005.instructor).toBe("BADHAMA");
+      .prepare("SELECT teachers, sessions FROM term_offerings WHERE term_id = '2/69' AND course_code = 'HIS4005'")
+      .get() as { teachers: string; sessions: string };
+    expect(his4005.teachers).toBe("BADHAMA");
+    expect(JSON.parse(his4005.sessions)).toEqual([
+      { kind: "", text: "ไม่มีบรรยาย", weekday: null, start: null, end: null, room: "" },
+    ]);
+
+    expect(
+      db.prepare("SELECT * FROM class_sessions WHERE term_id = '2/69' AND course_code IN ('HIS2202', 'HIS4005')").all(),
+    ).toEqual([]);
 
     const olc2112 = db
       .prepare("SELECT exam_date, exam_slot, exam_note FROM term_offerings WHERE term_id = '2/69' AND course_code = 'OLC2112'")
