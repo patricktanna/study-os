@@ -1,0 +1,2127 @@
+{
+  "programmes": [
+    {
+      "id": "central-nursing-bns",
+      "facultyId": "fac-nurs",
+      "facultyName_th": "คณะพยาบาลศาสตร์",
+      "facultyName_en": "Faculty of Nursing",
+      "name_th": "พยาบาลศาสตรบัณฑิต",
+      "name_en": "Bachelor of Nursing Science",
+      "degree": "B.N.S.",
+      "campus": "central",
+      "totalCredits": 120,
+      "cohort": {
+        "entryFrom": 2567,
+        "entryTo": 2569,
+        "note": "Verified against official RU Faculty of Nursing B.N.S. 2567 curriculum (cohorts 2567–2569, Bangna Campus)."
+      },
+      "sources": [
+        {
+          "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+          "pages": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            66
+          ]
+        },
+        {
+          "url": "https://nurse.ru.ac.th/images/doc/Wichit%20Phaenthong/05082569tarang%20reiyn%20pi%20kar%20suksa%202569.pdf",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "courseOverrides": [
+        {
+          "code": "NUS1101",
+          "name_th": "ชีวเคมี",
+          "name_en": "Biochemistry",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS1102",
+          "name_th": "จุลชีววิทยาและปรสิตวิทยา",
+          "name_en": "Microbiology and Parasitology",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS1103",
+          "name_th": "วิทยาการระบาดและสถิติประยุกต์",
+          "name_en": "Epidemiology and Applied Statistics",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS1104",
+          "name_th": "กายวิภาคศาสตร์และสรีรวิทยา",
+          "name_en": "Anatomy and Physiology",
+          "credits": 4,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2105",
+          "name_th": "พยาธิสรีรวิทยาทางการพยาบาล",
+          "name_en": "Pathophysiology",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2106",
+          "name_th": "เภสัชวิทยาทางการพยาบาลและการใช้ยาสมเหตุผล",
+          "name_en": "Nursing Pharmacology and Rational Drug Use",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2107",
+          "name_th": "การสื่อสารและการทำงานเป็นทีมสหวิชาชีพ",
+          "name_en": "Communication and Multidisciplinary Team Working",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2108",
+          "name_th": "ข้อมูลทางสุขภาพและการจัดการ",
+          "name_en": "Health Information and Management",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2201",
+          "name_th": "ทฤษฎีและกระบวนการพยาบาล",
+          "name_en": "Nursing Concepts and Nursing Process",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2202",
+          "name_th": "จริยธรรม จรรยาบรรณและกฎหมายทางสุขภาพ",
+          "name_en": "Ethics and Health Laws",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2203",
+          "name_th": "การพยาบาลพื้นฐาน",
+          "name_en": "Fundamental Nursing",
+          "credits": 4,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2301",
+          "name_th": "การพยาบาลมารดา ทารก และการผดุงครรภ์ 1",
+          "name_en": "Maternal - Newborn Nursing and Midwifery 1",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2501",
+          "name_th": "การพยาบาลผู้ใหญ่",
+          "name_en": "Adult Nursing",
+          "credits": 4,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2502",
+          "name_th": "การพยาบาลผู้สูงอายุ",
+          "name_en": "Gerontological Nursing",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2701",
+          "name_th": "การพยาบาลสุขภาพชุมชน",
+          "name_en": "Community Health Nursing",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2801",
+          "name_th": "ระบบสุขภาพ แนวโน้มวิชาชีพและการจัดการทางการพยาบาล",
+          "name_en": "Health System, Professional Trends and Nursing Management",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3302",
+          "name_th": "การพยาบาลมารดา ทารก และการผดุงครรภ์ 2",
+          "name_en": "Maternal - Newborn Nursing and Midwifery 2",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3401",
+          "name_th": "การพยาบาลเด็กและวัยรุ่น",
+          "name_en": "Pediatric and Adolescent Nursing",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3601",
+          "name_th": "การพยาบาลสุขภาพจิตและจิตเวช",
+          "name_en": "Mental Health and Psychiatric Nursing",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3702",
+          "name_th": "การรักษาโรคเบื้องต้น",
+          "name_en": "Primary Medical Care",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3802",
+          "name_th": "การวิจัยทางการพยาบาล",
+          "name_en": "Nursing Research",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS2901",
+          "name_th": "ปฏิบัติการพยาบาลพื้นฐาน",
+          "name_en": "Fundamentals Nursing Practicum",
+          "credits": 4,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3902",
+          "name_th": "ปฏิบัติการพยาบาลผู้ใหญ่และผู้สูงอายุ 1",
+          "name_en": "Adult and Gerontological Nursing Practicum 1",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3903",
+          "name_th": "ปฏิบัติการพยาบาลมารดา ทารก และการผดุงครรภ์ 1",
+          "name_en": "Maternal-Newborn Nursing and Midwifery Practicum 1",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3904",
+          "name_th": "ปฏิบัติการพยาบาลผู้ใหญ่และผู้สูงอายุ 2",
+          "name_en": "Adult and Gerontological Nursing Practicum 2",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3905",
+          "name_th": "ปฏิบัติการพยาบาลผู้สูงอายุ",
+          "name_en": "Gerontological Nursing Practicum",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS3906",
+          "name_th": "ปฏิบัติการพยาบาลสุขภาพจิตและจิตเวช",
+          "name_en": "Mental Health and Psychiatric Nursing Practicum",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS4907",
+          "name_th": "ปฏิบัติการพยาบาลมารดา ทารก และการผดุงครรภ์ 2",
+          "name_en": "Maternal-Newborn Nursing and Midwifery Practicum 2",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS4908",
+          "name_th": "ปฏิบัติการพยาบาลเด็กและวัยรุ่น",
+          "name_en": "Pediatric and Adolescent Nursing Practicum",
+          "credits": 4,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS4909",
+          "name_th": "ปฏิบัติการพยาบาลสุขภาพชุมชน",
+          "name_en": "Community Health Nursing Practicum",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS4910",
+          "name_th": "ปฏิบัติการรักษาโรคเบื้องต้น",
+          "name_en": "Practicum in Primary Medical Care",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS4911",
+          "name_th": "ปฏิบัติการบริหารและพัฒนาคุณภาพทางการพยาบาล",
+          "name_en": "Administration and Improve the Quality of Nursing Practicum",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "NUS4912",
+          "name_th": "ปฏิบัติการจัดการสุขภาพในสถานพยาบาล",
+          "name_en": "Health Management in a Hospital Practicum",
+          "credits": 2,
+          "catalogueOnly": false
+        }
+      ],
+      "tracks": [
+        {
+          "id": "standard",
+          "name_th": "หลักสูตรพยาบาลศาสตรบัณฑิต",
+          "name_en": "Bachelor of Nursing Science",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "หมวดวิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 24,
+              "kind": "all",
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-comm-lang",
+                  "name_th": "ภาษาเพื่อการสื่อสาร",
+                  "name_en": "Languages for communication",
+                  "category": "GE",
+                  "credits": 6,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                    "pages": [
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      31,
+                      32,
+                      33,
+                      34,
+                      35,
+                      36,
+                      37,
+                      38,
+                      39,
+                      40,
+                      41,
+                      42,
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-alt-lang",
+                  "name_th": "ภาษาทางเลือก",
+                  "name_en": "Alternative language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1112"
+                  ],
+                  "source": {
+                    "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                    "pages": [
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      31,
+                      32,
+                      33,
+                      34,
+                      35,
+                      36,
+                      37,
+                      38,
+                      39,
+                      40,
+                      41,
+                      42,
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-tech",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1131"
+                  ],
+                  "source": {
+                    "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                    "pages": [
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      31,
+                      32,
+                      33,
+                      34,
+                      35,
+                      36,
+                      37,
+                      38,
+                      39,
+                      40,
+                      41,
+                      42,
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1201"
+                  ],
+                  "source": {
+                    "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                    "pages": [
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      31,
+                      32,
+                      33,
+                      34,
+                      35,
+                      36,
+                      37,
+                      38,
+                      39,
+                      40,
+                      41,
+                      42,
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา",
+                  "name_en": "Citizenship and volunteering",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                    "pages": [
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      31,
+                      32,
+                      33,
+                      34,
+                      35,
+                      36,
+                      37,
+                      38,
+                      39,
+                      40,
+                      41,
+                      42,
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "คุณค่าของวิทยาศาสตร์ ศิลปะ วัฒนธรรมและกฎหมาย",
+                  "name_en": "Science, art, culture and law",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                    "pages": [
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      31,
+                      32,
+                      33,
+                      34,
+                      35,
+                      36,
+                      37,
+                      38,
+                      39,
+                      40,
+                      41,
+                      42,
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-personality",
+                  "name_th": "การปรับตัวและลักษณะเฉพาะบุคคล",
+                  "name_en": "Adaptability and personality",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1211"
+                  ],
+                  "source": {
+                    "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                    "pages": [
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      31,
+                      32,
+                      33,
+                      34,
+                      35,
+                      36,
+                      37,
+                      38,
+                      39,
+                      40,
+                      41,
+                      42,
+                      66
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "professional-foundation",
+              "name_th": "กลุ่มวิชาพื้นฐานวิชาชีพ",
+              "name_en": "Professional foundation",
+              "category": "CORE",
+              "credits": 17,
+              "kind": "required",
+              "codes": [
+                "NUS1101",
+                "NUS1102",
+                "NUS1103",
+                "NUS1104",
+                "NUS2105",
+                "NUS2106",
+                "NUS2107",
+                "NUS2108"
+              ],
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "id": "nursing-theory",
+              "name_th": "กลุ่มวิชาชีพ (รายวิชาทฤษฎี)",
+              "name_en": "Professional nursing courses (Theory)",
+              "category": "MAJOR_REQ",
+              "credits": 37,
+              "kind": "required",
+              "codes": [
+                "NUS2201",
+                "NUS2202",
+                "NUS2203",
+                "NUS2301",
+                "NUS2501",
+                "NUS2502",
+                "NUS2701",
+                "NUS2801",
+                "NUS3302",
+                "NUS3401",
+                "NUS3601",
+                "NUS3702",
+                "NUS3802"
+              ],
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "id": "nursing-practicum",
+              "name_th": "กลุ่มวิชาชีพ (รายวิชาปฏิบัติ)",
+              "name_en": "Professional nursing courses (Practicum)",
+              "category": "PROFESSIONAL",
+              "credits": 36,
+              "kind": "required",
+              "codes": [
+                "NUS2901",
+                "NUS3902",
+                "NUS3903",
+                "NUS3904",
+                "NUS3905",
+                "NUS3906",
+                "NUS4907",
+                "NUS4908",
+                "NUS4909",
+                "NUS4910",
+                "NUS4911",
+                "NUS4912"
+              ],
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "หมวดวิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "central"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "NUS2105",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "NUS1101"
+                  },
+                  {
+                    "course": "NUS1104"
+                  },
+                  {
+                    "course": "NUS1102"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS2203",
+              "corequisite": {
+                "course": "NUS2105"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Wichit%20Phaenthong/05082569tarang%20reiyn%20pi%20kar%20suksa%202569.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "code": "NUS2301",
+              "prerequisite": {
+                "course": "NUS2105"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS2501",
+              "prerequisite": {
+                "course": "NUS2105"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS2502",
+              "prerequisite": {
+                "course": "NUS2105"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS2701",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "NUS2105"
+                  },
+                  {
+                    "course": "NUS1103"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3302",
+              "prerequisite": {
+                "course": "NUS2301"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3401",
+              "prerequisite": {
+                "course": "NUS2105"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3601",
+              "prerequisite": {
+                "course": "NUS2105"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3702",
+              "prerequisite": {
+                "course": "NUS2105"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS2901",
+              "prerequisite": {
+                "course": "NUS2203"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3902",
+              "prerequisite": {
+                "course": "NUS2501"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3903",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "NUS2301"
+                  },
+                  {
+                    "course": "NUS3302"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3904",
+              "prerequisite": {
+                "course": "NUS3902"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3905",
+              "prerequisite": {
+                "course": "NUS2502"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS3906",
+              "prerequisite": {
+                "course": "NUS3601"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS4907",
+              "prerequisite": {
+                "course": "NUS3903"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS4908",
+              "prerequisite": {
+                "course": "NUS3401"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS4909",
+              "prerequisite": {
+                "course": "NUS2701"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS4910",
+              "prerequisite": {
+                "course": "NUS3702"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS4911",
+              "prerequisite": {
+                "course": "NUS2801"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            },
+            {
+              "code": "NUS4912",
+              "prerequisite": {
+                "course": "NUS2801"
+              },
+              "source": {
+                "url": "https://nurse.ru.ac.th/images/doc/Bachelor%20of%20Nursing%20Program%20New%20Curriculum%202024.pdf",
+                "pages": [
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  66
+                ]
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1103",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1131",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1211",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1201",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "NUS1101",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "NUS1102",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1112",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1312",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "NUS1103",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "NUS1104",
+              "credits": 4
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "NUS2105",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "NUS2106",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "NUS2107",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "NUS2108",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "NUS2201",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "NUS2202",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "NUS2203",
+              "credits": 4
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "NUS2301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "NUS2501",
+              "credits": 4
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "NUS2502",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "NUS2701",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "NUS2801",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "NUS2901",
+              "credits": 4
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "NUS3302",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "NUS3401",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "NUS3601",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "NUS3702",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "NUS3802",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "NUS3902",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "NUS3903",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "NUS3904",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "NUS3905",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "NUS3906",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "NUS4907",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "NUS4908",
+              "credits": 4
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "NUS4909",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "NUS4910",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "NUS4911",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "NUS4912",
+              "credits": 2
+            }
+          ],
+          "notes": [
+            {
+              "th": "คณะพยาบาลศาสตร์เรียนที่วิทยาเขตบางนา (อาคารสองแคว 2) ลงทะเบียนผ่านระบบของคณะ (iregis2s2.ru.ac.th/nurse_service) และจัดตารางเรียน/ตารางสอบแยกจาก ม.ร.30 ส่วนกลาง",
+              "en": "Faculty of Nursing studies at Bangna Campus, registers via iregis2s2.ru.ac.th/nurse_service, and manages class/exam schedules separately from central MR30."
+            },
+            {
+              "th": "ตามตารางเรียนปี 2 ภาค 1 (พ.ศ. 2569) รายวิชา NUS2105 สอนช่วงสัปดาห์ที่ 1–3 ก่อนเริ่ม NUS2203 ในสัปดาห์ที่ 4 จึงลงเรียนร่วมกันในภาคเดียวกันได้ และหมวดวิชาเลือกเสรี 6 หน่วยกิตสามารถเลือกเรียนวิชาใดก็ได้ของ ม.รามฯ ที่ไม่ซ้ำกับวิชาในหลักสูตร (เช่น RAM1132, ENS3101)",
+              "en": "Per the AY 2569 Year 2 Term 1 timetable, NUS2105 runs in Weeks 1–3 before NUS2203 begins in Week 4 so both are taken in the same term; the 6 free elective credits can be any non-duplicate RU courses (e.g. RAM1132, ENS3101)."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "NUS1101",
+      "name_th": "ชีวเคมี",
+      "name_en": "Biochemistry",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS1102",
+      "name_th": "จุลชีววิทยาและปรสิตวิทยา",
+      "name_en": "Microbiology and Parasitology",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS1103",
+      "name_th": "วิทยาการระบาดและสถิติประยุกต์",
+      "name_en": "Epidemiology and Applied Statistics",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS1104",
+      "name_th": "กายวิภาคศาสตร์และสรีรวิทยา",
+      "name_en": "Anatomy and Physiology",
+      "credits": 4,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2105",
+      "name_th": "พยาธิสรีรวิทยาทางการพยาบาล",
+      "name_en": "Pathophysiology",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2106",
+      "name_th": "เภสัชวิทยาทางการพยาบาลและการใช้ยาสมเหตุผล",
+      "name_en": "Nursing Pharmacology and Rational Drug Use",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2107",
+      "name_th": "การสื่อสารและการทำงานเป็นทีมสหวิชาชีพ",
+      "name_en": "Communication and Multidisciplinary Team Working",
+      "credits": 1,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2108",
+      "name_th": "ข้อมูลทางสุขภาพและการจัดการ",
+      "name_en": "Health Information and Management",
+      "credits": 1,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2201",
+      "name_th": "ทฤษฎีและกระบวนการพยาบาล",
+      "name_en": "Nursing Concepts and Nursing Process",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2202",
+      "name_th": "จริยธรรม จรรยาบรรณและกฎหมายทางสุขภาพ",
+      "name_en": "Ethics and Health Laws",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2203",
+      "name_th": "การพยาบาลพื้นฐาน",
+      "name_en": "Fundamental Nursing",
+      "credits": 4,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2301",
+      "name_th": "การพยาบาลมารดา ทารก และการผดุงครรภ์ 1",
+      "name_en": "Maternal - Newborn Nursing and Midwifery 1",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2501",
+      "name_th": "การพยาบาลผู้ใหญ่",
+      "name_en": "Adult Nursing",
+      "credits": 4,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2502",
+      "name_th": "การพยาบาลผู้สูงอายุ",
+      "name_en": "Gerontological Nursing",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2701",
+      "name_th": "การพยาบาลสุขภาพชุมชน",
+      "name_en": "Community Health Nursing",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2801",
+      "name_th": "ระบบสุขภาพ แนวโน้มวิชาชีพและการจัดการทางการพยาบาล",
+      "name_en": "Health System, Professional Trends and Nursing Management",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3302",
+      "name_th": "การพยาบาลมารดา ทารก และการผดุงครรภ์ 2",
+      "name_en": "Maternal - Newborn Nursing and Midwifery 2",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3401",
+      "name_th": "การพยาบาลเด็กและวัยรุ่น",
+      "name_en": "Pediatric and Adolescent Nursing",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3601",
+      "name_th": "การพยาบาลสุขภาพจิตและจิตเวช",
+      "name_en": "Mental Health and Psychiatric Nursing",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3702",
+      "name_th": "การรักษาโรคเบื้องต้น",
+      "name_en": "Primary Medical Care",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3802",
+      "name_th": "การวิจัยทางการพยาบาล",
+      "name_en": "Nursing Research",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS2901",
+      "name_th": "ปฏิบัติการพยาบาลพื้นฐาน",
+      "name_en": "Fundamentals Nursing Practicum",
+      "credits": 4,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3902",
+      "name_th": "ปฏิบัติการพยาบาลผู้ใหญ่และผู้สูงอายุ 1",
+      "name_en": "Adult and Gerontological Nursing Practicum 1",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3903",
+      "name_th": "ปฏิบัติการพยาบาลมารดา ทารก และการผดุงครรภ์ 1",
+      "name_en": "Maternal-Newborn Nursing and Midwifery Practicum 1",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3904",
+      "name_th": "ปฏิบัติการพยาบาลผู้ใหญ่และผู้สูงอายุ 2",
+      "name_en": "Adult and Gerontological Nursing Practicum 2",
+      "credits": 2,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3905",
+      "name_th": "ปฏิบัติการพยาบาลผู้สูงอายุ",
+      "name_en": "Gerontological Nursing Practicum",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS3906",
+      "name_th": "ปฏิบัติการพยาบาลสุขภาพจิตและจิตเวช",
+      "name_en": "Mental Health and Psychiatric Nursing Practicum",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS4907",
+      "name_th": "ปฏิบัติการพยาบาลมารดา ทารก และการผดุงครรภ์ 2",
+      "name_en": "Maternal-Newborn Nursing and Midwifery Practicum 2",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS4908",
+      "name_th": "ปฏิบัติการพยาบาลเด็กและวัยรุ่น",
+      "name_en": "Pediatric and Adolescent Nursing Practicum",
+      "credits": 4,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS4909",
+      "name_th": "ปฏิบัติการพยาบาลสุขภาพชุมชน",
+      "name_en": "Community Health Nursing Practicum",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS4910",
+      "name_th": "ปฏิบัติการรักษาโรคเบื้องต้น",
+      "name_en": "Practicum in Primary Medical Care",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS4911",
+      "name_th": "ปฏิบัติการบริหารและพัฒนาคุณภาพทางการพยาบาล",
+      "name_en": "Administration and Improve the Quality of Nursing Practicum",
+      "credits": 3,
+      "catalogueOnly": true
+    },
+    {
+      "code": "NUS4912",
+      "name_th": "ปฏิบัติการจัดการสุขภาพในสถานพยาบาล",
+      "name_en": "Health Management in a Hospital Practicum",
+      "credits": 2,
+      "catalogueOnly": true
+    }
+  ]
+}
