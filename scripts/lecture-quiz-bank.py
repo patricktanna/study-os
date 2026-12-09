@@ -341,7 +341,7 @@ def source_quote(cues, index, quote):
         if len(hits) == 1:
             return hits[0]
     raise ValueError(
-        "quote not in the cited transcript passage; copy one continuous phrase exactly"
+        "quote not in the cited transcript passage; copy one continuous phrase from a single [N] cue line only"
     )
 
 
@@ -795,7 +795,7 @@ def generate(source, out, repairs, focus_repairs=None):
                 for i in range(begin, min(len(cues), begin + width))
             )
             request += (
-                "ใช้เฉพาะช่วงเสียงด้านล่าง เลือกหลักฐานที่อ่านได้ชัด คัดวลีสั้น ๆ โดยตรงจากช่วงที่เลือก\n"
+                "ใช้เฉพาะช่วงเสียงด้านล่าง เลือกหลักฐานที่อ่านได้ชัด คัดวลีสั้น ๆ โดยตรงจากบรรทัด [หมายเลข] เดียวเท่านั้น ห้ามคัดข้ามบรรทัด\n"
             )
         request += "คำบรรยายพร้อมหมายเลขอ้างอิง:\n" + excerpt
         try:
