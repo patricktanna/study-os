@@ -48,9 +48,9 @@ export type StatsCopy = {
   supportScopeAllTime: string;
   supportEmpty: string;
   supportContactCount: string;
-  supportContactNote: (inbound: string, replies: string, avgMsgs: string) => string;
+  supportContactNote: (followUp: string, open: string, inbound: string, replies: string) => string;
   supportResolutionRate: string;
-  supportResolutionNote: (resolved: string, replied: string, open: string, handled: string) => string;
+  supportResolutionNote: (resolved: string, total: string, handled: string, singleTurn: string) => string;
   supportAvgResolution: string;
   supportAvgResolutionNote: (median: string, turns: string, sla5m: string) => string;
   supportAvgFirstReply: string;
@@ -403,9 +403,9 @@ const EN: StatsCopy = {
   supportScopeAllTime: 'All time',
   supportEmpty: 'No LINE support activity in this window.',
   supportContactCount: 'Contact count',
-  supportContactNote: (inbound, replies, avgMsgs) => `${inbound} inbound · ${replies} replies · ${avgMsgs} msgs/contact`,
+  supportContactNote: (followUp, open, inbound, replies) => `${followUp} follow-up · ${open} open · ${inbound} inbound · ${replies} replies`,
   supportResolutionRate: 'Resolution rate',
-  supportResolutionNote: (resolved, replied, open, handled) => `${resolved} resolved · ${replied} follow-up · ${open} open (${handled} handled)`,
+  supportResolutionNote: (resolved, total, handled, singleTurn) => `${resolved} / ${total} resolved · ${handled} handled · ${singleTurn} 1-turn`,
   supportAvgResolution: 'Avg time to resolution',
   supportAvgResolutionNote: (median, turns, sla5m) => `Median ${median} · ${turns} turns · ${sla5m} under 5m`,
   supportAvgFirstReply: 'Avg time to first response',
@@ -797,9 +797,9 @@ const TH: StatsCopy = {
   supportScopeAllTime: 'ทั้งหมด',
   supportEmpty: 'ยังไม่มีการติดต่อผ่าน LINE ในช่วงเวลานี้',
   supportContactCount: 'จำนวนผู้ติดต่อ',
-  supportContactNote: (inbound, replies, avgMsgs) => `ข้อความเข้า ${inbound} · ตอบกลับ ${replies} · เฉลี่ย ${avgMsgs} ข้อความ/คน`,
+  supportContactNote: (followUp, open, inbound, replies) => `รอติดตาม ${followUp} · เปิดอยู่ ${open} · ข้อความเข้า ${inbound} · ตอบกลับ ${replies}`,
   supportResolutionRate: 'อัตราการแก้ไขสำเร็จ',
-  supportResolutionNote: (resolved, replied, open, handled) => `ปิดเคสแล้ว ${resolved} · รอติดตาม ${replied} · เปิดอยู่ ${open} (ดูแลแล้ว ${handled})`,
+  supportResolutionNote: (resolved, total, handled, singleTurn) => `ปิดเคส ${resolved} / ${total} · ดูแลแล้ว ${handled} · จบในรอบเดียว ${singleTurn}`,
   supportAvgResolution: 'เวลาเฉลี่ยในการปิดเคส',
   supportAvgResolutionNote: (median, turns, sla5m) => `ค่ากลาง ${median} · ${turns} รอบ · จบใน 5 นาที ${sla5m}`,
   supportAvgFirstReply: 'เวลาเฉลี่ยในการตอบครั้งแรก',

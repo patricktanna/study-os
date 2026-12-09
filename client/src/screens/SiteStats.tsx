@@ -670,9 +670,10 @@ function CustomerSupportSection({
             <strong className="stats-value">{number(w.contacts)}</strong>
             <p className="stats-kpi-note">
               {copy.supportContactNote(
+                number(w.replied),
+                number(w.open),
                 number(w.inboundMessages),
                 number(w.outboundReplies),
-                w.avgInboundPerContact !== null ? String(w.avgInboundPerContact) : '—',
               )}
             </p>
           </div>
@@ -683,7 +684,7 @@ function CustomerSupportSection({
               {pct(w.resolutionRate)}
             </strong>
             <p className="stats-kpi-note">
-              {copy.supportResolutionNote(number(w.resolved), number(w.replied), number(w.open), pct(w.handledRate))}
+              {copy.supportResolutionNote(number(w.resolved), number(w.contacts), pct(w.handledRate), pct(w.singleTurnRate))}
             </p>
           </div>
 
