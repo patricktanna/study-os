@@ -6,6 +6,7 @@
    in brand colours. theme.ts sets the same values (and any other theme) once
    the app starts. If BRAND changes, recompute and update all three blocks. */
 :root {
+  color-scheme: light;
   --accent-2: #ae8419;
   --font-sans: "IBM Plex Sans Thai Looped", system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", "Thonburi", sans-serif;
   --bg-base: #f8f7fc;
@@ -45,6 +46,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg-base: #0f0e17;
     --bg-surface: #1a1929;
     --bg-surface-hover: #252436;
@@ -79,6 +81,7 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg-base: #0f0e17;
   --bg-surface: #1a1929;
   --bg-surface-hover: #252436;

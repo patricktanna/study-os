@@ -551,15 +551,29 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
     const key = ({
       UPLOAD_TYPE: "lib.uploadType", IMAGE_UNREADABLE: "lib.imageUnreadable", PDF_UNREADABLE: "lib.pdfUnreadable",
       PDF_TOO_LONG: "lib.pdfTooLong", TEXT_UNREADABLE: "lib.textUnreadable", FILE_TOO_LARGE: "lib.fileTooLarge",
+      UPLOAD_INCOMPLETE: "lib.uploadIncomplete", UPLOAD_NETWORK_FAILED: "lib.uploadNetworkFailed",
     } as Record<string, string>)[e?.code ?? ""];
     if (key) return t(key, { pages: String(e.pages ?? ""), max: String(e.max ?? "") });
     return e?.error ?? t("lib.uploadFailed");
   }
 
+  const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+  const readyToUpload = Boolean(courseCode && selectedFileName);
+
   async function handleUpload() {
     const file = fileRef.current?.files?.[0];
     if (!courseCode) { setErr(t("lib.needCourseHint")); return; }
     if (!file) { setErr(t("lib.needFileHint")); return; }
+    if (file.size > MAX_UPLOAD_BYTES) { setErr(t("lib.fileTooLarge")); return; }
+    // iCloud / Files placeholders on iPad/iPhone can reject once read starts; surface a clear hint early.
+    if (typeof file.slice === "function") {
+      try {
+        await file.slice(0, 1).arrayBuffer();
+      } catch {
+        setErr(t("lib.fileUnreadable"));
+        return;
+      }
+    }
     setUploading(true);
     setErr("");
     try {
@@ -658,7 +672,7 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
             setSelectedFileName(f?.name ?? "");
             setErr("");
           }}
-          className="w-full text-sm min-h-11"
+          className="w-full text-sm min-h-11 file:mr-3 file:rounded-lg file:border file:border-[var(--border)] file:bg-[var(--bg-base)] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[var(--text-primary)] file:cursor-pointer"
           style={{ color: "var(--text-secondary)" }}
         />
         {sharedName && <p role="status" className="text-sm" style={{ color: "var(--text-primary)" }}>{t("lib.sharedFile", { name: sharedName })}</p>}
@@ -670,9 +684,13 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
         )}
         <button
           onClick={handleUpload}
-          disabled={!courseCode || !selectedFileName || uploading}
-          className="w-full rounded-lg py-2 text-sm font-medium disabled:opacity-50 min-h-11"
-          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+          disabled={!readyToUpload || uploading}
+          className="w-full rounded-lg py-2 text-sm font-semibold disabled:cursor-not-allowed min-h-11"
+          style={
+            readyToUpload
+              ? { backgroundColor: "var(--accent)", color: "#fff", opacity: uploading ? 0.65 : 1 }
+              : { backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)", border: "1px solid var(--border)" }
+          }
         >
           {uploading ? t("lib.uploading") : t("lib.upload")}
         </button>

@@ -74,9 +74,57 @@ describe("track selection and document upload discoverability", () => {
       "lib.uploadInfoBody",
       "lib.needCourseHint",
       "lib.needFileHint",
+      "status.uploadFailed",
+      "lib.uploadNetworkFailed",
+      "lib.uploadIncomplete",
+      "lib.fileUnreadable",
     ]) {
       const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
       expect(matches).toHaveLength(2);
     }
+  });
+
+  it("distinguishes online FormData upload failures from OFFLINE in api.ts", async () => {
+    const { setErrorText } = await import(new URL("../../client/src/errorText.ts", import.meta.url).href) as {
+      setErrorText: (fn: (k: string) => string) => void;
+    };
+    const { postForm, getJSON } = await import(new URL("../../client/src/api.ts", import.meta.url).href) as {
+      postForm: <T>(url: string, form: FormData) => Promise<T>;
+      getJSON: <T>(url: string) => Promise<T>;
+    };
+    setErrorText((k) => k);
+    vi.stubGlobal("window", { dispatchEvent: () => true, addEventListener: () => {} });
+    vi.stubGlobal("fetch", async () => { throw new TypeError("Failed to fetch"); });
+
+    vi.stubGlobal("navigator", { onLine: true });
+    const form = new FormData();
+    form.set("course_code", "LAW1102");
+    await expect(postForm("/api/materials/upload", form)).rejects.toMatchObject({
+      code: "UPLOAD_NETWORK_FAILED",
+      error: "status.uploadFailed",
+    });
+    await expect(getJSON("/api/today")).rejects.toMatchObject({
+      code: "OFFLINE",
+      error: "status.offline",
+    });
+
+    vi.stubGlobal("navigator", { onLine: false });
+    await expect(postForm("/api/materials/upload", form)).rejects.toMatchObject({
+      code: "OFFLINE",
+      error: "status.offline",
+    });
+  });
+
+  it("handles UPLOAD_NETWORK_FAILED, size/readability guards, and dark-mode contrast in UploadForm & CSS", () => {
+    const lib = readFileSync(new URL("../../client/src/screens/Library.tsx", import.meta.url), "utf8");
+    expect(lib).toContain('UPLOAD_NETWORK_FAILED: "lib.uploadNetworkFailed"');
+    expect(lib).toContain('UPLOAD_INCOMPLETE: "lib.uploadIncomplete"');
+    expect(lib).toContain("file.size > MAX_UPLOAD_BYTES");
+    expect(lib).toContain('setErr(t("lib.fileUnreadable"))');
+    expect(lib).toContain("file:bg-[var(--bg-base)]");
+
+    const css = readFileSync(new URL("../../client/src/index.css", import.meta.url), "utf8");
+    expect(css).toContain("color-scheme: light;");
+    expect(css).toContain("color-scheme: dark;");
   });
 });

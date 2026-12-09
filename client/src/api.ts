@@ -293,6 +293,11 @@ async function send(url: string, init?: RequestInit): Promise<Response> {
   try {
     r = await fetch(withBase(url), { ...init, headers });
   } catch {
+    // Multipart uploads (files/photos from iCloud/Files or large bodies) can reject fetch()
+    // even while the device is online; surface an upload error rather than claiming offline.
+    if (init?.body instanceof FormData && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+      throw { error: errorText("status.uploadFailed"), code: "UPLOAD_NETWORK_FAILED" } as ApiError;
+    }
     throw { error: errorText("status.offline"), code: "OFFLINE" } as ApiError;
   }
   if (r.status === 401 && !url.startsWith("/api/auth/")) window.dispatchEvent(new Event(SIGNED_OUT));
