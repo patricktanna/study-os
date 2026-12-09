@@ -93,7 +93,7 @@ export function buildCoursePrepMap(
          LEFT JOIN lecture_transcripts pt ON st.id IS NULL AND pt.user_id = ? AND pt.course_code = cl.course_code AND pt.session_no = cl.session_no
          JOIN lecture_quiz_banks b ON b.shared_transcript_id = st.id OR b.private_transcript_id = pt.id
          WHERE cl.course_code IN (${placeholders})
-           AND cl.source = 'ru-vod-subtitle'
+           AND cl.source IN ('ru-vod-subtitle', 'ru-ondemand', 'ru-ondemand-regional')
            AND (SELECT COUNT(*) FROM lecture_quiz_questions q WHERE q.bank_id = b.id) = ?
            ${filter.sql}`,
       ).all(Number(shared), userId, ...uniqueCodes, BANK_SIZE, ...filter.params) as { code: string }[];

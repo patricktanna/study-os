@@ -40,7 +40,7 @@ function visiblePapers(db: DB, user: string): Paper[] {
     JOIN course_mock_sources s ON s.paper_id=p.id
     JOIN course_lectures cl ON cl.shared_transcript_id=s.transcript_id
     JOIN courses c ON c.code=cl.course_code
-    WHERE p.valid=1 AND cl.source='ru-vod-subtitle' ${filter.sql}
+    WHERE p.valid=1 AND cl.source IN ('ru-vod-subtitle','ru-ondemand','ru-ondemand-regional') ${filter.sql}
     GROUP BY p.id,cl.course_code
     HAVING COUNT(DISTINCT s.transcript_id)=(SELECT COUNT(*) FROM course_mock_sources linked WHERE linked.paper_id=p.id)
     ORDER BY cl.course_code,p.form_key,p.id`).all(...filter.params) as Paper[];

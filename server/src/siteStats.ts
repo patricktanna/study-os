@@ -1057,6 +1057,9 @@ export function queryCustomerSupportStats(
           if (inRange) rangeAutoAcks += 1;
           continue;
         }
+        if (m.message_type === 'auto_welcome') {
+          continue;
+        }
         allOutbound += 1;
         if (inRange) rangeOutbound += 1;
         if (turnStartMs !== null && tsMs >= turnStartMs) {

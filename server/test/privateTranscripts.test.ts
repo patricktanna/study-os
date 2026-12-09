@@ -160,6 +160,48 @@ describe("the review script never sends a bank made from a student's transcript"
       rmSync(notes, { recursive: true, force: true });
     }
   }, 60_000);
+
+  it("supports --database via the guarded Python helper, handles _R regional names, and still refuses private banks", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "review-db-"));
+    try {
+      const { openDb } = await import("../src/db.js");
+      const dbPath = join(dir, "snap.db");
+      const db = openDb(dbPath);
+      const url = "https://ondemand.ru.ac.th/lessons/acc1102-regional-4";
+      const clId = Number(
+        db.prepare("INSERT INTO course_lectures(course_code,session_no,url,source) VALUES('ACC1102',4,?,'ru-ondemand-regional')")
+          .run(url).lastInsertRowid
+      );
+      db.prepare("INSERT INTO shared_lecture_transcripts VALUES(?,?,?,?,?,1,5000,'today')")
+        .run(clId, "ACC1102", 4, url, '[{"startMs":0,"endMs":5000,"text":"shared regional words"}]');
+      db.prepare("UPDATE course_lectures SET shared_transcript_id=? WHERE id=?").run(clId, clId);
+      db.close();
+
+      const banks = join(dir, "banks");
+      const reviews = join(dir, "reviews");
+      mkdirSync(banks, { recursive: true });
+      const bank = (extra: object) => JSON.stringify({ model: "deepseek-v4-pro", source_url: url, source_hash: "h", questions: Array.from({ length: 25 }, () => ({ stem: "STEM", options: ["a", "b", "c", "d"], correct_index: 0 })), ...extra });
+      writeFileSync(join(banks, "ACC1102_L04_R.json"), bank({}));
+      writeFileSync(join(banks, "ACC1101_L02.json"), bank({ user_id: "u1", private_transcript_id: 7 }));
+      writeFileSync(join(banks, "private_7_ACC1101_L01.json"), bank({ user_id: "u1", private_transcript_id: 7 }));
+
+      const r = spawnSync(process.execPath, [
+        "--import", "tsx", "scripts/lecture-quiz-review.mjs",
+        "--database", dbPath, "--banks", banks, "--output", reviews, "--check-only",
+      ], {
+        cwd: root, encoding: "utf8", timeout: 60_000,
+        env: { ...process.env, NODE_ENV: "test", DEEPSEEK_API_KEY: "test-key", DEEPSEEK_BASE_URL: "http://127.0.0.1:9/anthropic" },
+      });
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/ACC1101_L02\.json: A student's own transcript is never used/);
+      // Regional _R bank matched its DB cues (failed only because no cached review exists yet in --check-only mode, NOT Unmatched bank).
+      expect(r.stderr).toMatch(/ACC1102_L04_R\.json: Missing or flagged review/);
+      expect(r.stderr).not.toMatch(/Unmatched bank/);
+      expect(r.stderr + r.stdout).not.toMatch(/connect|ECONNREFUSED|fetch failed/i);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
 
 const python = spawnSync("python3", ["-c", "import sqlite3"], { encoding: "utf8" });

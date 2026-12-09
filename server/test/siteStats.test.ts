@@ -371,6 +371,7 @@ describe('Cloudflare edge traffic analytics',()=>{
      ('U_secret_1', 'outbound', 'auto_ack', 'Auto ack',           '2026-12-09T03:00:02.000Z'),
      ('U_secret_1', 'outbound', 'text',     'First reply',        '2026-12-09T03:00:30.000Z'),
      ('U_secret_1', 'outbound', 'text',     'Fix deployed',       '2026-12-09T03:02:00.000Z'),
+     ('U_secret_1', 'outbound', 'auto_welcome', 'You are welcome!', '2026-12-09T03:20:00.000Z'),
      ('U_secret_2', 'inbound',  'image',    '[image]',            '2026-12-09T03:55:00.000Z'),
      ('U_secret_2', 'outbound', 'text',     'Checking with boss', '2026-12-09T03:56:00.000Z'),
      ('U_secret_3', 'inbound',  'text',     'Hello anyone there', '2026-12-09T05:30:00.000Z'),

@@ -113,12 +113,14 @@ class QuizBankTest(unittest.TestCase):
                     slot,
                 )
             )
-        bank = {k: v for k, v in source.items() if k != "cues"}
+        bank = {k: v for k, v in source.items() if k not in ("cues", "summary_md")}
         bank.update(
             model=quiz.MODEL,
             prompt_version=quiz.VERSION,
             calls=[{"model": quiz.MODEL, "response_id": "fixture"}],
             questions=questions,
+            focus_points=[],
+            focus_skipped=[],
         )
         return bank
 
@@ -236,6 +238,166 @@ class QuizBankTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Repeated question"):
             quiz.checked_banks(self.folder, [self.sources[0], source])
 
+    # --- Every point the lecturer flags gets a question (owner 2026-12-08). ---
+
+    SUMMARY = """**ใจความ:** ตัวอย่าง
+
+**ประเด็นหลัก**
+- หัวข้อทั่วไป [00:05]
+
+**⭐ อาจารย์เน้น**
+- นิยามการอนุรักษ์จำนวน "ยังไงก็ต้องออก" [00:01] [1:00:00]
+- ข้อสอบปรนัย 100 ข้อ 4 ตัวเลือก [02:00]
+
+**ลองตอบเองก่อนดูวิดีโอ**
+1. คำถาม [00:30]
+"""
+
+    def flagged_source(self):
+        cues = [
+            {"text": f"ช่วงที่ {i} อธิบายหลักการตัวอย่างข้อที่ {i} อย่างละเอียด", "startMs": i * 20_000, "endMs": i * 20_000 + 20_000}
+            for i in range(20)
+        ]
+        cues[0]["text"] = self.cues[0]["text"]  # the quote make_bank cites
+        cues[15]["text"] = "เรื่องการแบ่งกลุ่มตัวอย่างนี้ออกสอบแน่นอน ต้องเข้าใจเหตุผล"
+        return {**quiz.source_row("TEST", 7, "fixture:flagged", cues, self.SUMMARY), "shared_transcript_id": 3}
+
+    def test_checklist_comes_from_the_summary_and_strong_transcript_cues(self):
+        points = quiz.focus_points(self.flagged_source())
+        self.assertEqual([(p["id"], p["source"], p["ms"]) for p in points],
+                         [(1, "summary", [1000, 3_600_000]), (2, "summary", [120_000]), (3, "transcript", [300_000])])
+        self.assertNotIn("[", points[0]["text"])  # times are kept apart from the text
+        # Main points, review questions and a cue near a summary point add nothing.
+        near = self.flagged_source()
+        near["cues"][6]["text"] = "ข้อนี้มาแน่ จำให้ดี"  # 120 s: the same moment as point 2
+        self.assertEqual(len(quiz.focus_points(near)), 3)
+        self.assertEqual(quiz.focus_points({**near, "summary_md": None})[0]["source"], "transcript")
+
+    def test_summary_is_read_from_the_database(self):
+        with sqlite3.connect(self.db) as conn:
+            conn.execute("CREATE TABLE shared_lecture_summaries(transcript_id INTEGER PRIMARY KEY, summary_md TEXT)")
+            conn.execute("INSERT INTO shared_lecture_summaries VALUES (3, ?)", (self.SUMMARY,))
+        (source,) = quiz.read_sources(database=self.db)
+        self.assertEqual(source["summary_md"], self.SUMMARY)
+        self.assertEqual(len(quiz.focus_points(source)), 2)
+
+    def flagged_bank(self, source):
+        bank = self.make_bank(source)
+        bank["focus_points"] = quiz.focus_points(source)
+        return bank
+
+    def test_a_missing_flagged_point_fails_validation(self):
+        source = self.flagged_source()
+        bank = self.flagged_bank(source)
+        with self.assertRaisesRegex(ValueError, r"without a question: \[1, 2, 3\]"):
+            quiz.validate(bank, source)
+        bank["questions"][0]["focus"] = [1]  # cites 0:01, flagged at 0:01
+        bank["questions"][1]["focus"] = [3]  # cites 0:01, flagged at 5:00: too far to count
+        bank["focus_skipped"] = [{"id": 2, "reason": "รูปแบบข้อสอบเท่านั้น"}]
+        with self.assertRaisesRegex(ValueError, r"without a question: \[3\]"):
+            quiz.validate(bank, source)
+        self.assertEqual([s["status"] for s in quiz.focus_status(bank)], ["covered", "skipped", "missing"])
+        bank["focus_skipped"].append({"id": 3, "reason": "ok"})  # a skip needs a reason
+        with self.assertRaisesRegex(ValueError, "invalid skipped"):
+            quiz.validate(bank, source)
+        bank["focus_skipped"][-1]["reason"] = "คำแนะนำการสอบเท่านั้น"
+        quiz.validate(bank, source)
+        bank["questions"][2]["focus"] = [9]
+        with self.assertRaisesRegex(ValueError, "unknown flagged point"):
+            quiz.validate(bank, source)
+
+    def test_a_point_is_covered_by_its_explanation_minutes_later(self):
+        source = self.flagged_source()
+        point = {"id": 1, "ms": [300_000]}
+        for ms, covered in ((300_000 - 120_000, True), (300_000 - 140_000, False), (600_000, True), (620_000, False)):
+            with self.subTest(ms=ms):
+                self.assertEqual(quiz.covering(point, [{"slot": 1, "focus": [1], "evidence_ms": ms}]), [1] if covered else [])
+
+    def test_published_v1_banks_stay_valid_and_v2_needs_a_checklist(self):
+        bank = {**self.banks[0], "prompt_version": "lecture-quiz-v1"}
+        bank.pop("focus_points"), bank.pop("focus_skipped")
+        quiz.validate(bank, self.sources[0])
+        with self.assertRaisesRegex(ValueError, "no checklist"):
+            quiz.validate({**bank, "prompt_version": quiz.VERSION}, self.sources[0])
+
+    def test_generation_rebuilds_a_slot_for_an_uncovered_point(self):
+        source = self.flagged_source()
+        calls = []
+
+        def fake(user, count, system=None, extra=None):
+            calls.append(user)
+            if extra is not None:
+                extra["skipped_focus"] = [{"id": "2", "reason": "รูปแบบข้อสอบเท่านั้น"}, {"id": 1, "reason": "x"}]
+            n = len(calls)
+            items = []
+            for i in range(count):
+                cue, focus = 0, []
+                if n == 1 and i == 0:
+                    focus = ["1"]  # covers point 1 (a number written as text); point 3 left open
+                if n == 2:
+                    cue, focus = 15, [3]
+                items.append({
+                    "stem": f"ในรอบที่ {n} ข้อ {i} {hashlib.sha256(f'{n}-{i}'.encode()).hexdigest()} ผลเป็นอย่างไร",
+                    "concept": "การนับ", "correct": "เท่ากับจำนวนเดิม",
+                    "distractors": ["เหลือหนึ่งชิ้น", "เพิ่มหนึ่งชิ้น", "ลดลงหนึ่งชิ้น"],
+                    "explanation": "การย้ายภาชนะไม่ได้เพิ่มหรือลดจำนวนวัตถุ", "cue": cue,
+                    "quote": source["cues"][cue]["text"][:20], "focus": focus,
+                })
+            return items, {"model": quiz.MODEL, "response_id": f"fixture-{n}", "usage": {}}
+
+        original = quiz.call_model
+        quiz.call_model = fake
+        try:
+            result = quiz.process_source("generate", source, self.folder / "gen", {})
+        finally:
+            quiz.call_model = original
+        self.assertEqual(len(calls), 2)
+        self.assertIn("#3 (ช่วงเสียง [15])", calls[0])  # the checklist is in the request
+        self.assertIn("อาจารย์เน้น #3", calls[1])  # the rebuilt slot is aimed at point 3
+        self.assertIn("1 skipped as exam logistics, 0 missing", result)
+        bank = json.loads((self.folder / "gen" / (quiz.name(source) + ".json")).read_text())
+        self.assertNotIn("summary_md", bank)
+        self.assertEqual(bank["focus_skipped"], [{"id": 2, "reason": "รูปแบบข้อสอบเท่านั้น"}])  # "x" refused
+        self.assertEqual([s["status"] for s in quiz.focus_status(bank)], ["covered", "skipped", "covered"])
+        self.assertEqual(bank["questions"][24]["focus"], [3])  # the latest uncovered slot was rebuilt
+        quiz.validate(bank, source)
+
+    def test_a_review_finding_withdraws_a_skip_or_a_tag(self):
+        source = self.flagged_source()
+        bank = self.flagged_bank(source)
+        bank["questions"][0]["focus"] = [1]
+        bank["questions"][1]["evidence_ms"], bank["questions"][1]["focus"] = 300_000, [3]
+        bank["questions"][1]["evidence_quote"] = source["cues"][15]["text"]
+        bank["focus_skipped"] = [{"id": 2, "reason": "รูปแบบข้อสอบเท่านั้น"}]
+        quiz.validate(bank, source)
+        out = self.folder / "rev"
+        out.mkdir()
+        quiz.write_json(out / (quiz.name(source) + ".json"), bank)
+        seen = []
+
+        def fake(user, count, system=None, extra=None):
+            seen.append((user, count))
+            extra["skipped_focus"] = [{"id": 2, "reason": "รูปแบบข้อสอบเท่านั้น"}]  # tried again: refused
+            return [{
+                "stem": f"ข้อแก้ไขใหม่ {i} {hashlib.sha256(str(i).encode()).hexdigest()} ผลเป็นอย่างไร",
+                "concept": "การนับ", "correct": "เท่ากับจำนวนเดิม",
+                "distractors": ["เหลือหนึ่งชิ้น", "เพิ่มหนึ่งชิ้น", "ลดลงหนึ่งชิ้น"],
+                "explanation": "การย้ายภาชนะไม่ได้เพิ่มหรือลดจำนวนวัตถุ", "cue": 6,
+                "quote": source["cues"][6]["text"][:20], "focus": [2],
+            } for i in range(count)], {"model": quiz.MODEL, "response_id": "fixture-r", "usage": {}}
+
+        original = quiz.call_model
+        quiz.call_model = fake
+        try:
+            quiz.process_source("generate", source, out, {}, {2: "The point names a testable concept"})
+        finally:
+            quiz.call_model = original
+        self.assertEqual(seen[0][1], 1)
+        self.assertIn("The point names a testable concept", seen[0][0])
+        bank = json.loads((out / (quiz.name(source) + ".json")).read_text())
+        self.assertEqual(bank["focus_skipped"], [])
+        self.assertEqual([s["status"] for s in quiz.focus_status(bank)], ["covered", "covered", "covered"])
+
     # --- A student's own imported transcript is never read, generated from or installed. ---
 
     def test_only_shared_transcripts_are_sources(self):
@@ -307,6 +469,46 @@ class QuizBankTest(unittest.TestCase):
         finally:
             quiz.call_model = original
         self.assertFalse((self.folder / "out").exists())
+
+    def test_regional_and_central_banks_do_not_collide_and_cues_is_shared_only(self):
+        import subprocess
+        import sys
+
+        with sqlite3.connect(self.db) as conn:
+            conn.executescript("""
+                CREATE TABLE course_lectures(
+                  id INTEGER PRIMARY KEY, course_code TEXT, session_no INTEGER,
+                  url TEXT, source TEXT, shared_transcript_id INTEGER);
+            """)
+            conn.execute(
+                "INSERT INTO course_lectures VALUES (3,'TEST',1,'fixture:shared','ru-ondemand',3)"
+            )
+            conn.execute(
+                "INSERT INTO shared_lecture_transcripts VALUES (4,'TEST',1,'fixture:regional',?)",
+                (json.dumps(self.cues),),
+            )
+            conn.execute(
+                "INSERT INTO course_lectures VALUES (4,'TEST',1,'fixture:regional','ru-ondemand-regional',4)"
+            )
+        sources = quiz.read_sources(database=self.db)
+        names = {quiz.name(s): s for s in sources}
+        self.assertEqual(set(names), {"TEST_L01", "TEST_L01_R"})
+        self.assertEqual(names["TEST_L01_R"].get("campus"), "regional")
+        self.assertNotIn("campus", names["TEST_L01"])
+        out = self.folder / "campus"
+        out.mkdir()
+        for src in sources:
+            quiz.write_json(out / (quiz.name(src) + ".json"), self.make_bank(src))
+        self.assertEqual(len(quiz.checked_banks(out, sources)), 2)
+        self.assertEqual(quiz.import_banks(self.db, out, sources, False), (2, 0))
+        proc = subprocess.run(
+            [sys.executable, "-I", str(SOURCE), "cues", "--database", str(self.db), "--only", "TEST_L01_R"],
+            check=True, capture_output=True, text=True,
+        )
+        payload = json.loads(proc.stdout)
+        self.assertEqual([s["name"] for s in payload["sessions"]], ["TEST_L01_R"])
+        self.assertEqual([s["url"] for s in payload["sessions"]], ["fixture:regional"])
+        self.assertNotIn(MARKER, proc.stdout)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ checks), and any bank or source carrying a student's transcript or id is refused
 server/test/privateTranscripts.test.ts keeps it so."""
 
 import argparse
+import bisect
 import fcntl
 import hashlib
 import json
@@ -26,7 +27,8 @@ from urllib.parse import quote as encode_component
 from urllib.request import Request, urlopen
 
 MODEL = "deepseek-v4-pro"
-VERSION = "lecture-quiz-v1"
+VERSION = "lecture-quiz-v2"  # v2: every point the lecturer flags gets a question
+ACCEPTED_VERSIONS = ("lecture-quiz-v1", VERSION)  # published v1 banks stay valid
 SIZE = 25
 PROMPT = Path(__file__).with_name("lecture-quiz-prompt.txt")
 
@@ -101,15 +103,31 @@ def read_sources(notes=None, database=None):
     if database:
         connection = open_readonly(database)
         try:
+            # The published summary carries the lecturer's flagged points (focus_points()).
+            summaries = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='shared_lecture_summaries'"
+            ).fetchone()
+            lectures = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='course_lectures'"
+            ).fetchone()
+            regional_expr = (
+                "EXISTS (SELECT 1 FROM course_lectures cl WHERE cl.shared_transcript_id=t.id AND cl.source='ru-ondemand-regional')"
+                if lectures
+                else "0"
+            )
             rows = connection.execute(
-                "SELECT id,course_code,session_no,source_url,cues FROM shared_lecture_transcripts"
+                "SELECT t.id,t.course_code,t.session_no,t.source_url,t.cues,"
+                + ("s.summary_md" if summaries else "NULL")
+                + f",{regional_expr} FROM shared_lecture_transcripts t"
+                + (" LEFT JOIN shared_lecture_summaries s ON s.transcript_id=t.id" if summaries else "")
             )
             return [
                 {
-                    **source_row(code, num, url, json.loads(cues)),
+                    **source_row(code, num, url, json.loads(cues), summary),
                     "shared_transcript_id": tid,
+                    **({"campus": "regional"} if is_regional else {}),
                 }
-                for tid, code, num, url, cues in rows
+                for tid, code, num, url, cues, summary, is_regional in rows
             ]
         finally:
             connection.close()
@@ -131,12 +149,16 @@ def read_sources(notes=None, database=None):
                 raise ValueError(
                     f"Manifest mismatch in {file.name}, lecture {session['no']}"
                 )
+            summary = notes / "lecture-summary/summaries" / (
+                f"{bundle['course_codes'][0]}_L{session['no']:02d}.md"
+            )
             result.append(
                 source_row(
                     bundle["course_codes"][0],
                     session["no"],
                     session["url"],
                     session["cues"],
+                    summary.read_text() if summary.exists() else None,
                 )
             )
     if len(result) != len(wanted) or len({row["source_url"] for row in result}) != len(
@@ -148,7 +170,7 @@ def read_sources(notes=None, database=None):
     return result
 
 
-def source_row(code, num, url, raw):
+def source_row(code, num, url, raw, summary=None):
     cues = canonical_cues(raw)
     if not cues:
         raise ValueError(f"{code} {num} has no transcript text")
@@ -158,12 +180,93 @@ def source_row(code, num, url, raw):
         "source_url": url,
         "source_hash": source_hash(cues),
         "cues": cues,
+        "summary_md": summary,
     }
+
+
+# Points the lecturer flags as important or examinable. Each must get at least one question that
+# tests the point itself and cites the flagged moment (owner 2026-12-08). The checklist comes from
+# the published summary's "⭐ อาจารย์เน้น" bullets (with their [m:ss] times), plus transcript cues
+# with a strong exam phrase that no summary point already covers. "สำคัญ" and "จำไว้" are left out:
+# lecturers say them every few minutes.
+FOCUS_HEADING = re.compile(r"^\*\*\s*(?:⭐\s*)?อาจารย์เน้น\s*\*\*$")
+STAMP = re.compile(r"\[(\d{1,2}(?::\d{2}){1,2})\]")
+EXAM_CUE = re.compile(r"ออกสอบ|ออกข้อสอบ|มาแน่|ต้องออก|ออกแน่")
+# A covering question cites from 2 minutes before to 5 minutes after a flagged time: lecturers often
+# announce a point ("this page has 6 exam items") and then explain it over the next few minutes.
+FOCUS_BEFORE_MS, FOCUS_AFTER_MS = 120_000, 300_000
+CUE_GAP_MS = 120_000  # a transcript cue this close to a known point is the same point
+
+
+def stamp_ms(stamp):
+    seconds = 0
+    for part in stamp.split(":"):
+        seconds = seconds * 60 + int(part)
+    return seconds * 1000
+
+
+def summary_focus(markdown):
+    points, inside = [], False
+    for line in (markdown or "").splitlines():
+        text = line.strip()
+        if text.startswith("**"):
+            inside = bool(FOCUS_HEADING.match(text))
+        elif inside and text.startswith("- "):
+            point = re.sub(r"\s+", " ", STAMP.sub("", text[2:])).strip()
+            if point:
+                ms = sorted({stamp_ms(s) for s in STAMP.findall(text)})
+                points.append({"source": "summary", "text": point, "ms": ms})
+    return points
+
+
+def focus_points(source):
+    points = summary_focus(source.get("summary_md"))
+    taken = [m for p in points for m in p["ms"]]
+    for cue in source["cues"]:
+        if EXAM_CUE.search(cue["text"]) and all(abs(cue["startMs"] - m) > CUE_GAP_MS for m in taken):
+            points.append({"source": "transcript", "text": cue["text"].strip(), "ms": [cue["startMs"]]})
+            taken.append(cue["startMs"])
+    return [{"id": i, **p} for i, p in enumerate(points, 1)]
+
+
+def near(ms, stamps):
+    return not stamps or any(-FOCUS_BEFORE_MS <= ms - m <= FOCUS_AFTER_MS for m in stamps)
+
+
+def point_id(value):
+    """Models sometimes write a point number as "3"."""
+    if type(value) is int:
+        return value
+    return int(value) if isinstance(value, str) and value.strip().isdigit() else None
+
+
+def covering(point, questions):
+    return [q["slot"] for q in questions if point["id"] in q.get("focus", []) and near(q["evidence_ms"], point["ms"])]
+
+
+def focus_status(bank):
+    """covered / skipped (exam logistics only, confirmed by the blind review) / missing, per point."""
+    skipped = {s["id"]: s["reason"] for s in bank.get("focus_skipped", [])}
+    result = []
+    for p in bank.get("focus_points", []):
+        slots = covering(p, bank["questions"])
+        status = "covered" if slots else "skipped" if p["id"] in skipped else "missing"
+        result.append({"id": p["id"], "status": status, "slots": slots, "reason": skipped.get(p["id"])})
+    return result
+
+
+def focus_line(bank):
+    status = focus_status(bank)
+    count = {k: sum(s["status"] == k for s in status) for k in ("covered", "skipped", "missing")}
+    missing = [s["id"] for s in status if s["status"] == "missing"]
+    return (f"{len(status)} flagged points: {count['covered']} covered, {count['skipped']} skipped as exam logistics, "
+            f"{count['missing']} missing" + (f" {missing}" if missing else ""))
 
 
 def name(row):
     code = encode_component(row["course_code"], safe="")
-    return f"{code}_L{row['session_no']:02d}"
+    suffix = "_R" if row.get("campus") == "regional" else ""
+    return f"{code}_L{row['session_no']:02d}{suffix}"
 
 
 def write_json(path, obj):
@@ -342,6 +445,8 @@ def make_question(candidate, source, slot):
     random.Random(source["source_hash"] + stem).shuffle(options)
     options.insert(position, correct)
     exhibit = candidate.get("stimulus")
+    focus = candidate.get("focus") or []
+    focus = sorted({point_id(f) for f in focus} - {None}) if isinstance(focus, list) else []
     return {
         **({"stimulus": clean_stimulus(exhibit, exhibit.get("kind"))} if isinstance(exhibit, dict) else {}),
         "slot": slot,
@@ -352,10 +457,11 @@ def make_question(candidate, source, slot):
         "explanation": explanation,
         "evidence_ms": cue_ms,
         "evidence_quote": quote,
+        "focus": focus,
     }
 
 
-def call_model(user, count, system=None):
+def call_model(user, count, system=None, extra=None):
     params = {
         "model": MODEL,
         "messages": [
@@ -404,6 +510,8 @@ def call_model(user, count, system=None):
     parsed = json.loads("".join(parts))
     if not isinstance(parsed.get("questions"), list):
         raise ValueError("model response has no questions")
+    if extra is not None:
+        extra["skipped_focus"] = parsed.get("skipped_focus")
     return parsed["questions"], {
         "model": model,
         "response_id": response_id,
@@ -421,8 +529,10 @@ def validate(bank, source):
         or bank["session_no"] != source["session_no"]
     ):
         raise ValueError("bank does not match transcript")
-    if bank.get("prompt_version") != VERSION:
+    if bank.get("prompt_version") not in ACCEPTED_VERSIONS:
         raise ValueError("unexpected generation prompt version")
+    if bank["prompt_version"] == VERSION and not isinstance(bank.get("focus_points"), list):
+        raise ValueError("bank has no checklist of flagged points")
     if (
         bank.get("model") != MODEL
         or not bank.get("calls")
@@ -457,6 +567,14 @@ def validate(bank, source):
             raise ValueError(f"unverified citation in slot {i + 1}")
         if any(similar(q["stem"], other["stem"]) for other in questions[:i]):
             raise ValueError(f"repeated question in slot {i + 1}")
+    ids = {p["id"] for p in bank.get("focus_points", [])}
+    if any(not set(q.get("focus", [])) <= ids for q in questions):
+        raise ValueError("question tagged with an unknown flagged point")
+    if any(s.get("id") not in ids or len(str(s.get("reason", "")).strip()) < 5 for s in bank.get("focus_skipped", [])):
+        raise ValueError("invalid skipped flagged point")
+    missing = [s["id"] for s in focus_status(bank) if s["status"] == "missing"]
+    if missing:
+        raise ValueError(f"flagged points without a question: {missing}")
 
 
 def length_giveaway(question):
@@ -557,12 +675,15 @@ The explanation must describe the principle, without using answer numbers or let
     return f"balanced choices for {len(items) - len(unresolved)} items; unresolved {sorted(unresolved)}"
 
 
-def generate(source, out, repairs):
+def generate(source, out, repairs, focus_repairs=None):
+    """focus_repairs: {point id: blind-review reason} for flagged points the review found uncovered."""
     out.mkdir(parents=True, exist_ok=True)
+    focus_repairs = focus_repairs or {}
     label = name(source)
     path = out / (label + ".json")
-    bank = {k: v for k, v in source.items() if k != "cues"}
-    bank.update(model=MODEL, prompt_version=VERSION, calls=[])
+    bank = {k: v for k, v in source.items() if k not in ("cues", "summary_md")}
+    points = focus_points(source)
+    bank.update(model=MODEL, prompt_version=VERSION, calls=[], focus_points=points, focus_skipped=[])
     current = {}
     if path.exists():
         prior = json.loads(path.read_text())
@@ -570,30 +691,71 @@ def generate(source, out, repairs):
             prior["source_hash"] == source["source_hash"]
             and prior.get("model") == MODEL
             and prior.get("prompt_version") == VERSION
+            and prior.get("focus_points") == points
         ):
             validate(prior, source)
-            if not repairs:
+            if not repairs and not focus_repairs:
                 return "already checked"
             bank["calls"] = list(prior["calls"])
+            # A skip or a tag the blind review rejected is withdrawn, so the point is planned again.
+            bank["focus_skipped"] = [s for s in prior.get("focus_skipped", []) if s["id"] not in focus_repairs]
             current = {
-                q["slot"]: q for q in prior["questions"] if q["slot"] not in repairs
+                q["slot"]: {**q, "focus": [f for f in q.get("focus", []) if f not in focus_repairs]}
+                for q in prior["questions"]
+                if q["slot"] not in repairs
             }
     todo = [s for s in range(1, SIZE + 1) if s not in current]
     cues = source["cues"]
+    starts = [cue["startMs"] for cue in cues]
+    at = {p["id"]: max(0, bisect.bisect_right(starts, (p["ms"] or [0])[0]) - 1) for p in points}
     transcript = "\n".join(f"[{i}] {cue['text'].strip()}" for i, cue in enumerate(cues))
+    checklist = (
+        "ประเด็นที่อาจารย์เน้น (ทุกประเด็นต้องมีอย่างน้อยหนึ่งข้อ ใส่หมายเลขใน focus):\n"
+        + "\n".join(f"#{p['id']} (ช่วงเสียง [{at[p['id']]}]) {p['text']}" for p in points)
+        + "\n"
+    ) if points else ""
     guidance = dict(repairs)
+    targets = {}  # slot -> flagged point that slot is rebuilt to cover
+
+    def open_points():
+        skipped = {s["id"] for s in bank["focus_skipped"]}
+        return [p for p in points if p["id"] not in skipped and not covering(p, current.values())]
+
     for attempt in range(12):
+        if not todo:
+            # Every slot is filled but a flagged point is still uncovered: rebuild a slot that
+            # covers no point (latest slots first), aimed at that point.
+            free = [s for s in sorted(current, reverse=True) if not any(
+                covering(p, [current[s]]) for p in points)]
+            for p in open_points():
+                if not free:
+                    raise RuntimeError(f"{label}: no free slot for flagged point {p['id']}")
+                s = free.pop(0)
+                del current[s]
+                todo.append(s)
+                targets[s] = p
+                guidance[s] = " ".join(filter(None, (
+                    f"ให้ข้อนี้วัดความเข้าใจประเด็นที่อาจารย์เน้น #{p['id']}: {p['text']} "
+                    f"อ้าง cue ใกล้ช่วงเสียง [{at[p['id']]}] และใส่ focus [{p['id']}] "
+                    "ถ้าประเด็นนี้เป็นเพียงรูปแบบข้อสอบหรือคำแนะนำการสอบ ให้ใส่ใน skipped_focus แทน",
+                    focus_repairs.get(p["id"]),
+                )))
+            todo.sort()
         request = (
             f"วิชา {source['course_code']} คาบ {source['session_no']}. สร้าง {len(todo)} ข้อ. "
             "ให้คำตอบตามโครง JSON ที่กำหนดตามลำดับ เลือกหลักสำคัญตลอดคาบ กระจายจุดอ้างอิง "
             "โจทย์มีสถานการณ์การใช้จริงที่หลากหลาย กระชับ\n"
         )
+        request += checklist
         if current:
             request += (
                 "ข้อที่มีแล้ว ห้ามสร้างซ้ำหรือถามด้วยทักษะ/สถานการณ์เดียวกัน:\n"
-                + "\n".join(q["stem"] for q in current.values())
+                + "\n".join(q["stem"] + (f" (focus {q['focus']})" if q.get("focus") else "") for q in current.values())
                 + "\n"
             )
+            covered = sorted({p["id"] for p in points} - {p["id"] for p in open_points()})
+            if covered:
+                request += f"ประเด็นที่มีข้อครอบคลุมหรือข้ามแล้ว: {covered}\n"
         if guidance:
             request += (
                 "แก้ตามข้อสังเกตของผู้ตรวจ เรียงตามนี้ (ให้เปลี่ยนโจทย์เสียใหม่ถ้าจำเป็น):\n"
@@ -624,6 +786,10 @@ def generate(source, out, repairs):
                 ),
             )
             begin = min(group * width, max(0, len(cues) - width))
+            aimed = [at[targets[s]["id"]] for s in todo if s in targets]
+            if aimed:
+                # A rebuilt slot needs the flagged moment in view.
+                begin = max(0, min(aimed[0] - width // 2, len(cues) - width))
             excerpt = "\n".join(
                 f"[{i}] {cues[i]['text'].strip()}"
                 for i in range(begin, min(len(cues), begin + width))
@@ -633,8 +799,19 @@ def generate(source, out, repairs):
             )
         request += "คำบรรยายพร้อมหมายเลขอ้างอิง:\n" + excerpt
         try:
-            candidates, meta = call_model(request, len(todo))
+            extra = {}
+            candidates, meta = call_model(request, len(todo), extra=extra)
             bank["calls"].append(meta)
+            open_ids = {p["id"] for p in open_points()}
+            for skip in extra.get("skipped_focus") or []:
+                pid = point_id(skip.get("id")) if isinstance(skip, dict) else None
+                if (
+                    pid in open_ids
+                    and pid not in focus_repairs  # the review said it has content to test
+                    and len(str(skip.get("reason", "")).strip()) >= 5
+                ):
+                    bank["focus_skipped"].append({"id": pid, "reason": str(skip["reason"]).strip()})
+                    open_ids.discard(pid)
             for s, item in zip(todo, candidates):
                 try:
                     q = make_question(item, source, s)
@@ -642,21 +819,26 @@ def generate(source, out, repairs):
                         similar(q["stem"], other["stem"]) for other in current.values()
                     ):
                         raise ValueError("near duplicate of another stem")
+                    q["focus"] = [f for f in q["focus"] if f in at]
                     current[s] = q
+                    targets.pop(s, None)
                 except (AttributeError, ValueError, TypeError) as error:
                     guidance[s] = " ".join(filter(None, (repairs.get(s), str(error))))
             todo = [s for s in todo if s not in current]
-            if not todo:
+            if not todo and not open_points():
+                bank["focus_skipped"].sort(key=lambda s: s["id"])
                 bank["questions"] = [current[s] for s in range(1, SIZE + 1)]
                 validate(bank, source)
                 write_json(path, bank)
-                return "wrote 25"
+                return "wrote 25; " + focus_line(bank)
             print(
                 label,
                 "repairing",
                 len(todo),
                 "items:",
                 ", ".join(sorted({str(guidance.get(s, "missing"))[:80] for s in todo})),
+                "| open flagged points:",
+                [p["id"] for p in open_points()],
                 flush=True,
             )
         except (ValueError, OSError, RuntimeError) as error:
@@ -671,7 +853,7 @@ def generate(source, out, repairs):
                 flush=True,
             )
             time.sleep(min(20, 2**attempt))
-    raise RuntimeError(f"{label}: remaining slots {todo}")
+    raise RuntimeError(f"{label}: remaining slots {todo}; open flagged points {[p['id'] for p in open_points()]}")
 
 
 def assert_answer_balance(questions, label):
@@ -693,7 +875,7 @@ def checked_banks(folder, sources):
         validate(bank, source)
         # Students can draw questions across lectures in a course. Changing only
         # the numbers in a calculation does not make it a new problem.
-        scope = source["course_code"]
+        scope = (source["course_code"], source.get("campus", "central"))
         course_stems = seen.setdefault(scope, [])
         for q in bank["questions"]:
             stem = normalize(re.sub(r"\d+(?:[.,]\d+)*", "0", q["stem"]))
@@ -718,7 +900,8 @@ def checked_banks(folder, sources):
         ready.append((source, bank))
     pools = {}
     for source, bank in ready:
-        pools.setdefault(source["course_code"], []).extend(bank["questions"])
+        key = source["course_code"] + ("@regional" if source.get("campus") == "regional" else "")
+        pools.setdefault(key, []).extend(bank["questions"])
     for course, questions in pools.items():
         assert_answer_balance(questions, course)
     return ready
@@ -848,27 +1031,28 @@ def import_banks(database, folder, sources, dry_run, revise_from=None):
     return new_count, matches
 
 
-def process_source(action, source, output, repairs):
+def process_source(action, source, output, repairs, focus_repairs=None):
     refuse_private(source)  # before any file, lock or model call
     with bank_lock(output, name(source)):
         if action == "polish":
             return polish(source, output)
-        return generate(source, output, repairs)
+        return generate(source, output, repairs, focus_repairs)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["generate", "polish", "check", "import"])
+    p.add_argument("action", choices=["generate", "polish", "check", "import", "cues"])
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("--notes-folder", type=Path)
     source.add_argument("--database", type=Path)
-    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--output", type=Path)
     p.add_argument("--workers", type=int, default=6)
-    p.add_argument("--only", action="append", help="Name, e.g. MGT3204_L01")
+    p.add_argument("--only", action="append", help="Name, e.g. MGT3204_L01 or ACC1102_L04_R")
     p.add_argument(
         "--repairs",
         type=Path,
-        help='JSON object {bank_name: {"1":"review reason", ...}}; rebuild only listed slots',
+        help='JSON object {bank_name: {"1":"review reason", "f3":"review reason", ...}}; rebuild only '
+        'listed slots; "f<N>" asks for a question on flagged point N the review found uncovered',
     )
     p.add_argument(
         "--dry-run", action="store_true", help="Validate import without writing"
@@ -876,6 +1060,8 @@ def main():
     p.add_argument("--revise-from", type=Path, metavar="ORIGINAL_BANKS",
                    help="Update reviewed items at their existing lecture/slot and preserve attempts; compare the original banks before writing")
     args = p.parse_args()
+    if args.action != "cues" and not args.output:
+        p.error("--output is required")
     if args.revise_from and args.action != "import":
         p.error("--revise-from applies only to import")
     if args.dry_run and args.action != "import":
@@ -886,15 +1072,20 @@ def main():
     if args.only:
         wanted = set(args.only)
         sources = [s for s in sources if name(s) in wanted]
-        if {name(s) for s in sources} != wanted:
+        if args.action != "cues" and {name(s) for s in sources} != wanted:
             p.error("unknown source in --only")
+    if args.action == "cues":
+        for s in sources:
+            refuse_private(s)
+        print(compact({"sessions": [{"name": name(s), "url": s["source_url"], "cues": s["cues"]} for s in sources]}))
+        return
     if args.action in ("generate", "polish"):
         repairs = json.loads(args.repairs.read_text()) if args.repairs else {}
         if args.repairs:
             if not isinstance(repairs, dict) or any(
                 not isinstance(slots, dict)
                 or any(
-                    str(k) not in {str(n) for n in range(1, SIZE + 1)}
+                    (str(k) not in {str(n) for n in range(1, SIZE + 1)} and not re.fullmatch(r"f[1-9]\d*", str(k)))
                     or not isinstance(v, str)
                     for k, v in slots.items()
                 )
@@ -914,7 +1105,8 @@ def main():
                     args.action,
                     s,
                     args.output,
-                    {int(k): v for k, v in repairs.get(name(s), {}).items()},
+                    {int(k): v for k, v in repairs.get(name(s), {}).items() if not str(k).startswith("f")},
+                    {int(k[1:]): v for k, v in repairs.get(name(s), {}).items() if str(k).startswith("f")},
                 ): name(s)
                 for s in sources
             }
@@ -927,7 +1119,9 @@ def main():
         if failures:
             raise SystemExit(f"Failed: {', '.join(failures)}")
     elif args.action == "check":
-        checked_banks(args.output, sources)
+        for source, bank in checked_banks(args.output, sources):
+            if "focus_points" in bank:
+                print(name(source), focus_line(bank))
         print(f"Verified {len(sources)} banks, {len(sources) * SIZE} questions")
     else:
         if not args.database:

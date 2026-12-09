@@ -57,7 +57,7 @@ function visibleBanks(db: DB, user: string, code?: string): Bank[] {
     LEFT JOIN shared_lecture_transcripts st ON st.id=cl.shared_transcript_id AND ?=1
     LEFT JOIN lecture_transcripts pt ON st.id IS NULL AND pt.user_id=? AND pt.course_code=cl.course_code AND pt.session_no=cl.session_no
     JOIN lecture_quiz_banks b ON b.shared_transcript_id=st.id OR b.private_transcript_id=pt.id
-    WHERE cl.source='ru-vod-subtitle' AND (SELECT COUNT(*) FROM lecture_quiz_questions q WHERE q.bank_id=b.id)=?
+    WHERE cl.source IN ('ru-vod-subtitle','ru-ondemand','ru-ondemand-regional') AND (SELECT COUNT(*) FROM lecture_quiz_questions q WHERE q.bank_id=b.id)=?
     ${code ? "AND cl.course_code=?" : ""} ${filter.sql}
     ORDER BY cl.course_code,cl.session_no`
     )

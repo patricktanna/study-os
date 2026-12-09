@@ -494,4 +494,37 @@ describe("lecture and course transcript quizzes", () => {
     expect((await request("/attempts/" + privateQuiz.id, undefined, outsider)).status).toBe(404);
     expect(db.prepare("SELECT 1 FROM lecture_quiz_attempts WHERE id=?").get(privateQuiz.id)).toBeUndefined();
   });
+
+  it("serves On-Demand central and regional banks with campus scoping", async () => {
+    const code = "RAM1102";
+    const addOnDemand = (sessionNo: number, source: "ru-ondemand" | "ru-ondemand-regional", prefix: string) => {
+      const url = `https://ondemand.ru.ac.th/lessons/${code}-${source}-${sessionNo}`;
+      const id = Number(
+        db.prepare("INSERT INTO course_lectures(course_code,session_no,url,source) VALUES(?,?,?,?)")
+          .run(code, sessionNo, url, source).lastInsertRowid
+      );
+      db.prepare("INSERT INTO shared_lecture_transcripts VALUES(?,?,?,?,?,1,5000,'today')")
+        .run(id, code, sessionNo, url, '[{"startMs":0,"endMs":5000,"text":"Evidence"}]');
+      db.prepare("UPDATE course_lectures SET shared_transcript_id=? WHERE id=?").run(id, id);
+      return bank(id, null, prefix);
+    };
+    addOnDemand(1, "ru-ondemand", "CENTRAL-OD");
+    addOnDemand(1, "ru-ondemand-regional", "REGIONAL-OD");
+    try {
+      // Central student sees central On-Demand only, not regional.
+      const centralCatalog = (await list()).find((c) => c.code === code);
+      expect(centralCatalog?.lectures.map((l) => l.no)).toEqual([1]);
+      const centralQuiz = await start(1, 1, null, code);
+      expect(centralQuiz.questions.every((q) => q.stem.startsWith("CENTRAL-OD"))).toBe(true);
+
+      // Regional student sees regional On-Demand only, not central.
+      db.prepare("UPDATE programs SET campus='regional' WHERE id='bus-mkt'").run();
+      const regionalCatalog = (await list(other)).find((c) => c.code === code);
+      expect(regionalCatalog?.lectures.map((l) => l.no)).toEqual([1]);
+      const regionalQuiz = await start(1, 1, null, code, other);
+      expect(regionalQuiz.questions.every((q) => q.stem.startsWith("REGIONAL-OD"))).toBe(true);
+    } finally {
+      db.prepare("UPDATE programs SET campus='central' WHERE id='bus-mkt'").run();
+    }
+  });
 });
