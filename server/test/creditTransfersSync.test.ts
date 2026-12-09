@@ -142,10 +142,10 @@ describe("credit transfers stay counted in planner, prerequisites and passed his
     const resolved = resolveRequirements(input.programme, input.track, input.selections, input.minors, courses);
     const policy = createStagePolicy(input, resolved, courses);
     const stageWithoutExemption = stageContext(policy, new Set(), resolved, courses, "2/69", new Set(input.regionalCodes));
-    expect(stageWithoutExemption.remainingEarlier.get("MGT2201")).toContain("RAM1101");
+    expect(stageWithoutExemption.remainingEarlier.get("MGT2201")).toContain("RAM1111");
 
     const stageWithGeExemption = stageContext(policy, new Set(), resolved, courses, "2/69", new Set(input.regionalCodes), { GE: 30 });
-    expect(stageWithGeExemption.remainingEarlier.get("MGT2201")).not.toContain("RAM1101");
+    expect(stageWithGeExemption.remainingEarlier.get("MGT2201")).not.toContain("RAM1111");
     expect(stageWithGeExemption.remainingEarlier.get("MGT2201")).toContain("DBC2101");
   });
 

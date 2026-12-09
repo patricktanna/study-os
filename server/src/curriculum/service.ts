@@ -536,5 +536,8 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
 }
 
 function explicitRegionalCodes(r: import('./types.js').Requirement): string[] {
+  // RU 2565+ GE subgroups include central-only RAM options for transfer recognition;
+  // never widen regional campus offerings (e.g. FREE pools) beyond regional_term_offerings.
+  if (r.category === 'GE') return [];
   return [...(r.codes??[]), ...(r.children??[]).flatMap(explicitRegionalCodes), ...(r.options??[]).flatMap(o=>o.requirements.flatMap(explicitRegionalCodes))];
 }

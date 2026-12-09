@@ -94,18 +94,225 @@
               "name_en": "General education",
               "category": "GE",
               "credits": 30,
-              "kind": "required",
-              "codes": [
-                "RAM1103",
-                "RAM1111",
-                "RAM1112",
-                "RAM1132",
-                "RAM1141",
-                "RAM1203",
-                "RAM1213",
-                "RAM1301",
-                "RAM1303",
-                "RAM1312"
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-language",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-digital",
+                  "name_th": "ทักษะดิจิทัล",
+                  "name_en": "Digital skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "การปรับตัว",
+                  "name_en": "Adaptation",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-citizen",
+                  "name_th": "พลเมืองและจิตอาสา",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Art and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      56
+                    ]
+                  }
+                }
               ],
               "source": {
                 "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
@@ -604,18 +811,225 @@
               "name_en": "General education",
               "category": "GE",
               "credits": 30,
-              "kind": "required",
-              "codes": [
-                "RAM1101",
-                "RAM1111",
-                "RAM1112",
-                "RAM1132",
-                "RAM1142",
-                "RAM1204",
-                "RAM1213",
-                "RAM1301",
-                "RAM1302",
-                "RAM1311"
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-language",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-digital",
+                  "name_th": "ทักษะดิจิทัล",
+                  "name_en": "Digital skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "การปรับตัว",
+                  "name_en": "Adaptation",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-citizen",
+                  "name_th": "พลเมืองและจิตอาสา",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Art and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      66
+                    ]
+                  }
+                }
               ],
               "source": {
                 "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
@@ -1039,18 +1453,225 @@
               "name_en": "General education",
               "category": "GE",
               "credits": 30,
-              "kind": "required",
-              "codes": [
-                "RAM1103",
-                "RAM1111",
-                "RAM1112",
-                "RAM1131",
-                "RAM1141",
-                "RAM1201",
-                "RAM1211",
-                "RAM1301",
-                "RAM1302",
-                "RAM1311"
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-language",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-digital",
+                  "name_th": "ทักษะดิจิทัล",
+                  "name_en": "Digital skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "การปรับตัว",
+                  "name_en": "Adaptation",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-citizen",
+                  "name_th": "พลเมืองและจิตอาสา",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Art and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      74
+                    ]
+                  }
+                }
               ],
               "source": {
                 "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
@@ -1456,18 +2077,225 @@
               "name_en": "General education",
               "category": "GE",
               "credits": 30,
-              "kind": "required",
-              "codes": [
-                "RAM1103",
-                "RAM1111",
-                "RAM1112",
-                "RAM1132",
-                "RAM1141",
-                "RAM1203",
-                "RAM1212",
-                "RAM1301",
-                "RAM1302",
-                "RAM1312"
+              "kind": "all",
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย",
+                  "name_en": "Thai",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-english",
+                  "name_th": "ภาษาอังกฤษ",
+                  "name_en": "English",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-language",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                  "name_en": "Foreign language and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-digital",
+                  "name_th": "ทักษะดิจิทัล",
+                  "name_en": "Digital skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adaptation",
+                  "name_th": "การปรับตัว",
+                  "name_en": "Adaptation",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thinking",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrepreneur",
+                  "name_th": "ผู้ประกอบการ",
+                  "name_en": "Entrepreneurship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-morality",
+                  "name_th": "คุณธรรมคู่ความรู้",
+                  "name_en": "Morality and Knowledge",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-citizen",
+                  "name_th": "พลเมืองและจิตอาสา",
+                  "name_en": "Citizenship",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "ศิลปะและวัฒนธรรม",
+                  "name_en": "Art and culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "pool",
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "minCourses": 1,
+                  "maxCourses": 1,
+                  "source": {
+                    "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
+                    "pages": [
+                      82
+                    ]
+                  }
+                }
               ],
               "source": {
                 "url": "https://drive.google.com/file/d/1kP8QkGAyc_zSlfKJwSKF-HwsjpGt23b9/view?usp=sharing",
@@ -1819,18 +2647,255 @@
                   "name_en": "General education",
                   "category": "GE",
                   "credits": 30,
-                  "kind": "required",
-                  "codes": [
-                    "RAM1103",
-                    "RAM1111",
-                    "RAM1112",
-                    "RAM1132",
-                    "RAM1141",
-                    "RAM1203",
-                    "RAM1212",
-                    "RAM1301",
-                    "RAM1302",
-                    "RAM1312"
+                  "kind": "all",
+                  "children": [
+                    {
+                      "id": "ge-thai",
+                      "name_th": "ภาษาไทย",
+                      "name_en": "Thai",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1101",
+                        "RAM1102",
+                        "RAM1103"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-english",
+                      "name_th": "ภาษาอังกฤษ",
+                      "name_en": "English",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "required",
+                      "codes": [
+                        "RAM1111"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-language",
+                      "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                      "name_en": "Foreign language and culture",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1112",
+                        "RAM1113",
+                        "RAM1114",
+                        "RAM1115",
+                        "RAM1116",
+                        "RAM1117",
+                        "RAM1118",
+                        "RAM1119",
+                        "RAM1121",
+                        "RAM1122",
+                        "RAM1123",
+                        "RAM1124",
+                        "RAM1125",
+                        "RAM1126",
+                        "RAM1127",
+                        "RAM1128"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-digital",
+                      "name_th": "ทักษะดิจิทัล",
+                      "name_en": "Digital skills",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1131",
+                        "RAM1132"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-adaptation",
+                      "name_th": "การปรับตัว",
+                      "name_en": "Adaptation",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1141",
+                        "RAM1142"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-thinking",
+                      "name_th": "ทักษะการคิด",
+                      "name_en": "Thinking",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1201",
+                        "RAM1202",
+                        "RAM1203",
+                        "RAM1204"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-entrepreneur",
+                      "name_th": "ผู้ประกอบการ",
+                      "name_en": "Entrepreneurship",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1211",
+                        "RAM1212",
+                        "RAM1213",
+                        "RAM1214"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-morality",
+                      "name_th": "คุณธรรมคู่ความรู้",
+                      "name_en": "Morality and Knowledge",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "required",
+                      "codes": [
+                        "RAM1301"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-citizen",
+                      "name_th": "พลเมืองและจิตอาสา",
+                      "name_en": "Citizenship",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1302",
+                        "RAM1303"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    },
+                    {
+                      "id": "ge-culture",
+                      "name_th": "ศิลปะและวัฒนธรรม",
+                      "name_en": "Art and culture",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1311",
+                        "RAM1312"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 dc07fcc8ef68964321523082ad18f7a41fbacbc2add06f4de07be770b3c5e06c."
+                      }
+                    }
                   ],
                   "source": {
                     "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/regional_2565_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
@@ -2242,18 +3307,255 @@
                   "name_en": "General education",
                   "category": "GE",
                   "credits": 30,
-                  "kind": "required",
-                  "codes": [
-                    "RAM1103",
-                    "RAM1111",
-                    "RAM1112",
-                    "RAM1132",
-                    "RAM1141",
-                    "RAM1203",
-                    "RAM1212",
-                    "RAM1301",
-                    "RAM1302",
-                    "RAM1312"
+                  "kind": "all",
+                  "children": [
+                    {
+                      "id": "ge-thai",
+                      "name_th": "ภาษาไทย",
+                      "name_en": "Thai",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1101",
+                        "RAM1102",
+                        "RAM1103"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-english",
+                      "name_th": "ภาษาอังกฤษ",
+                      "name_en": "English",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "required",
+                      "codes": [
+                        "RAM1111"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-language",
+                      "name_th": "ภาษาและวัฒนธรรมต่างประเทศ",
+                      "name_en": "Foreign language and culture",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1112",
+                        "RAM1113",
+                        "RAM1114",
+                        "RAM1115",
+                        "RAM1116",
+                        "RAM1117",
+                        "RAM1118",
+                        "RAM1119",
+                        "RAM1121",
+                        "RAM1122",
+                        "RAM1123",
+                        "RAM1124",
+                        "RAM1125",
+                        "RAM1126",
+                        "RAM1127",
+                        "RAM1128"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-digital",
+                      "name_th": "ทักษะดิจิทัล",
+                      "name_en": "Digital skills",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1131",
+                        "RAM1132"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-adaptation",
+                      "name_th": "การปรับตัว",
+                      "name_en": "Adaptation",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1141",
+                        "RAM1142"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-thinking",
+                      "name_th": "ทักษะการคิด",
+                      "name_en": "Thinking",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1201",
+                        "RAM1202",
+                        "RAM1203",
+                        "RAM1204"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-entrepreneur",
+                      "name_th": "ผู้ประกอบการ",
+                      "name_en": "Entrepreneurship",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1211",
+                        "RAM1212",
+                        "RAM1213",
+                        "RAM1214"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-morality",
+                      "name_th": "คุณธรรมคู่ความรู้",
+                      "name_en": "Morality and Knowledge",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "required",
+                      "codes": [
+                        "RAM1301"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-citizen",
+                      "name_th": "พลเมืองและจิตอาสา",
+                      "name_en": "Citizenship",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1302",
+                        "RAM1303"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    },
+                    {
+                      "id": "ge-culture",
+                      "name_th": "ศิลปะและวัฒนธรรม",
+                      "name_en": "Art and culture",
+                      "category": "GE",
+                      "credits": 3,
+                      "kind": "pool",
+                      "codes": [
+                        "RAM1311",
+                        "RAM1312"
+                      ],
+                      "minCourses": 1,
+                      "maxCourses": 1,
+                      "source": {
+                        "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",
+                        "pages": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "note": "Official admission handbook; PDF pages. SHA-256 6dd7904a7c9376602b54640358d94556a82a558389d2626ea7af8d5d46570d87."
+                      }
+                    }
                   ],
                   "source": {
                     "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2566/regional_2566_%E0%B8%84%E0%B8%93%E0%B8%B0%E0%B8%AA%E0%B8%AD%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A7%E0%B8%A5%E0%B8%8A%E0%B8%99.pdf",

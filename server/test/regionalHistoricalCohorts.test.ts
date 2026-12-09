@@ -6,7 +6,7 @@ import { seedDatabase } from '../src/seed.js';
 import { findOrCreateUser } from '../src/auth.js';
 import { setSetting } from '../src/api.js';
 import { courseHistory, saveCourseHistory } from '../src/courseHistory.js';
-import { curriculumInput, curriculumState, curriculumSupport, programmeDefinition } from '../src/curriculum/service.js';
+import { curriculumInput, curriculumState, curriculumSupport, curriculumView, programmeDefinition } from '../src/curriculum/service.js';
 import { buildCurriculumTrail } from '../src/curriculum/engine.js';
 import { allowedCodes, allocate, type Resolved } from '../src/curriculum/requirements.js';
 import type { Requirement } from '../src/curriculum/types.js';
@@ -153,5 +153,55 @@ describe('verified historical regional and Political Science requirements', () =
       expect(edited.entries).toEqual([{code:'LAW1101',term_id:'2/68'}]);
       expect(edited.summary).toMatchObject({count:1,credits:2});
     }
+  });
+
+  it('counts RU 2565+ GE subgroup equivalents across regional transfers (reg-law -> reg-pa) without spilling into FREE', () => {
+    const regLawGe = ['RAM1103', 'RAM1111', 'RAM1112', 'RAM1132', 'RAM1141', 'RAM1203', 'RAM1213', 'RAM1301', 'RAM1303', 'RAM1312'];
+    const fullTransfer = student('reg-pa', 2568);
+    const fullHist = courseHistory(db, fullTransfer);
+    saveCourseHistory(db, fullTransfer, { entries: regLawGe.map(code => ({ code, term_id: '1/68' })), revision: fullHist.revision });
+    const fullView = curriculumView(db, fullTransfer)!;
+    const fullGeGroups = fullView.groups.filter(g => g.category === 'GE');
+    expect(fullGeGroups).toHaveLength(10);
+    expect(fullGeGroups.every(g => g.complete && g.earned === 3)).toBe(true);
+    expect(fullView.groups.find(g => g.category === 'FREE')!.earned).toBe(0);
+    expect(fullView.unallocatedPassed).toEqual([]);
+
+    const partialLawGe = ['RAM1132', 'RAM1203', 'RAM1213', 'RAM1303', 'RAM1312'];
+    const partialTransfer = student('reg-pa', 2568);
+    const partialHist = courseHistory(db, partialTransfer);
+    saveCourseHistory(db, partialTransfer, { entries: partialLawGe.map(code => ({ code, term_id: '1/68' })), revision: partialHist.revision });
+    const partialView = curriculumView(db, partialTransfer)!;
+    expect(partialView.groups.filter(g => g.category === 'GE').reduce((n, g) => n + g.earned, 0)).toBe(15);
+    expect(partialView.groups.find(g => g.category === 'FREE')!.earned).toBe(0);
+    const trail = buildCurriculumTrail(curriculumInput(db, partialTransfer)!);
+    const plannedCodes = trail.terms.flatMap(t => t.items.flatMap(i => i.code ? [i.code] : []));
+    const plannedGeCodes = trail.terms.flatMap(t => t.items.filter(i => i.category === 'GE' && i.code).map(i => i.code!));
+    expect(trail.unplaced).toEqual([]);
+    expect(plannedGeCodes).toHaveLength(5);
+    for (const expectedGe of ['RAM1103', 'RAM1111', 'RAM1112', 'RAM1141', 'RAM1301']) expect(plannedGeCodes).toContain(expectedGe);
+    for (const alreadyPassed of partialLawGe) expect(plannedCodes).not.toContain(alreadyPassed);
+    for (const regPaAlt of ['RAM1131', 'RAM1201', 'RAM1211', 'RAM1302', 'RAM1311']) expect(plannedGeCodes).not.toContain(regPaAlt);
+  });
+
+  it.each([
+    ['reg-law', ['RAM1103', 'RAM1111', 'RAM1112', 'RAM1132', 'RAM1141', 'RAM1203', 'RAM1213', 'RAM1301', 'RAM1303', 'RAM1312']],
+    ['reg-mgt', ['RAM1101', 'RAM1111', 'RAM1112', 'RAM1132', 'RAM1142', 'RAM1204', 'RAM1213', 'RAM1301', 'RAM1302', 'RAM1311']],
+    ['reg-pa', ['RAM1103', 'RAM1111', 'RAM1112', 'RAM1131', 'RAM1141', 'RAM1201', 'RAM1211', 'RAM1301', 'RAM1302', 'RAM1311']],
+    ['reg-cdm', ['RAM1103', 'RAM1111', 'RAM1112', 'RAM1132', 'RAM1141', 'RAM1203', 'RAM1212', 'RAM1301', 'RAM1302', 'RAM1312']],
+  ] as const)('%s accepts central-only RAM passes in GE while still recommending its own regional handbook GE courses and keeping FREE regional-only', (programme, handbookGe) => {
+    const clean = student(programme, 2569, 'standard', programme === 'reg-cdm' ? { minor: 'reg-minor-law' } : {});
+    const cleanInput = curriculumInput(db, clean)!;
+    const cleanPlanned = buildCurriculumTrail(cleanInput).terms.flatMap(t => t.items.flatMap(i => i.code ? [i.code] : []));
+    for (const code of handbookGe) expect(cleanPlanned).toContain(code);
+    expect(cleanInput.regionalCodes).not.toContain('RAM1114');
+
+    const centralTransfer = student(programme, 2569, 'standard', programme === 'reg-cdm' ? { minor: 'reg-minor-law' } : {});
+    const hist = courseHistory(db, centralTransfer);
+    saveCourseHistory(db, centralTransfer, { entries: ['RAM1102', 'RAM1114', 'RAM1202', 'RAM1214'].map(code => ({ code, term_id: '1/68' })), revision: hist.revision });
+    const view = curriculumView(db, centralTransfer)!;
+    expect(view.groups.filter(g => g.category === 'GE').reduce((n, g) => n + g.earned, 0)).toBe(12);
+    expect(view.groups.find(g => g.category === 'FREE')!.earned).toBe(0);
+    expect(view.groups.find(g => g.category === 'FREE')!.allowed).not.toContain('RAM1114');
   });
 });

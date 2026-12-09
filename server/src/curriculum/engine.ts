@@ -304,7 +304,8 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     groupRankCache.set(id, hit);
     return hit;
   };
-  const rankOf = (code: string, id?: string): number => codeRankMap.get(code) ?? groupRankOf(id);
+  const nonFreeGroupCodes = new Set(expected.groups.filter(g => g.category !== 'FREE').flatMap(g => g.allowed));
+  const rankOf = (code: string, id?: string, isFree = false): number => (!isFree || !nonFreeGroupCodes.has(code) ? codeRankMap.get(code) : undefined) ?? groupRankOf(id);
   const recommendedSummer = new Set(plan.filter(p => p.semester === 'S' && p.code).map(p => p.code!));
   const summerOnly = new Set(resolved.rules.filter(r => (r.plannedTerms ?? r.offeredTerms)?.length === 1 && (r.plannedTerms ?? r.offeredTerms)![0] === 'S').map(r => r.code));
   const summerPlacement = new Set([...summerOnly, ...(input.summers ? recommendedSummer : [])]);
@@ -368,7 +369,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const compareCodesInGroup = (groupId: string, isFree: boolean) => (a: string, b: string) =>
     (Number(dependencyCodes.has(b)) - Number(dependencyCodes.has(a))) ||
     (Number(preference.has(b)) - Number(preference.has(a))) ||
-    (rankOf(a, groupId) - rankOf(b, groupId)) ||
+    (rankOf(a, groupId, isFree) - rankOf(b, groupId, isFree)) ||
     (isFree ? cachedFreeRank(a) - cachedFreeRank(b) : 0) ||
     a.localeCompare(b);
   const sortedAllowedByGroup = new Map<string, string[]>();
@@ -513,7 +514,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         group,
         dep: dependencyCodes.has(code) ? 1 : 0,
         pref: preference.has(code) ? 1 : 0,
-        rank: rankOf(code, group.id),
+        rank: rankOf(code, group.id, isFree),
         isFree,
         fRank: isFree ? cachedFreeRank(code) : 0,
         allowedLen,
@@ -776,7 +777,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       const removable = [...group.codes, ...extras].filter(c => !protectedCourses.has(c) && courses.get(c)!.credits > 0 && terms.some(t => t.items.some(i => i.code === c)))
         .sort((a, b) => courses.get(a)!.credits - courses.get(b)!.credits || a.localeCompare(b));
       const alternatives = group.allowed.filter(c => !done.has(c) && courses.get(c)!.credits > 0 && (!regional || regional.has(c)) && terms.some(t => offeringFits(c, t) && checkEligibility(c, resolved.rules, { passed: done, concurrent: new Set([c]), registered, approvals, courses, resolved, future: true }, t.term).eligible))
-        .sort((a, b) => rankOf(a, group.id) - rankOf(b, group.id) || (group.category === 'FREE' ? cachedFreeRank(a) - cachedFreeRank(b) : 0) || a.localeCompare(b));
+        .sort((a, b) => rankOf(a, group.id, group.category === 'FREE') - rankOf(b, group.id, group.category === 'FREE') || (group.category === 'FREE' ? cachedFreeRank(a) - cachedFreeRank(b) : 0) || a.localeCompare(b));
       const exchange = (removed: string[]): boolean => {
         const removedCredits=creditsOf(removed,courses), minimum=Math.max(0,group.required-effectiveCredits+removedCredits);
         if (minimum===0 && tryReplacement(removed,[],group)) return true;
