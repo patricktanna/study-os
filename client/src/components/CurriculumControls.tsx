@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { getJSON, putJSON } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { Card, InfoTip } from "./ui.tsx";
+import Icon from "./Icon.tsx";
 import { consumeTrackFocus, TRACK_FOCUS_EVENT, requiresProgrammeTrack, validProgrammeTrack, programmeForYear, programmeCohortMatches } from "../trackSelection.ts";
 
 export type Campus = "central" | "regional";
@@ -410,6 +411,7 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits }: {
 
 export function CurriculumProgress({ view }: { view: CurriculumView }) {
   const { lang } = useT();
+  const unallocatedCredits = view.unallocatedPassed.reduce((sum, code) => sum + (view.courseMeta?.[code]?.credits ?? 0), 0);
   return <div className="space-y-3">
     {view.groups.map(group => <div key={group.id}>
       <div className="flex justify-between gap-3 text-sm" style={{ color: "var(--text-secondary)" }}>
@@ -423,10 +425,60 @@ export function CurriculumProgress({ view }: { view: CurriculumView }) {
       </details>}
     </div>)}
     <CurriculumOutline groups={view.groups} courseMeta={view.courseMeta} totalCredits={view.programme.totalCredits} />
-    {view.unallocatedPassed.length > 0 && <details className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-      <summary className="cursor-pointer min-h-11 flex items-center">{lang === "th" ? "วิชาที่ผ่านแล้วและยังไม่ถูกนับในกลุ่มข้างต้น" : "Passed courses not allocated to these requirements"}</summary>
-      <p>{view.unallocatedPassed.join(", ")}</p>
-    </details>}
+    {view.unallocatedPassed.length > 0 && (
+      <details
+        id="curriculum-unallocated-passed"
+        data-unallocated-passed
+        className="group rounded-xl border px-3 py-2 text-xs"
+        style={{
+          borderColor: "color-mix(in srgb, var(--amber-text) 38%, var(--border-light))",
+          backgroundColor: "color-mix(in srgb, var(--amber-text) 5%, var(--bg-base))",
+        }}
+      >
+        <summary
+          className="cursor-pointer list-none [&::-webkit-details-marker]:hidden font-medium flex items-center justify-between gap-2 min-h-9"
+          style={{ color: "var(--amber-text)" }}
+        >
+          <span>{lang === "th" ? "วิชาที่ผ่านแล้วและยังไม่ถูกนับในกลุ่มข้างต้น" : "Passed courses not allocated to these requirements"}</span>
+          <span className="shrink-0 inline-flex items-center gap-1.5">
+            <span
+              className="rounded-full px-2 py-0.5 font-semibold tabular-nums"
+              style={{
+                backgroundColor: "color-mix(in srgb, var(--amber-text) 14%, transparent)",
+                color: "var(--amber-text)",
+              }}
+            >
+              {lang === "th"
+                ? `${view.unallocatedPassed.length} วิชา${unallocatedCredits > 0 ? ` · ${unallocatedCredits} นก.` : ""}`
+                : `${view.unallocatedPassed.length} ${view.unallocatedPassed.length === 1 ? "course" : "courses"}${unallocatedCredits > 0 ? ` · ${unallocatedCredits} cr.` : ""}`}
+            </span>
+            <Icon name="chevronDown" size={14} className="shrink-0 transition-transform group-open:rotate-180" />
+          </span>
+        </summary>
+        <div className="mt-2 pt-2 border-t space-y-2" style={{ borderColor: "var(--border-light)" }}>
+          <p style={{ color: "var(--text-secondary)" }}>
+            {lang === "th"
+              ? "ประวัติและเกรดของวิชาเหล่านี้ยังบันทึกไว้ครบถ้วน แต่ยังไม่ถูกนับเข้ายอดผ่านแล้วของหลักสูตร (เช่น หมวด/กลุ่มวิชาครบเกณฑ์แล้ว ยังไม่ได้เลือกทางเลือกในหลักสูตร หรือวิชาไม่เข้าเกณฑ์วิชาเลือกเสรี)"
+              : "Your passed history and grades are kept in full. These courses aren't counted toward the degree total above yet (for example, that group or category is already full, a curriculum choice isn't selected yet, or the course isn't eligible as a free elective)."}
+          </p>
+          <ul className="space-y-1">
+            {view.unallocatedPassed.map((code) => {
+              const meta = view.courseMeta?.[code];
+              const title = meta ? (lang === "en" && meta.name_en ? meta.name_en : meta.name_th) : "";
+              return (
+                <li key={code} className="flex items-start justify-between gap-2 py-0.5" style={{ color: "var(--text-primary)" }}>
+                  <span className="min-w-0">
+                    <span className="font-semibold">{code}</span>
+                    {title ? ` ${title}` : ""}
+                  </span>
+                  {meta ? <span className="shrink-0" style={{ color: "var(--text-tertiary)" }}>{meta.credits} {lang === "th" ? "นก." : "cr."}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </details>
+    )}
   </div>;
 }
 

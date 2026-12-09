@@ -605,7 +605,13 @@ export default function Trail() {
         progressInfoBody={t("trail.progressInfoBody", { total: trail.credits.total })}
         progressSummaryText={t("trail.progress", { done: Math.max(0, trail.credits.done), now: Math.max(0, trail.credits.thisTerm), left: Math.max(0, trail.credits.left), total: trail.credits.total })}
       >
-        <CreditAllocationNotice allocation={trail.creditAllocation} phase="passed" courses={data.names} />
+        <CreditAllocationNotice
+          allocation={trail.creditAllocation}
+          phase="passed"
+          courses={data.names}
+          unallocatedPassed={data.curriculum?.unallocatedPassed}
+          courseMeta={data.curriculum?.courseMeta}
+        />
         {/* Passed credits in each part of the curriculum */}
         <div className="space-y-2 pt-2 border-t" style={{ borderColor: "var(--border-light)" }}>
           {data.curriculum ? <CurriculumProgress view={data.curriculum} /> : <>

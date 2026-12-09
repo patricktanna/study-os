@@ -4,6 +4,7 @@ import { CourseChip } from './CourseTitle.tsx';
 import { InfoTip } from './ui.tsx';
 
 type NamedCourse = { code: string; name_th: string; name_en: string | null };
+type UnallocatedCourseMeta = Record<string, { name_th: string; name_en: string | null; credits: number }>;
 const warningStyle = { borderColor: 'color-mix(in srgb, var(--amber-text) 45%, transparent)', backgroundColor: 'color-mix(in srgb, var(--amber-text) 7%, var(--bg-surface))', color: 'var(--text-primary)' };
 
 export function ChoiceQuotaWarnings({ groups, selected, courses, contained }: { groups: ChoiceQuotaGroup[]; selected: ReadonlySet<string>; courses: NamedCourse[]; contained?: boolean }) {
@@ -24,9 +25,53 @@ export function ChoiceQuotaWarnings({ groups, selected, courses, contained }: { 
   </div>;
 }
 
-export function CreditAllocationNotice({ allocation, phase, courses }: { allocation?: CreditAllocation; phase: 'passed' | 'current'; courses: NamedCourse[] }) {
+export function CreditAllocationNotice({
+  allocation,
+  phase,
+  courses,
+  unallocatedPassed,
+  courseMeta,
+}: {
+  allocation?: CreditAllocation;
+  phase: 'passed' | 'current';
+  courses: NamedCourse[];
+  unallocatedPassed?: string[];
+  courseMeta?: UnallocatedCourseMeta;
+}) {
   const { t, lang } = useT();
-  if (!allocation || allocation[phase].excess <= 0) return null;
+  if (!allocation || allocation[phase].excess <= 0) {
+    if (phase === 'passed' && unallocatedPassed && unallocatedPassed.length > 0) {
+      const unallocatedCredits = unallocatedPassed.reduce((sum, code) => sum + (courseMeta?.[code]?.credits ?? 0), 0);
+      const summaryKey = unallocatedCredits > 0
+        ? (unallocatedPassed.length === 1 ? 'trail.unallocatedPassedSummaryOne' : 'trail.unallocatedPassedSummary')
+        : (unallocatedPassed.length === 1 ? 'trail.unallocatedPassedSummaryOneNoCredits' : 'trail.unallocatedPassedSummaryNoCredits');
+      return <div data-unallocated-passed-notice className="mt-3 rounded-xl border px-3 py-2.5 text-xs space-y-1" style={warningStyle}>
+        <div className="flex items-start justify-between gap-2">
+          <p className="font-semibold" style={{ color: 'var(--amber-text)' }}>
+            {t(summaryKey, { count: unallocatedPassed.length, credits: unallocatedCredits })}
+          </p>
+          <InfoTip label={t('trail.unallocatedPassedInfoAria')} align="right">
+            {t('trail.unallocatedPassedInfoBody')}
+          </InfoTip>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const target = document.getElementById('curriculum-unallocated-passed') as HTMLDetailsElement | null;
+            if (target) {
+              target.open = true;
+              target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }}
+          className="font-medium underline underline-offset-2"
+          style={{ color: 'var(--accent-text)' }}
+        >
+          {t('trail.unallocatedPassedLink')}
+        </button>
+      </div>;
+    }
+    return null;
+  }
   const credits = allocation[phase];
   const excess = allocation.excess.filter(row => row.phase === phase && row.credits > 0);
   const names = new Map(courses.map(course => [course.code, lang === 'en' && course.name_en ? course.name_en : (course.name_th || course.name_en)]));
