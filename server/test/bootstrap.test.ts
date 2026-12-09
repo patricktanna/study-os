@@ -65,11 +65,12 @@ describe("Phase 24 — first start of a new database", () => {
     expect(rows.filter((r) => /[A-Za-z]{3}/.test(r.name_th) && !r.name_en).map((r) => r.code)).toEqual([]);
     // 087 removes English copied into Thai fields where no verified Thai title exists.
     // 092 subsequently adds verified Thai titles for 4 Psychology courses from official 2562–2569 RU Education handbooks.
+    // 115 subsequently adds verified Thai titles for 3 Sociology/Anthropology 2/2569 offerings from official RU Humanities M.K.2.
     const audit = JSON.parse(readFileSync(new URL('../../docs/research/course-picker-c-fixes-2026-12-06.json', import.meta.url), 'utf8')) as { courses: { code: string; name_th: string }[] };
-    const filledIn092 = new Set(["PSY3203", "PSY4201", "PSY4497", "PSY4499"]);
+    const filledLater = new Set(["PSY3203", "PSY4201", "PSY4497", "PSY4499", "ANT4068", "SOC3066", "SOC3068"]);
     const missingThai = rows.filter(row => !row.name_th.trim());
-    expect(missingThai).toHaveLength(549);
-    expect(missingThai.map(row => row.code).sort()).toEqual(audit.courses.filter(row => !row.name_th && !filledIn092.has(row.code)).map(row => row.code).sort());
+    expect(missingThai).toHaveLength(546);
+    expect(missingThai.map(row => row.code).sort()).toEqual(audit.courses.filter(row => !row.name_th && !filledLater.has(row.code)).map(row => row.code).sort());
     expect(missingThai.every(row => !!row.name_en?.trim())).toBe(true);
     expect(rows.filter(row => !row.name_th.trim() && !row.name_en?.trim()).map(row => row.code)).toEqual([]);
   });
