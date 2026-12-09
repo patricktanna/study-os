@@ -63,4 +63,38 @@ describe('additive current offering catalogue',()=>{
       expect(sciAlloc.unallocated).toEqual(['BIO1001']);
     }finally{db.close();}
   });
+  it('counts AGR1003 toward Political Science FREE electives while excluding it from Science curricula',()=>{
+    const db=openDb(':memory:');
+    seedDatabase(db,{reset:false});
+    try{
+      expect(db.prepare("SELECT catalogue_only FROM courses WHERE code='AGR1003'").get()).toEqual({catalogue_only:0});
+      db.prepare("INSERT INTO users(id,email,created_at,last_login_at) VALUES('pol-u','pol@test',datetime('now'),datetime('now'))").run();
+      db.prepare("INSERT INTO user_profiles(user_id,university_id,program_id,entry_year,entry_term,curriculum_track,onboarded) VALUES('pol-u','ru','political-science','66','1','public-administration',1)").run();
+      const pol=curriculumState(db,'pol-u')!;
+      const polAlloc=allocate(pol.resolved!,new Set(['AGR1003']),pol.courses);
+      expect(polAlloc.groups.find(g=>g.id==='free')?.codes).toEqual(['AGR1003']);
+      expect(polAlloc.groups.find(g=>g.id==='free')?.earned).toBe(3);
+      expect(polAlloc.unallocated).toEqual([]);
+
+      const sciProgrammes=[
+        ['central-science-agriculture','plant','69'],
+        ['central-science-biology','standard','69'],
+        ['central-science-chemistry','standard','66'],
+        ['central-science-computerscience','standard','69'],
+        ['central-science-foodtech','standard','69'],
+        ['central-science-mathematics','A','69'],
+        ['central-science-physics','standard','69'],
+        ['central-science-statistics','statistics','69'],
+      ] as const;
+      for(const [idx,[programId,track,entryYear]] of sciProgrammes.entries()){
+        const uid=`sci-agr-${idx}`;
+        db.prepare("INSERT INTO users(id,email,created_at,last_login_at) VALUES(?,?,datetime('now'),datetime('now'))").run(uid,`${uid}@test`);
+        db.prepare("INSERT INTO user_profiles(user_id,university_id,program_id,entry_year,entry_term,curriculum_track,onboarded) VALUES(?,'ru',?,?, '1', ?, 1)").run(uid,programId,entryYear,track);
+        const sci=curriculumState(db,uid)!;
+        const sciAlloc=allocate(sci.resolved!,new Set(['AGR1003','BIO1001']),sci.courses);
+        expect(sciAlloc.credits,programId).toBe(0);
+        expect(sciAlloc.unallocated,programId).toEqual(['AGR1003','BIO1001']);
+      }
+    }finally{db.close();}
+  });
 });
