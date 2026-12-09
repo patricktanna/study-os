@@ -19,11 +19,19 @@ const link = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('RU On Demand availability messages', () => {
-  it('directs Notes readers to the new video buttons while retaining saved transcript guidance',()=>{
+  it('directs Notes readers to the new video buttons while clarifying no RU student ID is needed for in-app notes',()=>{
     const dictionary=readFileSync(new URL('../../client/src/i18n.tsx',import.meta.url),'utf8');
     const hints=[...dictionary.matchAll(/"lib\.lecturesHint": "([^"]+)"/g)].map(m=>m[1]);
     expect(hints).toHaveLength(2);
     for(const hint of hints){expect(hint).toContain('RU On Demand');expect(hint).not.toContain('e-service');}
+    expect(hints[0]).toContain('โน้ต');
+    expect(hints[0]).toContain('ไม่ต้องใช้รหัสนักศึกษา');
+    expect(hints[1]).toContain('Notes');
+    expect(hints[1]).toContain('without an RU student ID');
+    for (const key of ['onDemand.loginHint', 'onDemand.infoAria', 'onDemand.infoBody', 'lib.lecturesHint']) {
+      const matches = [...dictionary.matchAll(new RegExp(`"${key.replace('.', '\\.')}":\\s*"`, 'g'))];
+      expect(matches).toHaveLength(2);
+    }
   });
   it('never claims videos are absent before verification or after a failed refresh', () => {
     expect(helpers.onDemandNotice(null, true)).toBe('loading');
@@ -103,6 +111,18 @@ describe('RU On Demand availability messages', () => {
     const html = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(OnDemandLinks, { code: 'LAW1102', data: centralData })));
     expect(html).toContain('คลิปส่วนภูมิภาค (ดูเสริมเพิ่มเติมได้)');
     expect(html).toContain('คำอธิบายคลิปเสริมจากอีกวิทยาเขต');
+    expect(html).toContain('ต้องล็อกอินรหัสนักศึกษาบนเว็บรามฯ');
+    expect(html).toContain('คำอธิบายการดูวิดีโอ RU On Demand และการอ่านโน้ต');
     expect(html.indexOf('LAW1002_LAW1102_S1')).toBeLessThan(html.indexOf('LAW1102_LAW1002'));
+  });
+  it('shows the RU student ID login hint and InfoTip in English as well', async () => {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { OnDemandLinks } = await import(new URL('../../client/src/components/OnDemandLinks.tsx', import.meta.url).href);
+    vi.stubGlobal('localStorage', { getItem: () => 'en' });
+    const html = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(OnDemandLinks, { code: 'LAW1101', data: { ...base, code: 'LAW1101' } })));
+    expect(html).toContain('Requires RU student ID login');
+    expect(html).toContain('About RU On Demand videos and in-app notes');
   });
 });

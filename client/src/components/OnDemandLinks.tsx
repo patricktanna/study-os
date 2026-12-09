@@ -45,7 +45,11 @@ export function OnDemandLinks({ code, data, refreshFailed = false }: { code: str
     </ul>
   );
   return <section data-ondemand-course={code} aria-label={`${t("onDemand.title")} ${code}`} className="space-y-1.5 min-w-0">
-    <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>{t("onDemand.title")}</p>
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+      <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>{t("onDemand.title")}</p>
+      <InfoTip label={t("onDemand.infoAria")} align="left">{t("onDemand.infoBody")}</InfoTip>
+      <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>· {t("onDemand.loginHint")}</span>
+    </div>
     {notice && <p className="text-xs" style={{ color: "var(--text-secondary)" }} role={notice === "loading" ? "status" : undefined}>
       {t(`onDemand.${notice}`)}
     </p>}
