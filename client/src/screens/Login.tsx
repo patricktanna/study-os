@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useT, LanguageToggle } from "../i18n.tsx";
 import { getJSON, postJSON } from "../api.ts";
-import { ThemeToggle, useTheme } from "../components/ui.tsx";
+import { InfoTip, ThemeToggle, useTheme } from "../components/ui.tsx";
 import Icon from "../components/Icon.tsx";
 import UniversityPicker, { useUniversity } from "../components/UniversityPicker.tsx";
 import Logo from "../components/Logo.tsx";
@@ -311,6 +311,21 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
 
   const googleStyle = { background: "#fff", color: "#333", boxShadow: "0 2px 8px rgba(0,0,0,0.15)" } as const;
   const googleClass = "w-full flex items-center justify-center gap-3 font-semibold rounded-2xl py-3.5 transition-all active:scale-[0.98] hover:shadow-lg";
+  const accountInfoTip = (
+    <span
+      className="inline-flex shrink-0 text-left"
+      style={{
+        "--border": "rgba(255,255,255,0.28)",
+        "--text-tertiary": "rgba(255,255,255,0.78)",
+        "--accent-text": "#ffffff",
+        "--accent-light": "rgba(255,255,255,0.16)",
+      } as CSSProperties}
+    >
+      <InfoTip label={t("auth.accountInfoAria")} align="right">
+        {t("auth.accountInfoBody")}
+      </InfoTip>
+    </span>
+  );
 
   async function devLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -419,7 +434,7 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
 
         {/* Login card */}
         <div
-          className="rounded-3xl px-6 py-5 md:px-7 md:py-7 border"
+          className="relative z-20 rounded-3xl px-6 py-5 md:px-7 md:py-7 border"
           style={{
             background: "rgba(255,255,255,0.05)",
             backdropFilter: "blur(40px)",
@@ -466,7 +481,10 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
             {methods && signupsOpen && mode && (
               <div className="space-y-2">
                 <div className="h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
-                <p className="text-xs text-center text-balance" style={{ color: soft(0.7) }}>{t("land.registerBoth")}</p>
+                <div className="flex items-center justify-center gap-1.5">
+                  <p className="text-xs text-center text-balance" style={{ color: soft(0.7) }}>{t("land.registerBoth")}</p>
+                  {accountInfoTip}
+                </div>
               </div>
             )}
             {methods?.google && signupsOpen && !mode && !blockedEmbeddedGoogle && (!inApp || appCanGoogle) && (
@@ -485,7 +503,10 @@ export default function Login({ onAuthed }: { onAuthed: () => void }) {
                     {t("land.register")}
                   </a>
                 )}
-                <p className="text-xs text-center text-balance" style={{ color: soft(0.7) }}>{t("land.registerNote")}</p>
+                <div className="flex items-center justify-center gap-1.5">
+                  <p className="text-xs text-center text-balance" style={{ color: soft(0.7) }}>{t("land.registerNote")}</p>
+                  {accountInfoTip}
+                </div>
               </div>
             )}
             {methods?.google && inApp && !appCanGoogle && (
