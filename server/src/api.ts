@@ -501,9 +501,9 @@ export function createApiRouter(db: DB): Router {
       const chosenSections = termCourseSections(db, userId, term);
       const table = offeringTable(campus);
       const status = lectureStatus(db, term, campus);
-      // Closed-registration faculties (e.g. Faculty of Engineering via eng-regis.ru.ac.th)
+      // Closed-registration faculties (e.g. Engineering via eng-regis.ru.ac.th, Nursing via iregis2s2.ru.ac.th/nurse_service)
       // are not listed in central MR30, so include their verified curriculum courses directly.
-      const facultyManaged = state?.programme.facultyId === "fac-eng" && !!catalogue;
+      const facultyManaged = (state?.programme.facultyId === "fac-eng" || state?.programme.facultyId === "fac-nurs") && !!catalogue;
       const facultyExtraJson = JSON.stringify(facultyManaged ? catalogue.courses.map(course => course.code) : []);
       const options = db.prepare(`WITH wanted_codes AS (
           SELECT course_code FROM ${table} WHERE term_id = ?
@@ -521,7 +521,7 @@ export function createApiRouter(db: DB): Router {
       const exams = courseExams(db, term, options.map(o => o.code), campus);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.
-      return res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: status, facultyManaged, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
+      return res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: status, facultyManaged, facultyId: state?.programme.facultyId ?? null, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
         let parsedSessions: Array<{ weekday: number | null; start: string | null; end: string | null; kind?: string | null }> = [];
         try { parsedSessions = JSON.parse(sessions); } catch { /* ok */ }
         const classes = formatClassSessions(parsedSessions);

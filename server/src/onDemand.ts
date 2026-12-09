@@ -72,10 +72,10 @@ export function parseOnDemandList(html: string, expectedTerm: string, page: numb
     const label = text(labelRaw), title = text(heading);
     const briefing = /^BRIEFING_/i.test(label);
     const beforeTitle = text(card.slice(0, card.indexOf('<h3')));
-    const campus: OnDemandCampus | null = briefing || beforeTitle.includes('ส่วนภูมิภาค') ? 'regional' : beforeTitle.includes('ส่วนกลาง') ? 'central' : null;
-    // Overseas/nursing organizations may appear in the unfiltered list; do not mislabel them.
+    const campus: OnDemandCampus | null = briefing || beforeTitle.includes('ส่วนภูมิภาค') ? 'regional' : (beforeTitle.includes('ส่วนกลาง') || beforeTitle.includes('คณะพยาบาลศาสตร์')) ? 'central' : null;
+    // Overseas organizations may appear in the unfiltered list; do not mislabel them.
     if (!campus) {
-      if (beforeTitle.includes('สาขาวิทยบริการฯ ต่างประเทศ') || beforeTitle.includes('คณะพยาบาลศาสตร์')) continue;
+      if (beforeTitle.includes('สาขาวิทยบริการฯ ต่างประเทศ')) continue;
       throw new Error('Unknown course organization');
     }
     const codes = [...new Set(label.toUpperCase().match(/(?<![A-Z0-9])[A-Z]{2,5}\d{4}(?!\d)/g) ?? [])];

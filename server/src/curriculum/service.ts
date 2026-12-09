@@ -342,7 +342,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
   const table=offeringTable(programme.campus);
   const cache = catalogueCacheFor(db);
   const pubKey = `${programme.campus}:${currentTerm}`;
-  const published = cache && cache.published.has(pubKey)
+  const basePublished = cache && cache.published.has(pubKey)
     ? cache.published.get(pubKey)
     : (() => {
         const listed=db.prepare(`SELECT course_code,exam_date,exam_slot FROM ${table} WHERE term_id=?`).all(currentTerm) as {course_code:string;exam_date:string|null;exam_slot:string|null}[];
@@ -350,6 +350,12 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
         cache?.published.set(pubKey, value);
         return value;
       })();
+  const facultyManagedCodes = (programme.facultyId === 'fac-eng' || programme.facultyId === 'fac-nurs') && state.resolved
+    ? state.resolved.leaves.filter(l => l.category !== 'FREE').flatMap(l => l.codes ?? [])
+    : [];
+  const published = basePublished && facultyManagedCodes.length
+    ? { ...basePublished, offered: [...new Set([...basePublished.offered, ...facultyManagedCodes])] }
+    : basePublished;
   const history = cache?.history[programme.campus] ?? (() => {
     const h:Record<string,string[]>={};
     const historySql=programme.campus==='central'

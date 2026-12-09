@@ -131,11 +131,13 @@ describe('public RU On Demand index',()=>{
     const later=new Date(time.getTime()+1000).toISOString();db.prepare('UPDATE on_demand_state SET last_attempt_at=?').run(later);
     importOnDemandSnapshot(db,snapshot());expect(getOnDemandIndexMeta(db,'2/69',time).lastAttemptAt).toBe(later);
   });
-  it('fails closed instead of reporting absence when supported code labels or organizations change',()=>{
+  it('fails closed instead of reporting absence when supported code labels or organizations change, while indexing Nursing as central',()=>{
     expect(()=>parseOnDemandList(page('2/69',[entry('LAW1001','2/69',{label:'NEW FORMAT'})]),'2/69',1)).toThrow('Unrecognized supported course label');
     expect(()=>parseOnDemandList(page('2/69',[entry()]).replace('ส่วนกลาง','unknown organization'),'2/69',1)).toThrow('Unknown course organization');
     const overseas=page('2/69',[entry('LAW1001','2/69',{label:'OASC_LAW1001'})]).replace('ส่วนกลาง','สาขาวิทยบริการฯ ต่างประเทศ');
     expect(parseOnDemandList(overseas,'2/69',1)).toMatchObject({total:1,entries:[]});
+    const nursing=page('1/69',[entry('NUS2105','1/69',{label:'NUS2105',lectureCount:13})]).replace('ส่วนกลาง','คณะพยาบาลศาสตร์');
+    expect(parseOnDemandList(nursing,'1/69',1).entries).toMatchObject([{code:'NUS2105',campus:'central',lectureCount:13}]);
   });
   it('cancels an oversized streamed response before buffering the whole body',async()=>{
     let pulled=0,cancelled=false;
