@@ -54,19 +54,19 @@ describe("additive curriculum import",()=>{
       });
       expect(old.prepare("SELECT * FROM user_profiles WHERE user_id=?").get(user)).toMatchObject(beforeProfile);
       expect(old.pragma("foreign_key_check")).toEqual([]);
-      expect(count(old,"SELECT count(*) n FROM curriculum_programs")).toBe(49);
+      expect(count(old,"SELECT count(*) n FROM curriculum_programs")).toBe(56);
       expect(curriculumInput(old,user)).toBeNull();
     } finally {old.close();}
   });
-  it("loads exactly the approved 49 programmes, 76 tracks and 50 source-defined minors",()=>{
-    expect(programmes).toHaveLength(49);expect(programmes.flatMap(p=>p.tracks)).toHaveLength(76);
+  it("loads exactly the approved 56 programmes, 87 tracks and 50 source-defined minors",()=>{
+    expect(programmes).toHaveLength(56);expect(programmes.flatMap(p=>p.tracks)).toHaveLength(87);
     expect(bundles.flatMap(b=>b.minors??[])).toHaveLength(50);
     const stored=(fresh.prepare("SELECT definition_json FROM curriculum_programs ORDER BY program_id").all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as CurriculumProgram);
     expect(stored).toEqual([...programmes].sort((a,b)=>a.id.localeCompare(b.id)));
-    expect(stored.filter(p=>p.campus==="central")).toHaveLength(45);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
+    expect(stored.filter(p=>p.campus==="central")).toHaveLength(52);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
     expect(count(fresh,"SELECT count(*) n FROM curriculum_minors")).toBe(50);
-    // 49 versioned curricula (incl. cohort-versioned Psychology 2562–2569 & Food Technology 2565–2569) + 10 legacy BBA + 1 structure-only pending (Thai Traditional Medicine).
-    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(60);
+    // 56 versioned curricula (incl. 7 Engineering B.Eng. programmes) + 10 legacy BBA + 1 structure-only pending (Thai Traditional Medicine).
+    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(67);
     for(const p of stored) {
       expect(p.sources.length,p.id).toBeGreaterThan(0);
       for(const source of p.sources){expect(source.url,p.id).toMatch(/^https?:\/\//);expect(source.pages.length,p.id).toBeGreaterThan(0);}
@@ -140,6 +140,6 @@ describe("all imported tracks through the real profile and curriculum service",(
       if(now)expect(validateRegistration(fresh,user,now.items.flatMap(i=>i.code?[i.code]:[])),`${programme.id}/${track.id} current registration`).toEqual([]);
       checked++;
     }
-    expect(problems).toEqual([]);expect(checked).toBe(76);
+    expect(problems).toEqual([]);expect(checked).toBe(87);
   },90_000);
 });
