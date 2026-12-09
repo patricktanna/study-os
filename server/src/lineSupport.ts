@@ -18,6 +18,9 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { readFileSync, statSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import express, { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
@@ -74,7 +77,35 @@ export type LineSupportConfig = {
   now?: () => number;
   eventBus?: EventEmitter;
   eventDebounceMs?: number;
+  mutedSourcesPath?: string;
 };
+
+const mutedSourcesCache = new Map<string, { mtimeMs: number; ids: Set<string> }>();
+
+function loadMutedSources(cfg: LineSupportConfig): Set<string> {
+  const path =
+    cfg.mutedSourcesPath ??
+    process.env.LINE_MUTED_SOURCES_PATH ??
+    join(homedir(), ".gemini", "antigravity", "sidecar_data", "line-support-triage", "data", "muted_sources.json");
+  if (!path) return new Set();
+  try {
+    const st = statSync(path);
+    const cached = mutedSourcesCache.get(path);
+    if (cached && cached.mtimeMs === st.mtimeMs) return cached.ids;
+    const raw = JSON.parse(readFileSync(path, "utf8")) as unknown;
+    const ids = new Set<string>(
+      Array.isArray(raw)
+        ? raw.filter((v): v is string => typeof v === "string")
+        : raw && typeof raw === "object"
+          ? Object.keys(raw as Record<string, unknown>)
+          : [],
+    );
+    mutedSourcesCache.set(path, { mtimeMs: st.mtimeMs, ids });
+    return ids;
+  } catch {
+    return new Set();
+  }
+}
 
 type LineWebhookEvent = {
   type?: string;
@@ -593,6 +624,7 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
     );
 
     const ackText = getAutoAckText(cfg);
+    const mutedSources = loadMutedSources(cfg);
     db.transaction(() => {
       for (const ev of events) {
         if (ev.type !== "message" || !ev.message) continue;
@@ -606,12 +638,13 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
         const msgId = typeof ev.message.id === "string" && ev.message.id ? ev.message.id : null;
 
         const existing = existingContactStmt.get(src.sourceId) as { status: LineContactRow["status"] } | undefined;
+        const isMuted = mutedSources.has(src.sourceId);
         const isSticker = summary.type === "sticker";
         const isThanks = src.sourceType === "user" && isThankYouMessage(summary.type, summary.text);
-        const handleThankYouClosed = autoAckOn && isThanks && existing?.status !== "open";
+        const handleThankYouClosed = !isMuted && autoAckOn && isThanks && existing?.status !== "open";
         const keepStickerClosed = isSticker && existing?.status !== "open";
 
-        if (handleThankYouClosed || keepStickerClosed) {
+        if (isMuted || handleThankYouClosed || keepStickerClosed) {
           upsertContactClosed.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
         } else {
           upsertContact.run(src.sourceId, src.sourceType, replyToken, replyAt, atIso);
@@ -619,10 +652,10 @@ export function createLineWebhookRouter(db: DB, cfg: LineSupportConfig = {}): Ro
         const r = insertMessage.run(src.sourceId, src.lineUserId, src.sourceId, msgId, summary.type, summary.text, summary.meta, atIso);
         if (r.changes > 0) {
           stored++;
-          if (!handleThankYouClosed && !isSticker) {
+          if (!isMuted && !handleThankYouClosed && !isSticker) {
             toNotifyInbound.add(src.sourceId);
           }
-          if (autoAckOn && src.sourceType === "user" && replyToken) {
+          if (!isMuted && autoAckOn && src.sourceType === "user" && replyToken) {
             const inflightAt = pendingAutoAck.get(src.sourceId);
             const inflightActive = inflightAt !== undefined && nowMs - inflightAt < AUTO_ACK_INFLIGHT_LOCK_MS;
             if (!inflightActive) {

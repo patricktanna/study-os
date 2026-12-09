@@ -1,4 +1,7 @@
 import { createHmac } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -658,5 +661,66 @@ describe("LINE OA support webhook and owner triage API", () => {
     ac1.abort();
     ac2.abort();
     await Promise.all([s1.pump, s2.pump]);
+  });
+
+  it("silences muted contacts completely (logs message, sends zero auto-replies, fires zero SSE events)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "termtrail-line-muted-"));
+    const mutedPath = join(dir, "muted_sources.json");
+    writeFileSync(mutedPath, JSON.stringify({ U_MUTED_1: "Muted by owner" }), "utf8");
+    const localBus = createLineEventBus();
+    const seenEvents: unknown[] = [];
+    localBus.on("inbound", (ev) => seenEvents.push(ev));
+    const localApp = express();
+    localApp.use(
+      "/api/line",
+      createLineWebhookRouter(db, {
+        channelSecret: SECRET,
+        channelAccessToken: TOKEN,
+        autoAck: true,
+        fetcher: mockFetch,
+        now: () => fakeNow,
+        eventBus: localBus,
+        eventDebounceMs: 20,
+        mutedSourcesPath: mutedPath,
+      }),
+    );
+    const srv = localApp.listen(0, "127.0.0.1");
+    await new Promise((r) => srv.once("listening", r));
+    const localBase = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+    try {
+      outboundCalls.length = 0;
+      const body = JSON.stringify({
+        events: [
+          {
+            type: "message",
+            replyToken: "TOK_MUTED_1",
+            timestamp: fakeNow,
+            source: { type: "user", userId: "U_MUTED_1" },
+            message: { id: "MUTED_MSG_1", type: "text", text: "สวัสดีครับ ขอสอบถามหน่อยครับ" },
+          },
+        ],
+      });
+      const res = await fetch(`${localBase}/api/line/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-line-signature": sign(body) },
+        body,
+      });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true, received: 1, stored: 1 });
+      await new Promise((r) => setTimeout(r, 60));
+
+      // Zero auto_ack / auto_welcome / push replies and zero SSE wakeups
+      expect(outboundCalls.filter((c) => c.url.includes("/message/reply") || c.url.includes("/message/push"))).toHaveLength(0);
+      expect(seenEvents).toHaveLength(0);
+
+      // Message is still logged in DB, contact stays closed (unread_count=0)
+      const contact = db
+        .prepare("SELECT status, unread_count FROM line_support_contacts WHERE source_id = 'U_MUTED_1'")
+        .get() as { status: string; unread_count: number };
+      expect(contact).toEqual({ status: "resolved", unread_count: 0 });
+    } finally {
+      srv.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
