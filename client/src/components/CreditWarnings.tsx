@@ -1,6 +1,7 @@
 import { useT } from '../i18n.tsx';
 import { choiceQuotaWarnings, type ChoiceQuotaGroup, type CreditAllocation } from '../choiceQuotas.ts';
 import { CourseChip } from './CourseTitle.tsx';
+import { InfoTip } from './ui.tsx';
 
 type NamedCourse = { code: string; name_th: string; name_en: string | null };
 const warningStyle = { borderColor: 'color-mix(in srgb, var(--amber-text) 45%, transparent)', backgroundColor: 'color-mix(in srgb, var(--amber-text) 7%, var(--bg-surface))', color: 'var(--text-primary)' };
@@ -30,7 +31,12 @@ export function CreditAllocationNotice({ allocation, phase, courses }: { allocat
   const excess = allocation.excess.filter(row => row.phase === phase && row.credits > 0);
   const names = new Map(courses.map(course => [course.code, lang === 'en' && course.name_en ? course.name_en : (course.name_th || course.name_en)]));
   return <div data-credit-excess={phase} className="mt-3 rounded-xl border p-3 text-sm space-y-2" style={warningStyle}>
-    <p className="font-semibold" style={{ color: 'var(--amber-text)' }}>{t(phase === 'current' ? 'trail.currentCreditExcess' : 'trail.passedCreditExcess', { registered: Math.max(0, credits.registered), applied: Math.max(0, credits.applied), excess: Math.max(0, credits.excess) })}</p>
+    <div className="flex items-start justify-between gap-2">
+      <p className="font-semibold" style={{ color: 'var(--amber-text)' }}>{t(phase === 'current' ? 'trail.currentCreditExcess' : 'trail.passedCreditExcess', { registered: Math.max(0, credits.registered), applied: Math.max(0, credits.applied), excess: Math.max(0, credits.excess) })}</p>
+      <InfoTip label={t('trail.creditExcessInfoAria')} align="right">
+        {t('trail.creditExcessInfoBody')}
+      </InfoTip>
+    </div>
     <p className="text-xs">{t(phase === 'current' ? 'trail.currentCreditExcessHint' : 'trail.passedCreditExcessHint')}</p>
     {excess.length > 0 && <details className="text-xs">
       <summary className="cursor-pointer min-h-8 py-1 font-medium">{t('trail.creditExcessDetails')}</summary>

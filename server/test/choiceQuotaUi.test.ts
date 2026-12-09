@@ -61,6 +61,26 @@ describe('degree choice quota warnings do not prevent actual registration',()=>{
     const recorded=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{allocation:passed,phase:'passed',courses})));
     expect(recorded).toContain('9 passed credits recorded · 3 count toward your degree · 6 above requirements');expect(recorded).toContain('Your passed-course history and grades are kept in full.');
   });
+  it.each(['th','en'])('renders an unobtrusive InfoTip on CreditAllocationNotice explaining excess credits and duplicate-entry checks in %s',async lang=>{
+    const {readFileSync}=await import('node:fs');
+    const {createElement}=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
+    const {LanguageProvider}=await import(new URL('../../client/src/i18n.tsx',import.meta.url).href);
+    const {CreditAllocationNotice}=await import(new URL('../../client/src/components/CreditWarnings.tsx',import.meta.url).href);
+    vi.stubGlobal('localStorage',{getItem:()=>lang});
+    const allocation={passed:{registered:0,applied:0,excess:0},current:{registered:21,applied:18,excess:3},excess:[{code:'RAM1102',credits:3,phase:'current',category:'CORE',group:null,reason:'CATEGORY_CAP'}]};
+    const html=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{allocation,phase:'current',courses})));
+    const expectedLabel=lang==='th'?'ทำไมถึงขึ้นว่าเกินข้อกำหนด':'Why credits show as above requirements';
+    expect(html).toContain(`aria-label="${expectedLabel}"`);
+    const i18n=readFileSync(new URL('../../client/src/i18n.tsx',import.meta.url),'utf8');
+    if (lang==='th') {
+      expect(i18n).toContain('เส้นทางที่ผ่านมา');
+      expect(i18n).toContain('เทียบโอนหน่วยกิต');
+      expect(i18n).toContain('trail.creditExcessInfoBody');
+    } else {
+      expect(i18n).toContain('Journey so far');
+      expect(i18n).toContain('Credit transfers');
+    }
+  });
   it('supports contained mode inside a bounded scroll drawer without nested maxHeight',async()=>{
     const {createElement}=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
     const {LanguageProvider}=await import(new URL('../../client/src/i18n.tsx',import.meta.url).href);
