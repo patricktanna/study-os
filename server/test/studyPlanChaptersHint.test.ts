@@ -22,11 +22,64 @@ describe("StudyPlan courses & chapters discoverability", () => {
     expect(htmlEn).toContain("Where to find chapter counts");
   });
 
-  it("keeps Thai and English i18n parity for chapter info tip keys", () => {
+  it("renders CoursesChaptersHeading inline hint when showHint is true in Thai and English", async () => {
+    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { CoursesChaptersHeading, shouldShowChaptersHint } = await import(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url).href);
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const htmlTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CoursesChaptersHeading, { showHint: true, onDismissHint: () => {} })));
+    expect(htmlTh).toContain("ใส่จำนวนบทของตำราแล้วกด");
+    expect(htmlTh).toContain("จาก ม.ร.");
+    expect(htmlTh).toContain("ซ่อนคำแนะนำ");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const htmlEn = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CoursesChaptersHeading, { showHint: true, onDismissHint: () => {} })));
+    expect(htmlEn).toContain("Enter textbook chapters");
+    expect(htmlEn).toContain("Use RU On Demand");
+    expect(htmlEn).toContain("Dismiss hint");
+
+    expect(shouldShowChaptersHint([{ chapters: [], lecture_count: 0 }], false, false)).toBe(true);
+    expect(shouldShowChaptersHint([{ chapters: [{ id: 1, name: "Ch 1", page_count: 10, mastery: 0 }], lecture_count: 0 }], false, false)).toBe(false);
+    expect(shouldShowChaptersHint([{ chapters: [], lecture_count: 12 }], false, false)).toBe(false);
+    expect(shouldShowChaptersHint([{ chapters: [], lecture_count: 0 }, { chapters: [], lecture_count: 8 }], true, false)).toBe(false);
+    expect(shouldShowChaptersHint([{ chapters: [], lecture_count: 0 }], false, true)).toBe(false);
+  });
+
+  it("renders LectureTapesLabel with an unobtrusive InfoTip in Thai and English", async () => {
+    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { LectureTapesLabel } = await import(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url).href);
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const htmlTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(LectureTapesLabel, { htmlFor: "lectures-LAW1101", showInfoTip: true })));
+    expect(htmlTh).toContain("ฟังเทปบรรยายย้อนหลัง");
+    expect(htmlTh).toContain("ช่อง &quot;เทป&quot; คืออะไร และต้องกรอกเท่าไหร่");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const htmlEn = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(LectureTapesLabel, { htmlFor: "lectures-LAW1101", showInfoTip: true })));
+    expect(htmlEn).toContain("Recorded lectures");
+    expect(htmlEn).toContain("What &quot;tapes&quot; means and what to enter");
+  });
+
+  it("keeps Thai and English i18n parity for chapter info tip, inline hint, placeholder, and tape info tip keys", () => {
     const src = readFileSync(new URL("../../client/src/i18n.tsx", import.meta.url), "utf8");
-    for (const key of ["sp.chaptersInfoAria", "sp.chaptersInfoBody"]) {
+    for (const key of [
+      "sp.chaptersInfoAria",
+      "sp.chaptersInfoBody",
+      "sp.chaptersInlineHint",
+      "sp.chaptersPlaceholder",
+      "sp.lectureTapesInfoAria",
+      "sp.lectureTapesInfoBody",
+    ]) {
       const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
       expect(matches).toHaveLength(2);
     }
+    const studyPlanSrc = readFileSync(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url), "utf8");
+    expect(studyPlanSrc).toContain('placeholder={t("sp.chaptersPlaceholder")}');
   });
 });
