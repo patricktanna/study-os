@@ -88,6 +88,23 @@ export function shouldShowChaptersHint(
   return hasPlan ? allMissing : anyMissing;
 }
 
+export function LectureTapesLabel({ htmlFor, showInfoTip = false }: { htmlFor?: string; showInfoTip?: boolean }) {
+  const { t } = useT();
+  return (
+    <div className="flex-1 min-w-36 flex items-center gap-1.5">
+      <label htmlFor={htmlFor} className="flex items-center gap-1.5">
+        <Icon name="watch" size={14} style={{ color: "var(--accent-text)" }} />
+        <span>{t("sp.lectureTapesLabel")}</span>
+      </label>
+      {showInfoTip && (
+        <InfoTip label={t("sp.lectureTapesInfoAria")} align="left">
+          {t("sp.lectureTapesInfoBody")}
+        </InfoTip>
+      )}
+    </div>
+  );
+}
+
 export function CoursesChaptersHeading({
   showHint = false,
   onDismissHint,
@@ -382,7 +399,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
             onDismissHint={() => setChaptersHintDismissed(true)}
           />
           <div className="space-y-3">
-            {courses.map((c) => (
+            {courses.map((c, idx) => (
               <div
                 key={c.course_code}
                 className="pb-3 last:border-0 last:pb-0"
@@ -479,10 +496,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
                   </ul>
                 )}
                 <div className="flex flex-wrap items-center gap-2 mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
-                  <label htmlFor={`lectures-${c.course_code}`} className="flex-1 min-w-36 flex items-center gap-1.5">
-                    <Icon name="watch" size={14} style={{ color: "var(--accent-text)" }} />
-                    <span>{t("sp.lectureTapesLabel")}</span>
-                  </label>
+                  <LectureTapesLabel htmlFor={`lectures-${c.course_code}`} showInfoTip={idx === 0} />
                   {c.ondemand_lectures != null && c.ondemand_lectures > 0 && (c.lecture_count ?? 0) !== c.ondemand_lectures && (
                     <button
                       type="button"
