@@ -28,6 +28,7 @@ import {
   type TourTab,
 } from "../tourScripts.ts";
 import type { Layout } from "./ui.tsx";
+import { SUPPORT_LINKS } from "../support/supportContact.ts";
 import "./tour.css";
 
 export type TourMode =
@@ -900,6 +901,34 @@ export default function TermieTour({
                   >
                     {l === "en" ? "Full app tour (~1 min)" : "ดูทัวร์แอปทั้งหมด (~1 นาที)"}
                   </button>
+                </div>
+              )}
+
+              {/* Subtle LINE support link on "?" screen overview bubbles */}
+              {mode.kind === "overview" && (
+                <div className="mt-2.5 flex justify-end">
+                  <a
+                    href={SUPPORT_LINKS.friend}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors hover:opacity-90"
+                    style={{
+                      borderColor: "color-mix(in srgb, #06c755 32%, var(--border))",
+                      backgroundColor: "color-mix(in srgb, #06c755 8%, var(--bg-base))",
+                      color: "var(--text-secondary)",
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-block w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: "#06c755" }}
+                    />
+                    <span>
+                      {l === "en"
+                        ? "Still stuck? Chat with Termie on LINE ↗"
+                        : "ติดปัญหาอื่น? ทักน้องเทอมใน LINE ↗"}
+                    </span>
+                  </a>
                 </div>
               )}
 
