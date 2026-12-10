@@ -255,4 +255,19 @@ describe("Trail credit transfers 1-tap discoverability", () => {
     const progressEn = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CurriculumProgress, { view })));
     expect(progressEn).toContain("(6 cr. exempt)");
   });
+
+  it("clarifies credit transfer path in onboard.historyHint and PassedPicker subtitle (TH & EN)", () => {
+    const i18nSrc = read("client/src/i18n.tsx");
+    const hintMatches = [...i18nSrc.matchAll(/"onboard\.historyHint":\s*"([^"]+)"/g)];
+    expect(hintMatches).toHaveLength(2);
+    for (const [, text] of hintMatches) expect(text).not.toContain("Termtrail");
+    expect(hintMatches[0][1]).toContain("เริ่มใช้งาน");
+    expect(hintMatches[0][1]).toContain("เทียบโอนหน่วยกิต");
+    expect(hintMatches[1][1]).toContain("Get started");
+    expect(hintMatches[1][1]).toContain("Credit transfers");
+
+    const pickerSrc = read("client/src/components/PassedPicker.tsx");
+    expect(pickerSrc).toContain("เส้นทาง → เทียบโอนหน่วยกิต");
+    expect(pickerSrc).toContain("Trail → Credit transfers");
+  });
 });
