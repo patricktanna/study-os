@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
-import { NongTerm } from "./NongTerm.tsx";
+import TourGuideTermie from "./TourGuideTermie.tsx";
 import TourPup, { type PupState } from "./TourPup.tsx";
 import Icon from "./Icon.tsx";
 import {
@@ -166,6 +166,19 @@ export default function TermieTour({
     timersRef.current.push(id);
   }, []);
 
+  // Give the page extra bottom scroll runway while tour mode is active so mobile users can
+  // scroll bottom items well above Termie's floating dock.
+  useEffect(() => {
+    if (!mode) {
+      delete document.body.dataset.tourActive;
+      return;
+    }
+    document.body.dataset.tourActive = "1";
+    return () => {
+      delete document.body.dataset.tourActive;
+    };
+  }, [mode]);
+
   // Reset index & history whenever the tour mode switches.
   useEffect(() => {
     setStepIdx(mode?.kind === "overview" && mode.initialStepIdx != null ? mode.initialStepIdx : 0);
@@ -243,8 +256,13 @@ export default function TermieTour({
         scrolledStepRef.current = stepKey;
         const r0 = el.getBoundingClientRect();
         const vh = window.innerHeight;
-        if (r0.top < 76 || r0.bottom > vh - 160) {
-          el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+        // On mobile, scroll low targets up into the upper ~40% of the screen so they sit cleanly above Termie's dock
+        const bottomSafe = layout === "phone" ? vh * 0.48 : vh - 180;
+        if (r0.top < 76 || r0.bottom > bottomSafe) {
+          el.scrollIntoView({
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+            block: layout === "phone" ? "start" : "center",
+          });
         }
       }
       const r = el.getBoundingClientRect();
@@ -522,8 +540,8 @@ export default function TermieTour({
               boxShadow: "0 10px 28px rgba(15, 23, 42, 0.22)",
             }}
           >
-            <div className="w-7 h-7 overflow-hidden rounded-full shrink-0 flex items-start justify-center" style={{ backgroundColor: "color-mix(in srgb, var(--accent) 12%, var(--bg-base))" }}>
-              <NongTerm pose={step.pose} motion="idle" className="w-8 -mt-0.5" />
+            <div className="w-8 h-8 overflow-hidden rounded-full shrink-0 flex items-start justify-center" style={{ backgroundColor: "color-mix(in srgb, var(--accent) 12%, var(--bg-base))" }}>
+              <TourGuideTermie pose={step.pose} motion="idle" className="w-9 -mt-0.5" />
             </div>
             <button
               type="button"
@@ -619,11 +637,11 @@ export default function TermieTour({
 
               {/* Character + Speech Content */}
               <div className="flex items-end gap-2.5">
-                <div className="relative shrink-0 w-[68px] sm:w-[76px] -mb-1 select-none">
-                  <NongTerm
+                <div className="relative shrink-0 w-[86px] sm:w-[96px] -mb-1 -ml-1 select-none">
+                  <TourGuideTermie
                     pose={step.pose}
                     motion={step.motion ?? "idle"}
-                    className="w-full nt-fade"
+                    className="w-full"
                   />
                   {/* When there's no target on screen, let the robot pup sit right beside Termie! */}
                   {!pupCoords && (
