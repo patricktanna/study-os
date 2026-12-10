@@ -77,12 +77,46 @@ export default function StudyPlan() {
   );
 }
 
-export function CoursesChaptersHeading() {
+export function shouldShowChaptersHint(
+  courses: ReadonlyArray<Pick<PlanCourse, "chapters" | "lecture_count">>,
+  hasPlan: boolean,
+  dismissed: boolean,
+): boolean {
+  if (dismissed || courses.length === 0) return false;
+  const anyMissing = courses.some((c) => c.chapters.length === 0 && (c.lecture_count ?? 0) === 0);
+  const allMissing = courses.every((c) => c.chapters.length === 0 && (c.lecture_count ?? 0) === 0);
+  return hasPlan ? allMissing : anyMissing;
+}
+
+export function CoursesChaptersHeading({
+  showHint = false,
+  onDismissHint,
+}: { showHint?: boolean; onDismissHint?: () => void } = {}) {
   const { t } = useT();
   return (
-    <div className="flex items-center gap-2 mb-3">
-      <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("sp.coursesChapters")}</h3>
-      <InfoTip label={t("sp.chaptersInfoAria")} align="left">{t("sp.chaptersInfoBody")}</InfoTip>
+    <div className="mb-3 space-y-1.5">
+      <div className="flex items-center gap-2">
+        <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("sp.coursesChapters")}</h3>
+        <InfoTip label={t("sp.chaptersInfoAria")} align="left">{t("sp.chaptersInfoBody")}</InfoTip>
+      </div>
+      {showHint && (
+        <div
+          className="rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2"
+          style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-secondary)" }}
+        >
+          <span>{t("sp.chaptersInlineHint")}</span>
+          {onDismissHint && (
+            <button
+              type="button"
+              onClick={onDismissHint}
+              aria-label={t("tc.dismissHint")}
+              className="shrink-0 opacity-70 hover:opacity-100"
+            >
+              <Icon name="x" size={14} />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -103,6 +137,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState<{ taskCount: number; feasibility: string; warnings: string[] } | null>(null);
   const [hintDismissed, setHintDismissed] = useState(false);
+  const [chaptersHintDismissed, setChaptersHintDismissed] = useState(false);
   usePlanningChanged(change => { if (affectsCurrentCourses(change)) void loadCourses(); });
 
   useEffect(() => {
@@ -342,7 +377,10 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
 
       {courses.length > 0 ? (
         <Card>
-          <CoursesChaptersHeading />
+          <CoursesChaptersHeading
+            showHint={shouldShowChaptersHint(courses, hasPlan, chaptersHintDismissed)}
+            onDismissHint={() => setChaptersHintDismissed(true)}
+          />
           <div className="space-y-3">
             {courses.map((c) => (
               <div
@@ -407,12 +445,13 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
                   </div>
                 ) : (
                   // Nothing uploaded for it: the number of chapters is enough to plan the reading.
-                  <div className="flex items-center gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
-                    <label htmlFor={`chapters-${c.course_code}`} className="flex-1">{t("sp.howManyChapters")}</label>
+                  <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+                    <label htmlFor={`chapters-${c.course_code}`} className="flex-1 min-w-36">{t("sp.howManyChapters")}</label>
                     <input id={`chapters-${c.course_code}`} type="number" min="1" max="40" inputMode="numeric"
+                      placeholder={t("sp.chaptersPlaceholder")}
                       value={chapterCounts[c.course_code] ?? ""}
                       onChange={(e) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
-                      className="w-16 rounded border px-2 py-1 text-right text-sm min-h-11" style={inputStyle} />
+                      className="w-24 rounded border px-2 py-1 text-right text-sm min-h-11" style={inputStyle} />
                     <button onClick={() => void addChapters(c.course_code)} disabled={!Number(chapterCounts[c.course_code])}
                       className="px-3 rounded-lg text-sm min-h-11 disabled:opacity-50"
                       style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{t("sp.addChapters")}</button>
