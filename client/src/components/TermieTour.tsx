@@ -267,17 +267,22 @@ export default function TermieTour({
         if (!isPinnedInViewport(el)) {
           const r0 = el.getBoundingClientRect();
           const vh = window.innerHeight;
-          // On mobile, keep highlighted element in the upper ~46% so it sits cleanly above Termie's dock
-          const topSafe = layout === "phone" ? 72 : 64;
-          const bottomSafe = layout === "phone" ? vh * 0.46 : vh - 190;
-          if (r0.top < topSafe || r0.bottom > bottomSafe) {
-            el.scrollIntoView({
+          // Leave generous top clearance above the highlighted field so its card/section header
+          // stays clearly visible in context (sticky top bar ~56px + ~84px header/context room).
+          const headerContextTop = layout === "phone" ? 140 : 124;
+          const bottomSafe = layout === "phone" ? Math.max(headerContextTop + 120, vh * 0.48) : vh - 190;
+          if (r0.top < headerContextTop || r0.bottom > bottomSafe) {
+            const desiredTop =
+              layout === "phone"
+                ? Math.max(0, window.scrollY + r0.top - headerContextTop)
+                : Math.max(0, window.scrollY + r0.top - Math.max(headerContextTop, (vh - r0.height) * 0.34));
+            window.scrollTo({
+              top: desiredTop,
               behavior: prefersReducedMotion() || forceScroll ? "auto" : "smooth",
-              block: layout === "phone" ? "start" : "center",
             });
             // Re-measure once scroll settles so spotlight ring & pup snap cleanly onto the new rect
             if (settleTimer != null) window.clearTimeout(settleTimer);
-            settleTimer = window.setTimeout(() => measure(false), 320);
+            settleTimer = window.setTimeout(() => measure(false), 360);
           }
         }
       }
