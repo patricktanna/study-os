@@ -172,7 +172,7 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
               </p>
               <p className="text-xs rounded-lg px-2.5 py-1.5" style={{ backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
                 {lang === "th"
-                  ? "ไม่มีรหัสวิชา (เช่น \"วิชาเลือกอิสระ 6 หน่วยกิต\" หรือโอนเหมาหมวด)? ให้กรอกในข้อ 2 ด้านล่าง"
+                  ? "ไม่มีรหัสวิชา (เช่น \"วิชาเลือกเสรี 6 หน่วยกิต (ไม่ระบุวิชา)\" หรือโอนเหมาหมวด)? ให้กรอกในข้อ 2 ด้านล่าง"
                   : "No RU course code (e.g. \"6 cr. Free Electives\" or block transfer)? Enter it in section 2 below."}
               </p>
               {(data?.transfers.length ?? 0) === 0 && !hintDismissed && (
@@ -275,11 +275,11 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
             {/* Category-level / block exemptions */}
             <div className="space-y-2 pt-3 border-t" style={{ borderColor: "var(--border)" }}>
               <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-                {lang === "th" ? "2. เทียบโอนแบบเหมาหมวด / ไม่ระบุรหัสวิชา (เช่น วิชาเลือกอิสระ, ศึกษาทั่วไป)" : "2. Block / uncoded credit transfers & exemptions (e.g. Free Electives, GE)"}
+                {lang === "th" ? "2. เทียบโอนแบบเหมาหมวด / ไม่ระบุรหัสวิชา (เช่น วิชาเลือกเสรี, ศึกษาทั่วไป)" : "2. Block / uncoded credit transfers & exemptions (e.g. Free Electives, GE)"}
               </h3>
               <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
                 {lang === "th"
-                  ? "ใช้กรอกหน่วยกิตเทียบโอนหรือยกเว้นที่ใบเทียบโอนไม่ได้ระบุรหัสวิชา เช่น \"วิชาเลือกอิสระ 6 หน่วยกิต\" หรือยกเว้นหมวดศึกษาทั่วไป ระบบจะหักหน่วยกิตที่เหลือในหมวดนั้นให้โดยไม่คิดเกรดใน GPA และไม่สมมติรหัสวิชาบังคับก่อน"
+                  ? "ใช้กรอกหน่วยกิตเทียบโอนหรือยกเว้นที่ใบเทียบโอนไม่ได้ระบุรหัสวิชา เช่น \"วิชาเลือกเสรี 6 หน่วยกิต (ไม่ระบุวิชา)\" หรือยกเว้นหมวดศึกษาทั่วไป ระบบจะหักหน่วยกิตที่เหลือในหมวดนั้นให้โดยไม่คิดเกรดใน GPA และไม่สมมติรหัสวิชาบังคับก่อน"
                   : "Use for approved transfers/exemptions with no RU course code (e.g. \"6 cr. Free Electives\" or GE block exemptions). Remaining credits in that category are reduced without affecting GPA or fabricating prerequisite passes."}
               </p>
               {(summary?.transferCount ?? 0) > 0 && (

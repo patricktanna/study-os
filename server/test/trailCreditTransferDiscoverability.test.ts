@@ -36,6 +36,8 @@ describe("Trail credit transfers 1-tap discoverability", () => {
     expect(openedTh).toContain('id="trail-credit-transfers"');
     expect(openedTh).toContain("ซ่อน");
     expect(openedTh).toContain("1. เทียบโอนรายวิชา");
+    expect(openedTh).toContain("วิชาเลือกเสรี 6 หน่วยกิต (ไม่ระบุวิชา)");
+    expect(openedTh).not.toContain("วิชาเลือกอิสระ");
 
     vi.stubGlobal("localStorage", { getItem: () => "en" });
     const openedEn = renderToStaticMarkup(
@@ -131,5 +133,18 @@ describe("Trail credit transfers 1-tap discoverability", () => {
     expect(withActionsEn).toContain("read-only");
     expect(withActionsEn).toContain("+ Add passed courses");
     expect(withActionsEn).toContain("Credit transfers");
+  });
+
+  it("points credit transfers from passed.infoBody to CreditTransfersCard with TH & EN parity", async () => {
+    const src = read("client/src/i18n.tsx");
+    const matches = [...src.matchAll(/"passed\.infoBody":\s*"([^"]+)"/g)];
+    expect(matches).toHaveLength(2);
+    for (const [, text] of matches) {
+      expect(text).not.toContain("Termtrail");
+    }
+    expect(matches[0][1]).toContain("เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา");
+    expect(matches[0][1]).toContain("วิชาที่ผ่านแล้ว");
+    expect(matches[1][1]).toContain("Credit transfers & category exemptions");
+    expect(matches[1][1]).toContain("Courses already passed");
   });
 });
