@@ -418,6 +418,7 @@ export default function Trail() {
       {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
 
       {/* The goal (+ term-by-term limits) */}
+      <div data-tour="trail-goal-card">
       <Card>
         <div className="grid gap-4 md:grid-cols-3 md:items-end">
           <label className="flex flex-col justify-end min-w-0">
@@ -482,12 +483,13 @@ export default function Trail() {
           {saving ? t("trail.replanning") : goalFailed ? t("trail.goalFailed") : data.goal.isDefault ? t("trail.startingGoal") : ""}
         </p>
         <div className="border-t pt-3 mt-2" style={{ borderColor: "var(--border-light)" }}>
-          <button disabled={busy} onClick={() => setLoadEditor("")} aria-haspopup="dialog" className="min-h-11 px-3 rounded-xl border text-sm font-medium disabled:opacity-50" style={fieldStyle}>{t("trail.termLoadTitle")}</button>
+          <button data-tour="trail-term-limits-btn" disabled={busy} onClick={() => setLoadEditor("")} aria-haspopup="dialog" className="min-h-11 px-3 rounded-xl border text-sm font-medium disabled:opacity-50" style={fieldStyle}>{t("trail.termLoadTitle")}</button>
           <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>{t(customizedTerms.length ? "trail.termLoadSummary" : "trail.termLoadStart", { n: customizedTerms.length })}</p>
           {customizedTerms.length > 0 && <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>{customizedTerms.map(term => <li key={term}><button disabled={busy} onClick={() => setLoadEditor(term)} className="min-h-11 underline disabled:opacity-50">{termName(term)} · {t(termLimits[term] === 0 ? "trail.termLoadSkip" : "trail.credits", { n: termLimits[term] })}</button></li>)}</ul>}
           {loadsSaved && <p role="status" className="text-sm mt-2" style={{ color: "var(--success)" }}>{t("trail.termLoadSaved")}</p>}
         </div>
       </Card>
+      </div>
     </div>
   );
 
@@ -497,6 +499,7 @@ export default function Trail() {
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("trail.title")}</h1>
         <button
           type="button"
+          data-tour="trail-setup-toggle"
           onClick={() => {
             const next = !showSetup;
             setSetupOpen(next);
@@ -558,6 +561,7 @@ export default function Trail() {
             </button>
             <button
               type="button"
+              data-tour="trail-term-limits-btn"
               disabled={busy}
               onClick={() => setLoadEditor("")}
               className="rounded-full border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
@@ -649,13 +653,15 @@ export default function Trail() {
               );
             })}
             {data.outline && (
-              <CurriculumOutline
-                groups={data.outline.groups}
-                courseMeta={data.outline.courseMeta}
-                totalCredits={data.exemptionSummary?.fullTotalCredits ?? trail.credits.total}
-                onOpenPassedCourses={() => setPicking(true)}
-                onOpenCreditTransfers={openCreditTransfers}
-              />
+              <div data-tour="trail-curriculum-outline">
+                <CurriculumOutline
+                  groups={data.outline.groups}
+                  courseMeta={data.outline.courseMeta}
+                  totalCredits={data.exemptionSummary?.fullTotalCredits ?? trail.credits.total}
+                  onOpenPassedCourses={() => setPicking(true)}
+                  onOpenCreditTransfers={openCreditTransfers}
+                />
+              </div>
             )}
           </>}
         </div>
@@ -692,7 +698,7 @@ export default function Trail() {
 
       {/* This term: registered courses ticked and marked, the trail's suggestions not. Ticking
           or unticking saves at once, and every term below is planned again around the result. */}
-      <div id={`trail-term-${data.currentTerm.replace(/[^\w-]/g, "_")}`} className="scroll-mt-20">
+      <div id={`trail-term-${data.currentTerm.replace(/[^\w-]/g, "_")}`} data-tour="trail-current-term" className="scroll-mt-20">
       <Card>
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -814,8 +820,8 @@ export default function Trail() {
       )}
 
       {/* The terms after this one */}
-      {laterTerms.map((term) => (
-        <div key={term.term} id={`trail-term-${term.term.replace(/[^\w-]/g, "_")}`} className="scroll-mt-20">
+      {laterTerms.map((term, termIndex) => (
+        <div key={term.term} id={`trail-term-${term.term.replace(/[^\w-]/g, "_")}`} data-tour={termIndex === 0 ? "trail-future-term" : undefined} className="scroll-mt-20">
         <Card>
           <div className="flex items-baseline justify-between gap-2 mb-2">
             <h2 className="font-semibold flex items-center gap-1.5 flex-wrap" style={{ color: "var(--accent-text)" }}>
@@ -942,6 +948,7 @@ export default function Trail() {
               ) : <span />}
               <button
                 type="button"
+                data-tour={termIndex === 0 ? "trail-future-edit-btn" : undefined}
                 disabled={busy || resettingTerm !== null}
                 onClick={() => setFutureEditing(term.term)}
                 aria-haspopup="dialog"
