@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { lectureLabel } from "../lectureLabel";
+import { lectureLabel, lectureLabelContext, partitionLectures } from "../lectureLabel";
 import { getJSON, putJSON, deleteJSON, type ApiError } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { LectureNoteTray } from "./LectureNoteTray.tsx";
@@ -327,12 +327,14 @@ export function LecturePicker({ lectures, value, onChange, disabled }: {
 }) {
   const { t } = useT();
   if (!lectures?.length) return null;
+  const ctx = lectureLabelContext(lectures.map((l) => l.no));
+  const { currentTerm, previousTerm } = partitionLectures(lectures);
   return <label className="block text-xs">
     {t("lec.associate")}
     <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}
       className="w-full rounded-lg border px-3 py-2 mt-1 min-h-11" style={{ background: "var(--bg-surface)", borderColor: "var(--border)" }}>
       <option value="">{t("lec.unspecified")}</option>
-      {lectures.map((l) => <option key={l.no} value={l.no}>{lectureLabel(t, l.no)}</option>)}
+      {[...currentTerm, ...previousTerm].map((l) => <option key={l.no} value={l.no}>{lectureLabel(t, l.no, ctx)}</option>)}
     </select>
   </label>;
 }

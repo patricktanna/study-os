@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { lectureLabel } from "../lectureLabel";
+import { lectureLabel, lectureLabelContext, partitionLectures, type LectureLabelContext } from "../lectureLabel";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import {
@@ -254,10 +254,50 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
   const grouped = mine.length > 0 || visibleUnrecorded.length > 0;
   const others = grouped ? courses.filter((c) => !c.mine) : courses;
   const othersOpen = !grouped || showOthers;
+  const renderLectureRow = (code: string, l: LectureCourse["lectures"][number], labelCtx: LectureLabelContext) => (
+    <li key={l.no} className="flex flex-wrap items-center gap-2">
+      <span className="basis-full sm:basis-auto sm:flex-1 min-w-0 text-sm" style={{ color: "var(--text-primary)" }}>
+        {lectureLabel(t, l.no, labelCtx)}
+        {l.transcript && (
+          <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+            {" · "}{t("lib.minutes", { n: l.transcript.minutes })}
+          </span>
+        )}
+      </span>
+      <LectureShortcuts code={code} lecture={l} onOpen={onRead}/>
+      {l.transcript && (
+        <button
+          onClick={() => onRead({ code, lecture: l, tab: "transcript" })}
+          aria-label={t("lec.transcript")} title={t("lec.transcript")}
+          className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
+          style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+        >
+          <Icon name="transcript" size={18}/>
+          {/* Icon alone on a phone; icon and label from iPad width up (owner 2026-11-16). */}
+          <span className="hidden sm:inline" aria-hidden>{t("lec.transcript")}</span>
+        </button>
+      )}
+      <a
+        href={l.url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t("lib.watchExternal")} title={t("lib.watchExternal")}
+        className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
+        style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+      >
+        <Icon name="watch" size={18}/>
+        <span className="hidden sm:inline" aria-hidden>{t("lib.watch")} ↗</span>
+      </a>
+    </li>
+  );
+
   const courseItem = (c: LectureCourse) => {
     const isOpen = open === c.code;
     const saved = c.lectures.filter((l) => l.transcript).length;
     const summaries = c.lectures.filter((l) => l.has_summary).length;
+    const labelCtx = lectureLabelContext(c.lectures.map((l) => l.no));
+    const { currentTerm, previousTerm } = partitionLectures(c.lectures);
+    const hasCurrentOnDemand = c.onDemand?.status === "current";
     return (
       <li key={c.code} className="rounded-xl border" style={{ borderColor: "var(--border-light)" }}>
         <button
@@ -279,49 +319,54 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
           <span aria-hidden style={{ color: "var(--text-tertiary)" }}>{isOpen ? "▾" : "▸"}</span>
         </button>
         {isOpen && (
-          <>
+          <div className="px-3 pb-3 space-y-2.5">
             {showOnDemand && (
-              <div className="px-3 pb-2"><OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/></div>
+              <OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/>
             )}
-            <ul className="px-3 pb-3 space-y-1.5">
-            {c.lectures.map((l) => (
-              <li key={l.no} className="flex flex-wrap items-center gap-2">
-                <span className="basis-full sm:basis-auto sm:flex-1 min-w-0 text-sm" style={{ color: "var(--text-primary)" }}>
-                  {lectureLabel(t, l.no)}
-                  {l.transcript && (
-                    <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-                      {" · "}{t("lib.minutes", { n: l.transcript.minutes })}
-                    </span>
-                  )}
-                </span>
-                <LectureShortcuts code={c.code} lecture={l} onOpen={onRead}/>
-                {l.transcript && (
-                  <button
-                    onClick={() => onRead({ code: c.code, lecture: l, tab: "transcript" })}
-                    aria-label={t("lec.transcript")} title={t("lec.transcript")}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
-                    style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
-                  >
-                    <Icon name="transcript" size={18}/>
-                    {/* Icon alone on a phone; icon and label from iPad width up (owner 2026-11-16). */}
-                    <span className="hidden sm:inline" aria-hidden>{t("lec.transcript")}</span>
-                  </button>
+            {currentTerm.length > 0 ? (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
+                    {t("lib.currentTermLectures")}
+                  </p>
+                  <InfoTip label={t("lib.termLecturesInfoAria")} align="left">
+                    {t("lib.termLecturesInfoBody")}
+                  </InfoTip>
+                </div>
+                <ul className="space-y-1.5">
+                  {currentTerm.map((l) => renderLectureRow(c.code, l, labelCtx))}
+                </ul>
+                {previousTerm.length > 0 && (
+                  <>
+                    <p className="text-xs font-medium pt-1" style={{ color: "var(--text-tertiary)" }}>
+                      {t("lib.previousTermLectures")}
+                    </p>
+                    <ul className="space-y-1.5">
+                      {previousTerm.map((l) => renderLectureRow(c.code, l, labelCtx))}
+                    </ul>
+                  </>
                 )}
-                <a
-                  href={l.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={t("lib.watchExternal")} title={t("lib.watchExternal")}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
-                  style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
-                >
-                  <Icon name="watch" size={18}/>
-                  <span className="hidden sm:inline" aria-hidden>{t("lib.watch")} ↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          </>
+              </>
+            ) : previousTerm.length > 0 && showOnDemand && hasCurrentOnDemand ? (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>
+                    {t("lib.previousTermLectures")}
+                  </p>
+                  <InfoTip label={t("lib.termLecturesInfoAria")} align="left">
+                    {t("lib.termLecturesInfoBody")}
+                  </InfoTip>
+                </div>
+                <ul className="space-y-1.5">
+                  {previousTerm.map((l) => renderLectureRow(c.code, l, labelCtx))}
+                </ul>
+              </>
+            ) : (
+              <ul className="space-y-1.5">
+                {c.lectures.map((l) => renderLectureRow(c.code, l, labelCtx))}
+              </ul>
+            )}
+          </div>
         )}
       </li>
     );
@@ -886,7 +931,7 @@ function MaterialDetail({
             {createdNote.lectureNo
               ? t("lib.toNoteSavedLecture", {
                   title: createdNote.title,
-                  lecture: lectureLabel(t, createdNote.lectureNo),
+                  lecture: lectureLabel(t, createdNote.lectureNo, lectureLabelContext(courseLectures.map((l) => l.no))),
                 })
               : t("lib.toNoteSaved", { title: createdNote.title })}
           </p>
@@ -1011,11 +1056,15 @@ function MaterialDetail({
                   style={{ backgroundColor: "var(--bg-input)", borderColor: "var(--border)", color: "var(--text-primary)" }}
                 >
                   <option value="">{t("lib.toNoteStandalone")}</option>
-                  {courseLectures.map((l) => (
-                    <option key={l.no} value={String(l.no)}>
-                      {t("lib.toNoteLectureOption", { lecture: lectureLabel(t, l.no) })}
-                    </option>
-                  ))}
+                  {(() => {
+                    const ctx = lectureLabelContext(courseLectures.map((l) => l.no));
+                    const { currentTerm, previousTerm } = partitionLectures(courseLectures);
+                    return [...currentTerm, ...previousTerm].map((l) => (
+                      <option key={l.no} value={String(l.no)}>
+                        {t("lib.toNoteLectureOption", { lecture: lectureLabel(t, l.no, ctx) })}
+                      </option>
+                    ));
+                  })()}
                 </select>
               </label>
             )}

@@ -9,8 +9,52 @@ export function lectureParts(no: number): { section: number; n: number } | null 
   return no >= TERM_BASE ? { section: Math.floor(no / TERM_BASE), n: no % TERM_BASE } : null;
 }
 
-export function lectureLabel(t: (key: string, vars?: Record<string, string | number>) => string, no: number): string {
+export interface LectureLabelContext {
+  multiSection?: boolean;
+  hasCurrentTerm?: boolean;
+}
+
+/**
+ * Derive display context from all lecture numbers in a course so:
+ * - older-term lectures (< 100) are labeled "Previous term" when current-term lectures (>= 100) also exist, and
+ * - section 1 is explicitly labeled "section 1" when another section is also present.
+ */
+export function lectureLabelContext(nos: readonly number[]): LectureLabelContext {
+  let hasCurrentTerm = false;
+  const sections = new Set<number>();
+  for (const no of nos) {
+    const p = lectureParts(no);
+    if (p) {
+      hasCurrentTerm = true;
+      sections.add(p.section);
+    }
+  }
+  return {
+    multiSection: sections.size > 1 || [...sections].some((s) => s > 1),
+    hasCurrentTerm,
+  };
+}
+
+export function partitionLectures<T extends { no: number }>(lectures: readonly T[]): {
+  currentTerm: T[];
+  previousTerm: T[];
+} {
+  const currentTerm: T[] = [];
+  const previousTerm: T[] = [];
+  for (const lecture of lectures) {
+    if (lectureParts(lecture.no) !== null) currentTerm.push(lecture);
+    else previousTerm.push(lecture);
+  }
+  return { currentTerm, previousTerm };
+}
+
+export function lectureLabel(
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  no: number,
+  ctx?: LectureLabelContext,
+): string {
   const p = lectureParts(no);
-  if (!p) return t("lib.lectureNo", { n: no });
-  return p.section === 1 ? t("lib.lectureNoTerm", { n: p.n }) : t("lib.lectureNoTermSection", { n: p.n, s: p.section });
+  if (!p) return t(ctx?.hasCurrentTerm ? "lib.lectureNoPrevious" : "lib.lectureNo", { n: no });
+  if (p.section === 1 && !ctx?.multiSection) return t("lib.lectureNoTerm", { n: p.n });
+  return t("lib.lectureNoTermSection", { n: p.n, s: p.section });
 }
