@@ -36,7 +36,7 @@ export default function Review() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
+      <div data-tour="review-root" className="flex justify-between items-center">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("review.title")}</h1>
           <InfoTip label={t("review.infoAria")} align="left">{t("review.infoBody")}</InfoTip>

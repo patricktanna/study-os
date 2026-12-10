@@ -146,6 +146,7 @@ export default function TermieTour({
   const [pupState, setPupState] = useState<PupState>("sit");
   const [pupFacing, setPupFacing] = useState<"left" | "right">("right");
   const [historyStack, setHistoryStack] = useState<number[]>([]);
+  const [missingRequiredAnchor, setMissingRequiredAnchor] = useState(false);
 
   const prevPupCoords = useRef<PupCoords | null>(null);
   const timersRef = useRef<number[]>([]);
@@ -223,6 +224,11 @@ export default function TermieTour({
 
     const measure = (allowScroll: boolean) => {
       if (!alive) return;
+      if (step.emptyFallback) {
+        setMissingRequiredAnchor(!findTargetElement(step.emptyFallback.requiredAnchor));
+      } else {
+        setMissingRequiredAnchor(false);
+      }
       const el = findTargetElement(step.target);
       if (!el) {
         setTargetRect(null);
@@ -394,8 +400,13 @@ export default function TermieTour({
 
   const canGoBack = stepIdx > 0 || historyStack.length > 0 || (mode.kind === "guide" && !!mode.returnOverview);
   const isLast = stepIdx === steps.length - 1;
+  const activeGuide = mode.kind === "guide" ? GUIDES[mode.guideId] : null;
+  const nextGuide = activeGuide?.nextGuideId ? GUIDES[activeGuide.nextGuideId] : null;
   const hasLaterGuideMenu =
     mode.kind === "overview" && !step.guideMenu && steps.some((s, i) => i > stepIdx && !!s.guideMenu?.length);
+
+  // Auto-detect empty state when a step expects an active item (e.g. Today has no Class Prep rows yet)
+  const emptyFallbackActive = Boolean(step.emptyFallback && missingRequiredAnchor);
 
   // Smart dock placement: default bottom; auto-flip to top when highlighted field is near the bottom!
   const targetNearBottom =
@@ -622,7 +633,7 @@ export default function TermieTour({
                   <p className="text-xs sm:text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                     {pickText(step.body, l)}
                   </p>
-                  {step.hint && (
+                  {step.hint && !emptyFallbackActive && (
                     <p
                       className="text-[11px] font-medium flex items-center gap-1 pt-0.5"
                       style={{ color: "var(--accent-text)" }}
@@ -633,6 +644,66 @@ export default function TermieTour({
                   )}
                 </div>
               </div>
+
+              {/* Empty-state helper when the student hasn't added courses/data for this feature yet */}
+              {emptyFallbackActive && step.emptyFallback && (
+                <div
+                  className="mt-2.5 rounded-xl border px-3 py-2 space-y-1.5"
+                  style={{
+                    backgroundColor: "color-mix(in srgb, var(--warning, #f59e0b) 10%, var(--bg-base))",
+                    borderColor: "color-mix(in srgb, var(--warning, #f59e0b) 35%, var(--border))",
+                  }}
+                >
+                  <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                    {pickText(step.emptyFallback.message, l)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (step.emptyFallback?.ctaGuideId) {
+                        startGuide(step.emptyFallback.ctaGuideId);
+                      } else if (step.emptyFallback?.ctaScreen) {
+                        onNavigate(step.emptyFallback.ctaScreen);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
+                    style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+                  >
+                    {pickText(step.emptyFallback.ctaLabel, l)}
+                  </button>
+                </div>
+              )}
+
+              {/* Seamless semester flow: on the last step of a Trail Guide chapter, offer Next Chapter */}
+              {mode.kind === "guide" && isLast && nextGuide && (
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeMode({
+                        kind: "guide",
+                        guideId: nextGuide.id,
+                        returnOverview: mode.returnOverview,
+                      })
+                    }
+                    className="w-full text-left rounded-xl border px-3 py-2 transition-colors flex items-center justify-between gap-2"
+                    style={{
+                      backgroundColor: "color-mix(in srgb, var(--accent) 10%, var(--bg-base))",
+                      borderColor: "var(--accent-2, var(--accent))",
+                    }}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold" style={{ color: "var(--accent-text)" }}>
+                        {l === "en" ? "Continue Trail Guide →" : "ไปบทถัดไปต่อเลย →"}
+                      </div>
+                      <div className="text-xs font-bold truncate" style={{ color: "var(--text-primary)" }}>
+                        {pickText(nextGuide.title, l)}
+                      </div>
+                    </div>
+                    <Icon name="chevronRight" size={16} className="shrink-0" style={{ color: "var(--accent-text)" }} />
+                  </button>
+                </div>
+              )}
 
               {/* Branching starter choices (e.g. first sign-in tour) */}
               {step.branches && step.branches.length > 0 && (

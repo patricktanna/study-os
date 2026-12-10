@@ -46,7 +46,7 @@ export default function Progress() {
 
   return (
     <div className="wide-grid space-y-4">
-      <h1 className="span-all text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("progress.title")}</h1>
+      <h1 data-tour="progress-root" className="span-all text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("progress.title")}</h1>
       <Pomodoro />
       {failed ? <ErrorBox onRetry={() => setAttempt((n) => n + 1)} /> : !data ? <Loading>{t("status.connecting")}</Loading> : <Numbers data={data} />}
     </div>

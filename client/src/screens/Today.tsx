@@ -229,7 +229,7 @@ export default function Today() {
       <TrailCard />
       </div>
 
-      <div className="today-cal"><Calendar /></div>
+      <div data-tour="today-calendar" className="today-cal"><Calendar /></div>
 
       <div className="today-rest space-y-4">
       <Card>
@@ -262,6 +262,7 @@ export default function Today() {
         )}
       </Card>
 
+      <div data-tour="today-classes-card">
       <Card>
         {/* Editing this term's courses is on the trail screen, where the plan re-shapes around them. */}
         <h2 className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>{t("today.classes")}</h2>
@@ -279,8 +280,11 @@ export default function Today() {
           onTaskToggled={load}
         />
       </Card>
+      </div>
 
-      <StudyTodayCard data={data.studyToday} dueCards={data.dueFlashcards} onChanged={load} />
+      <div data-tour="today-study-card">
+        <StudyTodayCard data={data.studyToday} dueCards={data.dueFlashcards} onChanged={load} />
+      </div>
       </div>
     </div>
   );

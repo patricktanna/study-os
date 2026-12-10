@@ -75,7 +75,7 @@ export default function Mock() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
+      <div data-tour="mock-root" className="flex items-center gap-2">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("mock.title")}</h1>
         <InfoTip label={t("mock.infoAria")} align="left">{t("mock.infoBody")}</InfoTip>
       </div>

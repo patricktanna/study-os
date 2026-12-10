@@ -1,6 +1,15 @@
 /**
- * Termie Interactive Tour & Step-by-Step Walkthrough scripts (Thai + English).
+ * Termie Interactive Tour & 6-Chapter Semester Trail Guide scripts (Thai + English).
  * Pure data + helpers (zero DOM/JSX/SVG imports) so tour flows are easy to maintain and unit-test.
+ *
+ * Structure:
+ *  - Full Overview Tour (`buildFirstRunSteps`): High-level walkthrough covering all 10 core areas
+ *    chronologically (Settings, Trail, Today/Timetable, Study Plan/Reminders, Summaries/Annotations,
+ *    Flashcards, Quizzes/Mock, Exams/Campus Map, Grades/Target GPA, Costs) + closing "?" button.
+ *  - 6-Chapter Semester Trail Guide (`GUIDES`): Deep interactive step-by-step coaching that walks
+ *    students from start of term to end of term, flowing chapter-to-chapter seamlessly.
+ *  - Per-screen Overviews (`getScreenOverview`): Short screen intro + clickable Trail Guide chapters
+ *    ordered with the most relevant chapter first + 1-tap button to run the Full Overview Tour.
  */
 import type { DestId } from "./sections.ts";
 
@@ -15,14 +24,21 @@ export interface BiText {
 }
 
 export type GuideId =
-  | "passed-courses"
-  | "credit-transfers"
-  | "term-courses"
-  | "grades-target-gpa"
-  | "retake-exams"
-  | "lecture-summaries"
-  | "lecture-quizzes"
-  | "study-plan-reminders";
+  | "start-term"
+  | "daily-classes"
+  | "study-summaries"
+  | "practice-exams"
+  | "exam-week"
+  | "end-term";
+
+export const CHAPTER_ORDER: GuideId[] = [
+  "start-term",
+  "daily-classes",
+  "study-summaries",
+  "practice-exams",
+  "exam-week",
+  "end-term",
+];
 
 export interface TourBranch {
   id: string;
@@ -30,6 +46,18 @@ export interface TourBranch {
   subtitle?: BiText;
   jumpToStepId?: string;
   startGuideId?: GuideId;
+}
+
+export interface EmptyStateFallback {
+  /** Primary `data-tour` anchor key that indicates the feature has active items (e.g. "today-prep-btn"). */
+  requiredAnchor: string;
+  /** Helpful note shown when the user hasn't added courses/data yet. */
+  message: BiText;
+  /** Label for the 1-tap CTA button (e.g. "เลือกวิชาเทอมนี้ก่อนเลย →"). */
+  ctaLabel: BiText;
+  /** Guide or screen to jump to when the student taps the CTA. */
+  ctaGuideId?: GuideId;
+  ctaScreen?: TourTab;
 }
 
 export interface TourStep {
@@ -51,19 +79,24 @@ export interface TourStep {
   hint?: BiText;
   /** When true, clicking the highlighted element triggers a happy pup hop and advances to the next step. */
   advanceOnClick?: boolean;
-  /** Branching quick-path choices (e.g. first sign-in welcome question). */
+  /** Branching quick-path choices. */
   branches?: TourBranch[];
-  /** Clickable step-by-step walkthrough guides offered on the final bubble of a screen overview. */
+  /** Clickable Trail Guide chapters offered on the final bubble of a screen overview. */
   guideMenu?: GuideId[];
-  /** Offer a button to replay the quick 1-minute full app tour. */
+  /** Offer a button to run the full high-level app overview tour. */
   showFullTourButton?: boolean;
+  /** Auto-detect missing data (e.g. no courses picked yet) and offer a 1-tap shortcut. */
+  emptyFallback?: EmptyStateFallback;
 }
 
 export interface GuideMeta {
   id: GuideId;
+  chapter: number;
   icon: string;
   title: BiText;
   subtitle: BiText;
+  /** Next chronological chapter in the semester Trail Guide (for seamless flow). */
+  nextGuideId?: GuideId;
   steps: TourStep[];
 }
 
@@ -77,9 +110,13 @@ export function tourAnnouncedKey(userId: string): string {
   return `studyos.tourAnnounced:${userId}`;
 }
 
+export function pickText(text: BiText, lang: "th" | "en"): string {
+  return lang === "en" ? text.en : text.th;
+}
+
 /**
  * One-time quick Termie announcement for existing users on their first visit after deployment,
- * pointing them to the new "?" help button (with optional 1-tap jump to try it or run the full tour).
+ * pointing them to the new "?" help button (without forcing them through the full overview).
  */
 export function buildExistingUserAnnouncement(): TourStep[] {
   return [
@@ -94,399 +131,490 @@ export function buildExistingUserAnnouncement(): TourStep[] {
         en: "New! Tap \"?\" on any screen for help ✨",
       },
       body: {
-        th: "ตอนนี้พี่กดปุ่มช่วยเหลือ「?」ด้านบนนี้ได้จากทุกหน้าเลยค่ะ เพื่อดูภาพรวมของหน้านั้น หรือให้น้องเทอมกับเจ้าตูบช่วยสอนจับมือทำทีละขั้นแบบละเอียดได้เลยน้า!",
-        en: "You can now tap the \"?\" Help icon at the top of any screen for a quick feature overview and live step-by-step instructions from me and my robo-pup!",
+        th: "ตอนนี้พี่กดปุ่มช่วยเหลือ「?」ด้านบนนี้ได้จากทุกหน้าเลยค่ะ เพื่อดูภาพรวมของหน้านั้น หรือให้น้องเทอมกับเจ้าตูบพาเดินสอนจับมือทำตั้งแต่ต้นเทอมจนจบเทอมได้เลยน้า!",
+        en: "You can now tap the \"?\" Help icon at the top of any screen for a quick overview or step-by-step Trail Guide coaching from start of term to exams!",
       },
       showFullTourButton: true,
     },
   ];
 }
 
-export function pickText(text: BiText, lang: "th" | "en"): string {
-  return lang === "en" ? text.en : text.th;
-}
-
 /**
- * 8 in-depth interactive step-by-step walkthroughs covering the most frequent student questions.
+ * 6-Chapter In-Depth Semester Trail Guide (Start of Term → End of Term).
+ * Each chapter walks through concrete interactive steps and flows smoothly into the next chapter.
  */
 export const GUIDES: Record<GuideId, GuideMeta> = {
-  "passed-courses": {
-    id: "passed-courses",
-    icon: "checkCircle",
-    title: { th: "บันทึกวิชาที่สอบผ่านแล้ว", en: "Log passed courses" },
-    subtitle: { th: "อัปเดตหน่วยกิตสะสมและแผนเรียนจบ", en: "Update credits & graduation path" },
+  "start-term": {
+    id: "start-term",
+    chapter: 1,
+    icon: "flag",
+    title: { th: "บทที่ 1 · เริ่มต้นเทอม & ตั้งค่าแผนจบ", en: "Ch. 1 · Start the Term & Trail Setup" },
+    subtitle: { th: "ตั้งค่าหลักสูตร วิชาที่ผ่าน เทียบโอน & เลือกวิชา", en: "Settings, passed courses, transfers & term courses" },
+    nextGuideId: "daily-classes",
     steps: [
       {
-        id: "gp-1",
+        id: "st-1",
+        screen: "settings",
+        target: "settings-programme,screen-root",
+        pose: "wave",
+        motion: "explain",
+        title: { th: "1. เช็กหลักสูตรและปีที่เข้าศึกษาใน「ตั้งค่า」", en: "1. Verify your programme in Settings" },
+        body: {
+          th: "เริ่มเทอมให้เป๊ะ! เช็กส่วนกลาง/ส่วนภูมิภาค คณะ สาขา และปีที่เข้าศึกษาตรงนี้ค่ะ (รวมถึงเลือกธีมสี ขนาดตัวอักษร และเชื่อมปฏิทิน Apple/Google Calendar ด้านล่างได้ด้วย)",
+          en: "First, double-check your campus (Central/Regional), faculty, major, and entry year here — you can also customize themes, font size, and calendar sync below.",
+        },
+      },
+      {
+        id: "st-2",
         screen: "trail",
         target: "trail-passed-card,trail-setup-panel",
         pose: "point",
         motion: "explain",
-        title: { th: "1. เปิดการ์ดวิชาที่ผ่านแล้ว", en: "1. Open Passed Courses" },
+        title: { th: "2. บันทึกวิชาที่สอบผ่านแล้ว", en: "2. Log courses you already passed" },
         body: {
-          th: "การ์ดนี้คือที่เก็บวิชาทั้งหมดที่พี่สอบผ่านกับ ม.รามฯ ค่ะ กดปุ่ม「เพิ่มวิชาที่ผ่านแล้ว」ตรงนี้ได้เลย (ลองกดจริงได้เลยนะคะ น้องเทอมรออยู่!)",
-          en: "This card holds every RU course you've already passed. Tap \"Add passed courses\" right here — you can try it live while I stay here!",
+          th: "มาที่ ปริญญา → เส้นทาง แล้วกดปุ่ม「วิชาที่ผ่าน / เพิ่มวิชาที่ผ่านแล้ว」ตรงนี้ค่ะ ค้นหารหัสวิชาแล้วติ๊กเลือกทีเดียวหลายวิชาได้เลย พอบันทึกแล้วหน่วยกิตแต่ละหมวดจะอัปเดตทันที",
+          en: "In Degree → Trail, tap \"Past courses\" here to search and tick every RU course you've already passed. Your remaining credits update automatically.",
         },
-        hint: { th: "แตะปุ่มในการ์ดที่ไฮไลต์ หรือกด ถัดไป เพื่อดูขั้นต่อไป", en: "Tap the highlighted card/button, or press Next" },
+        hint: { th: "ลองแตะปุ่มที่ไฮไลต์ได้เลยค่ะ หรือกด ถัดไป", en: "Try tapping the highlighted button, or press Next" },
         advanceOnClick: true,
       },
       {
-        id: "gp-2",
-        screen: "trail",
-        target: "trail-hero,trail-passed-card",
-        pose: "talk",
-        motion: "explain",
-        title: { th: "2. ติ๊กวิชาที่สอบผ่านแล้วกดบันทึก", en: "2. Tick passed courses & save" },
-        body: {
-          th: "ค้นหารหัสวิชา (เช่น RAM1111, LAW1101) แล้วติ๊กเลือกทีเดียวหลายวิชาได้เลยค่ะ พอบันทึกแล้ว แผนที่เส้นทางและหน่วยกิตแต่ละหมวดจะอัปเดตให้ทันที",
-          en: "Search course codes (like RAM1111 or LAW1101) and tick as many as you've passed. Once saved, your trail map and category bars update automatically.",
-        },
-      },
-      {
-        id: "gp-3",
-        screen: "planner",
-        target: "planner-grades-tab,planner-root",
-        pose: "excited",
-        motion: "celebrate",
-        pupRest: "hop",
-        title: { th: "3. ใส่เกรดเพื่อคำนวณ GPA", en: "3. Add grades for GPA" },
-        body: {
-          th: "อยากรู้เกรดเฉลี่ยสะสม (GPA) ด้วย มาเลือกเกรด A–D ของแต่ละวิชาที่หน้า「เกรด」นี้ได้เลยค่ะ (ส่วนวิชาที่เทียบโอนจะไม่ถูกนำมาคิด GPA น้า)",
-          en: "To see your cumulative GPA, pick your A–D grades right here on the Grades screen. Transferred credits are automatically excluded from GPA.",
-        },
-      },
-    ],
-  },
-
-  "credit-transfers": {
-    id: "credit-transfers",
-    icon: "clipboard",
-    title: { th: "เทียบโอนหน่วยกิต / ยกเว้นหมวดวิชา", en: "Credit transfers & exemptions" },
-    subtitle: { th: "ปวส. / ป.ตรีใบที่ 2 / ย้ายคณะ", en: "Transfer students & block exemptions" },
-    steps: [
-      {
-        id: "gt-1",
+        id: "st-3",
         screen: "trail",
         target: "trail-transfers-card,trail-setup-panel",
         pose: "point",
         motion: "explain",
-        title: { th: "1. เปิดหน้าเทียบโอนหน่วยกิต", en: "1. Open Credit Transfers" },
+        title: { th: "3. กรอกเทียบโอนหน่วยกิต / ยกเว้นหมวดวิชา", en: "3. Add credit transfers & exemptions" },
         body: {
-          th: "กดปุ่มในการ์ด「เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา」นี้ได้เลยค่ะ ใช้ได้ทั้งเทียบโอนจากสถาบันอื่น ปวส. ป.ตรีใบที่ 2 หรือย้ายคณะ",
-          en: "Tap \"Credit transfers & exemptions\" right here — works for external transfers, diplomas, second degrees, or faculty switches.",
+          th: "ถ้ามีเทียบโอน ปวส. ป.ตรีใบที่ 2 พรีดีกรี หรือย้ายคณะ กดปุ่ม「เทียบโอนหน่วยกิต」ค่ะ ใส่ได้ทั้งแบบรายวิชาและแบบเหมาหมวด (และมีปุ่มเช็กพรีดีกรี → ภาคอินเตอร์ IIS ด้วย) โดยหน่วยกิตเทียบโอนจะไม่ถูกคิดใน GPA ค่ะ",
+          en: "Transferring from another college, diploma, second degree, or pre-degree? Tap \"Credit transfers\" to enter exact courses or category blocks (exempted credits count toward graduation without affecting GPA).",
         },
-        hint: { th: "ลองกดเปิดการ์ดที่ไฮไลต์ได้เลยค่ะ", en: "Try tapping the highlighted card" },
+        hint: { th: "แตะเพื่อดูหน้าเทียบโอน หรือกด ข้ามขั้นนี้ ถ้าไม่มีเทียบโอน", en: "Tap to open transfers, or tap Skip step if none" },
         advanceOnClick: true,
       },
       {
-        id: "gt-2",
-        screen: "trail",
-        target: "trail-transfers-card,trail-hero",
-        pose: "talk",
-        motion: "explain",
-        title: { th: "2. เลือกระหว่างรายวิชา หรือแบบเหมาหมวด", en: "2. Specific courses vs. category block" },
-        body: {
-          th: "ถ้ารู้รหัสวิชา ม.รามฯ ที่เทียบได้ ให้ใส่ในข้อ 1 (เทียบโอนรายวิชา) แต่ถ้ามหาลัยยกเว้นให้เป็นจำนวนหน่วยกิต (เช่น วิชาเลือกเสรี 6 นก.) ให้ใส่ในข้อ 2 (ยกเว้นแบบเหมาหมวด) ค่ะ",
-          en: "If you know the exact RU course codes granted, add them in section 1. If RU waived a block of credits (e.g. 6 free electives), add a category exemption in section 2.",
-        },
-      },
-      {
-        id: "gt-3",
-        screen: "trail",
-        target: "trail-hero",
-        pose: "wink",
-        motion: "celebrate",
-        pupRest: "hop",
-        title: { th: "3. ยอดหน่วยกิตที่ต้องเรียนลดลงทันที!", en: "3. Remaining credits update instantly!" },
-        body: {
-          th: "วิชาที่เทียบโอนจะนับรวมเป็นหน่วยกิตสะสมให้ครบเกณฑ์จบการศึกษา แต่จะไม่ถูกนำไปเฉลี่ยใน GPA ค่ะ สบายใจได้เลย ✨",
-          en: "Transferred credits count toward graduation right away while staying cleanly out of your GPA calculation.",
-        },
-      },
-    ],
-  },
-
-  "term-courses": {
-    id: "term-courses",
-    icon: "calendarRange",
-    title: { th: "เลือก / แก้ไขวิชาที่ลงเทอมนี้", en: "Pick or edit this term's courses" },
-    subtitle: { th: "ตารางเรียน & ตารางสอบขึ้นให้อัตโนมัติ", en: "Auto-fills timetable & exam dates" },
-    steps: [
-      {
-        id: "gc-1",
+        id: "st-4",
         screen: "trail",
         target: "trail-courses-btn,trail-choose-card,trail-hero",
         pose: "point",
         motion: "explain",
-        title: { th: "1. กดเลือกหรือแก้ไขวิชาเทอมนี้", en: "1. Open This Term's Courses" },
+        title: { th: "4. เลือกวิชาที่ลงทะเบียนเรียนเทอมนี้", en: "4. Pick this term's registered courses" },
         body: {
-          th: "กดปุ่มนี้เพื่อเลือกวิชาที่พี่ลงทะเบียนเรียนในเทอมปัจจุบันค่ะ (เลือกได้ทั้งวิชาตามแผนและวิชาที่อยากลงเพิ่มเองเลย)",
-          en: "Tap here to pick the courses you're taking this term — either from your suggested plan or by searching any RU course.",
+          th: "กดปุ่ม「เลือก/แก้ไขวิชา」เพื่อเลือกวิชาที่พี่ลงทะเบียนเทอมปัจจุบันค่ะ พอบันทึกแล้ว ตารางเรียน ตารางสอบ คำบรรยาย AI และข้อสอบปรนัยของทุกวิชานี้จะถูกดึงมาให้อัตโนมัติเลย!",
+          en: "Tap here to pick the courses you registered for this term. Once saved, your timetable, exam dates, AI lecture summaries, and quizzes populate automatically!",
         },
-        hint: { th: "ลองกดปุ่มที่ไฮไลต์เพื่อเปิดรายการวิชาได้เลยค่ะ", en: "Tap the highlighted button to open the course picker" },
+        hint: { th: "แตะปุ่มที่ไฮไลต์เพื่อเลือกวิชาเทอมนี้ได้เลยค่ะ", en: "Tap the highlighted button to choose your courses" },
         advanceOnClick: true,
       },
       {
-        id: "gc-2",
-        screen: "timetable",
-        target: "nav-classes,screen-root",
+        id: "st-5",
+        screen: "trail",
+        target: "trail-hero",
+        pose: "excited",
+        motion: "celebrate",
+        pupRest: "hop",
+        title: { th: "5. ดูแผนที่ภูเขาความคืบหน้า & แผนรายเทอม", en: "5. Track progress up your graduation trail" },
+        body: {
+          th: "ด้านบนจะโชว์ระยะทางสู่การเรียนจบและแถบหน่วยกิตทุกหมวด ด้านล่างจัดแผนแนะนำว่าแต่ละเทอมควรลงวิชาอะไร (ปรับเป้าหมายเทอมจบ หน่วยกิตต่อเทอม และเปิด/ปิดซัมเมอร์ได้ที่ปุ่ม「ตั้งค่าแผน」ด้านบนค่ะ)",
+          en: "Your mountain trail tracks credits across every category, while the plan below maps out each remaining term. Adjust target graduation term, credit limits, and summer terms anytime via \"Edit plan\".",
+        },
+      },
+    ],
+  },
+
+  "daily-classes": {
+    id: "daily-classes",
+    chapter: 2,
+    icon: "calendar",
+    title: { th: "บทที่ 2 · วันเรียน ปฏิทิน & เตรียมเข้าเรียน", en: "Ch. 2 · Daily Classes, Week View & Prep" },
+    subtitle: { th: "ดูตาราง สลับรายสัปดาห์ กดเตรียมเข้าเรียน & ตั้งเตือน", en: "Track classes, week toggle, Class Prep & to-dos" },
+    nextGuideId: "study-summaries",
+    steps: [
+      {
+        id: "dc-1",
+        screen: "today",
+        target: "today-calendar,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "1. สลับปฏิทินดูรายวัน / รายสัปดาห์ / รายเดือน", en: "1. Toggle Day / Week / Month calendar" },
+        body: {
+          th: "ที่หน้า「วันนี้」มีปฏิทินส่วนตัวให้กดสลับมุมมอง วัน / สัปดาห์ / เดือน และปัดซ้าย-ขวาเพื่อเลื่อนดูวันเรียน วันสอบ และงานที่ต้องทำล่วงหน้าได้เลยค่ะ",
+          en: "Right on Today, switch between Day, Week, and Month views and swipe left/right to check upcoming classes, exam days, and deadlines.",
+        },
+      },
+      {
+        id: "dc-2",
+        screen: "today",
+        target: "today-classes-card,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "2. ติดตามคาบเรียนวันนี้ & กดชื่อตึกเปิดแผนที่", en: "2. Track today's classes & room links" },
+        body: {
+          th: "การ์ด「คาบเรียนวันนี้」แสดงวิชา เวลา และห้องเรียนของวันนี้ค่ะ ถ้าอยากรู้ว่าตึกเรียนอยู่ตรงไหน แค่แตะที่ชื่อห้อง/ตึก (เช่น KLB, VKB) ระบบจะพาไปเปิดแผนที่ตึกเรียนทันที!",
+          en: "Today's Classes lists your sessions, times, and rooms. Tap any room/building badge (like KLB or VKB) to open its exact location on the Campus Map!",
+        },
+        emptyFallback: {
+          requiredAnchor: "today-prep-btn",
+          message: {
+            th: "ตอนนี้ยังไม่มีคาบเรียนวันนี้ (อาจยังไม่ได้เลือกวิชาเทอมนี้ หรือวันนี้ไม่มีคาบ) ถ้ายังไม่ได้เลือกวิชา กดปุ่มด้านล่างไปเลือกก่อนได้นะคะ",
+            en: "No classes are listed for today yet (either you haven't picked this term's courses or today is a free day). You can pick courses first below!",
+          },
+          ctaLabel: { th: "ไปเลือกวิชาเทอมนี้ก่อน →", en: "Pick this term's courses first →" },
+          ctaGuideId: "start-term",
+        },
+      },
+      {
+        id: "dc-3",
+        screen: "today",
+        target: "today-prep-btn,today-classes-card",
+        pose: "point",
+        motion: "explain",
+        title: { th: "3. กดปุ่ม「เตรียมเข้าเรียน」ก่อนเข้าห้อง!", en: "3. Tap \"Class Prep\" before class!" },
+        body: {
+          th: "แตะที่แถววิชาหรือปุ่ม「เตรียมเข้าเรียน」ทางขวาเพื่อเปิดแผงรวมทุกอย่างของวิชานั้นทันที: สรุปคำบรรยาย AI / วิดีโอ On Demand โน้ตที่จดไว้ บัตรคำ ข้อสอบปรนัย และวันสอบไล่ค่ะ ✨",
+          en: "Tap a class row or its \"Prep\" button to open a single sheet with everything for that course: AI lecture summaries, On-Demand videos, your notes, flashcards, quizzes, and exam date!",
+        },
+        hint: { th: "ลองแตะปุ่มเตรียมเข้าเรียนที่ไฮไลต์ได้เลยค่ะ", en: "Try tapping the highlighted Prep button" },
+        advanceOnClick: true,
+        emptyFallback: {
+          requiredAnchor: "today-prep-btn",
+          message: {
+            th: "ปุ่ม「เตรียมเข้าเรียน」จะขึ้นอยู่ด้านขวาของแต่ละแถวคาบเรียนเมื่อมีคาบในวันนั้น (และดูได้ในหน้า ชั้นเรียน → ตารางเรียน เช่นกันค่ะ)",
+            en: "The \"Prep\" button appears on the right side of every class row whenever you have scheduled classes (and also inside Classes → Timetable).",
+          },
+          ctaLabel: { th: "ไปตั้งค่ารายวิชาเทอมนี้ →", en: "Set up this term's courses →" },
+          ctaGuideId: "start-term",
+        },
+      },
+      {
+        id: "dc-4",
+        screen: "today",
+        target: "today-study-card,screen-root",
         pose: "talk",
         motion: "explain",
-        title: { th: "2. ตารางเรียนขึ้นให้อัตโนมัติ", en: "2. Timetable fills automatically" },
+        title: { th: "4. ติ๊ก「อ่านวันนี้」& ทบทวนบัตรคำที่ถึงรอบ", en: "4. Tick off Study Today & due flashcards" },
         body: {
-          th: "พอเลือกวิชาเสร็จ ตารางเรียนรายสัปดาห์พร้อมห้องเรียนและเวลาจะมาโชว์ในหน้า「ตารางเรียน」ทันทีเลยค่ะ",
-          en: "As soon as you save your courses, your weekly class schedule, times, and buildings appear here automatically.",
+          th: "การ์ดนี้รวมงานอ่านหนังสือตามแผนของวันนี้ และแถวแจ้งเตือนจำนวน「บัตรคำที่ถึงรอบทบทวน」กดแตะเข้าไปทวนบัตรคำหรือติ๊กถูกเมื่ออ่านจบได้เลยค่ะ",
+          en: "Study Today surfaces today's scheduled reading blocks plus any Flashcards due for review — tap to review cards or tick tasks off as you finish.",
         },
       },
       {
-        id: "gc-3",
-        screen: "exams",
-        target: "exams-list,screen-root",
-        pose: "excited",
-        motion: "celebrate",
-        pupRest: "hop",
-        title: { th: "3. ตารางสอบและแจ้งเตือนชนเวลาก็พร้อม!", en: "3. Exams & clash alerts ready!" },
-        body: {
-          th: "วัน-เวลาสอบ ม.ร.30 ของทุกวิชาก็จะขึ้นในหน้า「ตารางสอบ」พร้อมช่วยเตือนทันทีถ้ามีวิชาที่สอบวัน-เวลาชนกันค่ะ ✨",
-          en: "Official exam dates appear here automatically, with instant warnings if two courses clash on the same exam slot.",
-        },
-      },
-    ],
-  },
-
-  "grades-target-gpa": {
-    id: "grades-target-gpa",
-    icon: "graduationCap",
-    title: { th: "ใส่เกรด & คำนวณเกรดสู่ GPA เป้าหมาย", en: "Enter grades & Target GPA planner" },
-    subtitle: { th: "รู้ทันทีว่าต้องทำเกรดอีกเท่าไหร่ให้ถึงเป้า", en: "See what grades you need to hit your goal" },
-    steps: [
-      {
-        id: "gg-1",
-        screen: "planner",
-        target: "planner-grades-tab",
-        pose: "point",
-        motion: "explain",
-        title: { th: "1. ใส่เกรดวิชาที่สอบผ่านแล้ว", en: "1. Enter your earned grades" },
-        body: {
-          th: "ในแท็บ「ผลการเรียน」เลือกเกรด (A, B+, B...) ให้แต่ละวิชาที่สอบผ่านแล้ว ระบบจะรวม GPA สะสมปัจจุบันให้อัตโนมัติค่ะ",
-          en: "In the Grades tab, select the grade (A, B+, B...) for each passed course to compute your current GPA.",
-        },
-      },
-      {
-        id: "gg-2",
-        screen: "planner",
-        target: "planner-whatif-tab",
-        pose: "point",
-        motion: "explain",
-        title: { th: "2. สลับไปแท็บ ลองคำนวณ \"ถ้าได้เกรด...\"", en: "2. Switch to the What-If tab" },
-        body: {
-          th: "ลองกดแท็บนี้เลยค่ะ! ด้านในมีทั้งเครื่องคำนวณเกรดเป้าหมาย และช่องจำลองเกรดล่วงหน้าแต่ละวิชา",
-          en: "Tap this tab to open both the reverse Target GPA calculator and course-by-course grade simulator.",
-        },
-        hint: { th: "ลองแตะแท็บที่ไฮไลต์ได้เลยค่ะ", en: "Tap the highlighted tab" },
-        advanceOnClick: true,
-      },
-      {
-        id: "gg-3",
-        screen: "planner",
-        target: "planner-target-gpa,planner-whatif-tab",
-        pose: "excited",
-        motion: "celebrate",
-        pupRest: "hop",
-        title: { th: "3. เลือกเป้าหมาย GPA ได้เลย!", en: "3. Pick your target GPA!" },
-        body: {
-          th: "กดปุ่มลัด 2.50, 3.00 หรือเกียรตินิยม (3.25 / 3.60) แล้วเลือกจำนวนหน่วยกิตที่จะลงเพิ่ม น้องเทอมจะคำนวณทันทีว่าต้องทำเกรดเฉลี่ยอีกเท่าไหร่ค่ะ 🌟",
-          en: "Tap a preset (2.50, 3.00, Honours 3.25 / 3.60) and credits ahead — I'll calculate the exact average grade you need!",
-        },
-      },
-    ],
-  },
-
-  "retake-exams": {
-    id: "retake-exams",
-    icon: "fileEdit",
-    title: { th: "เพิ่มวิชาสอบซ่อม & แก้ห้องสอบ", en: "Add retake exams & room details" },
-    subtitle: { th: "ดึงวันสอบซ่อม ม.รามฯ ให้อัตโนมัติ", en: "Auto-fills official RU retake dates" },
-    steps: [
-      {
-        id: "gr-1",
-        screen: "exams",
-        target: "exams-retake-section,exams-list",
-        pose: "point",
-        motion: "explain",
-        title: { th: "1. เลื่อนมาที่ส่วน「สอบซ่อม」", en: "1. Find the Retake Exams section" },
-        body: {
-          th: "ตรงนี้ใช้บันทึกวิชาที่ลงสอบซ่อมค่ะ พอกดเพิ่มวิชา ระบบจะดึงวัน-เวลาสอบซ่อมทางการของทั้งส่วนกลางและส่วนภูมิภาคมาให้เลย",
-          en: "Track any retake exams here. Official Central and Regional retake dates & time slots auto-fill as soon as you pick a course.",
-        },
-      },
-      {
-        id: "gr-2",
-        screen: "exams",
-        target: "exams-add-retake,exams-retake-section",
-        pose: "point",
-        motion: "explain",
-        title: { th: "2. กดปุ่มเพิ่มวิชาสอบซ่อม", en: "2. Tap Add Retake Exam" },
-        body: {
-          th: "ลองกดปุ่มนี้แล้วพิมพ์รหัสวิชา (เช่น RAM1111) ได้เลยค่ะ แล้วค่อยมาใส่เลขตึก/ห้องสอบจาก e-Service ทีหลังได้ด้วย",
-          en: "Tap here to search and add a course code (like RAM1111). You can add your exact room & seat once RU e-Service posts it.",
-        },
-        hint: { th: "แตะปุ่มที่ไฮไลต์เพื่อลองเพิ่มวิชาสอบซ่อม", en: "Tap the highlighted button to try it" },
-        advanceOnClick: true,
-      },
-      {
-        id: "gr-3",
-        screen: "exams",
-        target: "exams-retake-section,exams-list",
-        pose: "wink",
-        motion: "celebrate",
-        pupRest: "hop",
-        title: { th: "3. ติ๊ก「สอบผ่านแล้ว」เมื่อผลออก", en: "3. Mark passed when results arrive" },
-        body: {
-          th: "พอสอบซ่อมผ่านแล้ว กด「สอบผ่านแล้ว」ในรายการได้เลย วิชานั้นจะย้ายเข้าหน้าวิชาที่ผ่านแล้วให้อัตโนมัติค่ะ ✨",
-          en: "Once you pass a retake, tap \"Passed\" on the card and it moves straight into your passed courses!",
-        },
-      },
-    ],
-  },
-
-  "lecture-summaries": {
-    id: "lecture-summaries",
-    icon: "library",
-    title: { th: "อ่านสรุปคำบรรยาย AI & อัปโหลดชีท", en: "AI lecture summaries & PDF upload" },
-    subtitle: { th: "อ่านสรุปได้เลยไม่ต้องล็อกอิน RU", en: "Read summaries in-app or upload sheets" },
-    steps: [
-      {
-        id: "gl-1",
-        screen: "library",
-        target: "library-lectures-tab,library-root",
-        pose: "point",
-        motion: "explain",
-        title: { th: "1. เปิดแท็บ「การบรรยาย」", en: "1. Open the Lectures tab" },
-        body: {
-          th: "ส่วนนี้รวมคำบรรยายแยกตามวิชาไว้ให้ค่ะ กดปุ่มสีม่วง「โน้ต」เพื่ออ่านสรุปคำบรรยาย AI ได้ทันทีโดยไม่ต้องใช้รหัสนักศึกษา ม.รามฯ เลย (ส่วนปุ่ม「ดูวิดีโอ ↗」จะพาไปเว็บ RU On Demand)",
-          en: "Lectures are grouped by course here. Tap the purple \"Notes\" button to read AI summaries directly in-app (no RU login needed), or \"Watch ↗\" for RU On Demand.",
-        },
-        hint: { th: "ลองแตะที่ชื่อวิชาหรือปุ่มโน้ตได้เลยค่ะ", en: "Tap a course or the purple Notes button" },
-        advanceOnClick: true,
-      },
-      {
-        id: "gl-2",
-        screen: "library",
-        target: "library-docs-tab,library-root",
-        pose: "point",
-        motion: "explain",
-        title: { th: "2. อัปโหลดชีท PDF หรือสไลด์เอง", en: "2. Upload your own PDFs or slides" },
-        body: {
-          th: "ถ้ามีชีทสรุปหรือไฟล์ PDF ของตัวเอง เลื่อนลงมาที่ส่วน「คลังเอกสาร」แล้วกดปุ่ม `+` เพื่ออัปโหลดเก็บไว้แยกตามวิชา หรือดึงข้อความมาทำโน้ต/ข้อสอบต่อได้เลยค่ะ",
-          en: "Have your own sheets or PDFs? Scroll to Documents below and tap + to store them by course and turn them into notes or practice quizzes.",
-        },
-      },
-      {
-        id: "gl-3",
-        screen: "notes",
-        target: "notes-add-btn,screen-root",
-        pose: "excited",
-        motion: "celebrate",
-        pupRest: "hop",
-        title: { th: "3. จดโน้ต ถ่ายรูป หรืออัดเสียงบรรยาย", en: "3. Take notes, snap photos, or dictate" },
-        body: {
-          th: "ที่หน้า「โน้ต」กดปุ่มเพิ่มโน้ตเพื่อพิมพ์ จดด้วยปากกา ถ่ายรูปกระดาน หรือให้ AI ช่วยสรุปประเด็นสำคัญให้ได้ด้วยค่ะ 📝",
-          en: "On the Notes screen, tap add to type, handwrite, snap board photos, or summarize your lecture notes with AI.",
-        },
-      },
-    ],
-  },
-
-  "lecture-quizzes": {
-    id: "lecture-quizzes",
-    icon: "target",
-    title: { th: "ฝึกทำข้อสอบปรนัยจากคำบรรยาย", en: "Practice lecture MCQ quizzes" },
-    subtitle: { th: "ชุดละ 25 ข้อ พร้อมเฉลยละเอียด", en: "25 MCQs per lecture with explanations" },
-    steps: [
-      {
-        id: "gq-1",
-        screen: "quiz",
-        target: "quiz-lecture-tab,quiz-root",
-        pose: "point",
-        motion: "explain",
-        title: { th: "1. เลือกแท็บ「จากคำบรรยาย」", en: "1. Choose \"From lectures\"" },
-        body: {
-          th: "แท็บนี้มีข้อสอบปรนัย (MCQ) ที่ออกตรงจากคำบรรยายของอาจารย์แต่ละครั้ง พร้อมเฉลยละเอียดทุกข้อเลยค่ะ กดเลือกวิชาแล้วเริ่มทำได้ทันที!",
-          en: "This tab has 100% MCQ banks built directly from each recorded lecture with detailed explanations. Pick a course to start right away!",
-        },
-        hint: { th: "ลองแตะแท็บที่ไฮไลต์ได้เลยค่ะ", en: "Tap the highlighted tab" },
-        advanceOnClick: true,
-      },
-      {
-        id: "gq-2",
-        screen: "quiz",
-        target: "quiz-notes-tab,quiz-root",
-        pose: "talk",
-        motion: "explain",
-        title: { th: "2. หรือสร้างข้อสอบจากโน้ต/ชีทของตัวเอง", en: "2. Or generate from your own notes" },
-        body: {
-          th: "ถ้าอยากสร้างข้อสอบจากโน้ตหรือ PDF ที่อัปโหลดเอง กดแท็บ「จากโน้ตและเอกสาร」แล้วเลือก「รูปแบบคำถาม」เป็น「ปรนัย」/「ผสม」/「อัตนัย」ได้ตามใจเลยค่ะ",
-          en: "Want a custom quiz from your own notes or PDFs? Switch to \"From notes & docs\" and choose MCQ, Mixed, or Short-answer format.",
-        },
-      },
-      {
-        id: "gq-3",
-        screen: "mock",
-        target: "nav-practice,screen-root",
-        pose: "excited",
-        motion: "celebrate",
-        pupRest: "hop",
-        title: { th: "3. ซ้อมจับเวลาเสมือนจริงใน「ข้อสอบเก่า」", en: "3. Timed full practice in Mock Exams" },
-        body: {
-          th: "ใกล้สอบแล้วแวะมาแท็บ「ข้อสอบเก่า」เพื่อจับเวลาซ้อมทำทั้งวิชา แล้วดูจุดที่ต้องทวนเพิ่มในหน้า「ความคืบหน้า」ได้ด้วยนะคะ 💪",
-          en: "Before exam week, try full timed practice in Mock Exams and spot weak topics in Progress!",
-        },
-      },
-    ],
-  },
-
-  "study-plan-reminders": {
-    id: "study-plan-reminders",
-    icon: "bell",
-    title: { th: "สร้างแผนอ่านหนังสือ & ตั้งเตือน", en: "Study plan & reminders" },
-    subtitle: { th: "จัดตารางอ่านก่อนสอบอัตโนมัติ", en: "Auto-schedule study blocks & alerts" },
-    steps: [
-      {
-        id: "gs-1",
+        id: "dc-5",
         screen: "today",
         target: "today-quick-add,screen-root",
         pose: "point",
         motion: "explain",
-        title: { th: "1. เพิ่มงานด่วนทันทีจากหน้า「วันนี้」", en: "1. Quick-add to-dos on Today" },
+        title: { th: "5. เพิ่มงานด่วน & เช็กตารางสัปดาห์เต็ม", en: "5. Quick-add to-dos & full weekly grid" },
         body: {
-          th: "มีอะไรต้องทำวันนี้ (เช่น อ่าน RAM1111 บทที่ 1) พิมพ์ใส่ช่องนี้แล้วกดเพิ่มได้ทันทีเลยค่ะ ติ๊กถูกเมื่อทำเสร็จได้ด้วย",
-          en: "Type any quick task for today (like \"Read RAM1111 Ch.1\") right here and tick it off when done.",
+          th: "พิมพ์งานที่ต้องทำวันนี้ในช่องนี้ได้เลย หรือแตะ「ดูทั้งหมด ›」เพื่อไปตั้งแจ้งเตือนในหน้าเตือนความจำ และดูตารางเรียนเต็มทั้งสัปดาห์ได้ที่ ชั้นเรียน → ตารางเรียน ค่ะ",
+          en: "Type any quick task for today right here, tap \"See all ›\" for full Reminders, or open Classes → Timetable for your full weekly grid.",
         },
       },
+    ],
+  },
+
+  "study-summaries": {
+    id: "study-summaries",
+    chapter: 3,
+    icon: "library",
+    title: { th: "บทที่ 3 · สรุปคำบรรยาย ไฮไลต์ โน้ต & แผนอ่าน", en: "Ch. 3 · Summaries, Annotations, Notes & Plan" },
+    subtitle: { th: "อ่านสรุป AI ไฮไลต์/จดทับสรุป อัปโหลดชีท & จัดแผนอ่าน", en: "AI summaries, highlights, notes, PDFs & study plan" },
+    nextGuideId: "practice-exams",
+    steps: [
       {
-        id: "gs-2",
-        screen: "studyplan",
-        target: "studyplan-root,screen-root",
+        id: "ss-1",
+        screen: "library",
+        target: "library-lectures-tab,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "1. เปิดสรุปคำบรรยาย AI (ไม่ต้องล็อกอิน ม.รามฯ)", en: "1. Open AI Lecture Summaries (no RU login)" },
+        body: {
+          th: "ใน เนื้อหา → การบรรยาย เลือกวิชาแล้วกดปุ่มสีม่วง「โน้ต」เพื่ออ่านสรุปคำบรรยาย AI ของแต่ละครั้งได้ทันทีเลยค่ะ (ส่วนปุ่ม「ดูวิดีโอ ↗」จะพาไปเปิดคลิปต้นฉบับบนเว็บ RU On Demand)",
+          en: "Under Study → Lectures, expand a course and tap the purple \"Notes\" button to read AI summaries right in-app (no RU login needed), or \"Watch ↗\" for RU On Demand.",
+        },
+        hint: { th: "ลองแตะเลือกวิชาในส่วนที่ไฮไลต์ได้เลยค่ะ", en: "Tap a course in the highlighted section to explore" },
+        advanceOnClick: true,
+      },
+      {
+        id: "ss-2",
+        screen: "library",
+        target: "lecture-summary-tabs,library-lectures-tab",
         pose: "talk",
         motion: "explain",
-        title: { th: "2. ให้แอปช่วยจัด「แผนอ่านหนังสือ」", en: "2. Build an auto Study Plan" },
+        title: { th: "2. สลับดู「สรุป」กับ「คำบรรยายเต็ม」พร้อมเวลา", en: "2. Switch Summary ↔ Full Transcript" },
         body: {
-          th: "หน้านี้ช่วยแบ่งเวลาอ่านหนังสือแต่ละวิชาให้ทันวันสอบจริงของพี่เลยค่ะ แค่ตั้งชั่วโมงที่ว่างต่อวัน แผนอ่านรายวันจะไปขึ้นเตือนที่หน้า「วันนี้」ให้อัตโนมัติ",
-          en: "Set how many hours you can study each day and Termtrail splits your courses up to exam day, surfacing daily tasks right on Today.",
+          th: "เมื่อเปิดโน้ตคำบรรยายแล้ว ด้านบนมีปุ่มสลับระหว่าง「สรุป」กับ「คำบรรยายเต็ม」และสามารถกดเลขช่วงเวลาในสรุปเพื่อกระโดดไปยังคำพูดจริงของอาจารย์ในคำบรรยายเต็มได้ทันทีค่ะ!",
+          en: "Inside any lecture note, toggle between the structured Summary and Full Transcript — tap any timestamp badge to jump straight to the exact spoken quote.",
         },
       },
       {
-        id: "gs-3",
+        id: "ss-3",
+        screen: "library",
+        target: "lecture-annotations-area,library-lectures-tab",
+        pose: "point",
+        motion: "explain",
+        title: { th: "3. ไฮไลต์ข้อความ & จดโน้ตทับบนสรุป (Annotations)", en: "3. Highlight & annotate right on summaries" },
+        body: {
+          th: "ระหว่างอ่านสรุป ลากคลุมหรือแตะประโยคสำคัญเพื่อ「ไฮไลต์สี」พิมพ์โน้ตแปะข้างๆ หรือใช้ปากกา/นิ้ววาดขีดเขียนทับได้เลย ทุกไฮไลต์จะถูกเก็บไว้ในถาดโน้ตส่วนตัวของครั้งนั้นให้กลับมาทวนไวๆ ค่ะ 🖍️",
+          en: "While reading a summary or transcript, select or tap any sentence to highlight in colour, attach side notes, or sketch with pen/stylus — everything saves in your personal note tray!",
+        },
+      },
+      {
+        id: "ss-4",
+        screen: "library",
+        target: "library-docs-tab,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "4. อัปโหลดชีท PDF / สไลด์ของตัวเองใน「คลังเอกสาร」", en: "4. Upload your own PDFs & sheets" },
+        body: {
+          th: "มีชีทสรุปหรือ PDF ของตัวเอง? เลื่อนมาที่「คลังเอกสาร」แล้วกดปุ่ม `+` อัปโหลดเก็บแยกตามวิชา จากนั้นกด「ดึงข้อความ → เพิ่มลงโน้ต」เพื่อนำไปสร้างบัตรคำหรือข้อสอบต่อได้เลยค่ะ",
+          en: "Upload your own PDFs or slides here with +. You can extract their text straight into Notes, Flashcards, and custom Practice Quizzes.",
+        },
+      },
+      {
+        id: "ss-5",
+        screen: "notes",
+        target: "notes-add-btn,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "5. จดโน้ตเอง ถ่ายรูปกระดาน หรือให้ AI สรุป", en: "5. Take notes, snap photos & AI summarize" },
+        body: {
+          th: "ที่หน้า「โน้ต」กดปุ่มเพิ่มโน้ตเพื่อพิมพ์ จดลายมือ ถ่ายรูปกระดาน หรืออัดเสียงบรรยาย แล้วกดให้ AI ช่วยสรุปคำศัพท์สำคัญและสร้าง Mind Map ให้ได้ทันทีค่ะ 📝",
+          en: "On Notes, tap add to type, handwrite, snap board photos, or dictate — then let AI summarize key terms and build a mind map.",
+        },
+      },
+      {
+        id: "ss-6",
+        screen: "studyplan",
+        target: "studyplan-root,screen-root",
+        pose: "excited",
+        motion: "celebrate",
+        pupRest: "hop",
+        title: { th: "6. ตั้ง「แผนอ่านหนังสือ」ให้แบ่งเวลาอัตโนมัติ", en: "6. Set up your auto Study Plan" },
+        body: {
+          th: "ตั้งชั่วโมงที่ว่างอ่านในวันธรรมดา/เสาร์-อาทิตย์ และวันหยุดที่ไม่อ่านในหน้านี้ค่ะ ระบบจะเฉลี่ยบทอ่านและคลิปบรรยายให้ครบทุกวิชาทันวันสอบ แล้วส่งไปเตือนที่หน้า「วันนี้」ทุกเช้า!",
+          en: "Set your weekday/weekend study hours and days off here. Termtrail divides chapters & lectures across days up to each exam and puts daily tasks right on Today!",
+        },
+      },
+    ],
+  },
+
+  "practice-exams": {
+    id: "practice-exams",
+    chapter: 4,
+    icon: "target",
+    title: { th: "บทที่ 4 · ฝึกทำก่อนสอบ: บัตรคำ ข้อสอบ & ข้อสอบเก่า", en: "Ch. 4 · Flashcards, Quizzes & Mock Exams" },
+    subtitle: { th: "ทวนบัตรคำ ทำข้อสอบปรนัย 25 ข้อ & จับเวลาสอบเก่า", en: "Spaced flashcards, 25-MCQ banks & timed mocks" },
+    nextGuideId: "exam-week",
+    steps: [
+      {
+        id: "pe-1",
+        screen: "review",
+        target: "review-root,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "1. ทบทวน「บัตรคำ」ด้วยระบบเว้นระยะจำแม่น", en: "1. Review Flashcards (spaced repetition)" },
+        body: {
+          th: "บัตรคำถูกสร้างให้อัตโนมัติจากข้อที่พี่ทำผิดในแบบทดสอบ หรือสร้างจากโน้ตที่จดไว้ค่ะ แตะเปิดเฉลยแล้วเลือกว่าจำได้ง่าย/ยาก ระบบจะนัดวันกลับมาทวนซ้ำก่อนพี่จะลืมพอดี!",
+          en: "Flashcards are created from missed quiz questions and your notes. Reveal the answer and rate recall — Termtrail schedules reviews right before you forget.",
+        },
+      },
+      {
+        id: "pe-2",
+        screen: "quiz",
+        target: "quiz-lecture-tab,quiz-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "2. ทำข้อสอบปรนัย 25 ข้อจากคำบรรยายจริง", en: "2. Practice 25-MCQ Lecture Quizzes" },
+        body: {
+          th: "ที่ ฝึกทำ → ทดสอบ →「จากคำบรรยาย」เลือกวิชาและครั้งที่ต้องการเพื่อทำข้อสอบปรนัย 25 ข้อที่ออกตรงจากคำบรรยายอาจารย์ พร้อมเฉลยละเอียดและตัวน้องเทอมคอยเชียร์ทุกข้อค่ะ 🎯",
+          en: "Under Practice → Quiz → \"From lectures\", pick any course & session for 25 MCQs written directly from the lecture with detailed explanations!",
+        },
+        hint: { th: "ลองแตะแท็บ「จากคำบรรยาย」เพื่อดูชุดข้อสอบได้เลยค่ะ", en: "Tap \"From lectures\" to browse quiz banks" },
+        advanceOnClick: true,
+      },
+      {
+        id: "pe-3",
+        screen: "quiz",
+        target: "quiz-notes-tab,quiz-root",
+        pose: "talk",
+        motion: "explain",
+        title: { th: "3. สร้างข้อสอบเองจากโน้ตหรือชีทที่อัปโหลด", en: "3. Generate quizzes from your own notes" },
+        body: {
+          th: "อยากลองทำข้อสอบจากโน้ตหรือ PDF ที่อัปโหลดเอง? กดแท็บ「จากโน้ตและเอกสาร」เลือกวิชา แล้วเลือกรูปแบบคำถามเป็น「ปรนัย / ผสม / อัตนัย」ก่อนกดสร้างข้อสอบได้เลยค่ะ",
+          en: "Switch to \"From notes & docs\" to generate custom quizzes from your own notes or uploaded PDFs — choose MCQ, Mixed, or Short-answer format.",
+        },
+      },
+      {
+        id: "pe-4",
+        screen: "mock",
+        target: "mock-root,screen-root",
+        pose: "determined",
+        motion: "determined",
+        title: { th: "4. ซ้อมจับเวลาเสมือนจริงใน「ข้อสอบเก่า」", en: "4. Full timed practice in Mock Exams" },
+        body: {
+          th: "ก่อนเข้าห้องสอบจริง มาลองจับเวลาทำเต็มชุดในหน้า「ข้อสอบเก่า」ค่ะ ดูกราฟแนวโน้มคะแนนย้อนหลังและตั้งเกณฑ์คะแนนตัดเกรดแต่ละวิชาได้ด้วย",
+          en: "Simulate full timed exam sessions here, track your score trend across attempts, and customize grade cutoffs per course.",
+        },
+      },
+      {
+        id: "pe-5",
+        screen: "stats",
+        target: "progress-root,screen-root",
+        pose: "excited",
+        motion: "celebrate",
+        pupRest: "hop",
+        title: { th: "5. เช็กจุดอ่อนที่ต้องทวนเพิ่มใน「ความคืบหน้า」", en: "5. Spot weak areas in Progress" },
+        body: {
+          th: "หน้านี้สรุปสถิติการทวนบัตรคำและคะแนนฝึกทำแยกตามแต่ละวิชา จะได้รู้ทันทีว่าวิชาไหนพร้อมสอบแล้วและบทไหนควรกลับไปทวนอีกสักรอบค่ะ 💪",
+          en: "Progress summarizes your flashcard streak and quiz accuracy by course so you know exactly which topics need one more review!",
+        },
+      },
+    ],
+  },
+
+  "exam-week": {
+    id: "exam-week",
+    chapter: 5,
+    icon: "mapPin",
+    title: { th: "บทที่ 5 · ช่วงสอบ: ตารางสอบ แผนที่ตึก & สอบซ่อม", en: "Ch. 5 · Exam Week, Campus Map & Retakes" },
+    subtitle: { th: "เช็กวันสอบชน ใส่ห้องสอบ หาตึกสอบ & เพิ่มสอบซ่อม", en: "Clashes, room/seat info, building map & retakes" },
+    nextGuideId: "end-term",
+    steps: [
+      {
+        id: "ew-1",
+        screen: "exams",
+        target: "exams-list,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "1. เช็กตารางสอบไล่ ม.ร.30 & เตือนเวลาชน", en: "1. Check official MR30 dates & clash alerts" },
+        body: {
+          th: "หน้า「ตารางสอบ」ดึงวัน-เวลาสอบของทุกวิชาที่ลงเทอมนี้พร้อมนับถอยหลังให้ค่ะ ถ้ามี 2 วิชาสอบวัน-คาบเดียวกันจะมีแถบเตือนชัดเจน (และกดปุ่มแก้ไขในแต่ละวิชาเพื่อใส่ตึก/ห้อง/เลขที่นั่งจาก e-Service ได้เลย)",
+          en: "Exams shows official dates & countdowns for all your courses, flags any exam-slot clashes, and lets you save your exact building, room & seat from RU e-Service.",
+        },
+      },
+      {
+        id: "ew-2",
+        screen: "map",
+        target: "map-root,screen-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "2. หาตึกสอบล่วงหน้าใน「แผนที่ตึกเรียน」", en: "2. Locate your exam hall on Campus Map" },
+        body: {
+          th: "ไม่แน่ใจว่าตึก KLB, VKB, SBB หรือตึกสอบอยู่ตรงไหน? เปิด「แผนที่ตึกเรียน」แตะชื่อตึกจากรายการวิชาของพี่หรือแตะบนแผนที่เพื่อดูตำแหน่งและเส้นทางเดินได้เลยค่ะ 🗺️",
+          en: "Not sure where KLB, VKB, or SBB is? Tap your class buildings right above the map or tap any building to see directions across campus!",
+        },
+      },
+      {
+        id: "ew-3",
+        screen: "exams",
+        target: "exams-retake-section,exams-list",
+        pose: "talk",
+        motion: "explain",
+        title: { th: "3. ส่วน「สอบซ่อม」ดึงวันสอบทางการให้อัตโนมัติ", en: "3. Retake Exams with auto-filled RU dates" },
+        body: {
+          th: "ถ้ามีวิชาที่ต้องสอบซ่อม เลื่อนลงมาที่ส่วน「สอบซ่อม」ค่ะ ระบบดึงวันและคาบสอบซ่อม 1/69 ทั้งส่วนกลางและส่วนภูมิภาคให้ตรงตามตาราง สวป. เลย",
+          en: "Need to track a retake exam? Scroll to the Retake Exams section — official Central & Regional retake dates and time slots auto-fill automatically.",
+        },
+      },
+      {
+        id: "ew-4",
+        screen: "exams",
+        target: "exams-add-retake,exams-retake-section",
+        pose: "point",
+        motion: "explain",
+        title: { th: "4. กด「+ เพิ่มวิชาสอบซ่อม」เพื่อลองเพิ่มวิชา", en: "4. Tap \"+ Add retake\" to log a retake" },
+        body: {
+          th: "แตะปุ่มนี้แล้วพิมพ์รหัสวิชา (เช่น RAM1111) เพื่อดูวันสอบซ่อมทันที พอสอบซ่อมผ่านแล้วค่อยมากด「สอบผ่านแล้ว」วิชานั้นจะย้ายไปบันทึกเป็นวิชาที่ผ่านให้อัตโนมัติค่ะ",
+          en: "Tap here and type a course code (like RAM1111) to see its retake slot right away. Once passed, tap \"Passed\" to move it into your degree progress!",
+        },
+        hint: { th: "แตะปุ่มที่ไฮไลต์ หรือกด ข้ามขั้นนี้ ถ้าไม่มีสอบซ่อม", en: "Tap the highlighted button, or Skip step if none" },
+        advanceOnClick: true,
+      },
+      {
+        id: "ew-5",
         screen: "reminders",
         target: "reminders-add-btn,screen-root",
         pose: "excited",
         motion: "celebrate",
         pupRest: "hop",
-        title: { th: "3. ตั้งการแจ้งเตือนและดูวันสำคัญ ม.รามฯ", en: "3. Custom reminders & RU key dates" },
+        title: { th: "5. ดูวันสำคัญ ม.รามฯ & ตั้งเตือนไม่ให้พลาด", en: "5. Auto-synced RU dates & custom reminders" },
         body: {
-          th: "กดปุ่ม `+ เพิ่ม` เพื่อตั้งเตือนวันส่งงานหรือวันสอบได้เอง และหน้านี้ยังช่วยเตือนวันลงทะเบียน/สอบซ่อมสำคัญของ ม.รามฯ ให้ด้วยนะคะ 🔔",
-          en: "Tap + Add for custom reminders — official RU registration and exam deadlines are automatically synced here too!",
+          th: "ที่หน้า「เตือนความจำ」ระบบจะช่วยเตือนวันลงทะเบียน วันสอบซ่อม และ e-Testing ของ ม.รามฯ ให้อัตโนมัติ แถมกดปุ่ม `+ เพิ่ม` ตั้งเตือนเองและเปิดแจ้งเตือนเด้งบนเครื่องได้ด้วยค่ะ 🔔",
+          en: "Reminders automatically syncs official RU deadlines (registration, e-Testing, retakes) — tap + Add for your own alerts and enable device notifications!",
+        },
+      },
+    ],
+  },
+
+  "end-term": {
+    id: "end-term",
+    chapter: 6,
+    icon: "graduationCap",
+    title: { th: "บทที่ 6 · จบเทอม: เก็บหน่วยกิต ใส่เกรด & ค่าใช้จ่าย", en: "Ch. 6 · End of Term: Credits, Grades & Costs" },
+    subtitle: { th: "ติ๊กวิชาที่ผ่าน ใส่เกรด คำนวณ GPA เป้าหมาย & งบเทอมหน้า", en: "Mark passed, log grades, Target GPA & tuition costs" },
+    steps: [
+      {
+        id: "et-1",
+        screen: "trail",
+        target: "trail-passed-card,trail-hero",
+        pose: "point",
+        motion: "explain",
+        title: { th: "1. ผลสอบออกแล้ว! ติ๊กวิชาที่ผ่านเพื่อเก็บหน่วยกิต", en: "1. Results are out! Mark passed courses" },
+        body: {
+          th: "พอผลสอบเทอมนี้ประกาศบน e-Service กลับมาที่ ปริญญา → เส้นทาง แล้วกด「วิชาที่ผ่าน」เพื่อติ๊กเพิ่มวิชาที่สอบผ่านค่ะ ยอดหน่วยกิตและน้องเทอมบนภูเขาจะขยับขึ้นทันทีเลย! 🏔️",
+          en: "Once RU posts your results, head to Degree → Trail and tap \"Past courses\" to mark the courses you passed — watch Termie climb closer to graduation!",
+        },
+      },
+      {
+        id: "et-2",
+        screen: "planner",
+        target: "planner-grades-tab,planner-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "2. ใส่เกรด A–D เพื่อดูเกรดเฉลี่ยสะสม (GPA)", en: "2. Log A–D grades for live cumulative GPA" },
+        body: {
+          th: "มาที่ ปริญญา → เกรด → แท็บ「ผลการเรียน」แล้วเลือกเกรดที่สอบได้ของแต่ละวิชา ระบบจะสรุป GPA สะสมปัจจุบันให้ทันทีค่ะ",
+          en: "In Degree → Grades → Results, pick the grade you earned for each passed course to see your live cumulative GPA.",
+        },
+      },
+      {
+        id: "et-3",
+        screen: "planner",
+        target: "planner-whatif-tab,planner-root",
+        pose: "point",
+        motion: "explain",
+        title: { th: "3. สลับไปแท็บ「ลองคำนวณ ถ้าได้เกรด...」", en: "3. Switch to the What-If simulator tab" },
+        body: {
+          th: "แตะแท็บนี้เลยค่ะ! ใช้ทั้งวางแผนเป้าเกรดเฉลี่ยในอนาคต และลองจำลองเกรดแต่ละวิชาของเทอมถัดไปก่อนตัดสินใจลงทะเบียน",
+          en: "Tap this tab to plan your future target GPA and simulate grades for upcoming courses before registering.",
+        },
+        hint: { th: "ลองแตะแท็บที่ไฮไลต์ได้เลยค่ะ", en: "Tap the highlighted tab" },
+        advanceOnClick: true,
+      },
+      {
+        id: "et-4",
+        screen: "planner",
+        target: "planner-target-gpa,planner-whatif-tab",
+        pose: "talk",
+        motion: "explain",
+        title: { th: "4. คำนวณเกรดที่ต้องทำเพิ่มเพื่อให้ถึงเป้า", en: "4. Calculate the grade needed for your goal" },
+        body: {
+          th: "เลือกปุ่มลัด 2.00 จบ, 2.50, 3.00 หรือเกียรตินิยม (3.25 / 3.60) แล้วเลือกจำนวนหน่วยกิตที่เหลือ น้องเทอมจะคำนวณให้ทันทีว่าต้องทำเกรดเฉลี่ยอีกเท่าไหร่ค่ะ 🌟",
+          en: "Pick a target (2.00, 2.50, 3.00, Honours 3.25 / 3.60) and remaining credits — I'll show the exact average grade you need!",
+        },
+      },
+      {
+        id: "et-5",
+        screen: "costs",
+        target: "costs-root,screen-root",
+        pose: "excited",
+        motion: "celebrate",
+        pupRest: "hop",
+        title: { th: "5. เช็กประมาณการ「ค่าใช้จ่าย」เทอมหน้าและตลอดหลักสูตร", en: "5. Check estimated tuition & fees in Costs" },
+        body: {
+          th: "แวะดูหน้า「ค่าใช้จ่าย」เพื่อคำนวณค่าหน่วยกิต ค่าบำรุง และค่าธรรมเนียมสอบของเทอมถัดไปจนถึงวันรับปริญญาค่ะ จบครบ 1 วงจรเทอมแล้ว — ขอให้สอบผ่านฉลุยทุกเทอมเลยน้า สู้สู้✌🏻💖",
+          en: "Check Costs to estimate per-credit tuition and university fees for next term all the way to graduation. You've mastered the full Termtrail journey — good luck every term!",
         },
       },
     ],
@@ -494,7 +622,9 @@ export const GUIDES: Record<GuideId, GuideMeta> = {
 };
 
 /**
- * First sign-in chronological tour (~45-60 seconds, 5 section highlights + 1 quick branch question).
+ * Full High-Level Overview Tour (auto-runs once for brand-new users after Onboarding,
+ * and replayable anytime from the "?" help menu).
+ * Covers all 10 high-level areas chronologically (~2 minutes total; Skip/Back/Close anytime).
  */
 export function buildFirstRunSteps(): TourStep[] {
   return [
@@ -508,88 +638,128 @@ export function buildFirstRunSteps(): TourStep[] {
         en: "Welcome to Termtrail! ✨",
       },
       body: {
-        th: "น้องเทอมกับเจ้าตูบขอพาชม 5 มุมสำคัญของแอปแบบไวๆ ไม่เกิน 1 นาทีนะคะ — ตอนนี้พี่อยากเริ่มดูจากตรงไหนก่อนดี?",
-        en: "My robo-pup and I can give you a quick 1-minute overview of Termtrail — where would you like to start?",
+        th: "น้องเทอมกับเจ้าตูบขอพาชมภาพรวมทั้ง 10 ฟีเจอร์หลักแบบกระชับ (~2 นาที) เรียงตั้งแต่ตั้งค่าต้นเทอม อ่านหนังสือ ฝึกทำข้อสอบ ไปจนถึงจบเทอมเลยนะคะ กด ถัดไป เพื่อเริ่ม หรือข้าม/ปิดได้ทุกเมื่อค่ะ!",
+        en: "My robo-pup and I will walk you through all 10 core areas (~2 mins), from start-of-term setup and lecture summaries to quizzes, exams, grades & costs. Tap Next to begin, or Skip/Close anytime!",
       },
-      branches: [
-        {
-          id: "branch-degree",
-          label: { th: "เริ่มจากวางแผนเรียนจบ & วิชาที่ผ่านแล้ว", en: "Start with degree path & passed courses" },
-          subtitle: { th: "แนะนำสำหรับเริ่มต้น (เรียงตามลำดับ)", en: "Recommended chronological tour" },
-          jumpToStepId: "fr-degree",
-        },
-        {
-          id: "branch-classes",
-          label: { th: "ดูตารางเรียน & ตารางสอบเทอมนี้ก่อน", en: "Jump to this term's classes & exams" },
-          subtitle: { th: "เลือกวิชาแล้วตารางขึ้นอัตโนมัติ", en: "Auto-filled timetable & exam dates" },
-          jumpToStepId: "fr-classes",
-        },
-        {
-          id: "branch-study",
-          label: { th: "อ่านสรุปคำบรรยาย & ฝึกทำข้อสอบเลย", en: "Jump straight to lecture notes & quizzes" },
-          subtitle: { th: "สรุป AI + ข้อสอบปรนัย 25 ข้อ/ครั้ง", en: "AI summaries + 25-MCQ banks" },
-          jumpToStepId: "fr-study",
-        },
-      ],
     },
     {
-      id: "fr-degree",
+      id: "fr-settings",
+      screen: "settings",
+      target: "settings-programme,screen-root",
+      pose: "point",
+      motion: "explain",
+      title: { th: "1/10 · ตั้งค่า (Settings)", en: "1/10 · Settings" },
+      body: {
+        th: "ปรับแก้ส่วนกลาง/ภูมิภาค คณะ สาขา ปีที่เข้าศึกษา ธีมสี ขนาดตัวอักษร เชื่อมปฏิทิน Apple/Google และตั้งค่าการใช้งาน AI ได้ทั้งหมดที่นี่ค่ะ",
+        en: "Configure your campus, faculty, major, entry year, theme, font size, Apple/Google Calendar sync, and AI preferences here.",
+      },
+    },
+    {
+      id: "fr-trail",
       screen: "trail",
       target: "trail-hero,nav-degree",
       pose: "point",
       motion: "explain",
-      title: { th: "1/5 · ปริญญา (แผนที่สู่การเรียนจบ)", en: "1/5 · Degree (Your Graduation Trail)" },
+      title: { th: "2/10 · เส้นทางเรียนจบ & เลือกวิชา (Trail)", en: "2/10 · Graduation Trail & Courses" },
       body: {
-        th: "เริ่มต้นที่แท็บ「ปริญญา → เส้นทาง」ค่ะ กรอกวิชาที่สอบผ่านแล้วหรือเทียบโอนไว้ตรงนี้ น้องเทอมจะคำนวณหน่วยกิตที่เหลือ จัดแผนรายเทอม และช่วยคำนวณ GPA เป้าหมายให้เลย",
-        en: "Start in Degree → Trail: log passed courses or credit transfers here to see remaining credits, a term-by-term plan, and target GPA calculations.",
-      },
-    },
-    {
-      id: "fr-classes",
-      screen: "exams",
-      target: "exams-list,nav-classes",
-      pose: "talk",
-      motion: "explain",
-      title: { th: "2/5 · ชั้นเรียน (ตารางเรียน & ตารางสอบ)", en: "2/5 · Classes (Timetable & Exams)" },
-      body: {
-        th: "พอเลือกวิชาที่ลงเทอมนี้แล้ว แท็บ「ชั้นเรียน」จะดึงตารางเรียน ตารางสอบไล่ และวันสอบซ่อม ม.รามฯ มาให้อัตโนมัติ พร้อมแจ้งเตือนถ้าวันสอบชนกันค่ะ",
-        en: "Once you pick this term's courses, Classes auto-fills your weekly timetable, exam dates, and retake slots — with clash warnings built in.",
-      },
-    },
-    {
-      id: "fr-study",
-      screen: "library",
-      target: "library-lectures-tab,nav-study",
-      pose: "point",
-      motion: "explain",
-      title: { th: "3/5 · เนื้อหา (สรุปคำบรรยาย & ชีท)", en: "3/5 · Study (Lecture Summaries & Notes)" },
-      body: {
-        th: "แท็บ「เนื้อหา」รวมสรุปคำบรรยาย AI และลิงก์ RU On Demand ไว้ให้ครบ กด「โน้ต」อ่านสรุปได้เลย หรืออัปโหลดชีท PDF และจดโน้ตเองก็ได้นะคะ",
-        en: "Read AI lecture summaries right in-app (no RU login needed), open RU On Demand videos, upload your own PDFs, or take handwritten/typed notes.",
-      },
-    },
-    {
-      id: "fr-practice",
-      screen: "quiz",
-      target: "quiz-lecture-tab,nav-practice",
-      pose: "determined",
-      motion: "determined",
-      title: { th: "4/5 · ฝึกทำ (ข้อสอบปรนัย & ข้อสอบเก่า)", en: "4/5 · Practice (Quizzes & Mock Exams)" },
-      body: {
-        th: "ซ้อมมือก่อนลงสนามที่แท็บ「ฝึกทำ」ค่ะ มีข้อสอบปรนัยจากคำบรรยายแต่ละครั้ง ข้อสอบสร้างจากโน้ตตัวเอง และโหมดจับเวลาทำข้อสอบเก่าพร้อมดูความคืบหน้า",
-        en: "Test yourself with lecture MCQ banks, custom quizzes from your notes, flashcards, and timed mock exams — all tracked in Progress.",
+        th: "กรอกวิชาที่สอบผ่านแล้วหรือเทียบโอนหน่วยกิต และเลือกวิชาที่ลงเทอมนี้ น้องเทอมจะคำนวณหน่วยกิตที่เหลือและจัดแผนรายเทอมให้จนจบหลักสูตรค่ะ",
+        en: "Log passed & transferred courses and pick this term's classes — Termtrail tracks remaining credits and maps out every term to graduation.",
       },
     },
     {
       id: "fr-today",
       screen: "today",
-      target: "today-quick-add,nav-today",
+      target: "today-calendar,nav-today",
       pose: "talk",
       motion: "explain",
-      title: { th: "5/5 · วันนี้ (ศูนย์รวมประจำวัน)", en: "5/5 · Today (Your Daily Hub)" },
+      title: { th: "3/10 · วันนี้ & ตารางเรียน (Today & Classes)", en: "3/10 · Today & Weekly Classes" },
       body: {
-        th: "กลับมาที่หน้า「วันนี้」ทุกเช้าเพื่อดูตารางเรียนวันนี้ งานที่ต้องทำ แผนอ่านหนังสือ และวันสอบที่ใกล้เข้ามาที่สุดแบบจบในหน้าเดียวค่ะ",
-        en: "Check Today each morning for today's classes, to-dos, study plan tasks, and upcoming exam countdowns in one calm view.",
+        th: "ดูปฏิทินสลับรายวัน/สัปดาห์/เดือน ติดตามคาบเรียนวันนี้ กดปุ่ม「เตรียมเข้าเรียน」เพื่อรวมสรุป-โน้ต-ข้อสอบของวิชานั้น และเพิ่มงานด่วนในหน้าเดียวค่ะ",
+        en: "Toggle Day/Week/Month calendar, track today's classes, tap Class Prep for instant lecture notes & quizzes, and quick-add daily to-dos.",
+      },
+    },
+    {
+      id: "fr-studyplan",
+      screen: "studyplan",
+      target: "studyplan-root,nav-today",
+      pose: "point",
+      motion: "explain",
+      title: { th: "4/10 · แผนอ่านหนังสือ & เตือนความจำ (Study Plan)", en: "4/10 · Study Plan & Reminders" },
+      body: {
+        th: "ตั้งชั่วโมงว่างอ่านหนังสือต่อวันให้แอปช่วยแบ่งบทอ่านทันวันสอบจริง พร้อมซิงก์วันสำคัญของ ม.รามฯ (ลงทะเบียน/สอบซ่อม) ในหน้าเตือนความจำค่ะ",
+        en: "Set daily study hours to auto-schedule reading up to exam day, paired with automatic RU registration & exam deadline reminders.",
+      },
+    },
+    {
+      id: "fr-summaries",
+      screen: "library",
+      target: "library-lectures-tab,nav-study",
+      pose: "point",
+      motion: "explain",
+      title: { th: "5/10 · สรุปคำบรรยาย AI & ไฮไลต์/จดทับ (Summaries & Annotations)", en: "5/10 · Lecture Summaries & Annotations" },
+      body: {
+        th: "กด「โน้ต」เพื่ออ่านสรุปคำบรรยาย AI (ไม่ต้องล็อกอิน ม.รามฯ) สลับดูคำบรรยายเต็ม ไฮไลต์สี/จดโน้ตทับประโยคสำคัญ อัปโหลดชีท PDF หรือจดโน้ตเองได้เลยค่ะ",
+        en: "Read AI lecture summaries in-app (no RU login), toggle full transcripts, highlight & annotate directly on summaries, upload PDFs, or take personal notes.",
+      },
+    },
+    {
+      id: "fr-flashcards",
+      screen: "review",
+      target: "review-root,nav-practice",
+      pose: "talk",
+      motion: "explain",
+      title: { th: "6/10 · บัตรคำ (Flashcards)", en: "6/10 · Flashcards" },
+      body: {
+        th: "ทบทวนคำศัพท์และข้อที่เคยทำผิดด้วยระบบเว้นระยะ (Spaced Repetition) ช่วยให้จำเนื้อหาได้แม่นยำขึ้นก่อนเข้าห้องสอบค่ะ",
+        en: "Review key concepts and missed quiz items with spaced-repetition flashcards timed right before you forget.",
+      },
+    },
+    {
+      id: "fr-quizzes",
+      screen: "quiz",
+      target: "quiz-lecture-tab,nav-practice",
+      pose: "determined",
+      motion: "determined",
+      title: { th: "7/10 · ทดสอบ & ข้อสอบเก่า (Quizzes & Mocks)", en: "7/10 · Quizzes & Mock Exams" },
+      body: {
+        th: "ฝึกทำข้อสอบปรนัย 25 ข้อจากคำบรรยายแต่ละครั้ง สร้างข้อสอบจากโน้ตตัวเอง ซ้อมจับเวลาทำข้อสอบเก่า และเช็กจุดอ่อนในหน้าความคืบหน้าค่ะ",
+        en: "Practice 25-MCQ lecture banks, generate custom quizzes from your notes, take timed mock exams, and monitor readiness in Progress.",
+      },
+    },
+    {
+      id: "fr-exams-map",
+      screen: "exams",
+      target: "exams-list,nav-classes",
+      pose: "point",
+      motion: "explain",
+      title: { th: "8/10 · ตารางสอบ สอบซ่อม & แผนที่ตึก (Exams & Campus Map)", en: "8/10 · Exams, Retakes & Campus Map" },
+      body: {
+        th: "ดึงวันสอบไล่และวันสอบซ่อม ม.ร.30 ให้อัตโนมัติ พร้อมแจ้งเตือนเวลาชน ใส่เลขห้องสอบจาก e-Service และเปิดดูตำแหน่งตึกสอบบนแผนที่ ม.รามฯ ได้ทันทีค่ะ",
+        en: "Auto-fills official MR30 final & retake exam dates with clash warnings, room/seat storage, and an interactive RU Campus Map for every building.",
+      },
+    },
+    {
+      id: "fr-grades",
+      screen: "planner",
+      target: "planner-grades-tab,nav-degree",
+      pose: "talk",
+      motion: "explain",
+      title: { th: "9/10 · เกรด & คำนวณ GPA เป้าหมาย (Grades)", en: "9/10 · Grades & Target GPA" },
+      body: {
+        th: "บันทึกเกรดของวิชาที่สอบผ่านเพื่อดู GPA สะสม และใช้โหมด「ลองคำนวณ ถ้าได้เกรด...」คำนวณย้อนกลับว่าต้องทำเกรดอีกเท่าไหร่ให้ถึงเป้าหรือเกียรตินิยมค่ะ",
+        en: "Log earned grades for live GPA, and use What-If + Target GPA to calculate the exact average grade needed for your goal or honours.",
+      },
+    },
+    {
+      id: "fr-costs",
+      screen: "costs",
+      target: "costs-root,nav-degree",
+      pose: "talk",
+      motion: "explain",
+      title: { th: "10/10 · ค่าใช้จ่าย (Costs)", en: "10/10 · Costs" },
+      body: {
+        th: "ประมาณการค่าหน่วยกิต ค่าบำรุง และค่าธรรมเนียมสอบของเทอมนี้และตลอดหลักสูตร ม.รามฯ ตามแผนที่พี่ตั้งไว้ ช่วยวางแผนงบเรียนได้ล่วงหน้าค่ะ",
+        en: "Estimates RU per-credit tuition, maintenance, and exam fees for this term and all remaining terms through graduation.",
       },
     },
     {
@@ -598,19 +768,25 @@ export function buildFirstRunSteps(): TourStep[] {
       pose: "excited",
       motion: "celebrate",
       pupRest: "hop",
-      title: { th: "พร้อมลุยแล้วค่ะ! กด「?」เรียกน้องเทอมได้ตลอด", en: "All set! Tap \"?\" anytime for help" },
+      title: { th: "ครบทั้ง 10 ฟีเจอร์แล้วค่ะ! กด「?」สอนทีละขั้นได้ตลอด", en: "All 10 areas covered! Tap \"?\" anytime" },
       body: {
-        th: "ถ้าอยากให้น้องเทอมกับเจ้าตูบสอนจับมือทำทีละขั้นในหน้าไหน กดปุ่ม「?」ด้านบนนี้ได้เลยนะคะ ขอให้เรียนสนุกและสอบผ่านทุกวิชาเลยน้า สู้สู้✌🏻💖",
-        en: "Whenever you want a screen overview or live step-by-step coaching, tap this \"?\" icon at the top. Wishing you smooth terms and great grades!",
+        th: "อยากให้น้องเทอมกับเจ้าตูบพาเดินสอนแบบจับมือทำละเอียดๆ ในบทไหน เลือกด้านล่างได้เลย หรือกดปุ่ม「?」ด้านบนนี้ได้จากทุกหน้าตลอดเวลาค่ะ สู้สู้✌🏻💖",
+        en: "Pick any step-by-step Trail Guide chapter below to try it live, or tap \"?\" at the top of any screen anytime. Wishing you an awesome term!",
       },
-      guideMenu: ["passed-courses", "term-courses", "lecture-summaries", "lecture-quizzes"],
+      guideMenu: CHAPTER_ORDER,
     },
   ];
 }
 
+/** Order the 6 Trail Guide chapters with the most relevant chapters for `tab` first. */
+function chaptersForScreen(primary: GuideId[]): GuideId[] {
+  const seen = new Set<GuideId>(primary);
+  return [...primary, ...CHAPTER_ORDER.filter((id) => !seen.has(id))];
+}
+
 /**
  * Per-screen brief overview (opened from the top-bar "?" help icon).
- * Every screen overview ends with clickable step-by-step feature guides.
+ * Every screen overview ends with the 6-chapter Trail Guide picker + Full Overview Tour button.
  */
 export function getScreenOverview(tab: TourTab): TourStep[] {
   switch (tab) {
@@ -618,13 +794,13 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
       return [
         {
           id: "ov-today-1",
-          target: "today-quick-add,screen-root",
+          target: "today-calendar,today-classes-card,screen-root",
           pose: "wave",
           motion: "explain",
-          title: { th: "หน้า「วันนี้」ทำอะไรได้บ้าง?", en: "What can you do on Today?" },
+          title: { th: "หน้า「วันนี้」— ศูนย์รวมการเรียนประจำวัน", en: "Today — Your Daily Study Hub" },
           body: {
-            th: "หน้านี้รวมทุกอย่างของวันนี้ไว้ให้ค่ะ ทั้งตารางเรียน งานที่ต้องทำ แผนอ่านหนังสือประจำวัน และวันสอบที่ใกล้สุด — พิมพ์เพิ่มงานด่วนในช่องนี้ได้เลย",
-            en: "Today brings together your classes, to-dos, daily study plan, and nearest exam countdown — you can quick-add tasks right here.",
+            th: "สลับปฏิทินดูวัน/สัปดาห์/เดือน ติดตามคาบเรียนวันนี้ กด「เตรียมเข้าเรียน」เพื่อเปิดสรุป-โน้ต-บัตรคำของวิชานั้น ดูงานอ่านตามแผน และเพิ่มงานด่วนทั้งหมดในหน้านี้เลยค่ะ",
+            en: "Toggle Day/Week/Month calendar, track today's classes, open Class Prep for instant notes/flashcards/summaries, check daily study tasks, and quick-add to-dos.",
           },
         },
         {
@@ -632,12 +808,12 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           pose: "point",
           motion: "explain",
           pupRest: "curious",
-          title: { th: "อยากให้น้องเทอมสอนเรื่องไหนทีละขั้นคะ?", en: "Want step-by-step guidance?" },
+          title: { th: "เลือกบทสอนทีละขั้น (คู่มือเดินเทอม)", en: "Pick a step-by-step Trail Guide chapter" },
           body: {
-            th: "เลือกหัวข้อด้านล่างได้เลย เดี๋ยวน้องเทอมกับเจ้าตูบจะพาไปกดทีละปุ่มแบบลองทำจริงไปพร้อมกันค่ะ!",
-            en: "Pick any feature below and my pup and I will walk you through it live, step by step!",
+            th: "เลือกบทด้านล่างเพื่อให้น้องเทอมกับเจ้าตูบพาเดินสอนละเอียดทีละขั้น (ลองกดใช้งานจริงไปพร้อมกันได้ตลอด!) หรือกดชมภาพรวมแอปทั้งหมดด้านล่างค่ะ",
+            en: "Choose any chapter below for live step-by-step coaching from start to end of term, or launch the full 10-feature overview tour!",
           },
-          guideMenu: ["term-courses", "study-plan-reminders", "passed-courses", "lecture-summaries"],
+          guideMenu: chaptersForScreen(["daily-classes", "start-term", "study-summaries"]),
           showFullTourButton: true,
         },
       ];
@@ -651,20 +827,20 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           motion: "explain",
           title: { th: "หน้า「เตือนความจำ」", en: "Reminders screen" },
           body: {
-            th: "ใช้ตั้งเตือนวันส่งงาน อ่านหนังสือ หรือวันลงทะเบียนค่ะ แถมระบบช่วยดึงวันสำคัญของ ม.รามฯ (เช่น ลงทะเบียน / สอบซ่อม) มาเตือนให้อัตโนมัติด้วย",
-            en: "Set custom reminders for deadlines and study sessions — key RU registration and exam dates are synced here automatically too.",
+            th: "รวมวันสำคัญของ ม.รามฯ (ลงทะเบียน / สอบซ่อม / e-Testing) ที่ซิงก์ให้อัตโนมัติ พร้อมปุ่ม `+ เพิ่ม` เพื่อตั้งเตือนงานส่วนตัวและเปิดแจ้งเตือนเด้งบนเครื่องค่ะ",
+            en: "Auto-syncs official RU deadlines (registration, retakes, e-Testing) plus + Add for custom reminders and device alerts.",
           },
         },
         {
           id: "ov-rem-2",
           pose: "talk",
           pupRest: "curious",
-          title: { th: "เลือกฟีเจอร์ที่อยากให้สอนทีละขั้น", en: "Pick a step-by-step guide" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "แตะหัวข้อด้านล่างให้น้องเทอมพาทำทีละขั้นได้เลยนะคะ",
-            en: "Choose a walkthrough below to try it live with me!",
+            th: "เลือกบทคู่มือด้านล่างให้น้องเทอมพาทำทีละขั้น หรือดูภาพรวมทั้งแอปได้เลยค่ะ",
+            en: "Choose a Trail Guide chapter below, or run the full overview tour!",
           },
-          guideMenu: ["study-plan-reminders", "retake-exams", "term-courses"],
+          guideMenu: chaptersForScreen(["exam-week", "daily-classes"]),
           showFullTourButton: true,
         },
       ];
@@ -678,20 +854,20 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           motion: "explain",
           title: { th: "หน้า「แผนอ่านหนังสือ」", en: "Study Plan screen" },
           body: {
-            th: "ช่วยวางตารางอ่านหนังสือแต่ละวิชาให้ทันวันสอบจริงค่ะ แค่ตั้งชั่วโมงที่ว่างต่อวัน แผนอ่านรายวันจะไปโผล่ที่หน้า「วันนี้」ให้ติ๊กทีละวันเลย",
-            en: "Automatically balances your daily study blocks up to each course's exam date, then feeds daily tasks straight into Today.",
+            th: "ตั้งชั่วโมงว่างวันธรรมดา/เสาร์-อาทิตย์ และวันหยุดที่ไม่อ่าน ระบบจะแบ่งบทอ่านและคลิปบรรยายทุกวิชาให้ทันวันสอบ แล้วส่งไปโชว์ที่หน้า「วันนี้」ทุกเช้าค่ะ",
+            en: "Set your daily study hours & days off — Termtrail balances chapters and lecture videos up to each exam date and feeds daily tasks to Today.",
           },
         },
         {
           id: "ov-sp-2",
           pose: "talk",
           pupRest: "curious",
-          title: { th: "เลือกฟีเจอร์ที่อยากให้สอนทีละขั้น", en: "Pick a step-by-step guide" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "แตะหัวข้อด้านล่างให้น้องเทอมกับเจ้าตูบพาทำได้เลยค่ะ!",
-            en: "Pick a guide below and I'll walk you through it live!",
+            th: "เลือกบทด้านล่างให้น้องเทอมกับเจ้าตูบพาทำทีละขั้นได้เลยค่ะ!",
+            en: "Pick a chapter below for live step-by-step coaching!",
           },
-          guideMenu: ["study-plan-reminders", "term-courses", "lecture-summaries", "lecture-quizzes"],
+          guideMenu: chaptersForScreen(["study-summaries", "daily-classes", "practice-exams"]),
           showFullTourButton: true,
         },
       ];
@@ -700,25 +876,25 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
       return [
         {
           id: "ov-tt-1",
-          target: "trail-choose-card,screen-root",
+          target: "trail-courses-btn,screen-root",
           pose: "point",
           motion: "explain",
           title: { th: "หน้า「ตารางเรียน」", en: "Timetable screen" },
           body: {
-            th: "แสดงตารางเรียนรายสัปดาห์ของทุกวิชาที่พี่เลือกลงเทอมนี้ พร้อมเวลาและอาคารเรียนค่ะ (และเพิ่มตารางส่วนตัวหรือเวลางานเสริมได้ด้วยน้า)",
-            en: "Shows your weekly class grid with times and buildings for every course you picked this term — plus your own personal busy blocks.",
+            th: "ดูตารางเรียนรายสัปดาห์พร้อมห้องเรียน (แตะชื่อตึกเปิดแผนที่ได้ แตะคาบเปิดเตรียมเข้าเรียนได้) และเพิ่มเวลางาน/ธุระส่วนตัวลงในตารางได้ด้วยค่ะ",
+            en: "Weekly class grid with clickable room map links and Class Prep sheets — plus you can add personal busy blocks.",
           },
         },
         {
           id: "ov-tt-2",
           pose: "talk",
           pupRest: "curious",
-          title: { th: "เลือกฟีเจอร์ที่อยากให้สอนทีละขั้น", en: "Pick a step-by-step guide" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "อยากแก้รายวิชาเทอมนี้ หรือดูวิธีเช็กวันสอบ/สอบซ่อม กดเลือกด้านล่างได้เลยค่ะ",
-            en: "Want to edit this term's courses or manage exams? Tap a guide below!",
+            th: "เลือกบทคู่มือด้านล่างให้น้องเทอมพาทำทีละขั้นได้เลยค่ะ",
+            en: "Choose a Trail Guide chapter below to try it live!",
           },
-          guideMenu: ["term-courses", "retake-exams", "study-plan-reminders"],
+          guideMenu: chaptersForScreen(["daily-classes", "start-term", "exam-week"]),
           showFullTourButton: true,
         },
       ];
@@ -730,10 +906,10 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           target: "exams-list,screen-root",
           pose: "point",
           motion: "explain",
-          title: { th: "หน้า「ตารางสอบ」", en: "Exams screen" },
+          title: { th: "หน้า「ตารางสอบ & สอบซ่อม」", en: "Exams & Retakes" },
           body: {
-            th: "รวมวัน-เวลาสอบ ม.ร.30 ของทุกวิชาที่ลงเทอมนี้ พร้อมแจ้งเตือนหากมีวิชาที่สอบชนกัน และแก้ไขใส่ตึก/ห้องสอบ/เลขที่นั่งจาก e-Service ได้เลยค่ะ",
-            en: "Lists official exam dates for all your courses, warns about slot clashes, and lets you save building, room & seat info from e-Service.",
+            th: "แสดงวัน-เวลาสอบ ม.ร.30 ของทุกวิชาพร้อมแจ้งเตือนเวลาชน ใส่เลขตึก/ห้องสอบจาก e-Service ได้ และด้านล่างมีส่วน「สอบซ่อม」ที่ดึงวันสอบซ่อมทางการให้อัตโนมัติค่ะ",
+            en: "Shows official MR30 exam dates, clash alerts, and room/seat fields — plus an auto-filled Retake Exams section below.",
           },
         },
         {
@@ -742,12 +918,12 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           pose: "talk",
           motion: "explain",
           pupRest: "curious",
-          title: { th: "จัดการสอบซ่อม & สอนทีละขั้น", en: "Retakes & step-by-step guides" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "ด้านล่างมีส่วน「สอบซ่อม」ที่ดึงวันสอบซ่อมส่วนกลาง/ภูมิภาคให้อัตโนมัติด้วยค่ะ อยากลองทำเรื่องไหนทีละขั้น แตะเลือกได้เลย!",
-            en: "Below you'll also find Retake Exams with official Central/Regional dates auto-filled. Pick any guide below to walk through it live!",
+            th: "เลือกบทคู่มือด้านล่างเพื่อดูขั้นตอนละเอียด หรือชมภาพรวมทั้งแอปได้เลยค่ะ!",
+            en: "Pick a Trail Guide chapter below, or run the full overview tour!",
           },
-          guideMenu: ["retake-exams", "term-courses", "lecture-quizzes", "study-plan-reminders"],
+          guideMenu: chaptersForScreen(["exam-week", "start-term", "end-term"]),
           showFullTourButton: true,
         },
       ];
@@ -756,16 +932,16 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
       return [
         {
           id: "ov-map-1",
-          target: "screen-root",
+          target: "map-root,screen-root",
           pose: "point",
           motion: "explain",
           pupRest: "curious",
           title: { th: "หน้า「แผนที่ตึกเรียน」", en: "Campus Map" },
           body: {
-            th: "ค้นหาชื่อตึกเรียนและตึกสอบ ม.รามฯ หัวหมาก/บางนา (เช่น KLB, VKB, SBB) เพื่อดูตำแหน่งและเส้นทางเดินไปห้องสอบได้เลยค่ะ",
-            en: "Search RU building codes (like KLB, VKB, SBB) to find exam halls and lecture rooms quickly.",
+            th: "แตะชื่อตึกจากวิชาที่ลงทะเบียนหรือแตะบนแผนที่เพื่อดูตำแหน่งตึกเรียน/ตึกสอบ ม.รามฯ และเปิดเส้นทางเดินได้ทันทีค่ะ เลือกบทสอนด้านล่างได้เลย!",
+            en: "Tap your registered class buildings or any hall on the map to locate lecture rooms and exam venues. Pick a chapter below for more!",
           },
-          guideMenu: ["term-courses", "retake-exams"],
+          guideMenu: chaptersForScreen(["exam-week", "daily-classes"]),
           showFullTourButton: true,
         },
       ];
@@ -774,27 +950,27 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
       return [
         {
           id: "ov-lib-1",
-          target: "library-lectures-tab,library-root",
+          target: "library-lectures-tab,screen-root",
           pose: "point",
           motion: "explain",
-          title: { th: "หน้า「เนื้อหา · การบรรยาย & เอกสาร」", en: "Lectures & Documents" },
+          title: { th: "หน้า「การบรรยาย & คลังเอกสาร」", en: "Lectures, Annotations & Documents" },
           body: {
-            th: "ส่วน「การบรรยาย」มีสรุปคำบรรยาย AI (กดปุ่มสีม่วง「โน้ต」อ่านได้เลยไม่ต้องล็อกอิน ม.รามฯ) และลิงก์ดูวิดีโอ RU On Demand ค่ะ",
-            en: "The Lectures section gives you AI lecture summaries (tap purple Notes — no RU login needed) plus direct RU On Demand video links.",
+            th: "ส่วน「การบรรยาย」ให้กดปุ่มสีม่วง「โน้ต」อ่านสรุปคำบรรยาย AI (ไม่ต้องล็อกอิน ม.รามฯ) พร้อมไฮไลต์/จดโน้ตทับข้อความได้เลย และส่วน「คลังเอกสาร」ใช้อัปโหลดไฟล์ PDF ของตัวเองค่ะ",
+            en: "Tap purple Notes under Lectures to read AI summaries (no RU login), highlight & annotate directly on text, or upload your own PDFs under Documents.",
           },
         },
         {
           id: "ov-lib-2",
-          target: "library-docs-tab,library-root",
+          target: "library-docs-tab,library-lectures-tab",
           pose: "talk",
           motion: "explain",
           pupRest: "curious",
-          title: { th: "อัปโหลดชีทเอง & เลือกสอนทีละขั้น", en: "Upload PDFs & step-by-step guides" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "ด้านล่างมีส่วน「คลังเอกสาร」ใช้อัปโหลดไฟล์ PDF หรือสไลด์ของตัวเองเก็บแยกตามวิชาค่ะ เลือกหัวข้อด้านล่างเพื่อให้น้องเทอมพาทำทีละขั้นได้เลย!",
-            en: "Below, use Documents to upload your own PDFs or slides by course. Pick a guide below for live step-by-step help!",
+            th: "เลือกบทที่ 3 เพื่อให้น้องเทอมสอนวิธีใช้สรุปคำบรรยาย ไฮไลต์ และอัปโหลดชีททีละขั้นได้เลยค่ะ!",
+            en: "Pick Chapter 3 for a full walkthrough of summaries, annotations, notes & study plans!",
           },
-          guideMenu: ["lecture-summaries", "lecture-quizzes", "term-courses"],
+          guideMenu: chaptersForScreen(["study-summaries", "practice-exams", "daily-classes"]),
           showFullTourButton: true,
         },
       ];
@@ -808,20 +984,20 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           motion: "explain",
           title: { th: "หน้า「โน้ต」", en: "Notes screen" },
           body: {
-            th: "จดสรุปแต่ละวิชาได้ทั้งพิมพ์ เขียนด้วยปากกา ถ่ายรูปกระดาน หรืออัดเสียงพูด แล้วกดให้ AI ช่วยสรุปใจความสำคัญและสร้าง Mind Map ได้เลยค่ะ",
-            en: "Capture notes by typing, handwriting, snapping board photos, or dictating — then summarize key terms and mind maps with AI.",
+            th: "จดสรุปแต่ละวิชาได้ทั้งพิมพ์ เขียนด้วยปากกา ถ่ายรูปกระดาน หรืออัดเสียงพูด แล้วกดให้ AI ช่วยสรุปประเด็นสำคัญและสร้าง Mind Map ได้เลยค่ะ",
+            en: "Type, handwrite, snap board photos, or dictate lecture notes — then summarize key terms and mind maps with AI.",
           },
         },
         {
           id: "ov-notes-2",
           pose: "talk",
           pupRest: "curious",
-          title: { th: "เลือกฟีเจอร์ที่อยากให้สอนทีละขั้น", en: "Pick a step-by-step guide" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "อยากดูวิธีอ่านสรุปคำบรรยาย หรือนำโน้ตไปสร้างข้อสอบปรนัย เลือกด้านล่างได้เลยค่ะ!",
-            en: "Want to explore lecture summaries or turn notes into quizzes? Choose below!",
+            th: "เลือกบทสอนทีละขั้นด้านล่าง หรือดูภาพรวมทั้งแอปได้เลยค่ะ!",
+            en: "Pick a step-by-step chapter below, or run the full overview tour!",
           },
-          guideMenu: ["lecture-summaries", "lecture-quizzes"],
+          guideMenu: chaptersForScreen(["study-summaries", "practice-exams"]),
           showFullTourButton: true,
         },
       ];
@@ -835,8 +1011,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           motion: "explain",
           title: { th: "หน้า「ทดสอบ」", en: "Quiz screen" },
           body: {
-            th: "ฝึกทำข้อสอบปรนัย 25 ข้อที่ออกตรงจากคำบรรยายแต่ละครั้งในแท็บ「จากคำบรรยาย」 หรือสร้างข้อสอบจากโน้ต/ชีทของตัวเองในแท็บ「จากโน้ตและเอกสาร」ค่ะ",
-            en: "Practice 25-question MCQ banks directly from recorded lectures, or generate custom quizzes from your own notes & PDFs.",
+            th: "ฝึกทำข้อสอบปรนัย 25 ข้อจากคำบรรยายแต่ละครั้งใน「จากคำบรรยาย」หรือสร้างข้อสอบเองจากโน้ต/PDF (เลือกปรนัย/ผสม/อัตนัยได้) ใน「จากโน้ตและเอกสาร」ค่ะ",
+            en: "Practice 25-MCQ lecture banks under \"From lectures\", or generate MCQ/Mixed/Short-answer quizzes from your notes & PDFs.",
           },
         },
         {
@@ -844,12 +1020,12 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           target: "quiz-notes-tab,quiz-root",
           pose: "talk",
           pupRest: "curious",
-          title: { th: "เลือกฟีเจอร์ที่อยากให้สอนทีละขั้น", en: "Pick a step-by-step guide" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "แตะหัวข้อด้านล่างเพื่อให้น้องเทอมกับเจ้าตูบพาทำทีละขั้นได้เลยค่ะ!",
-            en: "Tap a guide below for live step-by-step coaching!",
+            th: "เลือกบทที่ 4 เพื่อดูขั้นตอนฝึกทำบัตรคำ ข้อสอบ และข้อสอบเก่าแบบครบสูตรได้เลยค่ะ!",
+            en: "Pick Chapter 4 to walk through flashcards, quizzes, mocks & progress!",
           },
-          guideMenu: ["lecture-quizzes", "lecture-summaries"],
+          guideMenu: chaptersForScreen(["practice-exams", "study-summaries"]),
           showFullTourButton: true,
         },
       ];
@@ -860,7 +1036,7 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
       return [
         {
           id: `ov-${tab}-1`,
-          target: "screen-root",
+          target: tab === "review" ? "review-root,screen-root" : tab === "mock" ? "mock-root,screen-root" : "progress-root,screen-root",
           pose: "determined",
           motion: "explain",
           pupRest: "curious",
@@ -871,18 +1047,18 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           body: {
             th:
               tab === "review"
-                ? "ทบทวนคำศัพท์และประเด็นสำคัญด้วยระบบทวนซ้ำเว้นระยะ (Spaced Repetition) ช่วยให้จำแม่นก่อนเข้าห้องสอบค่ะ"
+                ? "ทบทวนคำศัพท์และข้อที่เคยทำผิดด้วยระบบเว้นระยะ (Spaced Repetition) ช่วยให้จำแม่นก่อนวันสอบค่ะ เลือกบทสอนด้านล่างได้เลย!"
                 : tab === "mock"
-                  ? "ซ้อมทำข้อสอบเสมือนจริงแบบจับเวลาเต็มชุด เพื่อเช็กความพร้อมก่อนวันสอบจริงค่ะ"
-                  : "สรุปคะแนนฝึกทำและจุดที่ควรทวนเพิ่มแยกตามแต่ละวิชา จะได้โฟกัสอ่านตรงจุดค่ะ",
+                  ? "ซ้อมจับเวลาทำข้อสอบเก่าเสมือนจริง ดูกราฟแนวโน้มคะแนน และตั้งเกณฑ์ตัดเกรดแต่ละวิชาได้ค่ะ เลือกบทสอนด้านล่างได้เลย!"
+                  : "สรุปสถิติบัตรคำและคะแนนฝึกทำแยกตามวิชา เพื่อโฟกัสทวนจุดที่ยังอ่อนก่อนสอบค่ะ เลือกบทสอนด้านล่างได้เลย!",
             en:
               tab === "review"
-                ? "Review key terms and concepts with spaced-repetition flashcards so everything sticks by exam day."
+                ? "Spaced-repetition flashcards built from notes & missed quiz items so key concepts stick. Pick a chapter below!"
                 : tab === "mock"
-                  ? "Simulate full timed exams to test your readiness before exam day."
-                  : "See your practice scores and spot weak areas by course so you study smarter.",
+                  ? "Full timed mock exams with score trends and custom grade cutoffs. Pick a chapter below!"
+                  : "Track flashcard retention and course-by-course quiz accuracy to focus revision. Pick a chapter below!",
           },
-          guideMenu: ["lecture-quizzes", "lecture-summaries", "study-plan-reminders"],
+          guideMenu: chaptersForScreen(["practice-exams", "study-summaries", "exam-week"]),
           showFullTourButton: true,
         },
       ];
@@ -894,10 +1070,10 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           target: "trail-hero,screen-root",
           pose: "wave",
           motion: "explain",
-          title: { th: "หน้า「เส้นทาง」— แผนที่สู่การเรียนจบ", en: "Trail — Your Degree Roadmap" },
+          title: { th: "หน้า「เส้นทาง」— แผนที่สู่การเรียนจบ", en: "Trail — Your Graduation Roadmap" },
           body: {
-            th: "ด้านบนแสดงความคืบหน้าหน่วยกิตทุกหมวดตามหลักสูตร ม.รามฯ และด้านล่างจัดแผนแนะนำว่าแต่ละเทอมควรลงวิชาอะไรให้จบตามเป้าค่ะ",
-            en: "Tracks your RU degree credits across every category above, and suggests a term-by-term plan below to hit your target graduation term.",
+            th: "ด้านบนแสดงความคืบหน้าหน่วยกิตทุกหมวดตามหลักสูตร ม.รามฯ พร้อมปุ่มกรอกวิชาที่ผ่าน/เทียบโอน และด้านล่างจัดแผนรายเทอมให้จนจบการศึกษาค่ะ",
+            en: "Tracks RU degree credits across every category with quick past-course & transfer controls above, and maps out every remaining term below.",
           },
         },
         {
@@ -906,12 +1082,12 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           pose: "point",
           motion: "explain",
           pupRest: "curious",
-          title: { th: "อยากให้สอนตั้งค่าส่วนไหนทีละขั้นคะ?", en: "Need step-by-step guidance?" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "เลือกหัวข้อที่อยากทำด้านล่างได้เลย เดี๋ยวน้องเทอมกับเจ้าตูบพาไปกดทีละปุ่มค่ะ!",
-            en: "Pick any task below and my pup and I will guide you live on this page!",
+            th: "เลือกบทที่ 1 (เริ่มต้นเทอม) หรือบทที่ 6 (จบเทอม เก็บหน่วยกิต) เพื่อให้น้องเทอมกับเจ้าตูบพาทำทีละปุ่มได้เลยค่ะ!",
+            en: "Pick Chapter 1 (Start of Term) or Chapter 6 (End of Term) for live step-by-step guidance!",
           },
-          guideMenu: ["passed-courses", "credit-transfers", "term-courses", "grades-target-gpa"],
+          guideMenu: chaptersForScreen(["start-term", "end-term", "daily-classes"]),
           showFullTourButton: true,
         },
       ];
@@ -923,10 +1099,10 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           target: "planner-grades-tab,planner-root",
           pose: "point",
           motion: "explain",
-          title: { th: "หน้า「เกรด & คำนวณ GPA」", en: "Grades & Target GPA" },
+          title: { th: "หน้า「เกรด & คำนวณ GPA เป้าหมาย」", en: "Grades & Target GPA" },
           body: {
-            th: "บันทึกเกรดของวิชาที่สอบผ่านแล้วเพื่อดู GPA ปัจจุบัน และสลับไปแท็บ「ลองคำนวณ ถ้าได้เกรด...」เพื่อคำนวณว่าต้องทำเกรดอีกเท่าไหร่ให้ถึงเกียรตินิยมหรือเป้าที่ตั้งไว้ค่ะ",
-            en: "Log earned grades to see your live GPA, and switch to What-If to calculate the exact average grade needed for your goal GPA or honours.",
+            th: "ใส่เกรดของวิชาที่สอบผ่านเพื่อดู GPA สะสม และสลับไปแท็บ「ลองคำนวณ ถ้าได้เกรด...」เพื่อคำนวณย้อนกลับว่าต้องทำเกรดอีกเท่าไหร่ให้ถึงเป้าหรือเกียรตินิยมค่ะ",
+            en: "Log earned grades for live GPA, and switch to What-If to calculate what average grade you need for your target GPA or honours.",
           },
         },
         {
@@ -934,12 +1110,12 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           target: "planner-whatif-tab,planner-root",
           pose: "talk",
           pupRest: "curious",
-          title: { th: "เลือกฟีเจอร์ที่อยากให้สอนทีละขั้น", en: "Pick a step-by-step guide" },
+          title: { th: "เลือกบทสอนทีละขั้น", en: "Pick a step-by-step chapter" },
           body: {
-            th: "แตะหัวข้อด้านล่างให้น้องเทอมพาทำทีละขั้นได้เลยนะคะ!",
-            en: "Pick a walkthrough below to try it live!",
+            th: "เลือกบทที่ 6 เพื่อลองใส่เกรดและใช้เครื่องคำนวณ GPA เป้าหมายทีละขั้นได้เลยค่ะ!",
+            en: "Pick Chapter 6 to walk through grades, Target GPA & tuition costs live!",
           },
-          guideMenu: ["grades-target-gpa", "passed-courses", "credit-transfers"],
+          guideMenu: chaptersForScreen(["end-term", "start-term"]),
           showFullTourButton: true,
         },
       ];
@@ -948,16 +1124,16 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
       return [
         {
           id: "ov-costs-1",
-          target: "screen-root",
+          target: "costs-root,screen-root",
           pose: "talk",
           motion: "explain",
           pupRest: "curious",
           title: { th: "หน้า「ค่าใช้จ่าย」", en: "Costs screen" },
           body: {
-            th: "ประมาณการค่าหน่วยกิต ค่าบำรุงการศึกษา และค่าธรรมเนียมตลอดหลักสูตร ม.รามฯ ตามแผนที่พี่ตั้งไว้ค่ะ",
-            en: "Estimates RU per-credit tuition and university fees across your remaining terms based on your degree plan.",
+            th: "ประมาณการค่าหน่วยกิต ค่าบำรุง และค่าธรรมเนียมสอบ ม.รามฯ ของเทอมนี้และตลอดหลักสูตรตามแผนเรียนของพี่ค่ะ เลือกบทสอนด้านล่างหรือชมภาพรวมทั้งแอปได้เลย!",
+            en: "Estimates RU per-credit tuition, maintenance, and exam fees for this term and through graduation. Pick a chapter below!",
           },
-          guideMenu: ["passed-courses", "term-courses", "grades-target-gpa"],
+          guideMenu: chaptersForScreen(["end-term", "start-term"]),
           showFullTourButton: true,
         },
       ];
@@ -967,16 +1143,16 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
       return [
         {
           id: "ov-set-1",
-          target: "screen-root",
+          target: "settings-programme,screen-root",
           pose: "talk",
           motion: "explain",
           pupRest: "curious",
           title: { th: "หน้า「ตั้งค่า」", en: "Settings screen" },
           body: {
-            th: "เปลี่ยนคณะ/สาขา ปีที่เข้าศึกษา ส่วนกลาง-ส่วนภูมิภาค ธีมสี ขนาดตัวอักษร หรือเชื่อมต่อปฏิทินได้ที่หน้านี้เลยค่ะ",
-            en: "Update your campus, faculty, major, entry year, colour theme, font size, or calendar sync here.",
+            th: "ปรับส่วนกลาง/ภูมิภาค คณะ สาขา ปีที่เข้าศึกษา ธีมสี ขนาดตัวอักษร เชื่อมปฏิทิน (Apple/Google Calendar) และตั้งค่า AI ได้ที่นี่เลยค่ะ เลือกบทสอนด้านล่างได้เลย!",
+            en: "Update campus, faculty, major, entry year, theme, font size, Apple/Google Calendar sync, and AI settings here. Pick a chapter below!",
           },
-          guideMenu: ["passed-courses", "credit-transfers", "term-courses", "lecture-summaries"],
+          guideMenu: chaptersForScreen(["start-term", "daily-classes", "study-summaries"]),
           showFullTourButton: true,
         },
       ];

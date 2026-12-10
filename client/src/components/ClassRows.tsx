@@ -97,6 +97,7 @@ export default function ClassRows({
                 {prep && (
                   <button
                     type="button"
+                    data-tour="today-prep-btn"
                     onClick={() => setActive(c)}
                     aria-haspopup="dialog"
                     aria-label={t("prep.openClass", { code: c.course_code })}

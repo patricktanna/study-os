@@ -126,7 +126,7 @@ export default function CampusMap() {
   if (notRu) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("map.title")}</h1>
+        <h1 data-tour="map-root" className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("map.title")}</h1>
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("map.unavailable")}</p>
       </div>
     );
@@ -139,7 +139,7 @@ export default function CampusMap() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("map.title")}</h1>
+      <h1 data-tour="map-root" className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("map.title")}</h1>
 
       <div className="flex gap-2">
         {(Object.keys(CAMPUSES) as CampusId[]).map((id) => (

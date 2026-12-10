@@ -205,7 +205,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   return <div ref={container} data-lecture-reader="">
     <fieldset disabled={writingAnnotation || !!editor} className="min-w-0 border-0 p-0 space-y-3">
     <h2 className="text-lg font-bold"><CourseChip code={code} className="mr-2"/>{lectureLabel(t, lecture.no)}</h2>
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-tour="lecture-summary-tabs" className="flex flex-wrap items-center gap-2">
       {(["notes", "transcript"] as const).filter(v => v === "notes" || lecture.transcript).map(v =>
         <button key={v} aria-pressed={tab === v} onClick={() => switchTab(v)} aria-label={v === "transcript" ? t("lec.transcript") : undefined}
           className="inline-flex items-center gap-1.5 rounded-lg min-h-11 min-w-11 justify-center px-3 text-sm" style={tab === v ? chipStyle : undefined}>
@@ -249,7 +249,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
       </div>
       {draft !== null ? <textarea className="w-full rounded-lg p-3" rows={18} style={{ background: "var(--bg-surface)" }}
         aria-label={t("lec.edit")} maxLength={120000} value={draft} onChange={(e) => setDraft(e.target.value)}/> :
-        <Card><AnnotatedSummary key={suffix} courseCode={code} sessionNo={lecture.no} readOnly={!!editor}
+        <div data-tour="lecture-annotations-area"><Card><AnnotatedSummary key={suffix} courseCode={code} sessionNo={lecture.no} readOnly={!!editor}
           onWritingChange={setWritingAnnotation}
           focusId={annotationTarget?.source === "summary" ? annotationTarget.id : undefined}
           onChanged={() => setNotesRevision(n => n + 1)}><div className="space-y-2">
@@ -259,7 +259,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
               {focus?.tab === "summary" && focus.idx === i && backButton}
             </div>
           ))}
-        </div></AnnotatedSummary></Card>}
+        </div></AnnotatedSummary></Card></div>}
     </> : !error && <Loading>{t("status.connecting")}</Loading>)}
     {tab === "transcript" && (transcript ? <>
       {summary && <section className="rounded-xl border px-4 py-3 space-y-1" style={{ background: "var(--bg-surface)", borderColor: "var(--border-light)" }}>

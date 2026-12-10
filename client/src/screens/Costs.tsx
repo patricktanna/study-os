@@ -77,7 +77,7 @@ export default function Costs() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
+      <h1 data-tour="costs-root" className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
         {t("costs.title")}
       </h1>
 

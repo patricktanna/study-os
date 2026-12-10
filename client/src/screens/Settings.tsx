@@ -47,7 +47,7 @@ export default function Settings() {
       <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
         {t("nav.settings")}
       </h1>
-      <ProgrammeSettings />
+      <div data-tour="settings-programme"><ProgrammeSettings /></div>
 
       {/* Theme: mode, colour palette, school colours, high contrast */}
       <section
