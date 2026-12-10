@@ -144,8 +144,10 @@ describe("Trail credit transfers 1-tap discoverability", () => {
     }
     expect(matches[0][1]).toContain("เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา");
     expect(matches[0][1]).toContain("วิชาที่ผ่านแล้ว");
+    expect(matches[0][1]).toContain("ปริญญา → เกรด → ผลการเรียน");
     expect(matches[1][1]).toContain("Credit transfers & category exemptions");
     expect(matches[1][1]).toContain("Courses already passed");
+    expect(matches[1][1]).toContain("Degree → Grades → Results");
   });
 
   it("renders exemptionSummary pill in TrailHero and group exemptCredits caption in CurriculumProgress (TH & EN)", async () => {
