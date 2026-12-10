@@ -1,5 +1,5 @@
 import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { LanguageProvider, LanguageToggle, useT } from "./i18n.tsx";
+import { LanguageProvider, useT } from "./i18n.tsx";
 import { getJSON, postJSON, reloadIfOtherPolicy, NOTICE_REQUIRED, SIGNED_OUT } from "./api.ts";
 import { setDraftOwner } from "./noteDraft.ts";
 import { setBusyOwner } from "./busyTimes.ts";
@@ -465,7 +465,6 @@ function Shell() {
                 {helpTourBtn}
                 {gear}
                 <ThemeToggle />
-                <LanguageToggle />
                 {accountMenu()}
               </div>
             </div>
@@ -485,7 +484,6 @@ function Shell() {
             >
               {helpTourBtn}
               <ThemeToggle />
-              <LanguageToggle />
               {accountMenu()}
             </div>
           </header>

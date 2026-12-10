@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { useT } from "../i18n.tsx";
+import { useT, type Lang } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import { useTheme, ConfirmDialog } from "../components/ui.tsx";
 import { useAccount } from "../components/Account.tsx";
@@ -35,7 +35,7 @@ const THEMES = [
  * Opened from the gear in the header, the rail or the sidebar.
  */
 export default function Settings() {
-  const { t, lang } = useT();
+  const { t, lang, setLang } = useT();
   const clock = useSyncExternalStore(subscribeClock, getClock);
   const { theme, setTheme, colour, setColour, font, setFont } = useTheme();
   useEffect(loadFontPreviews, []);
@@ -48,6 +48,45 @@ export default function Settings() {
         {t("nav.settings")}
       </h1>
       <div data-tour="settings-programme"><ProgrammeSettings /></div>
+
+      {/* Language: Thai or English (moved out of the header for cleaner mobile top bar) */}
+      <section
+        className="rounded-2xl border px-4 py-4 space-y-2"
+        style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}
+      >
+        <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>
+          {lang === "en" ? "Language / ภาษา" : "ภาษา / Language"}
+        </h2>
+        <div
+          role="radiogroup"
+          aria-label={lang === "en" ? "Language" : "ภาษา"}
+          className="grid grid-cols-2 gap-1 rounded-xl p-1"
+          style={{ backgroundColor: "var(--bg-base)" }}
+        >
+          {(
+            [
+              { id: "th" as Lang, label: "ภาษาไทย" },
+              { id: "en" as Lang, label: "English" },
+            ]
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              role="radio"
+              aria-checked={lang === opt.id}
+              lang={opt.id}
+              onClick={() => setLang(opt.id)}
+              className="rounded-lg py-2.5 text-sm font-medium transition-colors min-h-11"
+              style={{
+                backgroundColor: lang === opt.id ? "var(--accent)" : "transparent",
+                color: lang === opt.id ? "#fff" : "var(--text-secondary)",
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Theme: mode, colour palette, school colours, high contrast */}
       <section
