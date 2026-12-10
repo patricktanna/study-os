@@ -320,9 +320,6 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
         </button>
         {isOpen && (
           <div className="px-3 pb-3 space-y-2.5">
-            {showOnDemand && (
-              <OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/>
-            )}
             {currentTerm.length > 0 ? (
               <>
                 <div className="flex items-center gap-1.5">
@@ -347,7 +344,7 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
                   </>
                 )}
               </>
-            ) : previousTerm.length > 0 && showOnDemand && hasCurrentOnDemand ? (
+            ) : previousTerm.length > 0 && hasCurrentOnDemand ? (
               <>
                 <div className="flex items-center gap-1.5">
                   <p className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>

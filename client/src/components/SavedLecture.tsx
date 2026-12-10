@@ -14,7 +14,6 @@ import { Card, ConfirmDialog, ErrorBox, Loading } from "./ui.tsx";
 import { CourseChip } from "./CourseTitle.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
 import { nearestCue, stampPattern, summaryCitations, type Cue } from "../lectureCitations.ts";
-import { OnDemandLinks } from "./OnDemandLinks.tsx";
 import type { OnDemandCourse } from "../onDemand.ts";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
 
@@ -215,7 +214,6 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
         className="min-h-11 min-w-11 justify-center inline-flex items-center gap-1.5 px-2 text-sm" style={{ color: "var(--accent-text)" }}>
         <Icon name="watch" size={18}/><span className="hidden sm:inline" aria-hidden>{t("lib.watch")} ↗</span></a>
     </div>
-    <OnDemandLinks code={code}/>
     {error && <ErrorBox>{error}</ErrorBox>}
     {tab === "notes" && !lecture.has_summary && (
       <Card>
