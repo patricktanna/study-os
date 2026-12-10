@@ -122,9 +122,15 @@ export function curriculumPayload(db: DB, userId: string) {
   const names = [...mentioned].flatMap(code => { const c = state.courses.get(code); return c ? [{ code, name_th: c.name_th, name_en: c.name_en }] : []; });
   const summerCodes = [...new Set(trail.terms.filter(t => t.kind === "S").flatMap(t => t.items.flatMap(i => i.code ? [i.code] : [])))];
   const categories = new Map<string, { category: string; required: number; passed: number }>();
+  const exemptByCategory: Record<string, number> = {};
+  let exemptionCredits = 0;
   for (const g of progress.groups) {
     const c = categories.get(g.category) ?? { category: g.category, required: 0, passed: 0 };
     c.required += g.required; c.passed += g.earned; categories.set(g.category, c);
+    if ((g.exemptCredits ?? 0) > 0) {
+      exemptionCredits += g.exemptCredits!;
+      exemptByCategory[g.category] = (exemptByCategory[g.category] ?? 0) + g.exemptCredits!;
+    }
   }
   return {
     available: true as const, curriculum, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
@@ -133,5 +139,12 @@ export function curriculumPayload(db: DB, userId: string) {
     etestingBefore: etestingBefore(db, trail.terms.filter(t => t.term !== input.currentTerm).flatMap(t => t.items.flatMap(i => i.code ? [i.code] : [])), input.currentTerm),
     history: [...new Set(Object.values(input.history).flat())].sort((a, b) => termIndex(a) - termIndex(b)),
     chosenThisTerm: registered.size, passedCount: input.passed.length, thisTerm, categories: [...categories.values()],
+    ...(exemptionCredits > 0 ? {
+      exemptionSummary: {
+        credits: exemptionCredits,
+        fullTotalCredits: trail.credits.total,
+        byCategory: exemptByCategory,
+      },
+    } : {}),
   };
 }

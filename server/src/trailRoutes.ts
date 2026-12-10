@@ -118,9 +118,14 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   if (!("CORE" in required)) return null;
   const entryYear = entryYearOf(profile?.entry_year) === null ? null : Number(entryYearOf(profile?.entry_year));
   applyPre2565CreditRequirements(programId, entryYear, required);
+  const appliedExemptions: Partial<Record<Category, number>> = {};
   for (const [cat, exempt] of Object.entries(creditExemptionsByCategory(db, userId))) {
     if (cat in required && exempt > 0) {
-      required[cat as Category] = Math.max(0, required[cat as Category] - exempt);
+      const applied = Math.min(required[cat as Category], exempt);
+      if (applied > 0) {
+        required[cat as Category] -= applied;
+        appliedExemptions[cat as Category] = applied;
+      }
     }
   }
   const courses = db.prepare(
@@ -247,6 +252,7 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
     currentTerm: now, entryYear,
     targetTerm: goal.target ?? goal.entryGuess ?? regularAfter(now, 2), summers: goal.summers, maxPerTerm: goal.maxPerTerm, termLimits: goal.termLimits,
     ...(Object.keys(termPlans).length ? { termPlans } : {}),
+    ...(Object.keys(appliedExemptions).length ? { appliedExemptions } : {}),
     paceToTarget: goal.paceToTarget,
   };
   if (!goal.target) input.targetTerm = startingTarget(input, goal.entryGuess);
@@ -475,11 +481,12 @@ function buildLegacyCurriculumOutline(db: DB, input: TrailInput, trail: ReturnTy
     for (const r of rows) courseMeta[r.code] = { name_th: r.name_th, name_en: r.name_en, credits: r.credits };
   }
   const groups = (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[])
-    .filter((cat) => (input.required[cat] ?? 0) > 0 || input.courses.some((c) => c.category === cat && passedSet.has(c.code)))
+    .filter((cat) => (input.required[cat] ?? 0) > 0 || (input.appliedExemptions?.[cat] ?? 0) > 0 || input.courses.some((c) => c.category === cat && passedSet.has(c.code)))
     .map((cat) => {
       const catCourses = input.courses.filter((c) => c.category === cat).sort((a, b) => a.code.localeCompare(b.code));
-      const required = input.required[cat] ?? 0;
-      const earned = trail.creditAllocation.byCategory[cat].passed;
+      const exempt = input.appliedExemptions?.[cat] ?? 0;
+      const required = (input.required[cat] ?? 0) + exempt;
+      const earned = trail.creditAllocation.byCategory[cat].passed + exempt;
       if (cat === "FREE") {
         const codes = [...new Set([...catCourses.filter((c) => passedSet.has(c.code)).map((c) => c.code), ...outsidePassed])].sort();
         return {
@@ -490,6 +497,7 @@ function buildLegacyCurriculumOutline(db: DB, input: TrailInput, trail: ReturnTy
           kind: "pool" as const,
           required,
           earned,
+          ...(exempt > 0 ? { exemptCredits: exempt } : {}),
           complete: earned >= required,
           codes,
           missingCodes: [] as string[],
@@ -509,6 +517,7 @@ function buildLegacyCurriculumOutline(db: DB, input: TrailInput, trail: ReturnTy
         kind,
         required,
         earned,
+        ...(exempt > 0 ? { exemptCredits: exempt } : {}),
         complete: earned >= required && (kind !== "required" || missingCodes.length === 0),
         codes,
         missingCodes,
@@ -543,6 +552,8 @@ export function trailPayload(db: DB, userId: string) {
   ].filter((code): code is string => !!code))];
   const names = codes.length === 0 ? [] : db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${codes.map(() => "?").join(",")})`).all(...codes);
   const summerCodes = [...new Set(trail.terms.filter((t) => t.kind === "S").flatMap((t) => t.items.map((i) => i.code)).filter((c): c is string => !!c))];
+  const exemptionEntries = (Object.entries(input.appliedExemptions ?? {}) as [Category, number][]).filter(([, cr]) => cr > 0);
+  const exemptionCredits = exemptionEntries.reduce((sum, [, cr]) => sum + cr, 0);
   return {
     available: true as const, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
     otherSummers: otherSummers(input), lastSummer: lastSummer(db, summerCodes, input.currentTerm),
@@ -556,6 +567,13 @@ export function trailPayload(db: DB, userId: string) {
     categories: (() => {
       return (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[]).filter((c) => input.required[c] > 0).map((c) => ({ category: c, required: input.required[c], passed: trail.creditAllocation.byCategory[c].passed }));
     })(),
+    ...(exemptionCredits > 0 ? {
+      exemptionSummary: {
+        credits: exemptionCredits,
+        fullTotalCredits: trail.credits.total + exemptionCredits,
+        byCategory: Object.fromEntries(exemptionEntries),
+      },
+    } : {}),
     outline: buildLegacyCurriculumOutline(db, input, trail),
   };
 }

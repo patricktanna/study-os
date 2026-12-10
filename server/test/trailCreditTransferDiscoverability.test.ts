@@ -147,4 +147,112 @@ describe("Trail credit transfers 1-tap discoverability", () => {
     expect(matches[1][1]).toContain("Credit transfers & category exemptions");
     expect(matches[1][1]).toContain("Courses already passed");
   });
+
+  it("renders exemptionSummary pill in TrailHero and group exemptCredits caption in CurriculumProgress (TH & EN)", async () => {
+    const src = read("client/src/i18n.tsx");
+    for (const key of ["trail.exemptionDeducted", "trail.exemptionIncluded", "trail.categoryExemptNote"]) {
+      const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"([^"]+)"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+      for (const [, text] of matches) expect(text).not.toContain("Termtrail");
+    }
+
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { default: TrailHero } = await import(new URL("../../client/src/components/TrailHero.tsx", import.meta.url).href);
+    const { CurriculumProgress } = await import(new URL("../../client/src/components/CurriculumControls.tsx", import.meta.url).href);
+
+    const baseHeroProps = {
+      credits: { total: 123, done: 90, thisTerm: 0, left: 33 },
+      currentTerm: "2/69",
+      terms: [],
+      achievable: true,
+      complete: false,
+      finishTerm: "1/71",
+      earliestTerm: "1/71",
+      target: "1/71",
+      pace: 18,
+      customizedTermCount: 0,
+      summersOn: false,
+      otherSummersEarliest: null,
+      aimTerm: null,
+      pendingRetakeCount: 0,
+      unplacedCount: 0,
+      busy: false,
+      celebration: null,
+      onDismissCelebration: () => {},
+      onSelectTerm: () => {},
+      onEnableSummers: () => {},
+      onAimForTerm: () => {},
+      onOpenTermLimits: () => {},
+      termName: (id: string) => id,
+      progressInfoAria: "info",
+      progressInfoBody: "body",
+      progressSummaryText: "summary",
+    };
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const legacyHeroTh = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(TrailHero, { ...baseHeroProps, exemptionSummary: { credits: 6, fullTotalCredits: 129 } }),
+    ));
+    expect(legacyHeroTh).toContain("data-exemption-summary");
+    expect(legacyHeroTh).toContain("หักยกเว้นหมวดวิชาแล้ว 6 นก. (จากหลักสูตร 129 นก.)");
+
+    const currHeroTh = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(TrailHero, {
+        ...baseHeroProps,
+        credits: { total: 129, done: 96, thisTerm: 0, left: 33 },
+        exemptionSummary: { credits: 6, fullTotalCredits: 129 },
+      }),
+    ));
+    expect(currHeroTh).toContain("รวมยกเว้นหมวดวิชาแล้ว 6 นก.");
+
+    const view: any = {
+      programme: { id: "law", name_th: "นิติศาสตร์", name_en: "Law", campus: "central", totalCredits: 129, cohort: { entryFrom: 2565 }, sources: [] },
+      tracks: [],
+      trackId: null,
+      cohortSupported: true,
+      entryYear: 2569,
+      entryTerm: "1",
+      selections: {},
+      choices: [],
+      approvals: [],
+      approvalOptions: [],
+      preferences: [],
+      groups: [{
+        id: "free",
+        name_th: "วิชาเลือกเสรี",
+        name_en: "Free electives",
+        category: "FREE",
+        kind: "pool",
+        required: 6,
+        earned: 6,
+        exemptCredits: 6,
+        complete: true,
+        missingCodes: [],
+        codes: [],
+        allowed: [],
+      }],
+      courseMeta: {},
+      notes: [],
+      unallocatedPassed: [],
+    };
+    const progressTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CurriculumProgress, { view })));
+    expect(progressTh).toContain("6/6");
+    expect(progressTh).toContain("(ยกเว้น 6 นก.)");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const legacyHeroEn = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(TrailHero, { ...baseHeroProps, exemptionSummary: { credits: 6, fullTotalCredits: 129 } }),
+    ));
+    expect(legacyHeroEn).toContain("Deducted 6 cr. category exemptions (from 129 cr. degree)");
+    const progressEn = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CurriculumProgress, { view })));
+    expect(progressEn).toContain("(6 cr. exempt)");
+  });
 });

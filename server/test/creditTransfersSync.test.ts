@@ -116,6 +116,13 @@ describe("credit transfers stay counted in planner, prerequisites and passed his
     expect(addEx.status).toBe(201);
     const after = (await req(id, "trail")).body;
     expect(after.trail.credits.left).toBe(before.trail.credits.left - 6);
+    expect(after.exemptionSummary).toEqual({
+      credits: 6,
+      fullTotalCredits: before.trail.credits.total,
+      byCategory: { FREE: 6 },
+    });
+    const freeOutline = after.outline.groups.find((g: any) => g.category === "FREE");
+    expect(freeOutline).toMatchObject({ required: 6, earned: 6, exemptCredits: 6, complete: true });
   });
 
   it("counts orphaned credit_transfers in versioned curricula too", async () => {

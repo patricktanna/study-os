@@ -79,6 +79,7 @@ type TrailData =
       examWindows: ExamWindows;
       etestingBefore: Record<string, string>;
       categories: { category: string; required: number; passed: number }[];
+      exemptionSummary?: { credits: number; fullTotalCredits: number; byCategory: Record<string, number> };
       outline?: { groups: CurriculumGroup[]; courseMeta: CourseMetaMap };
       /** The same plan with summer terms switched the other way. */
       otherSummers: { summers: boolean; achievable: boolean; earliestTerm: string | null };
@@ -604,6 +605,7 @@ export default function Trail() {
         progressInfoAria={t("trail.progressInfoAria")}
         progressInfoBody={t("trail.progressInfoBody", { total: trail.credits.total })}
         progressSummaryText={t("trail.progress", { done: Math.max(0, trail.credits.done), now: Math.max(0, trail.credits.thisTerm), left: Math.max(0, trail.credits.left), total: trail.credits.total })}
+        exemptionSummary={data.exemptionSummary}
       >
         <CreditAllocationNotice
           allocation={trail.creditAllocation}
@@ -621,13 +623,21 @@ export default function Trail() {
               onOpenCreditTransfers={openCreditTransfers}
             />
           ) : <>
-            {data.categories.map((c) => {
-              const catPct = c.required > 0 ? Math.min(Math.max(0, c.passed / c.required) * 100, 100) : 0;
+            {(["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as const).map((cat) => {
+              const c = data.categories.find((item) => item.category === cat);
+              const exempt = data.exemptionSummary?.byCategory?.[cat] ?? 0;
+              if (!c && exempt <= 0) return null;
+              const displayRequired = (c?.required ?? 0) + exempt;
+              const displayPassed = (c?.passed ?? 0) + exempt;
+              const catPct = displayRequired > 0 ? Math.min(Math.max(0, displayPassed / displayRequired) * 100, 100) : 0;
               return (
-                <div key={c.category}>
+                <div key={cat}>
                   <div className="flex justify-between text-xs" style={{ color: "var(--text-tertiary)" }}>
-                    <span>{categoryName(c.category)}</span>
-                    <span>{Math.max(0, c.passed)}/{c.required}</span>
+                    <span>{categoryName(cat)}</span>
+                    <span>
+                      {Math.max(0, displayPassed)}/{displayRequired}
+                      {exempt > 0 && <span className="ml-1" style={{ color: "var(--success)" }}>{t("trail.categoryExemptNote", { n: exempt })}</span>}
+                    </span>
                   </div>
                   <div className="h-1.5 rounded-full overflow-hidden mt-0.5" style={{ backgroundColor: "var(--border-light)" }}>
                     <div className="h-full rounded-full" style={{ width: `${catPct}%`, backgroundColor: catPct >= 100 ? "#ffc940" : "var(--success)" }} />
@@ -639,7 +649,7 @@ export default function Trail() {
               <CurriculumOutline
                 groups={data.outline.groups}
                 courseMeta={data.outline.courseMeta}
-                totalCredits={trail.credits.total}
+                totalCredits={data.exemptionSummary?.fullTotalCredits ?? trail.credits.total}
                 onOpenPassedCourses={() => setPicking(true)}
                 onOpenCreditTransfers={openCreditTransfers}
               />

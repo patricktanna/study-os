@@ -403,6 +403,7 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits, onOpe
                 </span>
                 <span className="shrink-0" style={{ color: group.complete ? "var(--success)" : "var(--text-secondary)" }}>
                   {group.required === 0 ? (group.complete ? (lang === "th" ? "ผ่าน" : "Done") : (lang === "th" ? "บังคับ" : "Req.")) : `${group.earned}/${group.required} ${lang === "th" ? "นก." : "cr."}`}
+                  {(group.exemptCredits ?? 0) > 0 && ` ${t("trail.categoryExemptNote", { n: group.exemptCredits! })}`}
                 </span>
               </div>
               {isOpenFree && (
@@ -446,13 +447,16 @@ export function CurriculumProgress({ view, onOpenPassedCourses, onOpenCreditTran
   onOpenPassedCourses?: () => void;
   onOpenCreditTransfers?: () => void;
 }) {
-  const { lang } = useT();
+  const { lang, t } = useT();
   const unallocatedCredits = view.unallocatedPassed.reduce((sum, code) => sum + (view.courseMeta?.[code]?.credits ?? 0), 0);
   return <div className="space-y-3">
     {view.groups.map(group => <div key={group.id}>
       <div className="flex justify-between gap-3 text-sm" style={{ color: "var(--text-secondary)" }}>
         <span>{lang === "en" ? group.name_en : group.name_th}</span>
-        <span className="shrink-0">{group.required === 0 ? (group.complete ? (lang === "th" ? "ผ่านแล้ว" : "Complete") : (lang === "th" ? "ยังไม่ครบ" : "Required")) : `${group.earned}/${group.required}`}</span>
+        <span className="shrink-0">
+          {group.required === 0 ? (group.complete ? (lang === "th" ? "ผ่านแล้ว" : "Complete") : (lang === "th" ? "ยังไม่ครบ" : "Required")) : `${group.earned}/${group.required}`}
+          {(group.exemptCredits ?? 0) > 0 && <span className="ml-1 text-xs" style={{ color: "var(--success)" }}>{t("trail.categoryExemptNote", { n: group.exemptCredits! })}</span>}
+        </span>
       </div>
       {group.required > 0 ? <progress className="w-full h-1.5" style={{ accentColor: "var(--success)" }} max={group.required} value={Math.min(group.earned, group.required)} aria-label={lang === "en" ? group.name_en : group.name_th} /> : <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>{lang === "th" ? "งานภาคบังคับ ไม่นับหน่วยกิต" : "Compulsory work, carrying no credits"}</p>}
       {group.missingCodes.length > 0 && <details className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
