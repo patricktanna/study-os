@@ -81,8 +81,10 @@ export interface TourStep {
   advanceOnClick?: boolean;
   /** Branching quick-path choices. */
   branches?: TourBranch[];
-  /** Clickable Trail Guide chapters offered on the final bubble of a screen overview. */
+  /** Clickable Trail Guide chapters offered on the final bubble of a screen overview (always in 1..6 order). */
   guideMenu?: GuideId[];
+  /** Chapter ID matching the current screen (highlighted with a subtle "This screen" pill without reordering). */
+  recommendedGuideId?: GuideId;
   /** Offer a button to run the full high-level app overview tour. */
   showFullTourButton?: boolean;
   /** Auto-detect missing data (e.g. no courses picked yet) and offer a 1-tap shortcut. */
@@ -778,15 +780,10 @@ export function buildFirstRunSteps(): TourStep[] {
   ];
 }
 
-/** Order the 6 Trail Guide chapters with the most relevant chapters for `tab` first. */
-function chaptersForScreen(primary: GuideId[]): GuideId[] {
-  const seen = new Set<GuideId>(primary);
-  return [...primary, ...CHAPTER_ORDER.filter((id) => !seen.has(id))];
-}
-
 /**
  * Per-screen brief overview (opened from the top-bar "?" help icon).
- * Every screen overview ends with the 6-chapter Trail Guide picker + Full Overview Tour button.
+ * Every screen overview lists all 6 Trail Guide chapters in strict 1→6 order (highlighting the
+ * chapter matching the current screen) + a 1-tap button to run the Full Overview Tour.
  */
 export function getScreenOverview(tab: TourTab): TourStep[] {
   switch (tab) {
@@ -813,7 +810,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทด้านล่างเพื่อให้น้องเทอมกับเจ้าตูบพาเดินสอนละเอียดทีละขั้น (ลองกดใช้งานจริงไปพร้อมกันได้ตลอด!) หรือกดชมภาพรวมแอปทั้งหมดด้านล่างค่ะ",
             en: "Choose any chapter below for live step-by-step coaching from start to end of term, or launch the full 10-feature overview tour!",
           },
-          guideMenu: chaptersForScreen(["daily-classes", "start-term", "study-summaries"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "daily-classes",
           showFullTourButton: true,
         },
       ];
@@ -840,7 +838,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทคู่มือด้านล่างให้น้องเทอมพาทำทีละขั้น หรือดูภาพรวมทั้งแอปได้เลยค่ะ",
             en: "Choose a Trail Guide chapter below, or run the full overview tour!",
           },
-          guideMenu: chaptersForScreen(["exam-week", "daily-classes"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "exam-week",
           showFullTourButton: true,
         },
       ];
@@ -867,7 +866,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทด้านล่างให้น้องเทอมกับเจ้าตูบพาทำทีละขั้นได้เลยค่ะ!",
             en: "Pick a chapter below for live step-by-step coaching!",
           },
-          guideMenu: chaptersForScreen(["study-summaries", "daily-classes", "practice-exams"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "study-summaries",
           showFullTourButton: true,
         },
       ];
@@ -894,7 +894,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทคู่มือด้านล่างให้น้องเทอมพาทำทีละขั้นได้เลยค่ะ",
             en: "Choose a Trail Guide chapter below to try it live!",
           },
-          guideMenu: chaptersForScreen(["daily-classes", "start-term", "exam-week"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "daily-classes",
           showFullTourButton: true,
         },
       ];
@@ -923,7 +924,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทคู่มือด้านล่างเพื่อดูขั้นตอนละเอียด หรือชมภาพรวมทั้งแอปได้เลยค่ะ!",
             en: "Pick a Trail Guide chapter below, or run the full overview tour!",
           },
-          guideMenu: chaptersForScreen(["exam-week", "start-term", "end-term"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "exam-week",
           showFullTourButton: true,
         },
       ];
@@ -941,7 +943,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "แตะชื่อตึกจากวิชาที่ลงทะเบียนหรือแตะบนแผนที่เพื่อดูตำแหน่งตึกเรียน/ตึกสอบ ม.รามฯ และเปิดเส้นทางเดินได้ทันทีค่ะ เลือกบทสอนด้านล่างได้เลย!",
             en: "Tap your registered class buildings or any hall on the map to locate lecture rooms and exam venues. Pick a chapter below for more!",
           },
-          guideMenu: chaptersForScreen(["exam-week", "daily-classes"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "exam-week",
           showFullTourButton: true,
         },
       ];
@@ -970,7 +973,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทที่ 3 เพื่อให้น้องเทอมสอนวิธีใช้สรุปคำบรรยาย ไฮไลต์ และอัปโหลดชีททีละขั้นได้เลยค่ะ!",
             en: "Pick Chapter 3 for a full walkthrough of summaries, annotations, notes & study plans!",
           },
-          guideMenu: chaptersForScreen(["study-summaries", "practice-exams", "daily-classes"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "study-summaries",
           showFullTourButton: true,
         },
       ];
@@ -997,7 +1001,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทสอนทีละขั้นด้านล่าง หรือดูภาพรวมทั้งแอปได้เลยค่ะ!",
             en: "Pick a step-by-step chapter below, or run the full overview tour!",
           },
-          guideMenu: chaptersForScreen(["study-summaries", "practice-exams"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "study-summaries",
           showFullTourButton: true,
         },
       ];
@@ -1025,7 +1030,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทที่ 4 เพื่อดูขั้นตอนฝึกทำบัตรคำ ข้อสอบ และข้อสอบเก่าแบบครบสูตรได้เลยค่ะ!",
             en: "Pick Chapter 4 to walk through flashcards, quizzes, mocks & progress!",
           },
-          guideMenu: chaptersForScreen(["practice-exams", "study-summaries"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "practice-exams",
           showFullTourButton: true,
         },
       ];
@@ -1058,7 +1064,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
                   ? "Full timed mock exams with score trends and custom grade cutoffs. Pick a chapter below!"
                   : "Track flashcard retention and course-by-course quiz accuracy to focus revision. Pick a chapter below!",
           },
-          guideMenu: chaptersForScreen(["practice-exams", "study-summaries", "exam-week"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "practice-exams",
           showFullTourButton: true,
         },
       ];
@@ -1087,7 +1094,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทที่ 1 (เริ่มต้นเทอม) หรือบทที่ 6 (จบเทอม เก็บหน่วยกิต) เพื่อให้น้องเทอมกับเจ้าตูบพาทำทีละปุ่มได้เลยค่ะ!",
             en: "Pick Chapter 1 (Start of Term) or Chapter 6 (End of Term) for live step-by-step guidance!",
           },
-          guideMenu: chaptersForScreen(["start-term", "end-term", "daily-classes"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "start-term",
           showFullTourButton: true,
         },
       ];
@@ -1115,7 +1123,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "เลือกบทที่ 6 เพื่อลองใส่เกรดและใช้เครื่องคำนวณ GPA เป้าหมายทีละขั้นได้เลยค่ะ!",
             en: "Pick Chapter 6 to walk through grades, Target GPA & tuition costs live!",
           },
-          guideMenu: chaptersForScreen(["end-term", "start-term"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "end-term",
           showFullTourButton: true,
         },
       ];
@@ -1133,7 +1142,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "ประมาณการค่าหน่วยกิต ค่าบำรุง และค่าธรรมเนียมสอบ ม.รามฯ ของเทอมนี้และตลอดหลักสูตรตามแผนเรียนของพี่ค่ะ เลือกบทสอนด้านล่างหรือชมภาพรวมทั้งแอปได้เลย!",
             en: "Estimates RU per-credit tuition, maintenance, and exam fees for this term and through graduation. Pick a chapter below!",
           },
-          guideMenu: chaptersForScreen(["end-term", "start-term"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "end-term",
           showFullTourButton: true,
         },
       ];
@@ -1152,7 +1162,8 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
             th: "ปรับส่วนกลาง/ภูมิภาค คณะ สาขา ปีที่เข้าศึกษา ธีมสี ขนาดตัวอักษร เชื่อมปฏิทิน (Apple/Google Calendar) และตั้งค่า AI ได้ที่นี่เลยค่ะ เลือกบทสอนด้านล่างได้เลย!",
             en: "Update campus, faculty, major, entry year, theme, font size, Apple/Google Calendar sync, and AI settings here. Pick a chapter below!",
           },
-          guideMenu: chaptersForScreen(["start-term", "daily-classes", "study-summaries"]),
+          guideMenu: CHAPTER_ORDER,
+          recommendedGuideId: "start-term",
           showFullTourButton: true,
         },
       ];

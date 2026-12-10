@@ -742,6 +742,7 @@ export default function TermieTour({
                     {step.guideMenu.map((gid) => {
                       const g = GUIDES[gid];
                       if (!g) return null;
+                      const isRec = step.recommendedGuideId === gid;
                       return (
                         <button
                           key={gid}
@@ -749,8 +750,10 @@ export default function TermieTour({
                           onClick={() => startGuide(gid)}
                           className="text-left rounded-xl border px-2.5 py-2 transition-colors flex items-start gap-2"
                           style={{
-                            backgroundColor: "var(--bg-base)",
-                            borderColor: "var(--border)",
+                            backgroundColor: isRec
+                              ? "color-mix(in srgb, var(--accent) 8%, var(--bg-base))"
+                              : "var(--bg-base)",
+                            borderColor: isRec ? "var(--accent-2, var(--accent))" : "var(--border)",
                           }}
                         >
                           <span
@@ -763,8 +766,21 @@ export default function TermieTour({
                             <Icon name={g.icon} size={13} />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="text-xs font-semibold leading-snug" style={{ color: "var(--text-primary)" }}>
-                              {pickText(g.title, l)}
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-semibold leading-snug" style={{ color: "var(--text-primary)" }}>
+                                {pickText(g.title, l)}
+                              </span>
+                              {isRec && (
+                                <span
+                                  className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none"
+                                  style={{
+                                    backgroundColor: "color-mix(in srgb, var(--accent) 16%, transparent)",
+                                    color: "var(--accent-text)",
+                                  }}
+                                >
+                                  {l === "en" ? "Here" : "หน้านี้"}
+                                </span>
+                              )}
                             </div>
                             <div className="text-[11px] leading-tight truncate" style={{ color: "var(--text-tertiary)" }}>
                               {pickText(g.subtitle, l)}

@@ -44,9 +44,9 @@ describe("tourScripts", () => {
       }
       const last = steps[steps.length - 1];
       expect(last.showFullTourButton, `full tour button on ${tab}`).toBe(true);
-      expect(last.guideMenu?.length ?? 0, `guideMenu count on ${tab}`).toBe(CHAPTER_ORDER.length);
-      for (const gid of last.guideMenu ?? []) {
-        expect(GUIDES[gid], `guide ${gid} referenced by ${tab}`).toBeDefined();
+      expect(last.guideMenu, `guideMenu 1..6 order on ${tab}`).toEqual(CHAPTER_ORDER);
+      if (last.recommendedGuideId) {
+        expect(GUIDES[last.recommendedGuideId], `recommended guide on ${tab}`).toBeDefined();
       }
     }
   });
