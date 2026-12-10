@@ -55,6 +55,7 @@ export default function StudyPlan() {
           <ManageTermCoursesButton onChanged={() => loadPlan()} />
           {plan?.plan && (
             <button
+              data-tour="studyplan-settings-btn"
               // Back to the plan: read it again, since a changed setting can make it out of date.
               onClick={() => (view === "setup" ? loadPlan() : setView("setup"))}
               className="text-sm min-h-11 px-2"

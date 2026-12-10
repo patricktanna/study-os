@@ -223,7 +223,7 @@ function NoteSearch({ query, onQuery, onOpen }: { query: string; onQuery: (q: st
 
   return (
     <div className="space-y-2">
-      <div className="relative">
+      <div data-tour="notes-search" className="relative">
         <Icon name="search" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--text-tertiary)" }} />
         <input
           type="search"

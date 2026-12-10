@@ -141,7 +141,7 @@ function LibraryContents() {
       )}
 
       {view === "list" && <div data-tour="library-lectures-tab"><LectureLinks initialCourse={transcript?.code ?? focusedCourse} onRead={(tr) => { setTranscript(tr); setView("transcript"); }} /></div>}
-      {view === "list" && <OfficialStudyNotes />}
+      {view === "list" && <div data-tour="library-official-notes"><OfficialStudyNotes /></div>}
       {view === "transcript" && transcript && (
         <SavedLecture which={transcript} onDeleted={() => { setView("list"); setTranscript(null); }} />
       )}
@@ -462,15 +462,17 @@ function MaterialList({
             {t("lib.infoBody")}
           </InfoTip>
         </div>
-        <AddButton
-          label={t("lib.upload")}
-          expanded={showUpload}
-          onClick={() => {
-            const opening = !showUpload;
-            setShowUpload(opening);
-            if (opening) requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-          }}
-        />
+        <div data-tour="library-upload-btn">
+          <AddButton
+            label={t("lib.upload")}
+            expanded={showUpload}
+            onClick={() => {
+              const opening = !showUpload;
+              setShowUpload(opening);
+              if (opening) requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+            }}
+          />
+        </div>
       </div>
 
       {error && <ErrorBox onRetry={onReload}>{error}</ErrorBox>}
