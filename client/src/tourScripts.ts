@@ -674,7 +674,7 @@ export function buildFirstRunSteps(): TourStep[] {
       motion: "explain",
       title: { th: "3/10 · วันนี้ & ตารางเรียน (Today & Classes)", en: "3/10 · Today & Weekly Classes" },
       body: {
-        th: "ดูปฏิทินสลับรายวัน/สัปดาห์/เดือน ติดตามคาบเรียนวันนี้ กดปุ่ม「เตรียมเข้าเรียน」เพื่อรวมสรุป-โน้ต-ข้อสอบของวิชานั้น และเพิ่มงานด่วนในหน้าเดียวค่ะ",
+        th: "ดูปฏิทินสลับรายวัน · สัปดาห์ · เดือน ติดตามคาบเรียนวันนี้ กดปุ่ม「เตรียมเข้าเรียน」เพื่อรวมสรุป-โน้ต-ข้อสอบของวิชานั้น และเพิ่มงานด่วนในหน้าเดียวค่ะ",
         en: "Toggle Day/Week/Month calendar, track today's classes, tap Class Prep for instant lecture notes & quizzes, and quick-add daily to-dos.",
       },
     },
@@ -799,7 +799,7 @@ export function getScreenOverview(tab: TourTab): TourStep[] {
           motion: "explain",
           title: { th: "หน้า「วันนี้」— ศูนย์รวมการเรียนประจำวัน", en: "Today — Your Daily Study Hub" },
           body: {
-            th: "สลับปฏิทินดูวัน/สัปดาห์/เดือน ติดตามคาบเรียนวันนี้ กด「เตรียมเข้าเรียน」เพื่อเปิดสรุป-โน้ต-บัตรคำของวิชานั้น ดูงานอ่านตามแผน และเพิ่มงานด่วนทั้งหมดในหน้านี้เลยค่ะ",
+            th: "สลับปฏิทินดูวัน · สัปดาห์ · เดือน ติดตามคาบเรียนวันนี้ กด「เตรียมเข้าเรียน」เพื่อเปิดสรุป-โน้ต-บัตรคำของวิชานั้น ดูงานอ่านตามแผน และเพิ่มงานด่วนทั้งหมดในหน้านี้เลยค่ะ",
             en: "Toggle Day/Week/Month calendar, track today's classes, open Class Prep for instant notes/flashcards/summaries, check daily study tasks, and quick-add to-dos.",
           },
         },
