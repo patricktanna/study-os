@@ -63,6 +63,14 @@ function prefersReducedMotion(): boolean {
   }
 }
 
+function isPinnedInViewport(el: HTMLElement): boolean {
+  for (let cur: HTMLElement | null = el; cur && cur !== document.body; cur = cur.parentElement) {
+    const pos = window.getComputedStyle(cur).position;
+    if (pos === "fixed" || pos === "sticky") return true;
+  }
+  return false;
+}
+
 /** Find the first visible DOM element matching a comma-separated list of `data-tour` keys. */
 function findTargetElement(targetSpec?: string): HTMLElement | null {
   if (!targetSpec) return null;
@@ -227,7 +235,7 @@ export default function TermieTour({
     }
   }, [mode, step?.id, step?.screen, currentTab, onNavigate]);
 
-  // Measure target rect, scroll into view once per step, and keep glued on scroll/resize/DOM load.
+  // Measure target rect, scroll into view on step/layout/resize changes, and keep glued on scroll/DOM load.
   useEffect(() => {
     if (!mode || !step) {
       setTargetRect(null);
@@ -236,10 +244,12 @@ export default function TermieTour({
     }
 
     let rafId = 0;
+    let resizeScrollTimer: number | null = null;
+    let settleTimer: number | null = null;
     let alive = true;
-    const stepKey = `${mode.kind}:${step.id}`;
+    const stepKey = `${mode.kind}:${step.id}:${layout}`;
 
-    const measure = (allowScroll: boolean) => {
+    const measure = (allowScroll: boolean, forceScroll = false) => {
       if (!alive) return;
       if (step.emptyFallback) {
         setMissingRequiredAnchor(!findTargetElement(step.emptyFallback.requiredAnchor));
@@ -252,17 +262,23 @@ export default function TermieTour({
         setPupCoords(null);
         return;
       }
-      if (allowScroll && scrolledStepRef.current !== stepKey) {
+      if (allowScroll && (forceScroll || scrolledStepRef.current !== stepKey)) {
         scrolledStepRef.current = stepKey;
-        const r0 = el.getBoundingClientRect();
-        const vh = window.innerHeight;
-        // On mobile, scroll low targets up into the upper ~40% of the screen so they sit cleanly above Termie's dock
-        const bottomSafe = layout === "phone" ? vh * 0.48 : vh - 180;
-        if (r0.top < 76 || r0.bottom > bottomSafe) {
-          el.scrollIntoView({
-            behavior: prefersReducedMotion() ? "auto" : "smooth",
-            block: layout === "phone" ? "start" : "center",
-          });
+        if (!isPinnedInViewport(el)) {
+          const r0 = el.getBoundingClientRect();
+          const vh = window.innerHeight;
+          // On mobile, keep highlighted element in the upper ~46% so it sits cleanly above Termie's dock
+          const topSafe = layout === "phone" ? 72 : 64;
+          const bottomSafe = layout === "phone" ? vh * 0.46 : vh - 190;
+          if (r0.top < topSafe || r0.bottom > bottomSafe) {
+            el.scrollIntoView({
+              behavior: prefersReducedMotion() || forceScroll ? "auto" : "smooth",
+              block: layout === "phone" ? "start" : "center",
+            });
+            // Re-measure once scroll settles so spotlight ring & pup snap cleanly onto the new rect
+            if (settleTimer != null) window.clearTimeout(settleTimer);
+            settleTimer = window.setTimeout(() => measure(false), 320);
+          }
         }
       }
       const r = el.getBoundingClientRect();
@@ -282,6 +298,16 @@ export default function TermieTour({
       rafId = window.requestAnimationFrame(() => measure(false));
     };
 
+    const onResize = () => {
+      onUpdate();
+      // After dragging/resizing stops (or switching desktop <-> mobile), re-scroll target into view!
+      if (resizeScrollTimer != null) window.clearTimeout(resizeScrollTimer);
+      resizeScrollTimer = window.setTimeout(() => {
+        scrolledStepRef.current = null;
+        measure(true, true);
+      }, 160);
+    };
+
     // Initial pass + short retries while lazy-loaded screens & async data cards mount.
     measure(true);
     const t1 = window.setTimeout(() => measure(true), 120);
@@ -289,7 +315,8 @@ export default function TermieTour({
     const t3 = window.setTimeout(() => measure(false), 750);
 
     window.addEventListener("scroll", onUpdate, true);
-    window.addEventListener("resize", onUpdate);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
     const mo = new MutationObserver(onUpdate);
     mo.observe(document.body, { childList: true, subtree: true });
 
@@ -299,11 +326,14 @@ export default function TermieTour({
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       window.clearTimeout(t3);
+      if (resizeScrollTimer != null) window.clearTimeout(resizeScrollTimer);
+      if (settleTimer != null) window.clearTimeout(settleTimer);
       window.removeEventListener("scroll", onUpdate, true);
-      window.removeEventListener("resize", onUpdate);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
       mo.disconnect();
     };
-  }, [mode, step, currentTab]);
+  }, [mode, step, currentTab, layout]);
 
   // Orchestrate the 5-state Robot Pup animation whenever the step or resolved target changes!
   useEffect(() => {
