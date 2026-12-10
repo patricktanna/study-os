@@ -75,14 +75,14 @@ export default function Quiz() {
   }
 
   return (
-    <div className="space-y-4">
+    <div data-tour="quiz-root" className="space-y-4">
       <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("quiz.title")}</h1>
 
       {phase === "setup" && !takingLectureQuiz && (
         <div className="flex gap-1 rounded-xl p-1" role="group" aria-label={t("quiz.pickSource")}
           style={{ backgroundColor: "var(--bg-surface-hover)" }}>
           {(["transcripts", "personal"] as const).map(id => (
-            <button type="button" key={id} aria-pressed={selectedSource === id} onClick={() => setSource(id)}
+            <button type="button" key={id} data-tour={id === "transcripts" ? "quiz-lecture-tab" : "quiz-notes-tab"} aria-pressed={selectedSource === id} onClick={() => setSource(id)}
               className="min-h-11 flex-1 rounded-lg px-2 text-sm font-semibold"
               style={selectedSource === id ? { background: "var(--bg-surface)", color: "var(--accent-text)" } : { color: "var(--text-secondary)" }}>
               {t(id === "transcripts" ? "quiz.transcripts" : "quiz.personal")}

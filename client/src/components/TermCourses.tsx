@@ -174,6 +174,7 @@ export function EditCoursesButton({ count, onClick, disabled = false }: { count:
   const { t } = useT();
   return (
     <button
+      data-tour="trail-courses-btn"
       onClick={onClick}
       disabled={disabled}
       className="inline-flex items-center gap-1.5 rounded-full border px-3 min-h-11 text-sm font-semibold disabled:opacity-50"

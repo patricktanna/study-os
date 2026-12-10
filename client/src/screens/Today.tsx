@@ -76,7 +76,7 @@ function TodayTodos({ data }: { data: TodayData }) {
         </ul>
       )}
 
-      <form onSubmit={quickAdd} className="flex gap-2 mt-1">
+      <form data-tour="today-quick-add" onSubmit={quickAdd} className="flex gap-2 mt-1">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}

@@ -83,7 +83,7 @@ export default function Planner() {
   ];
 
   return (
-    <div className="wide-grid space-y-4">
+    <div data-tour="planner-root" className="wide-grid space-y-4">
       <div className="span-all flex items-center gap-1.5">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("grades.title")}</h1>
         <InfoTip label={t("grades.infoAria")} align="left">
@@ -94,6 +94,7 @@ export default function Planner() {
         {tabs.map((tb) => (
           <button
             key={tb.id}
+            data-tour={tb.id === "plan" ? "planner-grades-tab" : tb.id === "whatif" ? "planner-whatif-tab" : undefined}
             onClick={() => setTab(tb.id)}
             className="flex-1 text-sm rounded-md py-1.5 font-medium transition-colors min-h-11"
             style={{
@@ -589,7 +590,7 @@ function WhatIfTab({ data }: { data: PlanData }) {
 
   return (
     <div className="span-all max-w-5xl space-y-4">
-      <TargetGpaCard data={data} />
+      <div data-tour="planner-target-gpa"><TargetGpaCard data={data} /></div>
 
       <Card>
         <h2 className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>{t("plan.whatIfSectionTitle")}</h2>

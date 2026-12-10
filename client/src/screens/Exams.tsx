@@ -617,7 +617,7 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
 
   return (
     <section className="space-y-2 pt-2">
-      <div className="flex items-center justify-between gap-2">
+      <div data-tour="exams-retake-section" className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
             {lang === "th" ? "สอบซ่อม" : "Retake exams"}
@@ -643,7 +643,7 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
             </p>
           </InfoTip>
         </div>
-        <button type="button" onClick={() => { setAdding((v) => !v); setErr(null); }}
+        <button type="button" data-tour="exams-add-retake" onClick={() => { setAdding((v) => !v); setErr(null); }}
           className="rounded-lg border px-3 min-h-10 text-xs font-medium"
           style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
           {adding ? (lang === "th" ? "ปิดฟอร์ม" : "Close") : (lang === "th" ? "+ เพิ่มวิชาสอบซ่อม" : "+ Add retake")}
@@ -838,7 +838,7 @@ export default function Exams() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-tour="exams-list" className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("exams.title")}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />

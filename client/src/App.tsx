@@ -19,6 +19,8 @@ import PolicyBanner from "./components/PolicyBanner.tsx";
 import AppUpdatePrompt from "./components/AppUpdatePrompt.tsx";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
+import TermieTour, { type TourMode } from "./components/TermieTour.tsx";
+import { FIRST_TOUR_PENDING_KEY, tourSeenKey } from "./tourScripts.ts";
 
 const Onboarding = lazy(() => import("./screens/Onboarding.tsx"));
 const Settings = lazy(() => import("./screens/Settings.tsx"));
@@ -138,8 +140,10 @@ function readSavedTab(): Tab {
 
 function Shell() {
   const canViewStats = useContext(StatsOwnerContext);
+  const currentUser = useContext(AccountContext);
   const { t, lang } = useT();
   const [tab, setTab] = useState<Tab>(() => (readLectureLink() ? "library" : readSavedTab()));
+  const [tourMode, setTourMode] = useState<TourMode | null>(null);
   // Remember the active screen in this tab so hitting browser Refresh stays on the exact same page.
   useEffect(() => {
     try { sessionStorage.setItem(ACTIVE_TAB_KEY, tab); } catch { /* storage blocked */ }
@@ -256,6 +260,46 @@ function Shell() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, []);
 
+  // First sign-in only: once Onboarding finishes and any post-onboarding dialog (e.g. course picker)
+  // closes, launch Termie's quick ~1-minute chronological tour automatically.
+  useEffect(() => {
+    const uid = currentUser?.id;
+    if (!uid) return;
+    let pending = false;
+    let seen = false;
+    try {
+      pending = sessionStorage.getItem(FIRST_TOUR_PENDING_KEY) === "1";
+      seen = localStorage.getItem(tourSeenKey(uid)) === "1";
+    } catch { /* storage blocked */ }
+    if (!pending || seen) return;
+
+    const tryStart = () => {
+      // Wait quietly while any modal dialog (privacy notice, initial course picker) is on screen.
+      const modalOpen = !!document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]');
+      if (modalOpen) return false;
+      try {
+        sessionStorage.removeItem(FIRST_TOUR_PENDING_KEY);
+        localStorage.setItem(tourSeenKey(uid), "1");
+      } catch { /* ok */ }
+      setTourMode({ kind: "first-run" });
+      return true;
+    };
+
+    const delay = window.setTimeout(() => {
+      if (tryStart()) return;
+      const poll = window.setInterval(() => {
+        if (tryStart()) window.clearInterval(poll);
+      }, 400);
+      // Keep cleanup handle on window timeout ref via closure
+      pollRef = poll;
+    }, 900);
+    let pollRef: number | null = null;
+    return () => {
+      window.clearTimeout(delay);
+      if (pollRef != null) window.clearInterval(pollRef);
+    };
+  }, [currentUser?.id]);
+
   const sideItem = (id: Tab) => {
     const current = tab === id || (id === "notes" && section?.id === "study");
     const label = id === "notes" ? "nav.lectureNotes" : id === "settings" ? "nav.settings" : destination(id).label;
@@ -274,6 +318,27 @@ function Shell() {
       <span className="min-w-0 leading-snug">{t(label)}</span>
     </button>;
   };
+  const helpTourBtn = (
+    <button
+      type="button"
+      data-tour="help-tour-btn"
+      onClick={() =>
+        setTourMode((cur) =>
+          cur?.kind === "overview" && cur.tab === tab ? null : { kind: "overview", tab },
+        )
+      }
+      aria-label={lang === "en" ? "Screen guide with Termie" : "คู่มือใช้งานหน้านี้กับน้องเทอม"}
+      title={lang === "en" ? "How to use this screen" : "แนะนำวิธีใช้งานหน้านี้"}
+      aria-pressed={tourMode !== null}
+      className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full transition-colors"
+      style={{
+        color: tourMode ? "var(--accent-text)" : "var(--text-secondary)",
+        backgroundColor: tourMode ? "var(--accent-light)" : "transparent",
+      }}
+    >
+      <Icon name="helpCircle" size={20} />
+    </button>
+  );
   const gear = (
     <button
       onClick={() => open("settings")}
@@ -311,7 +376,7 @@ function Shell() {
           </div>
           <nav className="flex-1 min-h-0 overflow-y-auto px-3 pb-3">
             {SECTIONS.map((s) => (
-              <div key={s.id} role="group" aria-label={t(s.label)} className="space-y-0.5">
+              <div key={s.id} data-tour={`nav-${s.id}`} role="group" aria-label={t(s.label)} className="space-y-0.5">
                 <p className="px-3 pt-3 pb-1 text-xs font-semibold" style={{ color: "var(--text-tertiary)" }}>{t(s.label)}</p>
                 {s.id === "study" ? sideItem("notes") : s.pages.map(sideItem)}
               </div>
@@ -342,6 +407,7 @@ function Shell() {
             {SECTIONS.map((s) => (
               <button
                 key={s.id}
+                data-tour={`nav-${s.id}`}
                 onClick={() => openSection(s.id)}
                 aria-current={section?.id === s.id ? "true" : undefined}
                 className="relative shrink-0 flex flex-col items-center justify-center gap-0.5 min-h-14 px-1 text-xs font-medium transition-colors"
@@ -383,6 +449,7 @@ function Shell() {
                 <span className="font-bold" style={{ color: "var(--accent-text)" }}>{t("app.name")}</span>
               </div>
               <div className="flex items-center">
+                {helpTourBtn}
                 {gear}
                 <ThemeToggle />
                 <LanguageToggle />
@@ -403,6 +470,7 @@ function Shell() {
               className={`flex justify-end items-center ${layout === "sidebar" ? "px-6 py-1" : "px-3 py-0.5"}`}
               style={{ paddingRight: layout === "sidebar" ? "max(1.5rem, env(safe-area-inset-right))" : "max(0.75rem, env(safe-area-inset-right))" }}
             >
+              {helpTourBtn}
               <ThemeToggle />
               <LanguageToggle />
               {accountMenu()}
@@ -427,6 +495,7 @@ function Shell() {
 
         {/* Screen content. Wide screens get generous room on desktop; reading/form screens stay comfortably wide instead of cramped. */}
         <main
+          data-tour="screen-root"
           className={`flex-1 w-full mx-auto ${
             layout === "sidebar"
               ? "px-8 py-7"
@@ -489,6 +558,7 @@ function Shell() {
             {SECTIONS.map((s) => (
               <button
                 key={s.id}
+                data-tour={`nav-${s.id}`}
                 onClick={() => openSection(s.id)}
                 aria-current={section?.id === s.id ? "true" : undefined}
                 className="relative flex-1 min-w-0 flex flex-col items-center py-2 text-xs gap-0.5 min-h-12 justify-center font-medium transition-colors"
@@ -526,6 +596,15 @@ function Shell() {
           </div>
         </div>
       )}
+
+      <TermieTour
+        mode={tourMode}
+        currentTab={tab}
+        layout={layout}
+        userId={currentUser?.id}
+        onNavigate={(next) => open(next)}
+        onChangeMode={setTourMode}
+      />
 
       {leaving && (
         <ConfirmDialog
@@ -704,8 +783,11 @@ function AuthGate() {
       <Suspense fallback={<div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />}>
         <Onboarding
           onDone={() => {
-            // Next step for a new student: choose this term's courses. Today opens the picker by itself.
-            try { sessionStorage.setItem(JUST_ONBOARDED, "1"); } catch { /* ok */ }
+            // Next step for a new student: choose this term's courses, then Termie's first-run tour.
+            try {
+              sessionStorage.setItem(JUST_ONBOARDED, "1");
+              sessionStorage.setItem(FIRST_TOUR_PENDING_KEY, "1");
+            } catch { /* ok */ }
             refreshUser();
           }}
         />

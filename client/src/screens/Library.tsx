@@ -140,19 +140,21 @@ function LibraryContents() {
         </button>
       )}
 
-      {view === "list" && <LectureLinks initialCourse={transcript?.code ?? focusedCourse} onRead={(tr) => { setTranscript(tr); setView("transcript"); }} />}
+      {view === "list" && <div data-tour="library-lectures-tab"><LectureLinks initialCourse={transcript?.code ?? focusedCourse} onRead={(tr) => { setTranscript(tr); setView("transcript"); }} /></div>}
       {view === "list" && <OfficialStudyNotes />}
       {view === "transcript" && transcript && (
         <SavedLecture which={transcript} onDeleted={() => { setView("list"); setTranscript(null); }} />
       )}
       {view === "list" && (
-        <MaterialList
-          materials={materials}
-          courses={courses}
-          error={error}
-          onSelect={(m) => { setSelected(m); setView("detail"); }}
-          onReload={load}
-        />
+        <div data-tour="library-docs-tab">
+          <MaterialList
+            materials={materials}
+            courses={courses}
+            error={error}
+            onSelect={(m) => { setSelected(m); setView("detail"); }}
+            onReload={load}
+          />
+        </div>
       )}
       {view === "detail" && selected && (
         <MaterialDetail

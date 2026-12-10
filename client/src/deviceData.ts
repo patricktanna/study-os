@@ -20,6 +20,7 @@ import { dropBrowserPush } from "./push.ts";
 import { forgetOfflineCopy } from "./offlineCopy.ts";
 import { forgetCameraCopies } from "./cameraCopies.ts";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
+import { FIRST_TOUR_PENDING_KEY, tourSeenKey } from "./tourScripts.ts";
 
 /** Drafts and work in progress in local and session storage, keyed by her id. */
 function clearLocal(userId: string): void {
@@ -35,9 +36,10 @@ function clearLocal(userId: string): void {
     k === `studyos.reminderDraft:${userId}` ||                 // a new reminder being written (components/Reminders.tsx)
     k.startsWith(`studyos.lectureQuiz.answers:${userId}:`) ||  // answers in a lecture quiz (components/LectureQuizzes.tsx)
     k === `studyos.trailMilestones:${userId}` ||               // celebrated trail milestones (trailMilestones.ts)
+    k === tourSeenKey(userId) ||                               // first-sign-in tour completion flag (TermieTour.tsx)
     k === "studyos_mock_session");                             // a practice mock in progress (screens/Mock.tsx)
   drop(sessionStorage, (k) =>
-    k === `studyos.lectureQuiz.open:${userId}` || k === JUST_ONBOARDED || k === "studyos.alerted" ||
+    k === `studyos.lectureQuiz.open:${userId}` || k === JUST_ONBOARDED || k === FIRST_TOUR_PENDING_KEY || k === "studyos.alerted" ||
     k === "studyos.activeTab" ||                               // active screen remembered across refresh (App.tsx)
     k === "studyos.pendingShare");                             // something shared into the app, not yet used (shareIntake.ts)
 }

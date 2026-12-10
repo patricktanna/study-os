@@ -48,7 +48,7 @@ export default function StudyPlan() {
       <ChooseCoursesCard onChanged={() => loadPlan()} />
       <div className="flex flex-wrap justify-between items-center gap-2">
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("sp.title")}</h1>
+          <h1 data-tour="studyplan-root" className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("sp.title")}</h1>
           <InfoTip label={t("sp.infoAria")} align="left">{t("sp.infoBody")}</InfoTip>
         </div>
         <div className="flex flex-wrap items-center gap-2">

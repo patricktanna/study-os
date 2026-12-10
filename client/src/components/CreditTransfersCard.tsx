@@ -348,10 +348,10 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
   );
   if (embedded) {
     return (
-      <div id={id} className="border-t pt-3 mt-3 scroll-mt-20" style={{ borderColor: "var(--border-light)" }}>
+      <div id={id} data-tour="trail-transfers-card" className="border-t pt-3 mt-3 scroll-mt-20" style={{ borderColor: "var(--border-light)" }}>
         {content}
       </div>
     );
   }
-  return <div id={id} className="scroll-mt-20"><Card>{content}</Card></div>;
+  return <div id={id} data-tour="trail-transfers-card" className="scroll-mt-20"><Card>{content}</Card></div>;
 }

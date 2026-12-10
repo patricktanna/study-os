@@ -1,0 +1,249 @@
+/* ── Termie Interactive Tour & 5-State Robot Pup Animations ───────────────── */
+
+/* Highlight ring around the currently guided element (non-blocking: clicks pass through!) */
+.tour-spotlight-ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 54;
+  border-radius: 14px;
+  border: 2.5px solid var(--accent-2, var(--accent));
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent-2, var(--accent)) 22%, transparent),
+    0 8px 28px color-mix(in srgb, var(--accent-2, var(--accent)) 28%, transparent);
+  transition:
+    top 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+  animation: tour-ring-pulse 1.9s ease-in-out infinite;
+}
+
+@keyframes tour-ring-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--accent-2, var(--accent)) 24%, transparent),
+      0 6px 22px color-mix(in srgb, var(--accent-2, var(--accent)) 22%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px color-mix(in srgb, var(--accent-2, var(--accent)) 12%, transparent),
+      0 10px 30px color-mix(in srgb, var(--accent-2, var(--accent)) 36%, transparent);
+  }
+}
+
+/* Floating pup container that sprints across the viewport to each highlighted field */
+.tour-pup-stage {
+  position: fixed;
+  pointer-events: none;
+  z-index: 56;
+  will-change: transform, left, top;
+  transition:
+    left 480ms cubic-bezier(0.28, 0.9, 0.34, 1),
+    top 480ms cubic-bezier(0.28, 0.9, 0.34, 1),
+    opacity 220ms ease;
+}
+
+/* Corner-anchored Termie dock */
+.tour-dock {
+  position: fixed;
+  z-index: 58;
+  transition:
+    bottom 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tour-dock-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tour-dock-enter {
+  animation: tour-dock-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Robot Pup SVG Parts & 5 Animations ──────────────────────────────────── */
+.tp-pup .tp-leg { transform-box: fill-box; transform-origin: 50% 10%; }
+.tp-pup .tp-tail { transform-origin: -12.6px -15.6px; }
+.tp-pup .tp-head { transform-origin: 9.5px -16.5px; }
+.tp-pup .tp-ear-near { transform-origin: 9px -27px; }
+.tp-pup .tp-ear-far { transform-origin: 13.5px -26.5px; }
+.tp-pup .tp-eye { transform-box: fill-box; transform-origin: center; animation: tp-blink 4s linear infinite; }
+.tp-pup .tp-sit-pad { opacity: 0; transition: opacity 180ms ease; }
+.tp-pup .tp-shadow { transform-box: fill-box; transform-origin: center; }
+
+/* 1. RUN: rapid alternating gallop + body bounce + ears back + dust puffs */
+.tp-state-run .tp-rig { animation: tp-run-bounce 260ms ease-in-out infinite; }
+.tp-state-run .tp-body { transform: rotate(5deg); }
+.tp-state-run .tp-leg-fl,
+.tp-state-run .tp-leg-br { animation: tp-stride-a 260ms ease-in-out infinite; }
+.tp-state-run .tp-leg-fr,
+.tp-state-run .tp-leg-bl { animation: tp-stride-b 260ms ease-in-out infinite; }
+.tp-state-run .tp-ear-near { animation: tp-ear-run 260ms ease-in-out infinite; }
+.tp-state-run .tp-tail { animation: tp-tail-fast 220ms ease-in-out infinite alternate; }
+.tp-state-run .tp-shadow { animation: tp-shadow-run 260ms ease-in-out infinite; }
+.tp-state-run .tp-dust-1 { animation: tp-dust-puff 380ms ease-out infinite; }
+.tp-state-run .tp-dust-2 { animation: tp-dust-puff 380ms ease-out 120ms infinite; }
+.tp-state-run .tp-dust-3 { animation: tp-dust-puff 380ms ease-out 230ms infinite; }
+
+@keyframes tp-run-bounce {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-4.5px); }
+}
+@keyframes tp-stride-a {
+  0%, 100% { transform: rotate(28deg); }
+  50% { transform: rotate(-28deg); }
+}
+@keyframes tp-stride-b {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(28deg); }
+}
+@keyframes tp-ear-run {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(30deg); }
+}
+@keyframes tp-tail-fast {
+  from { transform: rotate(-26deg); }
+  to { transform: rotate(-8deg); }
+}
+@keyframes tp-shadow-run {
+  0%, 100% { transform: scaleX(1); opacity: 0.24; }
+  45% { transform: scaleX(0.76); opacity: 0.14; }
+}
+@keyframes tp-dust-puff {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0.75; }
+  100% { transform: translate(-9px, -4px) scale(1.35); opacity: 0; }
+}
+
+/* 2. SNIFF: dips nose forward toward the highlight ring with eager little bobs */
+.tp-state-sniff .tp-body { animation: tp-sniff-lean 320ms ease-in-out infinite alternate; }
+.tp-state-sniff .tp-head { animation: tp-sniff-bob 240ms ease-in-out infinite alternate; }
+.tp-state-sniff .tp-ear-near { animation: tp-ear-sniff 240ms ease-in-out infinite alternate; }
+.tp-state-sniff .tp-tail { animation: tp-wag-excited 260ms ease-in-out infinite alternate; }
+.tp-state-sniff .tp-sniff-line-1 { animation: tp-puff-sniff 480ms ease-out infinite; }
+.tp-state-sniff .tp-sniff-line-2 { animation: tp-puff-sniff 480ms ease-out 160ms infinite; }
+.tp-state-sniff .tp-sniff-dot { animation: tp-puff-sniff 480ms ease-out 80ms infinite; }
+
+@keyframes tp-sniff-lean {
+  from { transform: translate(0.5px, 1px) rotate(6deg); }
+  to { transform: translate(2.5px, 2px) rotate(11deg); }
+}
+@keyframes tp-sniff-bob {
+  from { transform: translate(0, 1.5px) rotate(16deg); }
+  to { transform: translate(2.2px, 3.8px) rotate(26deg); }
+}
+@keyframes tp-ear-sniff {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(-22deg); }
+}
+@keyframes tp-puff-sniff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+  45% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(4px, 2px) scale(1.15); }
+}
+
+/* 3. SIT: hind legs tucked neatly into seated posture, upright chest, happy tail wag */
+.tp-state-sit .tp-sit-pad { opacity: 1; }
+.tp-state-sit .tp-leg-bl,
+.tp-state-sit .tp-leg-br { transform: translate(2px, 3.5px) rotate(-68deg) scaleY(0.75); opacity: 0.72; }
+.tp-state-sit .tp-leg-fl { transform: translate(1.2px, 0.5px) rotate(-6deg); }
+.tp-state-sit .tp-leg-fr { transform: translate(0.5px, 0.5px) rotate(-4deg); }
+.tp-state-sit .tp-body { transform: translate(-1px, 1.8px) rotate(-18deg); animation: tp-sit-breathe 2.2s ease-in-out infinite alternate; }
+.tp-state-sit .tp-head { transform: rotate(15deg); }
+.tp-state-sit .tp-tail { animation: tp-wag-happy 520ms ease-in-out infinite alternate; }
+.tp-state-sit .tp-tongue { animation: tp-pant 1.3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top center; }
+
+@keyframes tp-sit-breathe {
+  from { transform: translate(-1px, 1.8px) rotate(-18deg); }
+  to { transform: translate(-1px, 0.8px) rotate(-16deg); }
+}
+@keyframes tp-wag-happy {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(18deg); }
+}
+@keyframes tp-wag-excited {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(24deg); }
+}
+@keyframes tp-pant {
+  from { transform: scaleY(0.85); }
+  to { transform: scaleY(1.12); }
+}
+
+/* 4. HOP: excited celebratory springy jump + lifted ears + sparkles */
+.tp-state-hop .tp-rig { animation: tp-hop-jump 540ms cubic-bezier(0.32, 1.45, 0.52, 1) infinite; }
+.tp-state-hop .tp-shadow { animation: tp-shadow-hop 540ms ease-in-out infinite; }
+.tp-state-hop .tp-leg-fl,
+.tp-state-hop .tp-leg-fr { animation: tp-hop-legs-f 540ms ease-in-out infinite; }
+.tp-state-hop .tp-leg-bl,
+.tp-state-hop .tp-leg-br { animation: tp-hop-legs-b 540ms ease-in-out infinite; }
+.tp-state-hop .tp-ear-near { animation: tp-ear-hop 540ms ease-in-out infinite; }
+.tp-state-hop .tp-tail { animation: tp-wag-excited 180ms ease-in-out infinite alternate; }
+.tp-state-hop .tp-sparkles { animation: tp-sparkle-pop 540ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes tp-hop-jump {
+  0%, 100% { transform: translateY(0) scaleY(0.92) scaleX(1.06); }
+  45% { transform: translateY(-13px) scaleY(1.06) scaleX(0.96); }
+  75% { transform: translateY(-3px) scaleY(1); }
+}
+@keyframes tp-shadow-hop {
+  0%, 100% { transform: scaleX(1.08); opacity: 0.24; }
+  45% { transform: scaleX(0.58); opacity: 0.1; }
+}
+@keyframes tp-hop-legs-f {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(-26deg); }
+}
+@keyframes tp-hop-legs-b {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(28deg); }
+}
+@keyframes tp-ear-hop {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(36deg); }
+}
+@keyframes tp-sparkle-pop {
+  0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(-10deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(12deg); }
+}
+
+/* 5. CURIOUS: cute head tilt + perked ear + floating "?" pulse */
+.tp-state-curious .tp-sit-pad { opacity: 1; }
+.tp-state-curious .tp-leg-bl,
+.tp-state-curious .tp-leg-br { transform: translate(2px, 3.5px) rotate(-68deg) scaleY(0.75); opacity: 0.72; }
+.tp-state-curious .tp-body { transform: translate(-1px, 1.5px) rotate(-14deg); }
+.tp-state-curious .tp-head { animation: tp-curious-tilt 1.8s ease-in-out infinite alternate; }
+.tp-state-curious .tp-ear-far { animation: tp-ear-perk 1.8s ease-in-out infinite alternate; }
+.tp-state-curious .tp-tail { animation: tp-wag-happy 1.2s ease-in-out infinite alternate; }
+.tp-state-curious .tp-question-bob { animation: tp-question-float 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes tp-curious-tilt {
+  from { transform: rotate(4deg); }
+  to { transform: rotate(19deg) translateY(-1px); }
+}
+@keyframes tp-ear-perk {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-14deg); }
+}
+@keyframes tp-question-float {
+  0%, 100% { transform: translateY(0) scale(0.96); }
+  50% { transform: translateY(-3.5px) scale(1.06); }
+}
+
+@keyframes tp-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95.5% { transform: scaleY(0.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight-ring,
+  .tour-pup-stage,
+  .tour-dock,
+  .tour-dock-enter,
+  .tp-pup * {
+    animation: none !important;
+    transition: opacity 150ms ease !important;
+  }
+}

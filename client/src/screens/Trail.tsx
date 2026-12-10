@@ -410,7 +410,7 @@ export default function Trail() {
   };
 
   const setupSection = (
-    <div id="trail-setup-panel" className="space-y-4 scroll-mt-20">
+    <div id="trail-setup-panel" data-tour="trail-setup-panel" className="space-y-4 scroll-mt-20">
       <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
       <CreditTransfersCard id="trail-credit-transfers" openSignal={transferOpenSignal} onChanged={() => { setHistoryRevision(n => n + 1); load(); }} disabled={busy} />
       {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
@@ -537,6 +537,7 @@ export default function Trail() {
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
+              data-tour="trail-passed-card"
               disabled={busy}
               onClick={() => setPicking(true)}
               className="rounded-full border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
@@ -546,6 +547,7 @@ export default function Trail() {
             </button>
             <button
               type="button"
+              data-tour="trail-transfers-card"
               disabled={busy}
               onClick={openCreditTransfers}
               className="rounded-full border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
@@ -577,6 +579,7 @@ export default function Trail() {
       <div className="space-y-4 transition-opacity" style={{ opacity: saving ? 0.55 : 1 }} aria-busy={saving}>
 
       {/* Mountain Climb Hero: visual journey, hiking Nong Termie & robot buddies, celebrations, off-trail coach, and crisp progress bar */}
+      <div data-tour="trail-hero">
       <TrailHero
         credits={trail.credits}
         currentTerm={data.currentTerm}
@@ -633,6 +636,7 @@ export default function Trail() {
           </>}
         </div>
       </TrailHero>
+      </div>
 
       {/* Once setup is complete, expanded setup + Goal + Credit transfers live cleanly right under Journey so far */}
       {isSetupComplete && showSetup && setupSection}

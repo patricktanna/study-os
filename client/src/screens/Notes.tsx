@@ -105,7 +105,7 @@ export default function Notes() {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("notes.title")}</h1>
         {view.screen !== "add" && (
-          <>
+          <div data-tour="notes-add-btn">
             {/* On a phone the main button floats at the bottom; this one at the top is the same action, for convenience (owner 2026-11-16). */}
             {layout === "phone" && (
               <AddButton inline label={t("notes.addShort")} onClick={() => { setResult(null); setAddCourseCode(undefined); setView({ screen: "add" }); }} />
@@ -118,7 +118,7 @@ export default function Notes() {
                 setView({ screen: "add" });
               }}
             />
-          </>
+          </div>
         )}
       </div>
 

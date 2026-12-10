@@ -32,7 +32,7 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
   // Wait for the entry term before suggesting history to a new student. Recorded courses
   // remain accessible while a refresh is pending or fails, including after a profile change.
   if ((!summary && !failed) || (summary && !canOpenHistory) || (loading && !summary?.count)) return null;
-  return <Card>
+  return <div data-tour="trail-passed-card"><Card>
     <div className="flex items-start gap-3">
       <span className="mt-1" style={{ color: "var(--accent-text)" }}><Icon name="check" size={22} /></span>
       <div className="min-w-0 flex-1">
@@ -62,5 +62,5 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
         </button>}
       </div>
     </div>
-  </Card>;
+  </Card></div>;
 }
