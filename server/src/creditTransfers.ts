@@ -13,7 +13,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
-import { courseOverridesForUser } from "./curriculum/service.js";
+import { courseOverridesForUser, programmeDefinition } from "./curriculum/service.js";
+import { resolveRequirements } from "./curriculum/requirements.js";
 import { courseResults } from "./results.js";
 
 export const EXEMPTION_CATEGORIES = [
@@ -109,11 +110,158 @@ export function listCreditTransfers(db: DB, userId: string) {
   };
 }
 
+export type IisTransferVerdict = "ge_exact" | "free_eligible" | "major_unverified" | "iis_exact" | "unknown";
+
+/** Classify Pre-degree / RU courses against an official IIS-RU programme curriculum. */
+export function previewIisTransfer(db: DB, userId: string, requestedProgramId?: string, rawCodes?: string) {
+  const programs = db.prepare(
+    `SELECT p.id, p.name_th, p.name_en, p.degree, p.total_credits
+     FROM programs p
+     JOIN curriculum_programs cp ON cp.program_id = p.id
+     WHERE p.faculty_id = 'fac-iis'
+     ORDER BY p.rowid`,
+  ).all() as Array<{ id: string; name_th: string; name_en: string; degree: string; total_credits: number }>;
+
+  if (programs.length === 0) {
+    return { programs: [], selectedProgramId: null, geCredits: 0, freeCredits: 0, geCourses: [], results: [] };
+  }
+
+  const profile = db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null } | undefined;
+  const programIds = new Set(programs.map((p) => p.id));
+  const selectedProgramId = requestedProgramId && programIds.has(requestedProgramId)
+    ? requestedProgramId
+    : profile?.program_id && programIds.has(profile.program_id)
+      ? profile.program_id
+      : programIds.has("central-iis-bba-badge")
+        ? "central-iis-bba-badge"
+        : programs[0].id;
+
+  const prog = programmeDefinition(db, selectedProgramId, 2569);
+  const resolved = prog?.tracks[0] ? resolveRequirements(prog, prog.tracks[0], {}, [], new Map()) : null;
+
+  const geCodes: string[] = [];
+  const geCodeSet = new Set<string>();
+  const iisMajorCodes = new Set<string>();
+  let geCredits = 0;
+  let freeCredits = 0;
+  for (const leaf of resolved?.leaves ?? []) {
+    if (leaf.category === "GE") {
+      geCredits += leaf.credits;
+      for (const code of leaf.codes ?? []) {
+        if (!geCodeSet.has(code)) {
+          geCodeSet.add(code);
+          geCodes.push(code);
+        }
+      }
+    } else if (leaf.category === "FREE") {
+      freeCredits += leaf.credits;
+    } else {
+      for (const code of leaf.codes ?? []) iisMajorCodes.add(code);
+    }
+  }
+
+  const passedSet = new Set(
+    (db.prepare(
+      `SELECT course_code FROM passed_courses WHERE user_id = ?
+       UNION SELECT course_code FROM enrollments WHERE user_id = ? AND status = 'PASSED'
+       UNION SELECT course_code FROM credit_transfers WHERE user_id = ?`,
+    ).all(userId, userId, userId) as Array<{ course_code: string }>).map((r) => r.course_code),
+  );
+  const currentTerm = (db.prepare("SELECT value FROM settings WHERE key = 'current_term_id'").get() as { value: string } | undefined)?.value ?? "2/69";
+  const currentSet = new Set(
+    (db.prepare(
+      "SELECT DISTINCT course_code FROM plan_items WHERE user_id = ? AND term_id = ? AND course_code IS NOT NULL",
+    ).all(userId, currentTerm) as Array<{ course_code: string }>).map((r) => r.course_code),
+  );
+
+  const queryCodes: string[] = [];
+  const seenQuery = new Set<string>();
+  if (rawCodes) {
+    for (const token of rawCodes.split(/[,;\s]+/)) {
+      const code = token.normalize("NFKC").replace(/\s+/g, "").toUpperCase();
+      if (!code || code.length > 32 || seenQuery.has(code)) continue;
+      seenQuery.add(code);
+      queryCodes.push(code);
+      if (queryCodes.length >= 30) break;
+    }
+  }
+
+  const allWanted = [...new Set([...geCodes, ...queryCodes, ...passedSet, ...currentSet])];
+  const courseMap = new Map<string, { code: string; name_th: string; name_en: string | null; credits: number; catalogue_only: number }>();
+  if (allWanted.length > 0) {
+    const placeholders = allWanted.map(() => "?").join(",");
+    for (const row of db.prepare(
+      `SELECT code, name_th, name_en, credits, catalogue_only FROM courses WHERE code IN (${placeholders})`,
+    ).all(...allWanted) as Array<{ code: string; name_th: string; name_en: string | null; credits: number; catalogue_only: number }>) {
+      courseMap.set(row.code, row);
+    }
+  }
+
+  const geCourses = geCodes.map((code) => {
+    const row = courseMap.get(code);
+    return {
+      code,
+      name_th: row?.name_th ?? code,
+      name_en: row?.name_en ?? null,
+      credits: row?.credits ?? 3,
+      status: passedSet.has(code) ? ("passed" as const) : currentSet.has(code) ? ("current" as const) : ("pending" as const),
+    };
+  });
+
+  const classify = (code: string): IisTransferVerdict => {
+    if (geCodeSet.has(code)) return "ge_exact";
+    if (iisMajorCodes.has(code)) return "iis_exact";
+    const row = courseMap.get(code);
+    if (!row) return "unknown";
+    return row.catalogue_only === 0 ? "free_eligible" : "major_unverified";
+  };
+
+  const resultsCodes: Array<{ code: string; source: "query" | "passed" | "current" }> = [];
+  const seenResult = new Set<string>();
+  for (const code of queryCodes) {
+    seenResult.add(code);
+    resultsCodes.push({ code, source: "query" });
+  }
+  for (const code of [...passedSet].sort()) {
+    if (!seenResult.has(code)) {
+      seenResult.add(code);
+      resultsCodes.push({ code, source: "passed" });
+    }
+  }
+  for (const code of [...currentSet].sort()) {
+    if (!seenResult.has(code)) {
+      seenResult.add(code);
+      resultsCodes.push({ code, source: "current" });
+    }
+  }
+
+  const results = resultsCodes.map(({ code, source }) => {
+    const row = courseMap.get(code);
+    return {
+      code,
+      name_th: row?.name_th ?? null,
+      name_en: row?.name_en ?? null,
+      credits: row?.credits ?? null,
+      source,
+      userStatus: passedSet.has(code) ? ("passed" as const) : currentSet.has(code) ? ("current" as const) : null,
+      verdict: classify(code),
+    };
+  });
+
+  return { programs, selectedProgramId, geCredits, freeCredits, geCourses, results };
+}
+
 export function createCreditTransfersRouter(db: DB): Router {
   const router = Router();
 
   router.get("/credit-transfers", (req, res) => {
     res.json(listCreditTransfers(db, req.user!.id));
+  });
+
+  router.get("/credit-transfers/iis-preview", (req, res) => {
+    const programId = typeof req.query.program_id === "string" ? req.query.program_id : undefined;
+    const codes = typeof req.query.codes === "string" ? req.query.codes : undefined;
+    res.json(previewIisTransfer(db, req.user!.id, programId, codes));
   });
 
   router.get("/credit-transfers/search", (req, res) => {

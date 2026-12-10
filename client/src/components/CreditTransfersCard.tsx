@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { deleteJSON, getJSON, postJSON, type CreditExemptionRecord, type CreditTransfersData } from "../api.ts";
+import { deleteJSON, getJSON, postJSON, type CreditExemptionRecord, type CreditTransfersData, type IisTransferPreviewData, type IisTransferVerdict } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { Card, InfoTip } from "./ui.tsx";
 import Icon from "./Icon.tsx";
@@ -10,11 +10,156 @@ const CATEGORIES: CreditExemptionRecord["category"][] = [
 ];
 const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
 
+function verdictStyle(verdict: IisTransferVerdict, lang: "th" | "en") {
+  switch (verdict) {
+    case "ge_exact":
+      return { bg: "var(--success-bg)", color: "var(--success)", label: lang === "th" ? "เทียบ GE ของ IIS ได้ตรงรหัส" : "Matches IIS GE directly" };
+    case "free_eligible":
+      return { bg: "rgba(245, 158, 11, 0.14)", color: "var(--amber-text, #b45309)", label: lang === "th" ? "เข้าเลือกเสรีเท่านั้น (ไม่เกิน 6 นก.)" : "Free Elective only (6 cr. max)" };
+    case "iis_exact":
+      return { bg: "var(--bg-accent)", color: "var(--accent-text)", label: lang === "th" ? "วิชาในหลักสูตร IIS โดยตรง" : "Direct IIS programme course" };
+    case "major_unverified":
+      return { bg: "var(--danger-bg)", color: "var(--danger)", label: lang === "th" ? "ไม่ตรงรหัส IIS · สอบถาม IIS ก่อนลง" : "No IIS match · confirm with IIS first" };
+    default:
+      return { bg: "var(--bg-surface)", color: "var(--text-tertiary)", label: lang === "th" ? "ไม่พบรหัสวิชา" : "Course not found" };
+  }
+}
+
+/** Pre-degree -> IIS-RU transferability checker so students know which MR30 courses match IIS before enrolling. */
+function IisTransferChecker({ lang, refreshKey }: { lang: "th" | "en"; refreshKey: number }) {
+  const [programId, setProgramId] = useState<string>("");
+  const [codesInput, setCodesInput] = useState("");
+  const [preview, setPreview] = useState<IisTransferPreviewData | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (programId) params.set("program_id", programId);
+      if (codesInput.trim()) params.set("codes", codesInput.trim());
+      getJSON<IisTransferPreviewData>(`/api/credit-transfers/iis-preview?${params.toString()}`)
+        .then((res) => {
+          if (!active) return;
+          setPreview(res);
+          if (!programId && res.selectedProgramId) setProgramId(res.selectedProgramId);
+        })
+        .catch(() => {})
+        .finally(() => { if (active) setLoading(false); });
+    }, 150);
+    return () => { active = false; clearTimeout(timer); };
+  }, [programId, codesInput, refreshKey]);
+
+  return (
+    <div className="rounded-xl border p-3 space-y-2.5" style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-base)" }}>
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+          {lang === "th" ? "เช็กวิชาพรีดีกรี → เทียบโอนเข้าภาคอินเตอร์ (IIS-RU)" : "Pre-degree → IIS-RU International transfer check"}
+        </h3>
+        <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+          {lang === "th"
+            ? "เลือกหลักสูตร IIS เป้าหมาย แล้วพิมพ์รหัสวิชาพรีดีกรีที่สนใจ (หรือดูจากวิชาที่คุณผ่าน/เลือกไว้) เพื่อดูว่าวิชาใดตรงกับหมวดศึกษาทั่วไปของ IIS หรือเข้าเลือกเสรีได้"
+            : "Pick your target IIS programme and enter Pre-degree course codes (or review your passed/selected courses) to see which match IIS General Education or Free Electives."}
+        </p>
+      </div>
+
+      {preview && preview.programs.length > 0 && (
+        <>
+          <select
+            aria-label={lang === "th" ? "เลือกหลักสูตร IIS เป้าหมาย" : "Select target IIS programme"}
+            value={programId || preview.selectedProgramId || ""}
+            onChange={(e) => setProgramId(e.target.value)}
+            className="w-full rounded-lg border px-2 text-xs min-h-9"
+            style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+          >
+            {preview.programs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {lang === "en" ? `${p.name_en} (${p.total_credits} cr.)` : `${p.name_th} (${p.total_credits} นก.)`}
+              </option>
+            ))}
+          </select>
+
+          <div className="space-y-1">
+            <p className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+              {lang === "th"
+                ? `วิชาศึกษาทั่วไป (GE) ของหลักสูตรนี้ที่เก็บจาก ม.ร.30 พรีดีกรีได้ตรงรหัส (${preview.geCredits} นก. + เลือกเสรี ${preview.freeCredits} นก.):`
+                : `Matching RAM* GE courses you can take in regular MR30 (${preview.geCredits} cr. + ${preview.freeCredits} cr. Free Electives):`}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {preview.geCourses.map((c) => (
+                <span key={c.code} title={lang === "en" && c.name_en ? c.name_en : c.name_th}
+                  className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium"
+                  style={{
+                    borderColor: c.status === "passed" ? "var(--success)" : "var(--border)",
+                    backgroundColor: c.status === "passed" ? "var(--success-bg)" : "var(--bg-surface)",
+                    color: c.status === "passed" ? "var(--success)" : "var(--text-primary)",
+                  }}>
+                  {c.code}
+                  {c.status === "passed" ? " ✓" : c.status === "current" ? " •" : ""}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <input
+            value={codesInput}
+            onChange={(e) => setCodesInput(e.target.value)}
+            placeholder={lang === "th" ? "พิมพ์รหัสวิชาเพื่อเช็กเพิ่ม (เช่น RAM1101, RAM1211, LAW1101)" : "Check course codes (e.g. RAM1101, RAM1211, LAW1101)"}
+            className="w-full rounded-lg border px-2.5 text-xs min-h-9 uppercase"
+            style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+          />
+
+          {loading && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{lang === "th" ? "กำลังตรวจสอบ..." : "Checking..."}</p>}
+
+          {preview.results.length > 0 && (
+            <ul className="space-y-1.5 max-h-52 overflow-y-auto">
+              {preview.results.map((r) => {
+                const badge = verdictStyle(r.verdict, lang);
+                return (
+                  <li key={r.code} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
+                    style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-surface)" }}>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{r.code}</span>
+                      {(r.name_th || r.name_en) && (
+                        <span className="ml-1.5" style={{ color: "var(--text-secondary)" }}>
+                          {lang === "en" && r.name_en ? r.name_en : r.name_th}
+                          {r.credits ? ` (${r.credits})` : ""}
+                        </span>
+                      )}
+                      {r.userStatus && (
+                        <span className="ml-1.5 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                          · {r.userStatus === "passed" ? (lang === "th" ? "ผ่านแล้ว" : "Passed") : (lang === "th" ? "เลือกเทอมนี้" : "Current term")}
+                        </span>
+                      )}
+                    </div>
+                    <span className="rounded px-2 py-0.5 text-[11px] font-medium shrink-0" style={{ backgroundColor: badge.bg, color: badge.color }}>
+                      {badge.label}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-tertiary)" }}>
+            {lang === "th"
+              ? "หมายเหตุ: การเทียบโอนจากพรีดีกรี ม.รามฯ ใช้เกรดจริงตามที่สอบได้ (IIS มีค่าธรรมเนียมบริการเทียบโอน 2,000 บาท) วิชาเฉพาะของภาคภาษาไทยอาจไม่ตรงรหัสวิชาภาษาอังกฤษของ IIS ผลเทียบโอนจริงขึ้นอยู่กับการอนุมัติของสถาบันการศึกษานานาชาติ (iis.ru.ac.th · 02-310-8000 ต่อ 5402–5404)"
+              : "Note: RU Pre-degree transfers carry earned grades (IIS charges a 2,000 THB Credit Transfer Service Fee). Thai-programme major courses may not match IIS English-medium codes; final equivalency is subject to IIS-RU approval (iis.ru.ac.th · +66 2-310-8000 ext. 5402–5404)."}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Dedicated credit-transfer and category-level exemption panel (การเทียบโอนและยกเว้นหมวดวิชา). */
 export default function CreditTransfersCard({ onChanged, disabled = false, embedded = false, id = "trail-credit-transfers", openSignal = 0 }: { onChanged?: () => void; disabled?: boolean; embedded?: boolean; id?: string; openSignal?: number }) {
   const { lang } = useT();
   const [data, setData] = useState<CreditTransfersData | null>(null);
   const [open, setOpen] = useState(openSignal > 0);
+  const [iisOpen, setIisOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -40,7 +185,7 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
   const [hintDismissed, setHintDismissed] = useState(false);
   const [exemptionHintDismissed, setExemptionHintDismissed] = useState(false);
 
-  const load = () => getJSON<CreditTransfersData>("/api/credit-transfers").then(setData).catch(() => {});
+  const load = () => getJSON<CreditTransfersData>("/api/credit-transfers").then((d) => { setData(d); setRefreshKey((k) => k + 1); }).catch(() => {});
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
@@ -135,8 +280,8 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
                 align="left"
               >
                 {lang === "th"
-                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิ ปวส. (เทียบโอนตรง) และย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา (อย่ากรอกซ้ำทั้งข้อ 1 ข้อ 2 และวิชาที่ผ่านแล้ว)"
-                  : "Supports external/diploma direct transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions (avoid duplicating the same credits across sections 1, 2, and passed courses)."}
+                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิ ปวส. (เทียบโอนตรง) และย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา (อย่ากรอกซ้ำทั้งข้อ 1 ข้อ 2 และวิชาที่ผ่านแล้ว) · นักศึกษาพรีดีกรีที่เตรียมเข้าภาคอินเตอร์สามารถกด \"เช็กเข้าภาคอินเตอร์ (IIS)\" เพื่อตรวจสอบรายวิชาได้"
+                  : "Supports external/diploma direct transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions (avoid duplicating credits). Pre-degree students targeting IIS-RU can tap \"Pre-degree → IIS\" to preview transferable courses."}
               </InfoTip>
             </div>
             <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
@@ -149,16 +294,27 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
                     : "Record external transfers, internal RU faculty changes, or category block exemptions.")}
             </p>
           </div>
-          <button type="button" disabled={disabled} onClick={() => setOpen((v) => !v)}
-            className="rounded-xl border px-3 min-h-10 text-xs font-semibold shrink-0 disabled:opacity-50"
-            style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
-            {open ? (lang === "th" ? "ซ่อน" : "Hide") : (lang === "th" ? "จัดการ" : "Manage")}
-          </button>
+          <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+            <button type="button" disabled={disabled} onClick={() => {
+              if (open && iisOpen) { setIisOpen(false); }
+              else { setOpen(true); setIisOpen(true); }
+            }}
+              className="rounded-xl border px-2.5 min-h-10 text-xs font-medium shrink-0 disabled:opacity-50"
+              style={{ borderColor: iisOpen && open ? "var(--accent)" : "var(--border)", color: "var(--accent-text)" }}>
+              {lang === "th" ? "เช็กเข้าภาคอินเตอร์ (IIS)" : "Pre-degree → IIS"}
+            </button>
+            <button type="button" disabled={disabled} onClick={() => setOpen((v) => !v)}
+              className="rounded-xl border px-3 min-h-10 text-xs font-semibold shrink-0 disabled:opacity-50"
+              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
+              {open ? (lang === "th" ? "ซ่อน" : "Hide") : (lang === "th" ? "จัดการ" : "Manage")}
+            </button>
+          </div>
         </div>
 
         {open && (
           <div className="space-y-4 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
             {err && <p className="text-xs" style={{ color: "var(--danger)" }}>{err}</p>}
+            {iisOpen && <IisTransferChecker lang={lang} refreshKey={refreshKey} />}
 
             {/* Course-level transfers */}
             <div className="space-y-2">

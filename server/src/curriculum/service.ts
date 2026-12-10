@@ -350,7 +350,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
         cache?.published.set(pubKey, value);
         return value;
       })();
-  const facultyManagedCodes = (programme.facultyId === 'fac-eng' || programme.facultyId === 'fac-nurs') && state.resolved
+  const facultyManagedCodes = (programme.facultyId === 'fac-eng' || programme.facultyId === 'fac-nurs' || programme.facultyId === 'fac-iis') && state.resolved
     ? state.resolved.leaves.filter(l => l.category !== 'FREE').flatMap(l => l.codes ?? [])
     : [];
   const published = basePublished && facultyManagedCodes.length
