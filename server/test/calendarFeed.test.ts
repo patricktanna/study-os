@@ -2,13 +2,14 @@
  * The private calendar feed (server/src/calendarFeed.ts): what it holds, that it follows the
  * iCalendar rules calendar apps rely on, and that only its secret address opens it.
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { openDb, type DB } from "../src/db.js";
 import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
+import { readFileSync } from "node:fs";
 import { createCalendarFeedRouter, serveFeed, buildFeed, fold } from "../src/calendarFeed.js";
 
 let db: DB;
@@ -133,5 +134,85 @@ describe("the secret address", () => {
     const body = await (await fetch(base + pathOf(url))).text();
     expect(body).toContain("MKT2101");
     expect(body).not.toContain("ACC1101");
+  });
+});
+
+describe("exams-only feed (?only=exams)", () => {
+  it("omits weekly classes while keeping finals, custom exams, pending retakes, and e-Testing", () => {
+    const u = student("exams-only@test", ["ACC1101", "MKT2101", "ACC3250"], "th");
+    db.prepare("INSERT INTO my_exams (user_id, term_id, course_code, exam_date, start_time, end_time, seat) VALUES (?, '2/69', 'ACC3250', '2027-03-20', '13:00', '15:30', 'KLB 101')").run(u);
+    db.prepare("INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, start_time, end_time, status) VALUES (?, 'ACC1101', '1/69', 'ซ่อม 1/69', 'central', '2027-01-25', '09:30', '12:00', 'PENDING')").run(u);
+    db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, '2/69', 'MKT2101', 'central', '2027-01-14', 3)").run(u);
+
+    const full = buildFeed(db, u, new Date("2026-11-15T12:00:00Z")).replace(/\r\n /g, "");
+    const exams = buildFeed(db, u, new Date("2026-11-15T12:00:00Z"), { examsOnly: true }).replace(/\r\n /g, "");
+
+    expect(full).toContain("X-WR-CALNAME:Termtrail · ภาคเรียน");
+    expect(full).toContain("UID:class-2-69-ACC1101-");
+    expect(full).toContain("RRULE:FREQ=WEEKLY");
+
+    expect(exams).toContain("X-WR-CALNAME:Termtrail · วันสอบ");
+    expect(exams).not.toContain("UID:class-");
+    expect(exams).not.toContain("RRULE:FREQ=WEEKLY");
+    expect(exams).toContain("UID:final-2-69-ACC1101@termtrail");
+    expect(exams).toContain("UID:own-2-69-ACC3250@termtrail");
+    expect(exams).toMatch(/UID:retake-\d+-ACC1101@termtrail/);
+    expect(exams).toContain("UID:etesting-registration-2-69@termtrail");
+    expect(exams).toContain("UID:etesting-2-69-MKT2101@termtrail");
+
+    const enExams = buildFeed(db, student("exams-only-en@test", ["ACC1101"], "en"), new Date("2026-11-15T12:00:00Z"), { examsOnly: true }).replace(/\r\n /g, "");
+    expect(enExams).toContain("X-WR-CALNAME:Termtrail · exams");
+    expect(enExams).not.toContain("UID:class-");
+    expect(enExams).toContain("UID:final-2-69-ACC1101@termtrail");
+  });
+
+  it("serves exams-only over HTTP with ?only=exams while keeping the default feed backwards-compatible", async () => {
+    as = student("exams-http@test", ["ACC1101", "MKT2101", "ACC3250"]);
+    db.prepare("INSERT INTO my_exams (user_id, term_id, course_code, exam_date) VALUES (?, '2/69', 'ACC3250', '2027-03-22')").run(as);
+    db.prepare("INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, status) VALUES (?, 'ACC1101', '1/69', 'ซ่อม 1/69', 'central', '2027-01-26', 'PENDING')").run(as);
+    db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, '2/69', 'MKT2101', 'central', '2027-01-14', 2)").run(as);
+
+    const { url } = (await (await fetch(`${base}/api/calendar-feed`, { method: "POST" })).json()) as { url: string };
+    const defaultRes = await fetch(base + pathOf(url));
+    expect(defaultRes.status).toBe(200);
+    const defaultBody = (await defaultRes.text()).replace(/\r\n /g, "");
+    expect(defaultBody).toContain("UID:class-");
+    expect(defaultBody).toContain("UID:final-2-69-ACC1101@termtrail");
+
+    const examsRes = await fetch(`${base}${pathOf(url)}?only=exams`);
+    expect(examsRes.status).toBe(200);
+    expect(examsRes.headers.get("content-type")).toContain("text/calendar");
+    const examsBody = (await examsRes.text()).replace(/\r\n /g, "");
+    expect(examsBody).not.toContain("UID:class-");
+    expect(examsBody).not.toContain("RRULE:FREQ=WEEKLY");
+    expect(examsBody).toContain("UID:final-2-69-ACC1101@termtrail");
+    expect(examsBody).toContain("UID:own-2-69-ACC3250@termtrail");
+    expect(examsBody).toMatch(/UID:retake-\d+-ACC1101@termtrail/);
+    expect(examsBody).toContain("UID:etesting-registration-2-69@termtrail");
+    expect(examsBody).toContain("UID:etesting-2-69-MKT2101@termtrail");
+
+    // Revoked token still answers empty calendar even with ?only=exams.
+    await fetch(`${base}/api/calendar-feed`, { method: "DELETE" });
+    const revokedExams = await (await fetch(`${base}${pathOf(url)}?only=exams`)).text();
+    expect(revokedExams).toContain("BEGIN:VCALENDAR");
+    expect(revokedExams).not.toContain("BEGIN:VEVENT");
+  });
+
+  it("builds client feed URLs for all vs exams-only and keeps TH/EN i18n parity", async () => {
+    vi.stubGlobal("window", { addEventListener: () => {} });
+    try {
+      const { feedHrefFor } = await import(new URL("../../client/src/components/CalendarLinks.tsx", import.meta.url).href) as {
+        feedHrefFor: (url: string, scope: "all" | "exams") => string;
+      };
+      expect(feedHrefFor("https://termtrail.com/cal/abc.ics", "all")).toBe("https://termtrail.com/cal/abc.ics");
+      expect(feedHrefFor("https://termtrail.com/cal/abc.ics", "exams")).toBe("https://termtrail.com/cal/abc.ics?only=exams");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    const i18n = readFileSync(new URL("../../client/src/i18n.tsx", import.meta.url), "utf8");
+    for (const key of ["feed.scopeLabel", "feed.scopeAll", "feed.scopeExams", "feed.scopeExamsHint", "feed.googleMobileHelpBodyExams"]) {
+      expect(i18n.split(`"${key}":`).length - 1, key).toBe(2);
+    }
   });
 });
