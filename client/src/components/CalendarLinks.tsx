@@ -93,7 +93,7 @@ export default function CalendarLinks() {
   const apple = nativePlatform() !== "android";
 
   return (
-    <section id="settings-calendars" className="rounded-2xl border px-4 py-4 space-y-3 scroll-mt-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}>
+    <section id="settings-calendars" data-tour="settings-calendars" className="rounded-2xl border px-4 py-4 space-y-3 scroll-mt-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}>
       <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("feed.title")}</h2>
       <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t(apple ? "feed.what" : "feed.whatAndroid")}</p>
       {loadFailed ? (
