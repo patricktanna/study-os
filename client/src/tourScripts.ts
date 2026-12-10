@@ -73,6 +73,35 @@ export function tourSeenKey(userId: string): string {
   return `studyos.tourSeen:${userId}`;
 }
 
+export function tourAnnouncedKey(userId: string): string {
+  return `studyos.tourAnnounced:${userId}`;
+}
+
+/**
+ * One-time quick Termie announcement for existing users on their first visit after deployment,
+ * pointing them to the new "?" help button (with optional 1-tap jump to try it or run the full tour).
+ */
+export function buildExistingUserAnnouncement(): TourStep[] {
+  return [
+    {
+      id: "ann-help-btn",
+      target: "help-tour-btn",
+      pose: "wave",
+      motion: "celebrate",
+      pupRest: "hop",
+      title: {
+        th: "ใหม่! กดปุ่ม「?」เรียกน้องเทอมได้ทุกหน้า ✨",
+        en: "New! Tap \"?\" on any screen for help ✨",
+      },
+      body: {
+        th: "ตอนนี้พี่กดปุ่มช่วยเหลือ「?」ด้านบนนี้ได้จากทุกหน้าเลยค่ะ เพื่อดูภาพรวมของหน้านั้น หรือให้น้องเทอมกับเจ้าตูบช่วยสอนจับมือทำทีละขั้นแบบละเอียดได้เลยน้า!",
+        en: "You can now tap the \"?\" Help icon at the top of any screen for a quick feature overview and live step-by-step instructions from me and my robo-pup!",
+      },
+      showFullTourButton: true,
+    },
+  ];
+}
+
 export function pickText(text: BiText, lang: "th" | "en"): string {
   return lang === "en" ? text.en : text.th;
 }

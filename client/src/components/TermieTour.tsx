@@ -14,11 +14,13 @@ import { NongTerm } from "./NongTerm.tsx";
 import TourPup, { type PupState } from "./TourPup.tsx";
 import Icon from "./Icon.tsx";
 import {
+  buildExistingUserAnnouncement,
   buildFirstRunSteps,
   FIRST_TOUR_PENDING_KEY,
   getScreenOverview,
   GUIDES,
   pickText,
+  tourAnnouncedKey,
   tourSeenKey,
   type GuideId,
   type TourBranch,
@@ -30,6 +32,7 @@ import "./tour.css";
 
 export type TourMode =
   | { kind: "first-run" }
+  | { kind: "announce-help" }
   | { kind: "overview"; tab: TourTab; initialStepIdx?: number }
   | { kind: "guide"; guideId: GuideId; returnOverview?: TourTab };
 
@@ -130,6 +133,7 @@ export default function TermieTour({
   const steps: TourStep[] = useMemo(() => {
     if (!mode) return [];
     if (mode.kind === "first-run") return buildFirstRunSteps();
+    if (mode.kind === "announce-help") return buildExistingUserAnnouncement();
     if (mode.kind === "overview") return getScreenOverview(mode.tab);
     return GUIDES[mode.guideId]?.steps ?? [];
   }, [mode]);
@@ -180,13 +184,16 @@ export default function TermieTour({
     return () => vv.removeEventListener("resize", check);
   }, []);
 
-  // Mark first-run tour as seen whenever dismissed or completed.
+  // Mark first-run tour / announcement as seen whenever dismissed or completed.
   const markSeen = useCallback(() => {
     try { sessionStorage.removeItem(FIRST_TOUR_PENDING_KEY); } catch { /* ok */ }
     if (userId) {
-      try { localStorage.setItem(tourSeenKey(userId), "1"); } catch { /* ok */ }
+      try {
+        localStorage.setItem(tourAnnouncedKey(userId), "1");
+        if (mode?.kind === "first-run") localStorage.setItem(tourSeenKey(userId), "1");
+      } catch { /* ok */ }
     }
-  }, [userId]);
+  }, [userId, mode?.kind]);
 
   const closeTour = useCallback(() => {
     clearTimers();
@@ -440,10 +447,12 @@ export default function TermieTour({
 
   const badgeLabel =
     mode.kind === "first-run"
-      ? l === "en" ? "Quick Tour" : "พาชมแอป"
-      : mode.kind === "guide"
-        ? l === "en" ? "Step-by-step" : "สอนทีละขั้น"
-        : l === "en" ? "Screen Guide" : "แนะนำหน้านี้";
+      ? l === "en" ? "Full App Tour" : "พาชมแอปทั้งหมด"
+      : mode.kind === "announce-help"
+        ? l === "en" ? "New Feature" : "ฟีเจอร์ใหม่"
+        : mode.kind === "guide"
+          ? l === "en" ? "Step-by-step" : "สอนทีละขั้น"
+          : l === "en" ? "Screen Guide" : "แนะนำหน้านี้";
 
   return (
     <>
@@ -579,11 +588,13 @@ export default function TermieTour({
                   <button
                     type="button"
                     onClick={closeTour}
-                    aria-label={l === "en" ? "Skip tour" : "ปิดคำแนะนำ"}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors"
+                    aria-label={l === "en" ? "Dismiss tour" : "ปิดทัวร์ทั้งหมด"}
+                    title={l === "en" ? "Dismiss" : "ปิดทัวร์ทั้งหมด"}
+                    className="inline-flex items-center gap-0.5 h-7 px-1.5 rounded-lg text-[11px] font-medium transition-colors"
                     style={{ color: "var(--text-tertiary)" }}
                   >
-                    <Icon name="x" size={16} />
+                    <Icon name="x" size={15} />
+                    <span>{l === "en" ? "Close" : "ปิด"}</span>
                   </button>
                 </div>
               </div>
@@ -703,25 +714,72 @@ export default function TermieTour({
                         backgroundColor: "color-mix(in srgb, var(--accent) 6%, transparent)",
                       }}
                     >
-                      {l === "en" ? "✨ Replay 1-minute full app tour" : "✨ ชมภาพรวมแอปทั้งหมดแบบไวๆ (1 นาที)"}
+                      {l === "en" ? "✨ Take the full app overview tour (~1 min)" : "✨ ดูภาพรวมแอปทั้งหมด (ทัวร์ผู้ใช้ใหม่ ~1 นาที)"}
                     </button>
                   )}
                 </div>
               )}
 
-              {/* Footer controls: Skip | Back & Next */}
+              {/* Quick actions on the existing-user "?" help announcement */}
+              {mode.kind === "announce-help" && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      markSeen();
+                      onChangeMode({ kind: "overview", tab: currentTab });
+                    }}
+                    className="flex-1 min-w-[140px] text-center text-xs font-semibold py-2 px-3 rounded-xl border transition-colors"
+                    style={{
+                      borderColor: "var(--accent-2, var(--accent))",
+                      color: "var(--accent-text)",
+                      backgroundColor: "color-mix(in srgb, var(--accent) 10%, transparent)",
+                    }}
+                  >
+                    {l === "en" ? "Try guide for this screen" : "ลองดูคู่มือหน้านี้เลย"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      markSeen();
+                      onChangeMode({ kind: "first-run" });
+                    }}
+                    className="flex-1 min-w-[140px] text-center text-xs font-medium py-2 px-3 rounded-xl border transition-colors"
+                    style={{
+                      borderColor: "var(--border)",
+                      color: "var(--text-secondary)",
+                      backgroundColor: "var(--bg-base)",
+                    }}
+                  >
+                    {l === "en" ? "Full app tour (~1 min)" : "ดูทัวร์แอปทั้งหมด (~1 นาที)"}
+                  </button>
+                </div>
+              )}
+
+              {/* Footer controls: Skip individual step (or Dismiss) | Back & Next */}
               <div
                 className="mt-3 pt-2.5 border-t flex items-center justify-between gap-2"
                 style={{ borderColor: "var(--border-light)" }}
               >
-                <button
-                  type="button"
-                  onClick={closeTour}
-                  className="text-xs font-medium px-2 py-1.5 rounded-lg"
-                  style={{ color: "var(--text-tertiary)" }}
-                >
-                  {l === "en" ? "Skip" : "ข้าม"}
-                </button>
+                {!isLast ? (
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    className="text-xs font-medium px-2 py-1.5 rounded-lg"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
+                    {l === "en" ? "Skip step" : "ข้ามขั้นนี้"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={closeTour}
+                    className="text-xs font-medium px-2 py-1.5 rounded-lg"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
+                    {l === "en" ? "Dismiss" : "ปิดทัวร์"}
+                  </button>
+                )}
 
                 <div className="flex items-center gap-1.5">
                   {canGoBack && (

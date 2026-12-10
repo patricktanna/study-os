@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildExistingUserAnnouncement,
   buildFirstRunSteps,
   getScreenOverview,
   GUIDES,
   pickText,
+  tourAnnouncedKey,
   tourSeenKey,
   type GuideId,
   type TourTab,
@@ -82,8 +84,16 @@ describe("tourScripts", () => {
     }
   });
 
-  it("scopes first-run tour completion key per user id", () => {
+  it("scopes first-run tour and announcement keys per user id and builds existing-user popup", () => {
     expect(tourSeenKey("user-1")).toBe("studyos.tourSeen:user-1");
     expect(tourSeenKey("user-2")).not.toBe(tourSeenKey("user-1"));
+    expect(tourAnnouncedKey("user-1")).toBe("studyos.tourAnnounced:user-1");
+
+    const ann = buildExistingUserAnnouncement();
+    expect(ann.length).toBe(1);
+    expect(ann[0].target).toBe("help-tour-btn");
+    expect(ann[0].showFullTourButton).toBe(true);
+    expect(pickText(ann[0].title, "th")).toContain("?");
+    expect(pickText(ann[0].title, "en")).toContain("?");
   });
 });

@@ -20,7 +20,7 @@ import AppUpdatePrompt from "./components/AppUpdatePrompt.tsx";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
 import TermieTour, { type TourMode } from "./components/TermieTour.tsx";
-import { FIRST_TOUR_PENDING_KEY, tourSeenKey } from "./tourScripts.ts";
+import { FIRST_TOUR_PENDING_KEY, tourAnnouncedKey, tourSeenKey } from "./tourScripts.ts";
 
 const Onboarding = lazy(() => import("./screens/Onboarding.tsx"));
 const Settings = lazy(() => import("./screens/Settings.tsx"));
@@ -260,18 +260,29 @@ function Shell() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, []);
 
-  // First sign-in only: once Onboarding finishes and any post-onboarding dialog (e.g. course picker)
-  // closes, launch Termie's quick ~1-minute chronological tour automatically.
+  // First sign-in vs existing users after deploy:
+  // - Brand-new user (just completed Onboarding): auto-run Termie's chronological full tour once.
+  // - Existing user (first visit after this deploy): show a quick 1-bubble Termie popup pointing
+  //   to the new "?" Help icon (no auto full tour).
   useEffect(() => {
     const uid = currentUser?.id;
     if (!uid) return;
-    let pending = false;
-    let seen = false;
+    let pendingFirstRun = false;
+    let seenFirstRun = false;
+    let seenAnnounce = false;
     try {
-      pending = sessionStorage.getItem(FIRST_TOUR_PENDING_KEY) === "1";
-      seen = localStorage.getItem(tourSeenKey(uid)) === "1";
+      pendingFirstRun = sessionStorage.getItem(FIRST_TOUR_PENDING_KEY) === "1";
+      seenFirstRun = localStorage.getItem(tourSeenKey(uid)) === "1";
+      seenAnnounce = localStorage.getItem(tourAnnouncedKey(uid)) === "1";
     } catch { /* storage blocked */ }
-    if (!pending || seen) return;
+
+    const nextMode: TourMode | null =
+      pendingFirstRun && !seenFirstRun
+        ? { kind: "first-run" }
+        : !pendingFirstRun && !seenFirstRun && !seenAnnounce
+          ? { kind: "announce-help" }
+          : null;
+    if (!nextMode) return;
 
     const tryStart = () => {
       // Wait quietly while any modal dialog (privacy notice, initial course picker) is on screen.
@@ -279,21 +290,23 @@ function Shell() {
       if (modalOpen) return false;
       try {
         sessionStorage.removeItem(FIRST_TOUR_PENDING_KEY);
-        localStorage.setItem(tourSeenKey(uid), "1");
+        localStorage.setItem(tourAnnouncedKey(uid), "1");
+        if (nextMode.kind === "first-run") localStorage.setItem(tourSeenKey(uid), "1");
       } catch { /* ok */ }
-      setTourMode({ kind: "first-run" });
+      setTourMode(nextMode);
       return true;
     };
 
+    let pollRef: number | null = null;
     const delay = window.setTimeout(() => {
       if (tryStart()) return;
-      const poll = window.setInterval(() => {
-        if (tryStart()) window.clearInterval(poll);
+      pollRef = window.setInterval(() => {
+        if (tryStart() && pollRef != null) {
+          window.clearInterval(pollRef);
+          pollRef = null;
+        }
       }, 400);
-      // Keep cleanup handle on window timeout ref via closure
-      pollRef = poll;
     }, 900);
-    let pollRef: number | null = null;
     return () => {
       window.clearTimeout(delay);
       if (pollRef != null) window.clearInterval(pollRef);
