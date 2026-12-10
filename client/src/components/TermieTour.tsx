@@ -49,8 +49,11 @@ interface PupCoords {
   onRight: boolean;
 }
 
-const PUP_W = 54;
-const PUP_H = 50;
+function pupDims(vw: number): { w: number; h: number } {
+  // ~2x larger so all 5 animations (run, sniff, sit, hop, curious) read crisply on mobile & desktop
+  const w = vw < 640 ? 92 : 110;
+  return { w, h: Math.round(w * 0.92) };
+}
 
 function prefersReducedMotion(): boolean {
   try {
@@ -80,31 +83,32 @@ function clamp(n: number, lo: number, hi: number): number {
 
 /** Compute where the robot pup should sit right next to a highlighted rect without clipping off-screen. */
 function computePupAnchor(rect: RectBox, vw: number, vh: number): PupCoords {
+  const { w: pupW, h: pupH } = pupDims(vw);
   const pad = 8;
   // Prefer sitting right beside the upper-right edge of the target; if cramped, try upper-left;
   // if target spans the full width (mobile card), perch cleanly on its top-right corner!
   const spaceRight = vw - (rect.left + rect.width);
   const spaceLeft = rect.left;
 
-  if (spaceRight >= PUP_W + pad) {
+  if (spaceRight >= pupW + pad) {
     return {
-      left: clamp(rect.left + rect.width + 4, pad, vw - PUP_W - pad),
-      top: clamp(rect.top + Math.min(rect.height - PUP_H, Math.max(-10, rect.height * 0.15)), 52, vh - PUP_H - 72),
+      left: clamp(rect.left + rect.width + 4, pad, vw - pupW - pad),
+      top: clamp(rect.top + Math.min(rect.height - pupH, Math.max(-18, rect.height * 0.12)), 48, vh - pupH - 72),
       onRight: true,
     };
   }
-  if (spaceLeft >= PUP_W + pad) {
+  if (spaceLeft >= pupW + pad) {
     return {
-      left: clamp(rect.left - PUP_W - 4, pad, vw - PUP_W - pad),
-      top: clamp(rect.top + Math.min(rect.height - PUP_H, Math.max(-10, rect.height * 0.15)), 52, vh - PUP_H - 72),
+      left: clamp(rect.left - pupW - 4, pad, vw - pupW - pad),
+      top: clamp(rect.top + Math.min(rect.height - pupH, Math.max(-18, rect.height * 0.12)), 48, vh - pupH - 72),
       onRight: false,
     };
   }
   // Full-width element: perch neatly on top-right corner (or bottom-right if near top bar)
-  const aboveTop = rect.top - PUP_H + 8;
-  const perchTop = aboveTop >= 54 ? aboveTop : clamp(rect.top + rect.height - 6, 60, vh - PUP_H - 72);
+  const aboveTop = rect.top - pupH + 16;
+  const perchTop = aboveTop >= 48 ? aboveTop : clamp(rect.top + rect.height - 12, 56, vh - pupH - 72);
   return {
-    left: clamp(rect.left + rect.width - PUP_W - 10, pad, vw - PUP_W - pad),
+    left: clamp(rect.left + rect.width - pupW - 8, pad, vw - pupW - pad),
     top: perchTop,
     onRight: true,
   };
@@ -482,20 +486,23 @@ export default function TermieTour({
       )}
 
       {/* Animated Robot Pup running over to sniff and sit next to the highlighted field */}
-      {pupCoords && (
-        <div
-          aria-hidden="true"
-          className="tour-pup-stage"
-          style={{
-            left: pupCoords.left,
-            top: pupCoords.top,
-            width: PUP_W,
-            height: PUP_H,
-          }}
-        >
-          <TourPup state={pupState} facing={pupFacing} size={PUP_W} />
-        </div>
-      )}
+      {pupCoords && (() => {
+        const { w: pupW, h: pupH } = pupDims(typeof window !== "undefined" ? window.innerWidth : 1024);
+        return (
+          <div
+            aria-hidden="true"
+            className="tour-pup-stage"
+            style={{
+              left: pupCoords.left,
+              top: pupCoords.top,
+              width: pupW,
+              height: pupH,
+            }}
+          >
+            <TourPup state={pupState} facing={pupFacing} size={pupW} />
+          </div>
+        );
+      })()}
 
       {/* Corner-anchored Termie coach dock */}
       <aside
@@ -620,8 +627,8 @@ export default function TermieTour({
                   />
                   {/* When there's no target on screen, let the robot pup sit right beside Termie! */}
                   {!pupCoords && (
-                    <div className="absolute -right-2 -bottom-0.5 pointer-events-none">
-                      <TourPup state={pupState} facing="right" size={34} />
+                    <div className="absolute -right-4 -bottom-1 pointer-events-none">
+                      <TourPup state={pupState} facing="right" size={58} />
                     </div>
                   )}
                 </div>
