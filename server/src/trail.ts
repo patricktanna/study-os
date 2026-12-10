@@ -137,6 +137,8 @@ export type TrailInput = {
   termPlans?: Record<string, string[]>;
   /** Gentle default pacing; false after the student saves a credit-limit choice. */
   paceToTarget?: boolean;
+  /** Category-level exemption credits already deducted from `required`. */
+  appliedExemptions?: Partial<Record<Category, number>>;
 };
 
 export type TrailItem = {

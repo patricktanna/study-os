@@ -502,9 +502,9 @@ export function createApiRouter(db: DB): Router {
       const chosenSections = termCourseSections(db, userId, term);
       const table = offeringTable(campus);
       const status = lectureStatus(db, term, campus);
-      // Closed-registration faculties (e.g. Engineering via eng-regis.ru.ac.th, Nursing via iregis2s2.ru.ac.th/nurse_service)
-      // are not listed in central MR30, so include their verified curriculum courses directly.
-      const facultyManaged = (state?.programme.facultyId === "fac-eng" || state?.programme.facultyId === "fac-nurs") && !!catalogue;
+      // Closed-registration faculties (Engineering via eng-regis.ru.ac.th, Nursing via iregis2s2.ru.ac.th/nurse_service,
+      // IIS-RU via iis.ru.ac.th) are not listed in central MR30, so include their verified curriculum courses directly.
+      const facultyManaged = (state?.programme.facultyId === "fac-eng" || state?.programme.facultyId === "fac-nurs" || state?.programme.facultyId === "fac-iis") && !!catalogue;
       const facultyExtraJson = JSON.stringify(facultyManaged ? catalogue.courses.map(course => course.code) : []);
       const options = db.prepare(`WITH wanted_codes AS (
           SELECT course_code FROM ${table} WHERE term_id = ?

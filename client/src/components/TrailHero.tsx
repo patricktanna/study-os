@@ -52,6 +52,7 @@ type TrailHeroProps = {
   progressInfoAria: string;
   progressInfoBody: string;
   progressSummaryText: string;
+  exemptionSummary?: { credits: number; fullTotalCredits: number } | null;
   children?: ReactNode;
 };
 
@@ -279,6 +280,7 @@ export default function TrailHero({
   progressInfoAria,
   progressInfoBody,
   progressSummaryText,
+  exemptionSummary,
   children,
 }: TrailHeroProps) {
   const { t, lang } = useT();
@@ -861,6 +863,22 @@ export default function TrailHero({
               <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full border" style={{ borderColor: "var(--border)" }} />{left}</span>
             </div>
           </div>
+          {exemptionSummary && exemptionSummary.credits > 0 && (
+            <p
+              data-exemption-summary
+              className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+              style={{
+                borderColor: "color-mix(in srgb, var(--success) 35%, var(--border))",
+                backgroundColor: "color-mix(in srgb, var(--success) 8%, var(--bg-base))",
+                color: "var(--text-secondary)",
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: "var(--success)" }} aria-hidden="true" />
+              {exemptionSummary.fullTotalCredits > credits.total
+                ? t("trail.exemptionDeducted", { n: exemptionSummary.credits, full: exemptionSummary.fullTotalCredits })
+                : t("trail.exemptionIncluded", { n: exemptionSummary.credits })}
+            </p>
+          )}
         </div>
 
         {/* Category / curriculum breakdown & credit allocation notices */}

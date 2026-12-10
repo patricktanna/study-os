@@ -260,7 +260,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
           <header className="passed-header">
             <div>
               <h2 ref={heading} tabIndex={-1} id={`${id}-title`}>{lang === "th" ? "วิชาที่ผ่านแล้ว" : "Courses you've passed"}</h2>
-              <p>{lang === "th" ? "เลือกภาคเรียน แล้วเพิ่มวิชาที่คุณสอบผ่าน แก้ไขภายหลังได้เสมอ" : "Choose a term, then add the courses you passed. You can update this anytime."}</p>
+              <p>{lang === "th" ? "เลือกภาคเรียน แล้วเพิ่มวิชาที่คุณสอบผ่าน แก้ไขภายหลังได้เสมอ (วิชาเทียบโอน/ยกเว้นหมวดวิชา กรอกที่ เส้นทาง → เทียบโอนหน่วยกิต)" : "Choose a term, then add the courses you passed. You can update this anytime (enter credit transfers or category exemptions under Trail → Credit transfers)."}</p>
             </div>
             <div className="flex items-center gap-1 shrink-0 -mt-2 -mr-2">
               <InfoTip label={t("passed.infoAria")}>{t("passed.infoBody")}</InfoTip>

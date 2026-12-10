@@ -635,11 +635,17 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
             </p>
             <p className="mt-1.5">
               {lang === "th"
+                ? "สนามสอบ (ส่วนภูมิภาค: สาขาวิทยบริการฯ จังหวัดที่เลือก) อาคาร ห้องสอบ และที่นั่งสอบ จะประกาศใน RU e-Service ประมาณ 1–2 สัปดาห์ก่อนสอบ และนำมาบันทึกไว้ได้ที่ปุ่ม \"แก้วันสอบ/ที่นั่ง\" (แอปนี้ใช้สำหรับวางแผนและแจ้งเตือนเท่านั้น ไม่ได้ยื่นลงทะเบียนสอบซ่อมกับ ม.รามฯ แทน)"
+                : "Your exact exam centre (Regional: your chosen provincial campus), building, room, and seat appear in RU e-Service about 1–2 weeks before the exam and can be saved via \"Edit date/seat\" (this app only tracks reminders and does not submit RU registration)."}
+            </p>
+            <p className="mt-1.5">
+              {lang === "th"
                 ? "เปิดแจ้งเตือนเด้งบนเครื่องได้ที่ วันนี้ → ต้องทำ → แจ้งเตือนแม้ปิดแอป (หรือซิงก์ปฏิทินด้านบน)"
                 : "Turn on device alerts under Today → To-dos → Notify me when the app is closed (or sync to your calendar above)."}
             </p>
-            <p className="mt-2">
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
               <RuLink href="http://www.regis.ru.ac.th/index.php/schedule/mr30_central">{lang === "th" ? "ตารางสอบซ่อม ม.รามฯ" : "RU retake timetable"}</RuLink>
+              <RuLink href={RU_LINKS.E_SERVICE}>{lang === "th" ? "เช็กสนามสอบใน e-Service" : "Check venue in e-Service"}</RuLink>
             </p>
           </InfoTip>
         </div>
@@ -762,7 +768,7 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
                     <input type="time" value={editStart} onChange={(e) => setEditStart(e.target.value)} className="rounded-lg border px-2 text-xs min-h-9" style={fieldStyle} />
                     <input type="time" value={editEnd} onChange={(e) => setEditEnd(e.target.value)} className="rounded-lg border px-2 text-xs min-h-9" style={fieldStyle} />
                   </div>
-                  <input value={editSeat} onChange={(e) => setEditSeat(e.target.value)} maxLength={80} placeholder={lang === "th" ? "ห้อง/ที่นั่งสอบ" : "Room/seat"}
+                  <input value={editSeat} onChange={(e) => setEditSeat(e.target.value)} maxLength={80} placeholder={lang === "th" ? "สนามสอบ / ห้อง / ที่นั่งสอบ (เช็กใน e-Service)" : "Exam centre / room / seat (from e-Service)"}
                     className="w-full rounded-lg border px-2 text-xs min-h-9" style={fieldStyle} />
                   <div className="flex gap-2">
                     <button type="button" disabled={busy} onClick={() => saveEdit(r)} className="px-3 rounded-lg text-xs min-h-9" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
@@ -782,8 +788,9 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
                   {r.status !== "PASSED" && (
                     <span className="inline-flex items-center gap-1">
                       <input value={gradeInput[r.id] ?? ""} onChange={(e) => setGradeInput((m) => ({ ...m, [r.id]: e.target.value }))}
+                        aria-label={lang === "th" ? "เกรด (ถ้ามี)" : "Optional grade"}
                         placeholder={lang === "th" ? "เกรด (ถ้ามี)" : "Grade"} maxLength={4}
-                        className="w-20 rounded border px-1.5 py-0.5 text-xs" style={fieldStyle} />
+                        className="w-24 min-w-[6rem] rounded border px-1.5 py-0.5 text-xs" style={fieldStyle} />
                       <button type="button" disabled={busy} onClick={() => markStatus(r, "PASSED")} className="tap-area font-medium" style={{ color: "var(--success)" }}>
                         {lang === "th" ? "สอบผ่าน" : "Mark passed"}
                       </button>

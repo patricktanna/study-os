@@ -125,4 +125,20 @@ describe('RU On Demand availability messages', () => {
     expect(html).toContain('Requires RU student ID login');
     expect(html).toContain('About RU On Demand videos and in-app notes');
   });
+  it('explains multi-major rollout and LINE prioritization without promising a tomorrow-evening deadline', () => {
+    const dictionary = readFileSync(new URL('../../client/src/i18n.tsx', import.meta.url), 'utf8');
+    for (const key of ['lec.summaryUnavailable', 'lec.summaryPendingNotice']) {
+      const values = [...dictionary.matchAll(new RegExp(`"${key.replace('.', '\\.')}":\\s*"([^"]+)"`, 'g'))].map(m => m[1]);
+      expect(values).toHaveLength(2);
+      for (const value of values) {
+        expect(value).not.toContain('เย็นพรุ่งนี้');
+        expect(value).not.toContain('tomorrow evening');
+        expect(value).toContain('LINE');
+      }
+      expect(values[0]).toContain('ดูวิดีโอ');
+      expect(values[0]).toContain('คลังเอกสาร');
+      expect(values[1]).toContain('Watch');
+      expect(values[1]).toContain('Document Library');
+    }
+  });
 });

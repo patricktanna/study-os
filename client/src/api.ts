@@ -191,6 +191,25 @@ export type CreditTransfersData = {
   summary: { transferCount: number; transferCredits: number; exemptionCount: number; exemptionCredits: number; totalCredits: number };
 };
 
+export type IisTransferVerdict = "ge_exact" | "free_eligible" | "major_unverified" | "iis_exact" | "unknown";
+
+export type IisTransferPreviewData = {
+  programs: Array<{ id: string; name_th: string; name_en: string; degree: string; total_credits: number }>;
+  selectedProgramId: string | null;
+  geCredits: number;
+  freeCredits: number;
+  geCourses: Array<{ code: string; name_th: string; name_en: string | null; credits: number; status: "passed" | "current" | "pending" }>;
+  results: Array<{
+    code: string;
+    name_th: string | null;
+    name_en: string | null;
+    credits: number | null;
+    source: "query" | "passed" | "current";
+    userStatus: "passed" | "current" | null;
+    verdict: IisTransferVerdict;
+  }>;
+};
+
 export type EtestingStatus = "PENDING" | "PASSED" | "FAILED";
 
 export type EtestingBooking = {
