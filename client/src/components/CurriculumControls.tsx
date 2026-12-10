@@ -326,13 +326,16 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
   </Card>;
 }
 
-export function CurriculumOutline({ groups, courseMeta = {}, totalCredits }: {
+export function CurriculumOutline({ groups, courseMeta = {}, totalCredits, onOpenPassedCourses, onOpenCreditTransfers }: {
   groups: CurriculumGroup[];
   courseMeta?: CourseMetaMap;
   totalCredits?: number;
+  onOpenPassedCourses?: () => void;
+  onOpenCreditTransfers?: () => void;
 }) {
-  const { lang } = useT();
+  const { lang, t } = useT();
   if (!groups.length) return null;
+  const hasActions = Boolean(onOpenPassedCourses || onOpenCreditTransfers);
   const courseTitle = (code: string) => {
     const meta = courseMeta[code];
     if (!meta) return "";
@@ -345,11 +348,40 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits }: {
         {totalCredits ? <span className="shrink-0 font-normal" style={{ color: "var(--text-tertiary)" }}>{totalCredits} {lang === "th" ? "นก." : "cr."}</span> : null}
       </summary>
       <div className="mt-2 pt-2 border-t space-y-3" style={{ borderColor: "var(--border-light)" }}>
-        <p style={{ color: "var(--text-tertiary)" }}>
-          {lang === "th"
-            ? "รายวิชาทั้งหมดในหลักสูตรที่เลือก เทียบกับวิชาที่บันทึกว่าผ่านหรือเทียบโอนแล้ว (✓)"
-            : "All courses in your selected curriculum compared with what you have passed or transferred (✓)."}
-        </p>
+        <div className="space-y-2">
+          <p style={{ color: "var(--text-tertiary)" }}>
+            {lang === "th"
+              ? "รายวิชาทั้งหมดในหลักสูตรที่เลือก เทียบกับวิชาที่บันทึกว่าผ่านหรือเทียบโอนแล้ว (✓)"
+              : "All courses in your selected curriculum compared with what you have passed or transferred (✓)."}
+          </p>
+          <div className="rounded-lg px-2.5 py-2 space-y-2" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-secondary)" }}>
+            <p>{t(hasActions ? "trail.outlineReadOnlyHint" : "trail.outlineReadOnlyHintNoActions")}</p>
+            {hasActions && (
+              <div className="flex flex-wrap gap-1.5">
+                {onOpenPassedCourses && (
+                  <button
+                    type="button"
+                    onClick={onOpenPassedCourses}
+                    className="inline-flex items-center rounded-full border px-2.5 min-h-9 text-xs font-medium"
+                    style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-base)", color: "var(--accent-text)" }}
+                  >
+                    {t("trail.outlineOpenPassed")}
+                  </button>
+                )}
+                {onOpenCreditTransfers && (
+                  <button
+                    type="button"
+                    onClick={onOpenCreditTransfers}
+                    className="inline-flex items-center rounded-full border px-2.5 min-h-9 text-xs font-medium"
+                    style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-base)", color: "var(--accent-text)" }}
+                  >
+                    {t("trail.outlineOpenTransfers")}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
         {groups.map((group) => {
           const passedSet = new Set(group.codes);
           const isOpenFree = (group.category === "FREE" && group.allowed.length === 0) || group.allowed.length > 120;
@@ -409,7 +441,11 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits }: {
   );
 }
 
-export function CurriculumProgress({ view }: { view: CurriculumView }) {
+export function CurriculumProgress({ view, onOpenPassedCourses, onOpenCreditTransfers }: {
+  view: CurriculumView;
+  onOpenPassedCourses?: () => void;
+  onOpenCreditTransfers?: () => void;
+}) {
   const { lang } = useT();
   const unallocatedCredits = view.unallocatedPassed.reduce((sum, code) => sum + (view.courseMeta?.[code]?.credits ?? 0), 0);
   return <div className="space-y-3">
@@ -424,7 +460,13 @@ export function CurriculumProgress({ view }: { view: CurriculumView }) {
         <p className="break-words mt-1">{group.missingCodes.join(", ")}</p>
       </details>}
     </div>)}
-    <CurriculumOutline groups={view.groups} courseMeta={view.courseMeta} totalCredits={view.programme.totalCredits} />
+    <CurriculumOutline
+      groups={view.groups}
+      courseMeta={view.courseMeta}
+      totalCredits={view.programme.totalCredits}
+      onOpenPassedCourses={onOpenPassedCourses}
+      onOpenCreditTransfers={onOpenCreditTransfers}
+    />
     {view.unallocatedPassed.length > 0 && (
       <details
         id="curriculum-unallocated-passed"

@@ -60,5 +60,76 @@ describe("Trail credit transfers 1-tap discoverability", () => {
     expect(pastIdx).toBeGreaterThan(-1);
     expect(transferIdx).toBeGreaterThan(pastIdx);
     expect(goalIdx).toBeGreaterThan(transferIdx);
+    expect(trailSrc).toContain("onOpenPassedCourses={() => setPicking(true)}");
+    expect(trailSrc).toContain("onOpenCreditTransfers={openCreditTransfers}");
+  });
+
+  it("renders a read-only hint and 1-tap passed/transfer shortcuts inside CurriculumOutline (TH & EN)", async () => {
+    const src = read("client/src/i18n.tsx");
+    for (const key of [
+      "trail.outlineReadOnlyHint",
+      "trail.outlineReadOnlyHintNoActions",
+      "trail.outlineOpenPassed",
+      "trail.outlineOpenTransfers",
+    ]) {
+      const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+    }
+
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { CurriculumOutline } = await import(
+      new URL("../../client/src/components/CurriculumControls.tsx", import.meta.url).href
+    );
+    const groups = [{
+      id: "ge-adapt",
+      name_th: "กลุ่มวิชาปรับตัว",
+      name_en: "Adaptation",
+      category: "GE",
+      kind: "required" as const,
+      required: 3,
+      earned: 0,
+      complete: false,
+      missingCodes: ["RAM1101"],
+      codes: [],
+      allowed: [],
+    }];
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const withActionsTh = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(CurriculumOutline, {
+        groups,
+        onOpenPassedCourses: () => {},
+        onOpenCreditTransfers: () => {},
+      }),
+    ));
+    expect(withActionsTh).toContain("กดติ๊กตรงนี้ไม่ได้");
+    expect(withActionsTh).toContain("+ เพิ่มวิชาที่ผ่านแล้ว");
+    expect(withActionsTh).toContain("เทียบโอนหน่วยกิต");
+
+    const withoutActionsTh = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(CurriculumOutline, { groups }),
+    ));
+    expect(withoutActionsTh).toContain("ปริญญา → เส้นทาง → วิชาที่ผ่านแล้ว / เทียบโอนหน่วยกิต");
+    expect(withoutActionsTh).not.toContain("+ เพิ่มวิชาที่ผ่านแล้ว");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const withActionsEn = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(CurriculumOutline, {
+        groups,
+        onOpenPassedCourses: () => {},
+        onOpenCreditTransfers: () => {},
+      }),
+    ));
+    expect(withActionsEn).toContain("read-only");
+    expect(withActionsEn).toContain("+ Add passed courses");
+    expect(withActionsEn).toContain("Credit transfers");
   });
 });

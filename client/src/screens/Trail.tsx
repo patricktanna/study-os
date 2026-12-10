@@ -614,7 +614,13 @@ export default function Trail() {
         />
         {/* Passed credits in each part of the curriculum */}
         <div className="space-y-2 pt-2 border-t" style={{ borderColor: "var(--border-light)" }}>
-          {data.curriculum ? <CurriculumProgress view={data.curriculum} /> : <>
+          {data.curriculum ? (
+            <CurriculumProgress
+              view={data.curriculum}
+              onOpenPassedCourses={() => setPicking(true)}
+              onOpenCreditTransfers={openCreditTransfers}
+            />
+          ) : <>
             {data.categories.map((c) => {
               const catPct = c.required > 0 ? Math.min(Math.max(0, c.passed / c.required) * 100, 100) : 0;
               return (
@@ -629,7 +635,15 @@ export default function Trail() {
                 </div>
               );
             })}
-            {data.outline && <CurriculumOutline groups={data.outline.groups} courseMeta={data.outline.courseMeta} totalCredits={trail.credits.total} />}
+            {data.outline && (
+              <CurriculumOutline
+                groups={data.outline.groups}
+                courseMeta={data.outline.courseMeta}
+                totalCredits={trail.credits.total}
+                onOpenPassedCourses={() => setPicking(true)}
+                onOpenCreditTransfers={openCreditTransfers}
+              />
+            )}
           </>}
         </div>
       </TrailHero>
