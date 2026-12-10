@@ -60,6 +60,7 @@ export default function PastCoursesCard({ onOpen, revision = 0, disabled = false
         {canOpenHistory && <button type="button" onClick={onOpen} disabled={disabled} className="mt-3 rounded-xl border px-4 min-h-11 text-sm font-semibold disabled:opacity-50" style={{ color: "var(--accent-text)", borderColor: "var(--border)" }}>
           {summary?.count ? lang === "th" ? "เพิ่มหรือแก้ไขวิชาที่ผ่านแล้ว" : "Add or edit past courses" : lang === "th" ? "เพิ่มวิชาที่ผ่านแล้ว" : "Add past courses"}
         </button>}
+        {canOpenHistory && <p className="text-xs mt-2" style={{ color: "var(--text-tertiary)" }}>{t("passed.gradeHint")}</p>}
       </div>
     </div>
   </Card></div>;
