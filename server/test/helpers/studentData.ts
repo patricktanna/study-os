@@ -125,7 +125,9 @@ export function studentData(db: DB, uploads: string) {
     db.prepare("INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth) VALUES (?, ?, 'p', 'a')").run(u, `https://fcm.googleapis.com/fcm/send/${tag}`);
     // Kept by a Reset (KEPT_ON_RESET); deleted (subscriptions) or unlinked (ai_usage) by Delete.
     db.prepare("INSERT INTO subscriptions (user_id, plan, status, price, expires_at) VALUES (?, 'premium', 'active', 99, '2099-01-01')").run(u);
-    db.prepare("INSERT INTO android_beta_signups (user_id, play_email, status, created_at) VALUES (?, ?, 'pending', datetime('now'))").run(u, `${tag}-beta@gmail.com`);
+    if (tables().includes("android_beta_signups")) {
+      db.prepare("INSERT INTO android_beta_signups (user_id, play_email, status, created_at) VALUES (?, ?, 'pending', datetime('now'))").run(u, `${tag}-beta@gmail.com`);
+    }
     db.prepare("INSERT INTO ai_usage (created_at, model, purpose, user_id) VALUES (datetime('now'), 'm', 'summary', ?)").run(u);
     db.prepare("INSERT INTO ai_reports (user_id, kind, reason, excerpt, created_at) VALUES (?, 'note_summary', 'wrong', ?, datetime('now'))").run(u, `ai text of ${tag}`);
     for (const f of [`${tag}-photo.jpg`, `${tag}-doc.pdf`, `${tag}-page.jpg`, "both.jpg"]) writeFileSync(join(uploads, f), "x");
