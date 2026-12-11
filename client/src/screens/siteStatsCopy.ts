@@ -41,6 +41,7 @@ export type StatsCopy = {
   tabUserStats: string;
   tabSupport: string;
   tabSitePerf: string;
+  tabSystem: string;
   // Customer Support tab
   supportTitle: string;
   supportDesc: string;
@@ -397,6 +398,7 @@ const EN: StatsCopy = {
   tabUserStats: 'User stats',
   tabSupport: 'Customer support',
   tabSitePerf: 'Site performance',
+  tabSystem: 'System',
   supportTitle: 'LINE customer support',
   supportDesc: 'Aggregate Nong Termie & LINE OA support volume, response speed, escalations, deployments, and improvement signals (zero PII).',
   supportScopeRange: 'In range',
@@ -791,6 +793,7 @@ const TH: StatsCopy = {
   tabUserStats: 'สถิติผู้ใช้',
   tabSupport: 'บริการลูกค้า',
   tabSitePerf: 'ประสิทธิภาพระบบ',
+  tabSystem: 'ระบบ (System)',
   supportTitle: 'บริการลูกค้าน้องเทอมมี่ (LINE OA)',
   supportDesc: 'ภาพรวมจำนวนผู้ติดต่อ ความเร็วในการตอบกลับและการแก้ปัญหา เคสที่ต้องส่งต่อ งานที่ต้อง Deploy และสัญญาณพัฒนาบริการ (ไม่เก็บข้อมูลส่วนบุคคล)',
   supportScopeRange: 'ช่วงที่เลือก',

@@ -1,4 +1,5 @@
 import StatsDateRange from "../components/StatsDateRange.tsx";
+import SystemArchitectureTab from "../components/SystemArchitectureTab.tsx";
 import { useEffect, useState } from 'react';
 import { withBase } from '../base.ts';
 import { ThemeProvider, ThemeToggle } from '../components/ui.tsx';
@@ -146,7 +147,7 @@ type Report = {
   accountsLastSignedIn: number; generatedAt: string; pricing: { url: string; checked: string };
 };
 
-type StatsTab = 'user' | 'support' | 'performance';
+type StatsTab = 'user' | 'support' | 'performance' | 'system';
 type MajorView = 'top' | 'faculty' | 'campus';
 type SysChartKey = 'nodeCpuPct' | 'eventLoopP95Ms' | 'hostCpuPct' | 'hostMemUsedPct' | 'reqPerMin' | 'p95Ms';
 
@@ -1207,6 +1208,7 @@ function Dashboard() {
       </div>
     </header>
 
+    {tab !== 'system' && (
     <section className="stats-panel stats-filters" aria-label={copy.filtersAria}>
       <div className="stats-filter-row">
         <StatsDateRange
@@ -1245,6 +1247,7 @@ function Dashboard() {
         </div>
       </div>
     </section>
+    )}
 
     <nav className="stats-tabs" role="tablist" aria-label={copy.tabsAria}>
       <button type="button" role="tab" aria-selected={tab === 'user'} onClick={() => setTab('user')}>
@@ -1263,6 +1266,9 @@ function Dashboard() {
       </button>
       <button type="button" role="tab" aria-selected={tab === 'performance'} onClick={() => setTab('performance')}>
         {copy.tabSitePerf}
+      </button>
+      <button type="button" role="tab" aria-selected={tab === 'system'} onClick={() => setTab('system')}>
+        {copy.tabSystem}
       </button>
     </nav>
 
@@ -1965,6 +1971,8 @@ function Dashboard() {
         <li>{copy.note7(number(data.accountsLastSignedIn))}</li>
       </ul><p>{copy.updatedAt(bkkFull(data.generatedAt, lang))}</p></section>
     </>}
+
+    {data && tab === 'system' && <SystemArchitectureTab lang={lang} />}
   </main>;
 }
 

@@ -1,0 +1,586 @@
+/* Interactive System Architecture & Technical Learning Tab inside /stats */
+
+.sys-arch {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sys-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sys-hero h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.sys-hero p {
+  margin: 0;
+  max-width: 780px;
+}
+
+.sys-subnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  background: var(--bg-surface);
+}
+
+.sys-diagram-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sys-diagram-tabs button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border-light);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  transition: background .15s, color .15s, border-color .15s;
+}
+
+.sys-diagram-tabs button[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.sys-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sys-filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-right: 2px;
+}
+
+.sys-filter-pills button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-light);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+}
+
+.sys-filter-pills button[aria-pressed="true"] {
+  background: rgba(79, 70, 229, 0.14);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.sys-primer {
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.07), rgba(13, 148, 136, 0.06));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sys-primer strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.sys-primer p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.sys-primer-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+
+/* Main Workspace: Diagram Canvas + Sticky Annotated Inspector */
+.sys-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+}
+
+.sys-canvas-panel {
+  padding: 18px;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+/* Sticky Inspector */
+.sys-inspector {
+  position: sticky;
+  top: 18px;
+  padding: 18px;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sys-inspector-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sys-inspector-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.sys-inspector h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.sys-inspector-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.sys-inspector-block {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-light);
+}
+
+.sys-inspector-block h4 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.sys-inspector-block p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.sys-inspector-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.sys-inspector-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Tiered Architecture Diagram */
+.sys-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sys-tier {
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--tier-color, var(--accent));
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--bg-base);
+}
+
+.sys-tier-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.sys-tier-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sys-tier-num {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--tier-color, var(--accent));
+}
+
+.sys-tier-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sys-tier-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.sys-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 8px;
+}
+
+.sys-node-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 4px;
+  padding: 10px 11px !important;
+  min-height: 0 !important;
+  border-radius: 10px !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-light) !important;
+  transition: border-color .15s, transform .12s, box-shadow .15s, opacity .15s;
+}
+
+.sys-node-btn:hover {
+  border-color: var(--tier-color, var(--accent)) !important;
+  transform: translateY(-1px);
+}
+
+.sys-node-btn[data-selected="true"] {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+}
+
+.sys-node-btn[data-dimmed="true"] {
+  opacity: 0.34;
+}
+
+.sys-node-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sys-node-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.sys-node-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+.sys-node-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.sys-node-short {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.38;
+  font-weight: 400;
+}
+
+.sys-tier-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: -4px 0;
+}
+
+.sys-tier-connector span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-light);
+}
+
+/* Network Topology SVG */
+.sys-net-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.sys-net-svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+}
+
+.sys-svg-node {
+  cursor: pointer;
+  transition: opacity .15s;
+}
+
+.sys-svg-node:hover rect.sys-svg-box {
+  stroke-width: 2.2;
+}
+
+.sys-svg-node[data-dimmed="true"] {
+  opacity: 0.28;
+}
+
+/* Swimlane Diagram */
+.sys-scenario-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sys-scenario-bar button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 9px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+}
+
+.sys-scenario-bar button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.sys-swim-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.sys-swim-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 760px;
+}
+
+.sys-lane {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  border: 1px solid var(--border-light);
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+.sys-lane-label {
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-light);
+  border-left: 4px solid var(--lane-color, var(--accent));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.sys-lane-label strong {
+  font-size: 12.5px;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.sys-lane-label span {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.sys-lane-cells {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  align-items: stretch;
+}
+
+.sys-lane-empty {
+  border-radius: 8px;
+  background: transparent;
+}
+
+.sys-step-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 8px 9px !important;
+  min-height: 0 !important;
+  border-radius: 8px !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-light) !important;
+  border-top: 3px solid var(--lane-color, var(--accent)) !important;
+  transition: transform .12s, box-shadow .15s, border-color .15s;
+}
+
+.sys-step-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--lane-color, var(--accent)) !important;
+}
+
+.sys-step-btn[data-selected="true"] {
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
+  border-color: var(--accent) !important;
+}
+
+.sys-step-num {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--lane-color, var(--accent));
+}
+
+.sys-step-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.sys-step-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  font-weight: 400;
+}
+
+/* Security & Keys Reference Matrix + Director Q&A */
+.sys-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sys-qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sys-qa-item {
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--bg-base);
+  padding: 0 14px;
+}
+
+.sys-qa-item summary {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  padding: 12px 0;
+}
+
+.sys-qa-item p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.sys-key-table td,
+.sys-key-table th {
+  text-align: left !important;
+  white-space: normal !important;
+  vertical-align: top;
+  font-size: 12.5px;
+  padding: 9px 10px;
+}
+
+@media (max-width: 1100px) {
+  .sys-workspace {
+    grid-template-columns: 1fr;
+  }
+  .sys-inspector {
+    position: static;
+  }
+  .sys-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sys-tier-grid {
+    grid-template-columns: 1fr;
+  }
+  .sys-canvas-panel,
+  .sys-inspector {
+    padding: 14px;
+  }
+}
