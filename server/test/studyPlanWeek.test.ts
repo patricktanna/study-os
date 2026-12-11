@@ -363,4 +363,48 @@ describe("review fixes (Phase 73)", () => {
     expect(putWkndOnly.status).toBe(200);
     expect(putWkndOnly.body.weekday_hours).toBe(0);
   });
+
+  it("counts unique squeezed calendar days rather than overlapping slots when many exams cluster together", async () => {
+    const u = findOrCreateUser(db, { email: "regional-squeeze@example.com" });
+    db.prepare("UPDATE user_profiles SET program_id = 'reg-law', university_id = 'ru', entry_year = '69', onboarded = 1 WHERE user_id = ?").run(u);
+    const regionalCodes = [
+      "ACC1101", "ACC1102", "ACC1103", "ACC1104", "BIO2202",
+      "CDM1101", "CDM2102", "CDM2103", "CDM2104", "LAW1101", "MKT2101",
+    ];
+    for (const c of regionalCodes) {
+      db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, ?, ?)").run(u, TERM, c);
+    }
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 2, weekend_hours: 2 });
+
+    const gen = (await call(u, "POST", "/studyplan/generate")).body;
+    expect(gen.feasibility).toBe("tight");
+    const squeezeWarning = (gen.warnings as string[]).find((w) => w.includes("เพราะสอบหลายวิชาใกล้กัน"));
+    expect(squeezeWarning).toBeDefined();
+    // 2/69 regional exams span 2027-03-27..2027-04-04 -> at most 15 unique pre-exam review days.
+    const dayMatch = squeezeWarning!.match(/วันทบทวน (\d+) วันมีเวลาไม่พอครบทุกวิชา/);
+    expect(dayMatch).not.toBeNull();
+    const squeezedDayCount = Number(dayMatch![1]);
+    expect(squeezedDayCount).toBeGreaterThan(0);
+    expect(squeezedDayCount).toBeLessThanOrEqual(15);
+
+    const slotMatch = squeezeWarning!.match(/\(ข้าม (\d+) ช่วงทบทวนรายวิชา\)/);
+    expect(slotMatch).not.toBeNull();
+    expect(Number(slotMatch![1])).toBeGreaterThan(squeezedDayCount);
+    expect(squeezeWarning).toContain("เพิ่มชั่วโมงอ่าน");
+    expect(squeezeWarning).toContain("สอบซ่อม");
+  });
+
+  it("omits redundant slot-count suffix when only one course is squeezed per squeezed day", async () => {
+    const u = student("two-same-day@example.com", "bus-mkt", ["RAM1111", "RAM1131"]);
+    const sameDay = addDaysISO(bangkokToday(), 25);
+    db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, ?, 'RAM1111', 'central', ?, 2), (?, ?, 'RAM1131', 'central', ?, 2)").run(u, TERM, sameDay, u, TERM, sameDay);
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 1.5, weekend_hours: 1.5 });
+
+    const gen = (await call(u, "POST", "/studyplan/generate")).body;
+    expect(gen.feasibility).toBe("tight");
+    const squeezeWarning = (gen.warnings as string[]).find((w) => w.includes("เพราะสอบหลายวิชาใกล้กัน"));
+    expect(squeezeWarning).toBeDefined();
+    expect(squeezeWarning).toContain("วันทบทวน 7 วันมีเวลาไม่พอครบทุกวิชา");
+    expect(squeezeWarning).not.toContain("ช่วงทบทวนรายวิชา");
+  });
 });

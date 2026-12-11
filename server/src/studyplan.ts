@@ -362,7 +362,8 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
   // Kept tasks on later days (done ahead of time) already used part of that day.
   for (const t of carried) if (t.date in dayMinutes) dayMinutes[t.date] = Math.max(0, dayMinutes[t.date] - t.minutes);
   const capacityBefore = { ...dayMinutes };
-  let squeezed = 0; // review days that had time of their own but none left after other exams
+  const squeezedDays = new Set<string>();
+  let squeezedSlots = 0; // (course, reviewDate) slots that had time of their own but none left after other exams
 
   // The week before each exam first, earliest exam first: it is fixed to its days, while reading
   // can move earlier. Days -7 to -3: flashcards and a review quiz; -2 and -1: a mock exam.
@@ -371,7 +372,13 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
       const reviewDate = addDaysISO(course.exam_date, -i);
       if (reviewDate <= today || !(reviewDate in dayMinutes)) continue;
       let rem = dayMinutes[reviewDate];
-      if (rem < 15) { if (capacityBefore[reviewDate] >= 15) squeezed++; continue; }
+      if (rem < 15) {
+        if (capacityBefore[reviewDate] >= 15) {
+          squeezedDays.add(reviewDate);
+          squeezedSlots++;
+        }
+        continue;
+      }
       const add = (task_type: TaskInsert["task_type"], minutes: number, description: string) => {
         tasks.push({ course_code: course.course_code, date: reviewDate, task_type, chapter_id: null, description, page_start: null, page_end: null, minutes, sort_order: sortCounter++ });
         rem -= minutes;
@@ -449,7 +456,12 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
     dayMinutes[date] = remaining;
   }
   for (const ck of courseKeys) if (courseQueues[ck].length > 0) unplaced.push(...courseQueues[ck]);
-  if (squeezed > 0) warnings.push(`วันทบทวน ${squeezed} วันไม่มีเวลาเหลือ เพราะสอบหลายวิชาใกล้กัน`);
+  if (squeezedDays.size > 0) {
+    const slotNote = squeezedSlots > squeezedDays.size ? ` (ข้าม ${squeezedSlots} ช่วงทบทวนรายวิชา)` : "";
+    warnings.push(
+      `วันทบทวน ${squeezedDays.size} วันมีเวลาไม่พอครบทุกวิชา${slotNote} เพราะสอบหลายวิชาใกล้กัน (ลองเพิ่มชั่วโมงอ่าน หรือแยกบางวิชาไว้สอบซ่อม)`,
+    );
+  }
 
   // Determine feasibility
   let feasibility: "ok" | "tight" | "impossible" = "ok";
@@ -469,7 +481,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
     }
   }
   // Exam weeks that ran out of time are worth saying even when all the reading fits.
-  if (squeezed > 0 && feasibility === "ok") feasibility = "tight";
+  if (squeezedDays.size > 0 && feasibility === "ok") feasibility = "tight";
 
   return { tasks, feasibility, warnings };
 }
