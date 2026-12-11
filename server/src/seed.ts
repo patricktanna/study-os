@@ -78,6 +78,7 @@ const COURSES: CourseSeed[] = [
   { code: "RAM1202", name_th: "ศิลป์สร้างสรรค์", name_en: "Creativity Arts", category: "GE", choose_group: "GE_THINK" },
   { code: "RAM1203", name_th: "ศาสตร์การคิดเปลี่ยนโลก", name_en: "Thinking Science that Changes the World", category: "GE", choose_group: "GE_THINK" },
   { code: "RAM1204", name_th: "คณิตศาสตร์และสถิติเพื่อการดำเนินชีวิตในโลกสมัยใหม่", name_en: "Mathematics and Statistics for Daily Life in the Modern World", category: "GE", choose_group: "GE_THINK", term: "1/70", difficulty: 2 },
+  { code: "RAM1205", name_th: "การคิดเชิงตรรกะ", name_en: "Logical Thinking", category: "GE", choose_group: "GE_THINK" },
 
   { code: "RAM1211", name_th: "ศาสตร์แห่งการเป็นผู้ประกอบการ", name_en: "Principles of Entrepreneurship", category: "GE", choose_group: "GE_ENTRE" },
   { code: "RAM1212", name_th: "ผู้ประกอบการรุ่นใหม่", name_en: "Smart Entrepreneurs", category: "GE", choose_group: "GE_ENTRE", term: "2/69", difficulty: 1 },
