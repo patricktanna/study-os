@@ -11,6 +11,7 @@ import { syncPush } from "./push.ts";
 import { addSharedToDraft, offerUpload, requestNoteForm, sortShared, takeShared, takeSharedFiles } from "./shareIntake.ts";
 import { SubscriptionProvider } from "./components/SubscriptionGate.tsx";
 import { AiConsentProvider } from "./components/AiConsent.tsx";
+import { AndroidBetaPrompt } from "./components/AndroidBetaPrompt.tsx";
 import Icon from "./components/Icon.tsx";
 import Logo from "./components/Logo.tsx";
 import Login from "./screens/Login.tsx";
@@ -816,6 +817,7 @@ function AuthGate() {
         </AiConsentProvider>
       </SubscriptionProvider>
       {noticeDue(user) && <PrivacyNotice layer user={user} seen={user.notice_seen} onDone={refreshUser} />}
+      {!noticeDue(user) && <AndroidBetaPrompt userEmail={user.email} />}
     </AccountContext.Provider>
   );
 }

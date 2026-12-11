@@ -29,6 +29,7 @@ export const KEPT_ON_RESET: Record<string, string> = {
   privacy_notice_acks: "her acknowledgement of the privacy notice (version, language, time): the record of what she was told, kept while the account exists (privacyNotice.ts)",
   ai_consent_events: "every yes and no she gave to the AI notice: the record of the consent behind content already sent to AI, kept while the account exists (aiConsent.ts)",
   notice_follow_ups: "whether the account was emailed about the privacy notice and the date that email gave: about the account, not something she made, and a reset must not restart the 90 days (noticeFollowUp.ts)",
+  android_beta_signups: "her Android closed-beta volunteer sign-up: tied to her Google Play access, not study data, and deleted on Delete account via ON DELETE CASCADE (androidBeta.ts)",
 };
 
 /**
