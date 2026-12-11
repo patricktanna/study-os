@@ -27,10 +27,25 @@ from urllib.parse import quote as encode_component
 from urllib.request import Request, urlopen
 
 MODEL = "deepseek-v4-pro"
+LOCAL_QWEN_MODEL = os.environ.get("LOCAL_QWEN_MODEL", "qwen4-worker")
+ACCEPTED_MODELS = (MODEL, LOCAL_QWEN_MODEL)
 VERSION = "lecture-quiz-v2"  # v2: every point the lecturer flags gets a question
 ACCEPTED_VERSIONS = ("lecture-quiz-v1", VERSION)  # published v1 banks stay valid
 SIZE = 25
 PROMPT = Path(__file__).with_name("lecture-quiz-prompt.txt")
+USE_LOCAL_QWEN = bool(os.environ.get("LOCAL_QWEN_URL", "").strip())
+
+
+def active_model():
+    return LOCAL_QWEN_MODEL if USE_LOCAL_QWEN else MODEL
+
+
+def local_qwen_key():
+    env_key = os.environ.get("LOCAL_QWEN_API_KEY", "").strip()
+    if env_key:
+        return env_key
+    key_file = Path(os.environ.get("LOCAL_QWEN_KEY_FILE", str(Path.home() / "Weights/qwen4-worker/api-key")))
+    return key_file.read_text(encoding="utf-8").strip()
 
 
 class UnconfirmedModelError(Exception):
@@ -462,26 +477,52 @@ def make_question(candidate, source, slot):
 
 
 def call_model(user, count, system=None, extra=None):
-    params = {
-        "model": MODEL,
-        "messages": [
-            {"role": "system", "content": system or PROMPT.read_text()},
-            {"role": "user", "content": user},
-        ],
-        "temperature": 0.65,
-        "max_tokens": 21800 if count > 10 else 11000,
-        "response_format": {"type": "json_object"},
-        "thinking": {"type": "disabled"},
-        "stream": True,
-    }
-    req = Request(
-        "https://api.deepseek.com/chat/completions",
-        data=compact(params).encode(),
-        headers={
-            "Authorization": "Bearer " + os.environ["DEEPSEEK_API_KEY"],
-            "Content-Type": "application/json",
-        },
-    )
+    target_model = active_model()
+    if USE_LOCAL_QWEN:
+        base_url = (os.environ.get("LOCAL_QWEN_URL") or "http://127.0.0.1:9095").rstrip("/")
+        effort = os.environ.get("LOCAL_QWEN_EFFORT", "high").strip()
+        params = {
+            "model": target_model,
+            "messages": [
+                {"role": "system", "content": system or PROMPT.read_text()},
+                {"role": "user", "content": user},
+            ],
+            "temperature": 0.4,
+            "max_tokens": 21800 if count > 10 else 11000,
+            "response_format": {"type": "json_object"},
+            "reasoning_effort": effort,
+            "chat_template_kwargs": {"reasoning_effort": effort},
+            "stream": True,
+        }
+        req = Request(
+            f"{base_url}/v1/chat/completions",
+            data=compact(params).encode(),
+            headers={
+                "Authorization": "Bearer " + local_qwen_key(),
+                "Content-Type": "application/json",
+            },
+        )
+    else:
+        params = {
+            "model": MODEL,
+            "messages": [
+                {"role": "system", "content": system or PROMPT.read_text()},
+                {"role": "user", "content": user},
+            ],
+            "temperature": 0.65,
+            "max_tokens": 21800 if count > 10 else 11000,
+            "response_format": {"type": "json_object"},
+            "thinking": {"type": "disabled"},
+            "stream": True,
+        }
+        req = Request(
+            "https://api.deepseek.com/chat/completions",
+            data=compact(params).encode(),
+            headers={
+                "Authorization": "Bearer " + os.environ["DEEPSEEK_API_KEY"],
+                "Content-Type": "application/json",
+            },
+        )
     parts, finish, model, response_id, usage = [], None, None, None, None
     with urlopen(req, timeout=540) as response:
         for line in response:
@@ -490,7 +531,7 @@ def call_model(user, count, system=None, extra=None):
                 continue
             packet = json.loads(line[5:])
             if packet.get("model"):
-                if packet["model"] != MODEL:
+                if packet["model"] != target_model:
                     raise UnconfirmedModelError(
                         f"unexpected provider model: {packet['model']}"
                     )
@@ -503,11 +544,12 @@ def call_model(user, count, system=None, extra=None):
                 if content := choice.get("delta", {}).get("content"):
                     parts.append(content)
                 finish = choice.get("finish_reason") or finish
-    if model != MODEL or not response_id:
+    if model != target_model or not response_id:
         raise UnconfirmedModelError("missing provider model confirmation")
     if finish != "stop":
         raise ValueError(f"incomplete model response ({finish})")
-    parsed = json.loads("".join(parts))
+    raw_text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", "".join(parts))
+    parsed = json.loads(raw_text)
     if not isinstance(parsed.get("questions"), list):
         raise ValueError("model response has no questions")
     if extra is not None:
@@ -534,10 +576,10 @@ def validate(bank, source):
     if bank["prompt_version"] == VERSION and not isinstance(bank.get("focus_points"), list):
         raise ValueError("bank has no checklist of flagged points")
     if (
-        bank.get("model") != MODEL
+        bank.get("model") not in ACCEPTED_MODELS
         or not bank.get("calls")
         or any(
-            call.get("model") != MODEL or not call.get("response_id")
+            call.get("model") not in ACCEPTED_MODELS or not call.get("response_id")
             for call in bank["calls"]
         )
     ):
@@ -683,13 +725,13 @@ def generate(source, out, repairs, focus_repairs=None):
     path = out / (label + ".json")
     bank = {k: v for k, v in source.items() if k not in ("cues", "summary_md")}
     points = focus_points(source)
-    bank.update(model=MODEL, prompt_version=VERSION, calls=[], focus_points=points, focus_skipped=[])
+    bank.update(model=active_model(), prompt_version=VERSION, calls=[], focus_points=points, focus_skipped=[])
     current = {}
     if path.exists():
         prior = json.loads(path.read_text())
         if (
             prior["source_hash"] == source["source_hash"]
-            and prior.get("model") == MODEL
+            and prior.get("model") in ACCEPTED_MODELS
             and prior.get("prompt_version") == VERSION
             and prior.get("focus_points") == points
         ):
@@ -1069,7 +1111,12 @@ def main():
     )
     p.add_argument("--revise-from", type=Path, metavar="ORIGINAL_BANKS",
                    help="Update reviewed items at their existing lecture/slot and preserve attempts; compare the original banks before writing")
+    p.add_argument("--local-qwen", action="store_true",
+                   help="Use locally hosted Qwen 4 35B-A3B (http://127.0.0.1:9095, model='qwen4-worker') instead of DeepSeek ($0 API cost)")
     args = p.parse_args()
+    global USE_LOCAL_QWEN
+    if args.local_qwen:
+        USE_LOCAL_QWEN = True
     if args.action != "cues" and not args.output:
         p.error("--output is required")
     if args.revise_from and args.action != "import":
@@ -1105,8 +1152,8 @@ def main():
             if not set(repairs).issubset({name(s) for s in sources}):
                 p.error("unknown repair source")
             sources = [s for s in sources if name(s) in repairs]
-        if not os.environ.get("DEEPSEEK_API_KEY"):
-            p.error("set DEEPSEEK_API_KEY for generation")
+        if not USE_LOCAL_QWEN and not os.environ.get("DEEPSEEK_API_KEY"):
+            p.error("set DEEPSEEK_API_KEY (or pass --local-qwen) for generation")
         failures = []
         with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 24))) as pool:
             jobs = {
