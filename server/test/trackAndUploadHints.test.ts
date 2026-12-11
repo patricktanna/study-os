@@ -53,6 +53,7 @@ describe("track selection and document upload discoverability", () => {
     ));
     expect(htmlTh).toContain("รูปแบบไฟล์และคำแนะนำการอัปโหลด");
     expect(htmlTh).toContain("เลือกวิชาด้านบนก่อนจึงจะอัปโหลดได้");
+    expect(htmlTh).toContain("multiple");
     expect(htmlTh).toContain("disabled");
 
     vi.stubGlobal("localStorage", { getItem: () => "en" });
@@ -78,6 +79,10 @@ describe("track selection and document upload discoverability", () => {
       "lib.uploadNetworkFailed",
       "lib.uploadIncomplete",
       "lib.fileUnreadable",
+      "lib.filesSelected",
+      "lib.removeFile",
+      "lib.uploadingProgress",
+      "lib.uploadPartialFailed",
     ]) {
       const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
       expect(matches).toHaveLength(2);
@@ -126,5 +131,87 @@ describe("track selection and document upload discoverability", () => {
     const css = readFileSync(new URL("../../client/src/index.css", import.meta.url), "utf8");
     expect(css).toContain("color-scheme: light;");
     expect(css).toContain("color-scheme: dark;");
+  });
+
+  it("validates and sequentially uploads multi-file batches, preserving remaining files on partial failure", async () => {
+    const { partitionUploadFiles, uploadMaterialBatch } = await import(new URL("../../client/src/screens/Library.tsx", import.meta.url).href) as {
+      partitionUploadFiles: (files: File[]) => { valid: File[]; invalid: File[] };
+      uploadMaterialBatch: (opts: {
+        files: File[];
+        courseCode: string;
+        kind: string;
+        uploadOne: (fd: FormData) => Promise<unknown>;
+        onProgress?: (done: number, total: number) => void;
+      }) => Promise<{ ok: boolean; kind?: string; uploadedCount?: number; remaining?: File[]; failedFile?: File }>;
+    };
+
+    const f1 = new File(["a"], "sheet1.pdf", { type: "application/pdf" });
+    const f2 = new File(["b"], "sheet2.jpg", { type: "image/jpeg" });
+    const f3 = new File(["c"], "sheet3.png", { type: "image/png" });
+    const bad = new File(["x"], "archive.zip", { type: "application/zip" });
+
+    expect(partitionUploadFiles([f1, bad, f2])).toEqual({ valid: [f1, f2], invalid: [bad] });
+
+    const progress: Array<[number, number]> = [];
+    const seenNames: string[] = [];
+    const okRes = await uploadMaterialBatch({
+      files: [f1, f2],
+      courseCode: "POL1101",
+      kind: "notes",
+      uploadOne: async (fd) => {
+        seenNames.push((fd.get("file") as File).name);
+        expect(fd.get("course_code")).toBe("POL1101");
+        expect(fd.get("material_kind")).toBe("notes");
+      },
+      onProgress: (d, tot) => progress.push([d, tot]),
+    });
+    expect(okRes).toEqual({ ok: true });
+    expect(seenNames).toEqual(["sheet1.pdf", "sheet2.jpg"]);
+    expect(progress).toEqual([[1, 2], [2, 2]]);
+
+    // Partial failure on 2nd of 3 files: keeps [f2, f3] remaining and reports uploadedCount=1
+    let calls = 0;
+    const partial = await uploadMaterialBatch({
+      files: [f1, f2, f3],
+      courseCode: "POL1101",
+      kind: "notes",
+      uploadOne: async () => {
+        calls += 1;
+        if (calls === 2) throw new Error("boom");
+      },
+    });
+    expect(partial).toMatchObject({
+      ok: false,
+      kind: "request",
+      uploadedCount: 1,
+      failedFile: f2,
+      remaining: [f2, f3],
+    });
+
+    // Oversize file aborts before uploading
+    const huge = { name: "huge.pdf", size: 101 * 1024 * 1024 } as File;
+    let uploadedOversize = false;
+    const oversizeRes = await uploadMaterialBatch({
+      files: [f1, huge],
+      courseCode: "POL1101",
+      kind: "notes",
+      uploadOne: async () => { uploadedOversize = true; },
+    });
+    expect(oversizeRes).toMatchObject({ ok: false, kind: "too_large", failedFile: huge });
+    expect(uploadedOversize).toBe(false);
+
+    // Unreadable iCloud/Files placeholder aborts before uploading
+    const unreadable = {
+      name: "cloud.pdf",
+      size: 1000,
+      slice: () => ({ arrayBuffer: () => Promise.reject(new Error("NotReadableError")) }),
+    } as unknown as File;
+    const unreadableRes = await uploadMaterialBatch({
+      files: [f1, unreadable],
+      courseCode: "POL1101",
+      kind: "notes",
+      uploadOne: async () => {},
+    });
+    expect(unreadableRes).toMatchObject({ ok: false, kind: "unreadable", failedFile: unreadable });
   });
 });

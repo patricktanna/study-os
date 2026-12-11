@@ -571,25 +571,122 @@ function StatusBadge({ status, pagesDone, totalPages }: { status: string; pagesD
   );
 }
 
+const ACCEPT_UPLOAD = /\.(pdf|jpe?g|png|heic|heif|webp|txt)$/i;
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+
+export function partitionUploadFiles(incoming: File[]): { valid: File[]; invalid: File[] } {
+  return {
+    valid: incoming.filter((f) => ACCEPT_UPLOAD.test(f.name)),
+    invalid: incoming.filter((f) => !ACCEPT_UPLOAD.test(f.name)),
+  };
+}
+
+export type BatchUploadResult =
+  | { ok: true }
+  | {
+      ok: false;
+      kind: "too_large" | "unreadable" | "request";
+      uploadedCount: number;
+      remaining: File[];
+      failedFile: File;
+      cause?: unknown;
+    };
+
+export async function uploadMaterialBatch(opts: {
+  files: File[];
+  courseCode: string;
+  kind: string;
+  uploadOne: (fd: FormData) => Promise<unknown>;
+  onProgress?: (done: number, total: number) => void;
+}): Promise<BatchUploadResult> {
+  const { files, courseCode, kind, uploadOne, onProgress } = opts;
+  for (const file of files) {
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return { ok: false, kind: "too_large", uploadedCount: 0, remaining: files, failedFile: file };
+    }
+    // iCloud / Files placeholders on iPad/iPhone can reject once read starts; surface a clear hint early.
+    if (typeof file.slice === "function") {
+      try {
+        await file.slice(0, 1).arrayBuffer();
+      } catch {
+        return { ok: false, kind: "unreadable", uploadedCount: 0, remaining: files, failedFile: file };
+      }
+    }
+  }
+  let uploadedCount = 0;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      onProgress?.(i + 1, files.length);
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("course_code", courseCode);
+      fd.append("material_kind", kind);
+      await uploadOne(fd);
+      uploadedCount += 1;
+    }
+    return { ok: true };
+  } catch (cause) {
+    return {
+      ok: false,
+      kind: "request",
+      uploadedCount,
+      remaining: files.slice(uploadedCount),
+      failedFile: files[uploadedCount],
+      cause,
+    };
+  }
+}
+
 export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void }) {
   const { t } = useT();
   const [courseCode, setCourseCode] = useState("");
   const [kind, setKind] = useState("textbook");
   const [uploading, setUploading] = useState(false);
-  const [selectedFileName, setSelectedFileName] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [err, setErr] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+
+  function syncInputFiles(files: File[]) {
+    if (!fileRef.current) return;
+    if (files.length === 0) {
+      fileRef.current.value = "";
+      return;
+    }
+    if (typeof DataTransfer !== "undefined") {
+      const dt = new DataTransfer();
+      for (const f of files) dt.items.add(f);
+      fileRef.current.files = dt.files;
+    }
+  }
+
+  function applyFiles(incoming: File[]) {
+    const { valid, invalid } = partitionUploadFiles(incoming);
+    setSelectedFiles(valid);
+    syncInputFiles(valid);
+    if (invalid.length > 0) {
+      setErr(incoming.length > 1 ? `${invalid[0].name}: ${t("lib.uploadType")}` : t("lib.uploadType"));
+    } else {
+      setErr("");
+    }
+  }
+
+  function removeFile(index: number) {
+    const next = selectedFiles.filter((_, i) => i !== index);
+    setSelectedFiles(next);
+    syncInputFiles(next);
+    if (next.length === 0) setErr("");
+  }
 
   // A document shared from another app: put it in the file field, ready to upload.
   const [sharedName, setSharedName] = useState("");
   useEffect(() => {
     const file = takePendingUpload();
     if (!file || !fileRef.current) return;
-    const one = new DataTransfer();
-    one.items.add(file);
-    fileRef.current.files = one.files;
+    syncInputFiles([file]);
     setSharedName(file.name);
-    setSelectedFileName(file.name);
+    setSelectedFiles([file]);
   }, []);
 
   /** Why the server refused the file, in her language (its own text is Thai only). */
@@ -603,55 +700,59 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
     return e?.error ?? t("lib.uploadFailed");
   }
 
-  const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
-  const readyToUpload = Boolean(courseCode && selectedFileName);
+  const readyToUpload = Boolean(courseCode && selectedFiles.length > 0);
 
   async function handleUpload() {
-    const file = fileRef.current?.files?.[0];
+    const files = selectedFiles.length > 0 ? selectedFiles : Array.from(fileRef.current?.files ?? []);
     if (!courseCode) { setErr(t("lib.needCourseHint")); return; }
-    if (!file) { setErr(t("lib.needFileHint")); return; }
-    if (file.size > MAX_UPLOAD_BYTES) { setErr(t("lib.fileTooLarge")); return; }
-    // iCloud / Files placeholders on iPad/iPhone can reject once read starts; surface a clear hint early.
-    if (typeof file.slice === "function") {
-      try {
-        await file.slice(0, 1).arrayBuffer();
-      } catch {
-        setErr(t("lib.fileUnreadable"));
-        return;
-      }
-    }
+    if (files.length === 0) { setErr(t("lib.needFileHint")); return; }
     setUploading(true);
     setErr("");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("course_code", courseCode);
-      fd.append("material_kind", kind);
-      await postForm<{ id: number }>("/api/materials/upload", fd);
-      onDone();
-    } catch (e) {
-      setErr(uploadError(e as ApiError & { pages?: number; max?: number }));
+      const result = await uploadMaterialBatch({
+        files,
+        courseCode,
+        kind,
+        uploadOne: (fd) => postForm<{ id: number }>("/api/materials/upload", fd),
+        onProgress: (done, total) => setUploadProgress({ done, total }),
+      });
+      if (result.ok) {
+        onDone();
+        return;
+      }
+      if (result.kind === "too_large") {
+        setErr(files.length > 1 ? `${result.failedFile.name}: ${t("lib.fileTooLarge")}` : t("lib.fileTooLarge"));
+        return;
+      }
+      if (result.kind === "unreadable") {
+        if (files.length === 1) setErr(t("lib.fileUnreadable"));
+        else setErr(`${result.failedFile.name}: ${t("lib.fileUnreadable")}`);
+        return;
+      }
+      const msg = uploadError(result.cause as ApiError & { pages?: number; max?: number });
+      setSelectedFiles(result.remaining);
+      syncInputFiles(result.remaining);
+      if (result.uploadedCount > 0) {
+        setErr(t("lib.uploadPartialFailed", { done: result.uploadedCount, name: result.failedFile.name, error: msg }));
+      } else {
+        setErr(files.length > 1 ? `${result.failedFile.name}: ${msg}` : msg);
+      }
     } finally {
       setUploading(false);
+      setUploadProgress(null);
     }
   }
 
   const selectStyle = { backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" };
 
-  // On a computer: drop a file onto the form instead of using the file picker.
+  // On a computer: drop files onto the form instead of using the file picker.
   const [dragging, setDragging] = useState(false);
-  const ACCEPT = /\.(pdf|jpe?g|png|heic|heif|webp|txt)$/i;
   function onDrop(e: React.DragEvent) {
     e.preventDefault();
     setDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (!file || !fileRef.current) return;
-    if (!ACCEPT.test(file.name)) { setErr(t("lib.uploadType")); return; }
-    const one = new DataTransfer();
-    one.items.add(file);
-    fileRef.current.files = one.files; // the file field now shows this file
-    setSelectedFileName(file.name);
-    setErr("");
+    const files = Array.from(e.dataTransfer.files ?? []);
+    if (files.length === 0) return;
+    applyFiles(files);
   }
 
   return (
@@ -679,6 +780,7 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
         {err && <ErrorBox>{err}</ErrorBox>}
         <select aria-label={t("field.course")}
           value={courseCode}
+          disabled={uploading}
           onChange={(e) => { setCourseCode(e.target.value); setErr(""); }}
           className="w-full rounded-lg border p-2 text-sm min-h-11"
           style={selectStyle}
@@ -692,6 +794,7 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
         </select>
         <select aria-label={t("lib.pickKind")}
           value={kind}
+          disabled={uploading}
           onChange={(e) => setKind(e.target.value)}
           className="w-full rounded-lg border p-2 text-sm min-h-11"
           style={selectStyle}
@@ -705,25 +808,44 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
         <input
           ref={fileRef}
           type="file"
+          multiple
+          disabled={uploading}
           aria-label={t("lib.pickFile")}
           accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f && !ACCEPT.test(f.name)) {
-              setErr(t("lib.uploadType"));
-              setSelectedFileName("");
-              e.target.value = "";
-              return;
-            }
-            setSelectedFileName(f?.name ?? "");
-            setErr("");
-          }}
+          onChange={(e) => applyFiles(Array.from(e.target.files ?? []))}
           className="w-full text-sm min-h-11 file:mr-3 file:rounded-lg file:border file:border-[var(--border)] file:bg-[var(--bg-base)] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[var(--text-primary)] file:cursor-pointer"
           style={{ color: "var(--text-secondary)" }}
         />
+        {selectedFiles.length > 0 && (
+          <div className="rounded-lg border p-2.5 space-y-1.5 text-xs" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-light)" }}>
+            {selectedFiles.length > 1 && (
+              <p className="font-medium" style={{ color: "var(--text-secondary)" }}>
+                {t("lib.filesSelected", { n: selectedFiles.length })}
+              </p>
+            )}
+            <ul className="space-y-1 max-h-36 overflow-y-auto">
+              {selectedFiles.map((f, idx) => (
+                <li key={`${f.name}-${f.size}-${idx}`} className="flex items-center justify-between gap-2">
+                  <span className="truncate" style={{ color: "var(--text-primary)" }}>{f.name}</span>
+                  {!uploading && (
+                    <button
+                      type="button"
+                      aria-label={t("lib.removeFile", { name: f.name })}
+                      onClick={() => removeFile(idx)}
+                      className="shrink-0 px-1.5 py-0.5 rounded hover:opacity-80"
+                      style={{ color: "var(--text-tertiary)" }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {sharedName && <p role="status" className="text-sm" style={{ color: "var(--text-primary)" }}>{t("lib.sharedFile", { name: sharedName })}</p>}
         <p className="pointer-fine-only text-xs" style={{ color: "var(--text-tertiary)" }}>{t("lib.dropHint")}</p>
-        {(!courseCode || !selectedFileName) && (
+        {(!courseCode || selectedFiles.length === 0) && (
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
             {t(!courseCode ? "lib.needCourseHint" : "lib.needFileHint")}
           </p>
@@ -738,7 +860,11 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
               : { backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)", border: "1px solid var(--border)" }
           }
         >
-          {uploading ? t("lib.uploading") : t("lib.upload")}
+          {uploading
+            ? (selectedFiles.length > 1 && uploadProgress
+                ? t("lib.uploadingProgress", { done: uploadProgress.done, total: uploadProgress.total })
+                : t("lib.uploading"))
+            : t("lib.upload")}
         </button>
       </div>
     </Card>
