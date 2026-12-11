@@ -41,8 +41,9 @@ const CHAPTERS: ChapterMeta[] = [
   { id: "disaster-recovery", num: "08", titleEn: "Disaster Recovery, Backup Architecture & RPO/RTO Runbook", titleTh: "การกู้คืนระบบ แผนสำรองข้อมูล และ RPO/RTO", shortEn: "08 · Disaster Recovery", keywords: "disaster recovery dr bc rpo rto backup nas aes-256 dmg deletion journal zero resurrection runbook restore" },
   { id: "api", num: "09", titleEn: "HTTP API Specification (Wire Contracts)", titleTh: "ข้อกำหนด HTTP API (Wire Contracts)", shortEn: "09 · HTTP Wire Contracts", keywords: "api http rest json health auth me redeem push calendar ics lecture summary quiz line webhook delete" },
   { id: "pipelines", num: "10", titleEn: "Offline Compute Pipelines & Deterministic Quality Gates", titleTh: "ท่อประมวลผลออฟไลน์และเกณฑ์ตรวจสอบเชิงกำหนด", shortEn: "10 · Offline Pipelines", keywords: "pipelines workers whisper qwen 35b llama-server ground_audit skeptic qa quiz line support sidecar sse" },
-  { id: "flows", num: "11", titleEn: "Sequence Flows (Runtime & Asynchronous)", titleTh: "แผนภาพลำดับการทำงาน (Runtime และ Async)", shortEn: "11 · Sequence Flows", keywords: "sequence flow swimlane user login push line support factory pdpa restore" },
-  { id: "release", num: "12", titleEn: "Verification, Release Engineering, Telemetry & Standards", titleTh: "การทดสอบ Release Engineering การเฝ้าระวัง และมาตรฐาน", shortEn: "12 · Verification & RFCs", keywords: "testing verification vitest release engineering ci cd deploy atomic observability telemetry health watchdog rfc standards" },
+  { id: "hardening", num: "11", titleEn: "Architectural Hardening & Future-State Roadmap", titleTh: "แผนยกระดับความมั่นคงและสถาปัตยกรรมในอนาคต", shortEn: "11 · Future-State Hardening", keywords: "hardening roadmap future state litestream off-site failover gameday dr csp rate limit key rotation registrar" },
+  { id: "flows", num: "12", titleEn: "Sequence Flows (Runtime & Asynchronous)", titleTh: "แผนภาพลำดับการทำงาน (Runtime และ Async)", shortEn: "12 · Sequence Flows", keywords: "sequence flow swimlane user login push line support factory pdpa restore" },
+  { id: "release", num: "13", titleEn: "Verification, Release Engineering, Telemetry & Standards", titleTh: "การทดสอบ Release Engineering การเฝ้าระวัง และมาตรฐาน", shortEn: "13 · Verification & RFCs", keywords: "testing verification vitest release engineering ci cd deploy atomic observability telemetry health watchdog rfc standards" },
 ];
 
 const APP_SCREENS = [
@@ -1771,12 +1772,99 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
           )}
 
           {/* =================================================================== */}
-          {/* CH 11 — SEQUENCE FLOWS (RUNTIME & ASYNCHRONOUS)                     */}
+          {/* CH 11 — ARCHITECTURAL HARDENING & FUTURE-STATE ROADMAP              */}
+          {/* =================================================================== */}
+          {show("hardening") && (
+            <section id="hardening" className="docs-section">
+              <div className="docs-sec-head">
+                <span className="docs-sec-num">11</span>
+                <h2>{isTh ? "แผนยกระดับความมั่นคงและสถาปัตยกรรมในอนาคต" : "Architectural Hardening & Future-State Roadmap"}</h2>
+              </div>
+
+              <p>
+                {isTh
+                  ? "บทนี้ระบุจุดอ่อนเชิงโครงสร้างที่รับรู้อยู่ในสถาปัตยกรรมปัจจุบันอย่างตรงไปตรงมา พร้อมแนวทางยกระดับ (Hardening) ตามลำดับความสำคัญ (P0–P2) และเงื่อนไขเชิงปริมาณ (Promotion Trigger) ที่กำหนดว่าเมื่อใดควรลงทุนเพิ่ม เพื่อหลีกเลี่ยงการสร้างความซับซ้อนเกินจำเป็นในช่วงเริ่มต้น ขณะเดียวกันก็ยืนยันได้ว่ามีเส้นทางขยายตัวระดับองค์กรรองรับชัดเจน"
+                  : "No production architecture is static. This chapter documents known single-node trade-offs in Termtrail's current topology alongside a trigger-driven hardening roadmap prioritized by blast radius (P0–P2). Each initiative has a defined engineering trigger so operational complexity is introduced only when justified by risk or scale."}
+              </p>
+
+              <div className="docs-callout">
+                <strong>Engineering Director Review Principle: Honest Trade-Offs Over Premature Complexity</strong>
+                <p>
+                  Termtrail intentionally launches as a hardened single-origin monolith to maximize iteration velocity and
+                  eliminate distributed-systems failure modes. The highest-leverage next investments are <strong>geographic
+                  off-site backup durability</strong>, <strong>automated restore verification</strong>, and <strong>zero-logout
+                  key rotation</strong>—before any database sharding or microservice decomposition is warranted.
+                </p>
+              </div>
+
+              <h3>11.1 Prioritized Hardening &amp; Evolution Matrix</h3>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>Priority &amp; Initiative</th>
+                      <th>Current Architectural Gap</th>
+                      <th>Target Future-State Design</th>
+                      <th>Promotion Trigger</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>P0 · Geo-Redundant Encrypted WAL Streaming</strong></td>
+                      <td>Nightly encrypted DMG targets a local LAN NAS in the same physical facility (<code>RPO &le; 24h</code>; single-site physical hazard).</td>
+                      <td>Continuous client-side encrypted WAL replication (e.g., Litestream + <code>age</code>/AES-256) to a geographically separate Thailand-region object store with identical <code>D+6</code> lifecycle pruning and Deletion Journal replay — cutting RPO to <code>&lt; 60 seconds</code>.</td>
+                      <td>Immediate post-launch priority</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P0 · Automated DR GameDays &amp; Canary Restore Checks</strong></td>
+                      <td><code>PRAGMA quick_check</code> runs nightly, but full cold restore and Deletion Journal replay remain an operator-executed runbook.</td>
+                      <td>Automated weekly ephemeral restore job decrypting the latest backup into an isolated sandbox, verifying <code>PRAGMA integrity_check</code>, replaying the Deletion Journal, asserting <code>0</code> resurrected synthetic canary UUIDs, and emitting a signed pass/fail heartbeat.</td>
+                      <td>Immediate post-launch priority</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P1 · Active-Passive Warm Standby &amp; Dual-ISP Uplink</strong></td>
+                      <td>Single Production Origin Node behind one primary fiber uplink; host hardware or ISP failure requires cold standby cutover (<code>RTO &lt; 30m</code>).</td>
+                      <td>Warm standby Apple Silicon node paired with redundant fiber + 5G/LTE uplink and dual <code>cloudflared</code> connectors tracking the WAL stream, lowering host/ISP failover RTO to <code>&lt; 2 minutes</code> (<code>99.95%</code> availability target).</td>
+                      <td>Sustained peak exam-week concurrency or institutional SLA adoption</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P1 · Dual-Key Rotation &amp; Hardware-Backed Secrets Custody</strong></td>
+                      <td>Secrets stored in host-local <code>chmod 600</code> env file; rotating <code>SESSION_SECRET</code> invalidates all active sessions simultaneously.</td>
+                      <td>Dual-key verification ring (<code>SIGNING_KEY_CURRENT</code> + <code>PREVIOUS</code>) enabling zero-logout 90-day session key rotation, plus macOS Secure Enclave / Keychain custody for off-NAS backup passphrases and OAuth/LINE credentials.</td>
+                      <td>First 90-day security hygiene cycle</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P2 · Strict Nonce CSP, Origin Rate Limiting &amp; Tamper-Evident Audit Log</strong></td>
+                      <td>Abuse protection relies primarily on Cloudflare WAF; lacks strict nonce-based CSP headers and origin-layer per-route token buckets.</td>
+                      <td>Enforce strict <code>Content-Security-Policy</code> (<code>default-src 'self'</code>), origin-side sliding-window rate limiters on <code>/api/auth/*</code> and <code>/api/line/webhook</code>, and hash-chained append-only admin audit logs.</td>
+                      <td>Pre-institutional security audit</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P2 · Authoritative Registrar Feed &amp; Automated Drift Detection</strong></td>
+                      <td>Timetable and room accuracy relies on public university publications augmented by rapid student LINE reports (<code>&lt; 15 min</code> hotfix MTTR).</td>
+                      <td>Read-only signed feed integration with University Registrar / Faculty systems plus a nightly diff detector flagging room, instructor, or exam-date drift before students observe stale entries.</td>
+                      <td>Formal university IT partnership</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>11.2 Scale Ceiling &amp; Read-Replica Migration Path</h3>
+              <p>
+                {isTh
+                  ? "ฐานข้อมูล SQLite WAL บน Apple Silicon NVMe สามารถรองรับคำขออ่านได้หลายหมื่นครั้งต่อวินาทีโดยยังไม่ถึงคอขวด หากจำนวนการเขียนพร้อมกัน (Write Concurrency) ในช่วงลงทะเบียนเรียนหรือสอบปลายภาคเข้าใกล้ขีดจำกัด Single-Writer ระบบสามารถขยายออกได้โดยไม่เปลี่ยนสัญญา API ผ่าน 2 ขั้นตอน: (1) แยก Read-Only Edge/Standby Replicas สำหรับ Catalog และ Lecture Summaries (ซึ่งเป็นข้อมูลเกือบทั้งหมดของทราฟฟิก) และ (2) ย้ายเฉพาะตาราง User Write State ไปยัง Managed PostgreSQL ภายในภูมิภาคประเทศไทยเมื่อ Write Lock Contention p95 เกิน 10 ms"
+                  : "Because ~95% of Termtrail traffic is read-only curriculum, timetable, and study-guide queries, a single NVMe-backed SQLite WAL origin provides substantial vertical headroom. If write lock contention during peak enrollment windows ever exceeds a sustained 10 ms p95 threshold, the modular repository boundary allows a two-step non-breaking migration: (1) offload read-only catalog/summary traffic to replicated SQLite read nodes, and (2) migrate mutable user-state tables to Thailand-region PostgreSQL behind the existing Express service contracts."}
+              </p>
+            </section>
+          )}
+
+          {/* =================================================================== */}
+          {/* CH 12 — SEQUENCE FLOWS (RUNTIME & ASYNCHRONOUS)                     */}
           {/* =================================================================== */}
           {show("flows") && (
             <section id="flows" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">11</span>
+                <span className="docs-sec-num">12</span>
                 <h2>{isTh ? "แผนภาพลำดับการทำงาน (Runtime และ Async)" : "Sequence Flows (Runtime & Asynchronous)"}</h2>
               </div>
 
@@ -1786,7 +1874,7 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                   : "Execution sequences are separated into synchronous/interactive customer-facing paths and asynchronous offline/compliance paths so reviewers can audit tail latency, security boundaries, and failure modes independently."}
               </p>
 
-              <h3>11.1 Interactive Runtime Paths (Auth · Zero-Payload Push · 5-Min LINE Hotfix)</h3>
+              <h3>12.1 Interactive Runtime Paths (Auth · Zero-Payload Push · 5-Min LINE Hotfix)</h3>
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 330" role="img" aria-label="Interactive Runtime Sequence Flows">
                   <defs>
@@ -1875,11 +1963,11 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                   ))}
                 </svg>
                 <p className="docs-diagram-caption">
-                  Figure 11.1 — Interactive Runtime Paths: Passwordless Auth, Zero-Payload Push, and Event-Driven LINE Hotfix Loop.
+                  Figure 12.1 — Interactive Runtime Paths: Passwordless Auth, Zero-Payload Push, and Event-Driven LINE Hotfix Loop.
                 </p>
               </div>
 
-              <h3>11.2 Asynchronous Compute &amp; Disaster Recovery Paths</h3>
+              <h3>12.2 Asynchronous Compute &amp; Disaster Recovery Paths</h3>
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 226" role="img" aria-label="Asynchronous Compute and DR Sequence Flows">
                   {[
@@ -1947,23 +2035,23 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                   ))}
                 </svg>
                 <p className="docs-diagram-caption">
-                  Figure 11.2 — Asynchronous Compute &amp; DR Paths: Local Qwen 4 Content Factory and PDPA Zero-Resurrection Disaster Recovery.
+                  Figure 12.2 — Asynchronous Compute &amp; DR Paths: Local Qwen 4 Content Factory and PDPA Zero-Resurrection Disaster Recovery.
                 </p>
               </div>
             </section>
           )}
 
           {/* =================================================================== */}
-          {/* CH 12 — VERIFICATION, RELEASE ENGINEERING, TELEMETRY & STANDARDS    */}
+          {/* CH 13 — VERIFICATION, RELEASE ENGINEERING, TELEMETRY & STANDARDS    */}
           {/* =================================================================== */}
           {show("release") && (
             <section id="release" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">12</span>
+                <span className="docs-sec-num">13</span>
                 <h2>{isTh ? "การทดสอบ Release Engineering การเฝ้าระวัง และมาตรฐาน" : "Verification, Release Engineering, Telemetry & Standards"}</h2>
               </div>
 
-              <h3>12.1 Release Gate &amp; Atomic Cutover Pipeline</h3>
+              <h3>13.1 Release Gate &amp; Atomic Cutover Pipeline</h3>
               <p>
                 Every production release executes <code>deploy/update.sh</code> on the Production Origin Node. No build artifact is swapped into live serving until TypeScript compilation, Vite bundling, and the full automated Vitest regression suite (covering PDPA invariants, SQLite isolation, OAuth/Apple crypto, offline cache wipe, and curriculum rules) pass cleanly:
               </p>
@@ -1979,14 +2067,14 @@ launchctl kickstart -k gui/$(id -u)/com.termtrail.app
 curl -fsS http://127.0.0.1:3300/api/health   # Automatic rollback to dist.prev if non-200`}
               />
 
-              <h3>12.2 Telemetry &amp; Cross-Platform Rollout</h3>
+              <h3>13.2 Telemetry &amp; Cross-Platform Rollout</h3>
               <ul>
                 <li><strong>Origin Watchdog (<code>watchdog.sh</code>):</strong> Probes <code>127.0.0.1:3300/api/health</code> every 60s; tracks Node RSS, event-loop p95 latency, host memory pressure, and 5xx rates.</li>
                 <li><strong>Cookie-Free Edge Telemetry:</strong> Cloudflare GraphQL metrics feed <code>/stats</code> (uniques, cache hit ratio, status distribution) without client-side tracking cookies or analytics SDKs.</li>
                 <li><strong>Unified Web/Native Propagation:</strong> Because iOS and Android binaries wrap the live HTTPS origin via Capacitor 8, verified web releases propagate atomically across Web, iOS, and Android with zero version skew.</li>
               </ul>
 
-              <h3>12.3 Authoritative External Specifications &amp; Standards</h3>
+              <h3>13.3 Authoritative External Specifications &amp; Standards</h3>
               <p>
                 {isTh
                   ? "เอกสารมาตรฐานสากลและข้อกำหนดทางเทคนิคหลักที่ Termtrail ยึดถือในการออกแบบ:"
