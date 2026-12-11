@@ -168,8 +168,8 @@ const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
   vpn_mesh: {
     term: { en: 'Tailscale WireGuard VPN Mesh', th: 'Tailscale WireGuard VPN Mesh' },
     plain: {
-      en: 'An encrypted private virtual network linking only our own 3 computers (Mac mini, MacBook Pro, Pat-PC) so they can exchange files and commands invisibly to the public internet.',
-      th: 'เครือข่ายส่วนตัวแบบเข้ารหัสที่เชื่อมเฉพาะเครื่องของเรา 3 เครื่อง (Mac mini, MacBook Pro, Pat-PC) ให้ส่งไฟล์และสั่งงานกันได้โดยที่คนบนอินเทอร์เน็ตมองไม่เห็นเลย',
+      en: 'An encrypted private virtual network linking only our own 3 computers (Mac mini, MacBook Pro, GPU Workstation) so they can exchange files and commands invisibly to the public internet.',
+      th: 'เครือข่ายส่วนตัวแบบเข้ารหัสที่เชื่อมเฉพาะเครื่องของเรา 3 เครื่อง (Mac mini, MacBook Pro, GPU Workstation) ให้ส่งไฟล์และสั่งงานกันได้โดยที่คนบนอินเทอร์เน็ตมองไม่เห็นเลย',
     },
     resources: [
       { title: { en: 'What is a VPN? (Cloudflare Thai)', th: 'VPN และการเข้ารหัสเครือข่ายส่วนตัวคืออะไร? (Cloudflare ภาษาไทย)' }, source: 'Cloudflare Learning (TH)', url: 'https://www.cloudflare.com/th-th/learning/network-layer/what-is-a-vpn/' },
@@ -249,8 +249,8 @@ const LANE_ANALOGY: Record<string, Bi> = {
     th: 'เหมือนห้องฉุกเฉิน 2 เลน: เลน 1 ตอบและช่วยเหลือนักศึกษาทันทีในไม่กี่วินาที ส่วนเลน 2 แก้โค้ด รันเทสต์ 2,201 เคส และปล่อยขึ้นจริงอย่างปลอดภัย',
   },
   transcribe: {
-    en: 'An in-house stenographer team (Pat-PC GPUs) + fact-checking editorial desk (MacBook Pro Qwen 4 35B) that refuses to guess.',
-    th: 'ทีมชวเลขการ์ดจอ (Pat-PC) คู่กับกองบรรณาธิการตรวจข้อเท็จจริง (MacBook Pro · Qwen 4 35B) ที่ยึดกฎห้ามเดา',
+    en: 'An in-house stenographer team (GPU Workstation GPUs) + fact-checking editorial desk (MacBook Pro Qwen 4 35B) that refuses to guess.',
+    th: 'ทีมชวเลขการ์ดจอ (GPU Workstation) คู่กับกองบรรณาธิการตรวจข้อเท็จจริง (MacBook Pro · Qwen 4 35B) ที่ยึดกฎห้ามเดา',
   },
   quiz: {
     en: 'An in-house exam writer (Local Qwen 4 35B) paired with a blind teaching assistant who solves every question first to catch ambiguity.',
@@ -315,14 +315,14 @@ const TIERS: TierMeta[] = [
   {
     id: 3,
     color: '#0d9488',
-    title: { en: 'Tier 3 · Application Server & Security Control Plane (pat-mac-mini)', th: 'Tier 3 · Application Server & Security Control Plane (pat-mac-mini)' },
+    title: { en: 'Tier 3 · Application Server & Security Control Plane (Production Mac mini)', th: 'Tier 3 · Application Server & Security Control Plane (Production Mac mini)' },
     note: { en: 'Always-on Origin: Express API + Zod Schema, OAuth/JWKS, PDPA Guard, Secrets Vault, Watchdog', th: 'Origin Server 24 ชม.: Express API + Zod Schema, OAuth/JWKS, PDPA Guard, Secrets Vault, Watchdog' },
-    connectorAfter: { en: 'Local SQLite WAL I/O + Pre-Encrypted AES-256 LAN SMB Sync → pat-nas', th: 'SQLite WAL I/O ภายในเครื่อง + ซิงก์ไฟล์เข้ารหัส AES-256 ผ่าน LAN SMB → pat-nas' },
+    connectorAfter: { en: 'Local SQLite WAL I/O + Pre-Encrypted AES-256 LAN SMB Sync → Backup NAS', th: 'SQLite WAL I/O ภายในเครื่อง + ซิงก์ไฟล์เข้ารหัส AES-256 ผ่าน LAN SMB → Backup NAS' },
   },
   {
     id: 4,
     color: '#7c3aed',
-    title: { en: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + pat-nas)', th: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + pat-nas)' },
+    title: { en: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + Backup NAS)', th: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + Backup NAS)' },
     note: { en: 'SQLite WAL Primary DB + Nightly AES-256 NAS Snapshots (D+6 Prune) + Replayable Deletion Journal', th: 'SQLite WAL Primary DB + Backup เข้ารหัส AES-256 บน NAS (ลบอัตโนมัติ D+6) + Replayable Deletion Journal' },
     connectorAfter: { en: 'Encrypted Tailscale WireGuard Mesh (Private VPN · Zero Public Exposure) ↔ Async Workers', th: 'Tailscale WireGuard Mesh (Private VPN เข้ารหัส E2E) ↔ เครื่อง Worker ประมวลผลเบื้องหลัง' },
   },
@@ -330,7 +330,7 @@ const TIERS: TierMeta[] = [
     id: 5,
     color: '#db2777',
     title: { en: 'Tier 5 · Asynchronous Workloads, Support Sidecars & AI Pipelines', th: 'Tier 5 · Async Workloads, Support Sidecars & AI Pipelines (3 เครื่องประสานงาน)' },
-    note: { en: 'Pat-PC GPU Whisper · MacBook Pro Local Qwen 4 35B (Editorial + Quiz) · Mac mini 2-Lane Support', th: 'GPU Whisper (Pat-PC) · Local Qwen 4 35B ตรวจสรุป & เขียนควิซ (MacBook Pro) · LINE Sidecars (Mac mini)' },
+    note: { en: 'GPU Workstation GPU Whisper · MacBook Pro Local Qwen 4 35B (Editorial + Quiz) · Mac mini 2-Lane Support', th: 'GPU Whisper (GPU Workstation) · Local Qwen 4 35B ตรวจสรุป & เขียนควิซ (MacBook Pro) · LINE Sidecars (Mac mini)' },
     connectorAfter: { en: 'Authenticated Outbound TLS 1.3 APIs (Identity, Messaging, Git VCS, Read-Only RU Sources)', th: 'Outbound TLS 1.3 API แบบยืนยันตัวตน (Identity, LINE API, Git VCS, ข้อมูลสาธารณะ ม.รามฯ)' },
   },
   {
@@ -511,7 +511,7 @@ const ARCH_NODES: ArchNode[] = [
       th: 'แทนที่จะเจาะประตูบนกำแพงบ้าน เราใช้วิธีขุดอุโมงค์เข้ารหัสจากข้างในออกไปเชื่อมป้อมหน้าแทน',
     },
     specs: {
-      en: 'cloudflared daemon on pat-mac-mini maintaining persistent outbound encrypted QUIC/HTTP2 connections → http://127.0.0.1:3300.',
+      en: 'cloudflared daemon on Production Mac mini maintaining persistent outbound encrypted QUIC/HTTP2 connections → http://127.0.0.1:3300.',
       th: 'daemon cloudflared บน Mac mini เชื่อมขาออกแบบเข้ารหัสไปยัง 127.0.0.1:3300',
     },
     security: {
@@ -581,10 +581,10 @@ const ARCH_NODES: ArchNode[] = [
       th: 'ตรวจสิทธิ์เจ้าของข้อมูลทุกคำขอ (กัน IDOR ไม่ให้ดูข้อมูลคนอื่น) และตรวจลายเซ็น HMAC-SHA256 ของ LINE Webhook ทุกครั้ง',
     },
     resilience: {
-      en: 'Managed by macOS launchd (com.amsima.termtrail) + watchdog.sh; deploys run 2,192 automated Vitest tests before restarting.',
-      th: 'คุมด้วย macOS launchd + watchdog.sh และผ่านการทดสอบอัตโนมัติ 2,192 เคสก่อนอัปเดตทุกครั้ง',
+      en: 'Managed by macOS launchd (launchd production daemon) + watchdog.sh; deploys run 2,201 automated Vitest tests before restarting.',
+      th: 'คุมด้วย macOS launchd + watchdog.sh และผ่านการทดสอบอัตโนมัติ 2,201 เคสก่อนอัปเดตทุกครั้ง',
     },
-    tags: ['Node + Express', 'Loopback-Only', '2,192 Tests'],
+    tags: ['Node + Express', 'Loopback-Only', '2,201 Tests'],
     filters: ['all', 'pdpa'],
   },
   {
@@ -667,7 +667,7 @@ const ARCH_NODES: ArchNode[] = [
       th: 'ไฟล์ env สิทธิ์ 600 บน Mac mini + ไฟล์รหัสผ่าน NAS แยกเก็บไม่ไว้บน NAS + Apple P8 + VAPID P-256 + LINE Secret',
     },
     security: {
-      en: 'Crucial separation: the AES-256 passphrase lives on Mac mini, NEVER on pat-nas — so even physical theft of the NAS hard drives yields unreadable ciphertext.',
+      en: 'Crucial separation: the AES-256 passphrase lives on Mac mini, NEVER on Backup NAS — so even physical theft of the NAS hard drives yields unreadable ciphertext.',
       th: 'การแยกเก็บสำคัญ: รหัสผ่าน AES-256 อยู่ที่ Mac mini ไม่ได้อยู่บน NAS ต่อให้ขโมยฮาร์ดดิสก์ NAS ไปก็เปิดอ่านไม่ได้',
     },
     resilience: {
@@ -713,20 +713,20 @@ const ARCH_NODES: ArchNode[] = [
     id: 'data-nas-backup',
     tier: 4,
     icon: '💾',
-    pill: { en: 'pat-nas · AES-256', th: 'pat-nas · AES-256' },
-    title: { en: 'Encrypted Nightly NAS Backups (pat-nas)', th: 'Encrypted Off-Host Backup (pat-nas · AES-256)' },
+    pill: { en: 'Backup NAS · AES-256', th: 'Backup NAS · AES-256' },
+    title: { en: 'Encrypted Nightly NAS Backups (Backup NAS)', th: 'Encrypted Off-Host Backup (Backup NAS · AES-256)' },
     short: { en: 'Nightly AES-256 encrypted disk image · auto-pruned at D+6 (PDPA 14-day SLA)', th: 'ภาพดิสก์เข้ารหัส AES-256 ทุกคืน ลบอัตโนมัติเมื่อครบ 6 วัน (ตามกฎ PDPA 14 วัน)' },
     role: {
-      en: 'Protects against a total Mac mini SSD failure by sending an AES-256 encrypted, verified copy of the daily SQLite backup to pat-nas over LAN every night, and automatically deleting copies at D+6.',
-      th: 'ป้องกันกรณี Mac mini เสียหายทั้งเครื่อง โดยส่งไฟล์สำรองเข้ารหัส AES-256 ไปยัง pat-nas ทุกคืน และลบสำเนาเก่าอัตโนมัติในวันที่ 6',
+      en: 'Protects against a total Mac mini SSD failure by sending an AES-256 encrypted, verified copy of the daily SQLite backup to Backup NAS over LAN every night, and automatically deleting copies at D+6.',
+      th: 'ป้องกันกรณี Mac mini เสียหายทั้งเครื่อง โดยส่งไฟล์สำรองเข้ารหัส AES-256 ไปยัง Backup NAS ทุกคืน และลบสำเนาเก่าอัตโนมัติในวันที่ 6',
     },
     analogy: {
       en: 'Like locking a verified duplicate ledger in a fireproof off-site safe every night — and shredding ledgers older than 6 days so deleted student data can never linger.',
       th: 'เหมือนเก็บสมุดบัญชีสำรองในตู้เซฟกันไฟแยกเครื่องทุกคืน และทำลายเล่มที่เก่าเกิน 6 วันทิ้งอัตโนมัติตามสัญญา PDPA',
     },
     specs: {
-      en: 'deploy/nas-backup.sh (launchd com.termtrail.nas-backup): PRAGMA quick_check → AES-256 encrypted compressed DMG → re-opens image to verify readability → uploads to pat-nas → prunes ≥ 6 days (hard cap 12 days max).',
-      th: 'deploy/nas-backup.sh: ตรวจ DB → เข้ารหัส AES-256 → ทดสอบเปิดอ่านซ้ำก่อนส่ง → อัปโหลดลง pat-nas → ลบอัตโนมัติหลัง 6 วัน',
+      en: 'deploy/nas-backup.sh (launchd com.termtrail.nas-backup): PRAGMA quick_check → AES-256 encrypted compressed DMG → re-opens image to verify readability → uploads to Backup NAS → prunes ≥ 6 days (hard cap 12 days max).',
+      th: 'deploy/nas-backup.sh: ตรวจ DB → เข้ารหัส AES-256 → ทดสอบเปิดอ่านซ้ำก่อนส่ง → อัปโหลดลง Backup NAS → ลบอัตโนมัติหลัง 6 วัน',
     },
     security: {
       en: 'No unencrypted temporary copy is ever created on NAS. Deleting old copies runs FIRST in the script so a full disk can never cause stale backups to violate the 14-day PDPA policy.',
@@ -736,7 +736,7 @@ const ARCH_NODES: ArchNode[] = [
       en: 'Keeps the newest verified copy up to 12 days if temporary NAS outages occur, so Termtrail is never left with zero backups.',
       th: 'มีระบบป้องกันไม่ให้ลบสำเนาล่าสุดหากคืนนั้นส่งสำรองไม่สำเร็จ (สูงสุดไม่เกิน 12 วัน)',
     },
-    tags: ['pat-nas', 'AES-256 DMG', 'Auto-Prune D+6', 'Verified Restore'],
+    tags: ['Backup NAS', 'AES-256 DMG', 'Auto-Prune D+6', 'Verified Restore'],
     filters: ['all', 'pdpa', 'keys'],
   },
   {
@@ -744,10 +744,10 @@ const ARCH_NODES: ArchNode[] = [
     tier: 4,
     icon: '📜',
     pill: { en: 'Zero-Resurrection', th: 'PDPA Replay Log' },
-    title: { en: 'Replayable Deletion Journal (Mac mini → pat-nas)', th: 'Replayable Deletion Journal (UUID-Hashed)' },
+    title: { en: 'Replayable Deletion Journal (Mac mini → Backup NAS)', th: 'Replayable Deletion Journal (UUID-Hashed)' },
     short: { en: 'UUID-hashed log synced in minutes · replays deletes after any disaster restore', th: 'ส่งบันทึกการลบแบบแฮช UUID ไป NAS ภายในไม่กี่นาที เพื่อลบซ้ำอัตโนมัติตอนกู้ระบบ' },
     role: {
-      en: 'Solves the classic PDPA backup paradox: if the Mac mini dies and we restore yesterday’s backup from pat-nas, this journal automatically replays every account deletion, AI opt-out, and revoked calendar token that happened after that backup.',
+      en: 'Solves the classic PDPA backup paradox: if the Mac mini dies and we restore yesterday’s backup from Backup NAS, this journal automatically replays every account deletion, AI opt-out, and revoked calendar token that happened after that backup.',
       th: 'แก้ปัญหาคลาสสิกของ PDPA: ถ้ากู้ฐานข้อมูลจากเมื่อวาน นักศึกษาที่กดลบบัญชีหรือปิด AI วันนี้จะไม่ถูกกู้กลับมา เพราะระบบจะเล่นคำสั่งลบซ้ำให้โดยอัตโนมัติ',
     },
     analogy: {
@@ -755,8 +755,8 @@ const ARCH_NODES: ArchNode[] = [
       th: 'เหมือนสมุดรายชื่อ "ผู้ที่ขอลบข้อมูลแล้ว" ที่ระบบจะเปิดเช็กและลบออกให้ครบก่อนเปิดให้บริการหลังกู้ Backup',
     },
     specs: {
-      en: 'server/src/deletionJournal.ts + deploy/nas-journal.sh + deploy/nas-restore-journal.sh: stores ONLY opaque UUID/token SHA-256 hashes (zero emails/names), synced encrypted to pat-nas within minutes.',
-      th: 'deletionJournal.ts + nas-journal.sh เก็บเฉพาะแฮช UUID/โทเคน (ไม่มีชื่อหรืออีเมล) ซิงก์เข้ารหัสไปยัง pat-nas ภายในไม่กี่นาที',
+      en: 'server/src/deletionJournal.ts + deploy/nas-journal.sh + deploy/nas-restore-journal.sh: stores ONLY opaque UUID/token SHA-256 hashes (zero emails/names), synced encrypted to Backup NAS within minutes.',
+      th: 'deletionJournal.ts + nas-journal.sh เก็บเฉพาะแฮช UUID/โทเคน (ไม่มีชื่อหรืออีเมล) ซิงก์เข้ารหัสไปยัง Backup NAS ภายในไม่กี่นาที',
     },
     security: {
       en: 'Contains ZERO personal info (no email, no name — only random UUID hashes meaningless without the DB). Blocks startup into safe RESTORE_HOLD if a backup is older than the journal horizon.',
@@ -777,7 +777,7 @@ const ARCH_NODES: ArchNode[] = [
     icon: '💬',
     pill: { en: 'Mac mini · 2-Lane SSE', th: 'Mac mini · 2-Lane SSE' },
     title: { en: '24/7 LINE Support Sidecars (Front-Desk + Engineer)', th: 'Event-Driven LINE Support Sidecars (2-Lane SSE)' },
-    short: { en: 'Lane 1 replies to students in seconds · Lane 2 fixes bugs, runs 2,192 tests & deploys', th: 'เลน 1 ตอบนักศึกษาในไม่กี่วินาที · เลน 2 แก้บั๊ก รันเทสต์ 2,192 เคส และ Deploy จริง' },
+    short: { en: 'Lane 1 replies to students in seconds · Lane 2 fixes bugs, runs 2,201 tests & deploys', th: 'เลน 1 ตอบนักศึกษาในไม่กี่วินาที · เลน 2 แก้บั๊ก รันเทสต์ 2,201 เคส และ Deploy จริง' },
     role: {
       en: 'Two specialized event-driven AI lanes running on Mac mini with zero polling: Lane 1 (Front-Desk) answers student questions immediately using verified KB & RU calendars, while Lane 2 (Support Engineer) picks up real bugs/data fixes, writes regression tests, and ships safely.',
       th: 'ระบบซัพพอร์ตแบบ 2 เลนที่ทำงานทันทีเมื่อมีข้อความเข้า: เลน 1 ตอบคำถามและปลอบใจนักศึกษาทันที ส่วนเลน 2 รับเคสแก้บั๊ก/ข้อมูล เขียนเทสต์ป้องกันซ้ำ และอัปเดตเว็บจริงอย่างปลอดภัย',
@@ -787,11 +787,11 @@ const ARCH_NODES: ArchNode[] = [
       th: 'เหมือนห้องฉุกเฉิน: พยาบาลคัดกรอง (เลน 1) ดูแลตอบคำถามทุกคนทันที ส่วนแพทย์ผ่าตัด (เลน 2) แก้ปัญหาเทคนิคหลังบ้านโดยไม่ทำให้คิวแชตติดขัด',
     },
     specs: {
-      en: 'line_watcher.py (SSE from 127.0.0.1:3300) + line_triage.py + prompt.txt / builder_prompt.txt + KB; Lane 2 runs npm run build, 2,192 Vitest tests, git push, and deploy/update.sh.',
-      th: 'line_watcher.py (รับ SSE จาก localhost:3300) + line_triage.py + KB; เลน 2 รันบิลด์และเทสต์ 2,192 เคสก่อน Deploy',
+      en: 'line_watcher.py (SSE from 127.0.0.1:3300) + line_triage.py + prompt.txt / builder_prompt.txt + KB; Lane 2 runs npm run build, 2,201 Vitest tests, git push, and deploy/update.sh.',
+      th: 'line_watcher.py (รับ SSE จาก localhost:3300) + line_triage.py + KB; เลน 2 รันบิลด์และเทสต์ 2,201 เคสก่อน Deploy',
     },
     security: {
-      en: 'Sensitive policy/human escalations are flagged for Patrick & Namploy via /stats and owner email alerts; student PII never leaves Mac mini logs unredacted.',
+      en: 'Sensitive policy/human escalations are flagged for the co-founders via /stats and owner email alerts; student PII never leaves Mac mini logs unredacted.',
       th: 'เรื่องนโยบายหรือเคสซับซ้อนจะส่งต่อให้ผู้ก่อตั้งตัดสินใจผ่าน /stats และอีเมลเตือนทันที',
     },
     resilience: {
@@ -805,8 +805,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'worker-whisper-pc',
     tier: 5,
     icon: '🎙️',
-    pill: { en: 'Pat-PC · 5090+4090', th: 'Pat-PC · การ์ดจอคู่' },
-    title: { en: 'GPU Transcription Workers (Pat-PC)', th: 'เครื่องถอดเสียงด้วย GPU (Pat-PC)' },
+    pill: { en: 'GPU Node · 5090+4090', th: 'GPU Node · การ์ดจอคู่' },
+    title: { en: 'GPU Transcription Workers (GPU Workstation)', th: 'เครื่องถอดเสียงด้วย GPU (GPU Workstation)' },
     short: { en: 'RTX 5090 (32GB) + RTX 4090 (24GB) · 3 parallel Whisper workers + SMB share', th: 'RTX 5090 + 4090 รัน Whisper 3 ตัวพร้อมกัน ถอดเสียงบรรยายเป็นข้อความ' },
     role: {
       en: 'Heavy-lifting local GPU workstation that downloads public RU On-Demand lecture audio and runs dual-pass speech-to-text (Thai Typhoon-Whisper + Whisper-Large-v3) across 3 parallel GPU workers, saving transcripts to its private SMB share.',
@@ -817,12 +817,12 @@ const ARCH_NODES: ArchNode[] = [
       th: 'เหมือนนักชวเลข 3 คนที่ฟังเลกเชอร์ 2 ชั่วโมงพร้อมกันด้วยความเร็ว 20 เท่าแล้วพิมพ์ออกมาทุกคำพร้อมเวลา',
     },
     specs: {
-      en: 'Windows PC (96GB RAM, RTX 5090 32GB + RTX 4090 24GB): workers pc-5090, pc-4090, pc-4090-2 using atomic .worker-claim locks to prevent duplicate work; exposes /Volumes/pat-pc/lectures over Tailscale SMB.',
+      en: 'Windows PC (96GB RAM, RTX 5090 32GB + RTX 4090 24GB): workers pc-5090, pc-4090, pc-4090-2 using atomic .worker-claim locks to prevent duplicate work; exposes /lectures (Private SMB Share) over Tailscale SMB.',
       th: 'PC แรม 96GB + RTX 5090 & 4090 รัน Worker 3 ตัวพร้อมไฟล์ล็อก .worker-claim กันทำงานซ้ำ แชร์ผ่าน Tailscale SMB',
     },
     security: {
-      en: 'Processes ONLY public university lecture recordings — ZERO student personal data ever touches Pat-PC. Completely unreachable from the public internet.',
-      th: 'ประมวลผลเฉพาะคลิปบรรยายสาธารณะ ไม่มีข้อมูลส่วนตัวนักศึกษาบน Pat-PC เลย และเข้าถึงจากเน็ตสาธารณะไม่ได้',
+      en: 'Processes ONLY public university lecture recordings — ZERO student personal data ever touches GPU Workstation. Completely unreachable from the public internet.',
+      th: 'ประมวลผลเฉพาะคลิปบรรยายสาธารณะ ไม่มีข้อมูลส่วนตัวนักศึกษาบน GPU Workstation เลย และเข้าถึงจากเน็ตสาธารณะไม่ได้',
     },
     resilience: {
       en: 'Stale claim recovery and per-chunk checkpoints mean if power flickers, a worker resumes from the exact 20-second chunk instead of restarting.',
@@ -851,8 +851,8 @@ const ARCH_NODES: ArchNode[] = [
       th: 'MacBook Pro M5 Max 128GB: รัน MLX ฟังซ้ำ + Qwen 4 35B-A3B ในเครื่อง (llama-server :9095) + wave.sh สำรอง DB ก่อนอัปโหลดทุก Wave',
     },
     security: {
-      en: 'Connects to Mac mini and Pat-PC strictly over encrypted Tailscale WireGuard SSH/SMB. Zero third-party cloud LLM uploads; every publish wave takes an automatic pre-publish SQLite backup first.',
-      th: 'เชื่อมต่อ Mac mini และ Pat-PC ผ่าน Tailscale เข้ารหัสเท่านั้น ไม่ส่งข้อมูลออกคลาวด์ภายนอก และสำรอง DB ก่อนนำเข้าทุกครั้ง',
+      en: 'Connects to Mac mini and GPU Workstation strictly over encrypted Tailscale WireGuard SSH/SMB. Zero third-party cloud LLM uploads; every publish wave takes an automatic pre-publish SQLite backup first.',
+      th: 'เชื่อมต่อ Mac mini และ GPU Workstation ผ่าน Tailscale เข้ารหัสเท่านั้น ไม่ส่งข้อมูลออกคลาวด์ภายนอก และสำรอง DB ก่อนนำเข้าทุกครั้ง',
     },
     resilience: {
       en: 'Atomic inflight.txt queue + local Qwen 4 35B means zero external rate limits or per-token bills, maintaining 100% v2 quality pass rate across 869+ published summaries.',
@@ -991,7 +991,7 @@ const ARCH_NODES: ArchNode[] = [
     title: { en: 'Tailscale VPN, GitHub & Official RU Sources', th: 'Tailscale VPN, GitHub และแหล่งข้อมูลทางการ ม.รามฯ' },
     short: { en: 'Encrypted WireGuard mesh · Git release pipeline · read-only official RU data', th: 'เครือข่าย WireGuard เข้ารหัส · คลังโค้ด GitHub · ข้อมูลทางการ ม.รามฯ แบบอ่านอย่างเดียว' },
     role: {
-      en: 'Tailscale forms an encrypted private WireGuard mesh linking Mac mini, MacBook Pro, and Pat-PC. GitHub stores versioned code for auditable deploys. RU public portals provide official curriculum, exam schedules, and lecture recordings.',
+      en: 'Tailscale forms an encrypted private WireGuard mesh linking Mac mini, MacBook Pro, and GPU Workstation. GitHub stores versioned code for auditable deploys. RU public portals provide official curriculum, exam schedules, and lecture recordings.',
       th: 'Tailscale เชื่อม 3 เครื่องด้วย VPN เข้ารหัสส่วนตัว · GitHub เก็บโค้ดและประวัติการเปลี่ยนแปลงทุกเวอร์ชัน · เว็บทางการ ม.รามฯ เป็นแหล่งข้อมูลหลักสูตร ตารางสอบ และวิดีโอบรรยายสาธารณะ',
     },
     analogy: {
@@ -999,7 +999,7 @@ const ARCH_NODES: ArchNode[] = [
       th: 'Tailscale คือรถไฟใต้ดินส่วนตัวระหว่างเครื่องของเรา · GitHub คือสมุดบันทึกสูตรทุกเวอร์ชัน · เว็บ ม.รามฯ คือบอร์ดประกาศทางการ',
     },
     specs: {
-      en: 'Tailscale WireGuard mesh (*.tail7378d8.ts.net), GitHub private repo (fork/pat-edits + deploy/update.sh), read-only public RU sources (ondemand.ru.ac.th, calendar.ru.ac.th, beta-e-service.ru.ac.th, ru.ac.th).',
+      en: 'Tailscale WireGuard mesh (*.ts.net (Private Tailnet)), GitHub private repo (private Git release branch + deploy/update.sh), read-only public RU sources (ondemand.ru.ac.th, calendar.ru.ac.th, beta-e-service.ru.ac.th, ru.ac.th).',
       th: 'Tailscale WireGuard, GitHub ส่วนตัว, และข้อมูลสาธารณะ ม.รามฯ (ondemand / calendar / beta-e-service / ru.ac.th)',
     },
     security: {
@@ -1081,7 +1081,7 @@ const NET_ITEMS: Record<string, NetItem> = {
   'net-macmini': {
     id: 'net-macmini',
     zone: { en: 'Zone C · Tailscale Mesh (Production Host)', th: 'โซน C · เครือข่าย Tailscale (เครื่องโปรดักชัน)' },
-    title: { en: 'pat-mac-mini (Always-On Production Origin)', th: 'pat-mac-mini (เครื่องเซิร์ฟเวอร์หลัก 24 ชม.)' },
+    title: { en: 'Production Origin Host · Mac mini (24/7)', th: 'Production Origin Host · Mac mini (24 ชม.)' },
     sub: { en: '127.0.0.1:3300 · SQLite WAL · cloudflared · LINE Sidecars', th: '127.0.0.1:3300 · SQLite WAL · cloudflared · ซัพพอร์ต LINE' },
     role: {
       en: 'Dedicated always-on server running Termtrail’s Express backend, SQLite WAL database, Cloudflare Tunnel daemon, watchdog monitor, LINE 2-lane support sidecars, and nightly NAS backup jobs.',
@@ -1113,23 +1113,23 @@ const NET_ITEMS: Record<string, NetItem> = {
   'net-patpc': {
     id: 'net-patpc',
     zone: { en: 'Zone C · Tailscale Mesh (GPU Worker Node)', th: 'โซน C · เครือข่าย Tailscale (เครื่องประมวลผล GPU)' },
-    title: { en: 'Pat-PC (RTX 5090 + RTX 4090 · 96GB RAM)', th: 'Pat-PC (การ์ดจอ RTX 5090 + 4090 · แรม 96GB)' },
+    title: { en: 'GPU Workstation (RTX 5090 + RTX 4090 · 96GB RAM)', th: 'GPU Workstation (RTX 5090 + 4090 · แรม 96GB)' },
     sub: { en: '3 parallel GPU Whisper workers + private SMB lecture share', th: 'รัน Whisper บน GPU 3 ตัวพร้อมกัน + แชร์ไฟล์บรรยายส่วนตัว' },
     role: {
       en: 'Dedicated dual-GPU muscle that transcribes hundreds of hours of public Ramkhamhaeng lecture audio locally (zero per-minute cloud transcription bills!).',
       th: 'ขุมพลังการ์ดจอคู่ที่ถอดเสียงบรรยาย ม.รามฯ หลายร้อยชั่วโมงได้เองในบ้าน ประหยัดค่าถอดเสียงคลาวด์มหาศาล',
     },
     analogy: { en: 'A high-speed industrial printing press in the back workshop — loud, fast, and totally walled off from customer records.', th: 'เหมือนโรงพิมพ์ความเร็วสูงด้านหลัง ทำงานหนักได้เร็วมากและแยกขาดจากข้อมูลส่วนตัวลูกค้า 100%' },
-    specs: { en: 'Windows workstation, RTX 5090 32GB + RTX 4090 24GB, 96GB RAM, SMB share (/Volumes/pat-pc/lectures) accessible only on LAN/Tailscale.', th: 'Windows แรม 96GB + RTX 5090/4090 แชร์ SMB เฉพาะใน LAN และ Tailscale' },
+    specs: { en: 'Windows workstation, RTX 5090 32GB + RTX 4090 24GB, 96GB RAM, SMB share (/lectures (Private SMB Share)) accessible only on LAN/Tailscale.', th: 'Windows แรม 96GB + RTX 5090/4090 แชร์ SMB เฉพาะใน LAN และ Tailscale' },
     security: { en: 'Holds ZERO student accounts or PII — only public lecture audio/transcripts. No public internet ingress.', th: 'ไม่มีข้อมูลนักศึกษาเลย มีแค่ไฟล์บรรยายสาธารณะ และเข้าจากอินเทอร์เน็ตไม่ได้' },
-    resilience: { en: 'If Pat-PC reboots or sleeps, live Termtrail is completely unaffected; workers resume from chunk checkpoints.', th: 'หาก Pat-PC ปิดหรือรีสตาร์ท เว็บ Termtrail ใช้งานได้ปกติ 100% และถอดเสียงต่อจากจุดเดิมได้' },
+    resilience: { en: 'If GPU Workstation reboots or sleeps, live Termtrail is completely unaffected; workers resume from chunk checkpoints.', th: 'หาก GPU Workstation ปิดหรือรีสตาร์ท เว็บ Termtrail ใช้งานได้ปกติ 100% และถอดเสียงต่อจากจุดเดิมได้' },
     tags: ['RTX 5090 + 4090', 'Zero Student PII', 'Private SMB'],
     filters: ['all', 'ai'],
   },
   'net-nas': {
     id: 'net-nas',
     zone: { en: 'Zone D · Isolated Home LAN Vault', th: 'โซน D · ตู้เซฟสำรองข้อมูลในวง LAN' },
-    title: { en: 'pat-nas (Encrypted Off-Host Backup Vault)', th: 'pat-nas (NAS เก็บสำรองข้อมูลเข้ารหัส)' },
+    title: { en: 'Backup NAS (Encrypted Off-Host Vault)', th: 'Backup NAS (ระบบจัดเก็บสำรองข้อมูลเข้ารหัส)' },
     sub: { en: 'LAN SMB · AES-256 DB Images (D+6 prune) + UUID Deletion Journal', th: 'LAN SMB · ไฟล์สำรอง AES-256 (ลบอัตโนมัติวันที่ 6) + บันทึกลบย้อนหลัง' },
     role: {
       en: 'Separate physical storage box holding nightly AES-256 encrypted database snapshots and minutes-fresh encrypted Deletion Journals so a single-machine failure never loses student study plans.',
@@ -1148,8 +1148,8 @@ const NET_ITEMS: Record<string, NetItem> = {
     title: { en: 'Google · Apple · LINE · Support AI · GitHub · RU', th: 'Google · Apple · LINE · AI ซัพพอร์ต · GitHub · ม.รามฯ' },
     sub: { en: 'Outbound authenticated TLS 1.3 APIs only (transcription & quizzes stay 100% local!)', th: 'เชื่อมต่อออก HTTPS เฉพาะที่จำเป็น (ถอดเสียง สรุป และควิซรันในเครื่อง 100%!)' },
     role: {
-      en: 'Mac mini and MacBook Pro call trusted external APIs strictly over HTTPS for login (Google/Apple), LINE replies, 24/7 support assistance, GitHub releases, and reading official public RU schedules — while heavy AI transcription, editorial review, and quiz writing stay 100% local on Pat-PC and Qwen 4 35B.',
-      th: 'เชื่อมต่อออกผ่าน HTTPS เฉพาะงานล็อกอิน (Google/Apple) ตอบ LINE ซัพพอร์ต GitHub และดึงตารางสาธารณะ ม.รามฯ ส่วนงาน AI หนักๆ อย่างถอดเสียง ตรวจสรุป และเขียนควิซรันในเครื่องเราเอง 100% ด้วย Pat-PC และ Qwen 4 35B',
+      en: 'Mac mini and MacBook Pro call trusted external APIs strictly over HTTPS for login (Google/Apple), LINE replies, 24/7 support assistance, GitHub releases, and reading official public RU schedules — while heavy AI transcription, editorial review, and quiz writing stay 100% local on GPU Workstation and Qwen 4 35B.',
+      th: 'เชื่อมต่อออกผ่าน HTTPS เฉพาะงานล็อกอิน (Google/Apple) ตอบ LINE ซัพพอร์ต GitHub และดึงตารางสาธารณะ ม.รามฯ ส่วนงาน AI หนักๆ อย่างถอดเสียง ตรวจสรุป และเขียนควิซรันในเครื่องเราเอง 100% ด้วย GPU Workstation และ Qwen 4 35B',
     },
     analogy: { en: 'Only calling verified phone numbers from an approved speed-dial list — while keeping our AI library completely in-house.', th: 'เหมือนโทรออกเฉพาะเบอร์ที่ผ่านการอนุมัติ ส่วนห้องสมุดและสมอง AI เก็บไว้ในบ้านทั้งหมด' },
     specs: { en: 'Google OAuth 2.0, Apple JWKS, LINE HMAC-SHA256, Cloudflare Email API, GitHub, read-only RU portals.', th: 'Google OAuth, Apple JWKS, LINE HMAC-SHA256, Cloudflare Email API, GitHub, เว็บสาธารณะ ม.รามฯ' },
@@ -1166,7 +1166,7 @@ const SWIM_LANES = [
   { id: 'frontend', color: '#2563eb', title: { en: '3. Frontend (SPA / Wrapper)', th: '3. Frontend (React 19 / Capacitor 8)' }, sub: { en: 'React 19 · Capacitor 8 · Service Worker', th: 'React 19 · Capacitor 8 · Service Worker' } },
   { id: 'backend', color: '#0d9488', title: { en: '4. Backend & Persistence', th: '4. Backend & Database (Mac mini)' }, sub: { en: 'Cloudflare → Express → SQLite → NAS', th: 'Cloudflare → Express → SQLite → NAS' } },
   { id: 'support', color: '#ea580c', title: { en: '5. Support Sidecars (SSE)', th: '5. Support Sidecars (2-Lane SSE)' }, sub: { en: 'Front-Desk + Engineer + CI Deploy', th: 'Lane 1 Triage + Lane 2 Fix & Deploy' } },
-  { id: 'transcribe', color: '#db2777', title: { en: '6. Transcription & Editorial', th: '6. Transcription & Editorial Workers' }, sub: { en: 'Pat-PC GPUs + Local Qwen 4 35B', th: 'Pat-PC GPU + Local Qwen 4 35B' } },
+  { id: 'transcribe', color: '#db2777', title: { en: '6. Transcription & Editorial', th: '6. Transcription & Editorial Workers' }, sub: { en: 'GPU Workstation GPUs + Local Qwen 4 35B', th: 'GPU Workstation GPU + Local Qwen 4 35B' } },
   { id: 'quiz', color: '#7c3aed', title: { en: '7. Quiz & Exam Workers', th: '7. Quiz & Exam Bank Workers' }, sub: { en: 'Local Qwen 4 35B + Blind QA + Dedup', th: 'Local Qwen 4 35B + Blind QA + Dedup' } },
 ];
 
@@ -1182,11 +1182,11 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
       {
         id: 'ov-1', lane: 'transcribe', col: 1, stepNum: '01',
         title: { en: 'GPU Dual-Pass Transcription', th: 'ถอดเสียง 2 รอบด้วย GPU' },
-        sub: { en: 'Pat-PC 5090 + 4090 (.worker-claim)', th: 'Pat-PC 5090 + 4090 (ล็อกคิวกันซ้ำ)' },
-        detail: { en: '3 parallel GPU workers on Pat-PC transcribe public RU On-Demand lectures with Typhoon-Whisper + Whisper-Large-v3 and save chunks to the private SMB share.', th: 'Worker การ์ดจอ 3 ตัวบน Pat-PC ถอดเสียงเลกเชอร์สาธารณะ ม.รามฯ แบบ 2 รอบและบันทึกลงแชร์ส่วนตัว' },
-        security: { en: 'Zero student data touches Pat-PC — public university audio only.', th: 'ไม่มีข้อมูลนักศึกษาบน Pat-PC ใช้เฉพาะไฟล์บรรยายสาธารณะ' },
+        sub: { en: 'GPU Workstation 5090 + 4090 (.worker-claim)', th: 'GPU Workstation 5090 + 4090 (ล็อกคิวกันซ้ำ)' },
+        detail: { en: '3 parallel GPU workers on GPU Workstation transcribe public RU On-Demand lectures with Typhoon-Whisper + Whisper-Large-v3 and save chunks to the private SMB share.', th: 'Worker การ์ดจอ 3 ตัวบน GPU Workstation ถอดเสียงเลกเชอร์สาธารณะ ม.รามฯ แบบ 2 รอบและบันทึกลงแชร์ส่วนตัว' },
+        security: { en: 'Zero student data touches GPU Workstation — public university audio only.', th: 'ไม่มีข้อมูลนักศึกษาบน GPU Workstation ใช้เฉพาะไฟล์บรรยายสาธารณะ' },
         specs: { en: 'pc-5090, pc-4090, pc-4090-2 · atomic .worker-claim · chunk checkpoints', th: 'pc-5090, pc-4090, pc-4090-2 · ล็อก .worker-claim' },
-        tags: ['Pat-PC', 'Dual-Pass Whisper'],
+        tags: ['GPU Workstation', 'Dual-Pass Whisper'],
       },
       {
         id: 'ov-2', lane: 'transcribe', col: 2, stepNum: '02',
@@ -1209,8 +1209,8 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
       {
         id: 'ov-4', lane: 'backend', col: 4, stepNum: '04',
         title: { en: 'Live in SQLite + NAS Backup', th: 'ขึ้นฐานข้อมูลจริง + สำรอง NAS' },
-        sub: { en: 'Mac mini WAL DB + AES-256 pat-nas', th: 'Mac mini SQLite + เข้ารหัส NAS' },
-        detail: { en: 'Summaries and quizzes are instantly queryable by all 6,000+ students via Mac mini’s SQLite WAL DB, with encrypted nightly backups synced to pat-nas.', th: 'สรุปและควิซพร้อมใช้งานทันทีสำหรับนักศึกษากว่า 6,000 คน พร้อมสำรองเข้ารหัส AES-256 ลง pat-nas ทุกคืน' },
+        sub: { en: 'Mac mini WAL DB + AES-256 Backup NAS', th: 'Mac mini SQLite + เข้ารหัส NAS' },
+        detail: { en: 'Summaries and quizzes are instantly queryable by all 6,000+ students via Mac mini’s SQLite WAL DB, with encrypted nightly backups synced to Backup NAS.', th: 'สรุปและควิซพร้อมใช้งานทันทีสำหรับนักศึกษากว่า 6,000 คน พร้อมสำรองเข้ารหัส AES-256 ลง Backup NAS ทุกคืน' },
         security: { en: 'Loopback-only 127.0.0.1:3300 behind Cloudflare Tunnel + AES-256 NAS backup.', th: 'รับเฉพาะ 127.0.0.1:3300 หลัง Cloudflare Tunnel + สำรองเข้ารหัส AES-256' },
         specs: { en: 'studyos.db (WAL) · nas-backup.sh (D+6 prune) · nas-journal.sh', th: 'studyos.db (WAL) · nas-backup.sh · nas-journal.sh' },
         tags: ['SQLite WAL', 'AES-256 NAS'],
@@ -1246,10 +1246,10 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
         id: 'ov-8', lane: 'support', col: 7, stepNum: '08',
         title: { en: 'Instant Answer or 5-Min Live Fix', th: 'ตอบทันที หรือแก้บั๊กอัปเดตสด' },
         sub: { en: 'Lane 1 Triage · Lane 2 Test & Deploy', th: 'เลน 1 ตอบ · เลน 2 เทสต์และ Deploy' },
-        detail: { en: 'Lane 1 replies immediately from verified RU calendars & KB. If a real bug or timetable fix is needed, Lane 2 edits code, runs all 2,192 Vitest tests, deploys live to all 3 platforms, and confirms with the student!', th: 'เลน 1 ตอบทันทีจากปฏิทินทางการ ถ้าต้องแก้ระบบหรือตารางสอบ เลน 2 จะแก้โค้ด รันเทสต์ 2,192 เคส อัปเดตขึ้นทั้ง 3 แพลตฟอร์ม แล้วทักบอกนักศึกษา' },
-        security: { en: 'Automated test gate prevents broken code from ever reaching students; policy issues escalate to owners.', th: 'ห้ามปล่อยโค้ดถ้าเทสต์ 2,192 เคสไม่ผ่าน และเรื่องนโยบายส่งต่อผู้ก่อตั้งเสมอ' },
-        specs: { en: 'line_watcher.py · 2,192 Vitest tests · deploy/update.sh', th: 'line_watcher.py · 2,192 Vitest tests · deploy/update.sh' },
-        tags: ['2-Lane Support', '2,192 Tests'],
+        detail: { en: 'Lane 1 replies immediately from verified RU calendars & KB. If a real bug or timetable fix is needed, Lane 2 edits code, runs all 2,201 Vitest tests, deploys live to all 3 platforms, and confirms with the student!', th: 'เลน 1 ตอบทันทีจากปฏิทินทางการ ถ้าต้องแก้ระบบหรือตารางสอบ เลน 2 จะแก้โค้ด รันเทสต์ 2,201 เคส อัปเดตขึ้นทั้ง 3 แพลตฟอร์ม แล้วทักบอกนักศึกษา' },
+        security: { en: 'Automated test gate prevents broken code from ever reaching students; policy issues escalate to owners.', th: 'ห้ามปล่อยโค้ดถ้าเทสต์ 2,201 เคสไม่ผ่าน และเรื่องนโยบายส่งต่อผู้ก่อตั้งเสมอ' },
+        specs: { en: 'line_watcher.py · 2,201 Vitest tests · deploy/update.sh', th: 'line_watcher.py · 2,201 Vitest tests · deploy/update.sh' },
+        tags: ['2-Lane Support', '2,201 Tests'],
       },
     ],
   },
@@ -1310,8 +1310,8 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
       {
         id: 'st-6', lane: 'backend', col: 6, stepNum: '06',
         title: { en: '1-Click Export / Delete + Journal', th: 'ส่งออก/ลบบัญชี + Deletion Journal' },
-        sub: { en: 'Hard delete + UUID hash → pat-nas', th: 'ลบถาวร + ซิงก์แฮชไป pat-nas' },
-        detail: { en: 'Students can download all their data or permanently delete their account in 1 click. Deletion purges SQLite immediately and writes an opaque UUID hash to pat-nas so older backups can never resurrect the account.', th: 'นักศึกษาส่งออกข้อมูลหรือลบบัญชีถาวรได้ทันที ระบบจะล้างข้อมูลใน SQLite และส่งแฮช UUID ไปเก็บใน pat-nas เพื่อกันข้อมูลฟื้นคืนชีพตอนกู้ Backup' },
+        sub: { en: 'Hard delete + UUID hash → Backup NAS', th: 'ลบถาวร + ซิงก์แฮชไป Backup NAS' },
+        detail: { en: 'Students can download all their data or permanently delete their account in 1 click. Deletion purges SQLite immediately and writes an opaque UUID hash to Backup NAS so older backups can never resurrect the account.', th: 'นักศึกษาส่งออกข้อมูลหรือลบบัญชีถาวรได้ทันที ระบบจะล้างข้อมูลใน SQLite และส่งแฮช UUID ไปเก็บใน Backup NAS เพื่อกันข้อมูลฟื้นคืนชีพตอนกู้ Backup' },
         security: { en: 'Encrypted NAS backups auto-prune at D+6, guaranteeing full erasure well inside the 14-day policy.', th: 'สำเนาบน NAS ลบอัตโนมัติในวันที่ 6 รับประกันลบขาดภายในกำหนด 14 วัน' },
         specs: { en: 'accountExport.ts · accountDelete.ts · deletionJournal.ts · nas-journal.sh', th: 'accountExport.ts · accountDelete.ts · deletionJournal.ts' },
         tags: ['PDPA Rights', 'No Resurrection'],
@@ -1322,8 +1322,8 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
   content: {
     label: { en: 'C. Lecture → Summary → Quiz Factory', th: 'C. โรงงานผลิตสรุปบรรยายและควิซ' },
     summary: {
-      en: 'Shows how our 100% locally hosted AI pipeline (Pat-PC GPUs + MacBook Pro M5 Max running Qwen 4 35B-A3B) produces 869+ hallucination-checked summaries and 8,725+ verified quiz questions at $0 cloud API cost.',
-      th: 'แสดงกระบวนการทำงานในเครื่อง 100% ระหว่าง Pat-PC และ MacBook Pro ที่รัน Qwen 4 35B-A3B เพื่อผลิตสรุปกว่า 869 คาบและควิซกว่า 8,725 ข้อแบบตรวจสอบทุกขั้นโดยไม่เสียค่า API คลาวด์',
+      en: 'Shows how our 100% locally hosted AI pipeline (GPU Workstation GPUs + MacBook Pro M5 Max running Qwen 4 35B-A3B) produces 869+ hallucination-checked summaries and 8,725+ verified quiz questions at $0 cloud API cost.',
+      th: 'แสดงกระบวนการทำงานในเครื่อง 100% ระหว่าง GPU Workstation และ MacBook Pro ที่รัน Qwen 4 35B-A3B เพื่อผลิตสรุปกว่า 869 คาบและควิซกว่า 8,725 ข้อแบบตรวจสอบทุกขั้นโดยไม่เสียค่า API คลาวด์',
     },
     cols: 6,
     steps: [
@@ -1331,9 +1331,9 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
         id: 'ct-1', lane: 'transcribe', col: 1, stepNum: '01',
         title: { en: 'Claim Public RU Lecture', th: 'รับคิวคลิปบรรยาย ม.รามฯ' },
         sub: { en: 'ondemand.ru.ac.th · .worker-claim', th: 'คลิปสาธารณะ · ล็อก .worker-claim' },
-        detail: { en: 'A Pat-PC worker atomically claims the next highest-demand course session (using student enrollment demand priority, POL courses first) so 3 GPU workers never collide.', th: 'Worker บน Pat-PC จองคิววิชายอดนิยมด้วยไฟล์ล็อก .worker-claim เพื่อไม่ให้การ์ดจอ 3 ตัวทำคาบซ้ำกัน' },
+        detail: { en: 'A GPU Workstation worker atomically claims the next highest-demand course session (using student enrollment demand priority, POL courses first) so 3 GPU workers never collide.', th: 'Worker บน GPU Workstation จองคิววิชายอดนิยมด้วยไฟล์ล็อก .worker-claim เพื่อไม่ให้การ์ดจอ 3 ตัวทำคาบซ้ำกัน' },
         security: { en: 'Read-only public university lectures; zero student credentials or private data.', th: 'อ่านคลิปสาธารณะอย่างเดียว ไม่มีข้อมูลส่วนตัวนักศึกษา' },
-        specs: { en: 'demand-ranked queue · atomic .worker-claim on /Volumes/pat-pc/lectures', th: 'จัดคิวตามความต้องการนักศึกษา · .worker-claim' },
+        specs: { en: 'demand-ranked queue · atomic .worker-claim on /lectures (Private SMB Share)', th: 'จัดคิวตามความต้องการนักศึกษา · .worker-claim' },
         tags: ['Demand-Ranked', 'Atomic Lock'],
       },
       {
@@ -1341,7 +1341,7 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
         title: { en: 'Dual-Pass GPU Whisper', th: 'ถอดเสียง 2 โมเดลบน GPU' },
         sub: { en: 'Typhoon-Whisper + Large-v3 (5090/4090)', th: 'Typhoon-Whisper + Large-v3' },
         detail: { en: 'Splits the lecture into 20-second chunks and runs both Thai-specialized Typhoon-Whisper and multilingual Whisper-Large-v3, flagging any chunk where the two models disagree.', th: 'แบ่งเสียงทีละ 20 วินาที ถอดเสียงด้วยโมเดลภาษาไทยและอังกฤษคู่กัน แล้วทำเครื่องหมายจุดที่สองโมเดลฟังไม่ตรงกัน' },
-        security: { en: 'Runs 100% locally on Patrick’s RTX 5090 & 4090 — zero cloud audio upload cost.', th: 'ประมวลผลในบ้าน 100% บน RTX 5090 และ 4090' },
+        security: { en: 'Runs 100% locally on our dedicated RTX 5090 & 4090 — zero cloud audio upload cost.', th: 'ประมวลผลในบ้าน 100% บน RTX 5090 และ 4090' },
         specs: { en: 'pc-5090 (RTX 5090 32GB), pc-4090 & pc-4090-2 (RTX 4090 24GB)', th: 'pc-5090 + pc-4090 + pc-4090-2' },
         tags: ['RTX 5090 + 4090', '20s Chunks'],
       },
@@ -1387,8 +1387,8 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
   support: {
     label: { en: 'D. 24/7 LINE Support & 5-Min Live Fix', th: 'D. ซัพพอร์ต LINE 24 ชม. และการแก้บั๊กใน 5 นาที' },
     summary: {
-      en: 'Demonstrates how Termtrail resolved 140/140 launch inquiries and shipped 14 live UI/data fixes in 48 hours with 2,192 automated regression tests.',
-      th: 'แสดงเบื้องหลังที่ทำให้ Termtrail ปิดเคสช่วงเปิดตัวได้ 140/140 เคส และปล่อยอัปเดตแก้จริงถึง 14 รอบใน 2 วัน พร้อมชุดทดสอบ 2,192 เคส',
+      en: 'Demonstrates how Termtrail resolved 140/140 launch inquiries and shipped 14 live UI/data fixes in 48 hours with 2,201 automated regression tests.',
+      th: 'แสดงเบื้องหลังที่ทำให้ Termtrail ปิดเคสช่วงเปิดตัวได้ 140/140 เคส และปล่อยอัปเดตแก้จริงถึง 14 รอบใน 2 วัน พร้อมชุดทดสอบ 2,201 เคส',
     },
     cols: 6,
     steps: [
@@ -1415,18 +1415,18 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
         title: { en: 'Lane 1: Instant Front-Desk Triage', th: 'เลน 1: น้องเทอมคัดกรองและตอบทันที' },
         sub: { en: 'Checks KB & official RU calendar (<1 min)', th: 'เช็ก KB และปฏิทินทางการ (<1 นาที)' },
         detail: { en: 'Lane 1 reads the screenshot/message, cross-checks official RU calendars & Termtrail KB, replies warmly in Nong Term’s voice if it’s a how-to/date check, or files a structured ticket to Lane 2 (or escalates policy questions to founders).', th: 'เลน 1 อ่านภาพ/ข้อความ เช็กปฏิทินทางการ ม.รามฯ และ KB ถ้าเป็นคำถามทั่วไปจะตอบทันทีด้วยน้ำเสียงน้องเทอม หากเป็นบั๊กจะส่งใบงานให้เลน 2 (หรือส่งต่อผู้ก่อตั้งถ้าเป็นเรื่องนโยบาย)' },
-        security: { en: 'Strict escalation rules: pricing, partnerships, or sensitive issues always pause for Patrick/Namploy.', th: 'เรื่องนโยบาย พาร์ตเนอร์ หรือเคสละเอียดอ่อนจะส่งต่อผู้ก่อตั้งเสมอ' },
+        security: { en: 'Strict escalation rules: pricing, partnerships, or sensitive issues always pause for the co-founders.', th: 'เรื่องนโยบาย พาร์ตเนอร์ หรือเคสละเอียดอ่อนจะส่งต่อผู้ก่อตั้งเสมอ' },
         specs: { en: 'line_watcher.py Lane 1 · prompt.txt + kb/playbook.md', th: 'line_watcher.py เลน 1 · prompt.txt + playbook.md' },
         tags: ['<1 Min SLA', 'Human Escalation'],
       },
       {
         id: 'sp-4', lane: 'support', col: 4, stepNum: '04',
-        title: { en: 'Lane 2: Fix + 2,192 Regression Tests', th: 'เลน 2: แก้โค้ด + รันเทสต์ 2,192 เคส' },
+        title: { en: 'Lane 2: Fix + 2,201 Regression Tests', th: 'เลน 2: แก้โค้ด + รันเทสต์ 2,201 เคส' },
         sub: { en: 'Isolated worktree → build → Vitest → Git', th: 'แก้ใน worktree แยก → บิลด์ → เทสต์ → Git' },
-        detail: { en: 'For verified data or UI bugs, Lane 2 edits the exact file in ~/termtrail-work/app, adds a new regression test, runs `npm run build` and all 2,192 Vitest tests, and commits cleanly to Git.', th: 'สำหรับบั๊กหรือข้อมูลที่ต้องแก้ เลน 2 แก้โค้ด เพิ่มเทสต์ป้องกันบั๊กซ้ำ รันบิลด์และเทสต์ครบ 2,192 เคส แล้วบันทึกเข้า Git' },
-        security: { en: 'Zero untested hotfixes: deployment is blocked automatically if even 1 of 2,192 tests fails.', th: 'ห้ามปล่อยขึ้นเว็บเด็ดขาดหากมีเทสต์ไม่ผ่านแม้แต่ 1 จาก 2,192 เคส' },
-        specs: { en: 'builder_prompt.txt · 198 test files / 2,192 Vitest tests · Git fork/pat-edits', th: '198 ไฟล์เทสต์ / 2,192 เคส · GitHub' },
-        tags: ['2,192 Tests', 'Regression Proof'],
+        detail: { en: 'For verified data or UI bugs, Lane 2 edits the exact file in ~/termtrail-work/app, adds a new regression test, runs `npm run build` and all 2,201 Vitest tests, and commits cleanly to Git.', th: 'สำหรับบั๊กหรือข้อมูลที่ต้องแก้ เลน 2 แก้โค้ด เพิ่มเทสต์ป้องกันบั๊กซ้ำ รันบิลด์และเทสต์ครบ 2,201 เคส แล้วบันทึกเข้า Git' },
+        security: { en: 'Zero untested hotfixes: deployment is blocked automatically if even 1 of 2,201 tests fails.', th: 'ห้ามปล่อยขึ้นเว็บเด็ดขาดหากมีเทสต์ไม่ผ่านแม้แต่ 1 จาก 2,201 เคส' },
+        specs: { en: 'builder_prompt.txt · 200 test files / 2,201 Vitest tests · Git private Git release branch', th: '200 ไฟล์เทสต์ / 2,201 เคส · GitHub' },
+        tags: ['2,201 Tests', 'Regression Proof'],
       },
       {
         id: 'sp-5', lane: 'backend', col: 5, stepNum: '05',
@@ -1494,13 +1494,13 @@ const KEY_MATRIX: Array<{
   },
   {
     item: { en: 'NAS AES-256 Backup Passphrase', th: 'รหัสผ่านเข้ารหัส AES-256 สำหรับ NAS' },
-    purpose: { en: 'Encrypts nightly SQLite backups & Deletion Journals before copying to pat-nas', th: 'เข้ารหัสไฟล์สำรองฐานข้อมูลและ Deletion Journal ก่อนส่งไป pat-nas' },
-    stored: { en: 'ONLY on Mac mini (~/termtrail/nas-backup/passphrase) — NEVER on pat-nas', th: 'เก็บเฉพาะบน Mac mini — ไม่เคยเก็บไว้บน pat-nas' },
+    purpose: { en: 'Encrypts nightly SQLite backups & Deletion Journals before copying to Backup NAS', th: 'เข้ารหัสไฟล์สำรองฐานข้อมูลและ Deletion Journal ก่อนส่งไป Backup NAS' },
+    stored: { en: 'ONLY on Mac mini (~/termtrail/nas-backup/passphrase) — NEVER on Backup NAS', th: 'เก็บเฉพาะบน Mac mini — ไม่เคยเก็บไว้บน Backup NAS' },
     guard: { en: 'Stolen NAS drives contain only unreadable AES-256 ciphertext; auto-pruned at D+6', th: 'ต่อให้ขโมยฮาร์ดดิสก์ NAS ไปก็เปิดอ่านไม่ได้ และลบอัตโนมัติวันที่ 6' },
   },
   {
     item: { en: 'Tailscale WireGuard Keys', th: 'กุญแจ Tailscale WireGuard' },
-    purpose: { en: 'End-to-end encrypted private mesh linking Mac mini ↔ MacBook Pro ↔ Pat-PC', th: 'เชื่อมเครือข่ายส่วนตัวเข้ารหัสระหว่าง Mac mini ↔ MacBook Pro ↔ Pat-PC' },
+    purpose: { en: 'End-to-end encrypted private mesh linking Mac mini ↔ MacBook Pro ↔ GPU Workstation', th: 'เชื่อมเครือข่ายส่วนตัวเข้ารหัสระหว่าง Mac mini ↔ MacBook Pro ↔ GPU Workstation' },
     stored: { en: 'Hardware-bound node keys per machine', th: 'กุญแจผูกเฉพาะแต่ละเครื่อง' },
     guard: { en: 'All admin SSH & SMB shares are invisible to the public internet', th: 'SSH และ SMB ทั้งหมดถูกซ่อนจากอินเทอร์เน็ตสาธารณะ 100%' },
   },
@@ -1517,7 +1517,7 @@ const DIRECTOR_QA: Array<{ q: Bi; a: Bi }> = [
   {
     q: { en: '2. How do you guarantee Thai PDPA compliance if a student deletes their account and you later restore a backup?', th: '2. ถ้านักศึกษากดลบบัญชีตาม PDPA แล้ววันหลังต้องกู้ Backup เก่า ข้อมูลเขาจะฟื้นคืนชีพไหม?' },
     a: {
-      en: 'Never. We built a two-part PDPA defense: (1) Nightly AES-256 encrypted backups on pat-nas are automatically pruned at Day 6 (well inside our 14-day policy), and (2) an encrypted, UUID-hashed Deletion Journal (containing zero PII) syncs to pat-nas within minutes of every deletion or AI opt-out. On any disaster restore, the server automatically replays that journal before opening traffic so deleted accounts never resurrect.',
+      en: 'Never. We built a two-part PDPA defense: (1) Nightly AES-256 encrypted backups on Backup NAS are automatically pruned at Day 6 (well inside our 14-day policy), and (2) an encrypted, UUID-hashed Deletion Journal (containing zero PII) syncs to Backup NAS within minutes of every deletion or AI opt-out. On any disaster restore, the server automatically replays that journal before opening traffic so deleted accounts never resurrect.',
       th: 'ไม่มีวันฟื้นคืนชีพครับ เรามีเกราะ PDPA 2 ชั้น: (1) ไฟล์สำรองเข้ารหัส AES-256 บน NAS ถูกลบอัตโนมัติเมื่อครบ 6 วัน (ปลอดภัยกว่ากำหนด 14 วัน) และ (2) Deletion Journal ที่เก็บเฉพาะแฮช UUID (ไม่มีชื่อ/อีเมล) ซิงก์ไป NAS ภายในไม่กี่นาที เมื่อกู้ระบบ เซิร์ฟเวอร์จะเล่นคำสั่งลบซ้ำอัตโนมัติก่อนเปิดให้บริการ',
     },
   },
@@ -1531,8 +1531,8 @@ const DIRECTOR_QA: Array<{ q: Bi; a: Bi }> = [
   {
     q: { en: '4. How do you stop AI from hallucinating — and how do you keep AI costs sustainable as a free app?', th: '4. ป้องกัน AI มั่วเนื้อหายังไง และคุมต้นทุน AI ยังไงให้เปิดแอปฟรีได้ตลอดไป?' },
     a: {
-      en: 'Two breakthroughs: (1) Quality — every lecture goes through Dual-Pass GPU Whisper on Pat-PC (Thai Typhoon + Large-v3), targeted MLX 3rd-pass audio re-checking, a strict no-guessing draft, and an independent Skeptic verifier, while Quiz banks add blind second-pass QA + timestamp citations. (2) Cost — all transcription, editorial review, and quiz writing run on our own hardware (Pat-PC RTX 5090+4090 & locally hosted Qwen 4 35B-A3B on MacBook Pro M5 Max 128GB), cutting per-token cloud LLM bills to $0!',
-      th: '2 จุดแข็งสำคัญ: (1) ด้านคุณภาพ — ทุกคาบผ่านการถอดเสียง 2 โมเดลบน GPU → ฟังซ้ำด้วย MLX → เขียนสรุปตามกฎห้ามเดา → ตรวจจับผิดอิสระ (Skeptic) และควิซมีรอบตรวจปิดเฉลยพร้อมอ้างอิงเวลาทุกข้อ (2) ด้านต้นทุน — ทั้งถอดเสียง ตรวจสรุป และเขียนควิซรันบนฮาร์ดแวร์ของเราเอง (Pat-PC การ์ดจอคู่ + Qwen 4 35B-A3B บน MacBook Pro M5 Max 128GB) ลดค่า API คลาวด์เหลือ 0 บาท ทำให้เปิดฟรีได้ยั่งยืน!',
+      en: 'Two breakthroughs: (1) Quality — every lecture goes through Dual-Pass GPU Whisper on GPU Workstation (Thai Typhoon + Large-v3), targeted MLX 3rd-pass audio re-checking, a strict no-guessing draft, and an independent Skeptic verifier, while Quiz banks add blind second-pass QA + timestamp citations. (2) Cost — all transcription, editorial review, and quiz writing run on our own hardware (GPU Workstation RTX 5090+4090 & locally hosted Qwen 4 35B-A3B on MacBook Pro M5 Max 128GB), cutting per-token cloud LLM bills to $0!',
+      th: '2 จุดแข็งสำคัญ: (1) ด้านคุณภาพ — ทุกคาบผ่านการถอดเสียง 2 โมเดลบน GPU → ฟังซ้ำด้วย MLX → เขียนสรุปตามกฎห้ามเดา → ตรวจจับผิดอิสระ (Skeptic) และควิซมีรอบตรวจปิดเฉลยพร้อมอ้างอิงเวลาทุกข้อ (2) ด้านต้นทุน — ทั้งถอดเสียง ตรวจสรุป และเขียนควิซรันบนฮาร์ดแวร์ของเราเอง (GPU Workstation การ์ดจอคู่ + Qwen 4 35B-A3B บน MacBook Pro M5 Max 128GB) ลดค่า API คลาวด์เหลือ 0 บาท ทำให้เปิดฟรีได้ยั่งยืน!',
     },
   },
   {
@@ -1545,8 +1545,8 @@ const DIRECTOR_QA: Array<{ q: Bi; a: Bi }> = [
   {
     q: { en: '6. How do you keep reliability high and avoid breaking live features when shipping fast?', th: '6. อัปเดตระบบบ่อยมาก (14 รอบใน 2 วัน) มั่นใจได้ยังไงว่าจะไม่ทำระบบเดิมพัง?' },
     a: {
-      en: 'Every deployment runs 2,192 automated Vitest tests (198 test files) covering curriculum rules, PDPA export/delete, transport security, and UI flows, followed by a clean build and live /api/health verification. Every content wave also takes an automatic pre-publish SQLite backup on Mac mini so rollback takes under 60 seconds.',
-      th: 'ทุกครั้งก่อน Deploy ระบบรันชุดทดสอบอัตโนมัติ 2,192 เคส (198 ไฟล์) ครอบคลุมกฎหลักสูตร PDPA ความปลอดภัย และหน้าเว็บ ตามด้วยเช็ก /api/health และทุกครั้งที่อัปเดตสรุปหรือควิซจะสำรอง SQLite อัตโนมัติ ทำให้ย้อนคืนได้ภายใน 60 วินาที',
+      en: 'Every deployment runs 2,201 automated Vitest tests (200 test files) covering curriculum rules, PDPA export/delete, transport security, and UI flows, followed by a clean build and live /api/health verification. Every content wave also takes an automatic pre-publish SQLite backup on Mac mini so rollback takes under 60 seconds.',
+      th: 'ทุกครั้งก่อน Deploy ระบบรันชุดทดสอบอัตโนมัติ 2,201 เคส (200 ไฟล์) ครอบคลุมกฎหลักสูตร PDPA ความปลอดภัย และหน้าเว็บ ตามด้วยเช็ก /api/health และทุกครั้งที่อัปเดตสรุปหรือควิซจะสำรอง SQLite อัตโนมัติ ทำให้ย้อนคืนได้ภายใน 60 วินาที',
     },
   },
 ];
@@ -1666,7 +1666,7 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
               <strong>{th ? 'วิธีอ่าน "ผังเครือข่ายและความปลอดภัย" (Network Topology Diagram)' : 'How to read a Network & Security Topology Diagram'}</strong>
               <p>
                 {th
-                  ? 'ผังนี้แสดง "พรมแดนความปลอดภัย" (เส้นประแต่ละโซน) และทิศทางที่ข้อมูลวิ่งข้ามกำแพงไฟ จุดขายสำคัญที่ผู้บริหารเทคจะประทับใจคือเราไม่เปิดพอร์ตเราเตอร์บ้านเลย (0 Open Ports) ทุกคำขอเข้าผ่านอุโมงค์ขาออก Cloudflare ส่วน Mac mini, MacBook Pro และ Pat-PC คุยกันในวง VPN เข้ารหัส Tailscale เท่านั้น'
+                  ? 'ผังนี้แสดง "พรมแดนความปลอดภัย" (เส้นประแต่ละโซน) และทิศทางที่ข้อมูลวิ่งข้ามกำแพงไฟ จุดขายสำคัญที่ผู้บริหารเทคจะประทับใจคือเราไม่เปิดพอร์ตเราเตอร์บ้านเลย (0 Open Ports) ทุกคำขอเข้าผ่านอุโมงค์ขาออก Cloudflare ส่วน Mac mini, MacBook Pro และ GPU Workstation คุยกันในวง VPN เข้ารหัส Tailscale เท่านั้น'
                   : 'This diagram maps security zones (dashed boxes) and how traffic crosses firewalls. The headline takeaway for any tech director: ZERO inbound ports are open on the home router — public traffic rides an outbound-only Cloudflare Tunnel, while our 3 machines talk privately inside an encrypted Tailscale WireGuard VPN mesh.'}
               </p>
             </>
@@ -1844,7 +1844,7 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                 {/* Zone C: Private Tailscale WireGuard Mesh */}
                 <rect x="14" y="336" width="892" height="190" rx="14" fill="rgba(13,148,136,0.06)" stroke="#0d9488" strokeWidth="1.6" strokeDasharray="6 4" />
                 <text x="28" y="356" fontSize="11.5" fontWeight="700" fill="#0d9488">
-                  {th ? 'ZONE C · เครือข่ายส่วนตัว TAILSCALE WIREGUARD MESH (*.tail7378d8.ts.net — เข้ารหัส E2E ปิดจากสาธารณะ)' : 'ZONE C · PRIVATE TAILSCALE WIREGUARD MESH (*.tail7378d8.ts.net — E2E ENCRYPTED, ZERO PUBLIC EXPOSURE)'}
+                  {th ? 'ZONE C · เครือข่ายส่วนตัว TAILSCALE WIREGUARD MESH (*.ts.net (Private Tailnet) — เข้ารหัส E2E ปิดจากสาธารณะ)' : 'ZONE C · PRIVATE TAILSCALE WIREGUARD MESH (*.ts.net (Private Tailnet) — E2E ENCRYPTED, ZERO PUBLIC EXPOSURE)'}
                 </text>
 
                 {/* Machine 1: Mac mini */}
@@ -1854,7 +1854,7 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   onClick={() => setSelectedNetId('net-macmini')}
                 >
                   <rect className="sys-svg-box" x="28" y="368" width="276" height="144" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-macmini' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-macmini' ? 2.6 : 1.5} />
-                  <text x="42" y="391" fontSize="13.5" fontWeight="800" fill="var(--text-primary)">🖥️ pat-mac-mini (24/7 Origin)</text>
+                  <text x="42" y="391" fontSize="13.5" fontWeight="800" fill="var(--text-primary)">🖥️ Production Host · Mac mini (24/7)</text>
                   <text x="42" y="410" fontSize="11" fill="#0d9488" fontWeight="700">127.0.0.1:3300 (Loopback Only!)</text>
                   <text x="42" y="429" fontSize="11" fill="var(--text-secondary)">• Express API + React SPA + PDPA Guard</text>
                   <text x="42" y="446" fontSize="11" fill="var(--text-secondary)">• SQLite WAL (studyos.db) + Watchdog</text>
@@ -1879,14 +1879,14 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   <text x="346" y="498" fontSize="10.5" fontWeight="600" fill="#0d9488">• Tailscale Only (100% Local AI)</text>
                 </g>
 
-                {/* Machine 3: Pat-PC */}
+                {/* Machine 3: GPU Workstation */}
                 <g
                   className="sys-svg-node"
                   data-dimmed={isDimmed(NET_ITEMS['net-patpc'].filters)}
                   onClick={() => setSelectedNetId('net-patpc')}
                 >
                   <rect className="sys-svg-box" x="628" y="368" width="262" height="144" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-patpc' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-patpc' ? 2.6 : 1.5} />
-                  <text x="642" y="391" fontSize="13.5" fontWeight="800" fill="var(--text-primary)">⚡ Pat-PC (RTX 5090 + 4090)</text>
+                  <text x="642" y="391" fontSize="13.5" fontWeight="800" fill="var(--text-primary)">⚡ GPU Workstation (RTX 5090 + 4090)</text>
                   <text x="642" y="410" fontSize="11" fill="#7c3aed" fontWeight="700">96GB RAM · {th ? 'ไม่มีข้อมูลส่วนตัวนักศึกษา' : 'Zero Student PII!'}</text>
                   <text x="642" y="429" fontSize="11" fill="var(--text-secondary)">• 3× GPU Whisper Workers (5090/4090)</text>
                   <text x="642" y="446" fontSize="11" fill="var(--text-secondary)">• Dual-Pass Thai Typhoon + Large-v3</text>
@@ -1899,13 +1899,13 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                 <line x1="304" y1="440" x2="330" y2="440" stroke="#0d9488" strokeWidth="2.2" markerStart="url(#arr-teal)" markerEnd="url(#arr-teal)" />
                 <line x1="600" y1="440" x2="626" y2="440" stroke="#0d9488" strokeWidth="2.2" markerStart="url(#arr-teal)" markerEnd="url(#arr-teal)" />
 
-                {/* Arrow Mac mini -> pat-nas */}
+                {/* Arrow Mac mini -> Backup NAS */}
                 <line x1="166" y1="512" x2="166" y2="554" stroke="#7c3aed" strokeWidth="2.4" markerEnd="url(#arr-purple)" />
                 <text x="176" y="544" fontSize="10.5" fontWeight="700" fill="#7c3aed">
                   ↓ {th ? 'LAN SMB · เข้ารหัส AES-256 ก่อนส่งออก + Deletion Journal ทุกไม่กี่นาที' : 'LAN SMB · Pre-Encrypted AES-256 DMG (nightly) + UUID Deletion Journal (minutes)'}
                 </text>
 
-                {/* Zone D: Isolated Home LAN Vault (pat-nas) */}
+                {/* Zone D: Isolated Home LAN Vault (Backup NAS) */}
                 <rect x="14" y="556" width="892" height="82" rx="14" fill="rgba(124,58,237,0.06)" stroke="#7c3aed" strokeWidth="1.6" strokeDasharray="6 4" />
                 <text x="28" y="576" fontSize="11.5" fontWeight="700" fill="#7c3aed">
                   {th ? 'ZONE D · ตู้เซฟสำรองข้อมูลแยกเครื่องในวง LAN (ISOLATED BACKUP VAULT)' : 'ZONE D · ISOLATED HOME LAN BACKUP VAULT (ZERO INTERNET EXPOSURE)'}
@@ -1916,7 +1916,7 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   onClick={() => setSelectedNetId('net-nas')}
                 >
                   <rect className="sys-svg-box" x="28" y="584" width="862" height="44" rx="10" fill="var(--bg-surface)" stroke={selectedNetId === 'net-nas' ? '#7c3aed' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-nas' ? 2.6 : 1.4} />
-                  <text x="44" y="604" fontSize="13" fontWeight="800" fill="var(--text-primary)">💾 pat-nas (Encrypted Off-Host Storage)</text>
+                  <text x="44" y="604" fontSize="13" fontWeight="800" fill="var(--text-primary)">💾 Backup NAS (Encrypted Off-Host Storage)</text>
                   <text x="44" y="620" fontSize="11.5" fill="var(--text-secondary)">
                     {th
                       ? 'เก็บภาพดิสก์ SQLite เข้ารหัส AES-256 (ลบอัตโนมัติวันที่ 6 ตาม PDPA) + Deletion Journal แฮช UUID · รหัสผ่านไม่ได้เก็บไว้บน NAS!'
@@ -2167,7 +2167,7 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
         </section>
 
         <section className="stats-panel" style={{ marginBottom: 0 }}>
-          <h2>{th ? '🎯 คู่มือตอบคำถาม Director of Technology (สำหรับน้ำพลอย)' : '🎯 Director of Technology Q&A Prep Sheet'}</h2>
+          <h2>{th ? '🎯 คู่มือตอบคำถาม Director of Technology (Executive Briefing)' : '🎯 Director of Technology Q&A Prep Sheet'}</h2>
           <p style={{ marginBottom: 12 }}>
             {th
               ? '6 คำถามเทคนิคยอดฮิตที่ผู้บริหารด้านเทคโนโลยีมักถาม พร้อมคำตอบจริงที่ตรงตามโค้ด 100%'
