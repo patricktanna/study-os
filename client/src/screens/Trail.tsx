@@ -364,8 +364,10 @@ export default function Trail() {
     ? `${Number(et.registration_start.slice(8))}–${formatDate(et.registration_end, lang)}`
     : `${formatDate(et.registration_start, lang)} – ${formatDate(et.registration_end, lang)}`;
   const nowCredits = nowCourses.filter((c) => c.on).reduce((n, c) => n + c.credits, 0);
+  const registeredCount = nowCourses.filter((c) => c.on).length;
   const currentNormalCap = data.currentTerm.startsWith("S/") ? data.limits.summer : data.limits.regular;
   const currentTermCap = termLimits[data.currentTerm];
+  const currentMaxCap = Math.max(currentNormalCap, currentTermCap ?? 0);
   const currentGraduating = currentTermCap !== undefined && currentTermCap > currentNormalCap;
   const suggestedCredits = nowCourses.filter((c) => c.suggested).reduce((n, c) => n + c.credits, 0);
   // With nothing registered, the plan's first term IS this term: its course places are in the
@@ -720,8 +722,8 @@ export default function Trail() {
           {nowCourses.length === 0 ? t("trail.nowHintEmpty") : anyOn ? t("trail.nowHint") : t("trail.nowHintNone")}
         </p>
         {!ticking && <CreditAllocationNotice allocation={trail.creditAllocation} phase="current" courses={data.names} />}
-        <div className="mb-3 flex flex-wrap gap-x-3 items-center justify-between">
-          <div className="inline-flex items-center gap-1.5">
+        <div className="mb-3 flex flex-wrap gap-x-3 gap-y-2 items-center justify-between">
+          <div className="inline-flex items-center gap-1.5 min-w-0 flex-1 basis-52">
             <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{anyOn ? t("trail.termLoadRegistered") : t("trail.termLoadApplied", { courses: planNow?.items.length ?? 0, credits: planNow?.credits ?? suggestedCredits, max: planNow?.max ?? termLimits[data.currentTerm] ?? (data.currentTerm.startsWith("S/") ? data.limits.summer : goal.maxPerTerm) })}</p>
             {!anyOn && (
               <InfoTip label={t("trail.nowInfoAria")} align="left">
@@ -729,8 +731,39 @@ export default function Trail() {
               </InfoTip>
             )}
           </div>
-          <button disabled={busy} onClick={() => setLoadEditor(data.currentTerm)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <EditCoursesButton count={registeredCount} onClick={() => setEditing(true)} disabled={busy} compact />
+            <button type="button" disabled={busy} onClick={() => setLoadEditor(data.currentTerm)} aria-haspopup="dialog" className="min-h-11 px-2 text-sm font-medium disabled:opacity-50" style={{ color: "var(--accent-text)" }}>{t("trail.adjustTermLoad")}</button>
+          </div>
         </div>
+        {!ticking && anyOn && nowCredits > currentMaxCap && (
+          <div
+            data-current-over-limit-hint
+            role="status"
+            className="mb-3 rounded-xl border px-3 py-2.5 text-xs space-y-1.5"
+            style={{
+              borderColor: "color-mix(in srgb, var(--amber-text) 45%, transparent)",
+              backgroundColor: "color-mix(in srgb, var(--amber-text) 7%, var(--bg-surface))",
+              color: "var(--text-primary)",
+            }}
+          >
+            <p className="font-semibold" style={{ color: "var(--amber-text)" }}>
+              {t("trail.nowOverLimitTitle", { credits: nowCredits, max: currentMaxCap })}
+            </p>
+            <p style={{ color: "var(--text-secondary)" }}>
+              {t("trail.nowOverLimitBody", { term: termName(data.currentTerm) })}
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setPicking(true)}
+              className="font-medium underline underline-offset-2 disabled:opacity-50"
+              style={{ color: "var(--accent-text)" }}
+            >
+              {t("trail.nowOverLimitPassedBtn")}
+            </button>
+          </div>
+        )}
         {tickFailed && (
           <p role="alert" className="text-sm mb-3" style={{ color: "var(--danger)" }}>{t("trail.tickFailed")}</p>
         )}
@@ -788,9 +821,11 @@ export default function Trail() {
         {previewCourses.length > 0 && data.examWindows && (
           <div className="mt-3"><FitSummary courses={previewCourses} windows={data.examWindows} onPreview={() => setPreviewing(true)} /></div>
         )}
-        <div className="mt-3 flex justify-end">
-          <EditCoursesButton count={nowCourses.filter((c) => c.on).length} onClick={() => setEditing(true)} disabled={busy} />
-        </div>
+        {nowCourses.length > 0 && (
+          <div className="mt-3 flex justify-end">
+            <EditCoursesButton count={registeredCount} onClick={() => setEditing(true)} disabled={busy} tourTarget={false} />
+          </div>
+        )}
       </Card>
       </div>
 

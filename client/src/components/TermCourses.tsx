@@ -170,17 +170,30 @@ const PROMPTED = "studyos.coursesPrompted";
  * The button that opens this term's course list again, to add or take away courses.
  * It used to be a quiet "8 courses this term ›" link, which the owner did not find.
  */
-export function EditCoursesButton({ count, onClick, disabled = false }: { count: number; onClick: () => void; disabled?: boolean }) {
+export function EditCoursesButton({
+  count,
+  onClick,
+  disabled = false,
+  compact = false,
+  tourTarget = true,
+}: {
+  count: number;
+  onClick: () => void;
+  disabled?: boolean;
+  compact?: boolean;
+  tourTarget?: boolean;
+}) {
   const { t } = useT();
   return (
     <button
-      data-tour="trail-courses-btn"
+      type="button"
+      data-tour={tourTarget ? "trail-courses-btn" : undefined}
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 rounded-full border px-3 min-h-11 text-sm font-semibold disabled:opacity-50"
+      className={`inline-flex items-center gap-1.5 rounded-full border font-semibold whitespace-nowrap disabled:opacity-50 ${compact ? "px-2.5 min-h-11 text-xs" : "px-3 min-h-11 text-sm"}`}
       style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
     >
-      <Icon name="edit" size={15} />
+      <Icon name="edit" size={compact ? 13 : 15} />
       {t("tc.edit", { n: count })}
     </button>
   );
