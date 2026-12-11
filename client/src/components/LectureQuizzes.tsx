@@ -4,7 +4,7 @@ import { getJSON, postJSON } from "../api.ts";
 import { withBase } from "../base.ts";
 import { useT } from "../i18n.tsx";
 import { draftOwner } from "../noteDraft.ts";
-import { Card, ErrorBox, Loading } from "./ui.tsx";
+import { Card, ErrorBox, InfoTip, Loading } from "./ui.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
 import { QuizAnswerReaction, QuizExplanationMascot, QuizResultMascot } from "./QuizMascot.tsx";
 
@@ -172,7 +172,10 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
       </div>
     ) : course && (
     <>
-    <p className={subtle}>{t(lecture ? "quiz.lectureSets" : "quiz.courseCount")}</p>
+    <div className="flex items-center gap-1.5">
+      <p className={subtle}>{t(lecture ? "quiz.lectureSets" : "quiz.courseCount")}</p>
+      <InfoTip label={t("quiz.lectureInfoAria")} align="left">{t("quiz.lectureInfoBody")}</InfoTip>
+    </div>
     <ul className="divide-y divide-[var(--border-light)]">
       {slots.map(s => {
         const title = setTitle(no, s.slot);
