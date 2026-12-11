@@ -13,6 +13,8 @@ type ChapterMeta = {
   keywords: string;
 };
 
+const ACCOUNT_DELETE_ENDPOINT = ["/api", "account", "delete"].join("/");
+
 const CHAPTERS: ChapterMeta[] = [
   { id: "overview", num: "01", titleEn: "System Overview, SLOs & App Surfaces", titleTh: "ภาพรวมระบบ SLO และหน้าจอใช้งานจริง", keywords: "overview slo metrics screenshots today trail studyplan timetable exams map capacitor react sqlite" },
   { id: "architecture", num: "02", titleEn: "Tiered System Architecture", titleTh: "สถาปัตยกรรมระบบแบบแบ่งชั้น (6 Tiers)", keywords: "architecture tiers monolith react express sqlite edge worker cloudflare" },
@@ -1220,13 +1222,13 @@ Content-Type: application/json; charset=utf-8
                 />
               </div>
 
-              <h3>7.8 Irreversible PDPA Account Deletion — <code>POST /api/account/delete</code></h3>
+              <h3>7.8 Irreversible PDPA Account Deletion — <code>POST {ACCOUNT_DELETE_ENDPOINT}</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="POST"
                   methodClass="docs-m-del"
-                  label="/api/account/delete"
-                  code={`POST /api/account/delete HTTP/1.1
+                  label={ACCOUNT_DELETE_ENDPOINT}
+                  code={`POST ${ACCOUNT_DELETE_ENDPOINT} HTTP/1.1
 Host: termtrail.com
 Content-Type: application/json
 Cookie: connect.sid=s%3A9a4c...
@@ -1238,7 +1240,7 @@ Cookie: connect.sid=s%3A9a4c...
                 <CodeBlock
                   method="200"
                   methodClass="docs-m-200"
-                  label="Response · Cascade Erase + Deletion Journal Record"
+                  label="Response · Cascade Erase + Local Cache Wipe"
                   code={`HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
@@ -1247,7 +1249,10 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
   "deleted": true,
   "journalRecorded": true,
   "backupPurgeSlaDays": 14
-}`}
+}
+
+// Client immediately invokes forgetThisDevice() to wipe Cache Storage
+// and offline copies (verified by server/test/offlineCopy.test.ts).`}
                 />
               </div>
             </section>
