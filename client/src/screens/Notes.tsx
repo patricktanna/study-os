@@ -28,6 +28,7 @@ import { SketchNotes } from "../components/SketchNotes.tsx";
 import { Markdown } from "../components/Markdown.tsx";
 import Icon from "../components/Icon.tsx";
 import { CourseChip, CourseTitle } from "../components/CourseTitle.tsx";
+import { CourseSelect } from "../components/CourseSelect.tsx";
 import { HandwritingPreview, exportHandwriting, handwritingStrokeBounds } from "../components/HandwritingPad.tsx";
 import { FullScreenNotePad } from "../components/AnnotationPad.tsx";
 import { LectureInkField, type LectureInkHandle } from "../components/LectureInkField.tsx";
@@ -785,6 +786,7 @@ function AddNote({
   const { t } = useT();
   const ai = useAiConsent();
   const [courses, setCourses] = useState<Course[]>([]);
+  const [currentCodes, setCurrentCodes] = useState<string[]>([]);
   const [draftKey] = useState(() => noteDraftKey(lecture));
   const [courseCode, setCourseCode] = useState(lecture?.code ?? initialCourseCode ?? "");
   const [lectureNo, setLectureNo] = useState(lecture ? String(lecture.sessionNo) : "");
@@ -845,9 +847,15 @@ function AddNote({
   const galleryRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    getJSON<{ courses: Course[] }>("/api/courses")
-      .then((d) => setCourses(d.courses))
-      .catch(() => setCourses([]));
+    getJSON<{ courses: Course[]; currentCodes?: string[] }>("/api/courses")
+      .then((d) => {
+        setCourses(d.courses);
+        setCurrentCodes(d.currentCodes ?? []);
+      })
+      .catch(() => {
+        setCourses([]);
+        setCurrentCodes([]);
+      });
   }, []);
 
   // Bring back an unfinished note (after a tab switch, refresh, lock or sign-out).
@@ -1062,22 +1070,18 @@ function AddNote({
         {lecture ? <p className="text-sm">
           <CourseChip code={courseCode} className="mr-2"/>{lectureLabel(t, lecture.sessionNo)}
         </p> : <>
-          <label className="block text-xs">
-            <span style={{ color: "var(--text-tertiary)" }}>{t("notes.course")}</span>
-            <select
+          <div className="block text-xs">
+            <label htmlFor="notes-course" className="block mb-1" style={{ color: "var(--text-tertiary)" }}>{t("notes.course")}</label>
+            <CourseSelect
+              id="notes-course"
+              ariaLabel={t("notes.course")}
+              courses={noteCourses}
+              currentCodes={currentCodes}
               value={courseCode}
-              onChange={(e) => { setCourseCode(e.target.value); setLectureNo(""); }}
-              className="mt-1 w-full rounded-lg border px-3 py-2 min-h-11"
-              style={selectStyle}
-            >
-              <option value="">{t("notes.selectCourse")}</option>
-              {noteCourses.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code} {c.name_th || c.name_en}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(code) => { setCourseCode(code); setLectureNo(""); }}
+              placeholder={t("notes.selectCourse")}
+            />
+          </div>
 
           <LecturePicker lectures={lectureCourse?.lectures} value={lectureNo} onChange={setLectureNo}/>
         </>}

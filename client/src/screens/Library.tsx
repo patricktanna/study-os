@@ -18,6 +18,7 @@ import { useSubscription, handleSubscriptionError } from "../components/Subscrip
 import { useAiConsent } from "../components/AiConsent.tsx";
 import { AddButton, Card, ConfirmDialog, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseChip } from "../components/CourseTitle.tsx";
+import { CourseSelect } from "../components/CourseSelect.tsx";
 import { OnDemandLinks } from "../components/OnDemandLinks.tsx";
 import { hasPendingUpload, takePendingUpload } from "../shareIntake.ts";
 import { BASE } from "../base.ts";
@@ -102,6 +103,7 @@ function LibraryContents() {
   const [view, setView] = useState<View>("list");
   const [materials, setMaterials] = useState<Material[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [currentCodes, setCurrentCodes] = useState<string[]>([]);
   const [selected, setSelected] = useState<Material | null>(null);
   const [transcript, setTranscript] = useState<OpenLecture | null>(null);
   const [loading, setLoading] = useState(true);
@@ -113,10 +115,11 @@ function LibraryContents() {
       setLoading(true);
       const [m, c] = await Promise.all([
         getJSON<{ materials: Material[] }>("/api/materials"),
-        getJSON<{ courses: Course[] }>("/api/courses"),
+        getJSON<{ courses: Course[]; currentCodes?: string[] }>("/api/courses"),
       ]);
       setMaterials(m.materials);
       setCourses(c.courses);
+      setCurrentCodes(c.currentCodes ?? []);
     } catch {
       setError(t("lib.loadFailed"));
     } finally {
@@ -150,6 +153,7 @@ function LibraryContents() {
           <MaterialList
             materials={materials}
             courses={courses}
+            currentCodes={currentCodes}
             error={error}
             onSelect={(m) => { setSelected(m); setView("detail"); }}
             onReload={load}
@@ -482,10 +486,11 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
 }
 
 function MaterialList({
-  materials, courses, error, onSelect, onReload,
+  materials, courses, currentCodes, error, onSelect, onReload,
 }: {
   materials: Material[];
   courses: Course[];
+  currentCodes?: readonly string[];
   error: string;
   onSelect: (m: Material) => void;
   onReload: () => void;
@@ -518,7 +523,7 @@ function MaterialList({
       </div>
 
       {error && <ErrorBox onRetry={onReload}>{error}</ErrorBox>}
-      {showUpload && <UploadForm courses={courses} onDone={() => { setShowUpload(false); onReload(); }} />}
+      {showUpload && <UploadForm courses={courses} currentCodes={currentCodes} onDone={() => { setShowUpload(false); onReload(); }} />}
 
       {materials.length === 0 ? (
         <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("lib.empty")}</p>
@@ -638,7 +643,7 @@ export async function uploadMaterialBatch(opts: {
   }
 }
 
-export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () => void }) {
+export function UploadForm({ courses, currentCodes, onDone }: { courses: Course[]; currentCodes?: readonly string[]; onDone: () => void }) {
   const { t } = useT();
   const [courseCode, setCourseCode] = useState("");
   const [kind, setKind] = useState("textbook");
@@ -778,20 +783,15 @@ export function UploadForm({ courses, onDone }: { courses: Course[]; onDone: () 
           <InfoTip label={t("lib.uploadInfoAria")}>{t("lib.uploadInfoBody")}</InfoTip>
         </div>
         {err && <ErrorBox>{err}</ErrorBox>}
-        <select aria-label={t("field.course")}
+        <CourseSelect
+          ariaLabel={t("field.course")}
+          courses={courses}
+          currentCodes={currentCodes}
           value={courseCode}
           disabled={uploading}
-          onChange={(e) => { setCourseCode(e.target.value); setErr(""); }}
-          className="w-full rounded-lg border p-2 text-sm min-h-11"
-          style={selectStyle}
-        >
-          <option value="">{t("lib.selectCourse")}</option>
-          {courses.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.code} {c.name_th || c.name_en}
-            </option>
-          ))}
-        </select>
+          onChange={(code) => { setCourseCode(code); setErr(""); }}
+          placeholder={t("lib.selectCourse")}
+        />
         <select aria-label={t("lib.pickKind")}
           value={kind}
           disabled={uploading}

@@ -11,6 +11,7 @@ import { ConfirmDialog, ErrorBox } from "./ui.tsx";
 import { draftOwner } from "../noteDraft.ts";
 import { formatDate, formatTime, timeRange } from "../format.ts";
 import { CourseChip } from "./CourseTitle.tsx";
+import { CourseSelect } from "./CourseSelect.tsx";
 import Icon from "./Icon.tsx";
 
 const REPEATS = ["none", "daily", "weekdays", "weekly", "monthly"] as const;
@@ -365,14 +366,17 @@ export function ReminderForm({ item, today, preset, onSaved, onCancel }: FormPro
 
       <div>
         <label className={label} style={labelStyle} htmlFor="rem-course">{t("rem.course")} ({t("rem.optional")})</label>
-        <select id="rem-course" value={course} onChange={(e) => setCourse(e.target.value)} className={field} style={fieldStyle}>
-          <option value="">{t("rem.noCourse")}</option>
-          {/* Keep a course that is no longer in the student's list selectable. */}
-          {course && !courses.some((c) => c.code === course) && <option value={course}>{course}</option>}
-          {courses.map((c) => (
-            <option key={c.code} value={c.code}>{c.code} · {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}</option>
-          ))}
-        </select>
+        <CourseSelect
+          id="rem-course"
+          ariaLabel={`${t("rem.course")} (${t("rem.optional")})`}
+          courses={course && !courses.some((c) => c.code === course)
+            ? [{ code: course, name_th: course, name_en: null }, ...courses]
+            : courses}
+          value={course}
+          onChange={setCourse}
+          placeholder={t("rem.noCourse")}
+          surfaceBg="var(--bg-base)"
+        />
       </div>
 
       <div>

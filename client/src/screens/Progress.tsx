@@ -20,6 +20,7 @@ import {
 } from "../api.ts";
 import { Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { CourseChip, CourseTitle } from "../components/CourseTitle.tsx";
+import { CourseSelect } from "../components/CourseSelect.tsx";
 
 const FOCUS_MIN = 45;
 const BREAK_MIN = 10;
@@ -148,6 +149,7 @@ function Numbers({ data }: { data: Everything }) {
 function Pomodoro() {
   const { t } = useT();
   const [courses, setCourses] = useState<Course[]>([]);
+  const [currentCodes, setCurrentCodes] = useState<string[]>([]);
   const [courseCode, setCourseCode] = useState("");
   const [phase, setPhase] = useState<"focus" | "break">("focus");
   const [secondsLeft, setSecondsLeft] = useState(FOCUS_MIN * 60);
@@ -156,9 +158,15 @@ function Pomodoro() {
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    getJSON<{ courses: Course[] }>("/api/courses")
-      .then((d) => setCourses(d.courses))
-      .catch(() => setCourses([]));
+    getJSON<{ courses: Course[]; currentCodes?: string[] }>("/api/courses")
+      .then((d) => {
+        setCourses(d.courses);
+        setCurrentCodes(d.currentCodes ?? []);
+      })
+      .catch(() => {
+        setCourses([]);
+        setCurrentCodes([]);
+      });
   }, []);
 
   async function logSession(minutes: number) {
@@ -220,19 +228,15 @@ function Pomodoro() {
     <Card>
       <h2 className="font-semibold mb-3" style={{ color: "var(--text-primary)" }}>{t("pomo.title")}</h2>
 
-      <select aria-label={t("field.course")}
+      <CourseSelect
+        ariaLabel={t("field.course")}
+        courses={courses}
+        currentCodes={currentCodes}
         value={courseCode}
-        onChange={(e) => setCourseCode(e.target.value)}
-        className="w-full rounded-lg border px-3 py-2 text-sm mb-3 min-h-11"
-        style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
-      >
-        <option value="">{t("pomo.selectCourse")}</option>
-        {courses.map((c) => (
-          <option key={c.code} value={c.code}>
-            {c.code} {c.name_th || c.name_en}
-          </option>
-        ))}
-      </select>
+        onChange={setCourseCode}
+        placeholder={t("pomo.selectCourse")}
+        className="mb-3"
+      />
 
       <div className="text-center">
         <div className="text-xs font-medium" style={{ color: phase === "focus" ? "var(--accent-text)" : "var(--success)" }}>

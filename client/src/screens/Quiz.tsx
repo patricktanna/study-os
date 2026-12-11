@@ -19,6 +19,7 @@ import { useAiConsent } from "../components/AiConsent.tsx";
 import LectureQuizzes from "../components/LectureQuizzes.tsx";
 import { QuizAnswerReaction, QuizExplanationMascot, QuizResultMascot } from "../components/QuizMascot.tsx";
 import ReportAiButton from "../components/ReportAiButton.tsx";
+import { CourseSelect } from "../components/CourseSelect.tsx";
 import { consumeCourseFocus } from "../courseFocus.ts";
 
 type Phase = "setup" | "loading" | "quiz" | "done";
@@ -140,6 +141,7 @@ function Setup({
   const ai = useAiConsent();
   const [notes, setNotes] = useState<NoteListItem[] | null>(null);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
+  const [currentCodes, setCurrentCodes] = useState<string[]>([]);
   const [mode, setMode] = useState<"note" | "course" | "material">(initialCourseCode ? "course" : "note");
   const [noteId, setNoteId] = useState("");
   const [courseCode, setCourseCode] = useState(initialCourseCode ?? "");
@@ -159,10 +161,11 @@ function Setup({
     setLoadFailed(false);
     Promise.all([
       getJSON<{ notes: NoteListItem[] }>("/api/notes"),
-      getJSON<{ courses: Course[] }>("/api/courses"),
+      getJSON<{ courses: Course[]; currentCodes?: string[] }>("/api/courses"),
     ]).then(([n, c]) => {
       setNotes(n.notes);
       setAllCourses(c.courses);
+      setCurrentCodes(c.currentCodes ?? []);
       if (initialCourseCode) {
         const hasNoteForCourse = n.notes.some((item) => item.course_code === initialCourseCode);
         if (!hasNoteForCourse) {
@@ -185,6 +188,11 @@ function Setup({
     for (const n of notes ?? []) if (n.course_code) map.set(n.course_code, n.course_name || n.course_name_en || n.course_code);
     return [...map.entries()];
   }, [notes]);
+
+  const noteCourseOptions = useMemo(
+    () => courses.map(([code, name]) => ({ code, name_th: name, name_en: null })),
+    [courses],
+  );
 
   if (!notes) return loadFailed ? <ErrorBox onRetry={() => setAttempt(n => n + 1)}/> : <Loading>{t("status.connecting")}</Loading>;
 
@@ -286,36 +294,28 @@ function Setup({
         )}
 
         {mode === "course" && (
-          <select aria-label={t("field.course")}
+          <CourseSelect
+            ariaLabel={t("field.course")}
+            courses={noteCourseOptions}
+            currentCodes={currentCodes}
             value={courseCode}
-            onChange={(e) => setCourseCode(e.target.value)}
-            className="w-full rounded-lg border px-3 py-2 text-sm min-h-11"
-            style={selectStyle}
-          >
-            <option value="">{t("quiz.selectCourse")}</option>
-            {courses.map(([code, name]) => (
-              <option key={code} value={code}>
-                {code} {name}
-              </option>
-            ))}
-          </select>
+            onChange={setCourseCode}
+            placeholder={t("quiz.selectCourse")}
+          />
         )}
 
         {mode !== "material" && formatSelect}
 
         {mode === "material" && (
           <div className="space-y-2">
-            <select aria-label={t("field.course")}
+            <CourseSelect
+              ariaLabel={t("field.course")}
+              courses={allCourses}
+              currentCodes={currentCodes}
               value={matCourseCode}
-              onChange={(e) => { setMatCourseCode(e.target.value); setChapterId(""); }}
-              className="w-full rounded-lg border px-3 py-2 text-sm min-h-11"
-              style={selectStyle}
-            >
-              <option value="">{t("quiz.selectCourse")}</option>
-              {allCourses.map((c) => (
-                <option key={c.code} value={c.code}>{c.code} {c.name_th || c.name_en}</option>
-              ))}
-            </select>
+              onChange={(code) => { setMatCourseCode(code); setChapterId(""); }}
+              placeholder={t("quiz.selectCourse")}
+            />
             {chapters.length > 0 && (
               <select aria-label={t("quiz.pickChapter")}
                 value={chapterId}

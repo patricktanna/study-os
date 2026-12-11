@@ -1,5 +1,5 @@
 import { StimulusView, type Stimulus } from "./QuestionStimulus.tsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getJSON, postJSON } from "../api.ts";
 import { withBase } from "../base.ts";
 import { useT } from "../i18n.tsx";
@@ -7,6 +7,7 @@ import { draftOwner } from "../noteDraft.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "./ui.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
 import { QuizAnswerReaction, QuizExplanationMascot, QuizResultMascot } from "./QuizMascot.tsx";
+import { CourseSelect } from "./CourseSelect.tsx";
 
 const api = "/api/lecture-quizzes";
 const primary = "min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold text-white disabled:opacity-50";
@@ -48,6 +49,7 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
   const { t, lang } = useT();
   const [courses, setCourses] = useState<Course[] | null>(null);
   const [pendingCourses, setPendingCourses] = useState<PendingCourse[]>([]);
+  const [chosenCodes, setChosenCodes] = useState<string[]>([]);
   const [refresh, setRefresh] = useState(0);
   const [failed, setFailed] = useState(false);
   const [courseCode, setCourseCode] = useState(initialCourseCode ?? "");
@@ -77,6 +79,7 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
           name_en: optByCode.get(code)?.name_en ?? null,
         }));
       setPendingCourses(missing);
+      setChosenCodes(term?.chosen ?? []);
       if (data.courses.length === 0 && missing.length === 0) onEmpty();
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
@@ -99,6 +102,11 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
     return () => { active = false; };
   }, []);
   useEffect(() => { onTaking(attempt !== null); }, [attempt, onTaking]);
+
+  const courseSelectOptions = useMemo(() => [
+    ...(courses ?? []).map((c) => ({ code: c.code, name_th: c.name_th, name_en: c.name_en })),
+    ...pendingCourses.map((c) => ({ code: c.code, name_th: c.name_th, name_en: c.name_en, tag: t("quiz.comingSoonTag") })),
+  ], [courses, pendingCourses, t]);
 
   const selectedPending = pendingCourses.find((c) => c.code === courseCode) ?? (courses?.length === 0 ? pendingCourses[0] : undefined);
   const course = selectedPending ? undefined : courses?.find(c => c.code === courseCode) ?? courses?.[0];
@@ -148,12 +156,19 @@ export default function LectureQuizzes({ initialCourseCode, onTaking, onEmpty }:
     <div className="grid gap-3 sm:grid-cols-2">
       <div>
         <label htmlFor="lecture-quiz-course" className={subtle}>{t("field.course")}</label>
-        <select id="lecture-quiz-course" value={selectedCode} className={select} disabled={busy} onChange={e => {
-          setCourseCode(e.target.value); setScope(""); setActionFailed(false);
-        }}>
-          {courses.map(c => <option key={c.code} value={c.code}>{c.code} · {lang === "en" ? c.name_en || c.name_th : c.name_th || c.name_en}</option>)}
-          {pendingCourses.map(c => <option key={c.code} value={c.code}>{c.code} · {lang === "en" ? c.name_en || c.name_th : c.name_th || c.name_en} ({t("quiz.comingSoonTag")})</option>)}
-        </select>
+        <CourseSelect
+          id="lecture-quiz-course"
+          ariaLabel={t("field.course")}
+          courses={courseSelectOptions}
+          currentCodes={chosenCodes}
+          value={selectedCode}
+          disabled={busy}
+          allowClear={false}
+          className="mt-1"
+          onChange={(code) => {
+            setCourseCode(code); setScope(""); setActionFailed(false);
+          }}
+        />
       </div>
       {course && (
       <div>

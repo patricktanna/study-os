@@ -28,7 +28,7 @@ import {
   type ImageInput,
 } from "./ai.js";
 import { hasAiConsent } from "./aiConsent.js";
-import { currentTermId, hasCatalog } from "./api.js";
+import { currentTermId, hasCatalog, termCourses } from "./api.js";
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
 import { campusOf, offeringTable, programStructure } from "./curriculum/service.js";
 import { notePhoto, stripImageMetadata } from "./storedImages.js";
@@ -219,7 +219,11 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
 
   // Course list for dropdowns (Upload Document, Quiz, Notes, Pomodoro).
   router.get("/courses", (req, res) => {
-    res.json({ courses: coursesForUser(db, req.user!.id) });
+    const userId = req.user!.id;
+    res.json({
+      courses: coursesForUser(db, userId),
+      currentCodes: termCourses(db, userId, currentTermId(db)),
+    });
   });
 
   // List saved notes (newest first).
