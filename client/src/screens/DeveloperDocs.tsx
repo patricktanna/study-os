@@ -181,7 +181,7 @@ function ScreenWireframe({ id }: { id: string }) {
           <text x="26" y="154" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink}>13:30 · POL2109 · SBB 302</text>
           <rect x="26" y="161" width="132" height="3.5" fill={MONO.ink3} opacity="0.45" />
           <rect x="210" y="151" width="88" height="16" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.8" />
-          <text x="254" y="161.5" textAnchor="middle" fontSize="6" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>PREP · 869 SUMMARIES</text>
+          <text x="254" y="161.5" textAnchor="middle" fontSize="6" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>PREP · LECTURE NOTES</text>
         </g>
       )}
 
@@ -450,7 +450,7 @@ function DocsWiki() {
               </div>
               <div className="docs-meta-card">
                 <span>Release Gate</span>
-                <strong>200 Suites · 2,201 Assertions</strong>
+                <strong>100% Regression Suite Gate</strong>
               </div>
               <div className="docs-meta-card">
                 <span>DR Objectives</span>
@@ -494,42 +494,50 @@ function DocsWiki() {
                 <strong>Design Trade-Off Rationale: Single-Origin Modular Monolith vs. Distributed Microservices</strong>
                 <p>
                   Eliminating inter-service RPC hops, distributed transaction coordinators, and external ORM connection pools
-                  yields deterministic tail latency, single-file ACID snapshots, trivial rollback, and a 90-second full-stack
-                  verification loop across 2,201 automated tests—while maintaining hard physical isolation between serving
-                  storage and offline batch compute.
+                  yields deterministic tail latency, single-file ACID snapshots, trivial rollback, and a sub-2-minute full-stack
+                  regression gate—while maintaining hard physical isolation between serving storage and offline batch compute.
                 </p>
               </div>
 
-              <h3>1.1 Service Level Objectives (SLOs) &amp; Operational Baselines</h3>
+              <h3>1.1 Service Level Objectives (SLOs) &amp; Design Envelope</h3>
+              <p>
+                {isTh
+                  ? "ตารางด้านล่างกำหนดเป้าหมาย SLO เชิงสถาปัตยกรรมที่คงที่ ไม่ผูกกับตัวเลข ณ วันใดวันหนึ่ง สำหรับยอดผู้ใช้งานจริง จำนวนสรุปเลกเชอร์ คลังข้อสอบ และสถานะระบบแบบเรียลไทม์สามารถดูได้โดยตรงที่หน้า "
+                  : "This specification defines evergreen architectural SLO targets and capacity envelopes rather than point-in-time counters. Real-time account counts, published lecture/quiz volume, edge cache ratios, and live latency metrics are served continuously on "}
+                <a href={withBase("/stats")} style={{ color: "var(--docs-accent)", fontWeight: 700 }}>
+                  {isTh ? "หน้า Telemetry (/stats)" : "Live Telemetry (/stats)"}
+                </a>
+                .
+              </p>
               <div className="docs-table-wrap">
                 <table className="docs-table">
                   <thead>
                     <tr>
                       <th>SLI / Dimension</th>
-                      <th>Production Baseline / SLO Target</th>
-                      <th>Enforcement &amp; Measurement</th>
+                      <th>Evergreen SLO / Design Envelope</th>
+                      <th>Enforcement &amp; Telemetry Source</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Production Footprint</td>
-                      <td><code>6,000+</code> accounts · <code>869+</code> grounded summaries · <code>349+</code> quiz banks (<code>8,725+</code> items)</td>
-                      <td>SQLite WAL + Cloudflare immutable asset caching (<code>max-age=31536000</code>)</td>
+                      <td>Single-Node Capacity Envelope</td>
+                      <td>Read-dominant WAL profile (<code>~95%</code> reads); vertical headroom for <code>100k+</code> accounts on dedicated Apple Silicon NVMe</td>
+                      <td>Live adoption, active users &amp; content corpus counts reported at <a href={withBase("/stats")} style={{ color: "var(--docs-accent)" }}><code>/stats</code></a></td>
                     </tr>
                     <tr>
                       <td>Origin Read Latency (p95)</td>
-                      <td><code>&lt; 25 ms</code> origin handler · <code>&lt; 120 ms</code> end-to-end Thailand PoP</td>
-                      <td>Synchronous C++ FFI (<code>better-sqlite3</code>) prepared statements + covering indexes</td>
+                      <td><code>&lt; 25 ms</code> origin handler · <code>&lt; 120 ms</code> end-to-end regional PoP</td>
+                      <td>Synchronous C++ FFI (<code>better-sqlite3</code>) prepared statements + Cloudflare immutable asset caching (<code>max-age=31536000</code>)</td>
                     </tr>
                     <tr>
                       <td>Pre-Cutover Verification</td>
-                      <td><code>100%</code> pass rate across <code>200</code> Vitest suites (<code>2,201</code> assertions)</td>
-                      <td>Blocking gate inside atomic <code>deploy/update.sh</code> cutover script</td>
+                      <td><code>100%</code> pass rate across full automated regression suite (PDPA, Auth, SQL isolation, Curriculum audit)</td>
+                      <td>Blocking gate inside atomic <code>deploy/update.sh</code> cutover script; aborts on any failure</td>
                     </tr>
                     <tr>
                       <td>Curriculum Hotfix MTTR</td>
-                      <td><code>5–10 min</code> end-to-end from student LINE report to verified live traffic</td>
-                      <td>Event-driven 2-lane support pipeline + single-command atomic swap</td>
+                      <td><code>&lt; 15 min</code> target from student LINE OA report to verified live deployment</td>
+                      <td>Event-driven 2-lane support pipeline + single-command atomic cutover; tracked live at <a href={withBase("/stats")} style={{ color: "var(--docs-accent)" }}><code>/stats</code></a></td>
                     </tr>
                     <tr>
                       <td>Erasure / Wipeout SLA</td>
@@ -538,7 +546,7 @@ function DocsWiki() {
                     </tr>
                     <tr>
                       <td>Marginal Cloud LLM Cost</td>
-                      <td><code>\$0 / month</code> for transcription, summarization, and quiz generation</td>
+                      <td><code>\$0 / token</code> for offline transcription, editorial summaries, and quiz synthesis</td>
                       <td>Self-hosted Dual-GPU Whisper + local Apple Silicon <code>Qwen 4 35B-A3B</code></td>
                     </tr>
                   </tbody>
@@ -699,7 +707,7 @@ function DocsWiki() {
                   <rect x="756" y="520" width="188" height="68" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
                   <text x="850" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>2-Lane LINE Sidecars</text>
                   <text x="850" y="556" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>L1 Triage + L2 Engineer</text>
-                  <text x="850" y="571" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>2,201-Test Deploy Gate</text>
+                  <text x="850" y="571" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>Full-Suite Deploy Gate</text>
                 </svg>
                 <p className="docs-diagram-caption">
                   Figure 2.1 — Six-tier logical architecture showing unidirectional trust boundaries and loopback origin isolation.
@@ -1322,7 +1330,7 @@ Set-Cookie: connect.sid=s%3A...; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age
                     </tr>
                     <tr>
                       <td>Application Code &amp; Migrations</td>
-                      <td>Immutable Git repository (<code>121+</code> idempotent SQL migrations) + deterministic <code>package-lock.json</code></td>
+                      <td>Immutable Git repository (versioned idempotent SQL migrations) + deterministic <code>package-lock.json</code></td>
                       <td><code>0</code> (every commit)</td>
                       <td><code>&lt; 5 minutes</code> (<code>npm ci &amp;&amp; npm run build</code>)</td>
                     </tr>
@@ -1430,7 +1438,7 @@ Cache-Control: no-store
 
 {
   "ok": true,
-  "version": "2026.12.11",
+  "version": "2.2569.x",
   "db": "wal",
   "uptimeSec": 184920
 }`}
@@ -1754,7 +1762,7 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                       <td>5. Support Sidecars</td>
                       <td>Lane 1 Triage (SSE) + Lane 2 Engineer</td>
                       <td>LINE webhook → verified hotfix + live deploy</td>
-                      <td>Lane 1 replies &lt; 60s via free Reply Token; Lane 2 runs <code>npm run build</code> + <code>2,201</code> tests prior to cutover</td>
+                      <td>Lane 1 replies &lt; 60s via free Reply Token; Lane 2 runs <code>npm run build</code> + full Vitest suite prior to cutover</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1823,7 +1831,7 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                         ["1. Student in LINE", "Reports room/bug", "via LINE OA chat"],
                         ["2. HMAC Webhook", "Verify signature", "Emit localhost SSE"],
                         ["3. Lane 1 Triage", "Reply < 60s via free", "Reply Token + ticket"],
-                        ["4. Lane 2 Engineer", "Patch SQL/UI + run", "2,201 Vitest checks"],
+                        ["4. Lane 2 Engineer", "Patch SQL/UI + run", "Full Vitest suite"],
                         ["5. Atomic Cutover", "dist.next swap live", "& confirm to student"],
                       ],
                     },
@@ -1957,7 +1965,7 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
 
               <h3>12.1 Release Gate &amp; Atomic Cutover Pipeline</h3>
               <p>
-                Every production release executes <code>deploy/update.sh</code> on the Production Origin Node. No build artifact is swapped into live serving until TypeScript compilation, Vite bundling, and all 200 Vitest suites (2,201 assertions covering PDPA invariants, SQLite isolation, OAuth/Apple crypto, offline cache wipe, and curriculum rules) pass cleanly:
+                Every production release executes <code>deploy/update.sh</code> on the Production Origin Node. No build artifact is swapped into live serving until TypeScript compilation, Vite bundling, and the full automated Vitest regression suite (covering PDPA invariants, SQLite isolation, OAuth/Apple crypto, offline cache wipe, and curriculum rules) pass cleanly:
               </p>
 
               <CodeBlock
@@ -1965,7 +1973,7 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                 code={`git fetch origin && git reset --hard origin/main
 npm ci --prefer-offline
 npm run build                        # Compiles React 19 SPA into client/dist.next + server tsc
-npx vitest run                       # 200 test files · 2,201 assertions (PDPA, Auth, SQL, Audit)
+npx vitest run                       # Full regression gate (PDPA, Auth, SQL isolation, Audit)
 mv client/dist client/dist.prev && mv client/dist.next client/dist
 launchctl kickstart -k gui/$(id -u)/com.termtrail.app
 curl -fsS http://127.0.0.1:3300/api/health   # Automatic rollback to dist.prev if non-200`}
