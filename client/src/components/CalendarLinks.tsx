@@ -71,9 +71,16 @@ function BusySettings() {
   );
 }
 
+export type FeedScope = "all" | "exams";
+
+export function feedHrefFor(url: string, scope: FeedScope): string {
+  return scope === "exams" ? `${url}?only=exams` : url;
+}
+
 export default function CalendarLinks() {
   const { t } = useT();
   const [url, setUrl] = useState<string | null | undefined>(undefined);
+  const [scope, setScope] = useState<FeedScope>("all");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState<"reset" | "off" | null>(null);
@@ -87,8 +94,9 @@ export default function CalendarLinks() {
     setBusy(true); setError(false);
     try { setUrl((await f()).url); } catch { setError(true); } finally { setBusy(false); setConfirm(null); }
   }
-  const webcal = url ? url.replace(/^https?:\/\//, "webcal://") : "";
-  const google = url ? `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` : "";
+  const feedHref = url ? feedHrefFor(url, scope) : "";
+  const webcal = feedHref ? feedHref.replace(/^https?:\/\//, "webcal://") : "";
+  const google = feedHref ? `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` : "";
   const button = "inline-flex items-center justify-center gap-1.5 rounded-xl min-h-11 px-4 text-sm font-semibold";
   const apple = nativePlatform() !== "android";
 
@@ -107,6 +115,27 @@ export default function CalendarLinks() {
         </button>
       ) : (
         <>
+          <div role="radiogroup" aria-label={t("feed.scopeLabel")} className="grid grid-cols-2 gap-1 rounded-xl p-1" style={{ backgroundColor: "var(--bg-base)" }}>
+            {(["all", "exams"] as const).map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                role="radio"
+                aria-checked={scope === opt}
+                onClick={() => { setScope(opt); setCopied(false); }}
+                className="rounded-lg py-2 px-3 min-h-11 text-xs sm:text-sm font-medium transition-colors"
+                style={{
+                  backgroundColor: scope === opt ? "var(--accent)" : "transparent",
+                  color: scope === opt ? "#fff" : "var(--text-secondary)",
+                }}
+              >
+                {t(opt === "all" ? "feed.scopeAll" : "feed.scopeExams")}
+              </button>
+            ))}
+          </div>
+          {scope === "exams" && (
+            <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("feed.scopeExamsHint")}</p>
+          )}
           <div className="flex flex-wrap gap-2">
             {apple && <a href={webcal} className={button} style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{t("feed.addApple")}</a>}
             {/* Alone (in the Android app) it is the main button. */}
@@ -120,13 +149,13 @@ export default function CalendarLinks() {
               <span>{t("feed.googleMobileHelpTitle")}</span>
             </summary>
             <p className="mt-1.5 pl-4 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-              {t("feed.googleMobileHelpBody")}
+              {t(scope === "exams" ? "feed.googleMobileHelpBodyExams" : "feed.googleMobileHelpBody")}
             </p>
           </details>
           <div className="flex gap-2">
-            <input readOnly value={url} aria-label={t("feed.address")} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 rounded-xl border px-3 min-h-11 text-xs" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" }} />
+            <input readOnly value={feedHref} aria-label={t("feed.address")} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 rounded-xl border px-3 min-h-11 text-xs" style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" }} />
             <button
-              onClick={() => navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}
+              onClick={() => navigator.clipboard?.writeText(feedHref).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}
               className={`${button} border shrink-0`} style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}
             >
               {t(copied ? "feed.copied" : "feed.copy")}

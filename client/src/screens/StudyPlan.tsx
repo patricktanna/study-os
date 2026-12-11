@@ -1,5 +1,5 @@
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import {
@@ -87,6 +87,20 @@ export function shouldShowChaptersHint(
   const anyMissing = courses.some((c) => c.chapters.length === 0 && (c.lecture_count ?? 0) === 0);
   const allMissing = courses.every((c) => c.chapters.length === 0 && (c.lecture_count ?? 0) === 0);
   return hasPlan ? allMissing : anyMissing;
+}
+
+export function WorkdayHoursLabel({ htmlFor }: { htmlFor?: string }) {
+  const { t } = useT();
+  return (
+    <div className="flex items-center gap-1.5">
+      <label htmlFor={htmlFor} className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+        {t("sp.workdayHours")}
+      </label>
+      <InfoTip label={t("sp.workdayInfoAria")} align="left">
+        {t("sp.workdayInfoBody")}
+      </InfoTip>
+    </div>
+  );
 }
 
 export function LectureTapesLabel({ htmlFor, showInfoTip = false }: { htmlFor?: string; showInfoTip?: boolean }) {
@@ -259,6 +273,7 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
     }
   };
 
+  const workdayId = useId();
   const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
 
   return (
@@ -304,17 +319,18 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
               style={inputStyle}
             />
           </label>
-          <label className="text-sm col-span-2" style={{ color: "var(--text-tertiary)" }}>
-            {t("sp.workdayHours")}
+          <div className="col-span-2">
+            <WorkdayHoursLabel htmlFor={workdayId} />
             <input
+              id={workdayId}
               type="number" step="0.5" min="0" max="12"
               value={settings.workday_hours}
               onChange={(e) => saveField("workday_hours", Number(e.target.value))}
               className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
               style={inputStyle}
             />
-            <span className="block text-xs mt-1">{t("sp.workdayHint")}</span>
-          </label>
+            <span className="block text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>{t("sp.workdayHint")}</span>
+          </div>
           <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.lectureMinutes")}
             <input

@@ -50,12 +50,13 @@ const RRULE_DAY = ["", "MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 // The old HTTP exam-search URL redirects to this official HTTPS portal (6 Dec 2569).
 const EXAM_TIMETABLE = "https://beta-e-service.ru.ac.th/";
 const WORDS = {
-  th: { calendar: `${APP_NAME_TH} · ภาคเรียน`, finalNote: `ห้องและที่นั่งสอบ: ตารางสอบไล่ของคุณใน e-Service ${EXAM_TIMETABLE}`, oneOf: "ตอนเรียนหนึ่งใน {n} ตอน", final: "สอบไล่", period: "ช่วง", seat: "ห้องและที่นั่ง", own: "สอบ (วันที่คุณบันทึก)", etBooked: "สอบ e-Testing", etPeriod: "คาบ", etReg: "ลงทะเบียนสอบ e-Testing (E-SERVICE)", opens: "เปิด", closes: "ปิดวันสุดท้าย", huamak: "หัวหมาก", regional: "ศูนย์ส่วนภูมิภาค" },
-  en: { calendar: `${APP_NAME} · this term`, finalNote: `Room and seat: your exam timetable in e-Service ${EXAM_TIMETABLE}`, oneOf: "one of {n} sections", final: "Final", period: "period", seat: "Room and seat", own: "Exam (the date you entered)", etBooked: "e-Testing", etPeriod: "period", etReg: "e-Testing registration (E-SERVICE)", opens: "opens", closes: "closes on the last day", huamak: "Hua Mak", regional: "regional centre" },
+  th: { calendar: `${APP_NAME_TH} · ภาคเรียน`, calendarExams: `${APP_NAME_TH} · วันสอบ`, finalNote: `ห้องและที่นั่งสอบ: ตารางสอบไล่ของคุณใน e-Service ${EXAM_TIMETABLE}`, oneOf: "ตอนเรียนหนึ่งใน {n} ตอน", final: "สอบไล่", period: "ช่วง", seat: "ห้องและที่นั่ง", own: "สอบ (วันที่คุณบันทึก)", etBooked: "สอบ e-Testing", etPeriod: "คาบ", etReg: "ลงทะเบียนสอบ e-Testing (E-SERVICE)", opens: "เปิด", closes: "ปิดวันสุดท้าย", huamak: "หัวหมาก", regional: "ศูนย์ส่วนภูมิภาค" },
+  en: { calendar: `${APP_NAME} · this term`, calendarExams: `${APP_NAME} · exams`, finalNote: `Room and seat: your exam timetable in e-Service ${EXAM_TIMETABLE}`, oneOf: "one of {n} sections", final: "Final", period: "period", seat: "Room and seat", own: "Exam (the date you entered)", etBooked: "e-Testing", etPeriod: "period", etReg: "e-Testing registration (E-SERVICE)", opens: "opens", closes: "closes on the last day", huamak: "Hua Mak", regional: "regional centre" },
 };
 
 /** The feed for one student, as iCalendar text. `now` stamps it (DTSTAMP). */
-export function buildFeed(db: DB, userId: string, now = new Date()): string {
+export function buildFeed(db: DB, userId: string, now = new Date(), opts: { examsOnly?: boolean } = {}): string {
+  const examsOnly = Boolean(opts.examsOnly);
   const term = getSetting(db, "current_term_id", "2/69");
   const lang: Lang = ((db.prepare("SELECT ui_lang FROM user_profiles WHERE user_id = ?").get(userId) as { ui_lang: Lang | null } | undefined)?.ui_lang) ?? "th";
   const w = WORDS[lang];
@@ -76,7 +77,7 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
 
   // Classes: weekly, inside the teaching weeks.
   const lastClassDay = windows.finals ? addDays(windows.finals.from, -1) : null;
-  if (windows.term_start && lastClassDay && codes.length) {
+  if (!examsOnly && windows.term_start && lastClassDay && codes.length) {
     type RawFeedSession = { course_code: string; weekday: number; start_time: string; end_time: string; room: string | null; kind: string | null };
     const rawSessions = db.prepare(
       `SELECT course_code, weekday, start_time, end_time, room, kind FROM class_sessions
@@ -194,7 +195,7 @@ export function buildFeed(db: DB, userId: string, now = new Date()): string {
 
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Termtrail//Term feed//TH", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    `X-WR-CALNAME:${esc(w.calendar)}`, "X-WR-TIMEZONE:Asia/Bangkok",
+    `X-WR-CALNAME:${esc(examsOnly ? w.calendarExams : w.calendar)}`, "X-WR-TIMEZONE:Asia/Bangkok",
     // Bangkok keeps +07:00 all year.
     "BEGIN:VTIMEZONE", "TZID:Asia/Bangkok", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0700", "TZOFFSETTO:+0700", "TZNAME:ICT", "END:STANDARD", "END:VTIMEZONE",
     ...events.flat(),
@@ -287,10 +288,12 @@ export function createCalendarFeedRouter(db: DB): Router {
 export function serveFeed(db: DB) {
   return (req: import("express").Request, res: import("express").Response) => {
     const token = String(req.params.token ?? "");
+    const examsOnly = req.query.only === "exams";
     // Calendar apps turn webcal:// into http://. Send them on to https, so later refreshes carry
     // the secret address encrypted (the site's own https address, APP_URL).
     if (env.nodeEnv === "production" && req.protocol === "http" && env.appUrl.startsWith("https://")) {
-      return res.redirect(301, `${env.appUrl.replace(/\/$/, "")}/cal/${encodeURIComponent(token)}.ics`);
+      const qs = examsOnly ? "?only=exams" : "";
+      return res.redirect(301, `${env.appUrl.replace(/\/$/, "")}/cal/${encodeURIComponent(token)}.ics${qs}`);
     }
     const row = /^[A-Za-z0-9_-]{20,64}$/.test(token)
       ? (db.prepare("SELECT user_id FROM calendar_feeds WHERE token = ?").get(token) as { user_id: string } | undefined)
@@ -304,6 +307,6 @@ export function serveFeed(db: DB) {
     }
     res.set("Content-Type", "text/calendar; charset=utf-8");
     res.set("Cache-Control", "private, max-age=900");
-    res.send(buildFeed(db, row.user_id));
+    res.send(buildFeed(db, row.user_id, new Date(), { examsOnly }));
   };
 }

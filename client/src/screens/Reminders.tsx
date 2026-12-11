@@ -5,13 +5,59 @@ import { AddButton, Card, ErrorBox, Loading } from "../components/ui.tsx";
 import { inNativeApp, nativePlatform } from "../native.ts";
 import Icon from "../components/Icon.tsx";
 import { ReminderForm, ReminderRow, setDone, useRemindersChanged } from "../components/Reminders.tsx";
-import { notificationState, askForNotifications } from "../reminderAlerts.ts";
+import { notificationState, askForNotifications, type NotifyState } from "../reminderAlerts.ts";
 import { disablePush, enablePush, pushState, sendTestPush, type PushState } from "../push.ts";
 import type { ApiError } from "../api.ts";
 
 type Data = { today: string; items: ReminderListItem[]; todayItems: ReminderOccurrence[] };
 type Tab = "today" | "upcoming" | "all" | "done";
 const TABS: Tab[] = ["today", "upcoming", "all", "done"];
+
+export function notifyShortcutKey(
+  notify: NotifyState,
+  push: PushState | null,
+  appNoNotify: boolean,
+): "rem.notify.shortcutBlocked" | "rem.notify.shortcutApp" | "rem.notify.shortcutInstall" | "rem.notify.shortcutSetup" | null {
+  if (notify === "on" && (push === null || push === "on" || push === "no-worker")) return null;
+  if (notify === "blocked") return "rem.notify.shortcutBlocked";
+  if (appNoNotify) return "rem.notify.shortcutApp";
+  if (push === "needs-install") return "rem.notify.shortcutInstall";
+  return "rem.notify.shortcutSetup";
+}
+
+export function NotifyShortcutPill({
+  notify,
+  push,
+  appNoNotify,
+  onJump,
+}: {
+  notify: NotifyState;
+  push: PushState | null;
+  appNoNotify: boolean;
+  onJump: () => void;
+}) {
+  const { t } = useT();
+  const key = notifyShortcutKey(notify, push, appNoNotify);
+  if (!key) return null;
+  return (
+    <button
+      type="button"
+      onClick={onJump}
+      className="w-full flex items-center justify-between gap-2 rounded-xl border px-3 py-2 min-h-10 text-xs font-medium text-start"
+      style={{
+        borderColor: "var(--border)",
+        backgroundColor: "var(--bg-surface)",
+        color: "var(--accent-text)",
+      }}
+    >
+      <span className="flex items-center gap-2 min-w-0">
+        <Icon name="bell" size={14} className="shrink-0" />
+        <span className="leading-snug">{t(key)}</span>
+      </span>
+      <Icon name="chevronDown" size={14} className="shrink-0 opacity-75" />
+    </button>
+  );
+}
 
 /** Reminders and to-dos: a familiar list with tabs, soonest first. */
 export default function Reminders() {
@@ -118,6 +164,13 @@ export default function Reminders() {
         ))}
       </div>
 
+      <NotifyShortcutPill
+        notify={notify}
+        push={push}
+        appNoNotify={appNoNotify}
+        onJump={() => document.getElementById("reminders-notify-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+      />
+
       <Card>
         {empty ? (
           <p className="text-sm py-4 text-center" style={{ color: "var(--text-tertiary)" }}>{t(`rem.empty.${tab}`)}</p>
@@ -153,6 +206,7 @@ export default function Reminders() {
       </Card>
 
       {/* Device notifications */}
+      <div id="reminders-notify-card" className="scroll-mt-20">
       <Card>
         <div className="flex items-start gap-3">
           <Icon name="bell" size={20} style={{ color: "var(--accent-2, var(--accent-text))" }} />
@@ -212,6 +266,7 @@ export default function Reminders() {
           </div>
         </div>
       </Card>
+      </div>
     </div>
   );
 }

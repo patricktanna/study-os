@@ -82,4 +82,32 @@ describe("StudyPlan courses & chapters discoverability", () => {
     const studyPlanSrc = readFileSync(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url), "utf8");
     expect(studyPlanSrc).toContain('placeholder={t("sp.chaptersPlaceholder")}');
   });
+
+  it("renders WorkdayHoursLabel with an unobtrusive InfoTip and clear Thai/English copy", async () => {
+    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { WorkdayHoursLabel } = await import(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url).href);
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const htmlTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(WorkdayHoursLabel, { htmlFor: "sp-workday" })));
+    expect(htmlTh).toContain('for="sp-workday"');
+    expect(htmlTh).toContain("วันที่ยุ่ง 6+ ชม. (ชม./วัน)");
+    expect(htmlTh).toContain("ช่อง &quot;วันที่ยุ่ง 6+ ชม.&quot; คืออะไร");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const htmlEn = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(WorkdayHoursLabel, { htmlFor: "sp-workday" })));
+    expect(htmlEn).toContain('for="sp-workday"');
+    expect(htmlEn).toContain("Busy days 6+ hrs (hrs/day)");
+    expect(htmlEn).toContain("What &quot;Busy days 6+ hrs&quot; means");
+
+    const i18nSrc = readFileSync(new URL("../../client/src/i18n.tsx", import.meta.url), "utf8");
+    for (const key of ["sp.workdayHours", "sp.workdayHint", "sp.workdayInfoAria", "sp.workdayInfoBody"]) {
+      const matches = [...i18nSrc.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+    }
+    expect(i18nSrc).toContain("วันนี้ → ปฏิทิน");
+    expect(i18nSrc).toContain("Today → Calendar");
+  });
 });
