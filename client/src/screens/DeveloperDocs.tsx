@@ -435,7 +435,7 @@ function DocsWiki() {
             <p className="docs-hero-lead">
               {isTh
                 ? "เอกสารนี้อธิบายสถาปัตยกรรมระบบ โครงข่าย Zero-Trust การยืนยันตัวตน การคุ้มครองข้อมูลส่วนบุคคล (PDPA) แผนกู้คืนระบบ (RPO/RTO) ข้อกำหนด HTTP API และท่อประมวลผล AI ในเครื่อง สำหรับวิศวกรซอฟต์แวร์ ผู้ตรวจสอบความปลอดภัย และผู้บริหารเทคโนโลยี"
-                : "This specification describes the Termtrail system architecture for software engineers, security auditors, and technology directors. It covers the six-tier runtime, zero-inbound-port network, passwordless authentication, PDPA data retention, disaster recovery procedures, HTTP wire contracts, and local compute pipelines. English text follows ASD-STE100 Simplified Technical English."}
+                : "This specification covers the six-tier runtime, zero-inbound-port network, passwordless authentication, PDPA data retention, disaster recovery procedures, HTTP wire contracts, and local compute pipelines."}
             </p>
 
             <div className="docs-meta-strip">
