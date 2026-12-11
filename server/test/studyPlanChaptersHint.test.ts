@@ -110,4 +110,40 @@ describe("StudyPlan courses & chapters discoverability", () => {
     expect(i18nSrc).toContain("วันนี้ → ปฏิทิน");
     expect(i18nSrc).toContain("Today → Calendar");
   });
+
+  it("renders a retake badge on CourseStatusCard only when exam_kind is retake", async () => {
+    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { CourseStatusCard } = await import(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url).href);
+
+    const baseStatus = {
+      course_code: "LAW1101",
+      name_th: "หลักกฎหมายมหาชน",
+      name_en: "Principle of Public Law",
+      exam_date: "2027-01-24",
+      days_left: 43,
+      total_tasks: 7,
+      done_tasks: 0,
+      total_minutes: 400,
+      done_minutes: 0,
+      overdue_tasks: 0,
+      status: "on_track" as const,
+      extra_hours_needed: 0,
+    };
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const retakeTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CourseStatusCard, { status: { ...baseStatus, exam_kind: "retake" } })));
+    expect(retakeTh).toContain("สอบซ่อม");
+    expect(retakeTh).toContain("อีก 43 วัน");
+
+    const finalTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CourseStatusCard, { status: { ...baseStatus, exam_kind: "final" } })));
+    expect(finalTh).not.toContain("สอบซ่อม");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const retakeEn = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(CourseStatusCard, { status: { ...baseStatus, exam_kind: "retake" } })));
+    expect(retakeEn).toContain("Retake exam");
+    expect(retakeEn).toContain("43 days left");
+  });
 });

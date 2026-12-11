@@ -164,25 +164,40 @@ export function dayCapacity(db: DB, userId: string, settings: PlanSettings, from
   return out;
 }
 
-/** Get courses with upcoming exams (regular finals, e-Testing, and pending retake exams) and their chapters. */
-function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExam[] {
-  if (!hasCatalog(db, userId)) return [];
-  const tomorrow = addDaysISO(today, 1);
-  // The next exam of each of her courses this term, after today: a booked e-Test before the final.
-  const byCourse = new Map<string, { course_code: string; name_th: string; name_en: string | null; exam_date: string; exam_kind: ExamKind | "retake" }>();
-  for (const e of myExams(db, userId, undefined, tomorrow)) {
+type NextCourseExam = {
+  course_code: string;
+  name_th: string;
+  name_en: string | null;
+  exam_date: string;
+  exam_kind: ExamKind | "retake";
+};
+
+/**
+ * Earliest upcoming exam on or after `fromDate` for each course: prefers a booked e-Test or
+ * dated pending retake over a later regular final (matching planning & countdown behaviour).
+ */
+function nextExamByCourse(db: DB, userId: string, fromDate: string): Map<string, NextCourseExam> {
+  const byCourse = new Map<string, NextCourseExam>();
+  for (const e of myExams(db, userId, undefined, fromDate)) {
     if (!e.next) continue;
     byCourse.set(e.course_code, { course_code: e.course_code, name_th: e.name_th, name_en: e.name_en, exam_date: e.next.date, exam_kind: e.next.kind });
   }
-  // Include dated pending retake exams so review sessions schedule ahead of retake exam dates too.
-  for (const r of pendingDatedRetakes(db, userId, tomorrow)) {
-    if (r.exam_date < tomorrow) continue;
+  // Include dated pending retake exams so both planning and countdowns prefer an earlier retake date.
+  for (const r of pendingDatedRetakes(db, userId, fromDate)) {
+    if (r.exam_date < fromDate) continue;
     const prev = byCourse.get(r.course_code);
     if (!prev || r.exam_date < prev.exam_date) {
       byCourse.set(r.course_code, { course_code: r.course_code, name_th: r.name_th, name_en: r.name_en, exam_date: r.exam_date, exam_kind: "retake" });
     }
   }
-  const unique = [...byCourse.values()]
+  return byCourse;
+}
+
+/** Get courses with upcoming exams (regular finals, e-Testing, and pending retake exams) and their chapters. */
+function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExam[] {
+  if (!hasCatalog(db, userId)) return [];
+  const tomorrow = addDaysISO(today, 1);
+  const unique = [...nextExamByCourse(db, userId, tomorrow).values()]
     .sort((a, b) => a.exam_date.localeCompare(b.exam_date) || a.course_code.localeCompare(b.course_code));
 
   const lectureCounts = getCourseLectureCounts(db, userId);
@@ -553,6 +568,7 @@ type CourseStatus = {
   name_th: string;
   name_en: string | null;
   exam_date: string;
+  exam_kind: ExamKind | "retake";
   days_left: number;
   total_tasks: number;
   done_tasks: number;
@@ -564,8 +580,8 @@ type CourseStatus = {
 };
 
 function getCourseStatuses(db: DB, userId: string, planId: number, today: string): CourseStatus[] {
-  // Each course's next exam (a booked e-Test before the final), else its final.
-  const examOf = new Map(myExams(db, userId, undefined, today).map((e) => [e.course_code, e.next?.date ?? e.final?.date ?? e.own?.date ?? null]));
+  // Each course's next exam (pending retake, booked e-Test, final, or own date).
+  const examOf = nextExamByCourse(db, userId, today);
   const rows = db.prepare(
     `SELECT st.course_code, c.name_th, c.name_en,
             NULL AS exam_date,
@@ -584,14 +600,14 @@ function getCourseStatuses(db: DB, userId: string, planId: number, today: string
     done_minutes: number; overdue_tasks: number;
   }>;
 
-  // Only courses she still takes this term, with an exam on record.
-  return rows.filter((r) => examOf.get(r.course_code)).map((r0) => {
-    const r = { ...r0, exam_date: examOf.get(r0.course_code)! };
+  // Only courses she still has an upcoming exam for (this term or pending retake).
+  return rows.filter((r) => examOf.has(r.course_code)).map((r0) => {
+    const nextExam = examOf.get(r0.course_code)!;
+    const r = { ...r0, exam_date: nextExam.exam_date, exam_kind: nextExam.exam_kind };
     const daysLeft = daysBetween(today, r.exam_date);
     const remainingMinutes = r.total_minutes - r.done_minutes;
     const minutesPerDay = daysLeft > 0 ? remainingMinutes / daysLeft : remainingMinutes;
     const expectedProgress = r.total_tasks > 0 ? r.done_tasks / r.total_tasks : 1;
-    const timeProgress = daysBetween(today, r.exam_date) > 0 ? 1 - (daysLeft / daysBetween(bangkokToday(), r.exam_date)) : 1;
 
     let status: "on_track" | "behind" | "critical" = "on_track";
     let extraHours = 0;
@@ -610,6 +626,7 @@ function getCourseStatuses(db: DB, userId: string, planId: number, today: string
       name_th: r.name_th,
       name_en: r.name_en,
       exam_date: r.exam_date,
+      exam_kind: r.exam_kind,
       days_left: daysLeft,
       total_tasks: r.total_tasks,
       done_tasks: r.done_tasks,
@@ -619,7 +636,7 @@ function getCourseStatuses(db: DB, userId: string, planId: number, today: string
       status,
       extra_hours_needed: Math.round(extraHours * 10) / 10,
     };
-  });
+  }).sort((a, b) => a.exam_date.localeCompare(b.exam_date) || a.course_code.localeCompare(b.course_code));
 }
 
 // ---- out of date ----

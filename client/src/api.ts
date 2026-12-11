@@ -761,6 +761,7 @@ export type CourseStatus = {
   name_th: string;
   name_en?: string | null;
   exam_date: string;
+  exam_kind?: "etesting" | "final" | "own" | "retake";
   days_left: number;
   total_tasks: number;
   done_tasks: number;

@@ -876,7 +876,7 @@ function TaskRow({ task, onToggle }: { task: StudyTask; onToggle: (id: number) =
   );
 }
 
-function CourseStatusCard({ status }: { status: CourseStatus }) {
+export function CourseStatusCard({ status }: { status: CourseStatus }) {
   const { t } = useT();
   const pct = status.total_tasks > 0 ? Math.round((status.done_tasks / status.total_tasks) * 100) : 0;
 
@@ -890,15 +890,25 @@ function CourseStatusCard({ status }: { status: CourseStatus }) {
 
   return (
     <Card>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}><CourseTitle code={status.course_code} name_th={status.name_th} name_en={status.name_en} inline /></p>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}><CourseTitle code={status.course_code} name_th={status.name_th} name_en={status.name_en} inline /></p>
+            {status.exam_kind === "retake" && (
+              <span
+                className="text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
+                style={{ backgroundColor: "var(--bg-accent)", color: "var(--accent-text)" }}
+              >
+                {t("sp.examRetake")}
+              </span>
+            )}
+          </div>
           <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
             {t("sp.daysLeft").replace("{n}", String(status.days_left))} · {status.done_tasks}/{status.total_tasks} {t("sp.tasksDone")}
           </p>
         </div>
         <span
-          className="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap"
+          className="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
           style={{ backgroundColor: ss.bg, color: ss.text }}
         >
           {statusLabels[status.status]}

@@ -407,4 +407,31 @@ describe("review fixes (Phase 73)", () => {
     expect(squeezeWarning).toContain("วันทบทวน 7 วันมีเวลาไม่พอครบทุกวิชา");
     expect(squeezeWarning).not.toContain("ช่วงทบทวนรายวิชา");
   });
+
+  it("includes dated pending retake exams in getCourseStatuses countdown for both retake-only and dual-enrolled courses", async () => {
+    // LAW1101 is retake-only (not in plan_items); MKT2101 is in plan_items (March final) + earlier retake.
+    const u = student("retake-status@example.com", "bus-mkt", ["MKT2101"]);
+    const retakeLaw = addDaysISO(bangkokToday(), 25);
+    const retakeMkt = addDaysISO(bangkokToday(), 35);
+    db.prepare(
+      "INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, start_time, end_time, status) VALUES (?, 'LAW1101', '1/69', 'ซ่อม 1/69', 'central', ?, '09:30', '12:00', 'PENDING'), (?, 'MKT2101', '1/69', 'ซ่อม 1/69', 'central', ?, '09:30', '12:00', 'PENDING')",
+    ).run(u, retakeLaw, u, retakeMkt);
+
+    await call(u, "POST", "/studyplan/generate");
+    const plan = await tasksOf(u);
+    expect(plan.expired).toEqual([]);
+    expect(plan.statuses).toHaveLength(2);
+    expect(plan.statuses[0]).toMatchObject({
+      course_code: "LAW1101",
+      exam_date: retakeLaw,
+      exam_kind: "retake",
+      days_left: 25,
+    });
+    expect(plan.statuses[1]).toMatchObject({
+      course_code: "MKT2101",
+      exam_date: retakeMkt,
+      exam_kind: "retake",
+      days_left: 35,
+    });
+  });
 });
