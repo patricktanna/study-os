@@ -13,9 +13,11 @@
   --docs-accent-soft: #eff6ff;
   --docs-accent-border: #bfdbfe;
 
-  /* Override global theme tokens locally so embedded controls (LanguageToggle, Logo) stay crisp whitepaper */
+  /* Override global theme tokens & color-scheme so Chrome never renders dark UA buttons/inputs */
+  color-scheme: light;
   --bg-base: #ffffff;
   --bg-surface: #f8fafc;
+  --bg-surface-hover: #f1f5f9;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --border-light: #e2e8f0;
@@ -629,11 +631,28 @@
   transition: border-color 0.15s;
 }
 
-/* Force zero corner radius on embedded topbar controls (e.g. LanguageToggle) */
+/* Force zero corner radius & crisp whitepaper styling on embedded topbar controls (e.g. LanguageToggle) */
 .dev-docs button,
 .dev-docs input,
 .dev-docs a.docs-btn {
   border-radius: 0 !important;
+}
+
+.docs-topbar-actions button:not(.docs-btn-primary) {
+  height: 36px;
+  min-width: 44px;
+  padding: 0 12px;
+  background: var(--docs-bg) !important;
+  color: var(--docs-ink) !important;
+  border: 1px solid var(--docs-border-strong) !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.docs-topbar-actions button:not(.docs-btn-primary):hover {
+  background: var(--docs-surface) !important;
+  border-color: var(--docs-accent) !important;
+  color: var(--docs-accent) !important;
 }
 
 .docs-ref-link:hover {
