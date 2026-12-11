@@ -573,7 +573,8 @@
   flex-direction: column;
 }
 
-.docs-shot-card img {
+.docs-shot-card img,
+.docs-shot-card .docs-wireframe {
   width: 100%;
   height: auto;
   display: block;

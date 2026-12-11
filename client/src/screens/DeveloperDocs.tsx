@@ -118,6 +118,210 @@ function CodeBlock({
   );
 }
 
+function ScreenWireframe({ id }: { id: string }) {
+  const stroke = "var(--border-light)";
+  const accent = "#4f46e5";
+  const teal = "#0d9488";
+  const muted = "var(--text-secondary)";
+  const primary = "var(--text-primary)";
+  const surface = "var(--bg-surface)";
+  const base = "var(--bg-base)";
+
+  return (
+    <svg className="docs-wireframe" viewBox="0 0 320 190" role="img" aria-label={`${id} UI architectural wireframe`}>
+      {/* Browser / App Chrome Frame */}
+      <rect x="0" y="0" width="320" height="190" fill={base} />
+      <rect x="0" y="0" width="320" height="24" fill={surface} />
+      <line x1="0" y1="24" x2="320" y2="24" stroke={stroke} strokeWidth="1" />
+      <circle cx="12" cy="12" r="3" fill={muted} opacity="0.45" />
+      <circle cx="22" cy="12" r="3" fill={muted} opacity="0.45" />
+      <circle cx="32" cy="12" r="3" fill={muted} opacity="0.45" />
+      <rect x="46" y="7" width="160" height="10" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
+      <text x="52" y="14.5" fontSize="6.5" fontFamily="ui-monospace, monospace" fill={muted}>
+        termtrail.com/{id === "today" ? "" : id}
+      </text>
+      <rect x="270" y="7" width="40" height="10" rx="3" fill="rgba(79,70,229,0.12)" stroke={accent} strokeWidth="0.7" />
+      <text x="290" y="14.5" textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>
+        WIREFRAME
+      </text>
+
+      {id === "today" && (
+        <g>
+          {/* Header greeting + countdown chip */}
+          <rect x="14" y="34" width="166" height="24" rx="4" fill={surface} stroke={stroke} strokeWidth="1" />
+          <rect x="22" y="41" width="78" height="5" rx="2" fill={primary} opacity="0.7" />
+          <rect x="22" y="49" width="118" height="4" rx="2" fill={muted} opacity="0.45" />
+          <rect x="188" y="34" width="118" height="24" rx="4" fill="rgba(79,70,229,0.08)" stroke={accent} strokeWidth="1" />
+          <text x="247" y="45" textAnchor="middle" fontSize="6.5" fontWeight="700" fill={accent}>NEXT EXAM: 12D</text>
+          <text x="247" y="54" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>VAPID PUSH ARMED</text>
+          {/* Week strip */}
+          {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+            <g key={i}>
+              <rect x={14 + i * 42.5} y="66" width="36" height="20" rx="4" fill={i === 2 ? accent : surface} stroke={i === 2 ? accent : stroke} strokeWidth="0.9" />
+              <text x={32 + i * 42.5} y="79" textAnchor="middle" fontSize="7" fontWeight="700" fill={i === 2 ? "#fff" : muted}>{d}</text>
+            </g>
+          ))}
+          {/* Schedule cards */}
+          <rect x="14" y="94" width="292" height="38" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          <rect x="14" y="94" width="4" height="38" rx="2" fill={accent} />
+          <text x="26" y="108" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={primary}>09:30 · LAW1101 · VPB 401</text>
+          <rect x="26" y="115" width="115" height="4" rx="2" fill={muted} opacity="0.45" />
+          <rect x="210" y="105" width="42" height="16" rx="3" fill="rgba(79,70,229,0.1)" stroke={accent} strokeWidth="0.8" />
+          <text x="231" y="115.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={accent}>NOTES</text>
+          <rect x="256" y="105" width="42" height="16" rx="3" fill="rgba(13,148,136,0.1)" stroke={teal} strokeWidth="0.8" />
+          <text x="277" y="115.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={teal}>QUIZ</text>
+
+          <rect x="14" y="140" width="292" height="38" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          <rect x="14" y="140" width="4" height="38" rx="2" fill={teal} />
+          <text x="26" y="154" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={primary}>13:30 · POL2109 · SBB 302</text>
+          <rect x="26" y="161" width="132" height="4" rx="2" fill={muted} opacity="0.45" />
+          <rect x="210" y="151" width="88" height="16" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
+          <text x="254" y="161.5" textAnchor="middle" fontSize="6" fontFamily="ui-monospace, monospace" fill={muted}>PREP · 869 SUMMARIES</text>
+        </g>
+      )}
+
+      {id === "trail" && (
+        <g>
+          {/* Progress header */}
+          <rect x="14" y="34" width="292" height="34" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          <text x="24" y="47" fontSize="7.5" fontWeight="700" fill={primary}>DEGREE CREDIT AUDIT · 96 / 132 CREDITS</text>
+          <rect x="24" y="54" width="272" height="7" rx="3.5" fill={base} stroke={stroke} strokeWidth="0.8" />
+          <rect x="24" y="54" width="198" height="7" rx="3.5" fill={accent} />
+          {/* 4 deterministic curriculum buckets */}
+          {[
+            ["GEN-ED", "30 / 30", "100%", teal, 14, 76],
+            ["CORE MAJOR", "42 / 48", "87%", accent, 164, 76],
+            ["ELECTIVES", "18 / 36", "50%", accent, 14, 130],
+            ["FREE ELEC", "6 / 18", "33%", muted, 164, 130],
+          ].map(([label, frac, pct, col, x, y]) => (
+            <g key={String(label)}>
+              <rect x={Number(x)} y={Number(y)} width="142" height="46" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+              <text x={Number(x) + 10} y={Number(y) + 15} fontSize="7" fontWeight="800" fontFamily="ui-monospace, monospace" fill={primary}>{label}</text>
+              <text x={Number(x) + 132} y={Number(y) + 15} textAnchor="end" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={String(col)}>{frac}</text>
+              <rect x={Number(x) + 10} y={Number(y) + 23} width="122" height="5" rx="2.5" fill={base} stroke={stroke} strokeWidth="0.7" />
+              <rect x={Number(x) + 10} y={Number(y) + 23} width={Number(String(pct).replace("%", "")) * 1.22} height="5" rx="2.5" fill={String(col)} />
+              <text x={Number(x) + 10} y={Number(y) + 39} fontSize="6" fontFamily="ui-monospace, monospace" fill={muted}>RULE SOLVER · {pct}</text>
+            </g>
+          ))}
+        </g>
+      )}
+
+      {id === "studyplan" && (
+        <g>
+          {/* Left: Timestamp-grounded lecture summary */}
+          <rect x="14" y="34" width="186" height="144" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          <text x="24" y="48" fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={primary}>POL2109 · LECTURE 01</text>
+          <rect x="144" y="39" width="48" height="12" rx="3" fill="rgba(13,148,136,0.12)" stroke={teal} strokeWidth="0.7" />
+          <text x="168" y="47.5" textAnchor="middle" fontSize="5.8" fontWeight="700" fill={teal}>COV 0.95</text>
+          {[0, 1, 2, 3].map((row) => (
+            <g key={row}>
+              <rect x="24" y={60 + row * 28} width="32" height="12" rx="3" fill="rgba(79,70,229,0.12)" stroke={accent} strokeWidth="0.7" />
+              <text x="40" y={68.5 + row * 28} textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>
+                {`0${row + 1}:${row * 14 + 10}`}
+              </text>
+              <rect x="62" y={62 + row * 28} width="126" height="4" rx="2" fill={primary} opacity="0.65" />
+              <rect x="62" y={70 + row * 28} width="102" height="3.5" rx="1.5" fill={muted} opacity="0.45" />
+            </g>
+          ))}
+          {/* Right: Quiz + Annotations panel */}
+          <rect x="208" y="34" width="98" height="68" rx="5" fill={surface} stroke={accent} strokeWidth="1" />
+          <text x="218" y="48" fontSize="7" fontWeight="800" fill={accent}>ADAPTIVE QUIZ</text>
+          <rect x="218" y="55" width="78" height="4" rx="2" fill={muted} opacity="0.5" />
+          <rect x="218" y="64" width="78" height="12" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
+          <rect x="218" y="80" width="78" height="12" rx="3" fill="rgba(79,70,229,0.1)" stroke={accent} strokeWidth="0.8" />
+          <text x="257" y="88.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={accent}>START 10 Qs</text>
+
+          <rect x="208" y="110" width="98" height="68" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          <text x="218" y="124" fontSize="7" fontWeight="800" fill={primary}>ANNOTATIONS</text>
+          <rect x="218" y="132" width="78" height="14" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
+          <rect x="218" y="152" width="78" height="14" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
+        </g>
+      )}
+
+      {id === "timetable" && (
+        <g>
+          {/* Sync toolbar */}
+          <rect x="14" y="32" width="184" height="20" rx="4" fill={surface} stroke={stroke} strokeWidth="0.9" />
+          <text x="22" y="45" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>0 TIME CONFLICTS DETECTED</text>
+          <rect x="204" y="32" width="102" height="20" rx="4" fill="rgba(79,70,229,0.1)" stroke={accent} strokeWidth="0.9" />
+          <text x="255" y="45" textAnchor="middle" fontSize="6.3" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>SYNC RFC 5545 .ICS</text>
+          {/* Weekly grid */}
+          <rect x="14" y="58" width="292" height="120" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          {["MON", "TUE", "WED", "THU", "FRI"].map((day, idx) => (
+            <g key={day}>
+              <text x={54 + idx * 54} y="71" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>{day}</text>
+              <line x1={27 + idx * 54} y1="76" x2={27 + idx * 54} y2="178" stroke={stroke} strokeWidth="0.7" />
+            </g>
+          ))}
+          <line x1="14" y1="76" x2="306" y2="76" stroke={stroke} strokeWidth="0.8" />
+          <line x1="14" y1="110" x2="306" y2="110" stroke={stroke} strokeWidth="0.7" />
+          <line x1="14" y1="144" x2="306" y2="144" stroke={stroke} strokeWidth="0.7" />
+          <rect x="30" y="80" width="48" height="26" rx="3" fill="rgba(79,70,229,0.16)" stroke={accent} strokeWidth="1" />
+          <text x="54" y="95" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>LAW1101</text>
+          <rect x="84" y="114" width="48" height="26" rx="3" fill="rgba(13,148,136,0.16)" stroke={teal} strokeWidth="1" />
+          <text x="108" y="129" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>POL2109</text>
+          <rect x="138" y="80" width="48" height="26" rx="3" fill="rgba(79,70,229,0.16)" stroke={accent} strokeWidth="1" />
+          <text x="162" y="95" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>ENG1001</text>
+          <rect x="192" y="148" width="48" height="24" rx="3" fill="rgba(13,148,136,0.16)" stroke={teal} strokeWidth="1" />
+          <text x="216" y="162" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>RAM1111</text>
+          <rect x="246" y="114" width="54" height="26" rx="3" fill="rgba(79,70,229,0.16)" stroke={accent} strokeWidth="1" />
+          <text x="273" y="129" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>ACC1101</text>
+        </g>
+      )}
+
+      {id === "exams" && (
+        <g>
+          {/* Header status */}
+          <rect x="14" y="34" width="292" height="22" rx="4" fill="rgba(13,148,136,0.08)" stroke={teal} strokeWidth="0.9" />
+          <text x="24" y="48" fontSize="6.8" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>EXAM COLLISION CHECK: PASS (0 OVERLAPS)</text>
+          {/* Exam rows */}
+          {[
+            ["LAW1101", "18 MAR · 09:30", "VPB 401", "FINAL"],
+            ["POL2109", "20 MAR · 13:30", "SBB 302", "FINAL"],
+            ["RAM1111", "22 MAR · 10:00", "E-TEST LAB", "E-TEST"],
+          ].map(([code, dt, room, tag], idx) => (
+            <g key={code}>
+              <rect x="14" y={64 + idx * 38} width="292" height="32" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+              <text x="24" y={78 + idx * 38} fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={primary}>{code}</text>
+              <text x="24" y={89 + idx * 38} fontSize="6.2" fontFamily="ui-monospace, monospace" fill={muted}>{dt}</text>
+              <text x="165" y={83 + idx * 38} fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={primary}>{room}</text>
+              <rect x="244" y={72 + idx * 38} width="52" height="16" rx="3" fill={tag === "E-TEST" ? "rgba(13,148,136,0.12)" : "rgba(79,70,229,0.12)"} stroke={tag === "E-TEST" ? teal : accent} strokeWidth="0.8" />
+              <text x="270" y={82.5 + idx * 38} textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={tag === "E-TEST" ? teal : accent}>{tag}</text>
+            </g>
+          ))}
+        </g>
+      )}
+
+      {id === "map" && (
+        <g>
+          {/* Offline schematic grid */}
+          <rect x="14" y="34" width="292" height="144" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          {/* Roads */}
+          <line x1="14" y1="84" x2="306" y2="84" stroke={stroke} strokeWidth="5" />
+          <line x1="120" y1="34" x2="120" y2="178" stroke={stroke} strokeWidth="5" />
+          <line x1="226" y1="34" x2="226" y2="178" stroke={stroke} strokeWidth="4" />
+          {/* Buildings */}
+          <rect x="28" y="44" width="74" height="30" rx="3" fill={base} stroke={stroke} strokeWidth="1" />
+          <text x="65" y="62" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>KLB</text>
+          <rect x="136" y="44" width="74" height="30" rx="3" fill="rgba(79,70,229,0.14)" stroke={accent} strokeWidth="1.4" />
+          <text x="173" y="62" textAnchor="middle" fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={accent}>VPB 401</text>
+          <rect x="28" y="98" width="74" height="64" rx="3" fill={base} stroke={stroke} strokeWidth="1" />
+          <text x="65" y="133" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>SBB</text>
+          <rect x="136" y="98" width="74" height="38" rx="3" fill={base} stroke={stroke} strokeWidth="1" />
+          <text x="173" y="120" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>VKB</text>
+          {/* Pin callout */}
+          <circle cx="173" cy="44" r="4.5" fill={accent} />
+          <rect x="234" y="98" width="64" height="70" rx="4" fill={base} stroke={teal} strokeWidth="1" />
+          <text x="266" y="114" textAnchor="middle" fontSize="6.5" fontWeight="800" fill={teal}>OFFLINE</text>
+          <text x="266" y="125" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>LOCAL SVG</text>
+          <text x="266" y="138" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>0 TRACKERS</text>
+          <text x="266" y="151" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>0 EXT TILES</text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
 function DocsWiki() {
   const { lang } = useT();
   const isTh = lang === "th";
@@ -349,21 +553,17 @@ function DocsWiki() {
                 </table>
               </div>
 
-              <h3>1.2 Production Application Surfaces (Context Screenshots)</h3>
+              <h3>1.2 Production Application Surfaces (UI Wireframe Schematics)</h3>
               <p>
                 {isTh
-                  ? "ภาพหน้าจอจริงจากแอป Termtrail ด้านล่างแสดงจุดเชื่อมต่อระหว่างส่วนติดต่อผู้ใช้ (React 19 SPA) กับ REST API และฐานข้อมูลด้านหลัง เพื่อใช้เป็นบริบทก่อนเจาะลึกสถาปัตยกรรมและโปรโตคอลในบทถัดไป"
-                  : "Live production screenshots rendered from the Termtrail React 19 + TypeScript client, annotated with the exact backend HTTP routes backing each surface:"}
+                  ? "แผนภาพ Wireframe เชิงสถาปัตยกรรมด้านล่างแสดงโครงสร้างหน้าจอหลักของ React 19 SPA พร้อมเส้นทาง REST API ด้านหลังของแต่ละหน้าจอ เพื่อให้เห็นจุดเชื่อมต่อระหว่าง UI และ Backend ชัดเจนและพิมพ์แจกได้คมชัด"
+                  : "Vector architectural wireframes of Termtrail's six primary React 19 + TypeScript views, annotated with the exact backend HTTP routes backing each surface:"}
               </p>
 
               <div className="docs-shots-grid">
                 {APP_SCREENS.map((screen) => (
                   <figure className="docs-shot-card" key={screen.file}>
-                    <img
-                      src={withBase(`/landing/${lang}/${screen.file}.webp`)}
-                      alt={isTh ? screen.titleTh : screen.titleEn}
-                      loading="lazy"
-                    />
+                    <ScreenWireframe id={screen.file} />
                     <figcaption>
                       <strong>{isTh ? screen.titleTh : screen.titleEn}</strong>
                       <div style={{ fontFamily: "ui-monospace, monospace", fontSize: "10.5px", marginBottom: 4, color: "var(--accent-text)" }}>
