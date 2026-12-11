@@ -1,9 +1,25 @@
 import { useEffect, useMemo, useState } from "react";
 import { withBase } from "../base.ts";
 import Logo from "../components/Logo.tsx";
-import { ThemeProvider, ThemeToggle } from "../components/ui.tsx";
 import { LanguageProvider, LanguageToggle, useT } from "../i18n.tsx";
 import "./DeveloperDocs.css";
+
+const ACCOUNT_DELETE_ENDPOINT = ["/api", "account", "delete"].join("/");
+
+// Monochrome Whitepaper Palette + 1 Single Accent (#2563eb)
+const MONO = {
+  bg: "#ffffff",
+  surface: "#f8fafc",
+  surface2: "#f1f5f9",
+  border: "#cbd5e1",
+  borderLight: "#e2e8f0",
+  ink: "#0f172a",
+  ink2: "#475569",
+  ink3: "#64748b",
+  accent: "#2563eb",
+  accentSoft: "#eff6ff",
+  accentBorder: "#93c5fd",
+} as const;
 
 type ChapterMeta = {
   id: string;
@@ -13,10 +29,8 @@ type ChapterMeta = {
   keywords: string;
 };
 
-const ACCOUNT_DELETE_ENDPOINT = ["/api", "account", "delete"].join("/");
-
 const CHAPTERS: ChapterMeta[] = [
-  { id: "overview", num: "01", titleEn: "System Overview, SLOs & App Surfaces", titleTh: "ภาพรวมระบบ SLO และหน้าจอใช้งานจริง", keywords: "overview slo metrics screenshots today trail studyplan timetable exams map capacitor react sqlite" },
+  { id: "overview", num: "01", titleEn: "System Overview, SLOs & App Surfaces", titleTh: "ภาพรวมระบบ SLO และหน้าจอใช้งานจริง", keywords: "overview slo metrics wireframes today trail studyplan timetable exams map capacitor react sqlite" },
   { id: "architecture", num: "02", titleEn: "Tiered System Architecture", titleTh: "สถาปัตยกรรมระบบแบบแบ่งชั้น (6 Tiers)", keywords: "architecture tiers monolith react express sqlite edge worker cloudflare" },
   { id: "network", num: "03", titleEn: "Network Topology & Zero-Trust Perimeter", titleTh: "โครงข่ายและขอบเขตความปลอดภัย Zero-Trust", keywords: "network topology zero trust cloudflared tunnel quic tailscale wireguard firewall port nas" },
   { id: "hardware", num: "04", titleEn: "Hardware Fleet, Servers & OS Services", titleTh: "คลัสเตอร์ฮาร์ดแวร์ เซิร์ฟเวอร์ และ OS Services", keywords: "hardware fleet server mac mini m5 max gpu workstation nas launchd vram memory" },
@@ -119,88 +133,74 @@ function CodeBlock({
 }
 
 function ScreenWireframe({ id }: { id: string }) {
-  const stroke = "var(--border-light)";
-  const accent = "#4f46e5";
-  const teal = "#0d9488";
-  const muted = "var(--text-secondary)";
-  const primary = "var(--text-primary)";
-  const surface = "var(--bg-surface)";
-  const base = "var(--bg-base)";
-
   return (
     <svg className="docs-wireframe" viewBox="0 0 320 190" role="img" aria-label={`${id} UI architectural wireframe`}>
-      {/* Browser / App Chrome Frame */}
-      <rect x="0" y="0" width="320" height="190" fill={base} />
-      <rect x="0" y="0" width="320" height="24" fill={surface} />
-      <line x1="0" y1="24" x2="320" y2="24" stroke={stroke} strokeWidth="1" />
-      <circle cx="12" cy="12" r="3" fill={muted} opacity="0.45" />
-      <circle cx="22" cy="12" r="3" fill={muted} opacity="0.45" />
-      <circle cx="32" cy="12" r="3" fill={muted} opacity="0.45" />
-      <rect x="46" y="7" width="160" height="10" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
-      <text x="52" y="14.5" fontSize="6.5" fontFamily="ui-monospace, monospace" fill={muted}>
+      <rect x="0" y="0" width="320" height="190" fill={MONO.bg} />
+      <rect x="0" y="0" width="320" height="24" fill={MONO.surface} />
+      <line x1="0" y1="24" x2="320" y2="24" stroke={MONO.borderLight} strokeWidth="1" />
+      <circle cx="12" cy="12" r="2.8" fill={MONO.border} />
+      <circle cx="22" cy="12" r="2.8" fill={MONO.border} />
+      <circle cx="32" cy="12" r="2.8" fill={MONO.border} />
+      <rect x="46" y="7" width="160" height="10" rx="3" fill={MONO.bg} stroke={MONO.borderLight} strokeWidth="0.9" />
+      <text x="52" y="14.5" fontSize="6.5" fontFamily="ui-monospace, monospace" fill={MONO.ink3}>
         termtrail.com/{id === "today" ? "" : id}
       </text>
-      <rect x="270" y="7" width="40" height="10" rx="3" fill="rgba(79,70,229,0.12)" stroke={accent} strokeWidth="0.7" />
-      <text x="290" y="14.5" textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>
-        WIREFRAME
+      <rect x="266" y="7" width="44" height="10" rx="3" fill={MONO.surface2} stroke={MONO.border} strokeWidth="0.8" />
+      <text x="288" y="14.5" textAnchor="middle" fontSize="5.8" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>
+        SCHEMATIC
       </text>
 
       {id === "today" && (
         <g>
-          {/* Header greeting + countdown chip */}
-          <rect x="14" y="34" width="166" height="24" rx="4" fill={surface} stroke={stroke} strokeWidth="1" />
-          <rect x="22" y="41" width="78" height="5" rx="2" fill={primary} opacity="0.7" />
-          <rect x="22" y="49" width="118" height="4" rx="2" fill={muted} opacity="0.45" />
-          <rect x="188" y="34" width="118" height="24" rx="4" fill="rgba(79,70,229,0.08)" stroke={accent} strokeWidth="1" />
-          <text x="247" y="45" textAnchor="middle" fontSize="6.5" fontWeight="700" fill={accent}>NEXT EXAM: 12D</text>
-          <text x="247" y="54" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>VAPID PUSH ARMED</text>
-          {/* Week strip */}
+          <rect x="14" y="34" width="166" height="24" rx="4" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.9" />
+          <rect x="22" y="41" width="78" height="4.5" rx="2" fill={MONO.ink} opacity="0.7" />
+          <rect x="22" y="49" width="118" height="3.5" rx="1.5" fill={MONO.ink3} opacity="0.45" />
+          <rect x="188" y="34" width="118" height="24" rx="4" fill={MONO.accentSoft} stroke={MONO.accentBorder} strokeWidth="0.9" />
+          <text x="247" y="45" textAnchor="middle" fontSize="6.5" fontWeight="700" fill={MONO.accent}>NEXT EXAM: 12D</text>
+          <text x="247" y="54" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>VAPID PUSH ARMED</text>
           {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
             <g key={i}>
-              <rect x={14 + i * 42.5} y="66" width="36" height="20" rx="4" fill={i === 2 ? accent : surface} stroke={i === 2 ? accent : stroke} strokeWidth="0.9" />
-              <text x={32 + i * 42.5} y="79" textAnchor="middle" fontSize="7" fontWeight="700" fill={i === 2 ? "#fff" : muted}>{d}</text>
+              <rect x={14 + i * 42.5} y="66" width="36" height="20" rx="4" fill={i === 2 ? MONO.accent : MONO.surface} stroke={i === 2 ? MONO.accent : MONO.border} strokeWidth="0.9" />
+              <text x={32 + i * 42.5} y="79" textAnchor="middle" fontSize="7" fontWeight="700" fill={i === 2 ? "#ffffff" : MONO.ink2}>{d}</text>
             </g>
           ))}
-          {/* Schedule cards */}
-          <rect x="14" y="94" width="292" height="38" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-          <rect x="14" y="94" width="4" height="38" rx="2" fill={accent} />
-          <text x="26" y="108" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={primary}>09:30 · LAW1101 · VPB 401</text>
-          <rect x="26" y="115" width="115" height="4" rx="2" fill={muted} opacity="0.45" />
-          <rect x="210" y="105" width="42" height="16" rx="3" fill="rgba(79,70,229,0.1)" stroke={accent} strokeWidth="0.8" />
-          <text x="231" y="115.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={accent}>NOTES</text>
-          <rect x="256" y="105" width="42" height="16" rx="3" fill="rgba(13,148,136,0.1)" stroke={teal} strokeWidth="0.8" />
-          <text x="277" y="115.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={teal}>QUIZ</text>
+          <rect x="14" y="94" width="292" height="38" rx="4" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+          <rect x="14" y="94" width="3.5" height="38" fill={MONO.accent} />
+          <text x="26" y="108" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink}>09:30 · LAW1101 · VPB 401</text>
+          <rect x="26" y="115" width="115" height="3.5" rx="1.5" fill={MONO.ink3} opacity="0.45" />
+          <rect x="210" y="105" width="42" height="16" rx="3" fill={MONO.accentSoft} stroke={MONO.accentBorder} strokeWidth="0.8" />
+          <text x="231" y="115.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={MONO.accent}>NOTES</text>
+          <rect x="256" y="105" width="42" height="16" rx="3" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.8" />
+          <text x="277" y="115.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={MONO.ink2}>QUIZ</text>
 
-          <rect x="14" y="140" width="292" height="38" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-          <rect x="14" y="140" width="4" height="38" rx="2" fill={teal} />
-          <text x="26" y="154" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={primary}>13:30 · POL2109 · SBB 302</text>
-          <rect x="26" y="161" width="132" height="4" rx="2" fill={muted} opacity="0.45" />
-          <rect x="210" y="151" width="88" height="16" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
-          <text x="254" y="161.5" textAnchor="middle" fontSize="6" fontFamily="ui-monospace, monospace" fill={muted}>PREP · 869 SUMMARIES</text>
+          <rect x="14" y="140" width="292" height="38" rx="4" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+          <rect x="14" y="140" width="3.5" height="38" fill={MONO.ink2} />
+          <text x="26" y="154" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink}>13:30 · POL2109 · SBB 302</text>
+          <rect x="26" y="161" width="132" height="3.5" rx="1.5" fill={MONO.ink3} opacity="0.45" />
+          <rect x="210" y="151" width="88" height="16" rx="3" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.8" />
+          <text x="254" y="161.5" textAnchor="middle" fontSize="6" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>PREP · 869 SUMMARIES</text>
         </g>
       )}
 
       {id === "trail" && (
         <g>
-          {/* Progress header */}
-          <rect x="14" y="34" width="292" height="34" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-          <text x="24" y="47" fontSize="7.5" fontWeight="700" fill={primary}>DEGREE CREDIT AUDIT · 96 / 132 CREDITS</text>
-          <rect x="24" y="54" width="272" height="7" rx="3.5" fill={base} stroke={stroke} strokeWidth="0.8" />
-          <rect x="24" y="54" width="198" height="7" rx="3.5" fill={accent} />
-          {/* 4 deterministic curriculum buckets */}
+          <rect x="14" y="34" width="292" height="34" rx="4" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.9" />
+          <text x="24" y="47" fontSize="7.5" fontWeight="700" fill={MONO.ink}>DEGREE CREDIT AUDIT · 96 / 132 CREDITS</text>
+          <rect x="24" y="54" width="272" height="6" rx="3" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.8" />
+          <rect x="24" y="54" width="198" height="6" rx="3" fill={MONO.accent} />
           {[
-            ["GEN-ED", "30 / 30", "100%", teal, 14, 76],
-            ["CORE MAJOR", "42 / 48", "87%", accent, 164, 76],
-            ["ELECTIVES", "18 / 36", "50%", accent, 14, 130],
-            ["FREE ELEC", "6 / 18", "33%", muted, 164, 130],
-          ].map(([label, frac, pct, col, x, y]) => (
+            ["GEN-ED", "30 / 30", 100, true, 14, 76],
+            ["CORE MAJOR", "42 / 48", 87, true, 164, 76],
+            ["ELECTIVES", "18 / 36", 50, false, 14, 130],
+            ["FREE ELEC", "6 / 18", 33, false, 164, 130],
+          ].map(([label, frac, pct, hi, x, y]) => (
             <g key={String(label)}>
-              <rect x={Number(x)} y={Number(y)} width="142" height="46" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-              <text x={Number(x) + 10} y={Number(y) + 15} fontSize="7" fontWeight="800" fontFamily="ui-monospace, monospace" fill={primary}>{label}</text>
-              <text x={Number(x) + 132} y={Number(y) + 15} textAnchor="end" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={String(col)}>{frac}</text>
-              <rect x={Number(x) + 10} y={Number(y) + 23} width="122" height="5" rx="2.5" fill={base} stroke={stroke} strokeWidth="0.7" />
-              <rect x={Number(x) + 10} y={Number(y) + 23} width={Number(String(pct).replace("%", "")) * 1.22} height="5" rx="2.5" fill={String(col)} />
-              <text x={Number(x) + 10} y={Number(y) + 39} fontSize="6" fontFamily="ui-monospace, monospace" fill={muted}>RULE SOLVER · {pct}</text>
+              <rect x={Number(x)} y={Number(y)} width="142" height="46" rx="4" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.9" />
+              <text x={Number(x) + 10} y={Number(y) + 15} fontSize="7" fontWeight="800" fontFamily="ui-monospace, monospace" fill={MONO.ink}>{label}</text>
+              <text x={Number(x) + 132} y={Number(y) + 15} textAnchor="end" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={hi ? MONO.accent : MONO.ink2}>{frac}</text>
+              <rect x={Number(x) + 10} y={Number(y) + 23} width="122" height="5" rx="2.5" fill={MONO.surface2} stroke={MONO.borderLight} strokeWidth="0.7" />
+              <rect x={Number(x) + 10} y={Number(y) + 23} width={Number(pct) * 1.22} height="5" rx="2.5" fill={hi ? MONO.accent : MONO.ink2} />
+              <text x={Number(x) + 10} y={Number(y) + 39} fontSize="6" fontFamily="ui-monospace, monospace" fill={MONO.ink3}>RULE SOLVER · {pct}%</text>
             </g>
           ))}
         </g>
@@ -208,85 +208,79 @@ function ScreenWireframe({ id }: { id: string }) {
 
       {id === "studyplan" && (
         <g>
-          {/* Left: Timestamp-grounded lecture summary */}
-          <rect x="14" y="34" width="186" height="144" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-          <text x="24" y="48" fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={primary}>POL2109 · LECTURE 01</text>
-          <rect x="144" y="39" width="48" height="12" rx="3" fill="rgba(13,148,136,0.12)" stroke={teal} strokeWidth="0.7" />
-          <text x="168" y="47.5" textAnchor="middle" fontSize="5.8" fontWeight="700" fill={teal}>COV 0.95</text>
+          <rect x="14" y="34" width="186" height="144" rx="4" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.9" />
+          <text x="24" y="48" fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={MONO.ink}>POL2109 · LECTURE 01</text>
+          <rect x="144" y="39" width="48" height="12" rx="3" fill={MONO.surface2} stroke={MONO.border} strokeWidth="0.7" />
+          <text x="168" y="47.5" textAnchor="middle" fontSize="5.8" fontWeight="700" fill={MONO.ink2}>COV 0.95</text>
           {[0, 1, 2, 3].map((row) => (
             <g key={row}>
-              <rect x="24" y={60 + row * 28} width="32" height="12" rx="3" fill="rgba(79,70,229,0.12)" stroke={accent} strokeWidth="0.7" />
-              <text x="40" y={68.5 + row * 28} textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>
+              <rect x="24" y={60 + row * 28} width="32" height="12" rx="3" fill={MONO.accentSoft} stroke={MONO.accentBorder} strokeWidth="0.7" />
+              <text x="40" y={68.5 + row * 28} textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.accent}>
                 {`0${row + 1}:${row * 14 + 10}`}
               </text>
-              <rect x="62" y={62 + row * 28} width="126" height="4" rx="2" fill={primary} opacity="0.65" />
-              <rect x="62" y={70 + row * 28} width="102" height="3.5" rx="1.5" fill={muted} opacity="0.45" />
+              <rect x="62" y={62 + row * 28} width="126" height="3.8" rx="1.5" fill={MONO.ink} opacity="0.65" />
+              <rect x="62" y={70 + row * 28} width="102" height="3.2" rx="1.5" fill={MONO.ink3} opacity="0.45" />
             </g>
           ))}
-          {/* Right: Quiz + Annotations panel */}
-          <rect x="208" y="34" width="98" height="68" rx="5" fill={surface} stroke={accent} strokeWidth="1" />
-          <text x="218" y="48" fontSize="7" fontWeight="800" fill={accent}>ADAPTIVE QUIZ</text>
-          <rect x="218" y="55" width="78" height="4" rx="2" fill={muted} opacity="0.5" />
-          <rect x="218" y="64" width="78" height="12" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
-          <rect x="218" y="80" width="78" height="12" rx="3" fill="rgba(79,70,229,0.1)" stroke={accent} strokeWidth="0.8" />
-          <text x="257" y="88.5" textAnchor="middle" fontSize="6" fontWeight="700" fill={accent}>START 10 Qs</text>
+          <rect x="208" y="34" width="98" height="68" rx="4" fill={MONO.surface} stroke={MONO.accentBorder} strokeWidth="1" />
+          <text x="218" y="48" fontSize="7" fontWeight="800" fill={MONO.accent}>ADAPTIVE QUIZ</text>
+          <rect x="218" y="55" width="78" height="3.5" rx="1.5" fill={MONO.ink3} opacity="0.5" />
+          <rect x="218" y="64" width="78" height="12" rx="3" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.8" />
+          <rect x="218" y="80" width="78" height="12" rx="3" fill={MONO.accent} />
+          <text x="257" y="88.5" textAnchor="middle" fontSize="6" fontWeight="700" fill="#ffffff">START 10 Qs</text>
 
-          <rect x="208" y="110" width="98" height="68" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-          <text x="218" y="124" fontSize="7" fontWeight="800" fill={primary}>ANNOTATIONS</text>
-          <rect x="218" y="132" width="78" height="14" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
-          <rect x="218" y="152" width="78" height="14" rx="3" fill={base} stroke={stroke} strokeWidth="0.8" />
+          <rect x="208" y="110" width="98" height="68" rx="4" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.9" />
+          <text x="218" y="124" fontSize="7" fontWeight="800" fill={MONO.ink}>ANNOTATIONS</text>
+          <rect x="218" y="132" width="78" height="14" rx="3" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.8" />
+          <rect x="218" y="152" width="78" height="14" rx="3" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.8" />
         </g>
       )}
 
       {id === "timetable" && (
         <g>
-          {/* Sync toolbar */}
-          <rect x="14" y="32" width="184" height="20" rx="4" fill={surface} stroke={stroke} strokeWidth="0.9" />
-          <text x="22" y="45" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>0 TIME CONFLICTS DETECTED</text>
-          <rect x="204" y="32" width="102" height="20" rx="4" fill="rgba(79,70,229,0.1)" stroke={accent} strokeWidth="0.9" />
-          <text x="255" y="45" textAnchor="middle" fontSize="6.3" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>SYNC RFC 5545 .ICS</text>
-          {/* Weekly grid */}
-          <rect x="14" y="58" width="292" height="120" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
+          <rect x="14" y="32" width="184" height="20" rx="4" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.9" />
+          <text x="22" y="45" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>0 TIME CONFLICTS DETECTED</text>
+          <rect x="204" y="32" width="102" height="20" rx="4" fill={MONO.accentSoft} stroke={MONO.accentBorder} strokeWidth="0.9" />
+          <text x="255" y="45" textAnchor="middle" fontSize="6.3" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.accent}>SYNC RFC 5545 .ICS</text>
+          <rect x="14" y="58" width="292" height="120" rx="4" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.9" />
           {["MON", "TUE", "WED", "THU", "FRI"].map((day, idx) => (
             <g key={day}>
-              <text x={54 + idx * 54} y="71" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>{day}</text>
-              <line x1={27 + idx * 54} y1="76" x2={27 + idx * 54} y2="178" stroke={stroke} strokeWidth="0.7" />
+              <text x={54 + idx * 54} y="71" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink3}>{day}</text>
+              <line x1={27 + idx * 54} y1="76" x2={27 + idx * 54} y2="178" stroke={MONO.borderLight} strokeWidth="0.8" />
             </g>
           ))}
-          <line x1="14" y1="76" x2="306" y2="76" stroke={stroke} strokeWidth="0.8" />
-          <line x1="14" y1="110" x2="306" y2="110" stroke={stroke} strokeWidth="0.7" />
-          <line x1="14" y1="144" x2="306" y2="144" stroke={stroke} strokeWidth="0.7" />
-          <rect x="30" y="80" width="48" height="26" rx="3" fill="rgba(79,70,229,0.16)" stroke={accent} strokeWidth="1" />
-          <text x="54" y="95" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>LAW1101</text>
-          <rect x="84" y="114" width="48" height="26" rx="3" fill="rgba(13,148,136,0.16)" stroke={teal} strokeWidth="1" />
-          <text x="108" y="129" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>POL2109</text>
-          <rect x="138" y="80" width="48" height="26" rx="3" fill="rgba(79,70,229,0.16)" stroke={accent} strokeWidth="1" />
-          <text x="162" y="95" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>ENG1001</text>
-          <rect x="192" y="148" width="48" height="24" rx="3" fill="rgba(13,148,136,0.16)" stroke={teal} strokeWidth="1" />
-          <text x="216" y="162" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>RAM1111</text>
-          <rect x="246" y="114" width="54" height="26" rx="3" fill="rgba(79,70,229,0.16)" stroke={accent} strokeWidth="1" />
-          <text x="273" y="129" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={accent}>ACC1101</text>
+          <line x1="14" y1="76" x2="306" y2="76" stroke={MONO.border} strokeWidth="0.8" />
+          <line x1="14" y1="110" x2="306" y2="110" stroke={MONO.borderLight} strokeWidth="0.7" />
+          <line x1="14" y1="144" x2="306" y2="144" stroke={MONO.borderLight} strokeWidth="0.7" />
+          <rect x="30" y="80" width="48" height="26" rx="3" fill={MONO.accentSoft} stroke={MONO.accent} strokeWidth="1" />
+          <text x="54" y="95" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.accent}>LAW1101</text>
+          <rect x="84" y="114" width="48" height="26" rx="3" fill={MONO.surface2} stroke={MONO.border} strokeWidth="1" />
+          <text x="108" y="129" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink}>POL2109</text>
+          <rect x="138" y="80" width="48" height="26" rx="3" fill={MONO.surface2} stroke={MONO.border} strokeWidth="1" />
+          <text x="162" y="95" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink}>ENG1001</text>
+          <rect x="192" y="148" width="48" height="24" rx="3" fill={MONO.accentSoft} stroke={MONO.accent} strokeWidth="1" />
+          <text x="216" y="162" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.accent}>RAM1111</text>
+          <rect x="246" y="114" width="54" height="26" rx="3" fill={MONO.surface2} stroke={MONO.border} strokeWidth="1" />
+          <text x="273" y="129" textAnchor="middle" fontSize="6.5" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink}>ACC1101</text>
         </g>
       )}
 
       {id === "exams" && (
         <g>
-          {/* Header status */}
-          <rect x="14" y="34" width="292" height="22" rx="4" fill="rgba(13,148,136,0.08)" stroke={teal} strokeWidth="0.9" />
-          <text x="24" y="48" fontSize="6.8" fontWeight="700" fontFamily="ui-monospace, monospace" fill={teal}>EXAM COLLISION CHECK: PASS (0 OVERLAPS)</text>
-          {/* Exam rows */}
+          <rect x="14" y="34" width="292" height="22" rx="4" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.9" />
+          <text x="24" y="48" fontSize="6.8" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink}>EXAM COLLISION CHECK: PASS (0 OVERLAPS)</text>
           {[
-            ["LAW1101", "18 MAR · 09:30", "VPB 401", "FINAL"],
-            ["POL2109", "20 MAR · 13:30", "SBB 302", "FINAL"],
-            ["RAM1111", "22 MAR · 10:00", "E-TEST LAB", "E-TEST"],
-          ].map(([code, dt, room, tag], idx) => (
-            <g key={code}>
-              <rect x="14" y={64 + idx * 38} width="292" height="32" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-              <text x="24" y={78 + idx * 38} fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={primary}>{code}</text>
-              <text x="24" y={89 + idx * 38} fontSize="6.2" fontFamily="ui-monospace, monospace" fill={muted}>{dt}</text>
-              <text x="165" y={83 + idx * 38} fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={primary}>{room}</text>
-              <rect x="244" y={72 + idx * 38} width="52" height="16" rx="3" fill={tag === "E-TEST" ? "rgba(13,148,136,0.12)" : "rgba(79,70,229,0.12)"} stroke={tag === "E-TEST" ? teal : accent} strokeWidth="0.8" />
-              <text x="270" y={82.5 + idx * 38} textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={tag === "E-TEST" ? teal : accent}>{tag}</text>
+            ["LAW1101", "18 MAR · 09:30", "VPB 401", "FINAL", false],
+            ["POL2109", "20 MAR · 13:30", "SBB 302", "FINAL", false],
+            ["RAM1111", "22 MAR · 10:00", "E-TEST LAB", "E-TEST", true],
+          ].map(([code, dt, room, tag, hi], idx) => (
+            <g key={String(code)}>
+              <rect x="14" y={64 + idx * 38} width="292" height="32" rx="4" fill={MONO.bg} stroke={MONO.border} strokeWidth="0.9" />
+              <text x="24" y={78 + idx * 38} fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={MONO.ink}>{code}</text>
+              <text x="24" y={89 + idx * 38} fontSize="6.2" fontFamily="ui-monospace, monospace" fill={MONO.ink3}>{dt}</text>
+              <text x="165" y={83 + idx * 38} fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>{room}</text>
+              <rect x="244" y={72 + idx * 38} width="52" height="16" rx="3" fill={hi ? MONO.accentSoft : MONO.surface} stroke={hi ? MONO.accentBorder : MONO.border} strokeWidth="0.8" />
+              <text x="270" y={82.5 + idx * 38} textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="ui-monospace, monospace" fill={hi ? MONO.accent : MONO.ink2}>{tag}</text>
             </g>
           ))}
         </g>
@@ -294,28 +288,24 @@ function ScreenWireframe({ id }: { id: string }) {
 
       {id === "map" && (
         <g>
-          {/* Offline schematic grid */}
-          <rect x="14" y="34" width="292" height="144" rx="5" fill={surface} stroke={stroke} strokeWidth="1" />
-          {/* Roads */}
-          <line x1="14" y1="84" x2="306" y2="84" stroke={stroke} strokeWidth="5" />
-          <line x1="120" y1="34" x2="120" y2="178" stroke={stroke} strokeWidth="5" />
-          <line x1="226" y1="34" x2="226" y2="178" stroke={stroke} strokeWidth="4" />
-          {/* Buildings */}
-          <rect x="28" y="44" width="74" height="30" rx="3" fill={base} stroke={stroke} strokeWidth="1" />
-          <text x="65" y="62" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>KLB</text>
-          <rect x="136" y="44" width="74" height="30" rx="3" fill="rgba(79,70,229,0.14)" stroke={accent} strokeWidth="1.4" />
-          <text x="173" y="62" textAnchor="middle" fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={accent}>VPB 401</text>
-          <rect x="28" y="98" width="74" height="64" rx="3" fill={base} stroke={stroke} strokeWidth="1" />
-          <text x="65" y="133" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>SBB</text>
-          <rect x="136" y="98" width="74" height="38" rx="3" fill={base} stroke={stroke} strokeWidth="1" />
-          <text x="173" y="120" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={muted}>VKB</text>
-          {/* Pin callout */}
-          <circle cx="173" cy="44" r="4.5" fill={accent} />
-          <rect x="234" y="98" width="64" height="70" rx="4" fill={base} stroke={teal} strokeWidth="1" />
-          <text x="266" y="114" textAnchor="middle" fontSize="6.5" fontWeight="800" fill={teal}>OFFLINE</text>
-          <text x="266" y="125" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>LOCAL SVG</text>
-          <text x="266" y="138" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>0 TRACKERS</text>
-          <text x="266" y="151" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={muted}>0 EXT TILES</text>
+          <rect x="14" y="34" width="292" height="144" rx="4" fill={MONO.surface} stroke={MONO.border} strokeWidth="0.9" />
+          <line x1="14" y1="84" x2="306" y2="84" stroke={MONO.borderLight} strokeWidth="5" />
+          <line x1="120" y1="34" x2="120" y2="178" stroke={MONO.borderLight} strokeWidth="5" />
+          <line x1="226" y1="34" x2="226" y2="178" stroke={MONO.borderLight} strokeWidth="4" />
+          <rect x="28" y="44" width="74" height="30" rx="3" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+          <text x="65" y="62" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>KLB</text>
+          <rect x="136" y="44" width="74" height="30" rx="3" fill={MONO.accentSoft} stroke={MONO.accent} strokeWidth="1.4" />
+          <text x="173" y="62" textAnchor="middle" fontSize="7.5" fontWeight="800" fontFamily="ui-monospace, monospace" fill={MONO.accent}>VPB 401</text>
+          <rect x="28" y="98" width="74" height="64" rx="3" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+          <text x="65" y="133" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>SBB</text>
+          <rect x="136" y="98" width="74" height="38" rx="3" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+          <text x="173" y="120" textAnchor="middle" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace" fill={MONO.ink2}>VKB</text>
+          <circle cx="173" cy="44" r="4" fill={MONO.accent} />
+          <rect x="234" y="98" width="64" height="70" rx="4" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+          <text x="266" y="114" textAnchor="middle" fontSize="6.5" fontWeight="800" fill={MONO.ink}>OFFLINE</text>
+          <text x="266" y="125" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={MONO.ink3}>LOCAL SVG</text>
+          <text x="266" y="138" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={MONO.ink3}>0 TRACKERS</text>
+          <text x="266" y="151" textAnchor="middle" fontSize="5.8" fontFamily="ui-monospace, monospace" fill={MONO.ink3}>0 EXT TILES</text>
         </g>
       )}
     </svg>
@@ -404,7 +394,6 @@ function DocsWiki() {
               {isTh ? "เปิดแอป" : "Open App"}
             </a>
             <LanguageToggle />
-            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -467,7 +456,7 @@ function DocsWiki() {
             </div>
           </section>
 
-          {/* Inline Master TOC (visible on screen AND in printed PDF handout) */}
+          {/* Inline Master TOC */}
           <nav className="docs-toc-box" aria-label="Master Table of Contents">
             <h2>{isTh ? "สารบัญฉบับเต็ม (Table of Contents)" : "Master Table of Contents"}</h2>
             <ol className="docs-toc-grid">
@@ -566,9 +555,7 @@ function DocsWiki() {
                     <ScreenWireframe id={screen.file} />
                     <figcaption>
                       <strong>{isTh ? screen.titleTh : screen.titleEn}</strong>
-                      <div style={{ fontFamily: "ui-monospace, monospace", fontSize: "10.5px", marginBottom: 4, color: "var(--accent-text)" }}>
-                        {screen.routes}
-                      </div>
+                      <div className="docs-shot-routes">{screen.routes}</div>
                       {isTh ? screen.descTh : screen.descEn}
                     </figcaption>
                   </figure>
@@ -596,139 +583,124 @@ function DocsWiki() {
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 620" role="img" aria-label="Termtrail 6-Tier System Architecture Diagram">
                   <defs>
-                    <marker id="docArr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                    <marker id="docArrAccent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill={MONO.accent} />
                     </marker>
-                    <marker id="docArrTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
-                    </marker>
-                    <marker id="docArrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                    <marker id="docArrMono" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill={MONO.ink2} />
                     </marker>
                   </defs>
 
-                  {/* TIER 1: CLIENT SURFACES */}
-                  <rect x="20" y="14" width="940" height="76" rx="10" fill="rgba(79,70,229,0.06)" stroke="#4f46e5" strokeWidth="1.5" />
-                  <text x="34" y="34" fontSize="11" fontWeight="800" fill="#4f46e5">TIER 1 · CLIENT &amp; TOUCHPOINT SURFACES</text>
-                  <rect x="36" y="42" width="210" height="38" rx="6" fill="var(--bg-base)" stroke="#6366f1" strokeWidth="1.2" />
-                  <text x="141" y="58" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text-primary)">Web SPA + PWA</text>
-                  <text x="141" y="72" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">React 19 · TS · push-sw.js</text>
-
-                  <rect x="264" y="42" width="215" height="38" rx="6" fill="var(--bg-base)" stroke="#6366f1" strokeWidth="1.2" />
-                  <text x="371" y="58" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text-primary)">iOS &amp; Android Apps</text>
-                  <text x="371" y="72" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Capacitor 8 · Custom URL Scheme</text>
-
-                  <rect x="498" y="42" width="215" height="38" rx="6" fill="var(--bg-base)" stroke="#6366f1" strokeWidth="1.2" />
-                  <text x="605" y="58" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text-primary)">Calendar &amp; Push Relays</text>
-                  <text x="605" y="72" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">RFC 5545 .ics · APNs / FCM / WebPush</text>
-
-                  <rect x="732" y="42" width="212" height="38" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="838" y="58" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text-primary)">LINE OA Student Chat</text>
-                  <text x="838" y="72" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Webhook POST + Reply Token</text>
+                  {/* TIER 1 */}
+                  <rect x="20" y="14" width="940" height="76" rx="8" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="34" y="34" fontSize="10.5" fontWeight="800" fill={MONO.ink2}>TIER 1 · CLIENT &amp; TOUCHPOINT SURFACES</text>
+                  {[
+                    [36, 210, "Web SPA + PWA", "React 19 · TS · push-sw.js"],
+                    [264, 215, "iOS & Android Apps", "Capacitor 8 · Custom URL Scheme"],
+                    [498, 215, "Calendar & Push Relays", "RFC 5545 .ics · APNs / FCM"],
+                    [732, 212, "LINE OA Student Chat", "Webhook POST + Reply Token"],
+                  ].map(([x, w, title, sub]) => (
+                    <g key={String(title)}>
+                      <rect x={Number(x)} y="42" width={Number(w)} height="38" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                      <text x={Number(x) + Number(w) / 2} y="58" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>{title}</text>
+                      <text x={Number(x) + Number(w) / 2} y="72" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>{sub}</text>
+                    </g>
+                  ))}
 
                   {/* Connector T1 <-> T2 */}
-                  <line x1="255" y1="90" x2="255" y2="128" stroke="#4f46e5" strokeWidth="2" markerStart="url(#docArr)" markerEnd="url(#docArr)" />
-                  <text x="266" y="113" fontSize="10" fontWeight="700" fill="#4f46e5">HTTPS TLS 1.3 · Signed Session Cookie · JSON / Immutable Assets</text>
-                  <line x1="838" y1="90" x2="838" y2="128" stroke="#0d9488" strokeWidth="2" markerEnd="url(#docArrTeal)" />
-                  <text x="848" y="113" fontSize="10" fontWeight="700" fill="#0d9488">HMAC Webhook</text>
+                  <line x1="255" y1="90" x2="255" y2="128" stroke={MONO.accent} strokeWidth="1.8" markerStart="url(#docArrAccent)" markerEnd="url(#docArrAccent)" />
+                  <text x="266" y="113" fontSize="10" fontWeight="700" fill={MONO.accent}>HTTPS TLS 1.3 · Signed Session Cookie · JSON / Immutable Assets</text>
+                  <line x1="838" y1="90" x2="838" y2="128" stroke={MONO.ink2} strokeWidth="1.6" markerEnd="url(#docArrMono)" />
+                  <text x="848" y="113" fontSize="10" fontWeight="700" fill={MONO.ink2}>HMAC Webhook</text>
 
-                  {/* TIER 2: EDGE & EXTERNAL IDPS */}
-                  <rect x="20" y="130" width="940" height="72" rx="10" fill="rgba(13,148,136,0.06)" stroke="#0d9488" strokeWidth="1.5" />
-                  <text x="34" y="150" fontSize="11" fontWeight="800" fill="#0d9488">TIER 2 · ZERO-TRUST EDGE, DNS &amp; EXTERNAL IDENTITY PROVIDERS</text>
-                  <rect x="36" y="158" width="320" height="34" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="196" y="179" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text-primary)">Cloudflare Edge (WAF · DDoS · CDN · TLS 1.3)</text>
-
-                  <rect x="376" y="158" width="270" height="34" rx="6" fill="var(--bg-base)" stroke="#64748b" strokeWidth="1.2" />
-                  <text x="511" y="179" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Google OAuth 2.0 &amp; Apple JWKS</text>
-
-                  <rect x="666" y="158" width="278" height="34" rx="6" fill="var(--bg-base)" stroke="#64748b" strokeWidth="1.2" />
-                  <text x="805" y="179" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">LINE Messaging API Platform</text>
+                  {/* TIER 2 */}
+                  <rect x="20" y="130" width="940" height="72" rx="8" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="34" y="150" fontSize="10.5" fontWeight="800" fill={MONO.ink2}>TIER 2 · ZERO-TRUST EDGE, DNS &amp; EXTERNAL IDENTITY PROVIDERS</text>
+                  <rect x="36" y="158" width="320" height="34" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="196" y="179" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>Cloudflare Edge (WAF · DDoS · CDN · TLS 1.3)</text>
+                  <rect x="376" y="158" width="270" height="34" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="511" y="179" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>Google OAuth 2.0 &amp; Apple JWKS</text>
+                  <rect x="666" y="158" width="278" height="34" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="805" y="179" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>LINE Messaging API Platform</text>
 
                   {/* Connector T2 <-> T3 */}
-                  <line x1="196" y1="202" x2="196" y2="244" stroke="#4f46e5" strokeWidth="2.2" markerStart="url(#docArr)" markerEnd="url(#docArr)" />
-                  <text x="208" y="227" fontSize="10" fontWeight="700" fill="#4f46e5">Outbound-Only cloudflared QUIC/TLS Tunnel → 127.0.0.1:3300 (0 Open Router Ports)</text>
+                  <line x1="196" y1="202" x2="196" y2="244" stroke={MONO.accent} strokeWidth="2" markerStart="url(#docArrAccent)" markerEnd="url(#docArrAccent)" />
+                  <text x="208" y="227" fontSize="10" fontWeight="700" fill={MONO.accent}>Outbound-Only cloudflared QUIC/TLS Tunnel → 127.0.0.1:3300 (0 Open Router Ports)</text>
 
-                  {/* TIER 3: APPLICATION ORIGIN */}
-                  <rect x="20" y="246" width="940" height="92" rx="10" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" strokeWidth="1.8" />
-                  <text x="34" y="266" fontSize="11" fontWeight="800" fill="#4f46e5">TIER 3 · PRODUCTION ORIGIN MONOLITH (Node.js 24 · Express 5 · TypeScript · Loopback-Only 127.0.0.1:3300)</text>
-
-                  <rect x="36" y="276" width="170" height="50" rx="6" fill="var(--bg-base)" stroke="#4f46e5" strokeWidth="1.2" />
-                  <text x="121" y="297" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Transport &amp; Auth</text>
-                  <text x="121" y="313" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">HSTS · OAuth · Apple · Sessions</text>
-
-                  <rect x="220" y="276" width="175" height="50" rx="6" fill="var(--bg-base)" stroke="#4f46e5" strokeWidth="1.2" />
-                  <text x="307" y="297" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Academic Core APIs</text>
-                  <text x="307" y="313" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Programmes · Audit · .ics</text>
-
-                  <rect x="409" y="276" width="175" height="50" rx="6" fill="var(--bg-base)" stroke="#4f46e5" strokeWidth="1.2" />
-                  <text x="496" y="297" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Study &amp; Quiz Engine</text>
-                  <text x="496" y="313" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Summaries · Quizzes · Notes</text>
-
-                  <rect x="598" y="276" width="165" height="50" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="680" y="297" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">PDPA &amp; Push Core</text>
-                  <text x="680" y="313" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">VAPID · Export · Cascade Del</text>
-
-                  <rect x="777" y="276" width="167" height="50" rx="6" fill="var(--bg-base)" stroke="#d97706" strokeWidth="1.2" />
-                  <text x="860" y="297" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">LINE Support Bus</text>
-                  <text x="860" y="313" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">HMAC Ingest · Localhost SSE</text>
+                  {/* TIER 3 — Highlighted Core Origin */}
+                  <rect x="20" y="246" width="940" height="92" rx="8" fill={MONO.accentSoft} stroke={MONO.accent} strokeWidth="1.5" />
+                  <text x="34" y="266" fontSize="10.5" fontWeight="800" fill={MONO.accent}>TIER 3 · PRODUCTION ORIGIN MONOLITH (Node.js 24 · Express 5 · TypeScript · Loopback-Only 127.0.0.1:3300)</text>
+                  {[
+                    [36, 170, "Transport & Auth", "HSTS · OAuth · Apple · Sessions"],
+                    [220, 175, "Academic Core APIs", "Programmes · Audit · .ics"],
+                    [409, 175, "Study & Quiz Engine", "Summaries · Quizzes · Notes"],
+                    [598, 165, "PDPA & Push Core", "VAPID · Export · Cascade Del"],
+                    [777, 167, "LINE Support Bus", "HMAC Ingest · Localhost SSE"],
+                  ].map(([x, w, title, sub]) => (
+                    <g key={String(title)}>
+                      <rect x={Number(x)} y="276" width={Number(w)} height="50" rx="5" fill={MONO.bg} stroke={MONO.accentBorder} strokeWidth="1" />
+                      <text x={Number(x) + Number(w) / 2} y="297" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>{title}</text>
+                      <text x={Number(x) + Number(w) / 2} y="313" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>{sub}</text>
+                    </g>
+                  ))}
 
                   {/* Connectors T3 -> T4 & T5 */}
-                  <line x1="250" y1="338" x2="250" y2="380" stroke="#4f46e5" strokeWidth="2" markerStart="url(#docArr)" markerEnd="url(#docArr)" />
-                  <text x="262" y="363" fontSize="10" fontWeight="700" fill="#4f46e5">In-Process C++ FFI (better-sqlite3 WAL · secure_delete=ON)</text>
+                  <line x1="250" y1="338" x2="250" y2="380" stroke={MONO.ink2} strokeWidth="1.8" markerStart="url(#docArrMono)" markerEnd="url(#docArrMono)" />
+                  <text x="262" y="363" fontSize="10" fontWeight="700" fill={MONO.ink2}>In-Process C++ FFI (better-sqlite3 WAL · secure_delete=ON)</text>
 
-                  <line x1="860" y1="338" x2="860" y2="484" stroke="#d97706" strokeWidth="1.8" markerStart="url(#docArrAmber)" markerEnd="url(#docArrAmber)" />
-                  <text x="720" y="456" fontSize="9.5" fontWeight="700" fill="#d97706">Local SSE + Reply API</text>
+                  <line x1="860" y1="338" x2="860" y2="484" stroke={MONO.ink2} strokeWidth="1.6" markerStart="url(#docArrMono)" markerEnd="url(#docArrMono)" />
+                  <text x="720" y="456" fontSize="9.5" fontWeight="700" fill={MONO.ink2}>Local SSE + Reply API</text>
 
-                  {/* TIER 4: PERSISTENCE & BACKUP VAULT */}
-                  <rect x="20" y="382" width="670" height="82" rx="10" fill="rgba(15,23,42,0.05)" stroke="#64748b" strokeWidth="1.5" />
-                  <text x="34" y="402" fontSize="11" fontWeight="800" fill="var(--text-primary)">TIER 4 · ACID PERSISTENCE &amp; ENCRYPTED OFF-HOST BACKUP</text>
+                  {/* TIER 4 */}
+                  <rect x="20" y="382" width="670" height="82" rx="8" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="34" y="402" fontSize="10.5" fontWeight="800" fill={MONO.ink2}>TIER 4 · ACID PERSISTENCE &amp; ENCRYPTED OFF-HOST BACKUP</text>
 
-                  <rect x="36" y="412" width="215" height="40" rx="6" fill="var(--bg-base)" stroke="#4f46e5" strokeWidth="1.2" />
-                  <text x="143" y="429" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">SQLite 3 WAL Primary</text>
-                  <text x="143" y="443" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Users · Courses · Sessions · Audits</text>
+                  <rect x="36" y="412" width="215" height="40" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="143" y="429" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>SQLite 3 WAL Primary</text>
+                  <text x="143" y="443" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>Users · Courses · Sessions · Audits</text>
 
-                  <line x1="251" y1="432" x2="297" y2="432" stroke="#0d9488" strokeWidth="1.8" markerEnd="url(#docArrTeal)" />
-                  <text x="274" y="424" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0d9488">AES-256</text>
+                  <line x1="251" y1="432" x2="297" y2="432" stroke={MONO.ink2} strokeWidth="1.6" markerEnd="url(#docArrMono)" />
+                  <text x="274" y="424" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={MONO.ink2}>AES-256</text>
 
-                  <rect x="300" y="412" width="180" height="40" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="390" y="429" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Encrypted NAS Vault</text>
-                  <text x="390" y="443" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Off-NAS Key · D+6 Prune</text>
+                  <rect x="300" y="412" width="180" height="40" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="390" y="429" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>Encrypted NAS Vault</text>
+                  <text x="390" y="443" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>Off-NAS Key · D+6 Prune</text>
 
-                  <rect x="494" y="412" width="182" height="40" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="585" y="429" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Deletion Journal</text>
-                  <text x="585" y="443" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">SHA-256 UUID Replay Log</text>
+                  <rect x="494" y="412" width="182" height="40" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="585" y="429" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>Deletion Journal</text>
+                  <text x="585" y="443" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>SHA-256 UUID Replay Log</text>
 
                   {/* Connector T5 -> T4 */}
-                  <line x1="143" y1="486" x2="143" y2="454" stroke="#0d9488" strokeWidth="1.8" markerEnd="url(#docArrTeal)" />
-                  <text x="154" y="476" fontSize="9.5" fontWeight="700" fill="#0d9488">Verified SQLite Content Ingest (via Tailscale SSH)</text>
+                  <line x1="143" y1="486" x2="143" y2="454" stroke={MONO.accent} strokeWidth="1.6" markerEnd="url(#docArrAccent)" />
+                  <text x="154" y="476" fontSize="9.5" fontWeight="700" fill={MONO.accent}>Verified SQLite Content Ingest (via Tailscale SSH)</text>
 
-                  {/* TIER 5 & 6: LOCAL AI COMPUTE & SUPPORT WORKERS */}
-                  <rect x="20" y="488" width="940" height="114" rx="10" fill="rgba(217,119,6,0.06)" stroke="#d97706" strokeWidth="1.5" />
-                  <text x="34" y="508" fontSize="11" fontWeight="800" fill="#d97706">TIER 5 &amp; 6 · ISOLATED ASYNC WORKERS &amp; SELF-HOSTED AI FACTORY (Zero Public Exposure)</text>
+                  {/* TIER 5 & 6 */}
+                  <rect x="20" y="488" width="940" height="114" rx="8" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="34" y="508" fontSize="10.5" fontWeight="800" fill={MONO.ink2}>TIER 5 &amp; 6 · ISOLATED ASYNC WORKERS &amp; SELF-HOSTED AI FACTORY (Zero Public Exposure)</text>
 
-                  <rect x="36" y="520" width="210" height="68" rx="6" fill="var(--bg-base)" stroke="#d97706" strokeWidth="1.2" />
-                  <text x="141" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">GPU Transcription Node</text>
-                  <text x="141" y="556" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Dual-GPU (56 GB VRAM)</text>
-                  <text x="141" y="571" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">2-Pass Whisper · 20s Chunks</text>
+                  <rect x="36" y="520" width="210" height="68" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="141" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>GPU Transcription Node</text>
+                  <text x="141" y="556" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>Dual-GPU (56 GB VRAM)</text>
+                  <text x="141" y="571" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>2-Pass Whisper · 20s Chunks</text>
 
-                  <line x1="246" y1="554" x2="282" y2="554" stroke="#d97706" strokeWidth="1.8" markerEnd="url(#docArrAmber)" />
+                  <line x1="246" y1="554" x2="282" y2="554" stroke={MONO.ink2} strokeWidth="1.6" markerEnd="url(#docArrMono)" />
 
-                  <rect x="285" y="520" width="235" height="68" rx="6" fill="var(--bg-base)" stroke="#d97706" strokeWidth="1.2" />
-                  <text x="402" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Local Qwen 4 35B-A3B Node</text>
-                  <text x="402" y="556" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">llama-server :9095 · -np 2 (~95 tok/s)</text>
-                  <text x="402" y="571" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Editorial + Skeptic QA + Quiz Gen</text>
+                  <rect x="285" y="520" width="235" height="68" rx="5" fill={MONO.bg} stroke={MONO.accent} strokeWidth="1.2" />
+                  <text x="402" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.accent}>Local Qwen 4 35B-A3B Node</text>
+                  <text x="402" y="556" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>llama-server :9095 · -np 2 (~95 tok/s)</text>
+                  <text x="402" y="571" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>Editorial + Skeptic QA + Quiz Gen</text>
 
-                  <line x1="520" y1="554" x2="556" y2="554" stroke="#d97706" strokeWidth="1.8" markerEnd="url(#docArrAmber)" />
+                  <line x1="520" y1="554" x2="556" y2="554" stroke={MONO.ink2} strokeWidth="1.6" markerEnd="url(#docArrMono)" />
 
-                  <rect x="559" y="520" width="180" height="68" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="649" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Deterministic Gates</text>
-                  <text x="649" y="556" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">ground_audit.py · SHA-256</text>
-                  <text x="649" y="571" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">PRIVATE_TABLES Authorizer</text>
+                  <rect x="559" y="520" width="180" height="68" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="649" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>Deterministic Gates</text>
+                  <text x="649" y="556" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>ground_audit.py · SHA-256</text>
+                  <text x="649" y="571" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>PRIVATE_TABLES Authorizer</text>
 
-                  <rect x="756" y="520" width="188" height="68" rx="6" fill="var(--bg-base)" stroke="#4f46e5" strokeWidth="1.2" />
-                  <text x="850" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">2-Lane LINE Sidecars</text>
-                  <text x="850" y="556" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">L1 Triage + L2 Engineer</text>
-                  <text x="850" y="571" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">2,201-Test Deploy Gate</text>
+                  <rect x="756" y="520" width="188" height="68" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                  <text x="850" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>2-Lane LINE Sidecars</text>
+                  <text x="850" y="556" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>L1 Triage + L2 Engineer</text>
+                  <text x="850" y="571" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>2,201-Test Deploy Gate</text>
                 </svg>
                 <p className="docs-diagram-caption">
                   Figure 2.1 — End-to-End 6-Tier Termtrail System Architecture showing strict trust boundaries and loopback origin isolation.
@@ -750,101 +722,99 @@ function DocsWiki() {
               <p>
                 {isTh
                   ? "Termtrail ใช้โมเดล Zero Inbound Attack Surface: เราเตอร์ขาเข้าไม่เปิดพอร์ตใดๆ (0 Open Inbound Ports) โปรเซส Node.js ผูกเฉพาะ 127.0.0.1:3300 และปฏิเสธการบูตในโหมด Production หากถูกตั้งค่าให้ฟังบน 0.0.0.0 ทราฟฟิกสาธารณะทั้งหมดต้องผ่าน Cloudflare Edge และเข้าสู่โหนดหลักผ่านอุโมงค์ outbound-only (cloudflared) เท่านั้น"
-                  : "Termtrail enforces a zero-inbound-port network perimeter. The residential/office edge router exposes zero listening ports to the public internet. Express refuses to boot in production unless bound strictly to a loopback interface (127.0.0.1 / ::1). Administrative SSH, SQLite content ingest, and worker coordination traverse an end-to-end encrypted Tailscale WireGuard mesh."}
+                  : "Termtrail enforces a zero-inbound-port network perimeter. The edge router exposes zero listening ports to the public internet. Express refuses to boot in production unless bound strictly to a loopback interface (127.0.0.1 / ::1). Administrative SSH, SQLite content ingest, and worker coordination traverse an end-to-end encrypted Tailscale WireGuard mesh."}
               </p>
 
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 340" role="img" aria-label="Termtrail Zero-Trust Network Topology">
                   <defs>
-                    <marker id="netArr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+                    <marker id="netArrAccent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill={MONO.accent} />
                     </marker>
-                    <marker id="netArrInd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                    <marker id="netArrMono" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill={MONO.ink2} />
                     </marker>
                   </defs>
 
                   {/* Zone 1: Public Internet */}
-                  <rect x="14" y="18" width="185" height="296" rx="10" fill="rgba(100,116,139,0.06)" stroke="#64748b" strokeWidth="1.4" />
-                  <text x="106" y="40" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--text-secondary)">PUBLIC INTERNET</text>
-                  <rect x="28" y="62" width="157" height="58" rx="6" fill="var(--bg-base)" stroke="#64748b" strokeWidth="1.2" />
-                  <text x="106" y="84" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Student Devices</text>
-                  <text x="106" y="101" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">HTTPS 443 · TLS 1.3</text>
-
-                  <rect x="28" y="142" width="157" height="58" rx="6" fill="var(--bg-base)" stroke="#64748b" strokeWidth="1.2" />
-                  <text x="106" y="164" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Google / Apple IdP</text>
-                  <text x="106" y="181" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">OAuth 2.0 · JWKS</text>
-
-                  <rect x="28" y="222" width="157" height="58" rx="6" fill="var(--bg-base)" stroke="#64748b" strokeWidth="1.2" />
-                  <text x="106" y="244" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">LINE / Push Relays</text>
-                  <text x="106" y="261" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Webhook · VAPID Ping</text>
+                  <rect x="14" y="18" width="185" height="296" rx="8" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="106" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.ink2}>PUBLIC INTERNET</text>
+                  {[
+                    [62, "Student Devices", "HTTPS 443 · TLS 1.3"],
+                    [142, "Google / Apple IdP", "OAuth 2.0 · JWKS"],
+                    [222, "LINE / Push Relays", "Webhook · VAPID Ping"],
+                  ].map(([y, title, sub]) => (
+                    <g key={String(title)}>
+                      <rect x="28" y={Number(y)} width="157" height="58" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                      <text x="106" y={Number(y) + 22} textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>{title}</text>
+                      <text x="106" y={Number(y) + 39} textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>{sub}</text>
+                    </g>
+                  ))}
 
                   {/* Zone 2: Cloudflare Edge */}
-                  <rect x="234" y="18" width="175" height="296" rx="10" fill="rgba(217,119,6,0.06)" stroke="#d97706" strokeWidth="1.4" />
-                  <text x="321" y="40" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#d97706">EDGE PERIMETER</text>
-                  <rect x="248" y="86" width="147" height="156" rx="8" fill="var(--bg-base)" stroke="#d97706" strokeWidth="1.3" />
-                  <text x="321" y="114" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--text-primary)">Cloudflare Edge</text>
-                  <text x="321" y="136" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">termtrail.com DNS</text>
-                  <text x="321" y="154" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">TLS 1.3 Termination</text>
-                  <text x="321" y="172" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">DDoS + WAF Rules</text>
-                  <text x="321" y="190" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Immutable Asset CDN</text>
-                  <text x="321" y="210" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0d9488">Origin IP Hidden</text>
+                  <rect x="234" y="18" width="175" height="296" rx="8" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="321" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.ink2}>EDGE PERIMETER</text>
+                  <rect x="248" y="86" width="147" height="156" rx="6" fill={MONO.bg} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="321" y="114" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={MONO.ink}>Cloudflare Edge</text>
+                  <text x="321" y="136" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>termtrail.com DNS</text>
+                  <text x="321" y="154" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>TLS 1.3 Termination</text>
+                  <text x="321" y="172" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>DDoS + WAF Rules</text>
+                  <text x="321" y="190" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>Immutable Asset CDN</text>
+                  <text x="321" y="210" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={MONO.accent}>Origin IP Hidden</text>
 
                   {/* Arrow Internet -> Cloudflare */}
-                  <line x1="199" y1="164" x2="245" y2="164" stroke="#4f46e5" strokeWidth="2" markerStart="url(#netArrInd)" markerEnd="url(#netArrInd)" />
-                  <text x="222" y="154" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#4f46e5">443</text>
+                  <line x1="199" y1="164" x2="245" y2="164" stroke={MONO.accent} strokeWidth="1.8" markerStart="url(#netArrAccent)" markerEnd="url(#netArrAccent)" />
+                  <text x="222" y="154" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={MONO.accent}>443</text>
 
                   {/* Firewall Barrier */}
-                  <rect x="424" y="18" width="38" height="296" rx="6" fill="rgba(220,38,38,0.10)" stroke="#dc2626" strokeWidth="1.4" />
-                  <text x="443" y="166" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#dc2626" transform="rotate(-90 443 166)">FIREWALL · 0 INBOUND PORTS OPEN</text>
+                  <rect x="424" y="18" width="38" height="296" rx="5" fill={MONO.surface2} stroke={MONO.ink} strokeWidth="1.4" />
+                  <text x="443" y="166" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={MONO.ink} transform="rotate(-90 443 166)">FIREWALL · 0 INBOUND PORTS OPEN</text>
 
-                  {/* Outbound Tunnel Arrow crossing firewall */}
-                  <line x1="498" y1="120" x2="398" y2="120" stroke="#0d9488" strokeWidth="2.4" markerEnd="url(#netArr)" />
-                  <text x="448" y="106" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#0d9488">Outbound QUIC</text>
+                  {/* Outbound Tunnel Arrow */}
+                  <line x1="498" y1="120" x2="398" y2="120" stroke={MONO.accent} strokeWidth="2.2" markerEnd="url(#netArrAccent)" />
+                  <text x="448" y="106" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={MONO.accent}>Outbound QUIC</text>
 
                   {/* Zone 3: Production Origin Host */}
-                  <rect x="480" y="18" width="222" height="296" rx="10" fill="rgba(79,70,229,0.07)" stroke="#4f46e5" strokeWidth="1.6" />
-                  <text x="591" y="40" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#4f46e5">PRODUCTION ORIGIN HOST</text>
+                  <rect x="480" y="18" width="222" height="296" rx="8" fill={MONO.accentSoft} stroke={MONO.accent} strokeWidth="1.5" />
+                  <text x="591" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.accent}>PRODUCTION ORIGIN HOST</text>
 
-                  <rect x="498" y="88" width="186" height="58" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.3" />
-                  <text x="591" y="110" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">cloudflared Daemon</text>
-                  <text x="591" y="128" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Outbound Tunnel Connector</text>
+                  <rect x="498" y="88" width="186" height="58" rx="5" fill={MONO.bg} stroke={MONO.accentBorder} strokeWidth="1.2" />
+                  <text x="591" y="110" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>cloudflared Daemon</text>
+                  <text x="591" y="128" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>Outbound Tunnel Connector</text>
 
-                  <line x1="591" y1="146" x2="591" y2="180" stroke="#4f46e5" strokeWidth="2" markerStart="url(#netArrInd)" markerEnd="url(#netArrInd)" />
-                  <text x="640" y="167" fontSize="9" fontWeight="700" fill="#4f46e5">127.0.0.1:3300</text>
+                  <line x1="591" y1="146" x2="591" y2="180" stroke={MONO.accent} strokeWidth="1.8" markerStart="url(#netArrAccent)" markerEnd="url(#netArrAccent)" />
+                  <text x="640" y="167" fontSize="9" fontWeight="700" fill={MONO.accent}>127.0.0.1:3300</text>
 
-                  <rect x="498" y="182" width="186" height="112" rx="6" fill="var(--bg-base)" stroke="#4f46e5" strokeWidth="1.4" />
-                  <text x="591" y="205" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--text-primary)">Node.js 24 + SQLite</text>
-                  <text x="591" y="224" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Loopback-Only Bind Guard</text>
-                  <text x="591" y="242" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">trust proxy = 1 · HSTS 1yr</text>
-                  <text x="591" y="260" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Localhost SSE Support Bus</text>
-                  <text x="591" y="278" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">chmod 600 Secrets Vault</text>
+                  <rect x="498" y="182" width="186" height="112" rx="5" fill={MONO.bg} stroke={MONO.accent} strokeWidth="1.2" />
+                  <text x="591" y="205" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={MONO.ink}>Node.js 24 + SQLite</text>
+                  <text x="591" y="224" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>Loopback-Only Bind Guard</text>
+                  <text x="591" y="242" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>trust proxy = 1 · HSTS 1yr</text>
+                  <text x="591" y="260" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>Localhost SSE Support Bus</text>
+                  <text x="591" y="278" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>chmod 600 Secrets Vault</text>
 
                   {/* Zone 4: Private Mesh & Backup LAN */}
-                  <rect x="742" y="18" width="224" height="296" rx="10" fill="rgba(13,148,136,0.06)" stroke="#0d9488" strokeWidth="1.4" />
-                  <text x="854" y="40" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0d9488">WIREGUARD MESH &amp; LAN</text>
+                  <rect x="742" y="18" width="224" height="296" rx="8" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
+                  <text x="854" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.ink2}>WIREGUARD MESH &amp; LAN</text>
 
-                  <rect x="758" y="64" width="192" height="66" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="854" y="86" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Local AI Control Node</text>
-                  <text x="854" y="102" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Qwen 4 35B :9095 (127.0.0.1)</text>
-                  <text x="854" y="116" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">SSH Deploy &amp; Ingest Only</text>
-
-                  <rect x="758" y="148" width="192" height="66" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="854" y="170" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">GPU Worker Node</text>
-                  <text x="854" y="186" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Dual-GPU Whisper · SMB/SSH</text>
-                  <text x="854" y="200" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">Zero Student PII Access</text>
-
-                  <rect x="758" y="232" width="192" height="64" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="854" y="254" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-primary)">Backup NAS Vault (LAN)</text>
-                  <text x="854" y="270" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">AES-256 DMG · No Key on NAS</text>
-                  <text x="854" y="284" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">D+6 Prune + Deletion Journal</text>
+                  {[
+                    [64, "Local AI Control Node", "Qwen 4 35B :9095 (127.0.0.1)", "SSH Deploy & Ingest Only"],
+                    [148, "GPU Worker Node", "Dual-GPU Whisper · SMB/SSH", "Zero Student PII Access"],
+                    [232, "Backup NAS Vault (LAN)", "AES-256 DMG · No Key on NAS", "D+6 Prune + Deletion Journal"],
+                  ].map(([y, title, sub1, sub2]) => (
+                    <g key={String(title)}>
+                      <rect x="758" y={Number(y)} width="192" height="66" rx="5" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
+                      <text x="854" y={Number(y) + 22} textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>{title}</text>
+                      <text x="854" y={Number(y) + 38} textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>{sub1}</text>
+                      <text x="854" y={Number(y) + 52} textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>{sub2}</text>
+                    </g>
+                  ))}
 
                   {/* Mesh Connectors */}
-                  <line x1="702" y1="98" x2="755" y2="98" stroke="#0d9488" strokeWidth="1.8" markerStart="url(#netArr)" markerEnd="url(#netArr)" />
-                  <text x="728" y="88" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0d9488">WG SSH</text>
+                  <line x1="702" y1="98" x2="755" y2="98" stroke={MONO.ink2} strokeWidth="1.6" markerStart="url(#netArrMono)" markerEnd="url(#netArrMono)" />
+                  <text x="728" y="88" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={MONO.ink2}>WG SSH</text>
 
-                  <line x1="702" y1="264" x2="755" y2="264" stroke="#0d9488" strokeWidth="1.8" markerEnd="url(#netArr)" />
-                  <text x="728" y="254" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0d9488">LAN SMB</text>
+                  <line x1="702" y1="264" x2="755" y2="264" stroke={MONO.ink2} strokeWidth="1.6" markerEnd="url(#netArrMono)" />
+                  <text x="728" y="254" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={MONO.ink2}>LAN SMB</text>
                 </svg>
                 <p className="docs-diagram-caption">
                   Figure 3.1 — Zero-Trust Network Perimeter: 0 open inbound router ports, loopback-enforced origin, and Tailscale WireGuard internal mesh.
@@ -958,7 +928,7 @@ function DocsWiki() {
                     </tr>
                     <tr>
                       <td><strong>GPU Transcription Workstation</strong></td>
-                      <td>Dual-GPU Linux/Windows Compute Host (<code>56 GB</code> combined VRAM: 32 GB + 24 GB · <code>96 GB</code> DDR5 RAM)</td>
+                      <td>Dual-GPU Compute Host (<code>56 GB</code> combined VRAM: 32 GB + 24 GB · <code>96 GB</code> DDR5 RAM)</td>
                       <td>
                         <code>gpu_arbiter</code> VRAM coordinator, Dual-Pass Whisper Thai ASR workers (<code>.worker-claim</code> atomic locking), FFmpeg audio splitter
                       </td>
@@ -1092,7 +1062,7 @@ Set-Cookie: connect.sid=s%3A...; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age
                 <h2>{isTh ? "ความปลอดภัย PDPA และการจัดการความลับ" : "Security, PDPA Compliance & Secrets Vault"}</h2>
               </div>
 
-              <div className="docs-callout docs-callout-sec">
+              <div className="docs-callout">
                 <strong>Engineering-Enforced PDPA B.E. 2562 (Thailand) Compliance</strong>
                 <p>
                   Every privacy guarantee in Termtrail's notice is backed by automated Vitest assertions in
@@ -1558,82 +1528,90 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 330" role="img" aria-label="Customer-Facing Sequence Flows">
                   <defs>
-                    <marker id="flArr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                    <marker id="flArrAccent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill={MONO.accent} />
                     </marker>
-                    <marker id="flArrTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
-                    </marker>
-                    <marker id="flArrAmb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                    <marker id="flArrMono" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill={MONO.ink2} />
                     </marker>
                   </defs>
 
-                  {/* Flow A */}
-                  <rect x="14" y="12" width="952" height="92" rx="8" fill="rgba(79,70,229,0.05)" stroke="#4f46e5" strokeWidth="1.2" />
-                  <text x="26" y="31" fontSize="10.5" fontWeight="800" fill="#4f46e5">FLOW A · PASSWORDLESS WEB &amp; CAPACITOR SIGN-IN (GOOGLE OAUTH / SIGN IN WITH APPLE)</text>
                   {[
-                    ["1. Client App", "Generate challenge\nOpen Auth Session"],
-                    ["2. Google / Apple", "Authenticate user\nReturn code/id_token"],
-                    ["3. Origin Callback", "Verify HMAC state\n& Apple JWKS RS256"],
-                    ["4. One-Time Code", "Bind 60s redeem code\nto client challenge"],
-                    ["5. POST /redeem", "Issue HttpOnly Secure\nSameSite=Lax cookie"],
-                  ].map(([title, sub], i) => {
-                    const x = 26 + i * 188;
-                    return (
-                      <g key={title}>
-                        <rect x={x} y="42" width="166" height="50" rx="6" fill="var(--bg-base)" stroke="#6366f1" strokeWidth="1.2" />
-                        <text x={x + 83} y="60" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text-primary)">{title}</text>
-                        <text x={x + 83} y="74" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[0]}</text>
-                        <text x={x + 83} y="85" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[1]}</text>
-                        {i < 4 && <line x1={x + 166} y1="67" x2={x + 186} y2="67" stroke="#4f46e5" strokeWidth="1.8" markerEnd="url(#flArr)" />}
-                      </g>
-                    );
-                  })}
-
-                  {/* Flow B */}
-                  <rect x="14" y="118" width="952" height="92" rx="8" fill="rgba(13,148,136,0.05)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="26" y="137" fontSize="10.5" fontWeight="800" fill="#0d9488">FLOW B · ZERO-PAYLOAD VAPID PUSH NOTIFICATION (ZERO THIRD-PARTY MESSAGE VISIBILITY)</text>
-                  {[
-                    ["1. Origin Scheduler", "Class/exam trigger\nQueue reminder in DB"],
-                    ["2. VAPID P-256 Ping", "Send EMPTY payload\nto APNs / FCM relay"],
-                    ["3. Service Worker", "push-sw.js wakes\non student device"],
-                    ["4. POST /pending", "Fetch text directly\nfrom termtrail.com"],
-                    ["5. Local OS Toast", "Display reminder;\nRelay saw 0 bytes PII"],
-                  ].map(([title, sub], i) => {
-                    const x = 26 + i * 188;
-                    return (
-                      <g key={title}>
-                        <rect x={x} y="148" width="166" height="50" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                        <text x={x + 83} y="166" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text-primary)">{title}</text>
-                        <text x={x + 83} y="180" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[0]}</text>
-                        <text x={x + 83} y="191" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[1]}</text>
-                        {i < 4 && <line x1={x + 166} y1="173" x2={x + 186} y2="173" stroke="#0d9488" strokeWidth="1.8" markerEnd="url(#flArrTeal)" />}
-                      </g>
-                    );
-                  })}
-
-                  {/* Flow C */}
-                  <rect x="14" y="224" width="952" height="92" rx="8" fill="rgba(217,119,6,0.05)" stroke="#d97706" strokeWidth="1.2" />
-                  <text x="26" y="243" fontSize="10.5" fontWeight="800" fill="#d97706">FLOW C · LINE OA STUDENT BUG REPORT → TESTED LIVE DEPLOYMENT (5–10 MIN SLA)</text>
-                  {[
-                    ["1. Student in LINE", "Reports room/bug\nvia LINE OA chat"],
-                    ["2. HMAC Webhook", "Verify signature\nEmit localhost SSE"],
-                    ["3. Lane 1 Triage", "Reply < 60s via free\nReply Token + ticket"],
-                    ["4. Lane 2 Engineer", "Patch SQL/UI + run\n2,201 Vitest checks"],
-                    ["5. Atomic Cutover", "dist.next swap live\n& confirm to student"],
-                  ].map(([title, sub], i) => {
-                    const x = 26 + i * 188;
-                    return (
-                      <g key={title}>
-                        <rect x={x} y="254" width="166" height="50" rx="6" fill="var(--bg-base)" stroke="#d97706" strokeWidth="1.2" />
-                        <text x={x + 83} y="272" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text-primary)">{title}</text>
-                        <text x={x + 83} y="286" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[0]}</text>
-                        <text x={x + 83} y="297" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[1]}</text>
-                        {i < 4 && <line x1={x + 166} y1="279" x2={x + 186} y2="279" stroke="#d97706" strokeWidth="1.8" markerEnd="url(#flArrAmb)" />}
-                      </g>
-                    );
-                  })}
+                    {
+                      y: 12,
+                      highlight: true,
+                      title: "FLOW A · PASSWORDLESS WEB & CAPACITOR SIGN-IN (GOOGLE OAUTH / SIGN IN WITH APPLE)",
+                      steps: [
+                        ["1. Client App", "Generate challenge", "Open Auth Session"],
+                        ["2. Google / Apple", "Authenticate user", "Return code/id_token"],
+                        ["3. Origin Callback", "Verify HMAC state", "& Apple JWKS RS256"],
+                        ["4. One-Time Code", "Bind 60s redeem code", "to client challenge"],
+                        ["5. POST /redeem", "Issue HttpOnly Secure", "SameSite=Lax cookie"],
+                      ],
+                    },
+                    {
+                      y: 118,
+                      highlight: false,
+                      title: "FLOW B · ZERO-PAYLOAD VAPID PUSH NOTIFICATION (ZERO THIRD-PARTY MESSAGE VISIBILITY)",
+                      steps: [
+                        ["1. Origin Scheduler", "Class/exam trigger", "Queue reminder in DB"],
+                        ["2. VAPID P-256 Ping", "Send EMPTY payload", "to APNs / FCM relay"],
+                        ["3. Service Worker", "push-sw.js wakes", "on student device"],
+                        ["4. POST /pending", "Fetch text directly", "from termtrail.com"],
+                        ["5. Local OS Toast", "Display reminder;", "Relay saw 0 bytes PII"],
+                      ],
+                    },
+                    {
+                      y: 224,
+                      highlight: false,
+                      title: "FLOW C · LINE OA STUDENT BUG REPORT → TESTED LIVE DEPLOYMENT (5–10 MIN SLA)",
+                      steps: [
+                        ["1. Student in LINE", "Reports room/bug", "via LINE OA chat"],
+                        ["2. HMAC Webhook", "Verify signature", "Emit localhost SSE"],
+                        ["3. Lane 1 Triage", "Reply < 60s via free", "Reply Token + ticket"],
+                        ["4. Lane 2 Engineer", "Patch SQL/UI + run", "2,201 Vitest checks"],
+                        ["5. Atomic Cutover", "dist.next swap live", "& confirm to student"],
+                      ],
+                    },
+                  ].map((flow) => (
+                    <g key={flow.title}>
+                      <rect
+                        x="14"
+                        y={flow.y}
+                        width="952"
+                        height="92"
+                        rx="6"
+                        fill={flow.highlight ? MONO.accentSoft : MONO.surface}
+                        stroke={flow.highlight ? MONO.accentBorder : MONO.border}
+                        strokeWidth="1.1"
+                      />
+                      <text x="26" y={flow.y + 19} fontSize="10" fontWeight="800" fill={flow.highlight ? MONO.accent : MONO.ink2}>
+                        {flow.title}
+                      </text>
+                      {flow.steps.map(([title, s1, s2], i) => {
+                        const x = 26 + i * 188;
+                        return (
+                          <g key={title}>
+                            <rect x={x} y={flow.y + 30} width="166" height="50" rx="5" fill={MONO.bg} stroke={flow.highlight ? MONO.accentBorder : MONO.border} strokeWidth="1" />
+                            <text x={x + 83} y={flow.y + 48} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={MONO.ink}>{title}</text>
+                            <text x={x + 83} y={flow.y + 62} textAnchor="middle" fontSize="9" fill={MONO.ink2}>{s1}</text>
+                            <text x={x + 83} y={flow.y + 73} textAnchor="middle" fontSize="9" fill={MONO.ink3}>{s2}</text>
+                            {i < 4 && (
+                              <line
+                                x1={x + 166}
+                                y1={flow.y + 55}
+                                x2={x + 186}
+                                y2={flow.y + 55}
+                                stroke={flow.highlight ? MONO.accent : MONO.ink2}
+                                strokeWidth="1.6"
+                                markerEnd={flow.highlight ? "url(#flArrAccent)" : "url(#flArrMono)"}
+                              />
+                            )}
+                          </g>
+                        );
+                      })}
+                    </g>
+                  ))}
                 </svg>
                 <p className="docs-diagram-caption">
                   Figure 9.1 — Customer-Facing Runtime Flows: Passwordless Auth, Zero-Payload Push, and Event-Driven LINE Hotfix Loop.
@@ -1643,49 +1621,70 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
               <h3>9.2 Non-Functional Operational Flows (Local Qwen 4 Factory &amp; PDPA Zero-Resurrection Restore)</h3>
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 226" role="img" aria-label="Non-Functional Operational Flows">
-                  {/* Flow D */}
-                  <rect x="14" y="12" width="952" height="92" rx="8" fill="rgba(79,70,229,0.05)" stroke="#4f46e5" strokeWidth="1.2" />
-                  <text x="26" y="31" fontSize="10.5" fontWeight="800" fill="#4f46e5">FLOW D · SELF-HOSTED LECTURE-TO-QUIZ FACTORY (ZERO CLOUD LLM COST)</text>
                   {[
-                    ["1. GPU Whisper", "Dual-pass Thai ASR\n20s chunks + claim"],
-                    ["2. Qwen 4 35B-A3B", "Local :9095 (-np 2)\nDraft summary & MCQ"],
-                    ["3. ground_audit.py", "Coverage >= 0.80\nExact timestamps"],
-                    ["4. Skeptic QA", "Key-blind MCQ solve\nSHA-256 approval"],
-                    ["5. Verified Ingest", "Publish to Origin DB\nPRIVATE_TABLES safe"],
-                  ].map(([title, sub], i) => {
-                    const x = 26 + i * 188;
-                    return (
-                      <g key={title}>
-                        <rect x={x} y="42" width="166" height="50" rx="6" fill="var(--bg-base)" stroke="#6366f1" strokeWidth="1.2" />
-                        <text x={x + 83} y="60" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text-primary)">{title}</text>
-                        <text x={x + 83} y="74" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[0]}</text>
-                        <text x={x + 83} y="85" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[1]}</text>
-                        {i < 4 && <line x1={x + 166} y1="67" x2={x + 186} y2="67" stroke="#4f46e5" strokeWidth="1.8" markerEnd="url(#flArr)" />}
-                      </g>
-                    );
-                  })}
-
-                  {/* Flow E */}
-                  <rect x="14" y="118" width="952" height="92" rx="8" fill="rgba(13,148,136,0.05)" stroke="#0d9488" strokeWidth="1.2" />
-                  <text x="26" y="137" fontSize="10.5" fontWeight="800" fill="#0d9488">FLOW E · PDPA ERASURE, OFF-NAS ENCRYPTED BACKUP &amp; ZERO-RESURRECTION DISASTER RESTORE</text>
-                  {[
-                    ["1. User Deletes", "ON DELETE CASCADE\nsecure_delete = ON"],
-                    ["2. Deletion Journal", "Append SHA-256 UUID\nSync to NAS (5m)"],
-                    ["3. Nightly Backup", "PRAGMA quick_check\nAES-256 DMG (D+6)"],
-                    ["4. Disaster Restore", "Decrypt latest DMG\nusing off-NAS key"],
-                    ["5. Journal Replay", "Re-purge journal IDs\n0 accounts resurrect"],
-                  ].map(([title, sub], i) => {
-                    const x = 26 + i * 188;
-                    return (
-                      <g key={title}>
-                        <rect x={x} y="148" width="166" height="50" rx="6" fill="var(--bg-base)" stroke="#0d9488" strokeWidth="1.2" />
-                        <text x={x + 83} y="166" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text-primary)">{title}</text>
-                        <text x={x + 83} y="180" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[0]}</text>
-                        <text x={x + 83} y="191" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">{sub.split("\n")[1]}</text>
-                        {i < 4 && <line x1={x + 166} y1="173" x2={x + 186} y2="173" stroke="#0d9488" strokeWidth="1.8" markerEnd="url(#flArrTeal)" />}
-                      </g>
-                    );
-                  })}
+                    {
+                      y: 12,
+                      highlight: true,
+                      title: "FLOW D · SELF-HOSTED LECTURE-TO-QUIZ FACTORY (ZERO CLOUD LLM COST)",
+                      steps: [
+                        ["1. GPU Whisper", "Dual-pass Thai ASR", "20s chunks + claim"],
+                        ["2. Qwen 4 35B-A3B", "Local :9095 (-np 2)", "Draft summary & MCQ"],
+                        ["3. ground_audit.py", "Coverage >= 0.80", "Exact timestamps"],
+                        ["4. Skeptic QA", "Key-blind MCQ solve", "SHA-256 approval"],
+                        ["5. Verified Ingest", "Publish to Origin DB", "PRIVATE_TABLES safe"],
+                      ],
+                    },
+                    {
+                      y: 118,
+                      highlight: false,
+                      title: "FLOW E · PDPA ERASURE, OFF-NAS ENCRYPTED BACKUP & ZERO-RESURRECTION DISASTER RESTORE",
+                      steps: [
+                        ["1. User Deletes", "ON DELETE CASCADE", "secure_delete = ON"],
+                        ["2. Deletion Journal", "Append SHA-256 UUID", "Sync to NAS (5m)"],
+                        ["3. Nightly Backup", "PRAGMA quick_check", "AES-256 DMG (D+6)"],
+                        ["4. Disaster Restore", "Decrypt latest DMG", "using off-NAS key"],
+                        ["5. Journal Replay", "Re-purge journal IDs", "0 accounts resurrect"],
+                      ],
+                    },
+                  ].map((flow) => (
+                    <g key={flow.title}>
+                      <rect
+                        x="14"
+                        y={flow.y}
+                        width="952"
+                        height="92"
+                        rx="6"
+                        fill={flow.highlight ? MONO.accentSoft : MONO.surface}
+                        stroke={flow.highlight ? MONO.accentBorder : MONO.border}
+                        strokeWidth="1.1"
+                      />
+                      <text x="26" y={flow.y + 19} fontSize="10" fontWeight="800" fill={flow.highlight ? MONO.accent : MONO.ink2}>
+                        {flow.title}
+                      </text>
+                      {flow.steps.map(([title, s1, s2], i) => {
+                        const x = 26 + i * 188;
+                        return (
+                          <g key={title}>
+                            <rect x={x} y={flow.y + 30} width="166" height="50" rx="5" fill={MONO.bg} stroke={flow.highlight ? MONO.accentBorder : MONO.border} strokeWidth="1" />
+                            <text x={x + 83} y={flow.y + 48} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={MONO.ink}>{title}</text>
+                            <text x={x + 83} y={flow.y + 62} textAnchor="middle" fontSize="9" fill={MONO.ink2}>{s1}</text>
+                            <text x={x + 83} y={flow.y + 73} textAnchor="middle" fontSize="9" fill={MONO.ink3}>{s2}</text>
+                            {i < 4 && (
+                              <line
+                                x1={x + 166}
+                                y1={flow.y + 55}
+                                x2={x + 186}
+                                y2={flow.y + 55}
+                                stroke={flow.highlight ? MONO.accent : MONO.ink2}
+                                strokeWidth="1.6"
+                                markerEnd={flow.highlight ? "url(#flArrAccent)" : "url(#flArrMono)"}
+                              />
+                            )}
+                          </g>
+                        );
+                      })}
+                    </g>
+                  ))}
                 </svg>
                 <p className="docs-diagram-caption">
                   Figure 9.2 — Non-Functional Operational Flows: Local Qwen 4 Content Factory and PDPA Zero-Resurrection Disaster Recovery.
@@ -1759,7 +1758,7 @@ curl -fsS http://127.0.0.1:3300/api/health   # Rollback to dist.prev immediately
         <aside className="docs-right-toc" aria-label="On this page">
           <h4>{isTh ? "ในเอกสารนี้" : "Quick Reference"}</h4>
           <ul>
-            <li><a href="#overview">01 · Scale &amp; App Screens</a></li>
+            <li><a href="#overview">01 · Scale &amp; Wireframes</a></li>
             <li><a href="#architecture">02 · 6-Tier Architecture</a></li>
             <li><a href="#network">03 · Zero-Trust Perimeter</a></li>
             <li><a href="#hardware">04 · Hardware &amp; Services</a></li>
@@ -1778,10 +1777,8 @@ curl -fsS http://127.0.0.1:3300/api/health   # Rollback to dist.prev immediately
 
 export default function DeveloperDocs() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <DocsWiki />
-      </LanguageProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <DocsWiki />
+    </LanguageProvider>
   );
 }
