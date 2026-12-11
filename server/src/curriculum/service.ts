@@ -14,6 +14,7 @@ const hasExemptionTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master 
 export type ProgramStructure = {
   totalCredits: number;
   coursePrefix?: string;
+  separateSchedule?: boolean;
   revisionNote?: { th: string; en: string };
   scheduleNote?: { th: string; en: string };
   examNote?: { th: string; en: string };
@@ -38,6 +39,12 @@ export function programStructure(db: DB, programId: string): ProgramStructure | 
   } catch {
     return null;
   }
+}
+export function usesSeparateSchedule(db: DB, userId: string): boolean {
+  if (!hasStructuresTable(db)) return false;
+  const profile = db.prepare("SELECT university_id, program_id FROM user_profiles WHERE user_id = ?").get(userId) as { university_id: string | null; program_id: string | null } | undefined;
+  if (!profile?.program_id || (profile.university_id && profile.university_id !== 'ru')) return false;
+  return Boolean(programStructure(db, profile.program_id)?.separateSchedule);
 }
 const hasCreditTransfersTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
 function passedCourseCodes(db: DB, userId: string): string[] {
@@ -492,11 +499,12 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
     const term=(db.prepare("SELECT value FROM settings WHERE key='current_term_id'").get() as {value:string}|undefined)?.value??'2/69';
     const campus=campusOf(db,userId);
     const offered=new Set((db.prepare(`SELECT course_code FROM ${offeringTable(campus)} WHERE term_id=?`).all(term) as {course_code:string}[]).map(r=>r.course_code));
+    const separate=usesSeparateSchedule(db,userId);
     const passed=new Set(passedCourseCodes(db,userId));
     const credits=new Map((db.prepare('SELECT code,credits FROM courses').all() as {code:string;credits:number}[]).map(r=>[r.code,r.credits]));
     const issues:{code:string;reasons:string[];kind?:'credit_limit'}[]=wanted.flatMap(code=>{
       const reasons=[];
-      if(!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
+      if(!separate&&!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
       if(passed.has(code))reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
       return reasons.length?[{code,reasons}]:[];
     });

@@ -28,6 +28,9 @@ import {
   type ImageInput,
 } from "./ai.js";
 import { hasAiConsent } from "./aiConsent.js";
+import { currentTermId, hasCatalog } from "./api.js";
+import { curriculumCatalogue } from "./curriculum/catalogue.js";
+import { campusOf, offeringTable, programStructure } from "./curriculum/service.js";
 import { notePhoto, stripImageMetadata } from "./storedImages.js";
 import { namesInImageList, removeUnusedUploads, UPLOAD_PREFIX } from "./uploadFiles.js";
 
@@ -134,25 +137,89 @@ export function deleteNote(db: DB, userId: string, noteId: number): { lectureId:
   return { lectureId: row.lecture_id, files: namesInImageList(row.image_paths).map((n) => UPLOAD_PREFIX + n) };
 }
 
+type CourseOption = { code: string; name_th: string; name_en: string | null; category: string };
+
+/**
+ * Course choices for note, document upload, quiz, and Pomodoro dropdowns.
+ * Merges the verified curriculum catalogue (including FREE electives), legacy
+ * `program_courses`, and the student's `plan_items` / `retake_exams`, falling back
+ * to current-term offerings (and structure prefix / open courses) when a programme
+ * has no course list yet (e.g. structure-only Special Programmes).
+ */
+export function coursesForUser(db: DB, userId: string): CourseOption[] {
+  const profile = db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as
+    { program_id: string | null } | undefined;
+  const programId = profile?.program_id;
+  if (!programId) {
+    return db.prepare("SELECT code, name_th, name_en, category FROM courses ORDER BY code").all() as CourseOption[];
+  }
+
+  const byCode = new Map<string, CourseOption>();
+  const add = (row: CourseOption) => {
+    if (!byCode.has(row.code)) byCode.set(row.code, row);
+  };
+
+  const catalogueCourses = curriculumCatalogue(db, userId)?.courses ?? [];
+  for (const c of catalogueCourses) {
+    add({ code: c.code, name_th: c.name_th, name_en: c.name_en, category: c.category });
+  }
+
+  const programCourses = db.prepare(
+    `SELECT c.code, c.name_th, c.name_en, pc.category
+     FROM program_courses pc JOIN courses c ON c.code = pc.course_code
+     WHERE pc.program_id = ? ORDER BY c.code`,
+  ).all(programId) as CourseOption[];
+  for (const c of programCourses) add(c);
+
+  for (const c of db.prepare(
+    `SELECT DISTINCT c.code, c.name_th, c.name_en, c.category
+     FROM plan_items pi JOIN courses c ON c.code = pi.course_code
+     WHERE pi.user_id = ? AND pi.course_code IS NOT NULL ORDER BY c.code`,
+  ).all(userId) as CourseOption[]) add(c);
+
+  if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retake_exams'").get()) {
+    for (const c of db.prepare(
+      `SELECT DISTINCT c.code, c.name_th, c.name_en, c.category
+       FROM retake_exams r JOIN courses c ON c.code = r.course_code
+       WHERE r.user_id = ? ORDER BY c.code`,
+    ).all(userId) as CourseOption[]) add(c);
+  }
+
+  if ((catalogueCourses.length === 0 && programCourses.length === 0) || byCode.size === 0) {
+    const structure = programStructure(db, programId);
+    if (structure?.coursePrefix) {
+      for (const c of db.prepare(
+        "SELECT code, name_th, name_en, category FROM courses WHERE code LIKE ? AND catalogue_only = 0 ORDER BY code",
+      ).all(`${structure.coursePrefix}%`) as CourseOption[]) add(c);
+    }
+    if (hasCatalog(db, userId)) {
+      const table = offeringTable(campusOf(db, userId));
+      const term = currentTermId(db);
+      for (const c of db.prepare(
+        `SELECT c.code, c.name_th, c.name_en, c.category
+         FROM ${table} o JOIN courses c ON c.code = o.course_code
+         WHERE o.term_id = ? ORDER BY c.code`,
+      ).all(term) as CourseOption[]) add(c);
+    }
+    if (byCode.size === 0) {
+      for (const c of db.prepare(
+        "SELECT code, name_th, name_en, category FROM courses WHERE catalogue_only = 0 ORDER BY code",
+      ).all() as CourseOption[]) add(c);
+    }
+    if (byCode.size === 0) {
+      for (const c of db.prepare("SELECT code, name_th, name_en, category FROM courses ORDER BY code").all() as CourseOption[]) add(c);
+    }
+  }
+
+  return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
+}
+
 export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, startLecturePages?: (user: string, id: number) => void): Router {
   const router = Router();
 
-  // Course list for the dropdown — filtered by user's program if set.
+  // Course list for dropdowns (Upload Document, Quiz, Notes, Pomodoro).
   router.get("/courses", (req, res) => {
-    const userId = req.user!.id;
-    const profile = db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as
-      { program_id: string | null } | undefined;
-    const programId = profile?.program_id;
-
-    const rows = programId
-      ? db.prepare(
-          `SELECT c.code, c.name_th, c.name_en, pc.category
-           FROM program_courses pc JOIN courses c ON c.code = pc.course_code
-           WHERE pc.program_id = ? ORDER BY c.code`,
-        ).all(programId)
-      : db.prepare("SELECT code, name_th, name_en, category FROM courses ORDER BY code").all();
-
-    res.json({ courses: rows });
+    res.json({ courses: coursesForUser(db, req.user!.id) });
   });
 
   // List saved notes (newest first).

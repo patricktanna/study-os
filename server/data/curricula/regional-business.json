@@ -1373,8 +1373,8 @@
       "facultyId": "fac-pol",
       "facultyName_th": "รัฐศาสตร์",
       "facultyName_en": "Political Science",
-      "name_th": "บริหารรัฐกิจ",
-      "name_en": "Public Administration",
+      "name_th": "บริหารรัฐกิจ (แผน C)",
+      "name_en": "Public Administration (Plan C)",
       "degree": "BPolSc",
       "campus": "regional",
       "totalCredits": 126,
@@ -1444,8 +1444,8 @@
       "tracks": [
         {
           "id": "standard",
-          "name_th": "บริหารรัฐกิจ",
-          "name_en": "Public Administration",
+          "name_th": "บริหารรัฐกิจ (แผน C)",
+          "name_en": "Public Administration (Plan C)",
           "requirements": [
             {
               "id": "ge",

@@ -19,12 +19,13 @@ export function NoScheduledLectures({ courses }: { courses: NonNullable<WeekData
   </Card></section>;
 }
 
-export function UnscheduledCourses({ courses, campus }: { courses: NonNullable<WeekData['unscheduledCourses']>; campus?: WeekData['campus'] }) {
+export function UnscheduledCourses({ courses, campus, separateSchedule }: { courses: NonNullable<WeekData['unscheduledCourses']>; campus?: WeekData['campus']; separateSchedule?: boolean }) {
   const { t } = useT();
   if (!courses.length) return null;
+  const hintKey = separateSchedule ? 'week.unscheduledHintSpecial' : campus === 'regional' ? 'week.unscheduledHintRegional' : 'week.unscheduledHint';
   return <section className="span-all"><Card>
     <h2 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{t('week.unscheduledTitle')}</h2>
-    <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t(campus === 'regional' ? 'week.unscheduledHintRegional' : 'week.unscheduledHint')}</p>
+    <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t(hintKey)}</p>
     <ul className="space-y-3 mt-3">{courses.map(course => <li key={course.course_code}><CourseTitle code={course.course_code} name_th={course.name_th} name_en={course.name_en} /></li>)}</ul>
   </Card></section>;
 }
@@ -81,7 +82,7 @@ export default function Week() {
         ))
       )}
       <NoScheduledLectures courses={data.noScheduledLectures ?? []} />
-      <UnscheduledCourses courses={data.unscheduledCourses ?? []} campus={data.campus} />
+      <UnscheduledCourses courses={data.unscheduledCourses ?? []} campus={data.campus} separateSchedule={data.separateSchedule} />
     </div>
   );
 }

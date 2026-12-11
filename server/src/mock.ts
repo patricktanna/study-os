@@ -6,6 +6,8 @@
 import { Router } from "express";
 import type { DB } from "./db.js";
 import { bangkokToday, daysBetween, getSetting, setSetting, hasCatalog, myCoursesFilter } from "./api.js";
+import { usesSeparateSchedule } from "./curriculum/service.js";
+import { myExams } from "./myExams.js";
 
 export const MOCK_DEFAULT_COUNT = 40;
 export const MOCK_DEFAULT_DURATION_MIN = 90;
@@ -73,15 +75,20 @@ export function createMockRouter(db: DB): Router {
     const term = currentTermId(db);
     const today = bangkokToday();
     // Only the student's own program's exams (none for universities without a catalogue).
+    const separate = usesSeparateSchedule(db, userId);
     const mine = myCoursesFilter(db, userId, term, "e.course_code");
     const rows = (hasCatalog(db, userId)
-      ? db
-          .prepare(
-            `SELECT e.course_code, c.name_th, c.name_en, MIN(e.datetime_start) AS d
-             FROM exams e JOIN courses c ON c.code = e.course_code
-             WHERE e.term_id = ?${mine.sql} GROUP BY e.course_code`,
-          )
-          .all(term, ...mine.params)
+      ? separate
+        ? myExams(db, userId, term, today)
+            .filter((e) => e.next?.date || e.own?.date)
+            .map((e) => ({ course_code: e.course_code, name_th: e.name_th, name_en: e.name_en, d: (e.next?.date ?? e.own!.date) }))
+        : db
+            .prepare(
+              `SELECT e.course_code, c.name_th, c.name_en, MIN(e.datetime_start) AS d
+               FROM exams e JOIN courses c ON c.code = e.course_code
+               WHERE e.term_id = ?${mine.sql} GROUP BY e.course_code`,
+            )
+            .all(term, ...mine.params)
       : []) as Array<{ course_code: string; name_th: string; name_en: string | null; d: string }>;
 
     const courses = rows.map((r) => {
@@ -115,10 +122,12 @@ export function createMockRouter(db: DB): Router {
     const chapterIds: number[] | undefined = req.body.chapter_ids;
     const today = bangkokToday();
 
-    const examRow = db
-      .prepare("SELECT MIN(datetime_start) AS d FROM exams WHERE course_code = ? AND term_id = ?")
-      .get(courseCode, term) as { d: string | null };
-    const daysToExam = examRow.d ? daysBetween(today, examRow.d.slice(0, 10)) : null;
+    const separate = usesSeparateSchedule(db, userId);
+    const ownExam = separate ? myExams(db, userId, term, today).find((e) => e.course_code === courseCode) : undefined;
+    const examDate = separate
+      ? (ownExam?.next?.date ?? ownExam?.own?.date ?? null)
+      : (db.prepare("SELECT MIN(datetime_start) AS d FROM exams WHERE course_code = ? AND term_id = ?").get(courseCode, term) as { d: string | null }).d;
+    const daysToExam = examDate ? daysBetween(today, examDate.slice(0, 10)) : null;
     if (!isMockAvailable(daysToExam)) {
       return res
         .status(400)

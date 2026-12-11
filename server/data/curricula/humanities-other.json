@@ -31699,8 +31699,8 @@
       "tracks": [
         {
           "id": "government",
-          "name_th": "การปกครอง",
-          "name_en": "Government",
+          "name_th": "การปกครอง (แผน A)",
+          "name_en": "Government (Plan A)",
           "requirements": [
             {
               "id": "ge",
@@ -32351,8 +32351,8 @@
         },
         {
           "id": "international-relations",
-          "name_th": "ความสัมพันธ์ระหว่างประเทศ",
-          "name_en": "International Relations",
+          "name_th": "ความสัมพันธ์ระหว่างประเทศ (แผน B)",
+          "name_en": "International Relations (Plan B)",
           "requirements": [
             {
               "id": "ge",
@@ -33359,8 +33359,8 @@
         },
         {
           "id": "public-administration",
-          "name_th": "บริหารรัฐกิจ",
-          "name_en": "Public Administration",
+          "name_th": "บริหารรัฐกิจ (แผน C)",
+          "name_en": "Public Administration (Plan C)",
           "requirements": [
             {
               "id": "ge",
@@ -34043,8 +34043,8 @@
           "tracks": [
             {
               "id": "government",
-              "name_th": "การปกครอง",
-              "name_en": "Government",
+              "name_th": "การปกครอง (แผน A)",
+              "name_en": "Government (Plan A)",
               "requirements": [
                 {
                   "id": "ge",
@@ -35045,8 +35045,8 @@
             },
             {
               "id": "international-relations",
-              "name_th": "ความสัมพันธ์ระหว่างประเทศ",
-              "name_en": "International Relations",
+              "name_th": "ความสัมพันธ์ระหว่างประเทศ (แผน B)",
+              "name_en": "International Relations (Plan B)",
               "requirements": [
                 {
                   "id": "ge",
@@ -36419,8 +36419,8 @@
             },
             {
               "id": "public-administration",
-              "name_th": "บริหารรัฐกิจ",
-              "name_en": "Public Administration",
+              "name_th": "บริหารรัฐกิจ (แผน C)",
+              "name_en": "Public Administration (Plan C)",
               "requirements": [
                 {
                   "id": "ge",
@@ -37441,8 +37441,8 @@
           "tracks": [
             {
               "id": "government",
-              "name_th": "การปกครอง",
-              "name_en": "Government",
+              "name_th": "การปกครอง (แผน A)",
+              "name_en": "Government (Plan A)",
               "requirements": [
                 {
                   "id": "ge",
@@ -38448,8 +38448,8 @@
             },
             {
               "id": "international-relations",
-              "name_th": "ความสัมพันธ์ระหว่างประเทศ",
-              "name_en": "International Relations",
+              "name_th": "ความสัมพันธ์ระหว่างประเทศ (แผน B)",
+              "name_en": "International Relations (Plan B)",
               "requirements": [
                 {
                   "id": "ge",
@@ -39826,8 +39826,8 @@
             },
             {
               "id": "public-administration",
-              "name_th": "บริหารรัฐกิจ",
-              "name_en": "Public Administration",
+              "name_th": "บริหารรัฐกิจ (แผน C)",
+              "name_en": "Public Administration (Plan C)",
               "requirements": [
                 {
                   "id": "ge",
@@ -40851,8 +40851,8 @@
           "tracks": [
             {
               "id": "government",
-              "name_th": "การปกครอง",
-              "name_en": "Government",
+              "name_th": "การปกครอง (แผน A)",
+              "name_en": "Government (Plan A)",
               "requirements": [
                 {
                   "id": "ge",
@@ -41868,8 +41868,8 @@
             },
             {
               "id": "international-relations",
-              "name_th": "ความสัมพันธ์ระหว่างประเทศ",
-              "name_en": "International Relations",
+              "name_th": "ความสัมพันธ์ระหว่างประเทศ (แผน B)",
+              "name_en": "International Relations (Plan B)",
               "requirements": [
                 {
                   "id": "ge",
@@ -43251,8 +43251,8 @@
             },
             {
               "id": "public-administration",
-              "name_th": "บริหารรัฐกิจ",
-              "name_en": "Public Administration",
+              "name_th": "บริหารรัฐกิจ (แผน C)",
+              "name_en": "Public Administration (Plan C)",
               "requirements": [
                 {
                   "id": "ge",

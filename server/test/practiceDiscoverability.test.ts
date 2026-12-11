@@ -13,6 +13,8 @@ describe("practice screens discoverability (Mock & Review)", () => {
       "review.infoBody",
       "quiz.infoAria",
       "quiz.infoBody",
+      "quiz.lectureInfoAria",
+      "quiz.lectureInfoBody",
     ]) {
       const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
       expect(matches, key).toHaveLength(2);
@@ -36,5 +38,9 @@ describe("practice screens discoverability (Mock & Review)", () => {
     expect(quizSrc).toContain('<InfoTip label={t("quiz.infoAria")}>{t("quiz.infoBody")}</InfoTip>');
     expect(quizSrc).toContain('mode !== "material" && formatSelect');
     expect(quizSrc).toContain("type: qType");
+
+    const lectureQuizSrc = read("client/src/components/LectureQuizzes.tsx");
+    expect(lectureQuizSrc).toContain('<InfoTip label={t("quiz.lectureInfoAria")} align="left">{t("quiz.lectureInfoBody")}</InfoTip>');
+    expect(read("client/src/i18n.tsx")).toContain("ไม่ใช่ข้อสอบเก่าจริงจากห้องสอบ");
   });
 });

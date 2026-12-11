@@ -52,7 +52,7 @@ const readinessScore = (o: Pick<Option, "has_summary" | "has_practice" | "popula
 const sortElectiveItems = <T extends Option>(items: T[]) =>
   [...items].sort((a, b) => readinessScore(b) - readinessScore(a) || a.code.localeCompare(b.code));
 type CourseGroup = { id: string; category: string; name_th: string; name_en: string };
-type Data = { creditLimit?: number; graduatingLimit?: number; termLimits?: TermLimits; term: string; facultyManaged?: boolean; facultyId?: string | null; chosen: string[]; chosenSections?: Record<string, string>; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
+type Data = { creditLimit?: number; graduatingLimit?: number; termLimits?: TermLimits; term: string; facultyManaged?: boolean; separateSchedule?: boolean; facultyId?: string | null; chosen: string[]; chosenSections?: Record<string, string>; options: Option[]; groups?: CourseGroup[]; choiceGroups?: ChoiceQuotaGroup[]; windows: ExamWindows; planningState?: 'READY' | 'CHOOSE_TRACK' | 'UNSUPPORTED_COHORT'; programmeId?: string; trackId?: string | null };
 type PickerGroup = { id: string; category: string; items: Option[]; name_th?: string; name_en?: string };
 
 const CATEGORIES = ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"];
@@ -761,7 +761,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
             <p className="text-sm mt-0.5" style={{ color: "var(--text-secondary)" }}>{t("tc.hint", { term: data?.term ?? "" })}</p>
             {/* Termtrail plans; the university registers. Say so, and point to how. */}
             <p className="text-xs mt-0.5 flex flex-wrap items-center gap-x-2" style={{ color: "var(--text-tertiary)" }}>
-              {data?.facultyManaged ? t(data.facultyId === "fac-nurs" ? "tc.facultyManagedNurs" : data.facultyId === "fac-iis" ? "tc.facultyManagedIis" : "tc.facultyManagedEng") : <>{t("tc.notRegistering")} <RuLink href={RU_LINKS.REGISTER_GUIDE}>{t("link.registerCourses")}</RuLink></>}
+              {data?.facultyManaged ? t(data.separateSchedule && data.facultyId === "fac-pol" ? "tc.facultyManagedPolSpecial" : data.facultyId === "fac-nurs" ? "tc.facultyManagedNurs" : data.facultyId === "fac-iis" ? "tc.facultyManagedIis" : "tc.facultyManagedEng") : <>{t("tc.notRegistering")} <RuLink href={RU_LINKS.REGISTER_GUIDE}>{t("link.registerCourses")}</RuLink></>}
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-2">

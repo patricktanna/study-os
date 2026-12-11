@@ -65,8 +65,8 @@ describe("additive curriculum import",()=>{
     expect(stored).toEqual([...programmes].sort((a,b)=>a.id.localeCompare(b.id)));
     expect(stored.filter(p=>p.campus==="central")).toHaveLength(56);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
     expect(count(fresh,"SELECT count(*) n FROM curriculum_minors")).toBe(50);
-    // 60 versioned curricula (incl. 7 Engineering, 1 Nursing B.N.S., and 3 IIS-RU programmes) + 10 legacy BBA + 1 structure-only pending (Thai Traditional Medicine).
-    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(71);
+    // 60 versioned curricula (incl. 7 Engineering, 1 Nursing B.N.S., and 3 IIS-RU programmes) + 10 legacy BBA + 2 structure-only pending (Thai Traditional Medicine, Pol Sci Government Special).
+    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(72);
     for(const p of stored) {
       expect(p.sources.length,p.id).toBeGreaterThan(0);
       for(const source of p.sources){expect(source.url,p.id).toMatch(/^https?:\/\//);expect(source.pages.length,p.id).toBeGreaterThan(0);}

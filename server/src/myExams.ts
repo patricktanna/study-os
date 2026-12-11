@@ -14,7 +14,7 @@ import { z } from "zod";
 import type { DB } from "./db.js";
 import { bangkokToday, currentTermId, termCourses } from "./api.js";
 import { ETESTING_PERIODS, type EtestingStatus } from "./etestingBookings.js";
-import { campusOf, offeringTable } from "./curriculum/service.js";
+import { campusOf, offeringTable, usesSeparateSchedule } from "./curriculum/service.js";
 import { courseExams } from "./termExams.js";
 
 export type ExamKind = "etesting" | "final" | "own";
@@ -43,17 +43,22 @@ export function myExams(db: DB, userId: string, termId = currentTermId(db), toda
   const q = codes.map(() => "?").join(",");
   const names = new Map((db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${q})`).all(...codes) as { code: string; name_th: string; name_en: string | null }[]).map((r) => [r.code, r]));
   const campus = campusOf(db, userId);
+  const separate = usesSeparateSchedule(db, userId);
   const finals = new Map<string, MyExam["final"]>();
-  if (campus === "regional") {
-    for (const [code, e] of Object.entries(courseExams(db, termId, codes, campus))) {
-      if (e.exam_date && e.exam_start && e.exam_end) finals.set(code, { date: e.exam_date, slot: e.exam_slot, start: e.exam_start, end: e.exam_end });
+  if (!separate) {
+    if (campus === "regional") {
+      for (const [code, e] of Object.entries(courseExams(db, termId, codes, campus))) {
+        if (e.exam_date && e.exam_start && e.exam_end) finals.set(code, { date: e.exam_date, slot: e.exam_slot, start: e.exam_start, end: e.exam_end });
+      }
+    } else {
+      for (const e of db.prepare(`SELECT course_code, datetime_start, datetime_end, slot FROM exams WHERE term_id = ? AND course_code IN (${q}) ORDER BY datetime_start`).all(termId, ...codes) as { course_code: string; datetime_start: string; datetime_end: string; slot: string | null }[]) {
+        if (!finals.has(e.course_code)) finals.set(e.course_code, { date: e.datetime_start.slice(0, 10), slot: e.slot, start: hm(e.datetime_start), end: hm(e.datetime_end) });
+      }
     }
-  } else {
-  for (const e of db.prepare(`SELECT course_code, datetime_start, datetime_end, slot FROM exams WHERE term_id = ? AND course_code IN (${q}) ORDER BY datetime_start`).all(termId, ...codes) as { course_code: string; datetime_start: string; datetime_end: string; slot: string | null }[]) {
-    if (!finals.has(e.course_code)) finals.set(e.course_code, { date: e.datetime_start.slice(0, 10), slot: e.slot, start: hm(e.datetime_start), end: hm(e.datetime_end) });
   }
-  }
-  const facultySet = new Set((db.prepare(`SELECT course_code FROM ${offeringTable(campus)} WHERE term_id = ? AND exam_date IS NULL AND exam_note IS NOT NULL AND course_code IN (${q})`).all(termId, ...codes) as { course_code: string }[]).map((r) => r.course_code));
+  const facultySet = separate
+    ? new Set(codes)
+    : new Set((db.prepare(`SELECT course_code FROM ${offeringTable(campus)} WHERE term_id = ? AND exam_date IS NULL AND exam_note IS NOT NULL AND course_code IN (${q})`).all(termId, ...codes) as { course_code: string }[]).map((r) => r.course_code));
   const mine = new Map((db.prepare("SELECT course_code, exam_date, start_time, end_time, seat FROM my_exams WHERE user_id = ? AND term_id = ?").all(userId, termId) as { course_code: string; exam_date: string | null; start_time: string | null; end_time: string | null; seat: string | null }[]).map((r) => [r.course_code, r]));
   const bookings = new Map((db.prepare("SELECT course_code, date, period, centre, location, status FROM etesting_bookings WHERE user_id = ? AND term_id = ?").all(userId, termId) as { course_code: string; date: string; period: 1 | 2 | 3 | 4; centre: string; location: string | null; status: EtestingStatus }[]).map((r) => [r.course_code, r]));
 
