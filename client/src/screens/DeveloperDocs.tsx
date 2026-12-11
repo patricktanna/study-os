@@ -26,86 +26,89 @@ type ChapterMeta = {
   num: string;
   titleEn: string;
   titleTh: string;
+  shortEn: string;
   keywords: string;
 };
 
 const CHAPTERS: ChapterMeta[] = [
-  { id: "overview", num: "01", titleEn: "System Overview, SLOs & App Surfaces", titleTh: "ภาพรวมระบบ SLO และหน้าจอใช้งานจริง", keywords: "overview slo metrics wireframes today trail studyplan timetable exams map capacitor react sqlite" },
-  { id: "architecture", num: "02", titleEn: "Tiered System Architecture", titleTh: "สถาปัตยกรรมระบบแบบแบ่งชั้น (6 Tiers)", keywords: "architecture tiers monolith react express sqlite edge worker cloudflare" },
-  { id: "network", num: "03", titleEn: "Network Topology & Zero-Trust Perimeter", titleTh: "โครงข่ายและขอบเขตความปลอดภัย Zero-Trust", keywords: "network topology zero trust cloudflared tunnel quic tailscale wireguard firewall port nas" },
-  { id: "hardware", num: "04", titleEn: "Hardware Fleet, Servers & OS Services", titleTh: "คลัสเตอร์ฮาร์ดแวร์ เซิร์ฟเวอร์ และ OS Services", keywords: "hardware fleet server mac mini m5 max gpu workstation nas launchd vram memory" },
-  { id: "auth", num: "05", titleEn: "Authentication, Sessions & Cryptography", titleTh: "การยืนยันตัวตน เซสชัน และการเข้ารหัส", keywords: "auth oauth google apple jwks hmac state form_post redeem session cookie timingsafeequal" },
-  { id: "security", num: "06", titleEn: "Security, PDPA Compliance & Secrets Vault", titleTh: "ความปลอดภัย PDPA และการจัดการความลับ", keywords: "security pdpa hsts loopback secure_delete vacuum fontsource vapid push consent export delete backup journal" },
-  { id: "api", num: "07", titleEn: "HTTP API Reference (Wire Formats)", titleTh: "เอกสาร HTTP API (Request / Response Wire Format)", keywords: "api http rest json health auth me redeem push calendar ics lecture summary quiz line webhook delete" },
-  { id: "workers", num: "08", titleEn: "Async Workers & Local AI Pipelines", titleTh: "เวิร์กเกอร์แบบอะซิงโครนัสและท่อ AI ในเครื่อง", keywords: "workers whisper qwen 35b llama-server ground_audit skeptic qa quiz line support sidecar sse" },
-  { id: "flows", num: "09", titleEn: "End-to-End User & Operational Flows", titleTh: "แผนภาพลำดับการทำงานฝั่งผู้ใช้และเบื้องหลัง", keywords: "swimlane sequence flow user login push line support factory pdpa restore" },
-  { id: "ops", num: "10", titleEn: "Testing, CI/CD, Observability & Standards", titleTh: "การทดสอบ CI/CD การเฝ้าระวัง และมาตรฐานอ้างอิง", keywords: "testing vitest ci cd deploy atomic observability health watchdog rfc standards links" },
+  { id: "context", num: "01", titleEn: "Executive Context, SLOs & Client Surfaces", titleTh: "บริบทเชิงสถาปัตยกรรม SLO และส่วนติดต่อผู้ใช้", shortEn: "01 · Context & SLOs", keywords: "context slo sla metrics wireframes today trail studyplan timetable exams map capacitor react sqlite" },
+  { id: "architecture", num: "02", titleEn: "System Architecture & Trust Boundaries", titleTh: "สถาปัตยกรรมระบบและขอบเขตความเชื่อถือ", shortEn: "02 · Architecture", keywords: "architecture tiers monolith react express sqlite edge worker cloudflare trust boundary" },
+  { id: "network", num: "03", titleEn: "Network Topology & Zero-Trust Ingress", titleTh: "โครงข่ายและช่องทางเข้าถึงแบบ Zero-Trust", shortEn: "03 · Network & Ingress", keywords: "network topology zero trust cloudflared tunnel quic tailscale wireguard firewall port nas ingress" },
+  { id: "compute", num: "04", titleEn: "Compute Topology, Fleet Inventory & Fault Isolation", titleTh: "โครงสร้างโหนดประมวลผลและการแยกความเสียหาย", shortEn: "04 · Compute & Isolation", keywords: "compute topology hardware fleet server mac mini apple silicon gpu workstation nas launchd vram fault isolation" },
+  { id: "identity", num: "05", titleEn: "Identity, Authentication & Session Lifecycle", titleTh: "การยืนยันตัวตนและวงจรชีวิตเซสชัน", shortEn: "05 · Identity & Auth", keywords: "identity auth oauth google apple jwks hmac state form_post redeem session cookie timingsafeequal" },
+  { id: "data-governance", num: "06", titleEn: "Data Governance, PII Classification & Retention (Wipeout)", titleTh: "ธรรมาภิบาลข้อมูล การจำแนก PII และระยะเวลาจัดเก็บ", shortEn: "06 · PII & Retention", keywords: "pii pdpa data classification inventory retention ttl wipeout storage duration subprocessor deletion minimization" },
+  { id: "security", num: "07", titleEn: "Security Controls, Threat Mitigations & Secrets Management", titleTh: "มาตรการความปลอดภัย การป้องกันภัยคุกคาม และความลับ", shortEn: "07 · Security & Secrets", keywords: "security threat model hsts loopback secure_delete vacuum fontsource vapid push consent secrets chmod 600" },
+  { id: "disaster-recovery", num: "08", titleEn: "Disaster Recovery, Backup Architecture & RPO/RTO Runbook", titleTh: "การกู้คืนระบบ แผนสำรองข้อมูล และ RPO/RTO", shortEn: "08 · Disaster Recovery", keywords: "disaster recovery dr bc rpo rto backup nas aes-256 dmg deletion journal zero resurrection runbook restore" },
+  { id: "api", num: "09", titleEn: "HTTP API Specification (Wire Contracts)", titleTh: "ข้อกำหนด HTTP API (Wire Contracts)", shortEn: "09 · HTTP Wire Contracts", keywords: "api http rest json health auth me redeem push calendar ics lecture summary quiz line webhook delete" },
+  { id: "pipelines", num: "10", titleEn: "Offline Compute Pipelines & Deterministic Quality Gates", titleTh: "ท่อประมวลผลออฟไลน์และเกณฑ์ตรวจสอบเชิงกำหนด", shortEn: "10 · Offline Pipelines", keywords: "pipelines workers whisper qwen 35b llama-server ground_audit skeptic qa quiz line support sidecar sse" },
+  { id: "flows", num: "11", titleEn: "Sequence Flows (Runtime & Asynchronous)", titleTh: "แผนภาพลำดับการทำงาน (Runtime และ Async)", shortEn: "11 · Sequence Flows", keywords: "sequence flow swimlane user login push line support factory pdpa restore" },
+  { id: "release", num: "12", titleEn: "Verification, Release Engineering, Telemetry & Standards", titleTh: "การทดสอบ Release Engineering การเฝ้าระวัง และมาตรฐาน", shortEn: "12 · Verification & RFCs", keywords: "testing verification vitest release engineering ci cd deploy atomic observability telemetry health watchdog rfc standards" },
 ];
 
 const APP_SCREENS = [
   {
     file: "today",
-    titleEn: "Today Command Center",
-    titleTh: "หน้า Today (ศูนย์บัญชาการรายวัน)",
+    titleEn: "Daily Execution Surface (/today)",
+    titleTh: "หน้าปฏิบัติการรายวัน (/today)",
     routes: "GET /api/auth/me · GET /api/enrollments · POST /api/push/pending",
-    descEn: "Live daily schedule, exam countdowns, study streak, and direct deep-links into class prep notes & quizzes.",
-    descTh: "ตารางเรียนประจำวัน นับถอยหลังวันสอบ และลิงก์ตรงเข้าสู่สรุปเลกเชอร์และแบบฝึกหัด",
+    descEn: "Aggregates daily timetable blocks, exam countdowns, and deep links to grounded summaries and quizzes.",
+    descTh: "รวมตารางเรียนประจำวัน นับถอยหลังวันสอบ และลิงก์ตรงสู่สรุปเลกเชอร์และแบบฝึกหัด",
   },
   {
     file: "trail",
-    titleEn: "Trail to Your Degree (Audit)",
-    titleTh: "เส้นทางสู่ปริญญา (Degree Audit)",
+    titleEn: "Degree Audit Solver (/trail)",
+    titleTh: "ตัวคำนวณหน่วยกิตหลักสูตร (/trail)",
     routes: "GET /api/programmes/:id · GET /api/credits · PUT /api/passed",
-    descEn: "Deterministic credit-bucket solver validating General Ed, Core, Major, and Free Elective graduation rules.",
+    descEn: "Deterministic credit-bucket solver evaluating General Ed, Core, Major, and Free Elective constraints.",
     descTh: "ตัวคำนวณหน่วยกิตตามโครงสร้างหลักสูตร แยกหมวดศึกษาทั่วไป วิชาเอก และวิชาเลือกเสรี",
   },
   {
     file: "studyplan",
-    titleEn: "Study Plan & Lecture Summaries",
-    titleTh: "แผนการอ่านและสรุปเลกเชอร์",
+    titleEn: "Grounded Study Reader (/study)",
+    titleTh: "หน้าสรุปเลกเชอร์และแบบฝึกหัด (/study)",
     routes: "GET /api/lectures/summaries/:code/:no · POST /api/lecture-quizzes/start",
-    descEn: "Timestamp-grounded lecture digests, student annotations, flashcards, and adaptive practice quizzes.",
-    descTh: "สรุปเลกเชอร์อ้างอิงเวลาจริง โน้ตส่วนตัว บัตรคำ และคลังข้อสอบฝึกหัด",
+    descEn: "Renders timestamp-anchored lecture digests, private student annotations, and key-stripped quiz attempts.",
+    descTh: "แสดงสรุปเลกเชอร์อ้างอิงเวลาจริง โน้ตส่วนตัว และข้อสอบฝึกหัดแบบแยกเฉลยฝั่งเซิร์ฟเวอร์",
   },
   {
     file: "timetable",
-    titleEn: "Timetable & iCalendar Sync",
-    titleTh: "ตารางเรียนและซิงก์ปฏิทิน (.ics)",
+    titleEn: "Timetable & RFC 5545 Feed (/timetable)",
+    titleTh: "ตารางเรียนและฟีดปฏิทิน (.ics)",
     routes: "GET /api/courses/search · GET /api/calendar-feed",
-    descEn: "Conflict-checked weekly timetable with RFC 5545 tokenized subscription feed for Google/Apple Calendar.",
+    descEn: "Conflict-validated weekly schedule with capability-tokenized iCalendar subscription endpoint.",
     descTh: "ตารางเรียนตรวจชนเวลา พร้อมฟีดปฏิทิน RFC 5545 สำหรับซิงก์เข้า Google/Apple Calendar",
   },
   {
     file: "exams",
-    titleEn: "Exam Schedule & Room Lookup",
-    titleTh: "ตารางสอบและอาคารสอบ",
+    titleEn: "Examination & e-Testing Index (/exams)",
+    titleTh: "ตารางสอบและระบบ e-Testing (/exams)",
     routes: "GET /api/exams · GET /api/enrollments",
-    descEn: "Midterm/final and e-Testing collision detector with countdown reminders delivered via zero-payload push.",
-    descTh: "ตรวจวันสอบชน รองรับ e-Testing พร้อมแจ้งเตือนล่วงหน้าแบบ Zero-Payload Push",
+    descEn: "Detects examination time collisions across standard and e-Testing tracks; drives zero-payload alerts.",
+    descTh: "ตรวจวันสอบชนทั้งรอบปกติและ e-Testing พร้อมเชื่อมระบบแจ้งเตือนแบบ Zero-Payload Push",
   },
   {
     file: "map",
-    titleEn: "Interactive Campus Map",
-    titleTh: "แผนที่มหาวิทยาลัยแบบโต้ตอบ",
-    routes: "Static client bundle (zero external map trackers)",
-    descEn: "Offline-capable building directory mapping course room codes directly to campus coordinates.",
-    descTh: "แผนที่อาคารเรียนเชื่อมรหัสห้องเรียนจากตารางเรียน ทำงานได้แม้สัญญาณต่ำโดยไม่ส่งข้อมูลออกนอก",
+    titleEn: "Offline Campus Schematic (/map)",
+    titleTh: "แผนที่อาคารเรียนแบบออฟไลน์ (/map)",
+    routes: "Static client bundle · 0 third-party tile/tracker calls",
+    descEn: "Client-embedded vector campus index resolving room codes to buildings with zero external network egress.",
+    descTh: "แผนที่เวกเตอร์ในตัวแอปเชื่อมรหัสห้องเรียนโดยไม่เรียกแผนที่หรือตัวติดตามจากภายนอก",
   },
 ];
 
 const EXTERNAL_REFS = [
-  { title: "RFC 6749 — The OAuth 2.0 Authorization Framework", url: "https://datatracker.ietf.org/doc/html/rfc6749", note: "Authorization Code Flow used for Google OAuth & native Capacitor handoff." },
-  { title: "RFC 8292 — Voluntary Application Server Identification (VAPID)", url: "https://datatracker.ietf.org/doc/html/rfc8292", note: "ECDSA P-256 push authentication for Termtrail's zero-payload wake pings." },
-  { title: "RFC 5545 — Internet Calendaring and Scheduling (iCalendar)", url: "https://datatracker.ietf.org/doc/html/rfc5545", note: "Standard behind GET /api/calendar-feed (.ics subscription with Asia/Bangkok TZ)." },
+  { title: "RFC 6749 — The OAuth 2.0 Authorization Framework", url: "https://datatracker.ietf.org/doc/html/rfc6749", note: "Authorization Code Flow for Google OAuth & Capacitor native handoff." },
+  { title: "RFC 8292 — Voluntary Application Server Identification (VAPID)", url: "https://datatracker.ietf.org/doc/html/rfc8292", note: "ECDSA P-256 sender authentication for Termtrail's zero-payload wake pings." },
+  { title: "RFC 5545 — Internet Calendaring and Scheduling (iCalendar)", url: "https://datatracker.ietf.org/doc/html/rfc5545", note: "Wire specification for GET /api/calendar-feed (Asia/Bangkok TZID)." },
   { title: "RFC 6797 — HTTP Strict Transport Security (HSTS)", url: "https://datatracker.ietf.org/doc/html/rfc6797", note: "Enforced at origin via max-age=31536000 in server/src/transport.ts." },
-  { title: "RFC 2104 — HMAC: Keyed-Hashing for Message Authentication", url: "https://datatracker.ietf.org/doc/html/rfc2104", note: "HMAC-SHA256 stateless OAuth state tokens & LINE X-Line-Signature checks." },
-  { title: "SQLite Write-Ahead Logging (WAL) & PRAGMA secure_delete", url: "https://www.sqlite.org/wal.html", note: "Concurrent non-blocking reads, single-writer ACID durability, zero-fill deletion." },
+  { title: "RFC 2104 — HMAC: Keyed-Hashing for Message Authentication", url: "https://datatracker.ietf.org/doc/html/rfc2104", note: "HMAC-SHA256 stateless OAuth state tokens & LINE X-Line-Signature verification." },
+  { title: "SQLite Write-Ahead Logging (WAL) & PRAGMA secure_delete", url: "https://www.sqlite.org/wal.html", note: "Non-blocking concurrent reads, ACID durability, and zero-fill page erasure." },
   { title: "Cloudflare Zero Trust Tunnel Architecture", url: "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/", note: "Outbound-only QUIC/TLS origin ingress with zero open inbound router ports." },
-  { title: "Sign in with Apple REST API & JWKS Verification", url: "https://developer.apple.com/documentation/sign_in_with_apple/fetch_apple_s_public_key_for_verifying_token_signature", note: "RS256 ID token validation against Apple's rotating public JWKS endpoint." },
-  { title: "LINE Messaging API — Webhook Signature Verification", url: "https://developers.line.biz/en/docs/messaging-api/receiving-messages/", note: "Raw-body HMAC-SHA256 validation & free Reply Token response semantics." },
-  { title: "Tailscale Architecture (WireGuard Mesh Control Plane)", url: "https://tailscale.com/blog/how-tailscale-works", note: "End-to-end encrypted NAT-traversed admin & worker mesh across internal nodes." },
-  { title: "Capacitor 8 — Cross-Platform Native Runtime", url: "https://capacitorjs.com/docs", note: "Single React 19 + TypeScript codebase wrapped once for iOS and Android stores." },
-  { title: "PDPC Thailand — Personal Data Protection Act B.E. 2562", url: "https://www.pdpc.or.th/", note: "Data minimization, explicit AI consent, portability, erasure & 14-day backup SLA." },
+  { title: "Sign in with Apple REST API & JWKS Verification", url: "https://developer.apple.com/documentation/sign_in_with_apple/fetch_apple_s_public_key_for_verifying_token_signature", note: "RS256 ID token verification against Apple's rotating JWKS keyset." },
+  { title: "LINE Messaging API — Webhook Signature Verification", url: "https://developers.line.biz/en/docs/messaging-api/receiving-messages/", note: "Raw-body HMAC-SHA256 verification and free Reply Token semantics." },
+  { title: "Tailscale Architecture (WireGuard Mesh Control Plane)", url: "https://tailscale.com/blog/how-tailscale-works", note: "End-to-end encrypted NAT-traversed admin & worker mesh." },
+  { title: "Capacitor 8 — Cross-Platform Native Runtime", url: "https://capacitorjs.com/docs", note: "Unified React 19 + TypeScript delivery across Web, iOS, and Android." },
+  { title: "PDPC Thailand — Personal Data Protection Act B.E. 2562", url: "https://www.pdpc.or.th/", note: "Data minimization, explicit AI consent, portability, erasure & backup SLA." },
 ];
 
 function CodeBlock({
@@ -316,12 +319,12 @@ function DocsWiki() {
   const { lang } = useT();
   const isTh = lang === "th";
   const [query, setQuery] = useState("");
-  const [activeId, setActiveId] = useState("overview");
+  const [activeId, setActiveId] = useState("context");
 
   useEffect(() => {
     document.title = isTh
-      ? "เอกสารทางเทคนิค (Engineering Wiki) — Termtrail"
-      : "Termtrail Engineering Wiki — Public Technical Specification";
+      ? "ข้อกำหนดสถาปัตยกรรมและความปลอดภัย (EngDoc) — Termtrail"
+      : "Termtrail System Design & Production Readiness Specification";
   }, [isTh]);
 
   useEffect(() => {
@@ -368,7 +371,7 @@ function DocsWiki() {
               <Logo />
               <span>Termtrail</span>
             </a>
-            <span className="docs-version-pill">ENGINEERING WIKI · v2/2569</span>
+            <span className="docs-version-pill">SYSTEM DESIGN &amp; PRR · REV 2/2569</span>
           </div>
 
           <div className="docs-topbar-actions">
@@ -377,7 +380,7 @@ function DocsWiki() {
               className="docs-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={isTh ? "กรองบทหรือคำสำคัญ (เช่น OAuth, VAPID)..." : "Filter chapters (e.g. OAuth, VAPID, Qwen)..."}
+              placeholder={isTh ? "กรองหัวข้อ (เช่น PII, RPO, OAuth)..." : "Filter spec (e.g. PII, RPO, OAuth, Qwen)..."}
               aria-label={isTh ? "ค้นหาเอกสาร" : "Filter documentation chapters"}
             />
             <button
@@ -388,10 +391,10 @@ function DocsWiki() {
               {isTh ? "พิมพ์ / บันทึก PDF" : "Print / Save PDF"}
             </button>
             <a className="docs-btn" href={withBase("/stats")}>
-              {isTh ? "สถิติระบบ" : "Live Stats"}
+              {isTh ? "Telemetry" : "Telemetry"}
             </a>
             <a className="docs-btn" href={withBase("/")}>
-              {isTh ? "เปิดแอป" : "Open App"}
+              {isTh ? "Client App" : "Client App"}
             </a>
             <LanguageToggle />
           </div>
@@ -400,8 +403,8 @@ function DocsWiki() {
 
       <div className="docs-shell">
         {/* Left Sticky Wiki Navigation */}
-        <aside className="docs-sidebar" aria-label="Documentation chapters">
-          <p className="docs-nav-heading">{isTh ? "สารบัญเอกสาร" : "Engineering Wiki"}</p>
+        <aside className="docs-sidebar" aria-label="Specification chapters">
+          <p className="docs-nav-heading">{isTh ? "สารบัญข้อกำหนด" : "Design & PRR Spec"}</p>
           <ul className="docs-nav-list">
             {filteredChapters.map((ch) => (
               <li key={ch.id}>
@@ -423,42 +426,42 @@ function DocsWiki() {
           {/* Document Hero */}
           <section className="docs-hero">
             <p className="docs-kicker">
-              TERMTRAIL PUBLIC ARCHITECTURE &amp; SECURITY SPECIFICATION · RFC-GRADE REFERENCE
+              TERMTRAIL ENGINEERING SPECIFICATION · ARCHITECTURE, PRIVACY REVIEW &amp; SRE PRR
             </p>
             <h1>
               {isTh
-                ? "เอกสารสถาปัตยกรรมระบบ ความปลอดภัย และ API ของ Termtrail"
-                : "Termtrail System Architecture, Security & Protocol Reference"}
+                ? "ข้อกำหนดสถาปัตยกรรม ความเป็นส่วนตัว และการกู้คืนระบบ (Termtrail)"
+                : "Termtrail System Design, Data Governance & SRE Readiness Specification"}
             </h1>
             <p className="docs-hero-lead">
               {isTh
-                ? "คู่มือทางเทคนิคฉบับสมบูรณ์สำหรับวิศวกรซอฟต์แวร์ ผู้อำนวยการฝ่ายเทคโนโลยี และผู้ตรวจสอบความปลอดภัย ครอบคลุมโครงสร้าง 6 ชั้น โครงข่าย Zero-Trust การยืนยันตัวตน มาตรการ PDPA โปรโตคอล HTTP ระดับ Wire Format ท่อประมวลผล AI บนเครื่องส่วนตัว และแผนภาพการทำงานแบบพิมพ์แจกได้ (A4 Print-Ready)"
-                : "Canonical engineering specification authored for Staff SWEs, Security Reviewers, and University Technology Directors. Covers the 6-tier runtime, zero-inbound-port network perimeter, cryptographic auth flows, PDPA B.E. 2562 engineering controls, exact HTTP request/response wire contracts, self-hosted local Qwen 4 35B-A3B pipelines, and print-ready operational sequence diagrams."}
+                ? "เอกสารออกแบบเชิงวิศวกรรมและตรวจสอบความพร้อมระดับ Production สำหรับวิศวกรซอฟต์แวร์ ผู้ตรวจสอบความปลอดภัย/PDPA และผู้อำนวยการฝ่ายเทคโนโลยี ครอบคลุมสถาปัตยกรรม 6 ชั้น โครงข่าย Zero-Trust การจำแนกและระยะเวลาจัดเก็บ PII มาตรการความปลอดภัย แผนกู้คืนระบบ (RPO/RTO) ข้อกำหนด Wire Protocol และท่อประมวลผลออฟไลน์"
+                : "Canonical technical specification structured for Staff SWEs, Security & Privacy Reviewers, and University Technology Directors. Documents the 6-tier runtime, zero-inbound-port ingress, cryptographic identity lifecycle, PII classification and automated wipeout schedule, disaster recovery RPO/RTO runbooks, HTTP wire contracts, and deterministic local compute pipelines."}
             </p>
 
             <div className="docs-meta-strip">
               <div className="docs-meta-card">
-                <span>Runtime Stack</span>
+                <span>Serving Runtime</span>
                 <strong>React 19 · Node 24 · SQLite WAL</strong>
               </div>
               <div className="docs-meta-card">
-                <span>Client Delivery</span>
+                <span>Delivery Targets</span>
                 <strong>Web + Capacitor 8 (iOS/Android)</strong>
               </div>
               <div className="docs-meta-card">
-                <span>Verification Gate</span>
-                <strong>200 Suites · 2,201 Tests</strong>
+                <span>Release Gate</span>
+                <strong>200 Suites · 2,201 Assertions</strong>
               </div>
               <div className="docs-meta-card">
-                <span>AI Content Engine</span>
-                <strong>Local Qwen 4 35B (\$0/tok)</strong>
+                <span>DR Objectives</span>
+                <strong>RPO &le; 24h (5m Wipe) · RTO &lt; 30m</strong>
               </div>
             </div>
           </section>
 
           {/* Inline Master TOC */}
           <nav className="docs-toc-box" aria-label="Master Table of Contents">
-            <h2>{isTh ? "สารบัญฉบับเต็ม (Table of Contents)" : "Master Table of Contents"}</h2>
+            <h2>{isTh ? "สารบัญฉบับเต็ม (Table of Contents)" : "Table of Contents"}</h2>
             <ol className="docs-toc-grid">
               {CHAPTERS.map((ch) => (
                 <li key={ch.id}>
@@ -472,81 +475,81 @@ function DocsWiki() {
           </nav>
 
           {/* =================================================================== */}
-          {/* CH 01 — SYSTEM OVERVIEW, SLOS & APP SURFACES                        */}
+          {/* CH 01 — EXECUTIVE CONTEXT, SLOS & CLIENT SURFACES                   */}
           {/* =================================================================== */}
-          {show("overview") && (
-            <section id="overview" className="docs-section">
+          {show("context") && (
+            <section id="context" className="docs-section">
               <div className="docs-sec-head">
                 <span className="docs-sec-num">01</span>
-                <h2>{isTh ? "ภาพรวมระบบ SLO และหน้าจอใช้งานจริง" : "System Overview, SLOs & Application Surfaces"}</h2>
+                <h2>{isTh ? "บริบทเชิงสถาปัตยกรรม SLO และส่วนติดต่อผู้ใช้" : "Executive Context, SLOs & Client Surfaces"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "Termtrail คือแพลตฟอร์มวางแผนการเรียนและช่วยเตรียมสอบสำหรับนักศึกษามหาวิทยาลัย ออกแบบด้วยหลักการ Single-Origin Modular Monolith ที่รันบนโหนดหลักเพียงเครื่องเดียว (Zero Cloud Vendor Lock-In) แยกภาระงานประมวลผล AI ที่มีต้นทุนสูงออกไปทำงานแบบอะซิงโครนัสบนฮาร์ดแวร์ภายในทั้งหมด และส่งมอบประสบการณ์เดียวกันทั้งบนเว็บ iOS และ Android ผ่าน Capacitor 8 โดยไม่ต้องรอ App Store Review ซ้ำเมื่ออัปเดต UI หรือแก้ข้อมูลหลักสูตร"
-                  : "Termtrail is an academic planning, timetable, degree-audit, and AI-assisted study platform engineered as a single-origin modular monolith. Latency-sensitive student traffic terminates on an encrypted loopback Node.js + SQLite WAL origin with sub-10ms read latency, while heavy GPU speech-to-text and LLM editorial synthesis execute asynchronously on isolated local compute nodes at zero marginal cloud inference cost."}
+                  ? "Termtrail ถูกออกแบบเป็น Single-Origin Modular Monolith สำหรับภาระงานวิชาการที่เน้นการอ่านเป็นหลัก (~95% Read-Heavy) โดยแยกส่วน Serving Path ที่ต้องการความหน่วงต่ำออกจาก Offline Batch Compute (การถอดเสียงเลกเชอร์และสังเคราะห์สรุป/ข้อสอบด้วยโมเดลในเครื่อง) ทำให้คงความเร็วตอบสนองระดับมิลลิวินาทีด้วยต้นทุน Cloud Inference ที่ 0 บาท"
+                  : "Termtrail is architected as a single-origin modular monolith optimized for read-dominant academic workloads (~95% reads, single-region Thailand latency profile). Interactive student traffic terminates on an in-process Node.js + SQLite WAL origin with sub-10ms query latency, while compute-intensive speech-to-text and LLM synthesis execute asynchronously on air-gapped local compute nodes at zero marginal cloud inference cost."}
               </p>
 
               <div className="docs-callout">
-                <strong>Architectural Thesis: Why Modular Monolith + SQLite WAL + Local Compute?</strong>
+                <strong>Design Trade-Off Rationale: Single-Origin Modular Monolith vs. Distributed Microservices</strong>
                 <p>
-                  For read-heavy academic workloads (~95% reads, ~6,000+ accounts, single-region Thailand user base),
-                  in-process SQLite WAL eliminates network serialization hops, ORM connection-pool exhaustion, and
-                  distributed transaction failure modes. Atomic disk snapshots, instant rollback, and deterministic
-                  2,201-test verification enable safe production deployments in under 60 seconds.
+                  Eliminating inter-service RPC hops, distributed transaction coordinators, and external ORM connection pools
+                  yields deterministic tail latency, single-file ACID snapshots, trivial rollback, and a 90-second full-stack
+                  verification loop across 2,201 automated tests—while maintaining hard physical isolation between serving
+                  storage and offline batch compute.
                 </p>
               </div>
 
-              <h3>1.1 Production Scale &amp; Service Level Objectives (SLOs)</h3>
+              <h3>1.1 Service Level Objectives (SLOs) &amp; Operational Baselines</h3>
               <div className="docs-table-wrap">
                 <table className="docs-table">
                   <thead>
                     <tr>
-                      <th>Metric / Objective</th>
-                      <th>Production Baseline / Target</th>
-                      <th>Enforcement Mechanism</th>
+                      <th>SLI / Dimension</th>
+                      <th>Production Baseline / SLO Target</th>
+                      <th>Enforcement &amp; Measurement</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Active Scale</td>
-                      <td><code>6,000+</code> student accounts · <code>869+</code> grounded lecture summaries · <code>349+</code> quiz banks (<code>8,725+</code> items)</td>
-                      <td>SQLite WAL + Cloudflare edge caching for immutable hashed assets (<code>max-age=31536000</code>)</td>
+                      <td>Production Footprint</td>
+                      <td><code>6,000+</code> accounts · <code>869+</code> grounded summaries · <code>349+</code> quiz banks (<code>8,725+</code> items)</td>
+                      <td>SQLite WAL + Cloudflare immutable asset caching (<code>max-age=31536000</code>)</td>
                     </tr>
                     <tr>
-                      <td>API Read Latency (p95)</td>
-                      <td><code>&lt; 25 ms</code> origin processing · <code>&lt; 120 ms</code> end-to-end Thailand edge</td>
-                      <td>In-process <code>better-sqlite3</code> prepared statements + indexed lookups</td>
+                      <td>Origin Read Latency (p95)</td>
+                      <td><code>&lt; 25 ms</code> origin handler · <code>&lt; 120 ms</code> end-to-end Thailand PoP</td>
+                      <td>Synchronous C++ FFI (<code>better-sqlite3</code>) prepared statements + covering indexes</td>
                     </tr>
                     <tr>
-                      <td>Deployment Verification</td>
-                      <td><code>200</code> Vitest test files · <code>2,201</code> assertions passing before cutover</td>
-                      <td>Atomic <code>dist.next</code> swap in <code>deploy/update.sh</code>; aborts on any failure</td>
+                      <td>Pre-Cutover Verification</td>
+                      <td><code>100%</code> pass rate across <code>200</code> Vitest suites (<code>2,201</code> assertions)</td>
+                      <td>Blocking gate inside atomic <code>deploy/update.sh</code> cutover script</td>
                     </tr>
                     <tr>
-                      <td>Curriculum Hotfix SLA</td>
-                      <td><code>5–10 min</code> from student LINE OA report to verified live deployment</td>
-                      <td>2-lane event-driven LINE support pipeline + single-command atomic deploy</td>
+                      <td>Curriculum Hotfix MTTR</td>
+                      <td><code>5–10 min</code> end-to-end from student LINE report to verified live traffic</td>
+                      <td>Event-driven 2-lane support pipeline + single-command atomic swap</td>
                     </tr>
                     <tr>
-                      <td>PDPA Erasure &amp; Backup SLA</td>
-                      <td>Immediate live cascade delete; <code>&le; 14 days</code> backup purge guarantee</td>
-                      <td><code>PRAGMA secure_delete = ON</code> + D+6 encrypted DMG pruning + Deletion Journal replay</td>
+                      <td>Erasure / Wipeout SLA</td>
+                      <td><code>Immediate</code> live cascade purge · <code>&le; 14 days</code> hard backup expiry ceiling</td>
+                      <td><code>PRAGMA secure_delete = ON</code> + D+6 DMG rotation + Deletion Journal replay</td>
                     </tr>
                     <tr>
-                      <td>Recurring Cloud LLM Cost</td>
-                      <td><code>\$0 / month</code> for lecture transcription, editorial summaries, and quiz generation</td>
-                      <td>Self-hosted Dual-GPU Whisper + Local Apple Silicon <code>Qwen 4 35B-A3B</code></td>
+                      <td>Marginal Cloud LLM Cost</td>
+                      <td><code>\$0 / month</code> for transcription, summarization, and quiz generation</td>
+                      <td>Self-hosted Dual-GPU Whisper + local Apple Silicon <code>Qwen 4 35B-A3B</code></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <h3>1.2 Production Application Surfaces (UI Wireframe Schematics)</h3>
+              <h3>1.2 Client Surfaces &amp; Backend Contract Mapping (Wireframe Schematics)</h3>
               <p>
                 {isTh
-                  ? "แผนภาพ Wireframe เชิงสถาปัตยกรรมด้านล่างแสดงโครงสร้างหน้าจอหลักของ React 19 SPA พร้อมเส้นทาง REST API ด้านหลังของแต่ละหน้าจอ เพื่อให้เห็นจุดเชื่อมต่อระหว่าง UI และ Backend ชัดเจนและพิมพ์แจกได้คมชัด"
-                  : "Vector architectural wireframes of Termtrail's six primary React 19 + TypeScript views, annotated with the exact backend HTTP routes backing each surface:"}
+                  ? "แผนภาพ Wireframe เชิงสถาปัตยกรรมด้านล่างแสดงส่วนติดต่อผู้ใช้หลัก 6 หน้าของ React 19 SPA พร้อมคู่สัญญา HTTP API ด้านหลังของแต่ละหน้าจอ"
+                  : "Architectural wireframes for the six primary React 19 + TypeScript client surfaces, annotated with the exact HTTP endpoints backing each view:"}
               </p>
 
               <div className="docs-shots-grid">
@@ -565,19 +568,19 @@ function DocsWiki() {
           )}
 
           {/* =================================================================== */}
-          {/* CH 02 — TIERED SYSTEM ARCHITECTURE                                  */}
+          {/* CH 02 — SYSTEM ARCHITECTURE & TRUST BOUNDARIES                      */}
           {/* =================================================================== */}
           {show("architecture") && (
             <section id="architecture" className="docs-section">
               <div className="docs-sec-head">
                 <span className="docs-sec-num">02</span>
-                <h2>{isTh ? "สถาปัตยกรรมระบบแบบแบ่งชั้น (6 Tiers)" : "Tiered System Architecture (6 Logical Tiers)"}</h2>
+                <h2>{isTh ? "สถาปัตยกรรมระบบและขอบเขตความเชื่อถือ" : "System Architecture & Trust Boundaries"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "ระบบถูกแบ่งออกเป็น 6 ชั้นที่มีขอบเขตความรับผิดชอบและเส้นทางข้อมูลชัดเจน ไม่มีโหนดภายนอกใดสามารถเชื่อมต่อตรงเข้าสู่ฐานข้อมูลหรือพอร์ตต้นทางได้"
-                  : "Termtrail is strictly partitioned into six logical tiers with unidirectional trust boundaries. Public clients only reach Cloudflare's anycast edge; internal compute and backup nodes communicate strictly over an authenticated WireGuard mesh or isolated LAN."}
+                  ? "ระบบแบ่งออกเป็น 6 ชั้นตามขอบเขตความเชื่อถือ (Trust Boundaries) อย่างเคร่งครัด ทราฟฟิกสาธารณะเข้าถึงได้เฉพาะ Cloudflare Edge ขณะที่โหนดประมวลผล AI และคลังสำรองข้อมูลสื่อสารผ่าน WireGuard Mesh หรือ LAN แยกส่วนเท่านั้น"
+                  : "The runtime is partitioned into six strictly isolated tiers. Public clients communicate solely with Cloudflare's anycast edge; the origin process binds exclusively to loopback; offline compute and backup storage operate behind WireGuard ACLs and an isolated local VLAN."}
               </p>
 
               <div className="docs-diagram-card">
@@ -607,7 +610,6 @@ function DocsWiki() {
                     </g>
                   ))}
 
-                  {/* Connector T1 <-> T2 */}
                   <line x1="255" y1="90" x2="255" y2="128" stroke={MONO.accent} strokeWidth="1.8" markerStart="url(#docArrAccent)" markerEnd="url(#docArrAccent)" />
                   <text x="266" y="113" fontSize="10" fontWeight="700" fill={MONO.accent}>HTTPS TLS 1.3 · Signed Session Cookie · JSON / Immutable Assets</text>
                   <line x1="838" y1="90" x2="838" y2="128" stroke={MONO.ink2} strokeWidth="1.6" markerEnd="url(#docArrMono)" />
@@ -623,18 +625,17 @@ function DocsWiki() {
                   <rect x="666" y="158" width="278" height="34" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
                   <text x="805" y="179" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>LINE Messaging API Platform</text>
 
-                  {/* Connector T2 <-> T3 */}
                   <line x1="196" y1="202" x2="196" y2="244" stroke={MONO.accent} strokeWidth="2" markerStart="url(#docArrAccent)" markerEnd="url(#docArrAccent)" />
                   <text x="208" y="227" fontSize="10" fontWeight="700" fill={MONO.accent}>Outbound-Only cloudflared QUIC/TLS Tunnel → 127.0.0.1:3300 (0 Open Router Ports)</text>
 
-                  {/* TIER 3 — Highlighted Core Origin */}
+                  {/* TIER 3 */}
                   <rect x="20" y="246" width="940" height="92" fill={MONO.accentSoft} stroke={MONO.accent} strokeWidth="1.5" />
                   <text x="34" y="266" fontSize="10.5" fontWeight="800" fill={MONO.accent}>TIER 3 · PRODUCTION ORIGIN MONOLITH (Node.js 24 · Express 5 · TypeScript · Loopback-Only 127.0.0.1:3300)</text>
                   {[
                     [36, 170, "Transport & Auth", "HSTS · OAuth · Apple · Sessions"],
                     [220, 175, "Academic Core APIs", "Programmes · Audit · .ics"],
                     [409, 175, "Study & Quiz Engine", "Summaries · Quizzes · Notes"],
-                    [598, 165, "PDPA & Push Core", "VAPID · Export · Cascade Del"],
+                    [598, 165, "Privacy & Push Core", "VAPID · Export · Cascade Del"],
                     [777, 167, "LINE Support Bus", "HMAC Ingest · Localhost SSE"],
                   ].map(([x, w, title, sub]) => (
                     <g key={String(title)}>
@@ -644,7 +645,6 @@ function DocsWiki() {
                     </g>
                   ))}
 
-                  {/* Connectors T3 -> T4 & T5 */}
                   <line x1="250" y1="338" x2="250" y2="380" stroke={MONO.ink2} strokeWidth="1.8" markerStart="url(#docArrMono)" markerEnd="url(#docArrMono)" />
                   <text x="262" y="363" fontSize="10" fontWeight="700" fill={MONO.ink2}>In-Process C++ FFI (better-sqlite3 WAL · secure_delete=ON)</text>
 
@@ -670,13 +670,12 @@ function DocsWiki() {
                   <text x="585" y="429" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>Deletion Journal</text>
                   <text x="585" y="443" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>SHA-256 UUID Replay Log</text>
 
-                  {/* Connector T5 -> T4 */}
                   <line x1="143" y1="486" x2="143" y2="454" stroke={MONO.accent} strokeWidth="1.6" markerEnd="url(#docArrAccent)" />
                   <text x="154" y="476" fontSize="9.5" fontWeight="700" fill={MONO.accent}>Verified SQLite Content Ingest (via Tailscale SSH)</text>
 
                   {/* TIER 5 & 6 */}
                   <rect x="20" y="488" width="940" height="114" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
-                  <text x="34" y="508" fontSize="10.5" fontWeight="800" fill={MONO.ink2}>TIER 5 &amp; 6 · ISOLATED ASYNC WORKERS &amp; SELF-HOSTED AI FACTORY (Zero Public Exposure)</text>
+                  <text x="34" y="508" fontSize="10.5" fontWeight="800" fill={MONO.ink2}>TIER 5 &amp; 6 · ISOLATED OFFLINE COMPUTE &amp; SUPPORT SIDECARS (Zero Public Exposure)</text>
 
                   <rect x="36" y="520" width="210" height="68" fill={MONO.bg} stroke={MONO.border} strokeWidth="1" />
                   <text x="141" y="540" textAnchor="middle" fontSize="11" fontWeight="700" fill={MONO.ink}>GPU Transcription Node</text>
@@ -703,26 +702,26 @@ function DocsWiki() {
                   <text x="850" y="571" textAnchor="middle" fontSize="9.5" fill={MONO.ink3}>2,201-Test Deploy Gate</text>
                 </svg>
                 <p className="docs-diagram-caption">
-                  Figure 2.1 — End-to-End 6-Tier Termtrail System Architecture showing strict trust boundaries and loopback origin isolation.
+                  Figure 2.1 — Six-tier logical architecture showing unidirectional trust boundaries and loopback origin isolation.
                 </p>
               </div>
             </section>
           )}
 
           {/* =================================================================== */}
-          {/* CH 03 — NETWORK TOPOLOGY & ZERO-TRUST PERIMETER                     */}
+          {/* CH 03 — NETWORK TOPOLOGY & ZERO-TRUST INGRESS                       */}
           {/* =================================================================== */}
           {show("network") && (
             <section id="network" className="docs-section">
               <div className="docs-sec-head">
                 <span className="docs-sec-num">03</span>
-                <h2>{isTh ? "โครงข่ายและขอบเขตความปลอดภัย Zero-Trust" : "Network Topology & Zero-Trust Perimeter"}</h2>
+                <h2>{isTh ? "โครงข่ายและช่องทางเข้าถึงแบบ Zero-Trust" : "Network Topology & Zero-Trust Ingress"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "Termtrail ใช้โมเดล Zero Inbound Attack Surface: เราเตอร์ขาเข้าไม่เปิดพอร์ตใดๆ (0 Open Inbound Ports) โปรเซส Node.js ผูกเฉพาะ 127.0.0.1:3300 และปฏิเสธการบูตในโหมด Production หากถูกตั้งค่าให้ฟังบน 0.0.0.0 ทราฟฟิกสาธารณะทั้งหมดต้องผ่าน Cloudflare Edge และเข้าสู่โหนดหลักผ่านอุโมงค์ outbound-only (cloudflared) เท่านั้น"
-                  : "Termtrail enforces a zero-inbound-port network perimeter. The edge router exposes zero listening ports to the public internet. Express refuses to boot in production unless bound strictly to a loopback interface (127.0.0.1 / ::1). Administrative SSH, SQLite content ingest, and worker coordination traverse an end-to-end encrypted Tailscale WireGuard mesh."}
+                  ? "Termtrail บังคับใช้ขอบเขต Zero Inbound Attack Surface: เราเตอร์ไม่เปิดพอร์ตขาเข้าใดๆ (0 Open Inbound Ports) โปรเซส Express ปฏิเสธการเริ่มทำงานในโหมด Production หากผูกกับอินเทอร์เฟซที่ไม่ใช่ Loopback และการเชื่อมต่อระหว่างโหนดภายในทั้งหมดถูกเข้ารหัสด้วย WireGuard"
+                  : "Termtrail maintains a zero-inbound-port attack surface. The edge firewall exposes zero listening TCP/UDP ports to the public internet. In production, server startup aborts unless bound strictly to a loopback interface (127.0.0.1 / ::1). Control-plane SSH and content ingest traverse an E2E-encrypted Tailscale WireGuard mesh."}
               </p>
 
               <div className="docs-diagram-card">
@@ -736,7 +735,6 @@ function DocsWiki() {
                     </marker>
                   </defs>
 
-                  {/* Zone 1: Public Internet */}
                   <rect x="14" y="18" width="185" height="296" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
                   <text x="106" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.ink2}>PUBLIC INTERNET</text>
                   {[
@@ -751,7 +749,6 @@ function DocsWiki() {
                     </g>
                   ))}
 
-                  {/* Zone 2: Cloudflare Edge */}
                   <rect x="234" y="18" width="175" height="296" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
                   <text x="321" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.ink2}>EDGE PERIMETER</text>
                   <rect x="248" y="86" width="147" height="156" fill={MONO.bg} stroke={MONO.border} strokeWidth="1.2" />
@@ -762,19 +759,15 @@ function DocsWiki() {
                   <text x="321" y="190" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>Immutable Asset CDN</text>
                   <text x="321" y="210" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={MONO.accent}>Origin IP Hidden</text>
 
-                  {/* Arrow Internet -> Cloudflare */}
                   <line x1="199" y1="164" x2="245" y2="164" stroke={MONO.accent} strokeWidth="1.8" markerStart="url(#netArrAccent)" markerEnd="url(#netArrAccent)" />
                   <text x="222" y="154" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={MONO.accent}>443</text>
 
-                  {/* Firewall Barrier */}
                   <rect x="424" y="18" width="38" height="296" fill={MONO.surface2} stroke={MONO.ink} strokeWidth="1.4" />
                   <text x="443" y="166" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={MONO.ink} transform="rotate(-90 443 166)">FIREWALL · 0 INBOUND PORTS OPEN</text>
 
-                  {/* Outbound Tunnel Arrow */}
                   <line x1="498" y1="120" x2="398" y2="120" stroke={MONO.accent} strokeWidth="2.2" markerEnd="url(#netArrAccent)" />
                   <text x="448" y="106" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={MONO.accent}>Outbound QUIC</text>
 
-                  {/* Zone 3: Production Origin Host */}
                   <rect x="480" y="18" width="222" height="296" fill={MONO.accentSoft} stroke={MONO.accent} strokeWidth="1.5" />
                   <text x="591" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.accent}>PRODUCTION ORIGIN HOST</text>
 
@@ -792,7 +785,6 @@ function DocsWiki() {
                   <text x="591" y="260" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>Localhost SSE Support Bus</text>
                   <text x="591" y="278" textAnchor="middle" fontSize="9.5" fill={MONO.ink2}>chmod 600 Secrets Vault</text>
 
-                  {/* Zone 4: Private Mesh & Backup LAN */}
                   <rect x="742" y="18" width="224" height="296" fill={MONO.surface} stroke={MONO.border} strokeWidth="1.2" />
                   <text x="854" y="40" textAnchor="middle" fontSize="10" fontWeight="800" fill={MONO.ink2}>WIREGUARD MESH &amp; LAN</text>
 
@@ -809,7 +801,6 @@ function DocsWiki() {
                     </g>
                   ))}
 
-                  {/* Mesh Connectors */}
                   <line x1="702" y1="98" x2="755" y2="98" stroke={MONO.ink2} strokeWidth="1.6" markerStart="url(#netArrMono)" markerEnd="url(#netArrMono)" />
                   <text x="728" y="88" textAnchor="middle" fontSize="8.5" fontWeight="700" fill={MONO.ink2}>WG SSH</text>
 
@@ -821,13 +812,13 @@ function DocsWiki() {
                 </p>
               </div>
 
-              <h3>3.1 Port, Protocol &amp; Trust Boundary Matrix</h3>
+              <h3>3.1 Port, Protocol &amp; Trust-Boundary Matrix</h3>
               <div className="docs-table-wrap">
                 <table className="docs-table">
                   <thead>
                     <tr>
-                      <th>Segment</th>
-                      <th>Protocol / Port</th>
+                      <th>Network Segment</th>
+                      <th>Transport / Port</th>
                       <th>Exposure</th>
                       <th>Authentication &amp; Encryption</th>
                     </tr>
@@ -837,7 +828,7 @@ function DocsWiki() {
                       <td>Client ↔ Cloudflare Edge</td>
                       <td>HTTPS / HTTP/3 (<code>443/tcp,udp</code>)</td>
                       <td>Public Anycast</td>
-                      <td>TLS 1.3, 1-year HSTS, Cloudflare WAF &amp; DDoS protection</td>
+                      <td>TLS 1.3, 1-year HSTS, Cloudflare WAF &amp; DDoS mitigation</td>
                     </tr>
                     <tr>
                       <td>Origin ↔ Cloudflare Edge</td>
@@ -849,13 +840,13 @@ function DocsWiki() {
                       <td><code>cloudflared</code> ↔ Express Origin</td>
                       <td>HTTP on <code>127.0.0.1:3300</code></td>
                       <td>Host Loopback Only</td>
-                      <td>Kernel loopback isolation; startup fails if <code>HOST</code> is non-loopback in prod</td>
+                      <td>Kernel loopback isolation; boot aborts if <code>HOST</code> is non-loopback in prod</td>
                     </tr>
                     <tr>
                       <td>Origin ↔ LINE Support Sidecars</td>
                       <td>SSE on <code>127.0.0.1:3300</code></td>
                       <td>Host Loopback Only</td>
-                      <td>Bearer token (<code>LINE_SUPPORT_API_TOKEN</code>) verified via SHA-256 <code>timingSafeEqual</code></td>
+                      <td>Bearer token verified via SHA-256 <code>crypto.timingSafeEqual()</code></td>
                     </tr>
                     <tr>
                       <td>AI Control ↔ Production Origin</td>
@@ -867,7 +858,7 @@ function DocsWiki() {
                       <td>Local Qwen 4 35B Server</td>
                       <td>OpenAI-compat HTTP <code>127.0.0.1:9095</code></td>
                       <td>AI Node Loopback</td>
-                      <td>Never exposed to LAN or WAN; invoked exclusively by local Python workers</td>
+                      <td>Bound strictly to loopback; invoked only by local editorial/quiz workers</td>
                     </tr>
                     <tr>
                       <td>Production Origin → Backup NAS</td>
@@ -882,139 +873,135 @@ function DocsWiki() {
           )}
 
           {/* =================================================================== */}
-          {/* CH 04 — HARDWARE FLEET, SERVERS & OS SERVICES                       */}
+          {/* CH 04 — COMPUTE TOPOLOGY, FLEET INVENTORY & FAULT ISOLATION         */}
           {/* =================================================================== */}
-          {show("hardware") && (
-            <section id="hardware" className="docs-section">
+          {show("compute") && (
+            <section id="compute" className="docs-section">
               <div className="docs-sec-head">
                 <span className="docs-sec-num">04</span>
-                <h2>{isTh ? "คลัสเตอร์ฮาร์ดแวร์ เซิร์ฟเวอร์ และ OS Services" : "Hardware Fleet, Servers & OS Services"}</h2>
+                <h2>{isTh ? "โครงสร้างโหนดประมวลผลและการแยกความเสียหาย" : "Compute Topology, Fleet Inventory & Fault Isolation"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "ภาระงานถูกแยกออกจากกันตามลักษณะของทรัพยากร (Failure & Workload Isolation) เพื่อไม่ให้งานประมวลผล AI หรือการถอดเสียงวิดีโอส่งผลกระทบต่อเวลาตอบสนองของแอปหลักที่นักศึกษากำลังใช้งาน"
-                  : "Compute roles are physically separated across four dedicated local nodes so heavy batch AI inference, GPU speech transcription, and disk backup encryption can never starve student-facing API latency."}
+                  ? "บทบาทการประมวลผลถูกแยกออกตามกายภาพเป็น 4 โหนด (Workload & Blast-Radius Isolation) เพื่อให้การถอดเสียงวิดีโอ การรันโมเดล LLM หรือการเข้ารหัสไฟล์สำรอง ไม่สามารถแย่งทรัพยากรหรือเพิ่ม Tail Latency ของการให้บริการนักศึกษาได้"
+                  : "Compute workloads are physically segregated into four failure domains so batch GPU transcription, local 35B LLM inference, and nightly backup compression cannot induce CPU, memory, or I/O contention on the serving origin."}
               </p>
 
               <div className="docs-table-wrap">
                 <table className="docs-table">
                   <thead>
                     <tr>
-                      <th>Node Role (Generic)</th>
+                      <th>Node Role</th>
                       <th>Hardware Profile</th>
-                      <th>Managed Services / Daemons</th>
+                      <th>Supervised Services / Daemons</th>
                       <th>Data Access Scope</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td><strong>Production Origin Node</strong></td>
-                      <td>Dedicated Apple Silicon desktop server (always-on, UPS-backed, SSD)</td>
+                      <td>Dedicated Apple Silicon desktop server (always-on, UPS-backed, NVMe SSD)</td>
                       <td>
-                        <code>launchd</code>: Node.js 24 Express origin (<code>:3300</code>), <code>cloudflared</code> tunnel,
-                        <code>watchdog.sh</code> (60s health probe), nightly <code>nas-backup.sh</code>, 5-min <code>nas-journal.sh</code>
+                        <code>launchd</code>: Node.js 24 origin (<code>:3300</code>), <code>cloudflared</code> tunnel,
+                        <code>watchdog.sh</code> (60s probe), nightly <code>nas-backup.sh</code>, 5-min <code>nas-journal.sh</code>
                       </td>
                       <td>Live SQLite WAL database, <code>chmod 600</code> Secrets Vault, static client bundle</td>
                     </tr>
                     <tr>
                       <td><strong>Local AI &amp; Control Node</strong></td>
-                      <td>Apple Silicon Workstation (128 GB Unified Memory, high-bandwidth Metal GPU)</td>
+                      <td>Apple Silicon Workstation (128 GB Unified Memory, Metal GPU)</td>
                       <td>
-                        Local <code>llama-server</code> (<code>127.0.0.1:9095</code>, <code>Qwen 4 35B-A3B Q8_0</code>, <code>-np 2</code>),
-                        Editorial + Skeptic QA workers, Quiz Generator, 2-Lane LINE Support Sidecars
+                        <code>llama-server</code> (<code>127.0.0.1:9095</code>, <code>Qwen 4 35B-A3B Q8_0</code>, <code>-np 2</code>),
+                        Editorial + Skeptic QA workers, Quiz Generator, 2-Lane LINE Sidecars
                       </td>
-                      <td>Public lecture audio/transcripts &amp; anonymized support events; zero direct DB write without deploy/ingest gate</td>
+                      <td>Public lecture corpus &amp; support events; zero direct origin DB mutation outside verified deploy/ingest</td>
                     </tr>
                     <tr>
-                      <td><strong>GPU Transcription Workstation</strong></td>
-                      <td>Dual-GPU Compute Host (<code>56 GB</code> combined VRAM: 32 GB + 24 GB · <code>96 GB</code> DDR5 RAM)</td>
+                      <td><strong>GPU Transcription Node</strong></td>
+                      <td>Dual-GPU Compute Host (<code>56 GB</code> VRAM: 32 GB + 24 GB · <code>96 GB</code> DDR5 RAM)</td>
                       <td>
-                        <code>gpu_arbiter</code> VRAM coordinator, Dual-Pass Whisper Thai ASR workers (<code>.worker-claim</code> atomic locking), FFmpeg audio splitter
+                        <code>gpu_arbiter</code> VRAM coordinator, Dual-Pass Whisper Thai ASR workers (<code>.worker-claim</code> atomic locks), FFmpeg splitter
                       </td>
-                      <td>Public lecture video/audio corpus only; <strong>zero student PII</strong></td>
+                      <td>Public lecture audio/video corpus only; <strong>zero student PII</strong></td>
                     </tr>
                     <tr>
-                      <td><strong>Encrypted Off-Host Backup Vault</strong></td>
+                      <td><strong>Encrypted Backup Vault</strong></td>
                       <td>Dedicated RAID Storage Appliance (isolated private LAN)</td>
-                      <td>SMB/NFS immutable backup share storing AES-256 encrypted DMGs &amp; UUID-hashed Deletion Journal</td>
-                      <td>Ciphertext-only; decryption passphrase is <strong>never</strong> stored on the NAS</td>
+                      <td>SMB/NFS share storing AES-256 encrypted DMGs &amp; UUID-hashed Deletion Journal</td>
+                      <td>Ciphertext-only; decryption passphrase is <strong>never</strong> present on NAS</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <h3>4.1 Fault Isolation &amp; Degradation Matrix</h3>
+              <h3>4.1 Blast-Radius &amp; Graceful Degradation Matrix</h3>
               <ul>
-                <li><strong>GPU Workstation Offline:</strong> Zero impact on student app, login, summaries, or quizzes. Only new raw lecture transcription queues pause safely and resume via <code>.worker-claim</code> idempotency.</li>
-                <li><strong>Local AI Node Offline:</strong> Zero impact on student app or previously published summaries/quizzes. New summary drafting pauses; LINE OA still accepts webhooks and sends automatic acknowledgments from the Origin Node.</li>
-                <li><strong>Backup NAS Offline:</strong> Origin logs backup failure alert to operator watchdog; Deletion Journal continues spooling locally on Origin until NAS reconnects.</li>
-                <li><strong>Cloudflare Edge Maintenance:</strong> <code>cloudflared</code> maintains redundant multi-PoP QUIC connections and auto-fails over across Southeast Asia PoPs without dropping origin state.</li>
+                <li><strong>GPU Transcription Node Unavailable:</strong> Zero impact on serving API, authentication, summaries, or quizzes. Unclaimed audio jobs wait idempotently in queue until resumed via <code>.worker-claim</code>.</li>
+                <li><strong>Local AI Control Node Unavailable:</strong> Zero impact on serving traffic or previously published academic content. LINE webhooks remain durable on Origin and emit automated acknowledgments.</li>
+                <li><strong>Backup NAS Unavailable:</strong> Watchdog raises operator alert; Deletion Journal continues spooling locally on Origin and flushes automatically upon NAS reconnection.</li>
+                <li><strong>Cloudflare PoP Degradation:</strong> <code>cloudflared</code> maintains redundant multi-PoP QUIC tunnels and reroutes automatically across regional edge nodes without dropping origin sessions.</li>
               </ul>
             </section>
           )}
 
           {/* =================================================================== */}
-          {/* CH 05 — AUTHENTICATION, SESSIONS & CRYPTOGRAPHY                     */}
+          {/* CH 05 — IDENTITY, AUTHENTICATION & SESSION LIFECYCLE                */}
           {/* =================================================================== */}
-          {show("auth") && (
-            <section id="auth" className="docs-section">
+          {show("identity") && (
+            <section id="identity" className="docs-section">
               <div className="docs-sec-head">
                 <span className="docs-sec-num">05</span>
-                <h2>{isTh ? "การยืนยันตัวตน เซสชัน และการเข้ารหัส" : "Authentication, Sessions & Cryptography"}</h2>
+                <h2>{isTh ? "การยืนยันตัวตนและวงจรชีวิตเซสชัน" : "Identity, Authentication & Session Lifecycle"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "Termtrail ไม่มีระบบรหัสผ่าน (Zero Password Database) และไม่จัดเก็บรูปโปรไฟล์หรือชื่อ-นามสกุลจริงจากผู้ให้บริการ เพื่อลดความเสี่ยงด้าน Credential Stuffing และปฏิบัติตามหลัก Data Minimization ของ PDPA อย่างเคร่งครัด"
-                  : "Termtrail is strictly passwordless. Authentication delegates exclusively to Google OAuth 2.0 and Sign in with Apple, persisting only a minimal internal account identifier, verified email, and provider subject ID—zero passwords and zero profile images."}
+                  ? "ระบบยืนยันตัวตนเป็นแบบ Passwordless 100% โดยพึ่งพา Google OAuth 2.0 และ Sign in with Apple เท่านั้น ไม่จัดเก็บรหัสผ่าน รูปโปรไฟล์ หรือชื่อ-นามสกุลจริงจากผู้ให้บริการ"
+                  : "Termtrail is strictly passwordless, delegating credential verification exclusively to Google OAuth 2.0 and Sign in with Apple. Only a minimal internal account UUID, verified email address, and provider subject identifier are persisted—eliminating password-database compromise and credential-stuffing surfaces."}
               </p>
 
-              <h3>5.1 Cryptographic Primitives &amp; Session Design</h3>
+              <h3>5.1 Cryptographic Primitives &amp; Session Invariants</h3>
               <div className="docs-table-wrap">
                 <table className="docs-table">
                   <thead>
                     <tr>
-                      <th>Component</th>
+                      <th>Subsystem</th>
                       <th>Implementation Module</th>
                       <th>Cryptographic Specification</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Session Store</td>
+                      <td>Session Persistence</td>
                       <td><code>server/src/sessionStore.ts</code></td>
-                      <td><code>SqliteSessionStore</code> backed by WAL SQLite; cookie flags: <code>HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000</code> (30 days), HMAC-signed with 256-bit <code>SESSION_SECRET</code>.</td>
+                      <td><code>SqliteSessionStore</code> in WAL SQLite; cookie flags: <code>HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000</code> (30d), HMAC-signed with 256-bit <code>SESSION_SECRET</code>.</td>
                     </tr>
                     <tr>
-                      <td>OAuth / Apple <code>state</code></td>
+                      <td>Stateless OAuth <code>state</code></td>
                       <td><code>server/src/appleSignIn.ts</code></td>
-                      <td>Stateless HMAC-SHA256 signed payload encoding <code>{`{ kind, challenge, iat, exp }`}</code> (10-minute TTL). Prevents CSRF and login-fixation without requiring cross-site cookies during Apple's <code>POST form_post</code> callback.</td>
+                      <td>HMAC-SHA256 signed payload encoding <code>{`{ kind, challenge, iat, exp }`}</code> (10-minute TTL). Defends against CSRF and login fixation without relying on cross-site cookies during Apple's <code>POST form_post</code> callback.</td>
                     </tr>
                     <tr>
-                      <td>Apple ID Token</td>
+                      <td>Apple ID Token Verification</td>
                       <td><code>server/src/appleId.ts</code></td>
-                      <td>RS256 JWT signature verified against cached Apple JWKS (<code>https://appleid.apple.com/auth/keys</code>), enforcing <code>iss === "https://appleid.apple.com"</code>, exact <code>aud</code> match, and non-expired <code>exp</code>.</td>
+                      <td>RS256 JWT signature validated against cached Apple JWKS (<code>https://appleid.apple.com/auth/keys</code>), enforcing exact <code>iss</code>, <code>aud</code>, and non-expired <code>exp</code>.</td>
                     </tr>
                     <tr>
-                      <td>Native App Redeem</td>
+                      <td>Native / Cross-Site Redeem</td>
                       <td><code>server/src/appSignIn.ts</code></td>
-                      <td>Capacitor iOS/Android auth completes in ASWebAuthenticationSession / Chrome Custom Tab, returning a single-use 60s code bound to a client-generated PKCE-style page challenge redeemed at <code>POST /api/auth/app/redeem</code>.</td>
+                      <td>Capacitor iOS/Android auth runs in ASWebAuthenticationSession / Chrome Custom Tab, returning a single-use 60s code bound to a client-generated page challenge redeemed at <code>POST /api/auth/app/redeem</code>.</td>
                     </tr>
                     <tr>
-                      <td>Secret Comparison</td>
+                      <td>Constant-Time Comparison</td>
                       <td><code>server/src/auth.ts</code> &amp; <code>line.ts</code></td>
-                      <td>All API tokens, webhook signatures, and redeem codes are compared by hashing both sides with SHA-256 and calling Node's <code>crypto.timingSafeEqual()</code> to prevent timing side-channels.</td>
+                      <td>All bearer tokens, webhook HMACs, and redeem codes are SHA-256 hashed on both sides and verified via Node's <code>crypto.timingSafeEqual()</code>.</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <h3>5.2 Native Capacitor &amp; Cross-Site Apple <code>form_post</code> Redeem Protocol</h3>
-              <p>
-                Because Sign in with Apple delivers its callback via a cross-site <code>POST</code> (<code>response_mode=form_post</code>), modern browsers withhold <code>SameSite=Lax</code> cookies on that callback. Similarly, native Capacitor apps authenticate in an isolated system browser. Termtrail unifies both securely via a single-use, challenge-bound redemption exchange:
-              </p>
-
+              <h3>5.2 Challenge-Bound Session Redemption Wire Exchange</h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="POST"
@@ -1033,7 +1020,7 @@ Origin: https://termtrail.com
                 <CodeBlock
                   method="200"
                   methodClass="docs-m-200"
-                  label="HTTP/1.1 200 OK — Session Issued"
+                  label="HTTP/1.1 200 OK — Session Cookie Issued"
                   code={`HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 Strict-Transport-Security: max-age=31536000
@@ -1053,110 +1040,377 @@ Set-Cookie: connect.sid=s%3A...; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age
           )}
 
           {/* =================================================================== */}
-          {/* CH 06 — SECURITY, PDPA COMPLIANCE & SECRETS VAULT                   */}
+          {/* CH 06 — DATA GOVERNANCE, PII CLASSIFICATION & RETENTION (WIPEOUT)   */}
           {/* =================================================================== */}
-          {show("security") && (
-            <section id="security" className="docs-section">
+          {show("data-governance") && (
+            <section id="data-governance" className="docs-section">
               <div className="docs-sec-head">
                 <span className="docs-sec-num">06</span>
-                <h2>{isTh ? "ความปลอดภัย PDPA และการจัดการความลับ" : "Security, PDPA Compliance & Secrets Vault"}</h2>
+                <h2>{isTh ? "ธรรมาภิบาลข้อมูล การจำแนก PII และระยะเวลาจัดเก็บ" : "Data Governance, PII Classification & Retention (Wipeout)"}</h2>
               </div>
 
+              <p>
+                {isTh
+                  ? "บทนี้ระบุรายการข้อมูลส่วนบุคคล (PII Inventory) ระดับชั้นความลับ ระยะเวลาจัดเก็บ (Retention TTL) ขอบเขตการส่งต่อข้อมูลไปยัง Subprocessor และกลไกการลบข้อมูลอย่างถาวรตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ซึ่งทุกข้อกำหนดถูกบังคับด้วย Unit Test อัตโนมัติก่อนการ Deploy ทุกครั้ง"
+                  : "This chapter defines Termtrail's formal data classification taxonomy, PII inventory, explicit non-collection invariants, subprocessor egress boundaries, and automated wipeout/retention TTLs under Thailand's Personal Data Protection Act B.E. 2562 (PDPA). Every invariant below is enforced in CI by static and runtime tests in server/test/."}
+              </p>
+
               <div className="docs-callout">
-                <strong>Engineering-Enforced PDPA B.E. 2562 (Thailand) Compliance</strong>
+                <strong>Explicit Non-Collection Invariants (Verified by Static Source Scans)</strong>
                 <p>
-                  Every privacy guarantee in Termtrail's notice is backed by automated Vitest assertions in
-                  <code> server/test/</code>—including static source scans guaranteeing zero profile-image or display-name
-                  collection, SQLite authorizer hooks isolating private transcript tables, and zero third-party font/tracker requests.
+                  Termtrail <strong>never collects, stores, or logs</strong>: passwords, Thai National IDs, university student ID
+                  numbers, legal names, profile images, phone numbers, home addresses, GPS coordinates, or third-party advertising
+                  identifiers. Static tests scan every file under <code>client/src/</code> and fail the build if restricted
+                  profile-image or display-name identifiers are introduced.
                 </p>
               </div>
 
-              <h3>6.1 Defense-in-Depth Controls Matrix</h3>
+              <h3>6.1 Data Classification &amp; PII Inventory Matrix</h3>
               <div className="docs-table-wrap">
                 <table className="docs-table">
                   <thead>
                     <tr>
-                      <th>Threat / Requirement</th>
-                      <th>Concrete Engineering Control</th>
-                      <th>Code Reference</th>
+                      <th>Tier</th>
+                      <th>Data Class &amp; Storage Tables</th>
+                      <th>Exact Persisted Fields</th>
+                      <th>Protection &amp; Access Control</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Origin Exposure / Downgrade</td>
-                      <td>Production boot aborts unless <code>HOST</code> is loopback; <code>trust proxy = 1</code>; HTTP→HTTPS 301 via <code>X-Forwarded-Proto</code>; <code>Strict-Transport-Security: max-age=31536000</code>.</td>
-                      <td><code>server/src/transport.ts</code></td>
+                      <td><strong>Tier 3 · Direct PII</strong></td>
+                      <td>Account Identity (<code>users</code>, <code>user_identities</code>)</td>
+                      <td>Internal UUID, verified email (or Apple Private Relay email), OAuth provider <code>sub</code>, consent timestamps</td>
+                      <td>Loopback SQLite WAL; <code>ON DELETE CASCADE</code>; <code>PRAGMA secure_delete = ON</code>; AES-256 encrypted off-NAS backups</td>
                     </tr>
                     <tr>
-                      <td>Third-Party IP Leakage</td>
-                      <td>Self-hosted <code>@fontsource/ibm-plex-sans-thai-looped</code> weights bundled into <code>/assets/</code>. Zero Google Fonts requests; zero ad/analytics pixels.</td>
-                      <td><code>client/src/main.tsx</code></td>
+                      <td><strong>Tier 2 · User Academic State</strong></td>
+                      <td>Personal Study Graph (<code>enrollments</code>, <code>passed_courses</code>, <code>study_plan_*</code>, <code>lecture_annotations</code>, <code>quiz_attempts</code>)</td>
+                      <td>Selected major/entry cohort, enrolled/passed course codes, private notes/sketches, quiz progress</td>
+                      <td>Scoped strictly by authenticated session <code>user_id</code>; 1-click JSON export (<code>accountExport.ts</code>); 1-click cascade erase + client cache wipe (<code>forgetThisDevice()</code>)</td>
                     </tr>
                     <tr>
-                      <td>Push Relay Eavesdropping</td>
-                      <td><strong>Zero-Payload VAPID Push:</strong> APNs/FCM/Mozilla receive an empty signed wake ping only. The Service Worker wakes and fetches reminder text directly over authenticated HTTPS (<code>POST /api/push/pending</code>).</td>
-                      <td><code>server/src/push.ts</code> · <code>push-sw.js</code></td>
+                      <td><strong>Tier 2 · Ephemeral Credentials</strong></td>
+                      <td>Sessions, Push &amp; Calendar Tokens (<code>sessions</code>, <code>push_subscriptions</code>, <code>calendar_feeds</code>)</td>
+                      <td>Signed session blob, WebPush endpoint/keys, revocable capability token for <code>.ics</code></td>
+                      <td><code>HttpOnly; Secure; SameSite=Lax</code>; zero notification text sent to push relays; instant token revocation &amp; cascade delete</td>
                     </tr>
                     <tr>
-                      <td>Residual Deleted Bytes on Disk</td>
-                      <td><code>PRAGMA secure_delete = ON</code> overwrites freed SQLite B-tree pages with zeroes immediately upon <code>DELETE</code>, supplemented by periodic <code>VACUUM</code>.</td>
-                      <td><code>server/src/db.ts</code> · <code>dbMaintenance.ts</code></td>
+                      <td><strong>Tier 1 · Support Telemetry</strong></td>
+                      <td>LINE Support &amp; Diagnostics (<code>line_support_contacts</code>, <code>site_stats</code>)</td>
+                      <td>LINE opaque <code>userId</code>, inbound support message, anonymized route latency/5xx counters</td>
+                      <td>HMAC-verified ingestion; strictly separated from student academic accounts; zero cross-linking unless voluntarily provided by student</td>
                     </tr>
                     <tr>
-                      <td>Right to Access &amp; Erasure</td>
-                      <td>1-click JSON export of all personal tables; 1-click irreversible account deletion executing foreign-key <code>ON DELETE CASCADE</code> across enrollments, study plans, notes, quizzes, and sessions.</td>
-                      <td><code>accountExport.ts</code> · <code>accountDelete.ts</code></td>
-                    </tr>
-                    <tr>
-                      <td>Backup Erasure &amp; Zero-Resurrection</td>
-                      <td>Nightly <code>PRAGMA quick_check</code> → client-side AES-256 encrypted compressed DMG to NAS (passphrase stored ONLY on Origin, pruned at <code>D+6</code> for 14-day SLA). Separate UUID-hashed <code>deletionJournal.ts</code> replays erasures automatically upon any disaster restore so deleted users never resurrect.</td>
-                      <td><code>deletionJournal.ts</code> · <code>deploy/nas-backup.sh</code></td>
-                    </tr>
-                    <tr>
-                      <td>Raw Transcript Data Isolation</td>
-                      <td>SQLite connection authorizer enforces a strict <code>PRIVATE_TABLES</code> deny-list on public/student query paths, verified by <code>privateTranscripts.test.ts</code>.</td>
-                      <td><code>server/test/privateTranscripts.test.ts</code></td>
-                    </tr>
-                    <tr>
-                      <td>AI Processing Consent</td>
-                      <td>Explicit opt-in flag recorded per account before any AI study-assist feature activates; revocable at any time in Settings.</td>
-                      <td><code>server/src/aiConsent.ts</code></td>
+                      <td><strong>Tier 0 · Public Catalog</strong></td>
+                      <td>University Curriculum &amp; Lecture Corpus (<code>programmes</code>, <code>courses</code>, <code>lecture_summaries</code>, <code>lecture_quizzes</code>)</td>
+                      <td>Public course schedules, degree rules, verified lecture digests, practice MCQs</td>
+                      <td>Contains zero student PII; raw transcript tables further protected by SQLite <code>PRIVATE_TABLES</code> authorizer</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <h3>6.2 Secrets Vault &amp; Rotation Policy</h3>
+              <h3>6.2 Storage Duration, Retention TTLs &amp; Automated Wipeout Schedule</h3>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>Data Category</th>
+                      <th>Active Retention / TTL</th>
+                      <th>Wipeout Mechanism &amp; Disk Sanitization</th>
+                      <th>Hard Purge Ceiling</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Live Account &amp; Academic Graph</td>
+                      <td>Active until user-initiated deletion</td>
+                      <td><code>POST {ACCOUNT_DELETE_ENDPOINT}</code> executes FK <code>ON DELETE CASCADE</code> + <code>PRAGMA secure_delete = ON</code> (zero-fills freed B-tree pages) + client <code>forgetThisDevice()</code></td>
+                      <td><code>&lt; 1 second</code> (live DB &amp; device)</td>
+                    </tr>
+                    <tr>
+                      <td>Authenticated Sessions</td>
+                      <td><code>30 days</code> TTL</td>
+                      <td>Expired rows swept automatically by <code>SqliteSessionStore</code>; deleted immediately on sign-out or account erasure</td>
+                      <td><code>30 days</code> (immediate on logout)</td>
+                    </tr>
+                    <tr>
+                      <td>OAuth <code>state</code> &amp; Native Redeem Codes</td>
+                      <td><code>10 minutes</code> (HMAC) · <code>60 seconds</code> (redeem)</td>
+                      <td>Stateless expiry / single-use atomic consumption upon redemption</td>
+                      <td><code>&le; 10 minutes</code></td>
+                    </tr>
+                    <tr>
+                      <td>Pending Push Reminders</td>
+                      <td>Until delivered or <code>24 hours</code></td>
+                      <td>Deleted immediately after <code>POST /api/push/pending</code> acknowledgment</td>
+                      <td><code>&le; 24 hours</code></td>
+                    </tr>
+                    <tr>
+                      <td>Encrypted Off-Host Backups (NAS)</td>
+                      <td><code>6 days</code> rolling window (<code>D+6</code> auto-prune)</td>
+                      <td>Nightly <code>nas-backup.sh</code> prunes encrypted DMGs older than 6 days; satisfies 14-day PDPA backup erasure SLA with 8-day safety buffer</td>
+                      <td><code>&le; 14 days</code> (target <code>6 days</code>)</td>
+                    </tr>
+                    <tr>
+                      <td>Deletion Journal (<code>deletionJournal.ts</code>)</td>
+                      <td><code>14 days</code> (matching backup window)</td>
+                      <td>Stores <strong>SHA-256 hashed account UUIDs only (zero PII)</strong>; replayed on any restore to prevent deleted-account resurrection, then rotated</td>
+                      <td><code>14 days</code></td>
+                    </tr>
+                    <tr>
+                      <td>SQLite Free Pages / WAL</td>
+                      <td>Continuous zero-fill + scheduled <code>VACUUM</code></td>
+                      <td><code>PRAGMA secure_delete = ON</code> zeroes deleted bytes inline; <code>dbMaintenance.ts</code> runs periodic <code>VACUUM</code> to reclaim slack space</td>
+                      <td>Immediate zero-fill on <code>DELETE</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>6.3 Subprocessor Egress Boundary Table</h3>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>External Party</th>
+                      <th>Exact Data Transmitted</th>
+                      <th>Data Strictly Withheld</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Cloudflare (Edge CDN/WAF)</td>
+                      <td>HTTPS transport metadata &amp; TLS-terminated HTTP requests</td>
+                      <td>Database files, backup encryption keys, internal worker traffic</td>
+                    </tr>
+                    <tr>
+                      <td>Google / Apple (Identity)</td>
+                      <td>OAuth authorization redirect &amp; token exchange</td>
+                      <td>Enrolled courses, grades, notes, quizzes, study plans</td>
+                    </tr>
+                    <tr>
+                      <td>APNs / FCM / Mozilla Push</td>
+                      <td>Empty VAPID P-256 wake ping (<code>0 bytes</code> user content)</td>
+                      <td>Course codes, exam rooms, notification titles/bodies</td>
+                    </tr>
+                    <tr>
+                      <td>LINE Platform</td>
+                      <td>Reply text to students who initiate chat on LINE OA</td>
+                      <td>Termtrail account DB, email addresses, academic history</td>
+                    </tr>
+                    <tr>
+                      <td>Third-Party Font / Ad / LLM Clouds</td>
+                      <td><strong>None (0 requests)</strong> — fonts self-hosted via <code>@fontsource</code>; AI runs locally on <code>Qwen 4 35B-A3B</code></td>
+                      <td>100% of student IP addresses, prompts, and transcripts</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* =================================================================== */}
+          {/* CH 07 — SECURITY CONTROLS, THREAT MITIGATIONS & SECRETS MANAGEMENT  */}
+          {/* =================================================================== */}
+          {show("security") && (
+            <section id="security" className="docs-section">
+              <div className="docs-sec-head">
+                <span className="docs-sec-num">07</span>
+                <h2>{isTh ? "มาตรการความปลอดภัย การป้องกันภัยคุกคาม และความลับ" : "Security Controls, Threat Mitigations & Secrets Management"}</h2>
+              </div>
+
+              <h3>7.1 Threat-to-Control Defense-in-Depth Matrix</h3>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>Threat Vector</th>
+                      <th>Engineering Mitigation</th>
+                      <th>Verification Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Origin Bypass / Protocol Downgrade</td>
+                      <td>Production boot aborts if <code>HOST</code> is non-loopback; <code>trust proxy = 1</code>; HTTP→HTTPS 301 via <code>X-Forwarded-Proto</code>; <code>Strict-Transport-Security: max-age=31536000</code>.</td>
+                      <td><code>server/src/transport.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>Push Relay Content Interception</td>
+                      <td><strong>Zero-Payload VAPID Push:</strong> Relays receive empty wake pings only; <code>push-sw.js</code> pulls reminder content directly over authenticated HTTPS (<code>POST /api/push/pending</code>).</td>
+                      <td><code>server/src/push.ts</code> · <code>push-sw.js</code></td>
+                    </tr>
+                    <tr>
+                      <td>Shared-Device Residual Cache Leak</td>
+                      <td>Account sign-out, reset, and deletion invoke <code>forgetThisDevice()</code> to purge Cache Storage and offline copies in one centralized module (with 2s stuck-cache timeout guard).</td>
+                      <td><code>server/test/offlineCopy.test.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>Raw Transcript Data Leakage</td>
+                      <td>SQLite connection authorizer enforces a strict <code>PRIVATE_TABLES</code> deny-list on student query paths and quiz generation scripts.</td>
+                      <td><code>server/test/privateTranscripts.test.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>Unauthorized AI Data Processing</td>
+                      <td>Explicit per-account opt-in recorded in <code>aiConsent.ts</code> before any AI-assisted feature activates; revocable at any time.</td>
+                      <td><code>server/src/aiConsent.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>Physical Theft of Backup Media</td>
+                      <td>Nightly SQLite backups are client-side AES-256 encrypted before leaving Origin; decryption passphrase is never written to the NAS.</td>
+                      <td><code>deploy/nas-backup.sh</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>7.2 Secrets Vault &amp; Key Custody Policy</h3>
               <p>
-                All production credentials reside in an untracked, host-local environment file protected by POSIX <code>chmod 600</code> (owner read/write only) on the Production Origin Node, never committed to Git and never replicated onto the Backup NAS or GPU workers:
+                All production secrets reside exclusively in a host-local environment vault on the Production Origin Node restricted by POSIX <code>chmod 600</code> (owner read/write only). Credentials are never committed to Git, never mounted into GPU workers, and never replicated onto the Backup NAS:
               </p>
               <ul>
                 <li><code>SESSION_SECRET</code> — 256-bit CSPRNG key signing session cookies and stateless OAuth/Apple <code>state</code> HMACs.</li>
-                <li><code>GOOGLE_CLIENT_SECRET</code> &amp; <code>APPLE_PRIVATE_KEY</code> — OAuth 2.0 / Sign in with Apple ES256 client credentials.</li>
+                <li><code>GOOGLE_CLIENT_SECRET</code> &amp; <code>APPLE_PRIVATE_KEY</code> — OAuth 2.0 / Sign in with Apple ES256 credentials.</li>
                 <li><code>VAPID_PUBLIC_KEY</code> / <code>VAPID_PRIVATE_KEY</code> — P-256 ECDSA keypair authenticating zero-payload push wake pings.</li>
-                <li><code>LINE_CHANNEL_SECRET</code> / <code>LINE_CHANNEL_ACCESS_TOKEN</code> — HMAC-SHA256 webhook verification &amp; Reply API authentication.</li>
-                <li><code>BACKUP_DMG_PASSPHRASE</code> — Stored strictly off-NAS so physical theft of NAS drives yields only AES-256 ciphertext.</li>
+                <li><code>LINE_CHANNEL_SECRET</code> / <code>LINE_CHANNEL_ACCESS_TOKEN</code> — Raw-body HMAC-SHA256 webhook verification &amp; Reply API auth.</li>
+                <li><code>BACKUP_DMG_PASSPHRASE</code> — Off-NAS AES-256 passphrase stored only on Origin and sealed offline operator recovery sheet.</li>
               </ul>
             </section>
           )}
 
           {/* =================================================================== */}
-          {/* CH 07 — HTTP API REFERENCE (EXACT WIRE FORMATS)                     */}
+          {/* CH 08 — DISASTER RECOVERY, BACKUP ARCHITECTURE & RPO/RTO RUNBOOK    */}
           {/* =================================================================== */}
-          {show("api") && (
-            <section id="api" className="docs-section">
+          {show("disaster-recovery") && (
+            <section id="disaster-recovery" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">07</span>
-                <h2>{isTh ? "เอกสาร HTTP API (Wire Formats)" : "HTTP API Reference (Exact Wire Formats)"}</h2>
+                <span className="docs-sec-num">08</span>
+                <h2>{isTh ? "การกู้คืนระบบ แผนสำรองข้อมูล และ RPO/RTO" : "Disaster Recovery, Backup Architecture & RPO/RTO Runbook"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "ตัวอย่าง Request และ Response ระดับ HTTP Wire Format ด้านล่างสอดคล้องกับสัญญาการทำงานจริงของ Express 5 Backend ทุก Endpoint ใช้ JSON UTF-8 ยกเว้นปฏิทินที่ใช้ text/calendar (RFC 5545)"
-                  : "Canonical HTTP/1.1 wire contracts for Termtrail's primary runtime endpoints. Authenticated endpoints rely on the HttpOnly signed session cookie unless explicitly using a capability token (iCalendar) or HMAC signature (LINE webhook)."}
+                  ? "แผนการสำรองข้อมูลและการกู้คืนระบบ (DR) ถูกออกแบบให้แก้ปัญหาสำคัญ 2 ประการพร้อมกัน: (1) กู้คืนบริการได้ภายในไม่ถึง 30 นาทีแม้ฮาร์ดแวร์หลักเสียหายทั้งหมด และ (2) รับประกันว่าบัญชีที่นักศึกษาสั่งลบไปแล้วจะไม่มีวันฟื้นคืนชีพ (Zero-Resurrection Guarantee) เมื่อมีการ Restore จากไฟล์สำรองย้อนหลัง"
+                  : "Termtrail's Disaster Recovery architecture solves two competing constraints simultaneously: sub-30-minute cold recovery from total host loss, and a cryptographic Zero-Resurrection Guarantee ensuring no PDPA-deleted account can ever reappear when restoring an older nightly backup."}
               </p>
 
-              <h3>7.1 Health &amp; Liveness Probe — <code>GET /api/health</code></h3>
+              <h3>8.1 Recovery Objectives (RPO / RTO) &amp; Backup Cadence</h3>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>Artifact</th>
+                      <th>Backup Mechanism &amp; Cadence</th>
+                      <th>RPO</th>
+                      <th>RTO (Cold Standby)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Primary SQLite WAL DB</td>
+                      <td>Nightly <code>nas-backup.sh</code>: SQLite online backup API → <code>PRAGMA quick_check</code> → AES-256 encrypted compressed DMG → LAN NAS (pruned at <code>D+6</code>)</td>
+                      <td><code>&le; 24 hours</code></td>
+                      <td><code>&lt; 30 minutes</code></td>
+                    </tr>
+                    <tr>
+                      <td>PDPA Deletion Journal</td>
+                      <td><code>nas-journal.sh</code> every <code>5 minutes</code>: appends SHA-256 hashed deleted account UUIDs (zero PII) to encrypted NAS journal</td>
+                      <td><code>&le; 5 minutes</code></td>
+                      <td>Replayed automatically during DB restore (<code>&lt; 5 seconds</code>)</td>
+                    </tr>
+                    <tr>
+                      <td>Application Code &amp; Migrations</td>
+                      <td>Immutable Git repository (<code>121+</code> idempotent SQL migrations) + deterministic <code>package-lock.json</code></td>
+                      <td><code>0</code> (every commit)</td>
+                      <td><code>&lt; 5 minutes</code> (<code>npm ci &amp;&amp; npm run build</code>)</td>
+                    </tr>
+                    <tr>
+                      <td>Verified Lecture &amp; Quiz Corpus</td>
+                      <td>Replicated across Local AI Node + NAS corpus share with SHA-256 <code>approval.json</code> manifests</td>
+                      <td><code>0</code> (multi-node copy)</td>
+                      <td><code>&lt; 10 minutes</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>8.2 Failure-Mode Recovery Matrix</h3>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>Failure Scenario</th>
+                      <th>Detection Signal</th>
+                      <th>Automated / Operator Recovery Procedure</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Bad Application Release</td>
+                      <td>Non-200 from <code>127.0.0.1:3300/api/health</code> or failed Vitest gate</td>
+                      <td><code>deploy/update.sh</code> aborts before cutover (or restores <code>dist.prev</code> automatically in &lt; 5s).</td>
+                    </tr>
+                    <tr>
+                      <td>Process Crash / OOM</td>
+                      <td><code>launchd</code> KeepAlive + 60s <code>watchdog.sh</code> probe</td>
+                      <td><code>launchd</code> respawns Node.js immediately; SQLite WAL recovers atomically on open with zero committed-write loss.</td>
+                    </tr>
+                    <tr>
+                      <td>Total Origin Host Loss</td>
+                      <td>Cloudflare tunnel disconnect alert + external health monitor</td>
+                      <td>Provision standby Apple Silicon node → restore secrets vault → execute Section 8.3 Cold Restore + Deletion Journal Replay → bind <code>cloudflared</code> tunnel.</td>
+                    </tr>
+                    <tr>
+                      <td>Secret / Credential Compromise</td>
+                      <td>Anomalous audit logs or suspected key exposure</td>
+                      <td>Rotate compromised key in <code>chmod 600</code> vault → restart origin → invalidate sessions (rotating <code>SESSION_SECRET</code> forces clean OAuth re-auth).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>8.3 Zero-Resurrection Cold-Restore Runbook</h3>
+              <CodeBlock
+                label="SRE Cold-Restore Procedure — Decrypt, Integrity Verify & Replay Deletion Journal"
+                code={`# 1. Mount & decrypt latest verified AES-256 DMG using off-NAS passphrase
+hdiutil attach /Volumes/backup-vault/termtrail-YYYY-MM-DD.dmg -passphrase-file /secure/backup.key
+cp /Volumes/TermtrailBackup/studyos.db ~/termtrail/data/studyos.db
+
+# 2. Verify physical B-tree and foreign-key integrity BEFORE serving traffic
+sqlite3 ~/termtrail/data/studyos.db "PRAGMA integrity_check; PRAGMA foreign_key_check;"
+
+# 3. Replay encrypted Deletion Journal (guarantees 0 PDPA-deleted accounts resurrect)
+node server/dist/cli/replayDeletionJournal.js \\
+  --db ~/termtrail/data/studyos.db \\
+  --journal /Volumes/backup-vault/deletion-journal.enc
+
+# 4. Zero-fill purged pages, start loopback origin, verify /api/health
+sqlite3 ~/termtrail/data/studyos.db "PRAGMA secure_delete = ON; VACUUM;"
+launchctl kickstart -k gui/$(id -u)/com.termtrail.app
+curl -fsS http://127.0.0.1:3300/api/health`}
+              />
+            </section>
+          )}
+
+          {/* =================================================================== */}
+          {/* CH 09 — HTTP API SPECIFICATION (WIRE CONTRACTS)                     */}
+          {/* =================================================================== */}
+          {show("api") && (
+            <section id="api" className="docs-section">
+              <div className="docs-sec-head">
+                <span className="docs-sec-num">09</span>
+                <h2>{isTh ? "ข้อกำหนด HTTP API (Wire Contracts)" : "HTTP API Specification (Wire Contracts)"}</h2>
+              </div>
+
+              <p>
+                {isTh
+                  ? "คู่สัญญา Request/Response ระดับ HTTP/1.1 Wire Format ของ Endpoint หลักในระบบ ทุกเส้นทางใช้ JSON UTF-8 ยกเว้นฟีดปฏิทินที่ใช้ text/calendar (RFC 5545)"
+                  : "Canonical HTTP/1.1 wire contracts for Termtrail's primary runtime endpoints. Authenticated routes consume the HttpOnly signed session cookie unless explicitly governed by a capability token (iCalendar) or raw-body HMAC signature (LINE webhook)."}
+              </p>
+
+              <h3>9.1 Liveness Probe — <code>GET /api/health</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="GET"
@@ -1183,7 +1437,7 @@ Cache-Control: no-store
                 />
               </div>
 
-              <h3>7.2 Session Introspection — <code>GET /api/auth/me</code></h3>
+              <h3>9.2 Session Introspection — <code>GET /api/auth/me</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="GET"
@@ -1214,12 +1468,12 @@ Cache-Control: private, no-store
                 />
               </div>
 
-              <h3>7.3 Zero-Payload Push Pull — <code>POST /api/push/pending</code></h3>
+              <h3>9.3 Zero-Payload Push Pull — <code>POST /api/push/pending</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="POST"
                   methodClass="docs-m-post"
-                  label="/api/push/pending (Called by Service Worker after empty VAPID wake)"
+                  label="/api/push/pending (Invoked by Service Worker after empty VAPID wake)"
                   code={`POST /api/push/pending HTTP/1.1
 Host: termtrail.com
 Content-Type: application/json
@@ -1232,7 +1486,7 @@ Cookie: connect.sid=s%3A9a4c...
                 <CodeBlock
                   method="200"
                   methodClass="docs-m-200"
-                  label="Response · Direct Origin Delivery (Never touches APNs/FCM)"
+                  label="Response · Direct Origin Delivery (0 Bytes via APNs/FCM)"
                   code={`HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
@@ -1249,7 +1503,7 @@ Content-Type: application/json; charset=utf-8
                 />
               </div>
 
-              <h3>7.4 Tokenized iCalendar Feed — <code>GET /api/calendar-feed</code></h3>
+              <h3>9.4 Tokenized iCalendar Feed — <code>GET /api/calendar-feed</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="GET"
@@ -1282,7 +1536,7 @@ END:VCALENDAR`}
                 />
               </div>
 
-              <h3>7.5 Grounded Lecture Summary — <code>GET /api/lectures/summaries/:code/:no</code></h3>
+              <h3>9.5 Grounded Lecture Digest — <code>GET /api/lectures/summaries/:code/:no</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="GET"
@@ -1316,7 +1570,7 @@ Content-Type: application/json; charset=utf-8
                 />
               </div>
 
-              <h3>7.6 Adaptive Lecture Quiz Start — <code>POST /api/lecture-quizzes/start</code></h3>
+              <h3>9.6 Adaptive Quiz Initialization — <code>POST /api/lecture-quizzes/start</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="POST"
@@ -1336,7 +1590,7 @@ Cookie: connect.sid=s%3A9a4c...
                 <CodeBlock
                   method="200"
                   methodClass="docs-m-200"
-                  label="Response · Key-Stripped Attempt Payload"
+                  label="Response · Answer-Key-Stripped Payload"
                   code={`HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
@@ -1355,7 +1609,7 @@ Content-Type: application/json; charset=utf-8
                 />
               </div>
 
-              <h3>7.7 LINE OA Webhook Ingestion — <code>POST /api/line/webhook</code></h3>
+              <h3>9.7 LINE OA Webhook Ingestion — <code>POST /api/line/webhook</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="POST"
@@ -1392,7 +1646,7 @@ Content-Type: application/json; charset=utf-8
                 />
               </div>
 
-              <h3>7.8 Irreversible PDPA Account Deletion — <code>POST {ACCOUNT_DELETE_ENDPOINT}</code></h3>
+              <h3>9.8 Irreversible Account Wipeout — <code>POST {ACCOUNT_DELETE_ENDPOINT}</code></h3>
               <div className="docs-code-pair">
                 <CodeBlock
                   method="POST"
@@ -1410,7 +1664,7 @@ Cookie: connect.sid=s%3A9a4c...
                 <CodeBlock
                   method="200"
                   methodClass="docs-m-200"
-                  label="Response · Cascade Erase + Local Cache Wipe"
+                  label="Response · Cascade Erase + Deletion Journal + Device Wipe"
                   code={`HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
@@ -1429,22 +1683,22 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
           )}
 
           {/* =================================================================== */}
-          {/* CH 08 — ASYNC WORKERS & SELF-HOSTED AI PIPELINES                    */}
+          {/* CH 10 — OFFLINE COMPUTE PIPELINES & DETERMINISTIC QUALITY GATES     */}
           {/* =================================================================== */}
-          {show("workers") && (
-            <section id="workers" className="docs-section">
+          {show("pipelines") && (
+            <section id="pipelines" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">08</span>
-                <h2>{isTh ? "เวิร์กเกอร์แบบอะซิงโครนัสและท่อ AI บนเครื่องส่วนตัว" : "Asynchronous Workers & Self-Hosted Local AI Pipelines"}</h2>
+                <span className="docs-sec-num">10</span>
+                <h2>{isTh ? "ท่อประมวลผลออฟไลน์และเกณฑ์ตรวจสอบเชิงกำหนด" : "Offline Compute Pipelines & Deterministic Quality Gates"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "ท่อสร้างเนื้อหาการศึกษาทั้งหมด (ถอดเสียงเลกเชอร์ ตรวจสอบความถูกต้อง สรุปบทเรียน และสร้างคลังข้อสอบ) ทำงานแบบออฟไลน์บนฮาร์ดแวร์ส่วนตัว 100% ด้วยโมเดล Qwen 4 35B-A3B และ Dual-Pass Whisper โดยผ่านด่านตรวจเชิงกำหนด (Deterministic Audit Gates) ก่อนนำเข้าสู่ฐานข้อมูล Production"
-                  : "Termtrail's lecture-to-quiz publishing factory runs entirely on self-hosted local silicon with zero per-token cloud API costs. Every generated artifact passes deterministic grounding audits, Skeptic QA review, and cryptographic SHA-256 approval gates before SQLite ingestion."}
+                  ? "ท่อผลิตเนื้อหาการเรียนรู้ทั้งหมดทำงานแบบออฟไลน์บนฮาร์ดแวร์ภายใน 100% ด้วย Dual-Pass Whisper และ Local Qwen 4 35B-A3B พร้อมด่านตรวจสอบเชิงกำหนด (Deterministic Audit Gates) และลายเซ็น SHA-256 ก่อนนำเข้าฐานข้อมูล Production"
+                  : "All speech-to-text transcription, editorial summarization, and MCQ generation execute asynchronously on self-hosted local silicon. No generated artifact can enter production SQLite without passing deterministic lexical grounding audits, key-blind Skeptic QA, and SHA-256 approval hash checks."}
               </p>
 
-              <h3>8.1 Local <code>Qwen 4 35B-A3B</code> Editorial &amp; Quiz Runtime Specification</h3>
+              <h3>10.1 Local <code>Qwen 4 35B-A3B</code> Inference Runtime Specification</h3>
               <CodeBlock
                 label="Local Inference Server Configuration (127.0.0.1:9095 — Apple Silicon 128 GB Unified Memory)"
                 code={`llama-server \\
@@ -1460,15 +1714,15 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
 # - Automated post-generation guardrails: stray-English leak detector + single-timestamp regex`}
               />
 
-              <h3>8.2 Pipeline Stages &amp; Immutability Gates</h3>
+              <h3>10.2 Pipeline Stages &amp; Immutability Gates</h3>
               <div className="docs-table-wrap">
                 <table className="docs-table">
                   <thead>
                     <tr>
                       <th>Stage</th>
-                      <th>Worker / Script</th>
-                      <th>Input → Output</th>
-                      <th>Hard Quality / Security Gate</th>
+                      <th>Worker / Executable</th>
+                      <th>Artifact Transform</th>
+                      <th>Blocking Verification Gate</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1476,31 +1730,31 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                       <td>1. Speech-to-Text</td>
                       <td>GPU Dual-Pass Whisper Worker</td>
                       <td>Lecture audio → 20s timestamped Thai chunks</td>
-                      <td>Atomic <code>.worker-claim</code> lock prevents duplicate GPU work; second pass reconciles low-confidence segments</td>
+                      <td>Atomic <code>.worker-claim</code> lock prevents duplicate work; second pass reconciles low-confidence segments</td>
                     </tr>
                     <tr>
                       <td>2. Grounded Summary</td>
                       <td><code>qwen4_editorial.py</code> + <code>create_approved_summary.py</code></td>
                       <td>Transcript chunks → structured Thai study guide</td>
-                      <td><code>ground_audit.py</code> verifies lexical grounding &ge; 0.80 &amp; exact verbatim timestamps; zero stray English tokens</td>
+                      <td><code>ground_audit.py</code> enforces lexical grounding &ge; 0.80 &amp; exact verbatim timestamps; zero stray English tokens</td>
                     </tr>
                     <tr>
                       <td>3. Skeptic QA Gate</td>
                       <td>Independent Reviewer + <code>approval.json</code></td>
                       <td>Draft summary → SHA-256 signed approval</td>
-                      <td>Ingest script refuses any summary whose content hash disagrees with <code>approval.json</code> / <code>summary-review.json</code></td>
+                      <td>Ingest refuses any payload whose SHA-256 digest disagrees with <code>approval.json</code> / <code>summary-review.json</code></td>
                     </tr>
                     <tr>
                       <td>4. Quiz Synthesis</td>
                       <td><code>lecture-quiz-bank.py --local-qwen</code> + <code>lecture-quiz-review.mjs</code></td>
                       <td>Approved transcript → 25–30 MCQ bank</td>
-                      <td>Key-blind Skeptic review (reviewer solves without seeing answer key), cross-course dedup, verbatim source quotes</td>
+                      <td>Key-blind Skeptic solve (reviewer answers without seeing key), cross-course dedup, verbatim source quotes</td>
                     </tr>
                     <tr>
                       <td>5. Support Sidecars</td>
-                      <td>Lane 1 Triage (SSE) + Lane 2 Code/Data Engineer</td>
-                      <td>LINE webhook → verified fix + live deploy</td>
-                      <td>Lane 1 replies &lt; 60s via free Reply Token; Lane 2 runs <code>npm run build</code> + <code>2,201</code> tests before hotfix cutover</td>
+                      <td>Lane 1 Triage (SSE) + Lane 2 Engineer</td>
+                      <td>LINE webhook → verified hotfix + live deploy</td>
+                      <td>Lane 1 replies &lt; 60s via free Reply Token; Lane 2 runs <code>npm run build</code> + <code>2,201</code> tests prior to cutover</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1509,24 +1763,24 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
           )}
 
           {/* =================================================================== */}
-          {/* CH 09 — PRINTABLE USER & OPERATIONAL SWIMLANE FLOWS                 */}
+          {/* CH 11 — SEQUENCE FLOWS (RUNTIME & ASYNCHRONOUS)                     */}
           {/* =================================================================== */}
           {show("flows") && (
             <section id="flows" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">09</span>
-                <h2>{isTh ? "แผนภาพลำดับการทำงานฝั่งผู้ใช้และเบื้องหลัง" : "End-to-End User & Operational Sequence Flows"}</h2>
+                <span className="docs-sec-num">11</span>
+                <h2>{isTh ? "แผนภาพลำดับการทำงาน (Runtime และ Async)" : "Sequence Flows (Runtime & Asynchronous)"}</h2>
               </div>
 
               <p>
                 {isTh
-                  ? "แยกแผนภาพลำดับการทำงานเป็น 2 กลุ่มชัดเจน เพื่อให้ทั้งวิศวกรและผู้บริหารเห็นภาพตรงกันระหว่าง (1) ขั้นตอนที่เกิดจากการใช้งานของนักศึกษา และ (2) กระบวนการเบื้องหลังด้านเนื้อหา AI และการกู้คืนระบบตาม PDPA"
-                  : "Operational sequences are separated into Customer-Facing runtime flows and Non-Functional asynchronous/compliance flows so reviewers can trace latency, security, and failure boundaries independently."}
+                  ? "แผนภาพลำดับการทำงานถูกแยกชัดเจนระหว่าง (1) Interactive Runtime Paths ที่เกิดจากผู้ใช้โดยตรง และ (2) Asynchronous & DR Paths เบื้องหลัง เพื่อให้ง่ายต่อการตรวจสอบ Latency และขอบเขตความล้มเหลว"
+                  : "Execution sequences are separated into synchronous/interactive customer-facing paths and asynchronous offline/compliance paths so reviewers can audit tail latency, security boundaries, and failure modes independently."}
               </p>
 
-              <h3>9.1 Customer-Facing Flows (OAuth Sign-In · Zero-Payload Push · 5-Min LINE Hotfix)</h3>
+              <h3>11.1 Interactive Runtime Paths (Auth · Zero-Payload Push · 5-Min LINE Hotfix)</h3>
               <div className="docs-diagram-card">
-                <svg className="docs-svg" viewBox="0 0 980 330" role="img" aria-label="Customer-Facing Sequence Flows">
+                <svg className="docs-svg" viewBox="0 0 980 330" role="img" aria-label="Interactive Runtime Sequence Flows">
                   <defs>
                     <marker id="flArrAccent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                       <path d="M 0 1 L 10 5 L 0 9 z" fill={MONO.accent} />
@@ -1564,7 +1818,7 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                     {
                       y: 224,
                       highlight: false,
-                      title: "FLOW C · LINE OA STUDENT BUG REPORT → TESTED LIVE DEPLOYMENT (5–10 MIN SLA)",
+                      title: "FLOW C · LINE OA STUDENT BUG REPORT → VERIFIED LIVE CUTOVER (5–10 MIN MTTR)",
                       steps: [
                         ["1. Student in LINE", "Reports room/bug", "via LINE OA chat"],
                         ["2. HMAC Webhook", "Verify signature", "Emit localhost SSE"],
@@ -1580,7 +1834,6 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                         y={flow.y}
                         width="952"
                         height="92"
-                       
                         fill={flow.highlight ? MONO.accentSoft : MONO.surface}
                         stroke={flow.highlight ? MONO.accentBorder : MONO.border}
                         strokeWidth="1.1"
@@ -1614,13 +1867,13 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                   ))}
                 </svg>
                 <p className="docs-diagram-caption">
-                  Figure 9.1 — Customer-Facing Runtime Flows: Passwordless Auth, Zero-Payload Push, and Event-Driven LINE Hotfix Loop.
+                  Figure 11.1 — Interactive Runtime Paths: Passwordless Auth, Zero-Payload Push, and Event-Driven LINE Hotfix Loop.
                 </p>
               </div>
 
-              <h3>9.2 Non-Functional Operational Flows (Local Qwen 4 Factory &amp; PDPA Zero-Resurrection Restore)</h3>
+              <h3>11.2 Asynchronous Compute &amp; Disaster Recovery Paths</h3>
               <div className="docs-diagram-card">
-                <svg className="docs-svg" viewBox="0 0 980 226" role="img" aria-label="Non-Functional Operational Flows">
+                <svg className="docs-svg" viewBox="0 0 980 226" role="img" aria-label="Asynchronous Compute and DR Sequence Flows">
                   {[
                     {
                       y: 12,
@@ -1637,12 +1890,12 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                     {
                       y: 118,
                       highlight: false,
-                      title: "FLOW E · PDPA ERASURE, OFF-NAS ENCRYPTED BACKUP & ZERO-RESURRECTION DISASTER RESTORE",
+                      title: "FLOW E · PDPA WIPEOUT, OFF-NAS ENCRYPTED BACKUP & ZERO-RESURRECTION RESTORE",
                       steps: [
                         ["1. User Deletes", "ON DELETE CASCADE", "secure_delete = ON"],
                         ["2. Deletion Journal", "Append SHA-256 UUID", "Sync to NAS (5m)"],
                         ["3. Nightly Backup", "PRAGMA quick_check", "AES-256 DMG (D+6)"],
-                        ["4. Disaster Restore", "Decrypt latest DMG", "using off-NAS key"],
+                        ["4. Cold Restore", "Decrypt latest DMG", "using off-NAS key"],
                         ["5. Journal Replay", "Re-purge journal IDs", "0 accounts resurrect"],
                       ],
                     },
@@ -1653,7 +1906,6 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                         y={flow.y}
                         width="952"
                         height="92"
-                       
                         fill={flow.highlight ? MONO.accentSoft : MONO.surface}
                         stroke={flow.highlight ? MONO.accentBorder : MONO.border}
                         strokeWidth="1.1"
@@ -1687,25 +1939,25 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                   ))}
                 </svg>
                 <p className="docs-diagram-caption">
-                  Figure 9.2 — Non-Functional Operational Flows: Local Qwen 4 Content Factory and PDPA Zero-Resurrection Disaster Recovery.
+                  Figure 11.2 — Asynchronous Compute &amp; DR Paths: Local Qwen 4 Content Factory and PDPA Zero-Resurrection Disaster Recovery.
                 </p>
               </div>
             </section>
           )}
 
           {/* =================================================================== */}
-          {/* CH 10 — TESTING, CI/CD, OBSERVABILITY & EXTERNAL STANDARDS          */}
+          {/* CH 12 — VERIFICATION, RELEASE ENGINEERING, TELEMETRY & STANDARDS    */}
           {/* =================================================================== */}
-          {show("ops") && (
-            <section id="ops" className="docs-section">
+          {show("release") && (
+            <section id="release" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">10</span>
-                <h2>{isTh ? "การทดสอบ CI/CD การเฝ้าระวัง และมาตรฐานอ้างอิง" : "Testing, CI/CD, Observability & Authoritative References"}</h2>
+                <span className="docs-sec-num">12</span>
+                <h2>{isTh ? "การทดสอบ Release Engineering การเฝ้าระวัง และมาตรฐาน" : "Verification, Release Engineering, Telemetry & Standards"}</h2>
               </div>
 
-              <h3>10.1 Automated Verification &amp; Atomic Deployment Pipeline</h3>
+              <h3>12.1 Release Gate &amp; Atomic Cutover Pipeline</h3>
               <p>
-                Every production deployment runs <code>deploy/update.sh</code> directly on the Production Origin Node. No build artifact is allowed to replace the serving directory until TypeScript compilation, Vite bundling, and all 200 Vitest suites (2,201 assertions) pass cleanly:
+                Every production release executes <code>deploy/update.sh</code> on the Production Origin Node. No build artifact is swapped into live serving until TypeScript compilation, Vite bundling, and all 200 Vitest suites (2,201 assertions covering PDPA invariants, SQLite isolation, OAuth/Apple crypto, offline cache wipe, and curriculum rules) pass cleanly:
               </p>
 
               <CodeBlock
@@ -1716,21 +1968,21 @@ npm run build                        # Compiles React 19 SPA into client/dist.ne
 npx vitest run                       # 200 test files · 2,201 assertions (PDPA, Auth, SQL, Audit)
 mv client/dist client/dist.prev && mv client/dist.next client/dist
 launchctl kickstart -k gui/$(id -u)/com.termtrail.app
-curl -fsS http://127.0.0.1:3300/api/health   # Rollback to dist.prev immediately if non-200`}
+curl -fsS http://127.0.0.1:3300/api/health   # Automatic rollback to dist.prev if non-200`}
               />
 
-              <h3>10.2 Observability &amp; Live Telemetry</h3>
+              <h3>12.2 Telemetry &amp; Cross-Platform Rollout</h3>
               <ul>
-                <li><strong>Process Watchdog (<code>watchdog.sh</code>):</strong> Probes <code>127.0.0.1:3300/api/health</code> every 60 seconds; monitors Node RSS, event-loop p95 latency, host memory, and 5xx counters.</li>
-                <li><strong>Edge Analytics:</strong> Cloudflare GraphQL telemetry ingested on-demand by <code>/stats</code> (uniques, cache hit ratio, status distribution) without injecting client-side cookies or tracking pixels.</li>
-                <li><strong>Capacitor Unified Delivery:</strong> Because iOS and Android shells wrap the live HTTPS origin via Capacitor 8, validated web deployments propagate simultaneously to Web, iOS, and Android users with zero platform drift.</li>
+                <li><strong>Origin Watchdog (<code>watchdog.sh</code>):</strong> Probes <code>127.0.0.1:3300/api/health</code> every 60s; tracks Node RSS, event-loop p95 latency, host memory pressure, and 5xx rates.</li>
+                <li><strong>Cookie-Free Edge Telemetry:</strong> Cloudflare GraphQL metrics feed <code>/stats</code> (uniques, cache hit ratio, status distribution) without client-side tracking cookies or analytics SDKs.</li>
+                <li><strong>Unified Web/Native Propagation:</strong> Because iOS and Android binaries wrap the live HTTPS origin via Capacitor 8, verified web releases propagate atomically across Web, iOS, and Android with zero version skew.</li>
               </ul>
 
-              <h3>10.3 Authoritative External Specifications &amp; Standards</h3>
+              <h3>12.3 Authoritative External Specifications &amp; Standards</h3>
               <p>
                 {isTh
-                  ? "เอกสารมาตรฐานสากลและแหล่งอ้างอิงหลักที่สถาปัตยกรรมของ Termtrail ปฏิบัติตาม:"
-                  : "Primary RFCs, vendor security specifications, and regulatory standards referenced throughout this architecture:"}
+                  ? "เอกสารมาตรฐานสากลและข้อกำหนดทางเทคนิคหลักที่ Termtrail ยึดถือในการออกแบบ:"
+                  : "Primary RFCs, platform security specifications, and regulatory standards governing this design:"}
               </p>
 
               <div className="docs-refs-grid">
@@ -1756,18 +2008,13 @@ curl -fsS http://127.0.0.1:3300/api/health   # Rollback to dist.prev immediately
 
         {/* Right Sticky On-This-Page TOC */}
         <aside className="docs-right-toc" aria-label="On this page">
-          <h4>{isTh ? "ในเอกสารนี้" : "Quick Reference"}</h4>
+          <h4>{isTh ? "ในเอกสารนี้" : "On This Page"}</h4>
           <ul>
-            <li><a href="#overview">01 · Scale &amp; Wireframes</a></li>
-            <li><a href="#architecture">02 · 6-Tier Architecture</a></li>
-            <li><a href="#network">03 · Zero-Trust Perimeter</a></li>
-            <li><a href="#hardware">04 · Hardware &amp; Services</a></li>
-            <li><a href="#auth">05 · Auth &amp; Cryptography</a></li>
-            <li><a href="#security">06 · PDPA &amp; Secrets Vault</a></li>
-            <li><a href="#api">07 · HTTP Wire Reference</a></li>
-            <li><a href="#workers">08 · Local Qwen 4 Factory</a></li>
-            <li><a href="#flows">09 · Sequence Flows</a></li>
-            <li><a href="#ops">10 · CI/CD &amp; RFC Links</a></li>
+            {CHAPTERS.map((ch) => (
+              <li key={ch.id}>
+                <a href={`#${ch.id}`}>{ch.shortEn}</a>
+              </li>
+            ))}
           </ul>
         </aside>
       </div>
