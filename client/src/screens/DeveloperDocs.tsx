@@ -41,9 +41,9 @@ const CHAPTERS: ChapterMeta[] = [
   { id: "disaster-recovery", num: "08", titleEn: "Disaster Recovery, Backups, and RPO/RTO Runbook", titleTh: "การกู้คืนระบบ แผนสำรองข้อมูล และ RPO/RTO", shortEn: "08 · Disaster Recovery", keywords: "disaster recovery dr bc rpo rto backup nas aes-256 dmg deletion journal zero resurrection runbook restore" },
   { id: "api", num: "09", titleEn: "HTTP API Specification (Wire Contracts)", titleTh: "ข้อกำหนด HTTP API (Wire Contracts)", shortEn: "09 · HTTP Contracts", keywords: "api http rest json health auth me redeem push calendar ics lecture summary quiz line webhook delete" },
   { id: "pipelines", num: "10", titleEn: "Offline Compute Pipelines and Quality Gates", titleTh: "ท่อประมวลผลออฟไลน์และด่านตรวจคุณภาพ", shortEn: "10 · Offline Pipelines", keywords: "pipelines workers whisper qwen 35b llama-server ground_audit skeptic qa quiz line support sidecar sse" },
-  { id: "hardening", num: "11", titleEn: "Hardening Plan and Future-State Architecture", titleTh: "แผนยกระดับความมั่นคงและสถาปัตยกรรมอนาคต", shortEn: "11 · Hardening Plan", keywords: "hardening roadmap future state litestream off-site failover gameday dr csp rate limit key rotation registrar" },
-  { id: "flows", num: "12", titleEn: "Sequence Flows (Runtime and Asynchronous)", titleTh: "แผนภาพลำดับการทำงาน (Runtime และ Async)", shortEn: "12 · Sequence Flows", keywords: "sequence flow swimlane user login push line support factory pdpa restore" },
-  { id: "release", num: "13", titleEn: "Verification, Release Process, and Standards", titleTh: "การทดสอบ ขั้นตอนปล่อยรุ่น และมาตรฐานอ้างอิง", shortEn: "13 · Verification & RFCs", keywords: "testing verification vitest release engineering ci cd deploy atomic observability health watchdog rfc standards ste100" },
+  { id: "flows", num: "11", titleEn: "Sequence Flows (Runtime and Asynchronous)", titleTh: "แผนภาพลำดับการทำงาน (Runtime และ Async)", shortEn: "11 · Sequence Flows", keywords: "sequence flow swimlane user login push line support factory pdpa restore" },
+  { id: "release", num: "12", titleEn: "Verification, Release Process, and Standards", titleTh: "การทดสอบ ขั้นตอนปล่อยรุ่น และมาตรฐานอ้างอิง", shortEn: "12 · Verification & RFCs", keywords: "testing verification vitest release engineering ci cd deploy atomic observability health watchdog rfc standards ste100" },
+  { id: "hardening", num: "13", titleEn: "Hardening Plan and Future-State Architecture", titleTh: "แผนยกระดับความมั่นคงและสถาปัตยกรรมอนาคต", shortEn: "13 · Hardening Plan", keywords: "hardening roadmap future state litestream off-site failover gameday dr csp rate limit key rotation registrar" },
 ];
 
 const APP_SCREENS = [
@@ -1761,108 +1761,22 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
           )}
 
           {/* =================================================================== */}
-          {/* CH 11 — HARDENING PLAN AND FUTURE-STATE ARCHITECTURE                */}
-          {/* =================================================================== */}
-          {show("hardening") && (
-            <section id="hardening" className="docs-section">
-              <div className="docs-sec-head">
-                <span className="docs-sec-num">11</span>
-                <h2>{isTh ? "แผนยกระดับความมั่นคงและสถาปัตยกรรมอนาคต" : "Hardening Plan and Future-State Architecture"}</h2>
-              </div>
-
-              <p>
-                {isTh
-                  ? "บทนี้ระบุข้อจำกัดของสถาปัตยกรรมปัจจุบันอย่างตรงไปตรงมา พร้อมลำดับแผนยกระดับ (P0–P2) และเงื่อนไขเชิงปริมาณที่กำหนดว่าเมื่อใดควรลงทุนเพิ่ม เพื่อไม่ให้เพิ่มความซับซ้อนก่อนเวลาอันควร"
-                  : "This chapter lists known limits in the current single-node design. Table 11.1 prioritizes six hardening upgrades (P0–P2) and defines the trigger for each change. This prevents premature complexity while keeping a clear path to enterprise scale."}
-              </p>
-
-              <div className="docs-callout">
-                <strong>Engineering Principle: Add Complexity Only When Risk or Scale Requires It</strong>
-                <p>
-                  Termtrail starts as a hardened single-origin monolith to keep deploys fast and failure modes simple.
-                  The top post-launch upgrades are off-site encrypted backup replication, automated restore drills, and
-                  zero-logout secret rotation.
-                </p>
-              </div>
-
-              <h3>11.1 Prioritized Hardening Matrix</h3>
-              <div className="docs-table-wrap">
-                <table className="docs-table">
-                  <thead>
-                    <tr>
-                      <th>Priority and Upgrade</th>
-                      <th>Current Limit</th>
-                      <th>Target Design</th>
-                      <th>Trigger</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>P0 · Off-Site Encrypted WAL Stream</strong></td>
-                      <td>Origin and Backup NAS sit in the same physical site (<code>RPO &le; 24h</code>).</td>
-                      <td>Stream client-encrypted WAL frames (Litestream + <code>age</code>/AES-256) to a separate Thailand object store with D+6 pruning. Cuts RPO to <code>&lt; 60 seconds</code>.</td>
-                      <td>Immediate post-launch priority.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>P0 · Automated Weekly Restore Drills</strong></td>
-                      <td>Operators run the cold-restore procedure manually.</td>
-                      <td>Run a weekly sandbox job that decrypts the latest backup, checks <code>PRAGMA integrity_check</code>, replays the Deletion Journal, and verifies <code>0</code> canary resurrections.</td>
-                      <td>Immediate post-launch priority.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>P1 · Warm Standby and Dual-ISP Uplink</strong></td>
-                      <td>One origin host and one fiber uplink require cold restore (<code>RTO &lt; 30m</code>).</td>
-                      <td>Add a standby Apple Silicon node, dual fiber + 5G/LTE uplink, and secondary <code>cloudflared</code> tunnel. Cuts failover RTO to <code>&lt; 2 minutes</code> (<code>99.95%</code> target).</td>
-                      <td>Sustained exam-week concurrency or institutional SLA.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>P1 · Dual-Key Rotation and Hardware Custody</strong></td>
-                      <td>Rotating <code>SESSION_SECRET</code> logs out all active users at once.</td>
-                      <td>Verify cookies with <code>CURRENT</code> and <code>PREVIOUS</code> keys for zero-logout 90-day rotation. Store backup passphrases in macOS Secure Enclave / Keychain.</td>
-                      <td>First 90-day security rotation cycle.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>P2 · Strict Nonce CSP and Origin Rate Limits</strong></td>
-                      <td>Abuse filtering relies mainly on Cloudflare WAF.</td>
-                      <td>Add strict <code>Content-Security-Policy</code> headers, per-route origin rate limiters on <code>/api/auth/*</code> and <code>/api/line/webhook</code>, and hash-chained admin audit logs.</td>
-                      <td>Before institutional security audit.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>P2 · Official Registrar Feed and Drift Check</strong></td>
-                      <td>Schedule accuracy depends on public university pages and student LINE reports.</td>
-                      <td>Connect a read-only signed feed from University Registrar systems. Run a nightly diff job to detect room or exam changes early.</td>
-                      <td>Formal university IT partnership.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <h3>11.2 Scale Ceiling and Read-Replica Migration Path</h3>
-              <p>
-                {isTh
-                  ? "SQLite WAL บน Apple Silicon NVMe รองรับทราฟฟิกอ่านจำนวนมากได้อย่างมีเสถียรภาพ หาก Write Lock Contention p95 เกิน 10 ms ในช่วงลงทะเบียนเรียน ระบบสามารถขยายออกได้โดยไม่เปลี่ยนสัญญา API ด้วย 2 ขั้นตอน: แยก Read Replica สำหรับข้อมูลหลักสูตร/สรุปคำบรรยาย และย้ายเฉพาะตาราง User Write State ไปยัง Managed PostgreSQL ในประเทศไทย"
-                  : "Because ~95% of traffic is read-only, one NVMe-backed SQLite WAL origin scales well. If write-lock wait time exceeds 10 ms at p95 during peak enrollment, the modular service layer supports a two-step migration without API changes. Step 1 moves read-only catalog and summary traffic to replicated SQLite read nodes. Step 2 moves mutable user tables to Thailand-region PostgreSQL."}
-              </p>
-            </section>
-          )}
-
-          {/* =================================================================== */}
-          {/* CH 12 — SEQUENCE FLOWS (RUNTIME AND ASYNCHRONOUS)                   */}
+          {/* CH 11 — SEQUENCE FLOWS (RUNTIME AND ASYNCHRONOUS)                   */}
           {/* =================================================================== */}
           {show("flows") && (
             <section id="flows" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">12</span>
+                <span className="docs-sec-num">11</span>
                 <h2>{isTh ? "แผนภาพลำดับการทำงาน (Runtime และ Async)" : "Sequence Flows (Runtime and Asynchronous)"}</h2>
               </div>
 
               <p>
                 {isTh
                   ? "แผนภาพด้านล่างแยกการทำงานฝั่งผู้ใช้แบบทันที (Interactive) ออกจากกระบวนการเบื้องหลังและแผนกู้คืนระบบ เพื่อให้ง่ายต่อการตรวจสอบ Latency และขอบเขตความล้มเหลว"
-                  : "Figures 12.1 and 12.2 separate interactive user flows from asynchronous compute and recovery flows. Reviewers can audit latency and failure boundaries independently."}
+                  : "Figures 11.1 and 11.2 separate interactive user flows from asynchronous compute and recovery flows. Reviewers can audit latency and failure boundaries independently."}
               </p>
 
-              <h3>12.1 Interactive Runtime Flows (Auth, Zero-Payload Push, and LINE Hotfix)</h3>
+              <h3>11.1 Interactive Runtime Flows (Auth, Zero-Payload Push, and LINE Hotfix)</h3>
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 330" role="img" aria-label="Interactive Runtime Sequence Flows">
                   <defs>
@@ -1951,11 +1865,11 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                   ))}
                 </svg>
                 <p className="docs-diagram-caption">
-                  Figure 12.1 — Interactive runtime flows for sign-in, zero-payload push, and LINE hotfix delivery.
+                  Figure 11.1 — Interactive runtime flows for sign-in, zero-payload push, and LINE hotfix delivery.
                 </p>
               </div>
 
-              <h3>12.2 Asynchronous Compute and Disaster Recovery Flows</h3>
+              <h3>11.2 Asynchronous Compute and Disaster Recovery Flows</h3>
               <div className="docs-diagram-card">
                 <svg className="docs-svg" viewBox="0 0 980 226" role="img" aria-label="Asynchronous Compute and DR Sequence Flows">
                   {[
@@ -2023,23 +1937,23 @@ Set-Cookie: connect.sid=; Max-Age=0; Path=/; HttpOnly; Secure
                   ))}
                 </svg>
                 <p className="docs-diagram-caption">
-                  Figure 12.2 — Asynchronous flows for local Qwen 4 content generation and PDPA zero-resurrection restore.
+                  Figure 11.2 — Asynchronous flows for local Qwen 4 content generation and PDPA zero-resurrection restore.
                 </p>
               </div>
             </section>
           )}
 
           {/* =================================================================== */}
-          {/* CH 13 — VERIFICATION, RELEASE PROCESS, AND STANDARDS                */}
+          {/* CH 12 — VERIFICATION, RELEASE PROCESS, AND STANDARDS                */}
           {/* =================================================================== */}
           {show("release") && (
             <section id="release" className="docs-section">
               <div className="docs-sec-head">
-                <span className="docs-sec-num">13</span>
+                <span className="docs-sec-num">12</span>
                 <h2>{isTh ? "การทดสอบ ขั้นตอนปล่อยรุ่น และมาตรฐานอ้างอิง" : "Verification, Release Process, and Standards"}</h2>
               </div>
 
-              <h3>13.1 Release Gate and Atomic Cutover</h3>
+              <h3>12.1 Release Gate and Atomic Cutover</h3>
               <p>
                 Every production release runs <code>deploy/update.sh</code> on the Production Origin Node. The script compiles TypeScript, builds the React 19 bundle into <code>dist.next</code>, and runs the full Vitest regression suite. If any test fails, the script stops and leaves the live build unchanged.
               </p>
@@ -2055,14 +1969,14 @@ launchctl kickstart -k gui/$(id -u)/com.termtrail.app
 curl -fsS http://127.0.0.1:3300/api/health   # Roll back to dist.prev if non-200`}
               />
 
-              <h3>13.2 Health Monitoring and Cross-Platform Delivery</h3>
+              <h3>12.2 Health Monitoring and Cross-Platform Delivery</h3>
               <ul>
                 <li><strong>Origin Watchdog (<code>watchdog.sh</code>):</strong> Probes <code>127.0.0.1:3300/api/health</code> every 60 seconds. Records Node RSS, event-loop p95 latency, host memory, and 5xx rates.</li>
                 <li><strong>Cookie-Free Edge Metrics:</strong> Cloudflare GraphQL edge counts feed authenticated internal operator dashboards. The client sets zero analytics cookies and loads zero tracking scripts.</li>
                 <li><strong>Single-Pipeline Rollout:</strong> Capacitor 8 iOS and Android binaries wrap the live HTTPS origin. Each verified web release updates Web, iOS, and Android users at the same time.</li>
               </ul>
 
-              <h3>13.3 Reference Standards and Specifications</h3>
+              <h3>12.3 Reference Standards and Specifications</h3>
               <p>
                 {isTh
                   ? "มาตรฐานสากลและข้อกำหนดทางเทคนิคหลักที่ใช้ในการออกแบบและตรวจสอบระบบ Termtrail:"
@@ -2088,6 +2002,92 @@ curl -fsS http://127.0.0.1:3300/api/health   # Roll back to dist.prev if non-200
               </div>
             </section>
           )}
+          {/* =================================================================== */}
+          {/* CH 13 — HARDENING PLAN AND FUTURE-STATE ARCHITECTURE                */}
+          {/* =================================================================== */}
+          {show("hardening") && (
+            <section id="hardening" className="docs-section">
+              <div className="docs-sec-head">
+                <span className="docs-sec-num">13</span>
+                <h2>{isTh ? "แผนยกระดับความมั่นคงและสถาปัตยกรรมอนาคต" : "Hardening Plan and Future-State Architecture"}</h2>
+              </div>
+
+              <p>
+                {isTh
+                  ? "บทนี้ระบุข้อจำกัดของสถาปัตยกรรมปัจจุบันอย่างตรงไปตรงมา พร้อมลำดับแผนยกระดับ (P0–P2) และเงื่อนไขเชิงปริมาณที่กำหนดว่าเมื่อใดควรลงทุนเพิ่ม เพื่อไม่ให้เพิ่มความซับซ้อนก่อนเวลาอันควร"
+                  : "This chapter lists known limits in the current single-node design. Table 13.1 prioritizes six hardening upgrades (P0–P2) and defines the trigger for each change. This prevents premature complexity while keeping a clear path to enterprise scale."}
+              </p>
+
+              <div className="docs-callout">
+                <strong>Engineering Principle: Add Complexity Only When Risk or Scale Requires It</strong>
+                <p>
+                  Termtrail starts as a hardened single-origin monolith to keep deploys fast and failure modes simple.
+                  The top post-launch upgrades are off-site encrypted backup replication, automated restore drills, and
+                  zero-logout secret rotation.
+                </p>
+              </div>
+
+              <h3>13.1 Prioritized Hardening Matrix</h3>
+              <div className="docs-table-wrap">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      <th>Priority and Upgrade</th>
+                      <th>Current Limit</th>
+                      <th>Target Design</th>
+                      <th>Trigger</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>P0 · Off-Site Encrypted WAL Stream</strong></td>
+                      <td>Origin and Backup NAS sit in the same physical site (<code>RPO &le; 24h</code>).</td>
+                      <td>Stream client-encrypted WAL frames (Litestream + <code>age</code>/AES-256) to a separate Thailand object store with D+6 pruning. Cuts RPO to <code>&lt; 60 seconds</code>.</td>
+                      <td>Immediate post-launch priority.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P0 · Automated Weekly Restore Drills</strong></td>
+                      <td>Operators run the cold-restore procedure manually.</td>
+                      <td>Run a weekly sandbox job that decrypts the latest backup, checks <code>PRAGMA integrity_check</code>, replays the Deletion Journal, and verifies <code>0</code> canary resurrections.</td>
+                      <td>Immediate post-launch priority.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P1 · Warm Standby and Dual-ISP Uplink</strong></td>
+                      <td>One origin host and one fiber uplink require cold restore (<code>RTO &lt; 30m</code>).</td>
+                      <td>Add a standby Apple Silicon node, dual fiber + 5G/LTE uplink, and secondary <code>cloudflared</code> tunnel. Cuts failover RTO to <code>&lt; 2 minutes</code> (<code>99.95%</code> target).</td>
+                      <td>Sustained exam-week concurrency or institutional SLA.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P1 · Dual-Key Rotation and Hardware Custody</strong></td>
+                      <td>Rotating <code>SESSION_SECRET</code> logs out all active users at once.</td>
+                      <td>Verify cookies with <code>CURRENT</code> and <code>PREVIOUS</code> keys for zero-logout 90-day rotation. Store backup passphrases in macOS Secure Enclave / Keychain.</td>
+                      <td>First 90-day security rotation cycle.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P2 · Strict Nonce CSP and Origin Rate Limits</strong></td>
+                      <td>Abuse filtering relies mainly on Cloudflare WAF.</td>
+                      <td>Add strict <code>Content-Security-Policy</code> headers, per-route origin rate limiters on <code>/api/auth/*</code> and <code>/api/line/webhook</code>, and hash-chained admin audit logs.</td>
+                      <td>Before institutional security audit.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>P2 · Official Registrar Feed and Drift Check</strong></td>
+                      <td>Schedule accuracy depends on public university pages and student LINE reports.</td>
+                      <td>Connect a read-only signed feed from University Registrar systems. Run a nightly diff job to detect room or exam changes early.</td>
+                      <td>Formal university IT partnership.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>13.2 Scale Ceiling and Read-Replica Migration Path</h3>
+              <p>
+                {isTh
+                  ? "SQLite WAL บน Apple Silicon NVMe รองรับทราฟฟิกอ่านจำนวนมากได้อย่างมีเสถียรภาพ หาก Write Lock Contention p95 เกิน 10 ms ในช่วงลงทะเบียนเรียน ระบบสามารถขยายออกได้โดยไม่เปลี่ยนสัญญา API ด้วย 2 ขั้นตอน: แยก Read Replica สำหรับข้อมูลหลักสูตร/สรุปคำบรรยาย และย้ายเฉพาะตาราง User Write State ไปยัง Managed PostgreSQL ในประเทศไทย"
+                  : "Because ~95% of traffic is read-only, one NVMe-backed SQLite WAL origin scales well. If write-lock wait time exceeds 10 ms at p95 during peak enrollment, the modular service layer supports a two-step migration without API changes. Step 1 moves read-only catalog and summary traffic to replicated SQLite read nodes. Step 2 moves mutable user tables to Thailand-region PostgreSQL."}
+              </p>
+            </section>
+          )}
+
         </main>
 
         {/* Right Sticky On-This-Page TOC */}
