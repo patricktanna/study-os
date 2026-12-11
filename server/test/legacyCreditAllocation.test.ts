@@ -61,6 +61,32 @@ describe("legacy credits are allocated independently of registered workload", ()
     expect(t.terms[0].credits).toBe(3);
     expect(t.terms[0].credits + t.creditAllocation.current.registered).toBe(9);
   });
+
+  it("fills FREE quota alphabetically and schedules remaining FREE slots when extra passed courses are unticked", () => {
+    const t = buildTrail(fixture({
+      required: { GE: 0, CORE: 0, MAJOR_REQ: 0, MAJOR_ELEC: 0, FREE: 6 },
+      courses: [],
+      passed: ["BIO1001", "ACC3205", "ACC1102", "ACC1101"],
+      otherCourses: [
+        { code: "ACC1101", credits: 3 },
+        { code: "ACC1102", credits: 3 },
+        { code: "ACC3205", credits: 3 },
+        { code: "BIO1001", credits: 3 },
+      ],
+    }));
+    expect(t.creditAllocation.passed).toEqual({ registered: 12, applied: 6, excess: 6 });
+    expect(t.creditAllocation.excess.map(row => row.code)).toEqual(["ACC3205", "BIO1001"]);
+    expect(t.terms.flatMap(term => term.items).filter(item => item.category === "FREE")).toEqual([]);
+
+    const withOneFree = buildTrail(fixture({
+      required: { GE: 0, CORE: 0, MAJOR_REQ: 0, MAJOR_ELEC: 0, FREE: 6 },
+      courses: [],
+      passed: ["BIO1001"],
+      otherCourses: [{ code: "BIO1001", credits: 3 }],
+    }));
+    expect(withOneFree.creditAllocation.passed).toEqual({ registered: 3, applied: 3, excess: 0 });
+    expect(withOneFree.terms.flatMap(term => term.items).filter(item => item.category === "FREE").map(item => item.credits)).toEqual([3]);
+  });
 });
 
 describe("advanced work is suggested only after final-year standing", () => {

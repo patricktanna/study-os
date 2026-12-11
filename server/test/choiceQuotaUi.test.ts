@@ -75,10 +75,14 @@ describe('degree choice quota warnings do not prevent actual registration',()=>{
     if (lang==='th') {
       expect(i18n).toContain('เส้นทางที่ผ่านมา');
       expect(i18n).toContain('เทียบโอนหน่วยกิต');
+      expect(i18n).toContain('เรียงตามตัวอักษรรหัสวิชา');
+      expect(i18n).toContain('วิชาที่ผ่านแล้ว');
       expect(i18n).toContain('trail.creditExcessInfoBody');
     } else {
       expect(i18n).toContain('Journey so far');
       expect(i18n).toContain('Credit transfers');
+      expect(i18n).toContain('alphabetically by course code');
+      expect(i18n).toContain('Courses already passed');
     }
   });
   it('supports contained mode inside a bounded scroll drawer without nested maxHeight',async()=>{
