@@ -391,9 +391,6 @@ function DocsWiki() {
             >
               {isTh ? "พิมพ์ / บันทึก PDF" : "Print / Save PDF"}
             </button>
-            <a className="docs-btn" href={withBase("/stats")}>
-              {isTh ? "Telemetry" : "Telemetry"}
-            </a>
             <a className="docs-btn" href={withBase("/")}>
               {isTh ? "Client App" : "Client App"}
             </a>
@@ -503,12 +500,8 @@ function DocsWiki() {
               <h3>1.1 Service Level Objectives (SLOs) &amp; Design Envelope</h3>
               <p>
                 {isTh
-                  ? "ตารางด้านล่างกำหนดเป้าหมาย SLO เชิงสถาปัตยกรรมที่คงที่ ไม่ผูกกับตัวเลข ณ วันใดวันหนึ่ง สำหรับยอดผู้ใช้งานจริง จำนวนสรุปเลกเชอร์ คลังข้อสอบ และสถานะระบบแบบเรียลไทม์สามารถดูได้โดยตรงที่หน้า "
-                  : "This specification defines evergreen architectural SLO targets and capacity envelopes rather than point-in-time counters. Real-time account counts, published lecture/quiz volume, edge cache ratios, and live latency metrics are served continuously on "}
-                <a href={withBase("/stats")} style={{ color: "var(--docs-accent)", fontWeight: 700 }}>
-                  {isTh ? "หน้า Telemetry (/stats)" : "Live Telemetry (/stats)"}
-                </a>
-                .
+                  ? "ตารางด้านล่างกำหนดเป้าหมาย SLO เชิงสถาปัตยกรรมและขีดความสามารถของระบบ (Design Envelope) แบบคงที่ โดยไม่ผูกกับตัวเลข ณ วันใดวันหนึ่ง ส่วนข้อมูลตัวชี้วัดสดของระบบถูกจำกัดสิทธิ์ไว้ในระบบเฝ้าระวังภายในสำหรับผู้ดูแลระบบเท่านั้น"
+                  : "This specification defines evergreen architectural SLO targets and capacity envelopes rather than mutable point-in-time counters. Real-time operational metrics, active adoption figures, and edge latency telemetry are monitored internally via authenticated operator dashboards."}
               </p>
               <div className="docs-table-wrap">
                 <table className="docs-table">
@@ -516,14 +509,14 @@ function DocsWiki() {
                     <tr>
                       <th>SLI / Dimension</th>
                       <th>Evergreen SLO / Design Envelope</th>
-                      <th>Enforcement &amp; Telemetry Source</th>
+                      <th>Enforcement &amp; Measurement</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td>Single-Node Capacity Envelope</td>
                       <td>Read-dominant WAL profile (<code>~95%</code> reads); vertical headroom for <code>100k+</code> accounts on dedicated Apple Silicon NVMe</td>
-                      <td>Live adoption, active users &amp; content corpus counts reported at <a href={withBase("/stats")} style={{ color: "var(--docs-accent)" }}><code>/stats</code></a></td>
+                      <td>Continuous internal capacity &amp; corpus monitoring (operator-only)</td>
                     </tr>
                     <tr>
                       <td>Origin Read Latency (p95)</td>
@@ -538,7 +531,7 @@ function DocsWiki() {
                     <tr>
                       <td>Curriculum Hotfix MTTR</td>
                       <td><code>&lt; 15 min</code> target from student LINE OA report to verified live deployment</td>
-                      <td>Event-driven 2-lane support pipeline + single-command atomic cutover; tracked live at <a href={withBase("/stats")} style={{ color: "var(--docs-accent)" }}><code>/stats</code></a></td>
+                      <td>Event-driven 2-lane support pipeline + single-command atomic cutover</td>
                     </tr>
                     <tr>
                       <td>Erasure / Wipeout SLA</td>
@@ -2070,7 +2063,7 @@ curl -fsS http://127.0.0.1:3300/api/health   # Automatic rollback to dist.prev i
               <h3>13.2 Telemetry &amp; Cross-Platform Rollout</h3>
               <ul>
                 <li><strong>Origin Watchdog (<code>watchdog.sh</code>):</strong> Probes <code>127.0.0.1:3300/api/health</code> every 60s; tracks Node RSS, event-loop p95 latency, host memory pressure, and 5xx rates.</li>
-                <li><strong>Cookie-Free Edge Telemetry:</strong> Cloudflare GraphQL metrics feed <code>/stats</code> (uniques, cache hit ratio, status distribution) without client-side tracking cookies or analytics SDKs.</li>
+                <li><strong>Cookie-Free Edge Telemetry:</strong> Cloudflare GraphQL edge metrics (uniques, cache hit ratio, HTTP status distribution) are ingested into authenticated internal operator dashboards without client-side tracking cookies or third-party analytics SDKs.</li>
                 <li><strong>Unified Web/Native Propagation:</strong> Because iOS and Android binaries wrap the live HTTPS origin via Capacitor 8, verified web releases propagate atomically across Web, iOS, and Android with zero version skew.</li>
               </ul>
 
