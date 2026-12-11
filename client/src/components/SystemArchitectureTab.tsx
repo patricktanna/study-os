@@ -8,6 +8,256 @@ type SwimScenarioId = 'overview' | 'student' | 'content' | 'support';
 
 type Bi = { en: string; th: string };
 
+type GlossaryKey =
+  | 'client'
+  | 'server'
+  | 'api_schema'
+  | 'capacitor'
+  | 'push_vapid'
+  | 'tls_hsts'
+  | 'waf_tunnel'
+  | 'oauth_jwks'
+  | 'pdpa_aes'
+  | 'sqlite_wal'
+  | 'webhook_hmac'
+  | 'sse'
+  | 'worker_queue'
+  | 'vpn_mesh'
+  | 'local_llm';
+
+interface GlossaryEntry {
+  term: Bi;
+  plain: Bi;
+  resources: Array<{ title: Bi; source: string; url: string }>;
+}
+
+const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
+  client: {
+    term: { en: 'Client / Frontend (SPA)', th: 'Client / Frontend (SPA)' },
+    plain: {
+      en: 'The screen and app running on a student’s phone or browser. It sends requests to the server and displays the results — never touching the database directly.',
+      th: 'หน้าจอและแอปที่ทำงานบนมือถือหรือเบราว์เซอร์ของนักศึกษา ทำหน้าที่รับคำสั่งจากผู้ใช้แล้วส่งคำขอ (Request) ไปยัง Server โดยไม่เข้าถึงฐานข้อมูลโดยตรง',
+    },
+    resources: [
+      { title: { en: 'How the Web Works (MDN Thai)', th: 'เว็บทำงานอย่างไร: Client, Server, DNS & HTTP (MDN ภาษาไทย)' }, source: 'MDN Web Docs (TH)', url: 'https://developer.mozilla.org/th/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works' },
+      { title: { en: 'BorntoDev Tech Blog (Thai)', th: 'บทความพื้นฐาน Client-Server & การพัฒนาซอฟต์แวร์ (BorntoDev)' }, source: 'BorntoDev (TH)', url: 'https://www.borntodev.com/blog/' },
+    ],
+  },
+  server: {
+    term: { en: 'Origin Server / Backend', th: 'Origin Server / Backend' },
+    plain: {
+      en: 'The 24/7 computer (our Mac mini) that verifies who is logged in, enforces rules, reads/writes the database, and sends answers back to the Client.',
+      th: 'เครื่องคอมพิวเตอร์หลังบ้าน (Mac mini) ที่เปิดตลอด 24 ชม. คอยตรวจสิทธิ์ล็อกอิน คุมกฎธุรกิจ อ่าน-เขียนฐานข้อมูล แล้วส่งผลลัพธ์กลับไปยังหน้าจอ Client',
+    },
+    resources: [
+      { title: { en: 'Client-Server Overview (MDN)', th: 'ภาพรวมสถาปัตยกรรม Client-Server (MDN)' }, source: 'MDN Web Docs', url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview' },
+      { title: { en: 'BorntoDev Backend Guides (Thai)', th: 'เรียนรู้ Backend & Server สำหรับผู้เริ่มต้น (BorntoDev)' }, source: 'BorntoDev (TH)', url: 'https://www.borntodev.com/blog/' },
+    ],
+  },
+  api_schema: {
+    term: { en: 'REST API & Schema Validation', th: 'REST API & Schema Validation' },
+    plain: {
+      en: 'An API is the structured menu of commands between Client and Server (GET, POST, DELETE). Schema validation (Zod) checks every incoming message’s exact shape so bad or hostile inputs are rejected immediately.',
+      th: 'API คือ "สะพานและเมนูคำสั่ง" รับ-ส่งข้อมูลระหว่าง Client กับ Server ส่วน Schema Validation (Zod) คือตัวตรวจโครงสร้างข้อมูลขาเข้า ปฏิเสธข้อมูลผิดรูปหรืออันตรายทันทีก่อนเข้าถึงฐานข้อมูล',
+    },
+    resources: [
+      { title: { en: 'What is an API? (Cloudflare Thai)', th: 'API คืออะไร? ทำงานอย่างไร? (Cloudflare ภาษาไทย)' }, source: 'Cloudflare Learning (TH)', url: 'https://www.cloudflare.com/th-th/learning/security/api/what-is-an-api/' },
+      { title: { en: 'BorntoDev API Guides (Thai)', th: 'รวมบทความ REST API และ JSON สำหรับมือใหม่ (BorntoDev)' }, source: 'BorntoDev (TH)', url: 'https://www.borntodev.com/blog/' },
+    ],
+  },
+  capacitor: {
+    term: { en: 'Capacitor 8 Native Wrapper', th: 'Capacitor 8 Native Wrapper' },
+    plain: {
+      en: 'Packages our single React web app inside real iOS and Android apps so students can download from App Store / Play Store while getting instant live updates from one codebase.',
+      th: 'ตัวห่อหุ้มเว็บแอป React ให้อยู่ในรูปแอป iOS และ Android แท้บนสโตร์ ทำให้ทีมพัฒนาปล่อยอัปเดตโค้ดชุดเดียวแล้วมีผลพร้อมกันทั้ง 3 แพลตฟอร์มทันที',
+    },
+    resources: [
+      { title: { en: 'Capacitor Official Docs', th: 'คู่มือ Capacitor Cross-Platform Native Wrapper' }, source: 'Capacitor Docs', url: 'https://capacitorjs.com/docs' },
+    ],
+  },
+  push_vapid: {
+    term: { en: 'Zero-Payload Web Push (VAPID)', th: 'Zero-Payload Web Push (VAPID)' },
+    plain: {
+      en: 'Instead of sending private reminder text through Apple/Google push servers, our server sends a signed empty wakeup tap — the student’s phone then fetches the reminder directly from termtrail.com.',
+      th: 'แทนที่จะส่งข้อความเตือนส่วนตัวผ่านเซิร์ฟเวอร์ Apple/Google เราส่งแค่สัญญาณปลุกเปล่าที่มีลายเซ็น VAPID แล้วแอปบนมือถือค่อยมาดึงข้อความจาก termtrail.com เองเพื่อความปลอดภัย PDPA',
+    },
+    resources: [
+      { title: { en: 'How the Web Works (MDN Thai)', th: 'พื้นฐานการทำงานของเว็บและ Service Worker (MDN ภาษาไทย)' }, source: 'MDN Web Docs (TH)', url: 'https://developer.mozilla.org/th/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works' },
+    ],
+  },
+  tls_hsts: {
+    term: { en: 'SSL/TLS Certificate & HSTS', th: 'SSL/TLS Certificate & HSTS' },
+    plain: {
+      en: 'Digital padlock encrypting everything between a student’s phone and termtrail.com so Wi-Fi eavesdroppers cannot read it. HSTS tells browsers to never downgrade to unencrypted HTTP.',
+      th: 'ใบรับรองดิจิทัล (รูปแม่กุญแจบนเว็บ) ที่เข้ารหัสข้อมูลระหว่างมือถือกับ termtrail.com ไม่ให้คนบน Wi-Fi สาธารณะดักอ่านได้ และ HSTS บังคับใช้ HTTPS ตลอด 1 ปี',
+    },
+    resources: [
+      { title: { en: 'What is SSL/TLS? (Cloudflare Thai)', th: 'SSL/TLS และการเข้ารหัส HTTPS คืออะไร? (Cloudflare ภาษาไทย)' }, source: 'Cloudflare Learning (TH)', url: 'https://www.cloudflare.com/th-th/learning/ssl/what-is-ssl/' },
+    ],
+  },
+  waf_tunnel: {
+    term: { en: 'Edge WAF & Outbound Tunnel', th: 'Edge WAF & Outbound Tunnel' },
+    plain: {
+      en: 'WAF filters out attackers/DDoS at Cloudflare’s global edge. An Outbound Tunnel lets our Mac mini dial OUT to Cloudflare so we open ZERO inbound ports on the home router.',
+      th: 'WAF คือกำแพงกรองผู้บุกรุกและ DDoS ที่ด่านหน้า Cloudflare ส่วน Outbound Tunnel คืออุโมงค์ที่ Mac mini เชื่อมออกไปหา Cloudflare เอง ทำให้ไม่ต้องเปิดพอร์ตขาเข้าบนเราเตอร์บ้านเลย',
+    },
+    resources: [
+      { title: { en: 'Cloudflare Learning Center (Thai)', th: 'ศูนย์การเรียนรู้ Network Security, DNS & DDoS (Cloudflare ภาษาไทย)' }, source: 'Cloudflare Learning (TH)', url: 'https://www.cloudflare.com/th-th/learning/' },
+    ],
+  },
+  oauth_jwks: {
+    term: { en: 'OAuth 2.0 & JWKS', th: 'OAuth 2.0 & JWKS' },
+    plain: {
+      en: 'Industry-standard login where Google or Apple verifies the student’s identity and hands us a cryptographically signed token (checked via JWKS public keys) — so Termtrail never stores passwords.',
+      th: 'มาตรฐานการล็อกอินที่ให้ Google หรือ Apple ยืนยันตัวตนแล้วส่งโทเคนที่มีลายเซ็นดิจิทัลมาให้เซิร์ฟเวอร์ตรวจสอบ (ผ่านกุญแจสาธารณะ JWKS) โดย Termtrail ไม่ต้องเก็บรหัสผ่านผู้ใช้เลย',
+    },
+    resources: [
+      { title: { en: 'What is an API & Auth? (Cloudflare Thai)', th: 'พื้นฐาน API และการยืนยันตัวตน (Cloudflare ภาษาไทย)' }, source: 'Cloudflare Learning (TH)', url: 'https://www.cloudflare.com/th-th/learning/security/api/what-is-an-api/' },
+    ],
+  },
+  pdpa_aes: {
+    term: { en: 'PDPA Compliance & AES-256', th: 'PDPA Compliance & AES-256' },
+    plain: {
+      en: 'Thailand’s PDPA law guarantees student consent, data export, and erasure rights. AES-256 is bank-grade encryption scrambling our NAS backups so stolen drives remain unreadable.',
+      th: 'พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) ให้สิทธินักศึกษาในการยินยอม ส่งออก และลบบัญชี ส่วน AES-256 คือการเข้ารหัสระดับธนาคารที่ใช้ล็อกไฟล์สำรองบน NAS ให้คนขโมยฮาร์ดดิสก์เปิดอ่านไม่ได้',
+    },
+    resources: [
+      { title: { en: 'PDPC Thailand (Official PDPA)', th: 'สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส. / PDPC Thailand)' }, source: 'PDPC Thailand', url: 'https://www.pdpc.or.th/' },
+    ],
+  },
+  sqlite_wal: {
+    term: { en: 'SQLite WAL (Persistence Layer)', th: 'SQLite WAL (Persistence Layer)' },
+    plain: {
+      en: 'A fast relational database stored right on Mac mini’s NVMe SSD. Write-Ahead Logging (WAL) lets thousands of students read simultaneously without blocking writes.',
+      th: 'ฐานข้อมูลเชิงสัมพันธ์ความเร็วสูงบน SSD ของ Mac mini โหมด Write-Ahead Logging (WAL) ช่วยให้นักศึกษาหลายพันคนอ่านข้อมูลพร้อมกันได้โดยไม่สะดุดขณะบันทึกข้อมูล',
+    },
+    resources: [
+      { title: { en: 'SQLite Write-Ahead Logging Docs', th: 'ทำความเข้าใจ SQLite Write-Ahead Logging (WAL)' }, source: 'SQLite Official', url: 'https://www.sqlite.org/wal.html' },
+    ],
+  },
+  webhook_hmac: {
+    term: { en: 'Webhook & HMAC-SHA256', th: 'Webhook & HMAC-SHA256' },
+    plain: {
+      en: 'A Webhook is an instant automatic notification LINE sends to our server the second a student texts us. HMAC-SHA256 is a mathematical seal proving the message genuinely came from LINE.',
+      th: 'Webhook คือการที่ LINE ยิงแจ้งเตือนมาหาเซิร์ฟเวอร์ทันทีเมื่อนักศึกษาทักแชต ส่วน HMAC-SHA256 คือลายเซ็นคณิตศาสตร์ที่พิสูจน์ว่าข้อความมาจาก LINE จริง ไม่ใช่ของปลอม',
+    },
+    resources: [
+      { title: { en: 'LINE Messaging API Overview (Thai)', th: 'คู่มือ LINE Messaging API และ Webhook (LINE Developers ภาษาไทย)' }, source: 'LINE Developers (TH)', url: 'https://developers.line.biz/th/docs/messaging-api/overview/' },
+    ],
+  },
+  sse: {
+    term: { en: 'Server-Sent Events (SSE)', th: 'Server-Sent Events (SSE)' },
+    plain: {
+      en: 'A live one-way push stream from Backend to our Support Sidecar so it wakes up in milliseconds when a LINE message arrives, instead of wasting CPU polling every few seconds.',
+      th: 'ช่องสัญญาณเรียลไทม์ที่ Backend ส่งสัญญาณปลุกระบบซัพพอร์ตทันทีที่ข้อความ LINE เข้ามาในเสี้ยววินาที โดยไม่ต้องเสียพลังงานคอยวนถามซ้ำๆ (Zero Polling)',
+    },
+    resources: [
+      { title: { en: 'How the Web Works (MDN Thai)', th: 'การสื่อสารผ่าน HTTP แบบเรียลไทม์ (MDN ภาษาไทย)' }, source: 'MDN Web Docs (TH)', url: 'https://developer.mozilla.org/th/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works' },
+    ],
+  },
+  worker_queue: {
+    term: { en: 'Async Workload / Worker & Queue', th: 'Async Workload / Worker & Queue' },
+    plain: {
+      en: 'Heavy tasks (like transcribing a 2-hour lecture or generating 25 quiz questions) run in the background on dedicated Worker machines pulling from a Queue, so the live app stays snappy.',
+      th: 'งานหนักที่ใช้เวลานาน (เช่น ถอดเสียง 2 ชม. หรือออกข้อสอบ 25 ข้อ) จะถูกแยกไปประมวลผลเบื้องหลังบนเครื่อง Worker ผ่านคิวงาน (Queue) เพื่อให้แอปหลักยังเร็วและลื่นไหลเสมอ',
+    },
+    resources: [
+      { title: { en: 'BorntoDev System Design Blog (Thai)', th: 'เรียนรู้ System Architecture, Queue & Workers (BorntoDev)' }, source: 'BorntoDev (TH)', url: 'https://www.borntodev.com/blog/' },
+    ],
+  },
+  vpn_mesh: {
+    term: { en: 'Tailscale WireGuard VPN Mesh', th: 'Tailscale WireGuard VPN Mesh' },
+    plain: {
+      en: 'An encrypted private virtual network linking only our own 3 computers (Mac mini, MacBook Pro, Pat-PC) so they can exchange files and commands invisibly to the public internet.',
+      th: 'เครือข่ายส่วนตัวแบบเข้ารหัสที่เชื่อมเฉพาะเครื่องของเรา 3 เครื่อง (Mac mini, MacBook Pro, Pat-PC) ให้ส่งไฟล์และสั่งงานกันได้โดยที่คนบนอินเทอร์เน็ตมองไม่เห็นเลย',
+    },
+    resources: [
+      { title: { en: 'What is a VPN? (Cloudflare Thai)', th: 'VPN และการเข้ารหัสเครือข่ายส่วนตัวคืออะไร? (Cloudflare ภาษาไทย)' }, source: 'Cloudflare Learning (TH)', url: 'https://www.cloudflare.com/th-th/learning/network-layer/what-is-a-vpn/' },
+    ],
+  },
+  local_llm: {
+    term: { en: 'Self-Hosted Local LLM (Qwen 4 35B)', th: 'Self-Hosted Local LLM (Qwen 4 35B)' },
+    plain: {
+      en: 'Instead of paying external cloud companies per word, we run a powerful open-weight AI model right inside our 128GB MacBook Pro — cutting ongoing AI API costs to $0 while keeping data private.',
+      th: 'แทนที่จะจ่ายค่า API คลาวด์ตามจำนวนคำ เรารันโมเดล AI Open-Weight (Qwen 4 35B) ใน MacBook Pro แรม 128GB ของเราเอง ลดต้นทุนโทเคนเป็น 0 บาทและคุมความเป็นส่วนตัวได้ 100%',
+    },
+    resources: [
+      { title: { en: 'BorntoDev AI & LLM Articles (Thai)', th: 'บทความความรู้พื้นฐาน AI และ Local LLM (BorntoDev)' }, source: 'BorntoDev (TH)', url: 'https://www.borntodev.com/blog/' },
+    ],
+  },
+};
+
+const NODE_GLOSSARY: Record<string, GlossaryKey[]> = {
+  'client-web': ['client', 'api_schema', 'tls_hsts'],
+  'client-ios': ['client', 'capacitor', 'oauth_jwks'],
+  'client-android': ['client', 'capacitor', 'oauth_jwks'],
+  'client-touchpoints': ['push_vapid', 'webhook_hmac', 'pdpa_aes'],
+  'cf-edge': ['tls_hsts', 'waf_tunnel'],
+  'cf-tunnel': ['waf_tunnel', 'server'],
+  'cf-email': ['api_schema', 'tls_hsts'],
+  'core-express': ['server', 'api_schema', 'waf_tunnel'],
+  'core-auth': ['oauth_jwks', 'server', 'pdpa_aes'],
+  'core-pdpa': ['pdpa_aes', 'local_llm', 'server'],
+  'core-secrets': ['pdpa_aes', 'oauth_jwks', 'waf_tunnel'],
+  'data-sqlite': ['sqlite_wal', 'server'],
+  'data-nas-backup': ['pdpa_aes', 'sqlite_wal'],
+  'data-nas-journal': ['pdpa_aes', 'sqlite_wal'],
+  'worker-line-support': ['sse', 'webhook_hmac', 'worker_queue'],
+  'worker-whisper-pc': ['worker_queue', 'vpn_mesh'],
+  'worker-editorial-macbook': ['local_llm', 'worker_queue', 'vpn_mesh'],
+  'worker-quiz-macbook': ['local_llm', 'worker_queue', 'sqlite_wal'],
+  'ext-identity': ['oauth_jwks', 'push_vapid', 'capacitor'],
+  'ext-line': ['webhook_hmac', 'api_schema'],
+  'ext-ai': ['local_llm', 'pdpa_aes'],
+  'ext-infra-ru': ['vpn_mesh', 'api_schema'],
+  'net-clients': ['client', 'tls_hsts', 'push_vapid'],
+  'net-cloudflare': ['waf_tunnel', 'tls_hsts'],
+  'net-firewall': ['waf_tunnel', 'vpn_mesh'],
+  'net-macmini': ['server', 'sqlite_wal', 'sse'],
+  'net-macbook': ['local_llm', 'worker_queue', 'vpn_mesh'],
+  'net-patpc': ['worker_queue', 'vpn_mesh'],
+  'net-nas': ['pdpa_aes', 'sqlite_wal'],
+  'net-thirdparty': ['api_schema', 'oauth_jwks', 'webhook_hmac'],
+  client: ['client', 'capacitor', 'push_vapid'],
+  line: ['webhook_hmac', 'api_schema'],
+  frontend: ['client', 'capacitor', 'api_schema'],
+  backend: ['server', 'sqlite_wal', 'pdpa_aes'],
+  support: ['sse', 'webhook_hmac', 'worker_queue'],
+  transcribe: ['worker_queue', 'local_llm', 'vpn_mesh'],
+  quiz: ['local_llm', 'worker_queue', 'sqlite_wal'],
+};
+
+const LANE_ANALOGY: Record<string, Bi> = {
+  client: {
+    en: 'The student’s phone or laptop — like a diner ordering from a table without ever walking into the kitchen.',
+    th: 'มือถือหรือคอมพิวเตอร์ของนักศึกษา — เปรียบเหมือนลูกค้าที่สั่งอาหารจากโต๊ะ โดยไม่ได้เดินเข้าไปหยิบของในครัวเอง',
+  },
+  line: {
+    en: 'A tamper-evident courier pouch carrying student messages with a cryptographic wax seal (HMAC) straight to our support desk.',
+    th: 'เหมือนซองจดหมายประทับครั่ง (ลายเซ็น HMAC) ที่ส่งข้อความและภาพหน้าจอจาก LINE มาถึงศูนย์ช่วยเหลืออย่างปลอดภัย',
+  },
+  frontend: {
+    en: 'The single interactive storefront shared across Web, iOS, and Android — update it once and all three platforms refresh together.',
+    th: 'หน้าร้านชุดเดียวที่แชร์ร่วมกันทั้ง Web, iOS และ Android อัปเดตครั้งเดียวดีขึ้นพร้อมกันทั้ง 3 แพลตฟอร์ม',
+  },
+  backend: {
+    en: 'The 24/7 air-traffic control tower on Mac mini that checks permissions, protects PDPA privacy, and locks data into SQLite + NAS.',
+    th: 'หอบังคับการบิน 24 ชม. บน Mac mini คอยตรวจสิทธิ์ คุมกฎ PDPA และจัดเก็บข้อมูลลง SQLite พร้อมสำรองเข้ารหัสบน NAS',
+  },
+  support: {
+    en: 'A 2-lane hospital ER: Lane 1 helps students in under a minute while Lane 2 fixes bugs, runs 2,201 tests, and ships safely.',
+    th: 'เหมือนห้องฉุกเฉิน 2 เลน: เลน 1 ตอบและช่วยเหลือนักศึกษาทันทีในไม่กี่วินาที ส่วนเลน 2 แก้โค้ด รันเทสต์ 2,201 เคส และปล่อยขึ้นจริงอย่างปลอดภัย',
+  },
+  transcribe: {
+    en: 'An in-house stenographer team (Pat-PC GPUs) + fact-checking editorial desk (MacBook Pro Qwen 4 35B) that refuses to guess.',
+    th: 'ทีมชวเลขการ์ดจอ (Pat-PC) คู่กับกองบรรณาธิการตรวจข้อเท็จจริง (MacBook Pro · Qwen 4 35B) ที่ยึดกฎห้ามเดา',
+  },
+  quiz: {
+    en: 'An in-house exam writer (Local Qwen 4 35B) paired with a blind teaching assistant who solves every question first to catch ambiguity.',
+    th: 'อาจารย์ออกข้อสอบในบ้าน (Qwen 4 35B) คู่กับผู้ช่วยสอนที่ลองทำข้อสอบแบบไม่ดูเฉลยก่อนปล่อยจริง เพื่อตัดข้อกำกวมทั้งหมด',
+  },
+};
+
 interface ArchNode {
   id: string;
   tier: number;
@@ -51,43 +301,43 @@ const TIERS: TierMeta[] = [
   {
     id: 1,
     color: '#4f46e5',
-    title: { en: 'Tier 1 · Student Touchpoints & Clients', th: 'ชั้นที่ 1 · ช่องทางและแอปฝั่งนักศึกษา (Clients)' },
-    note: { en: 'All 3 app platforms + passive notifications, calendar, LINE, and email', th: 'ครบทั้ง 3 แพลตฟอร์ม พร้อมการแจ้งเตือน ปฏิทิน LINE และอีเมล' },
-    connectorAfter: { en: 'HTTPS (TLS 1.3) encrypted requests · Web Push · LINE Webhook', th: 'รับส่งข้อมูลเข้ารหัส HTTPS (TLS 1.3) · Web Push · LINE Webhook' },
+    title: { en: 'Tier 1 · Client Layer & User Touchpoints', th: 'Tier 1 · Client Layer & Touchpoints (ฝั่งผู้ใช้งานทุกแพลตฟอร์ม)' },
+    note: { en: 'React 19 SPA, Capacitor 8 iOS/Android, Zero-Payload Web Push, .ics Feed, LINE OA & Email', th: 'React 19 SPA, Capacitor 8 (iOS/Android), Zero-Payload Web Push, .ics Feed, LINE OA และอีเมล' },
+    connectorAfter: { en: 'HTTPS (TLS 1.3) · Web Push (VAPID P-256) · LINE Webhook', th: 'HTTPS (TLS 1.3) · Web Push (VAPID P-256) · LINE Webhook' },
   },
   {
     id: 2,
     color: '#ea580c',
-    title: { en: 'Tier 2 · Edge Security, DNS & Ingress (Cloudflare)', th: 'ชั้นที่ 2 · ด่านหน้าความปลอดภัยและโดเมน (Cloudflare Edge)' },
-    note: { en: 'Global SSL/TLS shield, DDoS defense, email routing, and zero-port outbound tunnel', th: 'ใบรับรอง SSL/TLS การกันโจมตี DDoS ระบบอีเมล และอุโมงค์เข้ารหัสแบบไม่เปิดพอร์ต' },
-    connectorAfter: { en: 'Outbound-only cloudflared QUIC/TLS tunnel → 127.0.0.1:3300 (zero open router ports)', th: 'อุโมงค์ cloudflared ขาออกเท่านั้น → 127.0.0.1:3300 (ไม่เปิดพอร์ตเราเตอร์เลย)' },
+    title: { en: 'Tier 2 · Edge Proxy, DNS & Zero-Trust Ingress (Cloudflare)', th: 'Tier 2 · Edge Proxy, DNS & Zero-Trust Ingress (Cloudflare Edge)' },
+    note: { en: 'Authoritative DNS, Universal SSL/TLS, Edge WAF/DDoS, Email Routing & Outbound Tunnel', th: 'Authoritative DNS, Universal SSL/TLS, Edge WAF/DDoS, Email Routing และ Outbound Tunnel' },
+    connectorAfter: { en: 'Outbound-only cloudflared QUIC/TLS Tunnel → Loopback 127.0.0.1:3300 (0 Open Router Ports)', th: 'Outbound cloudflared Tunnel (QUIC/TLS) → Loopback 127.0.0.1:3300 (ปิด Inbound Port 100%)' },
   },
   {
     id: 3,
     color: '#0d9488',
-    title: { en: 'Tier 3 · Core Application Server (pat-mac-mini)', th: 'ชั้นที่ 3 · เซิร์ฟเวอร์แอปหลัก (Mac mini)' },
-    note: { en: 'Always-on production brain: Express API, OAuth, PDPA guardrails, secret vault, watchdog', th: 'เครื่องหลักเปิดตลอด 24 ชม.: API, ล็อกอิน, กฎ PDPA, ตู้เซฟคีย์ลับ และระบบเฝ้าระวัง' },
-    connectorAfter: { en: 'Local WAL SQLite writes + AES-256 encrypted LAN sync to pat-nas', th: 'เขียนฐานข้อมูล SQLite WAL + ส่งสำรองเข้ารหัส AES-256 ไปยัง pat-nas' },
+    title: { en: 'Tier 3 · Application Server & Security Control Plane (pat-mac-mini)', th: 'Tier 3 · Application Server & Security Control Plane (pat-mac-mini)' },
+    note: { en: 'Always-on Origin: Express API + Zod Schema, OAuth/JWKS, PDPA Guard, Secrets Vault, Watchdog', th: 'Origin Server 24 ชม.: Express API + Zod Schema, OAuth/JWKS, PDPA Guard, Secrets Vault, Watchdog' },
+    connectorAfter: { en: 'Local SQLite WAL I/O + Pre-Encrypted AES-256 LAN SMB Sync → pat-nas', th: 'SQLite WAL I/O ภายในเครื่อง + ซิงก์ไฟล์เข้ารหัส AES-256 ผ่าน LAN SMB → pat-nas' },
   },
   {
     id: 4,
     color: '#7c3aed',
-    title: { en: 'Tier 4 · Primary Storage & PDPA-Safe Backups (Mac mini + pat-nas)', th: 'ชั้นที่ 4 · ฐานข้อมูลและการสำรองข้อมูลตาม PDPA (Mac mini + NAS)' },
-    note: { en: 'Fast single-file SQLite WAL + nightly AES-256 NAS backups + replayable deletion journal', th: 'SQLite WAL ความเร็วสูง + สำรองเข้ารหัส AES-256 บน NAS + บันทึกลบย้อนหลัง' },
-    connectorAfter: { en: 'Private Tailscale WireGuard mesh (zero public exposure) ↔ AI Workers', th: 'เครือข่ายส่วนตัว Tailscale WireGuard (ปิดจากอินเทอร์เน็ตสาธารณะ) ↔ ทีม Worker' },
+    title: { en: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + pat-nas)', th: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + pat-nas)' },
+    note: { en: 'SQLite WAL Primary DB + Nightly AES-256 NAS Snapshots (D+6 Prune) + Replayable Deletion Journal', th: 'SQLite WAL Primary DB + Backup เข้ารหัส AES-256 บน NAS (ลบอัตโนมัติ D+6) + Replayable Deletion Journal' },
+    connectorAfter: { en: 'Encrypted Tailscale WireGuard Mesh (Private VPN · Zero Public Exposure) ↔ Async Workers', th: 'Tailscale WireGuard Mesh (Private VPN เข้ารหัส E2E) ↔ เครื่อง Worker ประมวลผลเบื้องหลัง' },
   },
   {
     id: 5,
     color: '#db2777',
-    title: { en: 'Tier 5 · AI Workers, Support Sidecars & Content Factory (Mac mini · Pat-PC · MacBook Pro)', th: 'ชั้นที่ 5 · ทีม Worker อัตโนมัติและโรงงานผลิตเนื้อหา (3 เครื่องประสานงานกัน)' },
-    note: { en: 'GPU transcription on Pat-PC, editorial QA & quiz workers on MacBook Pro, 24/7 LINE support on Mac mini', th: 'ถอดเสียงด้วย GPU บน Pat-PC · ตรวจสรุปและทำข้อสอบบน MacBook Pro · ซัพพอร์ต LINE บน Mac mini' },
-    connectorAfter: { en: 'Authenticated HTTPS API calls to external providers & read-only RU public sources', th: 'เชื่อมต่อ API ภายนอกแบบยืนยันตัวตน และดึงข้อมูลสาธารณะจาก ม.รามฯ แบบอ่านอย่างเดียว' },
+    title: { en: 'Tier 5 · Asynchronous Workloads, Support Sidecars & AI Pipelines', th: 'Tier 5 · Async Workloads, Support Sidecars & AI Pipelines (3 เครื่องประสานงาน)' },
+    note: { en: 'Pat-PC GPU Whisper · MacBook Pro Local Qwen 4 35B (Editorial + Quiz) · Mac mini 2-Lane Support', th: 'GPU Whisper (Pat-PC) · Local Qwen 4 35B ตรวจสรุป & เขียนควิซ (MacBook Pro) · LINE Sidecars (Mac mini)' },
+    connectorAfter: { en: 'Authenticated Outbound TLS 1.3 APIs (Identity, Messaging, Git VCS, Read-Only RU Sources)', th: 'Outbound TLS 1.3 API แบบยืนยันตัวตน (Identity, LINE API, Git VCS, ข้อมูลสาธารณะ ม.รามฯ)' },
   },
   {
     id: 6,
     color: '#475569',
-    title: { en: 'Tier 6 · External 3rd-Party Services & Official Data Sources', th: 'ชั้นที่ 6 · บริการภายนอก (3rd Parties) และแหล่งข้อมูลทางการ' },
-    note: { en: 'Identity, messaging, AI models, source code, private VPN mesh, and official university data', th: 'ระบบยืนยันตัวตน แชต โมเดล AI โค้ดบน GitHub VPN ส่วนตัว และข้อมูลสาธารณะ ม.รามฯ' },
+    title: { en: 'Tier 6 · External 3rd-Party Services & Official Data Sources', th: 'Tier 6 · External 3rd-Party Services & Official Sources (บริการภายนอก)' },
+    note: { en: 'Google/Apple Identity & Push, LINE Platform, Self-Hosted Qwen + Support AI, Tailscale, GitHub & RU', th: 'Google/Apple OAuth & Push, LINE Platform, Self-Hosted Qwen + Support AI, Tailscale, GitHub & ม.รามฯ' },
   },
 ];
 
@@ -97,8 +347,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'client-web',
     tier: 1,
     icon: '🌐',
-    pill: { en: 'Web SPA', th: 'เว็บแอป' },
-    title: { en: 'Web App (Desktop & Mobile)', th: 'เว็บแอป (คอมและมือถือ)' },
+    pill: { en: 'Web SPA', th: 'Web SPA' },
+    title: { en: 'Web App (Desktop & Mobile)', th: 'Web Application (React 19 SPA)' },
     short: { en: 'React 19 + TypeScript single-page app at termtrail.com', th: 'เว็บ React 19 + TypeScript ที่ termtrail.com' },
     role: {
       en: 'The primary interface students open in Safari, Chrome, or Edge. Renders Study Plan, Trail to Degree, Lecture Summaries, Quizzes, Mock Exams, Campus Map, and GPA Tracker.',
@@ -127,8 +377,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'client-ios',
     tier: 1,
     icon: '🍎',
-    pill: { en: 'iOS App', th: 'แอป iOS' },
-    title: { en: 'iOS Native App (Capacitor 8)', th: 'แอป iOS (Capacitor 8)' },
+    pill: { en: 'iOS Wrapper', th: 'iOS Wrapper' },
+    title: { en: 'iOS Native App (Capacitor 8)', th: 'iOS App Wrapper (Capacitor 8)' },
     short: { en: 'App Store wrapper · Sign in with Apple + Google · instant web updates', th: 'แอปบน App Store ล็อกอิน Apple/Google อัปเดตหน้าเว็บได้ทันที' },
     role: {
       en: 'Gives iPhone/iPad students a native App Store install with native Sign in with Apple and Google OAuth, while loading the unified Termtrail web app inside.',
@@ -157,8 +407,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'client-android',
     tier: 1,
     icon: '🤖',
-    pill: { en: 'Android App', th: 'แอป Android' },
-    title: { en: 'Android Native App (Capacitor 8)', th: 'แอป Android (Capacitor 8)' },
+    pill: { en: 'Android Wrapper', th: 'Android Wrapper' },
+    title: { en: 'Android Native App (Capacitor 8)', th: 'Android App Wrapper (Capacitor 8)' },
     short: { en: 'Play Store wrapper sharing 100% of the React codebase & deploys', th: 'แอป Android ใช้โค้ดและรอบอัปเดตเดียวกับเว็บและ iOS 100%' },
     role: {
       en: 'Brings Termtrail to Android phones with Google Sign-In and unified feature parity — zero drift between iOS, Android, and Web.',
@@ -187,8 +437,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'client-touchpoints',
     tier: 1,
     icon: '🔔',
-    pill: { en: 'Passive Channels', th: 'แจ้งเตือน/ปฏิทิน' },
-    title: { en: 'Web Push, Calendar .ics, LINE & Email', th: 'Web Push, ปฏิทิน .ics, LINE และอีเมล' },
+    pill: { en: 'Push · .ics · LINE', th: 'Push · .ics · LINE' },
+    title: { en: 'Web Push, Calendar .ics, LINE & Email', th: 'Zero-Payload Push, .ics Feed, LINE OA & Email' },
     short: { en: 'Zero-payload VAPID push · private .ics feed · @termtrail LINE · hello@termtrail.com', th: 'Push แบบไม่ส่งข้อความผ่านคนกลาง · ปฏิทิน .ics ส่วนตัว · LINE OA · อีเมล' },
     role: {
       en: 'Keeps students reminded of classes/exams even when the app is closed, syncs schedules to Apple/Google Calendar, and provides 24/7 support via LINE OA and email.',
@@ -219,8 +469,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'cf-edge',
     tier: 2,
     icon: '🛡️',
-    pill: { en: 'TLS + WAF', th: 'ใบรับรอง + กันโจมตี' },
-    title: { en: 'Cloudflare DNS, SSL/TLS & WAF', th: 'Cloudflare DNS, ใบรับรอง SSL/TLS และ WAF' },
+    pill: { en: 'DNS · TLS · WAF', th: 'DNS · TLS · WAF' },
+    title: { en: 'Cloudflare DNS, SSL/TLS & WAF', th: 'Cloudflare DNS, Universal SSL/TLS & Edge WAF' },
     short: { en: 'Terminates public HTTPS, hides home IP, blocks DDoS & bots', th: 'จัดการโดเมน ใบรับรอง HTTPS ซ่อน IP บ้าน และป้องกัน DDoS' },
     role: {
       en: 'Acts as the global front door for termtrail.com. Issues auto-renewing SSL/TLS certificates, absorbs traffic spikes/DDoS attacks, caches static assets, and masks the home IP address completely.',
@@ -249,8 +499,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'cf-tunnel',
     tier: 2,
     icon: '🚇',
-    pill: { en: 'Zero Open Ports', th: 'ไม่เปิดพอร์ต' },
-    title: { en: 'Cloudflare Tunnel (cloudflared)', th: 'อุโมงค์เข้ารหัส Cloudflare Tunnel' },
+    pill: { en: 'Zero Inbound Ports', th: 'Outbound Tunnel' },
+    title: { en: 'Cloudflare Tunnel (cloudflared)', th: 'Cloudflare Outbound Tunnel (cloudflared)' },
     short: { en: 'Outbound-only encrypted QUIC/TLS bridge from Mac mini to Edge', th: 'Mac mini เปิดอุโมงค์ขาออกไปหา Cloudflare โดยไม่เปิดพอร์ตเราเตอร์เลย' },
     role: {
       en: 'Connects Cloudflare Edge directly to the Mac mini without opening ANY inbound port (no port 80, 443, or 22) on the home router or firewall.',
@@ -279,8 +529,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'cf-email',
     tier: 2,
     icon: '✉️',
-    pill: { en: 'Domain Email', th: 'อีเมลโดเมน' },
-    title: { en: 'Cloudflare Email Routing & Sending API', th: 'ระบบอีเมล Cloudflare (รับ-ส่ง)' },
+    pill: { en: 'Email Routing & API', th: 'Email Routing & API' },
+    title: { en: 'Cloudflare Email Routing & Sending API', th: 'Cloudflare Email Routing & Sending API' },
     short: { en: 'Routes hello@termtrail.com & sends PDPA notices + system alerts', th: 'รับอีเมล hello@termtrail.com และส่งแจ้งเตือน PDPA / แจ้งเตือนแอดมิน' },
     role: {
       en: 'Receives student/partner emails sent to hello@termtrail.com (forwarding cleanly to both co-founders) and sends verified outbound emails (privacy policy updates, owner health alerts) via REST API.',
@@ -311,8 +561,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'core-express',
     tier: 3,
     icon: '⚙️',
-    pill: { en: '127.0.0.1:3300', th: 'พอร์ตภายใน 3300' },
-    title: { en: 'Termtrail API & App Server (Express)', th: 'เซิร์ฟเวอร์แอปและ API (Express + Node.js)' },
+    pill: { en: 'Loopback :3300', th: 'Loopback :3300' },
+    title: { en: 'Termtrail API & App Server (Express)', th: 'Origin API Server (Express + Node.js · Zod Schema)' },
     short: { en: 'Loopback-only backend handling all study, trail, quiz & LINE routes', th: 'เซิร์ฟเวอร์รับเฉพาะ localhost จัดการแผนเรียน สรุป ควิซ และ LINE' },
     role: {
       en: 'The single production backend serving both the compiled frontend and 80+ REST/SSE endpoints: Degree Trail, Schedule, Retakes, E-Testing, Lecture Summaries, Annotations, Quizzes, Mock Exams, and LINE Webhooks.',
@@ -341,8 +591,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'core-auth',
     tier: 3,
     icon: '🪪',
-    pill: { en: 'OAuth + JWKS', th: 'ยืนยันตัวตน' },
-    title: { en: 'Authentication & Session Engine', th: 'ระบบยืนยันตัวตนและเซสชัน' },
+    pill: { en: 'OAuth 2.0 · JWKS', th: 'OAuth 2.0 · JWKS' },
+    title: { en: 'Authentication & Session Engine', th: 'Auth Engine (Google OAuth · Apple JWKS · Session)' },
     short: { en: 'Google OAuth 2.0 + Sign in with Apple · zero passwords stored', th: 'ล็อกอินผ่าน Google และ Apple โดยไม่เก็บรหัสผ่านไว้ในระบบเลย' },
     role: {
       en: 'Signs students in via trusted identity providers (Google & Apple) and issues server-tracked session cookies. Students never create or risk leaking a password on Termtrail.',
@@ -371,8 +621,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'core-pdpa',
     tier: 3,
     icon: '⚖️',
-    pill: { en: 'Thai PDPA', th: 'คุ้มครองข้อมูล PDPA' },
-    title: { en: 'PDPA Privacy, Consent & Rights Guard', th: 'ระบบคุ้มครองข้อมูลส่วนบุคคล (PDPA Guard)' },
+    pill: { en: 'PDPA Compliance', th: 'PDPA Compliance' },
+    title: { en: 'PDPA Privacy, Consent & Rights Guard', th: 'PDPA Compliance & Consent Guard' },
     short: { en: 'Explicit AI consent · 1-click export & delete · cookie-free stats', th: 'ขอความยินยอม AI แยกชัด · ส่งออก/ลบบัญชีในคลิกเดียว · สถิติไม่ใช้คุกกี้ติดตาม' },
     role: {
       en: 'Implements Thailand’s PDPA directly in code: versioned Privacy Notices, explicit opt-in AI Consent before sending student notes to our locally hosted Qwen 4 35B model, 1-click full data export, hard account deletion, and automatic retention pruning.',
@@ -401,8 +651,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'core-secrets',
     tier: 3,
     icon: '🔐',
-    pill: { en: 'Secrets Vault', th: 'ตู้เซฟคีย์ลับ' },
-    title: { en: 'API Keys, Certificates & Secret Isolation', th: 'การแยกเก็บ API Keys และใบรับรองลับ' },
+    pill: { en: 'chmod 600 Vault', th: 'Secrets Vault (600)' },
+    title: { en: 'API Keys, Certificates & Secret Isolation', th: 'Secrets Isolation & API Key Management' },
     short: { en: 'chmod 600 local env on Mac mini · zero secrets in Git or browsers', th: 'เก็บไฟล์สิทธิ์ 600 เฉพาะบน Mac mini ไม่เคยขึ้น Git หรือส่งไปหน้าเว็บ' },
     role: {
       en: 'Holds all sensitive server credentials strictly on the Mac mini filesystem with owner-only permissions: Google/Apple OAuth secrets, LINE HMAC Secret & Access Token, Local Qwen 4 35B Bearer Key, Cloudflare Token, VAPID Private Key, and NAS AES-256 Passphrase.',
@@ -433,8 +683,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'data-sqlite',
     tier: 4,
     icon: '🗄️',
-    pill: { en: 'SQLite WAL', th: 'ฐานข้อมูลหลัก' },
-    title: { en: 'SQLite WAL Database (studyos.db)', th: 'ฐานข้อมูล SQLite WAL (studyos.db)' },
+    pill: { en: 'SQLite WAL', th: 'SQLite WAL' },
+    title: { en: 'SQLite WAL Database (studyos.db)', th: 'Primary Persistence DB (SQLite WAL)' },
     short: { en: 'Sub-millisecond reads · 6,000+ accounts · 869+ summaries · 349+ quiz banks', th: 'อ่านไวระดับเสี้ยววินาที เก็บ 6,000+ บัญชี · 869+ สรุป · 349+ คลังควิซ' },
     role: {
       en: 'Stores all structured Termtrail data on Mac mini’s NVMe SSD in Write-Ahead Logging (WAL) mode: student profiles, course plans, grades, exams, 869+ verified lecture summaries, 349+ quiz banks, and LINE support tickets.',
@@ -463,8 +713,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'data-nas-backup',
     tier: 4,
     icon: '💾',
-    pill: { en: 'pat-nas · AES-256', th: 'NAS เข้ารหัส AES-256' },
-    title: { en: 'Encrypted Nightly NAS Backups (pat-nas)', th: 'สำรองข้อมูลเข้ารหัส AES-256 บน pat-nas' },
+    pill: { en: 'pat-nas · AES-256', th: 'pat-nas · AES-256' },
+    title: { en: 'Encrypted Nightly NAS Backups (pat-nas)', th: 'Encrypted Off-Host Backup (pat-nas · AES-256)' },
     short: { en: 'Nightly AES-256 encrypted disk image · auto-pruned at D+6 (PDPA 14-day SLA)', th: 'ภาพดิสก์เข้ารหัส AES-256 ทุกคืน ลบอัตโนมัติเมื่อครบ 6 วัน (ตามกฎ PDPA 14 วัน)' },
     role: {
       en: 'Protects against a total Mac mini SSD failure by sending an AES-256 encrypted, verified copy of the daily SQLite backup to pat-nas over LAN every night, and automatically deleting copies at D+6.',
@@ -493,8 +743,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'data-nas-journal',
     tier: 4,
     icon: '📜',
-    pill: { en: 'PDPA Replay', th: 'บันทึกการลบย้อนหลัง' },
-    title: { en: 'Replayable Deletion Journal (Mac mini → pat-nas)', th: 'Deletion Journal กันข้อมูลลบแล้วฟื้นคืนชีพ' },
+    pill: { en: 'Zero-Resurrection', th: 'PDPA Replay Log' },
+    title: { en: 'Replayable Deletion Journal (Mac mini → pat-nas)', th: 'Replayable Deletion Journal (UUID-Hashed)' },
     short: { en: 'UUID-hashed log synced in minutes · replays deletes after any disaster restore', th: 'ส่งบันทึกการลบแบบแฮช UUID ไป NAS ภายในไม่กี่นาที เพื่อลบซ้ำอัตโนมัติตอนกู้ระบบ' },
     role: {
       en: 'Solves the classic PDPA backup paradox: if the Mac mini dies and we restore yesterday’s backup from pat-nas, this journal automatically replays every account deletion, AI opt-out, and revoked calendar token that happened after that backup.',
@@ -525,8 +775,8 @@ const ARCH_NODES: ArchNode[] = [
     id: 'worker-line-support',
     tier: 5,
     icon: '💬',
-    pill: { en: 'Mac mini · 2-Lane', th: 'Mac mini · 2 เลน' },
-    title: { en: '24/7 LINE Support Sidecars (Front-Desk + Engineer)', th: 'ทีมซัพพอร์ต LINE อัตโนมัติ 2 เลน (Mac mini)' },
+    pill: { en: 'Mac mini · 2-Lane SSE', th: 'Mac mini · 2-Lane SSE' },
+    title: { en: '24/7 LINE Support Sidecars (Front-Desk + Engineer)', th: 'Event-Driven LINE Support Sidecars (2-Lane SSE)' },
     short: { en: 'Lane 1 replies to students in seconds · Lane 2 fixes bugs, runs 2,192 tests & deploys', th: 'เลน 1 ตอบนักศึกษาในไม่กี่วินาที · เลน 2 แก้บั๊ก รันเทสต์ 2,192 เคส และ Deploy จริง' },
     role: {
       en: 'Two specialized event-driven AI lanes running on Mac mini with zero polling: Lane 1 (Front-Desk) answers student questions immediately using verified KB & RU calendars, while Lane 2 (Support Engineer) picks up real bugs/data fixes, writes regression tests, and ships safely.',
@@ -911,13 +1161,13 @@ const NET_ITEMS: Record<string, NetItem> = {
 };
 
 const SWIM_LANES = [
-  { id: 'client', color: '#4f46e5', title: { en: '1. Client / Student', th: '1. นักศึกษา (Client)' }, sub: { en: 'Web · iOS · Android · Push · .ics', th: 'เว็บ · iOS · Android · Push · ปฏิทิน' } },
-  { id: 'line', color: '#16a34a', title: { en: '2. LINE OA', th: '2. LINE OA (@termtrail)' }, sub: { en: 'Messaging API + HMAC Webhook', th: 'รับ-ส่งแชต + ลายเซ็น HMAC' } },
-  { id: 'frontend', color: '#2563eb', title: { en: '3. Frontend App', th: '3. หน้าแอป (Frontend)' }, sub: { en: 'React 19 · Capacitor 8 · SW', th: 'React 19 · Capacitor 8 · SW' } },
-  { id: 'backend', color: '#0d9488', title: { en: '4. Backend & Data', th: '4. หลังบ้านและข้อมูล (Mac mini)' }, sub: { en: 'Cloudflare → Express → SQLite → NAS', th: 'Cloudflare → Express → SQLite → NAS' } },
-  { id: 'support', color: '#ea580c', title: { en: '5. Support Sidecars', th: '5. ทีมซัพพอร์ตอัตโนมัติ' }, sub: { en: 'Front-Desk + Engineer + Deploy', th: 'เลน 1 ตอบทันที + เลน 2 แก้และ Deploy' } },
-  { id: 'transcribe', color: '#db2777', title: { en: '6. Transcription & Publishing', th: '6. ทีมถอดเสียงและตีพิมพ์สรุป' }, sub: { en: 'Pat-PC GPUs + Local Qwen 4 35B', th: 'Pat-PC GPU + Qwen 4 35B ในเครื่อง' } },
-  { id: 'quiz', color: '#7c3aed', title: { en: '7. Quiz & Exam Workers', th: '7. ทีมสร้างควิซและข้อสอบ' }, sub: { en: 'Local Qwen 4 35B + Blind QA + Dedup', th: 'Qwen 4 35B ในเครื่อง + ตรวจปิดเฉลย' } },
+  { id: 'client', color: '#4f46e5', title: { en: '1. Client / End-User', th: '1. Client / ผู้ใช้งาน (นักศึกษา)' }, sub: { en: 'Web · iOS · Android · Push · .ics', th: 'Web · iOS · Android · Push · .ics' } },
+  { id: 'line', color: '#16a34a', title: { en: '2. LINE OA Platform', th: '2. LINE OA (@termtrail)' }, sub: { en: 'Messaging API + HMAC Webhook', th: 'Messaging API + HMAC Webhook' } },
+  { id: 'frontend', color: '#2563eb', title: { en: '3. Frontend (SPA / Wrapper)', th: '3. Frontend (React 19 / Capacitor 8)' }, sub: { en: 'React 19 · Capacitor 8 · Service Worker', th: 'React 19 · Capacitor 8 · Service Worker' } },
+  { id: 'backend', color: '#0d9488', title: { en: '4. Backend & Persistence', th: '4. Backend & Database (Mac mini)' }, sub: { en: 'Cloudflare → Express → SQLite → NAS', th: 'Cloudflare → Express → SQLite → NAS' } },
+  { id: 'support', color: '#ea580c', title: { en: '5. Support Sidecars (SSE)', th: '5. Support Sidecars (2-Lane SSE)' }, sub: { en: 'Front-Desk + Engineer + CI Deploy', th: 'Lane 1 Triage + Lane 2 Fix & Deploy' } },
+  { id: 'transcribe', color: '#db2777', title: { en: '6. Transcription & Editorial', th: '6. Transcription & Editorial Workers' }, sub: { en: 'Pat-PC GPUs + Local Qwen 4 35B', th: 'Pat-PC GPU + Local Qwen 4 35B' } },
+  { id: 'quiz', color: '#7c3aed', title: { en: '7. Quiz & Exam Workers', th: '7. Quiz & Exam Bank Workers' }, sub: { en: 'Local Qwen 4 35B + Blind QA + Dedup', th: 'Local Qwen 4 35B + Blind QA + Dedup' } },
 ];
 
 const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: number; steps: SwimStep[] }> = {
@@ -1309,6 +1559,7 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
   const [selectedNetId, setSelectedNetId] = useState<string>('net-firewall');
   const [scenario, setScenario] = useState<SwimScenarioId>('overview');
   const [selectedStepId, setSelectedStepId] = useState<string>('ov-2');
+  const [activeTerm, setActiveTerm] = useState<GlossaryKey | null>(null);
 
   const activeScenario = SWIM_SCENARIOS[scenario];
   const selectedArch = ARCH_NODES.find((n) => n.id === selectedArchId) ?? ARCH_NODES[0];
@@ -1318,9 +1569,32 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
   const handleScenarioChange = (next: SwimScenarioId) => {
     setScenario(next);
     setSelectedStepId(SWIM_SCENARIOS[next].steps[0].id);
+    setActiveTerm(null);
   };
 
   const isDimmed = (filters: FocusFilter[]) => focus !== 'all' && !filters.includes(focus);
+
+  // Active glossary keys & unique Thai beginner resources for the right 1/3 Layman's Companion
+  const glossaryLookupId =
+    diagram === 'tiered' ? selectedArch.id : diagram === 'network' ? selectedNet.id : selectedStep.lane;
+  const activeGlossaryKeys: GlossaryKey[] = NODE_GLOSSARY[glossaryLookupId] ?? ['client', 'server', 'api_schema'];
+  const resolvedTermKey: GlossaryKey =
+    activeTerm && activeGlossaryKeys.includes(activeTerm) ? activeTerm : activeGlossaryKeys[0];
+  const resolvedTerm = GLOSSARY[resolvedTermKey];
+
+  const companionResources = (() => {
+    const seen = new Set<string>();
+    const out: Array<{ title: Bi; source: string; url: string }> = [];
+    for (const k of activeGlossaryKeys) {
+      for (const r of GLOSSARY[k].resources) {
+        if (!seen.has(r.url)) {
+          seen.add(r.url);
+          out.push(r);
+        }
+      }
+    }
+    return out;
+  })();
 
   return (
     <div className="sys-arch">
@@ -1328,13 +1602,15 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
       <section className="stats-panel sys-hero">
         <div>
           <p className="stats-eyebrow" style={{ marginTop: 0 }}>
-            {th ? 'คู่มือเรียนรู้สถาปัตยกรรมระบบแบบอินเทอร์แอ็กทีฟ · สำหรับผู้บริหารและทีมงาน' : 'Interactive System Architecture Guide · Executive & Non-Technical Briefing'}
+            {th
+              ? 'System Architecture Design Document · ซ้าย 2/3 ศัพท์เทคนิคมาตรฐาน · ขวา 1/3 คู่มือแปลภาษาคนสำหรับผู้เริ่มต้น'
+              : 'System Architecture Design Document · Left 2/3 Technical Spec · Right 1/3 Layman’s Learning Companion'}
           </p>
-          <h2>{th ? 'เจาะลึกโครงสร้างระบบ Termtrail ทุกชั้นอย่างเข้าใจง่าย' : 'Inside Termtrail: Complete System Architecture'}</h2>
+          <h2>{th ? 'สถาปัตยกรรมระบบ Termtrail (System Architecture & Security Design)' : 'Inside Termtrail: Complete System Architecture'}</h2>
           <p>
             {th
-              ? 'คลิกที่กล่องใดก็ได้ในทั้ง 3 ผัง เพื่ออ่านคำอธิบายภาษาคน เปรียบเทียบให้เห็นภาพ สเปกเทคนิคจริงสำหรับคุยกับ Director of Technology รวมถึงมาตรการ PDPA ใบรับรอง และ API Keys ของทุกจุด'
-              : 'Click any box, machine, service, or step across all 3 standard technical design diagrams to inspect plain-language explanations, everyday analogies, exact technical specs, PDPA safeguards, certificates, and API key boundaries.'}
+              ? 'ฝั่งซ้าย (2/3) ใช้คำศัพท์เทคนิคมาตรฐานที่วิศวกรและ Director of Technology ใช้คุยงานจริง ส่วนแถบขวา (1/3) แปลทุกกล่องเป็นภาษาคนพร้อมคำเปรียบเทียบ พจนานุกรมศัพท์เทคนิค และลิงก์แหล่งเรียนรู้ภาษาไทยสำหรับผู้เริ่มต้น'
+              : 'The left 2/3 presents standard engineering diagrams and technical specifications for the Director of Technology. The sticky right 1/3 translates any selected box into plain language, analogies, clickable glossary terms, and curated Thai beginner learning resources.'}
           </p>
         </div>
       </section>
@@ -1342,14 +1618,14 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
       {/* Diagram Switcher + Security/Focus Highlighter */}
       <div className="sys-subnav">
         <div className="sys-diagram-tabs" role="tablist" aria-label={th ? 'เลือกผังสถาปัตยกรรม' : 'Select architecture diagram'}>
-          <button type="button" role="tab" aria-selected={diagram === 'tiered'} onClick={() => setDiagram('tiered')}>
-            {th ? '1. ผังสถาปัตยกรรมแบ่งชั้น (Tiered)' : '1. Tiered Overall Architecture'}
+          <button type="button" role="tab" aria-selected={diagram === 'tiered'} onClick={() => { setDiagram('tiered'); setActiveTerm(null); }}>
+            {th ? '1. Tiered Architecture (ผังแบ่งชั้นระบบ)' : '1. Tiered Overall Architecture'}
           </button>
-          <button type="button" role="tab" aria-selected={diagram === 'network'} onClick={() => setDiagram('network')}>
-            {th ? '2. ผังเครือข่ายและความปลอดภัย (Network)' : '2. Network & Security Topology'}
+          <button type="button" role="tab" aria-selected={diagram === 'network'} onClick={() => { setDiagram('network'); setActiveTerm(null); }}>
+            {th ? '2. Network Topology (ผังเครือข่าย & Zero-Trust)' : '2. Network & Security Topology'}
           </button>
-          <button type="button" role="tab" aria-selected={diagram === 'swimlane'} onClick={() => setDiagram('swimlane')}>
-            {th ? '3. ผังขั้นตอนการทำงาน (Swimlane)' : '3. End-to-End Swimlane Flows'}
+          <button type="button" role="tab" aria-selected={diagram === 'swimlane'} onClick={() => { setDiagram('swimlane'); setActiveTerm(null); }}>
+            {th ? '3. Swimlane Diagram (ผัง Workflow ข้ามระบบ)' : '3. End-to-End Swimlane Flows'}
           </button>
         </div>
 
@@ -1411,8 +1687,9 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
         </span>
       </div>
 
-      {/* Main Interactive Workspace: Diagram Canvas + Annotated Inspector */}
+      {/* Main Interactive Workspace: Left 2/3 Technical Canvas + Spec | Right 1/3 Layman's Companion */}
       <div className="sys-workspace">
+        <div className="sys-canvas-col">
         <div className="sys-canvas-panel">
           {/* DIAGRAM 1: TIERED OVERALL ARCHITECTURE */}
           {diagram === 'tiered' && (
@@ -1709,117 +1986,150 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
           )}
         </div>
 
-        {/* Sticky Right Annotated Inspector */}
+          {/* Straight Technical Specification Card (inside Left 2/3 Technical Column) */}
+          <section className="sys-tech-spec" aria-live="polite">
+            <div className="sys-tech-spec-head">
+              <div>
+                <span
+                  className="sys-inspector-badge"
+                  style={{
+                    background:
+                      diagram === 'tiered'
+                        ? `${TIERS.find((t) => t.id === selectedArch.tier)?.color ?? '#4f46e5'}22`
+                        : diagram === 'network'
+                          ? 'rgba(13,148,136,0.14)'
+                          : 'rgba(79,70,229,0.14)',
+                    color:
+                      diagram === 'tiered'
+                        ? TIERS.find((t) => t.id === selectedArch.tier)?.color ?? '#4f46e5'
+                        : diagram === 'network'
+                          ? '#0d9488'
+                          : '#4f46e5',
+                  }}
+                >
+                  {th ? 'Technical Specification · ' : 'Technical Specification · '}
+                  {diagram === 'tiered' && `T${selectedArch.tier} · ${pick(selectedArch.pill, lang)}`}
+                  {diagram === 'network' && pick(selectedNet.zone, lang)}
+                  {diagram === 'swimlane' && `STEP ${selectedStep.stepNum} · ${pick(SWIM_LANES.find((l) => l.id === selectedStep.lane)?.title ?? { en: '', th: '' }, lang)}`}
+                </span>
+                <h3>
+                  {diagram === 'tiered' && `${selectedArch.icon} ${pick(selectedArch.title, lang)}`}
+                  {diagram === 'network' && pick(selectedNet.title, lang)}
+                  {diagram === 'swimlane' && pick(selectedStep.title, lang)}
+                </h3>
+                <p className="sys-inspector-sub">
+                  {diagram === 'tiered' && pick(selectedArch.short, lang)}
+                  {diagram === 'network' && pick(selectedNet.sub, lang)}
+                  {diagram === 'swimlane' && pick(selectedStep.sub, lang)}
+                </p>
+              </div>
+              <div className="sys-inspector-tags" style={{ marginTop: 0 }}>
+                {(diagram === 'tiered' ? selectedArch.tags : diagram === 'network' ? selectedNet.tags : selectedStep.tags).map((tg) => (
+                  <span key={tg} className="sys-inspector-tag">{tg}</span>
+                ))}
+              </div>
+            </div>
+
+            <div className="sys-tech-spec-grid">
+              <div className="sys-tech-cell">
+                <h4>{th ? 'Stack, Protocols & Endpoints' : 'Stack, Protocols & Endpoints'}</h4>
+                <p>
+                  {diagram === 'tiered' && pick(selectedArch.specs, lang)}
+                  {diagram === 'network' && pick(selectedNet.specs, lang)}
+                  {diagram === 'swimlane' && pick(selectedStep.specs, lang)}
+                </p>
+              </div>
+              <div className="sys-tech-cell">
+                <h4>{th ? 'Security, PDPA & Key Controls' : 'Security, PDPA & Key Controls'}</h4>
+                <p>
+                  {diagram === 'tiered' && pick(selectedArch.security, lang)}
+                  {diagram === 'network' && pick(selectedNet.security, lang)}
+                  {diagram === 'swimlane' && pick(selectedStep.security, lang)}
+                </p>
+              </div>
+              <div className="sys-tech-cell">
+                <h4>{th ? 'Resilience & Failure Mode' : 'Resilience & Failure Mode'}</h4>
+                <p>
+                  {diagram === 'tiered' && pick(selectedArch.resilience, lang)}
+                  {diagram === 'network' && pick(selectedNet.resilience, lang)}
+                  {diagram === 'swimlane' && pick(selectedStep.detail, lang)}
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Right 1/3 Sticky Layman's Companion Sidebar */}
         <aside className="sys-inspector" aria-live="polite">
-          {diagram === 'tiered' && (
-            <>
-              <div className="sys-inspector-head">
-                <div>
-                  <span
-                    className="sys-inspector-badge"
-                    style={{
-                      background: `${TIERS.find((t) => t.id === selectedArch.tier)?.color ?? '#4f46e5'}22`,
-                      color: TIERS.find((t) => t.id === selectedArch.tier)?.color ?? '#4f46e5',
-                    }}
-                  >
-                    T{selectedArch.tier} · {pick(selectedArch.pill, lang)}
-                  </span>
-                  <h3>{selectedArch.icon} {pick(selectedArch.title, lang)}</h3>
-                  <p className="sys-inspector-sub">{pick(selectedArch.short, lang)}</p>
-                </div>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'หน้าที่หลัก (ภาษาคน)' : 'What It Does (Plain Language)'}</h4>
-                <p>{pick(selectedArch.role, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'เปรียบเทียบให้เห็นภาพ' : 'Think of It Like…'}</h4>
-                <p>{pick(selectedArch.analogy, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'สเปกเทคนิค (สำหรับคุยกับ Tech Director)' : 'Technical Specs (For the Tech Director)'}</h4>
-                <p>{pick(selectedArch.specs, lang)}</p>
-                <div className="sys-inspector-tags">
-                  {selectedArch.tags.map((tg) => <span key={tg} className="sys-inspector-tag">{tg}</span>)}
-                </div>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'ความปลอดภัย, PDPA & คีย์ลับ' : 'Security, PDPA, Certs & Keys'}</h4>
-                <p>{pick(selectedArch.security, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'ความทนทานและการกู้คืน' : 'Resilience & Failure Recovery'}</h4>
-                <p>{pick(selectedArch.resilience, lang)}</p>
-              </div>
-            </>
-          )}
+          <div>
+            <span className="sys-companion-kicker">
+              ✨ {th ? 'คู่มือแปลภาษาคน (Layman’s Companion · 1/3)' : 'Layman’s Learning Companion (1/3)'}
+            </span>
+            <h3 style={{ marginTop: 4 }}>
+              {diagram === 'tiered' && `${selectedArch.icon} ${pick(selectedArch.title, lang)}`}
+              {diagram === 'network' && pick(selectedNet.title, lang)}
+              {diagram === 'swimlane' && `${th ? `ขั้น ${selectedStep.stepNum}: ` : `Step ${selectedStep.stepNum}: `}${pick(selectedStep.title, lang)}`}
+            </h3>
+          </div>
 
-          {diagram === 'network' && (
-            <>
-              <div className="sys-inspector-head">
-                <div>
-                  <span className="sys-inspector-badge" style={{ background: 'rgba(13,148,136,0.14)', color: '#0d9488' }}>
-                    {pick(selectedNet.zone, lang)}
-                  </span>
-                  <h3>{pick(selectedNet.title, lang)}</h3>
-                  <p className="sys-inspector-sub">{pick(selectedNet.sub, lang)}</p>
-                </div>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'หน้าที่ในเครือข่าย' : 'Network Role'}</h4>
-                <p>{pick(selectedNet.role, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'เปรียบเทียบให้เห็นภาพ' : 'Everyday Analogy'}</h4>
-                <p>{pick(selectedNet.analogy, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'พอร์ต โปรโตคอล และเครื่องมือ' : 'Ports, Protocols & Stack'}</h4>
-                <p>{pick(selectedNet.specs, lang)}</p>
-                <div className="sys-inspector-tags">
-                  {selectedNet.tags.map((tg) => <span key={tg} className="sys-inspector-tag">{tg}</span>)}
-                </div>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'มาตรการป้องกันและ PDPA' : 'Security & PDPA Boundary'}</h4>
-                <p>{pick(selectedNet.security, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'หากจุดนี้ล่มหรือหลุด' : 'If This Node Goes Offline'}</h4>
-                <p>{pick(selectedNet.resilience, lang)}</p>
-              </div>
-            </>
-          )}
+          <div className="sys-inspector-block">
+            <h4>💡 {th ? 'แปลเป็นภาษาคน (เข้าใจง่าย)' : 'Plain-Language Translation'}</h4>
+            <p>
+              {diagram === 'tiered' && pick(selectedArch.role, lang)}
+              {diagram === 'network' && pick(selectedNet.role, lang)}
+              {diagram === 'swimlane' && pick(selectedStep.detail, lang)}
+            </p>
+          </div>
 
-          {diagram === 'swimlane' && (
-            <>
-              <div className="sys-inspector-head">
-                <div>
-                  <span className="sys-inspector-badge" style={{ background: 'rgba(79,70,229,0.14)', color: '#4f46e5' }}>
-                    {th ? `ขั้นตอนที่ ${selectedStep.stepNum}` : `STEP ${selectedStep.stepNum}`} ·{' '}
-                    {pick(SWIM_LANES.find((l) => l.id === selectedStep.lane)?.title ?? { en: '', th: '' }, lang)}
-                  </span>
-                  <h3>{pick(selectedStep.title, lang)}</h3>
-                  <p className="sys-inspector-sub">{pick(selectedStep.sub, lang)}</p>
-                </div>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'เกิดอะไรขึ้นในขั้นตอนนี้' : 'What Happens in This Step'}</h4>
-                <p>{pick(selectedStep.detail, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'ด่านความปลอดภัย / PDPA / คุณภาพ' : 'Security, PDPA & QA Gate'}</h4>
-                <p>{pick(selectedStep.security, lang)}</p>
-              </div>
-              <div className="sys-inspector-block">
-                <h4>{th ? 'รายละเอียดเทคนิคจริง' : 'Under the Hood'}</h4>
-                <p>{pick(selectedStep.specs, lang)}</p>
-                <div className="sys-inspector-tags">
-                  {selectedStep.tags.map((tg) => <span key={tg} className="sys-inspector-tag">{tg}</span>)}
-                </div>
-              </div>
-            </>
-          )}
+          <div className="sys-inspector-block">
+            <h4>🏠 {th ? 'เปรียบเทียบให้เห็นภาพ' : 'Everyday Analogy'}</h4>
+            <p>
+              {diagram === 'tiered' && pick(selectedArch.analogy, lang)}
+              {diagram === 'network' && pick(selectedNet.analogy, lang)}
+              {diagram === 'swimlane' && pick(LANE_ANALOGY[selectedStep.lane] ?? LANE_ANALOGY.backend, lang)}
+            </p>
+          </div>
+
+          <div className="sys-inspector-block">
+            <h4>📖 {th ? 'ถอดรหัสศัพท์เทคนิคในจุดนี้ (คลิกเพื่ออ่าน)' : 'Key Terms in This Box (Click to Decode)'}</h4>
+            <div className="sys-glossary-pills" role="group" aria-label={th ? 'คำศัพท์เทคนิค' : 'Glossary terms'}>
+              {activeGlossaryKeys.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={resolvedTermKey === k}
+                  onClick={() => setActiveTerm(k)}
+                >
+                  {pick(GLOSSARY[k].term, lang)}
+                </button>
+              ))}
+            </div>
+            <div className="sys-glossary-def">
+              <strong>{pick(resolvedTerm.term, lang)}</strong>
+              {pick(resolvedTerm.plain, lang)}
+            </div>
+          </div>
+
+          <div className="sys-inspector-block">
+            <h4>🔗 {th ? 'แหล่งเรียนรู้เพิ่มเติมภาษาไทย (สำหรับผู้เริ่มต้น)' : 'Beginner Learning Resources (Thai & Official)'}</h4>
+            <div className="sys-resource-list">
+              {companionResources.map((res) => (
+                <a
+                  key={res.url}
+                  href={res.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="sys-resource-link"
+                >
+                  <div>
+                    <strong>{pick(res.title, lang)}</strong>
+                    <span>{res.source}</span>
+                  </div>
+                  <span className="sys-resource-ext" aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
         </aside>
       </div>
 
