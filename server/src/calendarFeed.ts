@@ -21,6 +21,7 @@ import { ETESTING_PERIODS } from "./etestingBookings.js";
 import { assignSections, EXAM_PERIODS } from "./termSchedule.js";
 import { recordFeedOff } from "./deletionJournal.js";
 import { APP_NAME, APP_NAME_TH } from "./brand.js";
+import { usesSeparateSchedule } from "./curriculum/service.js";
 
 type Lang = "th" | "en";
 
@@ -63,6 +64,7 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
   const ru = (db.prepare("SELECT university_id FROM user_profiles WHERE user_id = ?").get(userId) as { university_id: string | null } | undefined)?.university_id === "ru";
   const stamp = `${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
   const codes = termCourses(db, userId, term);
+  const separate = usesSeparateSchedule(db, userId);
   const names = new Map((codes.length ? db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${codes.map(() => "?").join(",")})`).all(...codes) as { code: string; name_th: string; name_en: string | null }[] : [])
     .map((c) => [c.code, lang === "en" && c.name_en ? c.name_en : c.name_th || c.name_en]));
   const title = (code: string) => `${code} ${names.get(code) ?? ""}`.trim();
@@ -75,9 +77,9 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
   const event = (uid: string, lines: string[]) => events.push(["BEGIN:VEVENT", `UID:${uid}@termtrail`, `DTSTAMP:${stamp}`, ...lines, `URL:${site}`, "END:VEVENT"]);
   const short = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 8);
 
-  // Classes: weekly, inside the teaching weeks.
+  // Classes: weekly, inside the teaching weeks (omitted when the programme manages a separate schedule).
   const lastClassDay = windows.finals ? addDays(windows.finals.from, -1) : null;
-  if (!examsOnly && windows.term_start && lastClassDay && codes.length) {
+  if (!examsOnly && !separate && windows.term_start && lastClassDay && codes.length) {
     type RawFeedSession = { course_code: string; weekday: number; start_time: string; end_time: string; room: string | null; kind: string | null };
     const rawSessions = db.prepare(
       `SELECT course_code, weekday, start_time, end_time, room, kind FROM class_sessions
@@ -150,6 +152,7 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
     ]);
   }
   for (const code of codes) {
+    if (separate) continue;
     if (mine.get(code)?.booking?.status === "PASSED") continue;
     const e = exams[code];
     if (!e?.exam_date || !e.exam_slot) continue;

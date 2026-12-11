@@ -10,7 +10,7 @@ import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
 import { listRetakeExams, pendingDatedRetakes, pendingRetakeSummary } from "./retakeExams.js";
 import { ETESTING_PERIODS, testingDays } from "./etestingBookings.js";
-import { campusOf, curriculumState, isPendingVerificationProgramme, offeringTable, validateRegistration } from "./curriculum/service.js";
+import { campusOf, curriculumState, isPendingVerificationProgramme, offeringTable, programStructure, usesSeparateSchedule, validateRegistration } from "./curriculum/service.js";
 import { curriculumCatalogue } from "./curriculum/catalogue.js";
 import { assignSections, formatClassSessions, lectureStatus, noScheduledLectures } from "./termSchedule.js";
 import { courseChoiceGroups } from "./courseChoices.js";
@@ -230,7 +230,7 @@ export function myCoursesFilter(db: DB, userId: string, termId: string, column: 
 }
 
 export function weekClasses(db: DB, termId: string, userId: string): ClassRow[] {
-  if (!hasCatalog(db, userId)) return [];
+  if (!hasCatalog(db, userId) || usesSeparateSchedule(db, userId)) return [];
   const mine = myCoursesFilter(db, userId, termId, "cs.course_code");
   type RawClassRow = ClassRow & { kind: string | null };
   const raw: RawClassRow[] = campusOf(db, userId) === "regional"
@@ -283,7 +283,7 @@ type ExamRow = {
 };
 
 export function termExams(db: DB, termId: string, userId: string): ExamRow[] {
-  if (!hasCatalog(db, userId)) return [];
+  if (!hasCatalog(db, userId) || usesSeparateSchedule(db, userId)) return [];
   const mine = myCoursesFilter(db, userId, termId, "e.course_code");
   if (campusOf(db, userId) === "regional") {
     return db.prepare(`SELECT e.course_code, c.name_th, c.name_en,
@@ -312,6 +312,14 @@ export function termExams(db: DB, termId: string, userId: string): ExamRow[] {
  */
 export function facultyArrangedExams(db: DB, termId: string, userId: string): Array<{ course_code: string; name_th: string; name_en: string | null; note: string }> {
   if (!hasCatalog(db, userId)) return [];
+  if (usesSeparateSchedule(db, userId)) {
+    const codes = termCourses(db, userId, termId);
+    if (codes.length === 0) return [];
+    const q = codes.map(() => "?").join(",");
+    return db
+      .prepare(`SELECT code AS course_code, name_th, name_en, 'โครงการภาคพิเศษจัดสอบเอง (ตารางสอบแยกจาก ม.ร.30)' AS note FROM courses WHERE code IN (${q}) ORDER BY code`)
+      .all(...codes) as Array<{ course_code: string; name_th: string; name_en: string | null; note: string }>;
+  }
   const mine = myCoursesFilter(db, userId, termId, "o.course_code");
   return db
     .prepare(
@@ -503,9 +511,18 @@ export function createApiRouter(db: DB): Router {
       const table = offeringTable(campus);
       const status = lectureStatus(db, term, campus);
       // Closed-registration faculties (Engineering via eng-regis.ru.ac.th, Nursing via iregis2s2.ru.ac.th/nurse_service,
-      // IIS-RU via iis.ru.ac.th) are not listed in central MR30, so include their verified curriculum courses directly.
-      const facultyManaged = (state?.programme.facultyId === "fac-eng" || state?.programme.facultyId === "fac-nurs" || state?.programme.facultyId === "fac-iis") && !!catalogue;
-      const facultyExtraJson = JSON.stringify(facultyManaged ? catalogue.courses.map(course => course.code) : []);
+      // IIS-RU via iis.ru.ac.th) and separate-schedule Special Programmes are not listed in central MR30.
+      const separateSchedule = usesSeparateSchedule(db, userId);
+      const sepStructure = separateSchedule && registrationProfile?.program_id ? programStructure(db, registrationProfile.program_id) : null;
+      const profileFacultyId = state?.programme.facultyId
+        ?? (registrationProfile?.program_id
+          ? (db.prepare("SELECT faculty_id FROM programs WHERE id = ?").get(registrationProfile.program_id) as { faculty_id: string } | undefined)?.faculty_id ?? null
+          : null);
+      const facultyManaged = ((state?.programme.facultyId === "fac-eng" || state?.programme.facultyId === "fac-nurs" || state?.programme.facultyId === "fac-iis") && !!catalogue) || separateSchedule;
+      const sepPrefixCodes = separateSchedule && sepStructure?.coursePrefix
+        ? (db.prepare("SELECT code FROM courses WHERE code LIKE ? AND catalogue_only = 0").all(`${sepStructure.coursePrefix}%`) as { code: string }[]).map(r => r.code)
+        : [];
+      const facultyExtraJson = JSON.stringify(catalogue && facultyManaged ? catalogue.courses.map(course => course.code) : sepPrefixCodes);
       const options = db.prepare(`WITH wanted_codes AS (
           SELECT course_code FROM ${table} WHERE term_id = ?
           UNION
@@ -523,21 +540,25 @@ export function createApiRouter(db: DB): Router {
       const readiness = getCourseReadinessIndex(db, userId, campus, term);
       // Current registrar offerings remain selectable even without degree-pool evidence.
       // Do not broaden the curriculum catalogue or relabel these as free electives.
-      return res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: status, facultyManaged, facultyId: state?.programme.facultyId ?? null, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
+      return res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: status, facultyManaged, separateSchedule, facultyId: profileFacultyId, chosen, chosenSections, choiceGroups: courseChoiceGroups(db, userId), ...(state ? { planningState: unsupported ? 'UNSUPPORTED_COHORT' : 'READY', programmeId: state.programme.id, trackId: unsupported ? null : state.track?.id ?? null } : pendingProgramme ? { planningState: 'UNSUPPORTED_COHORT', programmeId: registrationProfile?.program_id ?? null, trackId: null } : {}), ...(catalogue ? { groups: catalogue.groups } : unsupported ? { groups: [offeringGroup] } : {}), options: options.filter(o => !catalogue || byCode.has(o.code) || chosen.includes(o.code) || o.catalogue_only === 1 && o.offered_code).map(({sessions, offered_code, catalogue_only, ...o}) => {
         let parsedSessions: Array<{ weekday: number | null; start: string | null; end: string | null; kind?: string | null }> = [];
         try { parsedSessions = JSON.parse(sessions); } catch { /* ok */ }
-        const classes = formatClassSessions(parsedSessions);
-        const facultyCourse = facultyManaged && !offered_code && byCode.has(o.code);
+        const classes = separateSchedule ? "" : formatClassSessions(parsedSessions);
+        const facultyCourse = facultyManaged && !offered_code && (byCode.has(o.code) || separateSchedule);
+        const examInfo = separateSchedule
+          ? { exam_date: null, exam_slot: null, exam_start: null, exam_end: null, exam_status: "faculty_arranged" as const, exam_note: "โครงการภาคพิเศษจัดตารางเรียน/สอบแยกจาก ม.ร.30", etesting: exams[o.code]?.etesting ?? false, etesting_essay: exams[o.code]?.etesting_essay ?? false }
+          : exams[o.code];
         const row = { ...o, classes,
-          registration_warnings: warnings((o as { note?: string | null }).note),
+          note: separateSchedule ? null : (o as { note?: string | null }).note,
+          registration_warnings: separateSchedule ? [] : warnings((o as { note?: string | null }).note),
           ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
-          ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...exams[o.code],
-          ...(facultyCourse && !exams[o.code]?.exam_date && !exams[o.code]?.exam_note ? { exam_note: 'คณะจัดสอบเอง (ตารางเรียน/สอบประกาศแยกจาก ม.ร.30)' } : {}),
+          ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...examInfo,
+          ...(facultyCourse && !examInfo?.exam_date && !examInfo?.exam_note ? { exam_note: 'คณะจัดสอบเอง (ตารางเรียน/สอบประกาศแยกจาก ม.ร.30)' } : {}),
           ...(catalogue && !byCode.has(o.code) && catalogue_only === 1 && offered_code ? { degree_eligibility: 'unverified' } : {}),
           ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
           ...(!offered_code && !facultyCourse ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),
           offering_status: offered_code || facultyCourse ? "listed" : "not_listed",
-          class_status: campus === "regional" && status !== "verified" ? "unverified" : classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
+          class_status: separateSchedule ? "unknown" : campus === "regional" && status !== "verified" ? "unverified" : classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
         };
         return { ...row, ...courseReadinessFlags(readiness, o.code, row.category) };
       }), windows: termExamWindows(db, term, campus) });
@@ -671,8 +692,9 @@ export function createApiRouter(db: DB): Router {
     const term = currentTermId(db);
     // `chosen` lets the screen tell "pick your courses first" from "no class this week".
     const campus = campusOf(db, userId);
+    const separateSchedule = usesSeparateSchedule(db, userId);
     const classes = weekClasses(db, term, userId);
-    const noScheduled = noScheduledLectures(db, userId, term, campus);
+    const noScheduled = separateSchedule ? [] : noScheduledLectures(db, userId, term, campus);
     const chosenCodes = termCourses(db, userId, term);
     const shownCodes = new Set([
       ...classes.map((c) => c.course_code),
@@ -697,6 +719,7 @@ export function createApiRouter(db: DB): Router {
     res.json({
       term,
       campus,
+      separateSchedule,
       lectureStatus: lectureStatus(db, term, campus),
       classes,
       noScheduledLectures: noScheduled,
