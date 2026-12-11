@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Lang } from '../i18n.tsx';
 import './SystemArchitectureTab.css';
 
 type DiagramKind = 'tiered' | 'network' | 'swimlane';
 type FocusFilter = 'all' | 'pdpa' | 'keys' | 'ai';
-type SwimScenarioId = 'overview' | 'student' | 'content' | 'support';
+type SwimScenarioId = 'student' | 'support' | 'pdpa' | 'content' | 'security';
+type SwimCategory = 'customer' | 'nonfunctional';
 
 type Bi = { en: string; th: string };
 
@@ -279,7 +280,8 @@ interface TierMeta {
   color: string;
   title: Bi;
   note: Bi;
-  connectorAfter?: Bi;
+  flowDown?: Bi;
+  flowUp?: Bi;
 }
 
 interface SwimStep {
@@ -303,35 +305,40 @@ const TIERS: TierMeta[] = [
     color: '#4f46e5',
     title: { en: 'Tier 1 · Client Layer & User Touchpoints', th: 'Tier 1 · Client Layer & Touchpoints (ฝั่งผู้ใช้งานทุกแพลตฟอร์ม)' },
     note: { en: 'React 19 SPA, Capacitor 8 iOS/Android, Zero-Payload Web Push, .ics Feed, LINE OA & Email', th: 'React 19 SPA, Capacitor 8 (iOS/Android), Zero-Payload Web Push, .ics Feed, LINE OA และอีเมล' },
-    connectorAfter: { en: 'HTTPS (TLS 1.3) · Web Push (VAPID P-256) · LINE Webhook', th: 'HTTPS (TLS 1.3) · Web Push (VAPID P-256) · LINE Webhook' },
+    flowDown: { en: 'HTTPS (TLS 1.3): Page loads, API JSON, OAuth callbacks, LINE Webhooks', th: 'HTTPS (TLS 1.3): คำขอหน้าเว็บ, API JSON, OAuth, LINE Webhook' },
+    flowUp: { en: 'React SPA bundle, Study/Quiz JSON, .ics calendar, Empty VAPID Push', th: 'ไฟล์เว็บ SPA, ข้อมูลแผนเรียน/ควิซ JSON, ปฏิทิน .ics, สัญญาณ Push เปล่า' },
   },
   {
     id: 2,
     color: '#ea580c',
     title: { en: 'Tier 2 · Edge Proxy, DNS & Zero-Trust Ingress (Cloudflare)', th: 'Tier 2 · Edge Proxy, DNS & Zero-Trust Ingress (Cloudflare Edge)' },
     note: { en: 'Authoritative DNS, Universal SSL/TLS, Edge WAF/DDoS, Email Routing & Outbound Tunnel', th: 'Authoritative DNS, Universal SSL/TLS, Edge WAF/DDoS, Email Routing และ Outbound Tunnel' },
-    connectorAfter: { en: 'Outbound-only cloudflared QUIC/TLS Tunnel → Loopback 127.0.0.1:3300 (0 Open Router Ports)', th: 'Outbound cloudflared Tunnel (QUIC/TLS) → Loopback 127.0.0.1:3300 (ปิด Inbound Port 100%)' },
+    flowDown: { en: 'WAF-filtered requests via Outbound cloudflared Tunnel → 127.0.0.1:3300', th: 'คำขอที่ผ่าน WAF ส่งลงมาทาง Outbound cloudflared Tunnel → 127.0.0.1:3300' },
+    flowUp: { en: 'Encrypted HTTP responses + HSTS headers + Outbound Email API (0 open ports)', th: 'ผลลัพธ์เข้ารหัส + HSTS Header + ส่งอีเมลแจ้งเตือน (ไม่เปิดพอร์ตขาเข้าเลย)' },
   },
   {
     id: 3,
     color: '#0d9488',
     title: { en: 'Tier 3 · Application Server & Security Control Plane (Production Mac mini)', th: 'Tier 3 · Application Server & Security Control Plane (Production Mac mini)' },
     note: { en: 'Always-on Origin: Express API + Zod Schema, OAuth/JWKS, PDPA Guard, Secrets Vault, Watchdog', th: 'Origin Server 24 ชม.: Express API + Zod Schema, OAuth/JWKS, PDPA Guard, Secrets Vault, Watchdog' },
-    connectorAfter: { en: 'Local SQLite WAL I/O + Pre-Encrypted AES-256 LAN SMB Sync → Backup NAS', th: 'SQLite WAL I/O ภายในเครื่อง + ซิงก์ไฟล์เข้ารหัส AES-256 ผ่าน LAN SMB → Backup NAS' },
+    flowDown: { en: 'SQLite WAL reads/writes · Nightly AES-256 DMG · UUID Deletion Journal', th: 'อ่าน-เขียน SQLite WAL · ส่งสำรอง AES-256 ทุกคืน · ซิงก์ Deletion Journal' },
+    flowUp: { en: 'Sub-ms indexed query rows · Verified PRAGMA quick_check restore integrity', th: 'ผลลัพธ์ฐานข้อมูลระดับมิลลิวินาที · ตรวจความสมบูรณ์ก่อนกู้คืน' },
   },
   {
     id: 4,
     color: '#7c3aed',
     title: { en: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + Backup NAS)', th: 'Tier 4 · Persistence Layer & PDPA-Compliant Backups (Mac mini + Backup NAS)' },
     note: { en: 'SQLite WAL Primary DB + Nightly AES-256 NAS Snapshots (D+6 Prune) + Replayable Deletion Journal', th: 'SQLite WAL Primary DB + Backup เข้ารหัส AES-256 บน NAS (ลบอัตโนมัติ D+6) + Replayable Deletion Journal' },
-    connectorAfter: { en: 'Encrypted Tailscale WireGuard Mesh (Private VPN · Zero Public Exposure) ↔ Async Workers', th: 'Tailscale WireGuard Mesh (Private VPN เข้ารหัส E2E) ↔ เครื่อง Worker ประมวลผลเบื้องหลัง' },
+    flowDown: { en: 'Tailscale VPN: Public transcripts (SMB) · Live LINE SSE wake-up events', th: 'Tailscale VPN: ไฟล์ถอดเสียงสาธารณะ (SMB) · สัญญาณ SSE แจ้งแชต LINE' },
+    flowUp: { en: 'Verified Summaries (wave.sh) · 25-Q Quiz Banks · Tested Git Deploys', th: 'สรุปผ่าน QC (wave.sh) · คลังควิซ 25 ข้อ · โค้ดผ่านเทสต์ 2,201 เคส' },
   },
   {
     id: 5,
     color: '#db2777',
     title: { en: 'Tier 5 · Asynchronous Workloads, Support Sidecars & AI Pipelines', th: 'Tier 5 · Async Workloads, Support Sidecars & AI Pipelines (3 เครื่องประสานงาน)' },
     note: { en: 'GPU Workstation GPU Whisper · MacBook Pro Local Qwen 4 35B (Editorial + Quiz) · Mac mini 2-Lane Support', th: 'GPU Whisper (GPU Workstation) · Local Qwen 4 35B ตรวจสรุป & เขียนควิซ (MacBook Pro) · LINE Sidecars (Mac mini)' },
-    connectorAfter: { en: 'Authenticated Outbound TLS 1.3 APIs (Identity, Messaging, Git VCS, Read-Only RU Sources)', th: 'Outbound TLS 1.3 API แบบยืนยันตัวตน (Identity, LINE API, Git VCS, ข้อมูลสาธารณะ ม.รามฯ)' },
+    flowDown: { en: 'Outbound TLS 1.3: OAuth verify · LINE Reply/Push · Git push · RU read-only fetch', th: 'Outbound TLS 1.3: ยืนยัน OAuth · ตอบ LINE · ส่งโค้ด Git · ดึงข้อมูล ม.รามฯ' },
+    flowUp: { en: 'Signed Apple/Google tokens · LINE delivery receipts · Official RU schedules/audio', th: 'โทเคนยืนยันตัวตน · สถานะส่งข้อความ LINE · ตารางสอบและคลิปบรรยายทางการ' },
   },
   {
     id: 6,
@@ -1170,232 +1177,77 @@ const SWIM_LANES = [
   { id: 'quiz', color: '#7c3aed', title: { en: '7. Quiz & Exam Workers', th: '7. Quiz & Exam Bank Workers' }, sub: { en: 'Local Qwen 4 35B + Blind QA + Dedup', th: 'Local Qwen 4 35B + Blind QA + Dedup' } },
 ];
 
-const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: number; steps: SwimStep[] }> = {
-  overview: {
-    label: { en: 'A. Full System Lifecycle (All 7 Lanes)', th: 'A. ภาพรวมครบวงจร (ทั้ง 7 เลน)' },
-    summary: {
-      en: 'Follow one university lecture from public RU recording → GPU transcription → Skeptic editorial QA → Quiz bank → Student study on Web/iOS/Android → 24/7 LINE support & live fix!',
-      th: 'ตามรอยเลกเชอร์ 1 คาบ ตั้งแต่ไฟล์บรรยาย ม.รามฯ → ถอดเสียงด้วย GPU → ตรวจสรุป → ทำควิซ → นักศึกษาเรียนบน 3 แพลตฟอร์ม → ทัก LINE แจ้งแก้และอัปเดตสด!',
-    },
-    cols: 7,
-    steps: [
-      {
-        id: 'ov-1', lane: 'transcribe', col: 1, stepNum: '01',
-        title: { en: 'GPU Dual-Pass Transcription', th: 'ถอดเสียง 2 รอบด้วย GPU' },
-        sub: { en: 'GPU Workstation 5090 + 4090 (.worker-claim)', th: 'GPU Workstation 5090 + 4090 (ล็อกคิวกันซ้ำ)' },
-        detail: { en: '3 parallel GPU workers on GPU Workstation transcribe public RU On-Demand lectures with Typhoon-Whisper + Whisper-Large-v3 and save chunks to the private SMB share.', th: 'Worker การ์ดจอ 3 ตัวบน GPU Workstation ถอดเสียงเลกเชอร์สาธารณะ ม.รามฯ แบบ 2 รอบและบันทึกลงแชร์ส่วนตัว' },
-        security: { en: 'Zero student data touches GPU Workstation — public university audio only.', th: 'ไม่มีข้อมูลนักศึกษาบน GPU Workstation ใช้เฉพาะไฟล์บรรยายสาธารณะ' },
-        specs: { en: 'pc-5090, pc-4090, pc-4090-2 · atomic .worker-claim · chunk checkpoints', th: 'pc-5090, pc-4090, pc-4090-2 · ล็อก .worker-claim' },
-        tags: ['GPU Workstation', 'Dual-Pass Whisper'],
-      },
-      {
-        id: 'ov-2', lane: 'transcribe', col: 2, stepNum: '02',
-        title: { en: 'MLX 3rd-Pass + Qwen 4 35B QA', th: 'ฟังซ้ำ MLX + Qwen 4 35B ตรวจ' },
-        sub: { en: 'MacBook Pro M5 Max · No-Guessing', th: 'MacBook Pro · กฎห้ามเดา' },
-        detail: { en: 'MacBook Pro re-listens to noisy chunks via local MLX Whisper, drafts the Thai/EN summary with locally hosted Qwen 4 35B-A3B, and runs an independent Skeptic pass to reject any unsupported claim before calling wave.sh.', th: 'MacBook Pro กรอฟังท่อนไม่ชัดด้วย MLX เขียนสรุปด้วย Qwen 4 35B ในเครื่อง และส่งให้รอบตรวจอิสระ (Skeptic) จับผิดทุกประโยคก่อนสั่งนำเข้า' },
-        security: { en: '100% local processing + automatic pre-publish SQLite backup before every wave import.', th: 'ประมวลผลในเครื่อง 100% + สำรอง SQLite อัตโนมัติก่อนนำเข้าทุก Wave' },
-        specs: { en: 'Qwen4-35B-A3B (llama-server :9095) · wave.sh · Tailscale SSH → Mac mini', th: 'Qwen4-35B-A3B (:9095) · wave.sh ผ่าน Tailscale' },
-        tags: ['Qwen 4 35B Local', 'Skeptic QA'],
-      },
-      {
-        id: 'ov-3', lane: 'quiz', col: 3, stepNum: '03',
-        title: { en: 'Quiz Bank + Blind Review', th: 'สร้างควิซ + ตรวจแบบปิดเฉลย' },
-        sub: { en: 'Local Qwen 4 35B · 25 Qs/lecture', th: 'Qwen 4 35B ในเครื่อง · 25 ข้อ/คาบ' },
-        detail: { en: 'Reads the newly published verified transcript, generates 25 exam-style questions with timestamp proof via locally hosted Qwen 4 35B-A3B, runs a blind second-pass reviewer + cross-course dedup, and dry-run validates before importing.', th: 'ดึงบทบรรยายที่ตีพิมพ์แล้วมาสร้างควิซ 25 ข้อด้วย Qwen 4 35B ในเครื่อง ให้รอบตรวจสองลองทำแบบไม่ดูเฉลย กันข้อซ้ำ แล้วนำเข้าฐานข้อมูล' },
-        security: { en: '$0 cloud API cost + fresh pre-import DB backup + automated answer-choice rebalancing.', th: 'ค่า API 0 บาท + สำรองฐานข้อมูลก่อนนำเข้าและจัดสมดุลตัวเลือก ก/ข/ค/ง' },
-        specs: { en: 'lecture-quiz-v2 · Qwen 4 35B-A3B (:9095) · 349+ banks / 8,725+ Qs live', th: 'lecture-quiz-v2 · Qwen 4 35B-A3B (:9095) · 349+ ชุด / 8,725+ ข้อ' },
-        tags: ['Qwen 4 35B Local', '$0 API Cost'],
-      },
-      {
-        id: 'ov-4', lane: 'backend', col: 4, stepNum: '04',
-        title: { en: 'Live in SQLite + NAS Backup', th: 'ขึ้นฐานข้อมูลจริง + สำรอง NAS' },
-        sub: { en: 'Mac mini WAL DB + AES-256 Backup NAS', th: 'Mac mini SQLite + เข้ารหัส NAS' },
-        detail: { en: 'Summaries and quizzes are instantly queryable by all 6,000+ students via Mac mini’s SQLite WAL DB, with encrypted nightly backups synced to Backup NAS.', th: 'สรุปและควิซพร้อมใช้งานทันทีสำหรับนักศึกษากว่า 6,000 คน พร้อมสำรองเข้ารหัส AES-256 ลง Backup NAS ทุกคืน' },
-        security: { en: 'Loopback-only 127.0.0.1:3300 behind Cloudflare Tunnel + AES-256 NAS backup.', th: 'รับเฉพาะ 127.0.0.1:3300 หลัง Cloudflare Tunnel + สำรองเข้ารหัส AES-256' },
-        specs: { en: 'studyos.db (WAL) · nas-backup.sh (D+6 prune) · nas-journal.sh', th: 'studyos.db (WAL) · nas-backup.sh · nas-journal.sh' },
-        tags: ['SQLite WAL', 'AES-256 NAS'],
-      },
-      {
-        id: 'ov-5', lane: 'frontend', col: 5, stepNum: '05',
-        title: { en: 'Served to Web, iOS & Android', th: 'แสดงผลบนเว็บ, iOS และ Android' },
-        sub: { en: 'React 19 + Capacitor 8 + Push', th: 'React 19 + Capacitor 8 + แจ้งเตือน' },
-        detail: { en: 'Frontend renders the lecture summary, interactive annotations, flashcards, quiz mode, and exam countdown identically across Web, iOS App, and Android App.', th: 'หน้าแอปแสดงสรุป โน้ตไฮไลต์ แฟลชการ์ด ควิซ และนับถอยหลังวันสอบเหมือนกันทั้ง 3 แพลตฟอร์ม' },
-        security: { en: 'HTTPS TLS 1.3 + HttpOnly session + zero-payload VAPID push.', th: 'HTTPS TLS 1.3 + คุกกี้ HttpOnly + แจ้งเตือนแบบไม่ส่งเนื้อหาผ่านคนกลาง' },
-        specs: { en: 'Single React 19 SPA wrapped by Capacitor 8 (iOS & Android)', th: 'React 19 SPA ชุดเดียวครอบด้วย Capacitor 8' },
-        tags: ['3 Platforms', 'Single Build'],
-      },
-      {
-        id: 'ov-6', lane: 'client', col: 5, stepNum: '06',
-        title: { en: 'Student Studies or Reports Issue', th: 'นักศึกษาเรียน / แจ้งจุดผิด' },
-        sub: { en: 'Uses app or taps ? → LINE OA', th: 'ใช้งานแอป หรือกดปุ่ม ? ทัก LINE' },
-        detail: { en: 'Student practices quizzes, syncs exams to Calendar, or taps the LINE support button inside the app to report a schedule change or ask a question.', th: 'นักศึกษาทำควิซ ซิงก์ปฏิทิน หรือกดปุ่ม LINE ในแอปเพื่อสอบถามหรือแจ้งอาจารย์เลื่อนสอบ' },
-        security: { en: 'Student owns their data with 1-click PDPA export/delete & AI opt-in control.', th: 'นักศึกษามีสิทธิ์ส่งออก/ลบบัญชีและเปิด-ปิด AI เองตาม PDPA' },
-        specs: { en: 'Web/iOS/Android UI + Calendar .ics + Web Push + LINE deep link', th: 'เว็บ/iOS/Android + ปฏิทิน .ics + Web Push + ลิงก์ LINE' },
-        tags: ['Student Touchpoints', 'PDPA Control'],
-      },
-      {
-        id: 'ov-7', lane: 'line', col: 6, stepNum: '07',
-        title: { en: 'LINE Webhook → Nong Term Reply', th: 'LINE Webhook → น้องเทอมตอบ' },
-        sub: { en: 'HMAC verified → Reply/Push API', th: 'ตรวจ HMAC → ส่งคำตอบกลับ' },
-        detail: { en: 'LINE Platform forwards the student’s text or screenshot with an HMAC-SHA256 signature to Backend, then delivers Nong Term’s warm verified answer right back to the student.', th: 'LINE ส่งข้อความ/ภาพพร้อมลายเซ็น HMAC-SHA256 มาหลังบ้าน แล้วส่งคำตอบน้องเทอมกลับไปหานักศึกษา' },
-        security: { en: 'Strict HMAC-SHA256 signature verification blocks spoofed requests.', th: 'ตรวจลายเซ็น HMAC-SHA256 ป้องกันข้อความปลอม' },
-        specs: { en: 'POST /api/line/webhook → SSE → api.line.me/v2/bot/message/reply', th: 'POST /api/line/webhook → SSE → api.line.me' },
-        tags: ['HMAC-SHA256', 'LINE OA'],
-      },
-      {
-        id: 'ov-8', lane: 'support', col: 7, stepNum: '08',
-        title: { en: 'Instant Answer or 5-Min Live Fix', th: 'ตอบทันที หรือแก้บั๊กอัปเดตสด' },
-        sub: { en: 'Lane 1 Triage · Lane 2 Test & Deploy', th: 'เลน 1 ตอบ · เลน 2 เทสต์และ Deploy' },
-        detail: { en: 'Lane 1 replies immediately from verified RU calendars & KB. If a real bug or timetable fix is needed, Lane 2 edits code, runs all 2,201 Vitest tests, deploys live to all 3 platforms, and confirms with the student!', th: 'เลน 1 ตอบทันทีจากปฏิทินทางการ ถ้าต้องแก้ระบบหรือตารางสอบ เลน 2 จะแก้โค้ด รันเทสต์ 2,201 เคส อัปเดตขึ้นทั้ง 3 แพลตฟอร์ม แล้วทักบอกนักศึกษา' },
-        security: { en: 'Automated test gate prevents broken code from ever reaching students; policy issues escalate to owners.', th: 'ห้ามปล่อยโค้ดถ้าเทสต์ 2,201 เคสไม่ผ่าน และเรื่องนโยบายส่งต่อผู้ก่อตั้งเสมอ' },
-        specs: { en: 'line_watcher.py · 2,201 Vitest tests · deploy/update.sh', th: 'line_watcher.py · 2,201 Vitest tests · deploy/update.sh' },
-        tags: ['2-Lane Support', '2,201 Tests'],
-      },
-    ],
-  },
-
+const SWIM_SCENARIOS: Record<SwimScenarioId, { category: SwimCategory; label: Bi; summary: Bi; cols: number; steps: SwimStep[] }> = {
   student: {
-    label: { en: 'B. Student Sign-In, Study & PDPA Rights', th: 'B. การล็อกอิน เรียน และสิทธิ์ PDPA' },
+    category: 'customer',
+    label: { en: '1. Sign-In, Study & Exam Planning', th: '1. ล็อกอิน วางแผนเรียน และเช็กตารางสอบ' },
     summary: {
-      en: 'Traces how a student signs in on Web, iOS, or Android, uses study tools & private push/calendar sync, opts into AI, or exercises PDPA Export/Delete with NAS Deletion Journal protection.',
-      th: 'แสดงขั้นตอนตั้งแต่ล็อกอินบน 3 แพลตฟอร์ม การใช้แจ้งเตือน/ปฏิทิน การขอความยินยอม AI จนถึงการขอลบบัญชีตาม PDPA ที่ลบซ้ำแม้ตอนกู้ Backup',
+      en: 'Customer-facing flow: How a student logs in on Web, iOS, or Android, uses Study Plan, Lecture Summaries & Quizzes, and receives private Zero-Payload exam reminders.',
+      th: 'เส้นทางฝั่งผู้ใช้งาน: ตั้งแต่นักศึกษาล็อกอินบนเว็บ/iOS/Android วางแผนเรียน อ่านสรุป ทำควิซ จนถึงรับแจ้งเตือนสอบแบบ Zero-Payload Push',
     },
-    cols: 6,
+    cols: 5,
     steps: [
       {
         id: 'st-1', lane: 'client', col: 1, stepNum: '01',
-        title: { en: 'Opens Web, iOS, or Android App', th: 'เปิดแอปบนเว็บ, iOS หรือ Android' },
+        title: { en: 'Opens Web, iOS, or Android App', th: 'เปิดแอปบน Web, iOS หรือ Android' },
         sub: { en: 'Taps Google or Sign in with Apple', th: 'กดล็อกอินด้วย Google หรือ Apple' },
-        detail: { en: 'Student chooses Google or Apple Sign-In — never creates a Termtrail password. Native apps handle OAuth smoothly via Capacitor 8.', th: 'นักศึกษาล็อกอินผ่าน Google หรือ Apple โดยไม่ต้องตั้งรหัสผ่านใหม่บน Termtrail' },
-        security: { en: 'All traffic enters via HTTPS TLS 1.3 + Cloudflare WAF.', th: 'รับส่งผ่าน HTTPS TLS 1.3 และ Cloudflare WAF' },
+        detail: { en: 'Student signs in via Google or Apple — zero passwords created on Termtrail. Capacitor 8 native apps share 100% of the web UI.', th: 'นักศึกษาล็อกอินผ่าน Google หรือ Apple โดยไม่ต้องตั้งรหัสผ่านใหม่บน Termtrail แอป iOS/Android ใช้โค้ดเดียวกับเว็บ 100%' },
+        security: { en: 'All traffic enters via HTTPS TLS 1.3 + Cloudflare Edge WAF.', th: 'รับส่งผ่าน HTTPS TLS 1.3 และ Cloudflare Edge WAF' },
         specs: { en: 'Web SPA / Capacitor 8 iOS & Android · OAuth 2.0 / Apple Sign-In', th: 'Web SPA / Capacitor 8 · OAuth 2.0 / Apple Sign-In' },
         tags: ['3 Platforms', 'Zero Passwords'],
       },
       {
         id: 'st-2', lane: 'backend', col: 2, stepNum: '02',
-        title: { en: 'Verifies Token & Sets Session', th: 'ตรวจโทเคนและออกเซสชัน' },
-        sub: { en: 'Google/Apple JWKS → HttpOnly cookie', th: 'ตรวจ JWKS → คุกกี้ HttpOnly' },
-        detail: { en: 'Express verifies the cryptographic token directly with Google/Apple servers, creates a session in SQLite, and returns an HttpOnly Secure cookie.', th: 'เซิร์ฟเวอร์ตรวจลายเซ็นโทเคนกับ Google/Apple แล้วออกคุกกี้เซสชันแบบ HttpOnly' },
-        security: { en: 'JavaScript in the browser cannot read HttpOnly cookies (blocks XSS cookie theft).', th: 'สคริปต์ในเบราว์เซอร์อ่านคุกกี้ HttpOnly ไม่ได้ ป้องกันการขโมยเซสชัน' },
+        title: { en: 'Verifies Token & Issues Session', th: 'ตรวจโทเคน JWKS และออกเซสชัน' },
+        sub: { en: 'Google/Apple verify → HttpOnly cookie', th: 'ยืนยันตัวตน → คุกกี้ HttpOnly' },
+        detail: { en: 'Express verifies the cryptographic token directly with Google/Apple servers, creates a session in SQLite, and returns an HttpOnly Secure cookie.', th: 'Express ตรวจลายเซ็นโทเคนกับ Google/Apple แล้วออกคุกกี้เซสชันแบบ HttpOnly + Secure' },
+        security: { en: 'Browser JS cannot read HttpOnly cookies (blocks XSS theft); zero profile photos stored.', th: 'สคริปต์หน้าเว็บอ่านคุกกี้ไม่ได้ และยึดหลัก Data Minimization ไม่เก็บรูปโปรไฟล์' },
         specs: { en: 'server/src/auth.ts · appleId.ts · sessionStore.ts', th: 'auth.ts · appleId.ts · sessionStore.ts' },
         tags: ['JWKS Verify', 'HttpOnly Cookie'],
       },
       {
         id: 'st-3', lane: 'frontend', col: 3, stepNum: '03',
-        title: { en: 'Study Plan, Summaries & Quizzes', th: 'วางแผนเรียน อ่านสรุป ทำควิซ' },
-        sub: { en: 'Interactive Trail · Annotations · Offline-safe', th: 'เส้นทางเรียน · โน้ตไฮไลต์ · แฟลชการ์ด' },
-        detail: { en: 'Frontend fetches only the signed-in student’s courses, GPA, retakes, and annotations alongside shared published lecture summaries and quiz banks.', th: 'หน้าแอปดึงเฉพาะวิชา เกรด และโน้ตของนักศึกษาคนนั้น ผสานกับคลังสรุปและควิซที่ตรวจแล้ว' },
-        security: { en: 'Every SQL query filters by authenticated user_id (strict tenant isolation).', th: 'ทุกคำสั่งฐานข้อมูลกรองด้วย user_id ของผู้ล็อกอิน ป้องกันการเห็นข้อมูลคนอื่น' },
-        specs: { en: 'React 19 screens · scoped REST APIs · cookie-free stats', th: 'React 19 · REST API แยกตามบัญชี' },
+        title: { en: 'Study Plan, Summaries & Quizzes', th: 'วางแผนเรียน อ่านสรุป และฝึกทำควิซ' },
+        sub: { en: 'Degree Trail · Annotations · 349+ Quiz Banks', th: 'เส้นทางเรียน · โน้ตไฮไลต์ · ควิซ 349+ ชุด' },
+        detail: { en: 'Frontend renders the student’s personal courses, GPA, retakes, and annotations alongside 869+ verified lecture summaries and 8,725+ quiz questions.', th: 'Frontend แสดงแผนเรียน เกรด และโน้ตส่วนตัวของนักศึกษา ผสานกับคลังสรุปกว่า 869 คาบและควิซกว่า 8,725 ข้อ' },
+        security: { en: 'Every SQL query filters strictly by authenticated user_id (zero cross-user leakage).', th: 'ทุกคำสั่ง SQL กรองด้วย user_id ของผู้ล็อกอิน ป้องกันการเข้าถึงข้อมูลผู้อื่น (IDOR)' },
+        specs: { en: 'React 19 screens · scoped REST APIs · cookie-free analytics', th: 'React 19 · REST API แยกตามสิทธิ์ผู้ใช้' },
         tags: ['Strict Isolation', 'Zero Ad Trackers'],
       },
       {
         id: 'st-4', lane: 'backend', col: 4, stepNum: '04',
-        title: { en: 'Zero-Payload Push & .ics Feed', th: 'Push ไร้เนื้อหา & ปฏิทิน .ics' },
-        sub: { en: 'Empty VAPID ping → SW pulls safely', th: 'สะกิดด้วย VAPID เปล่า → แอปดึงเอง' },
-        detail: { en: 'When an exam or class reminder is due, Mac mini sends an EMPTY VAPID-signed tap to Apple/Google Push. The student’s Service Worker wakes up and fetches the reminder text directly from termtrail.com.', th: 'เมื่อถึงเวลาเตือน Mac mini ส่งสัญญาณเปล่าไปสะกิดเครื่อง แล้ว Service Worker ในมือถือค่อยมาดึงข้อความเตือนจากเซิร์ฟเวอร์เอง' },
-        security: { en: 'Zero reminder text ever touches Apple, Google, or Mozilla push servers!', th: 'ไม่มีข้อความแจ้งเตือนหลุดผ่านเซิร์ฟเวอร์ Apple/Google เลย' },
+        title: { en: 'Zero-Payload Push & .ics Feed', th: 'Zero-Payload Push & ปฏิทิน .ics' },
+        sub: { en: 'Empty VAPID tap → Service Worker pulls', th: 'สะกิดด้วย VAPID เปล่า → SW ดึงเอง' },
+        detail: { en: 'When a class or exam reminder is due, Production Mac mini sends an EMPTY VAPID-signed tap to Apple/Google Push. The student’s device wakes up and fetches the reminder directly from termtrail.com.', th: 'เมื่อถึงเวลาเตือน Mac mini ส่งสัญญาณ VAPID เปล่าไปสะกิดมือถือ แล้ว Service Worker ค่อยมาดึงข้อความเตือนจากเซิร์ฟเวอร์เอง' },
+        security: { en: 'Zero reminder text ever passes through Apple, Google, or Mozilla push servers!', th: 'ไม่มีข้อความแจ้งเตือนหลุดผ่านเซิร์ฟเวอร์ Apple/Google เลย (Zero-Payload PDPA)' },
         specs: { en: 'server/src/push.ts (VAPID P-256) · push-sw.js · calendarFeed.ts', th: 'push.ts (VAPID P-256) · push-sw.js · calendarFeed.ts' },
-        tags: ['Zero-Payload Push', 'PDPA Privacy'],
+        tags: ['Zero-Payload Push', '.ics Token'],
       },
       {
-        id: 'st-5', lane: 'frontend', col: 5, stepNum: '05',
-        title: { en: 'Explicit AI Opt-In Prompt', th: 'ขอความยินยอมก่อนใช้ AI' },
-        sub: { en: 'Student chooses Yes/No (aiConsent)', th: 'นักศึกษาเลือกเปิด/ปิดได้เอง' },
-        detail: { en: 'Before any personal uploaded note or sketch is processed by our locally hosted Qwen 4 35B model, the UI presents a clear Thai/EN PDPA AI Consent notice. Saying "No" skips AI completely.', th: 'ก่อนส่งไฟล์โน้ตส่วนตัวให้ Qwen 4 35B บนเครื่องเราช่วยวิเคราะห์ ระบบจะขอความยินยอมตาม PDPA ชัดเจน หากปฏิเสธจะไม่มีการใช้ AI เลย' },
-        security: { en: 'Backend enforces aiConsent.ts AND routes strictly to our private local Qwen 4 35B over Tailscale — zero third-party cloud LLM exposure.', th: 'หลังบ้านตรวจสิทธิ์ซ้ำและส่งเฉพาะไปยัง Qwen 4 35B ส่วนตัวใน Tailscale ไม่มีข้อมูลหลุดไปคลาวด์ LLM ภายนอก' },
-        specs: { en: 'server/src/aiConsent.ts · local Qwen 4 35B-A3B (:9095 over Tailscale)', th: 'aiConsent.ts · Qwen 4 35B ในวง Tailscale' },
-        tags: ['PDPA Consent', 'Local Qwen 4 35B'],
-      },
-      {
-        id: 'st-6', lane: 'backend', col: 6, stepNum: '06',
-        title: { en: '1-Click Export / Delete + Journal', th: 'ส่งออก/ลบบัญชี + Deletion Journal' },
-        sub: { en: 'Hard delete + UUID hash → Backup NAS', th: 'ลบถาวร + ซิงก์แฮชไป Backup NAS' },
-        detail: { en: 'Students can download all their data or permanently delete their account in 1 click. Deletion purges SQLite immediately and writes an opaque UUID hash to Backup NAS so older backups can never resurrect the account.', th: 'นักศึกษาส่งออกข้อมูลหรือลบบัญชีถาวรได้ทันที ระบบจะล้างข้อมูลใน SQLite และส่งแฮช UUID ไปเก็บใน Backup NAS เพื่อกันข้อมูลฟื้นคืนชีพตอนกู้ Backup' },
-        security: { en: 'Encrypted NAS backups auto-prune at D+6, guaranteeing full erasure well inside the 14-day policy.', th: 'สำเนาบน NAS ลบอัตโนมัติในวันที่ 6 รับประกันลบขาดภายในกำหนด 14 วัน' },
-        specs: { en: 'accountExport.ts · accountDelete.ts · deletionJournal.ts · nas-journal.sh', th: 'accountExport.ts · accountDelete.ts · deletionJournal.ts' },
-        tags: ['PDPA Rights', 'No Resurrection'],
-      },
-    ],
-  },
-
-  content: {
-    label: { en: 'C. Lecture → Summary → Quiz Factory', th: 'C. โรงงานผลิตสรุปบรรยายและควิซ' },
-    summary: {
-      en: 'Shows how our 100% locally hosted AI pipeline (GPU Workstation GPUs + MacBook Pro M5 Max running Qwen 4 35B-A3B) produces 869+ hallucination-checked summaries and 8,725+ verified quiz questions at $0 cloud API cost.',
-      th: 'แสดงกระบวนการทำงานในเครื่อง 100% ระหว่าง GPU Workstation และ MacBook Pro ที่รัน Qwen 4 35B-A3B เพื่อผลิตสรุปกว่า 869 คาบและควิซกว่า 8,725 ข้อแบบตรวจสอบทุกขั้นโดยไม่เสียค่า API คลาวด์',
-    },
-    cols: 6,
-    steps: [
-      {
-        id: 'ct-1', lane: 'transcribe', col: 1, stepNum: '01',
-        title: { en: 'Claim Public RU Lecture', th: 'รับคิวคลิปบรรยาย ม.รามฯ' },
-        sub: { en: 'ondemand.ru.ac.th · .worker-claim', th: 'คลิปสาธารณะ · ล็อก .worker-claim' },
-        detail: { en: 'A GPU Workstation worker atomically claims the next highest-demand course session (using student enrollment demand priority, POL courses first) so 3 GPU workers never collide.', th: 'Worker บน GPU Workstation จองคิววิชายอดนิยมด้วยไฟล์ล็อก .worker-claim เพื่อไม่ให้การ์ดจอ 3 ตัวทำคาบซ้ำกัน' },
-        security: { en: 'Read-only public university lectures; zero student credentials or private data.', th: 'อ่านคลิปสาธารณะอย่างเดียว ไม่มีข้อมูลส่วนตัวนักศึกษา' },
-        specs: { en: 'demand-ranked queue · atomic .worker-claim on /lectures (Private SMB Share)', th: 'จัดคิวตามความต้องการนักศึกษา · .worker-claim' },
-        tags: ['Demand-Ranked', 'Atomic Lock'],
-      },
-      {
-        id: 'ct-2', lane: 'transcribe', col: 2, stepNum: '02',
-        title: { en: 'Dual-Pass GPU Whisper', th: 'ถอดเสียง 2 โมเดลบน GPU' },
-        sub: { en: 'Typhoon-Whisper + Large-v3 (5090/4090)', th: 'Typhoon-Whisper + Large-v3' },
-        detail: { en: 'Splits the lecture into 20-second chunks and runs both Thai-specialized Typhoon-Whisper and multilingual Whisper-Large-v3, flagging any chunk where the two models disagree.', th: 'แบ่งเสียงทีละ 20 วินาที ถอดเสียงด้วยโมเดลภาษาไทยและอังกฤษคู่กัน แล้วทำเครื่องหมายจุดที่สองโมเดลฟังไม่ตรงกัน' },
-        security: { en: 'Runs 100% locally on our dedicated RTX 5090 & 4090 — zero cloud audio upload cost.', th: 'ประมวลผลในบ้าน 100% บน RTX 5090 และ 4090' },
-        specs: { en: 'pc-5090 (RTX 5090 32GB), pc-4090 & pc-4090-2 (RTX 4090 24GB)', th: 'pc-5090 + pc-4090 + pc-4090-2' },
-        tags: ['RTX 5090 + 4090', '20s Chunks'],
-      },
-      {
-        id: 'ct-3', lane: 'transcribe', col: 3, stepNum: '03',
-        title: { en: 'MLX 3rd-Pass + Qwen 4 35B Draft', th: 'ฟังซ้ำ MLX + Qwen 4 35B สรุป' },
-        sub: { en: 'MacBook Pro M5 Max · Tailscale SMB', th: 'MacBook Pro · กฎห้ามเดา' },
-        detail: { en: 'MacBook Pro pulls flagged chunks over Tailscale SMB, re-transcribes them locally with MLX Whisper, checks voice-activity evidence (VAD), and drafts a clean Thai/EN structured summary with locally hosted Qwen 4 35B-A3B.', th: 'MacBook Pro ดึงท่อนที่สงสัยมาฟังซ้ำด้วย MLX เช็กเสียงพูด (VAD) และให้ Qwen 4 35B ในเครื่องเรียบเรียงสรุปพร้อมสารบัญ' },
-        security: { en: 'Strict no-guessing rule + 100% local execution: inaudible terms are verified against audio, never invented.', th: 'กฎเหล็กห้ามเดา + รันในเครื่อง 100%: จุดที่ฟังไม่ออกต้องเช็กซ้ำกับเสียง ห้ามแต่งเติม' },
-        specs: { en: 'speech-evidence.json + third-pass/*.json + Qwen4-35B-A3B (:9095)', th: 'speech-evidence.json + third-pass + Qwen4-35B-A3B (:9095)' },
-        tags: ['MLX 3rd-Pass', 'Qwen 4 35B Local'],
-      },
-      {
-        id: 'ct-4', lane: 'transcribe', col: 4, stepNum: '04',
-        title: { en: 'Independent Skeptic Gate', th: 'ด่านจับผิดอิสระ (Skeptic QA)' },
-        sub: { en: 'Second Qwen 4 35B pass audits facts', th: 'รอบตรวจอิสระเช็กเทียบคำพูดจริง' },
-        detail: { en: 'A fresh independent Qwen 4 35B reviewer compares the draft against raw speech evidence, catching stray scripts, overlap duplicates, or ungrounded claims. Only approved sessions pass wave.sh.', th: 'รอบตรวจอิสระเช็กสรุปเทียบกับคำพูดจริง จับข้อความซ้ำ ตัวอักษรแปลกปลอม หรือข้อมูลเกินจริง ต้องผ่านเกณฑ์ถึงจะตีพิมพ์ได้' },
-        security: { en: 'Programmatic stray-script & hash gates block unapproved files from reaching production.', th: 'มีเกตเช็กแฮชและอักขระอัตโนมัติ ห้ามไฟล์ที่ยังไม่ผ่านเข้าโปรดักชัน' },
-        specs: { en: 'approval.json + summary-review.json (ready: true) · 100% pass rate', th: 'approval.json + summary-review.json' },
-        tags: ['Independent Audit', 'Zero Hallucination'],
-      },
-      {
-        id: 'ct-5', lane: 'backend', col: 5, stepNum: '05',
-        title: { en: 'Backup DB → Atomic Wave Publish', th: 'สำรอง DB → อัปโหลดขึ้นเว็บจริง' },
-        sub: { en: 'wave.sh → Mac mini SQLite + KB sync', th: 'wave.sh → SQLite + อัปเดต KB ซัพพอร์ต' },
-        detail: { en: 'wave.sh SSHs over Tailscale to Mac mini, creates a timestamped pre-publish SQLite backup, imports the wave atomically, and updates Nong Term’s support KB coverage count automatically.', th: 'wave.sh สำรอง SQLite บน Mac mini ก่อน แล้วนำเข้าสรุปทั้ง Wave พร้อมอัปเดตฐานความรู้ให้น้องเทอมรู้ว่าวิชาไหนมีสรุปแล้ว' },
-        security: { en: 'Encrypted Tailscale SSH only; instant rollback available via pre-publish backup file.', th: 'ส่งผ่าน Tailscale SSH เข้ารหัสเท่านั้น และย้อนกลับได้ทันทีจากไฟล์สำรองก่อนนำเข้า' },
-        specs: { en: 'before-ondemand-wave*.db · onDemandImportCli.ts · kb/features.md sync', th: 'before-ondemand-wave*.db · onDemandImportCli.ts' },
-        tags: ['Pre-Publish Backup', 'KB Auto-Sync'],
-      },
-      {
-        id: 'ct-6', lane: 'quiz', col: 6, stepNum: '06',
-        title: { en: 'Generate, Blind-QA & Import Quiz', th: 'สร้างควิซ ตรวจปิดเฉลย และนำเข้า' },
-        sub: { en: 'Local Qwen 4 35B → 25 Qs → Live App', th: 'Qwen 4 35B ในเครื่อง → 25 ข้อ → ขึ้นแอป' },
-        detail: { en: 'Quiz worker reads the published transcript, generates 25 cited questions via locally hosted Qwen 4 35B-A3B ($0 cloud API cost!), runs blind item QA + cross-course dedup, dry-runs import, backs up SQLite, and publishes live to students.', th: 'ทีมควิซใช้ Qwen 4 35B ในเครื่องออกข้อสอบ 25 ข้อ (ค่า API 0 บาท) ตรวจแบบปิดเฉลย กันข้อซ้ำข้ามคาบ รัน dry-run สำรอง DB แล้วเปิดให้นักศึกษาฝึกทำทันที' },
-        security: { en: '100% local generation + dry-run validation + pre-import backup guarantee zero corrupted quiz banks.', th: 'สร้างในเครื่อง 100% + รัน dry-run และสำรอง DB ก่อนนำเข้าทุกครั้ง' },
-        specs: { en: 'Qwen 4 35B-A3B (:9095) · 349+ quiz banks / 8,725+ questions · bankOptionOrder.ts', th: 'Qwen 4 35B-A3B (:9095) · 349+ คลังควิซ / 8,725+ ข้อ' },
-        tags: ['Qwen 4 35B Local', '$0 API Cost'],
+        id: 'st-5', lane: 'client', col: 5, stepNum: '05',
+        title: { en: 'Receives Alert & Synced Calendar', th: 'รับแจ้งเตือนและซิงก์ปฏิทินบนมือถือ' },
+        sub: { en: 'Exam alerts + Apple/Google Calendar sync', th: 'เตือนวันสอบ + ซิงก์ปฏิทินอัตโนมัติ' },
+        detail: { en: 'Student sees their exact exam room/seat reminder on their lock screen and inside Apple/Google Calendar — and can revoke the .ics link anytime in Settings.', th: 'นักศึกษาเห็นแจ้งเตือนวัน-เวลาสอบบนจอมือถือและในปฏิทิน พร้อมปุ่มยกเลิกลิงก์ .ics ได้ทันทีในหน้าตั้งค่า' },
+        security: { en: 'Revoked .ics tokens are SHA-256 hashed into the Deletion Journal immediately.', th: 'ลิงก์ปฏิทินที่ยกเลิกถูกเก็บแฮช SHA-256 ลง Deletion Journal ทันที' },
+        specs: { en: 'Web Push Notification + Standard iCalendar (.ics) subscription', th: 'Web Push Notification + iCalendar (.ics)' },
+        tags: ['Lock-Screen Alerts', 'Revocable Feed'],
       },
     ],
   },
 
   support: {
-    label: { en: 'D. 24/7 LINE Support & 5-Min Live Fix', th: 'D. ซัพพอร์ต LINE 24 ชม. และการแก้บั๊กใน 5 นาที' },
+    category: 'customer',
+    label: { en: '2. 24/7 LINE Support & 5-Min Live Fix', th: '2. ทัก LINE น้องเทอม → แก้บั๊กอัปเดตสดใน 5 นาที' },
     summary: {
-      en: 'Demonstrates how Termtrail resolved 140/140 launch inquiries and shipped 14 live UI/data fixes in 48 hours with 2,201 automated regression tests.',
-      th: 'แสดงเบื้องหลังที่ทำให้ Termtrail ปิดเคสช่วงเปิดตัวได้ 140/140 เคส และปล่อยอัปเดตแก้จริงถึง 14 รอบใน 2 วัน พร้อมชุดทดสอบ 2,201 เคส',
+      en: 'Customer-facing flow: How a student’s LINE screenshot turns into an instant Nong Term answer or a 2,201-test verified live fix across Web, iOS, and Android.',
+      th: 'เส้นทางฝั่งผู้ใช้งาน: ตั้งแต่นักศึกษาทัก LINE ส่งภาพประกาศ → น้องเทอมตอบทันที หรือทีมวิศวกรอัตโนมัติแก้ รันเทสต์ 2,201 เคส และปล่อยขึ้นทั้ง 3 แพลตฟอร์ม',
     },
     cols: 6,
     steps: [
       {
         id: 'sp-1', lane: 'client', col: 1, stepNum: '01',
-        title: { en: 'Student Sends Message / Screenshot', th: 'นักศึกษาส่งข้อความหรือภาพหน้าจอ' },
-        sub: { en: 'e.g. "Exam date moved!" or UI confusion', th: 'เช่น แจ้งอาจารย์เปลี่ยนวันสอบ หรือถามวิธีใช้' },
+        title: { en: 'Student Sends Message / Screenshot', th: 'นักศึกษาทัก LINE หรือส่งภาพประกาศ' },
+        sub: { en: 'e.g. "Room changed!" or UI question', th: 'เช่น แจ้งคณะเปลี่ยนห้องเรียน หรือถามวิธีใช้' },
         detail: { en: 'Student taps the LINE link inside Termtrail (or messages @termtrail directly) with a question, bug report, or screenshot of a university announcement.', th: 'นักศึกษากดปุ่ม LINE ในแอปหรือทัก @termtrail ส่งคำถามหรือแคปภาพประกาศของคณะมาให้' },
         security: { en: 'End-to-end HTTPS via LINE; students never share passwords.', th: 'รับส่งเข้ารหัสผ่าน LINE และไม่ต้องส่งรหัสผ่านใดๆ' },
         specs: { en: 'LINE app (iOS / Android / Desktop)', th: 'แอป LINE บนมือถือและคอม' },
@@ -1403,48 +1255,228 @@ const SWIM_SCENARIOS: Record<SwimScenarioId, { label: Bi; summary: Bi; cols: num
       },
       {
         id: 'sp-2', lane: 'line', col: 2, stepNum: '02',
-        title: { en: 'Signed Webhook → Termtrail Backend', th: 'ส่ง Webhook พร้อมลายเซ็นเข้าหลังบ้าน' },
-        sub: { en: 'Cloudflare → Express (HMAC-SHA256)', th: 'Cloudflare → Express (ตรวจ HMAC)' },
-        detail: { en: 'LINE sends the event to termtrail.com/api/line/webhook. Express verifies the HMAC-SHA256 signature, saves the message in SQLite, and immediately broadcasts an SSE wake-up event locally.', th: 'LINE ยิง Webhook เข้ามา หลังบ้านตรวจลายเซ็น HMAC-SHA256 บันทึกลง SQLite และส่งสัญญาณ SSE ปลุกระบบซัพพอร์ตทันทีในเสี้ยววินาที' },
-        security: { en: 'Invalid signatures rejected immediately; zero polling of external queues.', th: 'ปฏิเสธคำขอที่ลายเซ็นไม่ถูกต้องทันที' },
-        specs: { en: 'server/src/lineSupport.ts · localhost SSE stream', th: 'lineSupport.ts · SSE ภายในเครื่อง' },
+        title: { en: 'Signed Webhook → Backend', th: 'LINE Webhook → ตรวจลายเซ็น HMAC' },
+        sub: { en: 'Cloudflare → Express (HMAC-SHA256)', th: 'Cloudflare → Express (HMAC-SHA256)' },
+        detail: { en: 'LINE sends the event to termtrail.com/api/line/webhook. Express verifies the HMAC-SHA256 signature, saves the message in SQLite, and broadcasts an SSE wake-up event locally.', th: 'LINE ยิง Webhook เข้ามา Express ตรวจลายเซ็น HMAC-SHA256 บันทึกลง SQLite และส่งสัญญาณ SSE ปลุกระบบซัพพอร์ตทันทีในเสี้ยววินาที' },
+        security: { en: 'Invalid signatures rejected immediately (HTTP 401); zero polling.', th: 'ปฏิเสธคำขอปลอมทันที (HTTP 401) และใช้ SSE แบบไม่วนถาม (Zero Polling)' },
+        specs: { en: 'server/src/lineSupport.ts · localhost SSE stream', th: 'lineSupport.ts · localhost SSE' },
         tags: ['HMAC-SHA256', 'Zero-Polling SSE'],
       },
       {
         id: 'sp-3', lane: 'support', col: 3, stepNum: '03',
-        title: { en: 'Lane 1: Instant Front-Desk Triage', th: 'เลน 1: น้องเทอมคัดกรองและตอบทันที' },
+        title: { en: 'Lane 1: Instant Front-Desk Triage', th: 'Lane 1: น้องเทอมคัดกรองและตอบทันที' },
         sub: { en: 'Checks KB & official RU calendar (<1 min)', th: 'เช็ก KB และปฏิทินทางการ (<1 นาที)' },
-        detail: { en: 'Lane 1 reads the screenshot/message, cross-checks official RU calendars & Termtrail KB, replies warmly in Nong Term’s voice if it’s a how-to/date check, or files a structured ticket to Lane 2 (or escalates policy questions to founders).', th: 'เลน 1 อ่านภาพ/ข้อความ เช็กปฏิทินทางการ ม.รามฯ และ KB ถ้าเป็นคำถามทั่วไปจะตอบทันทีด้วยน้ำเสียงน้องเทอม หากเป็นบั๊กจะส่งใบงานให้เลน 2 (หรือส่งต่อผู้ก่อตั้งถ้าเป็นเรื่องนโยบาย)' },
-        security: { en: 'Strict escalation rules: pricing, partnerships, or sensitive issues always pause for the co-founders.', th: 'เรื่องนโยบาย พาร์ตเนอร์ หรือเคสละเอียดอ่อนจะส่งต่อผู้ก่อตั้งเสมอ' },
-        specs: { en: 'line_watcher.py Lane 1 · prompt.txt + kb/playbook.md', th: 'line_watcher.py เลน 1 · prompt.txt + playbook.md' },
+        detail: { en: 'Lane 1 reads the screenshot/message, cross-checks official RU calendars & KB, replies warmly in Nong Term’s voice if it’s a how-to/date check, or files a structured ticket to Lane 2.', th: 'Lane 1 อ่านภาพ/ข้อความ เช็กปฏิทินทางการ ม.รามฯ และ KB ตอบคำถามทั่วไปทันที หรือเปิด Ticket ส่งต่อให้ Lane 2 (และส่งต่อผู้ก่อตั้งถ้าเป็นเรื่องนโยบาย)' },
+        security: { en: 'Strict escalation rules: pricing, partnerships, or sensitive issues always pause for the co-founders.', th: 'เรื่องนโยบาย พาร์ตเนอร์ หรือเคสละเอียดอ่อนส่งต่อผู้ก่อตั้งเสมอ' },
+        specs: { en: 'line_watcher.py Lane 1 · prompt.txt + kb/playbook.md', th: 'line_watcher.py Lane 1 · prompt.txt + playbook.md' },
         tags: ['<1 Min SLA', 'Human Escalation'],
       },
       {
         id: 'sp-4', lane: 'support', col: 4, stepNum: '04',
-        title: { en: 'Lane 2: Fix + 2,201 Regression Tests', th: 'เลน 2: แก้โค้ด + รันเทสต์ 2,201 เคส' },
-        sub: { en: 'Isolated worktree → build → Vitest → Git', th: 'แก้ใน worktree แยก → บิลด์ → เทสต์ → Git' },
-        detail: { en: 'For verified data or UI bugs, Lane 2 edits the exact file in ~/termtrail-work/app, adds a new regression test, runs `npm run build` and all 2,201 Vitest tests, and commits cleanly to Git.', th: 'สำหรับบั๊กหรือข้อมูลที่ต้องแก้ เลน 2 แก้โค้ด เพิ่มเทสต์ป้องกันบั๊กซ้ำ รันบิลด์และเทสต์ครบ 2,201 เคส แล้วบันทึกเข้า Git' },
-        security: { en: 'Zero untested hotfixes: deployment is blocked automatically if even 1 of 2,201 tests fails.', th: 'ห้ามปล่อยขึ้นเว็บเด็ดขาดหากมีเทสต์ไม่ผ่านแม้แต่ 1 จาก 2,201 เคส' },
-        specs: { en: 'builder_prompt.txt · 200 test files / 2,201 Vitest tests · Git private Git release branch', th: '200 ไฟล์เทสต์ / 2,201 เคส · GitHub' },
+        title: { en: 'Lane 2: Fix + 2,201 Regression Tests', th: 'Lane 2: แก้โค้ด + รันเทสต์ 2,201 เคส' },
+        sub: { en: 'Isolated worktree → build → Vitest → Git', th: 'Worktree แยก → Build → Vitest → Git' },
+        detail: { en: 'For verified data or UI bugs, Lane 2 edits the exact file in an isolated worktree, adds a new regression test, runs `npm run build` and all 2,201 Vitest tests, and pushes to Git.', th: 'สำหรับบั๊กหรือข้อมูลที่ต้องแก้ Lane 2 แก้โค้ด เพิ่มเทสต์ป้องกันบั๊กซ้ำ รันบิลด์และเทสต์ครบ 2,201 เคส แล้ว Push ขึ้น Git' },
+        security: { en: 'Zero untested hotfixes: deployment is blocked automatically if even 1 of 2,201 tests fails.', th: 'ห้ามปล่อยโค้ดเด็ดขาดหากมีเทสต์ไม่ผ่านแม้แต่ 1 จาก 2,201 เคส' },
+        specs: { en: 'builder_prompt.txt · 200 test files / 2,201 Vitest tests · private Git', th: '200 ไฟล์เทสต์ / 2,201 เคส · GitHub' },
         tags: ['2,201 Tests', 'Regression Proof'],
       },
       {
         id: 'sp-5', lane: 'backend', col: 5, stepNum: '05',
-        title: { en: 'Single Deploy Live on All 3 Platforms', th: 'Deploy ครั้งเดียวอัปเดตทั้ง 3 แพลตฟอร์ม' },
-        sub: { en: 'deploy/update.sh → /api/health green', th: 'deploy/update.sh → เช็กสุขภาพเว็บผ่าน' },
-        detail: { en: 'deploy/update.sh pulls the verified commit on Mac mini, builds the bundle, reloads Express cleanly, and verifies /api/health. Because iOS & Android wrap the web app via Capacitor 8, all 3 platforms update instantly!', th: 'deploy/update.sh ดึงโค้ดที่ผ่านเทสต์ บิลด์ รีโหลดเซิร์ฟเวอร์ และเช็ก /api/health ผ่าน — ทั้งเว็บ, iOS และ Android ได้รับการแก้ไขทันทีพร้อมกัน!' },
+        title: { en: 'Single Deploy → All 3 Platforms', th: 'Deploy ครั้งเดียวอัปเดตทั้ง 3 แพลตฟอร์ม' },
+        sub: { en: 'deploy/update.sh → /api/health green', th: 'deploy/update.sh → /api/health ผ่าน' },
+        detail: { en: 'deploy/update.sh pulls the verified commit on Mac mini, builds, reloads Express, and checks /api/health. Because iOS & Android wrap the web app via Capacitor 8, all 3 platforms update simultaneously!', th: 'deploy/update.sh ดึงโค้ด บิลด์ รีโหลด Express และเช็ก /api/health — ทั้ง Web, iOS และ Android อัปเดตพร้อมกันทันที!' },
         security: { en: 'Zero-downtime health verification + instant git revert if anything looks abnormal.', th: 'เช็ก /api/health หลังรีโหลดทุกครั้งและย้อนกลับได้ทันที' },
         specs: { en: 'deploy/update.sh · launchd reload · Web + iOS + Android unified', th: 'deploy/update.sh · อัปเดตพร้อมกัน 3 แพลตฟอร์ม' },
         tags: ['5-Min Turnaround', 'Web+iOS+Android'],
       },
       {
         id: 'sp-6', lane: 'line', col: 6, stepNum: '06',
-        title: { en: 'Nong Term Confirms Fix with Student', th: 'น้องเทอมทักแจ้งนักศึกษาให้ลองใช้งาน' },
-        sub: { en: 'Loops back to confirm satisfaction', th: 'ติดตามผลจนนักศึกษาพอใจ' },
-        detail: { en: 'Once live, Nong Term sends a warm follow-up on LINE inviting the student to refresh and check the fix, logging resolution time and satisfaction straight to /stats.', th: 'เมื่อระบบอัปเดตเสร็จ น้องเทอมจะทักกลับไปแจ้งนักศึกษาให้ลองรีเฟรชดูผล พร้อมบันทึกเวลาแก้ไขลงหน้า /stats' },
-        security: { en: 'Full audit trail on /stats Support tab (without exposing student PII publicly).', th: 'เก็บสถิติการปิดเคสในแท็บ Support ของ /stats (เฉพาะเจ้าของระบบ)' },
-        specs: { en: 'api.line.me push/reply · /stats Support SLA tracker', th: 'api.line.me · ตัววัด SLA บน /stats' },
+        title: { en: 'Nong Term Confirms Fix with Student', th: 'น้องเทอมทักแจ้งผลกลับนักศึกษา' },
+        sub: { en: 'Loops back to confirm satisfaction', th: 'ปิดเคสและบันทึก SLA ลง /stats' },
+        detail: { en: 'Once live, Nong Term follows up on LINE inviting the student to refresh and check the fix, logging resolution time straight to /stats.', th: 'เมื่อระบบอัปเดตเสร็จ น้องเทอมแจ้งนักศึกษาให้รีเฟรชตรวจสอบผล พร้อมบันทึกเวลาปิดเคสลง /stats' },
+        security: { en: 'Full SLA audit trail on /stats Support tab (zero public student PII).', th: 'บันทึกสถิติ SLA บน /stats โดยไม่เปิดเผยข้อมูลส่วนตัวนักศึกษา' },
+        specs: { en: 'api.line.me reply/push · /stats Support SLA tracker', th: 'api.line.me · ตัววัด SLA บน /stats' },
         tags: ['Closed Loop', '140/140 Resolved'],
+      },
+    ],
+  },
+
+  pdpa: {
+    category: 'customer',
+    label: { en: '3. PDPA Consent, Export & Deletion', th: '3. สิทธิ์ PDPA: ยินยอม AI, ส่งออก และลบบัญชี' },
+    summary: {
+      en: 'Customer-facing PDPA flow: How students control AI opt-in (local Qwen 4 35B only), download all personal data in 1 click, or permanently erase their account with Zero-Resurrection NAS protection.',
+      th: 'เส้นทางสิทธิ์ PDPA ของนักศึกษา: การกดยินยอมใช้ AI (รัน Qwen 4 35B ในเครื่องเท่านั้น), ส่งออกข้อมูลทั้งหมดใน 1 คลิก และการลบบัญชีถาวรที่ไม่ฟื้นคืนชีพแม้ตอนกู้ Backup',
+    },
+    cols: 5,
+    steps: [
+      {
+        id: 'pd-1', lane: 'client', col: 1, stepNum: '01',
+        title: { en: 'Opens Privacy & Account Settings', th: 'เปิดหน้าความเป็นส่วนตัวและบัญชี' },
+        sub: { en: 'AI Consent toggle · Export · Delete', th: 'เปิด-ปิด AI · ส่งออกข้อมูล · ลบบัญชี' },
+        detail: { en: 'Every student has self-service PDPA controls inside Settings: review Privacy Notice version, toggle AI Consent On/Off, download full JSON data export, or permanently delete their account.', th: 'นักศึกษาทุกคนมีปุ่มจัดการสิทธิ์ PDPA ด้วยตนเองในหน้าตั้งค่า: ดูนโยบาย, เปิด/ปิด AI, ดาวน์โหลดข้อมูลทั้งหมด หรือกดลบบัญชีถาวร' },
+        security: { en: 'Works immediately — even before accepting a new Privacy Notice, students can still export or delete.', th: 'ใช้งานได้ทันที แม้ยังไม่กดยอมรับประกาศใหม่ก็ยังกดส่งออกหรือลบบัญชีได้ตามกฎหมาย PDPA' },
+        specs: { en: 'Settings UI · privacyNotice.ts · aiConsent.ts', th: 'หน้า Settings · privacyNotice.ts · aiConsent.ts' },
+        tags: ['Self-Service PDPA', 'Zero Friction'],
+      },
+      {
+        id: 'pd-2', lane: 'frontend', col: 2, stepNum: '02',
+        title: { en: 'Explicit AI Opt-In Gate', th: 'ด่านขอความยินยอม AI แยกชัด' },
+        sub: { en: 'Opt-in required before local Qwen 4 35B', th: 'ต้องกดยินยอมก่อนส่งเข้า Qwen 4 35B' },
+        detail: { en: 'If a student declines AI consent, personal notes and sketches are NEVER sent to any AI model. If they opt in, processing runs on our private local Qwen 4 35B over Tailscale — never third-party cloud LLMs.', th: 'หากนักศึกษาไม่ยินยอม โน้ตส่วนตัวจะไม่ถูกส่งเข้า AI เลย และแม้กดยินยอมก็ประมวลผลบน Qwen 4 35B ส่วนตัวใน Tailscale ไม่ส่งออกคลาวด์ LLM ภายนอก' },
+        security: { en: 'Double-checked on both Frontend UI and Backend aiConsent.ts middleware.', th: 'ตรวจซ้ำทั้งฝั่ง Frontend และ Backend Middleware (aiConsent.ts)' },
+        specs: { en: 'aiConsent.ts · Local Qwen 4 35B (:9095 over Tailscale)', th: 'aiConsent.ts · Local Qwen 4 35B' },
+        tags: ['Opt-In Only', 'Data Sovereignty'],
+      },
+      {
+        id: 'pd-3', lane: 'backend', col: 3, stepNum: '03',
+        title: { en: '1-Click Full Data Export or Purge', th: 'ส่งออกข้อมูลครบชุด หรือลบถาวร' },
+        sub: { en: 'ON DELETE CASCADE across all tables', th: 'ON DELETE CASCADE ล้างครบทุกตาราง' },
+        detail: { en: 'Export bundles every record belonging to that student into a clean download. Deletion runs ON DELETE CASCADE in SQLite, revoking all sessions, push subscriptions, and .ics links immediately.', th: 'การส่งออกจะรวมข้อมูลทุกตารางของบัญชีนั้นให้ดาวน์โหลด ส่วนการลบบัญชีจะล้างข้อมูลทุกตารางพร้อมเพิกถอนเซสชัน Push และลิงก์ปฏิทินทันที' },
+        security: { en: 'Verified by automated PDPA unit tests (accountExport.test.ts & accountDelete.test.ts).', th: 'ผ่านชุดทดสอบอัตโนมัติตรวจการลบครบทุกตาราง (ON DELETE CASCADE)' },
+        specs: { en: 'accountExport.ts · accountDelete.ts · SQLite foreign keys', th: 'accountExport.ts · accountDelete.ts' },
+        tags: ['Cascade Erase', 'Instant Revoke'],
+      },
+      {
+        id: 'pd-4', lane: 'backend', col: 4, stepNum: '04',
+        title: { en: 'Writes UUID Hash to Deletion Journal', th: 'บันทึกแฮช UUID ลง Deletion Journal' },
+        sub: { en: 'Zero PII (opaque UUID/token hashes only)', th: 'ไม่มีชื่อ/อีเมล (เก็บเฉพาะแฮช UUID)' },
+        detail: { en: 'Mac mini appends ONLY an opaque UUID hash (zero email or name) to deletions.journal and syncs an AES-256 encrypted copy to Backup NAS within minutes.', th: 'Mac mini บันทึกเฉพาะแฮช UUID (ไม่มีชื่อหรืออีเมล) ลง deletions.journal แล้วซิงก์ไฟล์เข้ารหัส AES-256 ไปยัง Backup NAS ภายในไม่กี่นาที' },
+        security: { en: 'Journal file contains zero PII — meaningless without the database.', th: 'ไฟล์ Journal ไม่มีข้อมูลส่วนบุคคลเลย ปลอดภัยแม้เปิดอ่านแยก' },
+        specs: { en: 'deletionJournal.ts · deploy/nas-journal.sh', th: 'deletionJournal.ts · nas-journal.sh' },
+        tags: ['Zero PII Log', 'Minutes-Fast Sync'],
+      },
+      {
+        id: 'pd-5', lane: 'backend', col: 5, stepNum: '05',
+        title: { en: 'D+6 Backup Prune & Restore Replay', th: 'ลบ Backup วันที่ 6 & เล่นลบซ้ำตอนกู้' },
+        sub: { en: 'Deleted accounts NEVER resurrect', th: 'ข้อมูลที่ลบแล้วไม่มีวันฟื้นคืนชีพ' },
+        detail: { en: 'Backup NAS automatically deletes snapshots at Day 6 (8 days ahead of our 14-day PDPA policy), and any disaster restore replays the Deletion Journal automatically before serving traffic.', th: 'Backup NAS ลบสำเนาเก่าอัตโนมัติในวันที่ 6 และหากมีการกู้ระบบ เซิร์ฟเวอร์จะเล่นคำสั่งลบจาก Deletion Journal ซ้ำอัตโนมัติก่อนเปิดเว็บ' },
+        security: { en: 'Meets Thailand PDPA erasure SLA even after worst-case hardware loss.', th: 'รับประกันความถูกต้องตาม พ.ร.บ. PDPA แม้ในกรณีเครื่องหลักพังทั้งเครื่อง' },
+        specs: { en: 'nas-backup.sh (D+6) · nas-restore-journal.sh · RESTORE_HOLD guard', th: 'nas-backup.sh (D+6) · nas-restore-journal.sh' },
+        tags: ['PDPA Gold Standard', 'Zero Resurrection'],
+      },
+    ],
+  },
+
+  content: {
+    category: 'nonfunctional',
+    label: { en: '4. Lecture → Summary → Quiz Factory ($0 AI)', th: '4. โรงงานผลิตสรุปและควิซ (Local AI $0)' },
+    summary: {
+      en: 'Non-functional / background pipeline: How GPU Workstation + MacBook Pro (Local Qwen 4 35B) produce 869+ hallucination-checked summaries and 8,725+ verified quiz questions at $0 cloud LLM cost.',
+      th: 'ระบบเบื้องหลัง (Non-Functional): GPU Workstation และ MacBook Pro (Qwen 4 35B ในเครื่อง) ผลิตสรุปกว่า 869 คาบและควิซกว่า 8,725 ข้อแบบตรวจสอบทุกขั้นด้วยต้นทุน API 0 บาท',
+    },
+    cols: 6,
+    steps: [
+      {
+        id: 'ct-1', lane: 'transcribe', col: 1, stepNum: '01',
+        title: { en: 'Claim Public RU Lecture', th: 'จองคิวคลิปบรรยายสาธารณะ ม.รามฯ' },
+        sub: { en: 'ondemand.ru.ac.th · .worker-claim', th: 'คิวตามความต้องการ · .worker-claim' },
+        detail: { en: 'A GPU Workstation worker atomically claims the next highest-demand course session (student enrollment demand order, POL first) so 3 GPU workers never collide.', th: 'Worker บน GPU Workstation จองคิววิชายอดนิยมด้วยไฟล์ล็อก .worker-claim เพื่อไม่ให้การ์ดจอ 3 ตัวทำคาบซ้ำกัน' },
+        security: { en: 'Read-only public university lectures; zero student credentials or PII.', th: 'อ่านคลิปสาธารณะอย่างเดียว ไม่มีข้อมูลส่วนตัวนักศึกษา' },
+        specs: { en: 'demand-ranked queue · atomic .worker-claim on /lectures (Private SMB Share)', th: 'จัดคิวตามความต้องการนักศึกษา · .worker-claim' },
+        tags: ['Demand-Ranked', 'Atomic Lock'],
+      },
+      {
+        id: 'ct-2', lane: 'transcribe', col: 2, stepNum: '02',
+        title: { en: 'Dual-Pass GPU Whisper', th: 'ถอดเสียง 2 โมเดลบน GPU' },
+        sub: { en: 'Typhoon-Whisper + Large-v3 (5090/4090)', th: 'Typhoon-Whisper + Large-v3' },
+        detail: { en: 'Splits the lecture into 20-second chunks and runs both Thai Typhoon-Whisper and multilingual Whisper-Large-v3, flagging every chunk where the two models disagree.', th: 'แบ่งเสียงทีละ 20 วินาที ถอดเสียงด้วยโมเดลไทยและอังกฤษคู่กัน แล้วทำเครื่องหมายจุดที่สองโมเดลฟังไม่ตรงกัน' },
+        security: { en: 'Runs 100% locally on dedicated RTX 5090 & 4090 — zero cloud transcription bill.', th: 'ประมวลผลในบ้าน 100% บน RTX 5090 และ 4090' },
+        specs: { en: 'pc-5090 (RTX 5090 32GB), pc-4090 & pc-4090-2 (RTX 4090 24GB)', th: 'pc-5090 + pc-4090 + pc-4090-2' },
+        tags: ['RTX 5090 + 4090', '20s Chunks'],
+      },
+      {
+        id: 'ct-3', lane: 'transcribe', col: 3, stepNum: '03',
+        title: { en: 'MLX 3rd-Pass + Qwen 4 35B Draft', th: 'ฟังซ้ำ MLX + Qwen 4 35B สรุป' },
+        sub: { en: 'MacBook Pro M5 Max · No-Guessing', th: 'MacBook Pro · กฎห้ามเดา' },
+        detail: { en: 'MacBook Pro pulls flagged chunks over Tailscale SMB, re-transcribes them locally with MLX Whisper, checks VAD speech evidence, and reconciles/drafts with locally hosted Qwen 4 35B-A3B.', th: 'MacBook Pro ดึงท่อนที่สงสัยมาฟังซ้ำด้วย MLX เช็ก VAD แล้วให้ Qwen 4 35B ในเครื่องตรวจบทบรรยายและเขียนสรุป' },
+        security: { en: 'Strict no-guessing rule + 100% local execution; ground_audit.py checks every chunk.', th: 'กฎเหล็กห้ามเดา + รันในเครื่อง 100% + ตรวจด้วย ground_audit.py' },
+        specs: { en: 'qwen4_editorial.py · Qwen4-35B-A3B (:9095, ~95 tok/s)', th: 'qwen4_editorial.py · Qwen4-35B-A3B (:9095)' },
+        tags: ['MLX 3rd-Pass', 'Qwen 4 35B Local'],
+      },
+      {
+        id: 'ct-4', lane: 'transcribe', col: 4, stepNum: '04',
+        title: { en: 'Independent Skeptic QA Gate', th: 'ด่านจับผิดอิสระ (Skeptic QA)' },
+        sub: { en: '2nd Qwen4 pass + stray-word/ts gates', th: 'ตรวจซ้ำ + กันคำหลุด + เช็ก Timestamp' },
+        detail: { en: 'An independent Qwen 4 35B Skeptic pass + regex guardrails strip stray English leaks, verify every [mm:ss] timestamp verbatim against the transcript, and block ungrounded claims.', th: 'รอบตรวจอิสระ Skeptic + Regex Gate ตรวจจับคำอังกฤษหลุด เช็ก Timestamp ตรงทุกตัวอักษร และคัดกรองข้อเท็จจริงก่อนผ่านเกต' },
+        security: { en: 'Programmatic SHA-256 hash gates block unapproved files from reaching production.', th: 'เกตตรวจ SHA-256 ห้ามไฟล์ที่ยังไม่ผ่านเกณฑ์เข้าโปรดักชัน' },
+        specs: { en: 'approval.json + summary-review.json (ready: true) · 100% pass rate', th: 'approval.json + summary-review.json' },
+        tags: ['Skeptic QA', 'Zero Hallucination'],
+      },
+      {
+        id: 'ct-5', lane: 'backend', col: 5, stepNum: '05',
+        title: { en: 'Backup DB → Atomic Wave Publish', th: 'สำรอง DB → อัปโหลดขึ้นเว็บจริง' },
+        sub: { en: 'wave.sh → Mac mini SQLite + KB sync', th: 'wave.sh → SQLite + อัปเดต KB น้องเทอม' },
+        detail: { en: 'wave.sh SSHs over Tailscale to Mac mini, creates a timestamped pre-publish SQLite backup, imports the wave atomically, and updates Nong Term’s support KB coverage count automatically.', th: 'wave.sh สำรอง SQLite บน Mac mini ก่อน แล้วนำเข้าสรุปทั้ง Wave พร้อมอัปเดตฐานความรู้ให้น้องเทอมทันที' },
+        security: { en: 'Encrypted Tailscale SSH only; instant 60-second rollback via pre-publish backup.', th: 'ส่งผ่าน Tailscale SSH เข้ารหัสเท่านั้น และย้อนกลับได้ใน 60 วิ' },
+        specs: { en: 'before-ondemand-wave*.db · onDemandImportCli.ts · kb/features.md sync', th: 'before-ondemand-wave*.db · onDemandImportCli.ts' },
+        tags: ['Pre-Publish Backup', 'KB Auto-Sync'],
+      },
+      {
+        id: 'ct-6', lane: 'quiz', col: 6, stepNum: '06',
+        title: { en: 'Generate, Blind-QA & Import Quiz', th: 'สร้างควิซ ตรวจปิดเฉลย และนำเข้า' },
+        sub: { en: 'Local Qwen 4 35B → 25 Qs → Live App', th: 'Qwen 4 35B ในเครื่อง → 25 ข้อ → ขึ้นแอป' },
+        detail: { en: 'Quiz worker reads the published transcript, generates 25 cited questions via local Qwen 4 35B-A3B ($0 API cost!), runs key-blind review + cross-course dedup, dry-runs import, backs up SQLite, and publishes live.', th: 'ทีมควิซใช้ Qwen 4 35B ในเครื่องออกข้อสอบ 25 ข้อ (ค่า API 0 บาท) ตรวจแบบไม่ดูเฉลย กันข้อซ้ำ รัน dry-run สำรอง DB แล้วเปิดให้นักศึกษาฝึกทำ' },
+        security: { en: 'SQLite authorizer blocks private student transcripts; dry-run + pre-import backup required.', th: 'SQLite Authorizer บล็อกบทบรรยายส่วนตัวนักศึกษา 100% + รัน dry-run ก่อนนำเข้า' },
+        specs: { en: 'lecture-quiz-bank.py --local-qwen · lecture-quiz-review.mjs --local-qwen', th: 'lecture-quiz-bank.py & review.mjs (--local-qwen)' },
+        tags: ['Qwen 4 35B Local', '$0 API Cost'],
+      },
+    ],
+  },
+
+  security: {
+    category: 'nonfunctional',
+    label: { en: '5. Security, Encrypted Backups & Health Watchdog', th: '5. ความปลอดภัย สำรองเข้ารหัส และระบบเฝ้าระวัง 24 ชม.' },
+    summary: {
+      en: 'Non-functional / reliability flow: How Cloudflare zero-port ingress, loopback Express enforcement, nightly AES-256 NAS backups, and automated watchdog alerts keep Termtrail safe 24/7.',
+      th: 'ระบบเบื้องหลังด้านความปลอดภัยและความเสถียร: Cloudflare Tunnel ปิดพอร์ต 100%, Express Loopback, สำรองข้อมูลเข้ารหัส AES-256 ทุกคืน และ Watchdog เฝ้าระวังตลอด 24 ชม.',
+    },
+    cols: 5,
+    steps: [
+      {
+        id: 'sc-1', lane: 'frontend', col: 1, stepNum: '01',
+        title: { en: 'Cloudflare WAF & TLS 1.3 Shield', th: 'Cloudflare WAF & ใบรับรอง TLS 1.3' },
+        sub: { en: 'Masks home IP · stops DDoS & bots', th: 'ซ่อน IP จริง · กรอง DDoS และบอต' },
+        detail: { en: 'All public requests hit Cloudflare’s Anycast edge first, terminating TLS 1.3 with auto-renewing SSL certs and blocking DDoS/bots before traffic ever reaches our tunnel.', th: 'ทราฟฟิกทั้งหมดผ่านด่านหน้า Cloudflare ก่อน ตรวจใบรับรอง TLS 1.3 และกรองบอต/DDoS โดยไม่เปิดเผย IP บ้าน' },
+        security: { en: 'Zero inbound router ports open (no 80, 443, 22); HSTS max-age=31536000 enforced.', th: 'ปิดพอร์ตขาเข้าเราเตอร์ 100% และบังคับ HSTS 1 ปี' },
+        specs: { en: 'Cloudflare DNS + Universal SSL/TLS + Edge WAF + cloudflared QUIC/TLS', th: 'Cloudflare Edge + cloudflared Tunnel' },
+        tags: ['0 Open Ports', 'Edge WAF'],
+      },
+      {
+        id: 'sc-2', lane: 'backend', col: 2, stepNum: '02',
+        title: { en: 'Loopback Origin & Secret Isolation', th: 'Loopback Origin & ตู้เซฟคีย์ chmod 600' },
+        sub: { en: '127.0.0.1:3300 enforced in transport.ts', th: 'บังคับ 127.0.0.1:3300 ในโค้ด transport.ts' },
+        detail: { en: 'In production, Express refuses to boot on any interface except 127.0.0.1. All API keys, OAuth secrets, VAPID private key, and NAS passphrase sit in chmod 600 files — never in Git.', th: 'ในโปรดักชัน Express ปฏิเสธการเปิดรับจากภายนอก (รับเฉพาะ 127.0.0.1) และเก็บคีย์ลับทั้งหมดในไฟล์สิทธิ์ 600 ไม่เคยขึ้น Git' },
+        security: { en: 'Defense in depth: even a misconfigured router cannot expose Express.', th: 'ป้องกัน 2 ชั้น แม้เราเตอร์ตั้งค่าพลาดก็ยังเข้าถึงเซิร์ฟเวอร์ตรงๆ ไม่ได้' },
+        specs: { en: 'server/src/transport.ts · ~/termtrail/secrets (chmod 600)', th: 'transport.ts · chmod 600 local vault' },
+        tags: ['Loopback Guard', 'Secrets Vault'],
+      },
+      {
+        id: 'sc-3', lane: 'backend', col: 3, stepNum: '03',
+        title: { en: 'Nightly AES-256 Encrypted NAS Backup', th: 'สำรอง DB เข้ารหัส AES-256 ลง NAS ทุกคืน' },
+        sub: { en: 'PRAGMA quick_check → AES-256 DMG → D+6 prune', th: 'ตรวจ DB → เข้ารหัส AES-256 → ลบวันที่ 6' },
+        detail: { en: 'Every night, launchd runs PRAGMA quick_check, builds an AES-256 encrypted compressed disk image, test-opens it to verify readability, uploads to Backup NAS, and deletes copies ≥ 6 days old.', th: 'ทุกคืนระบบตรวจสุขภาพ DB ด้วย PRAGMA quick_check เข้ารหัสเป็นภาพดิสก์ AES-256 ทดสอบเปิดอ่านซ้ำ ส่งขึ้น Backup NAS และลบสำเนาเก่าวันที่ 6' },
+        security: { en: 'Passphrase lives ONLY on Mac mini — stolen NAS drives yield unreadable ciphertext.', th: 'รหัสผ่านเก็บเฉพาะบน Mac mini ไม่ได้อยู่บน NAS ขโมยฮาร์ดดิสก์ไปก็อ่านไม่ได้' },
+        specs: { en: 'deploy/nas-backup.sh · com.termtrail.nas-backup launchd', th: 'nas-backup.sh · AES-256 DMG' },
+        tags: ['AES-256 At Rest', 'Verified Restore'],
+      },
+      {
+        id: 'sc-4', lane: 'backend', col: 4, stepNum: '04',
+        title: { en: '24/7 Watchdog & Health Monitoring', th: 'Watchdog & ระบบเฝ้าระวังสุขภาพ 24 ชม.' },
+        sub: { en: 'Auto-restart + CPU/RAM/EventLoop telemetry', th: 'รีสตาร์ทอัตโนมัติ + เก็บกราฟสุขภาพระบบ' },
+        detail: { en: 'watchdog.sh + systemHealth.ts continuously monitor /api/health, event-loop p95 latency, CPU, RAM, disk, and 5xx errors — displaying live metrics in /stats Performance.', th: 'watchdog.sh และ systemHealth.ts ตรวจ /api/health, ความหน่วง, CPU, RAM และ Error 5xx ตลอดเวลา แสดงสดในแท็บ Performance' },
+        security: { en: 'launchd immediately restarts any crashed process within seconds.', th: 'launchd รีสตาร์ทโปรเซสให้อัตโนมัติทันทีภายในไม่กี่วินาทีหากขัดข้อง' },
+        specs: { en: 'deploy/watchdog.sh · server/src/systemHealth.ts · /api/health', th: 'watchdog.sh · systemHealth.ts' },
+        tags: ['Auto-Heal', 'Live Telemetry'],
+      },
+      {
+        id: 'sc-5', lane: 'support', col: 5, stepNum: '05',
+        title: { en: 'Automated Owner Alert Emails', th: 'อีเมลแจ้งเตือนผู้ดูแลระบบอัตโนมัติ' },
+        sub: { en: 'Cloudflare Email API → Co-Founders', th: 'Cloudflare Email API → แจ้งเตือนทันที' },
+        detail: { en: 'If server health degrades, disk runs low, or a LINE Support sidecar ever errors out, automated alert emails fire immediately via Cloudflare Email Sending API.', th: 'หากเซิร์ฟเวอร์ช้า พื้นที่ใกล้เต็ม หรือระบบซัพพอร์ต LINE เกิดข้อผิดพลาด ระบบจะส่งอีเมลเตือนผู้ดูแลทันทีผ่าน Cloudflare Email API' },
+        security: { en: 'SPF/DKIM/DMARC signed operational alerts; zero student PII inside alert emails.', th: 'ลงนาม SPF/DKIM/DMARC ครบถ้วน และไม่ใส่ข้อมูลส่วนตัวนักศึกษาในอีเมลเตือน' },
+        specs: { en: 'owner_alert_email.py · server/src/mail.ts (Cloudflare Email API)', th: 'owner_alert_email.py · mail.ts' },
+        tags: ['Instant Alerts', 'Zero Blind Spots'],
       },
     ],
   },
@@ -1557,9 +1589,10 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
   const [focus, setFocus] = useState<FocusFilter>('all');
   const [selectedArchId, setSelectedArchId] = useState<string>('core-pdpa');
   const [selectedNetId, setSelectedNetId] = useState<string>('net-firewall');
-  const [scenario, setScenario] = useState<SwimScenarioId>('overview');
-  const [selectedStepId, setSelectedStepId] = useState<string>('ov-2');
+  const [scenario, setScenario] = useState<SwimScenarioId>('student');
+  const [selectedStepId, setSelectedStepId] = useState<string>('st-1');
   const [activeTerm, setActiveTerm] = useState<GlossaryKey | null>(null);
+  const swimScrollRef = useRef<HTMLDivElement>(null);
 
   const activeScenario = SWIM_SCENARIOS[scenario];
   const selectedArch = ARCH_NODES.find((n) => n.id === selectedArchId) ?? ARCH_NODES[0];
@@ -1570,7 +1603,20 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
     setScenario(next);
     setSelectedStepId(SWIM_SCENARIOS[next].steps[0].id);
     setActiveTerm(null);
+    swimScrollRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
   };
+
+  const scrollSwim = (delta: number) => {
+    swimScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
+  const customerScenarios = (Object.keys(SWIM_SCENARIOS) as SwimScenarioId[]).filter(
+    (k) => SWIM_SCENARIOS[k].category === 'customer',
+  );
+  const nonFunctionalScenarios = (Object.keys(SWIM_SCENARIOS) as SwimScenarioId[]).filter(
+    (k) => SWIM_SCENARIOS[k].category === 'nonfunctional',
+  );
+  const visibleLanes = SWIM_LANES.filter((lane) => activeScenario.steps.some((s) => s.lane === lane.id));
 
   const isDimmed = (filters: FocusFilter[]) => focus !== 'all' && !filters.includes(focus);
 
@@ -1726,9 +1772,20 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                         ))}
                       </div>
                     </div>
-                    {tier.connectorAfter && (
+                    {(tier.flowDown || tier.flowUp) && (
                       <div className="sys-tier-connector" aria-hidden="true">
-                        <span>↓ {pick(tier.connectorAfter, lang)} ↓</span>
+                        {tier.flowDown && (
+                          <span className="sys-flow-pill sys-flow-pill-down">
+                            <span className="sys-flow-dir" style={{ color: '#4f46e5' }}>↓</span>
+                            {pick(tier.flowDown, lang)}
+                          </span>
+                        )}
+                        {tier.flowUp && (
+                          <span className="sys-flow-pill sys-flow-pill-up">
+                            <span className="sys-flow-dir" style={{ color: '#0d9488' }}>↑</span>
+                            {pick(tier.flowUp, lang)}
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1737,34 +1794,37 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
             </div>
           )}
 
-          {/* DIAGRAM 2: NETWORK & SECURITY TOPOLOGY SVG */}
+          {/* DIAGRAM 2: NETWORK & SECURITY TOPOLOGY SVG (Spacious, zero messy dotted lines, labeled flows) */}
           {diagram === 'network' && (
             <div className="sys-net-wrap">
               <svg
                 className="sys-net-svg"
-                viewBox="0 0 920 650"
+                viewBox="0 0 960 830"
                 role="img"
                 aria-label={th ? 'ผังเครือข่ายและความปลอดภัย Termtrail' : 'Termtrail Network and Security Topology'}
               >
                 <defs>
-                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
                   </marker>
-                  <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
                   </marker>
-                  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
                   </marker>
-                  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+                  </marker>
+                  <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
                   </marker>
                 </defs>
 
-                {/* Zone A: Public Internet */}
-                <rect x="14" y="12" width="892" height="122" rx="14" fill="rgba(79,70,229,0.05)" stroke="#6366f1" strokeWidth="1.5" strokeDasharray="6 4" />
-                <text x="28" y="33" fontSize="11.5" fontWeight="700" fill="#6366f1">
-                  {th ? 'ZONE A · อินเทอร์เน็ตสาธารณะ (Public Internet — เข้ารหัส HTTPS TLS 1.3 เท่านั้น)' : 'ZONE A · PUBLIC INTERNET (TLS 1.3 HTTPS ONLY)'}
+                {/* Zone A: Public Internet (clean solid soft container) */}
+                <rect x="16" y="14" width="928" height="132" rx="16" fill="rgba(79,70,229,0.045)" stroke="rgba(79,70,229,0.32)" strokeWidth="1.5" />
+                <text x="32" y="37" fontSize="11.5" fontWeight="800" fill="#4f46e5">
+                  {th ? 'ZONE A · PUBLIC INTERNET (รับส่งเข้ารหัส HTTPS TLS 1.3 เท่านั้น)' : 'ZONE A · PUBLIC INTERNET (TLS 1.3 HTTPS ONLY)'}
                 </text>
 
                 {/* Node: Clients */}
@@ -1773,10 +1833,10 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   data-dimmed={isDimmed(NET_ITEMS['net-clients'].filters)}
                   onClick={() => setSelectedNetId('net-clients')}
                 >
-                  <rect className="sys-svg-box" x="28" y="45" width="380" height="76" rx="10" fill="var(--bg-surface)" stroke={selectedNetId === 'net-clients' ? '#4f46e5' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-clients' ? 2.5 : 1.4} />
-                  <text x="44" y="68" fontSize="13.5" fontWeight="700" fill="var(--text-primary)">🌐🍎🤖 {th ? 'นักศึกษา: Web · iOS · Android · LINE' : 'Students: Web · iOS · Android · LINE'}</text>
-                  <text x="44" y="88" fontSize="11.5" fill="var(--text-secondary)">{th ? 'HTTPS (443) · HSTS 1 ปี · Push ไร้เนื้อหา · ปฏิทิน .ics' : 'HTTPS (443) · 1-yr HSTS · Zero-Payload Push · .ics Feed'}</text>
-                  <text x="44" y="106" fontSize="10.5" fontWeight="600" fill="#4f46e5">{th ? 'ไม่เคยเห็น IP จริงของบ้าน' : 'Never sees real home IP address'}</text>
+                  <rect className="sys-svg-box" x="32" y="50" width="404" height="82" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-clients' ? '#4f46e5' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-clients' ? 2.5 : 1.4} />
+                  <text x="48" y="74" fontSize="13.5" fontWeight="700" fill="var(--text-primary)">🌐🍎🤖 {th ? 'Clients: Web · iOS · Android · LINE' : 'Clients: Web · iOS · Android · LINE'}</text>
+                  <text x="48" y="95" fontSize="11.5" fill="var(--text-secondary)">{th ? 'HTTPS (443) · HSTS 1 ปี · Zero-Payload Push · .ics Feed' : 'HTTPS (443) · 1-yr HSTS · Zero-Payload Push · .ics Feed'}</text>
+                  <text x="48" y="116" fontSize="10.5" fontWeight="700" fill="#4f46e5">{th ? 'ไม่เคยเห็น IP จริงของเครื่องหลัก' : 'Never sees origin IP address'}</text>
                 </g>
 
                 {/* Node: 3rd Parties */}
@@ -1785,20 +1845,26 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   data-dimmed={isDimmed(NET_ITEMS['net-thirdparty'].filters)}
                   onClick={() => setSelectedNetId('net-thirdparty')}
                 >
-                  <rect className="sys-svg-box" x="456" y="45" width="434" height="76" rx="10" fill="var(--bg-surface)" stroke={selectedNetId === 'net-thirdparty' ? '#4f46e5' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-thirdparty' ? 2.5 : 1.4} />
-                  <text x="472" y="68" fontSize="13.5" fontWeight="700" fill="var(--text-primary)">🔑 {th ? 'บริการภายนอก (3rd-Party APIs & ม.รามฯ)' : 'External 3rd-Party APIs & Official RU'}</text>
-                  <text x="472" y="88" fontSize="11.5" fill="var(--text-secondary)">Google OAuth · Apple JWKS · LINE OA · Support AI · GitHub · RU</text>
-                  <text x="472" y="106" fontSize="10.5" fontWeight="600" fill="#64748b">{th ? 'เชื่อมต่อขาออก HTTPS · งาน AI ถอดเสียง/สรุป/ควิซรันในเครื่อง 100%!' : 'Outbound TLS 1.3 only · Transcription, Summaries & Quizzes run 100% locally!'}</text>
+                  <rect className="sys-svg-box" x="492" y="50" width="436" height="82" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-thirdparty' ? '#4f46e5' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-thirdparty' ? 2.5 : 1.4} />
+                  <text x="508" y="74" fontSize="13.5" fontWeight="700" fill="var(--text-primary)">🔑 {th ? 'External 3rd-Party APIs & Official RU' : 'External 3rd-Party APIs & Official RU'}</text>
+                  <text x="508" y="95" fontSize="11.5" fill="var(--text-secondary)">Google OAuth · Apple JWKS · LINE OA · Support AI · GitHub · RU</text>
+                  <text x="508" y="116" fontSize="10.5" fontWeight="700" fill="#64748b">{th ? 'Outbound TLS 1.3 เท่านั้น · AI สรุปและควิซรันในเครื่อง 100%' : 'Outbound TLS 1.3 only · Summaries & Quizzes run 100% locally'}</text>
                 </g>
 
-                {/* Arrow Clients -> Cloudflare */}
-                <line x1="218" y1="121" x2="218" y2="157" stroke="#4f46e5" strokeWidth="2.2" markerEnd="url(#arr-blue)" />
-                <text x="228" y="144" fontSize="10.5" fontWeight="700" fill="#4f46e5">TLS 1.3 (443)</text>
+                {/* Spacious Connector: Clients <-> Cloudflare */}
+                <line x1="214" y1="132" x2="214" y2="206" stroke="#4f46e5" strokeWidth="2.2" markerStart="url(#arr-blue)" markerEnd="url(#arr-blue)" />
+                <rect x="228" y="154" width="388" height="40" rx="8" fill="var(--bg-surface)" stroke="var(--border-light)" strokeWidth="1" />
+                <text x="240" y="170" fontSize="10.5" fontWeight="700" fill="#4f46e5">
+                  ↓ {th ? 'HTTPS (443): API Requests, OAuth, LINE Webhook' : 'HTTPS (443): API Requests, OAuth, LINE Webhook'}
+                </text>
+                <text x="240" y="186" fontSize="10.5" fontWeight="600" fill="#0d9488">
+                  ↑ {th ? 'Cached React SPA, Study/Quiz JSON, Empty Push' : 'Cached React SPA, Study/Quiz JSON, Empty Push'}
+                </text>
 
                 {/* Zone B: Cloudflare Global Edge */}
-                <rect x="14" y="160" width="892" height="92" rx="14" fill="rgba(234,88,12,0.06)" stroke="#ea580c" strokeWidth="1.5" strokeDasharray="6 4" />
-                <text x="28" y="180" fontSize="11.5" fontWeight="700" fill="#ea580c">
-                  {th ? 'ZONE B · ด่านหน้า CLOUDFLARE EDGE (ใบรับรอง SSL/TLS · WAF · กัน DDoS · อีเมลโดเมน)' : 'ZONE B · CLOUDFLARE GLOBAL EDGE (DNS · SSL/TLS CERTS · WAF/DDOS · EMAIL)'}
+                <rect x="16" y="210" width="928" height="104" rx="16" fill="rgba(234,88,12,0.05)" stroke="rgba(234,88,12,0.34)" strokeWidth="1.5" />
+                <text x="32" y="232" fontSize="11.5" fontWeight="800" fill="#ea580c">
+                  {th ? 'ZONE B · CLOUDFLARE GLOBAL EDGE (DNS · SSL/TLS CERTS · WAF · DDOS · EMAIL)' : 'ZONE B · CLOUDFLARE GLOBAL EDGE (DNS · SSL/TLS CERTS · WAF/DDOS · EMAIL)'}
                 </text>
 
                 <g
@@ -1806,61 +1872,67 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   data-dimmed={isDimmed(NET_ITEMS['net-cloudflare'].filters)}
                   onClick={() => setSelectedNetId('net-cloudflare')}
                 >
-                  <rect className="sys-svg-box" x="28" y="190" width="862" height="50" rx="10" fill="var(--bg-surface)" stroke={selectedNetId === 'net-cloudflare' ? '#ea580c' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-cloudflare' ? 2.5 : 1.4} />
-                  <text x="44" y="212" fontSize="13.5" fontWeight="700" fill="var(--text-primary)">🛡️ Cloudflare Edge · termtrail.com</text>
-                  <text x="44" y="230" fontSize="11.5" fill="var(--text-secondary)">
+                  <rect className="sys-svg-box" x="32" y="244" width="896" height="56" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-cloudflare' ? '#ea580c' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-cloudflare' ? 2.5 : 1.4} />
+                  <text x="48" y="268" fontSize="13.5" fontWeight="700" fill="var(--text-primary)">🛡️ Cloudflare Edge Proxy · termtrail.com</text>
+                  <text x="48" y="288" fontSize="11.5" fill="var(--text-secondary)">
                     {th
-                      ? 'ต่ออายุใบรับรอง TLS อัตโนมัติ · ซ่อน IP บ้าน · กัน DDoS/บอต · รับ-ส่งอีเมล hello@termtrail.com · GraphQL Analytics'
-                      : 'Auto-renewed Universal TLS certs · IP masking · Edge WAF/DDoS · Email Routing & API · GraphQL Traffic Stats'}
+                      ? 'Universal TLS 1.3 อัตโนมัติ · ซ่อน Origin IP · Edge WAF/DDoS · Email Routing & Sending API · GraphQL Stats'
+                      : 'Auto-renewed Universal TLS certs · Origin IP masking · Edge WAF/DDoS · Email Routing & API · GraphQL Stats'}
                   </text>
                 </g>
 
-                {/* Firewall Boundary Bar */}
+                {/* Firewall Boundary Bar (with generous vertical spacing above & below) */}
                 <g
                   className="sys-svg-node"
                   data-dimmed={isDimmed(NET_ITEMS['net-firewall'].filters)}
                   onClick={() => setSelectedNetId('net-firewall')}
                 >
-                  <rect className="sys-svg-box" x="14" y="274" width="892" height="44" rx="10" fill="rgba(220,38,38,0.09)" stroke={selectedNetId === 'net-firewall' ? '#dc2626' : '#ef4444'} strokeWidth={selectedNetId === 'net-firewall' ? 2.6 : 1.6} />
-                  <text x="32" y="301" fontSize="12.5" fontWeight="800" fill="#dc2626">
-                    🧱 {th ? 'กำแพงไฟเราเตอร์บ้าน: ปิดพอร์ตขาเข้า 100% (0 OPEN PORTS) — เชื่อมออกทางอุโมงค์ cloudflared & Tailscale เท่านั้น' : 'HOME ROUTER FIREWALL: ZERO INBOUND PORTS OPEN (0 OPEN PORTS) — OUTBOUND TUNNELS ONLY'}
+                  <rect className="sys-svg-box" x="16" y="346" width="928" height="44" rx="11" fill="rgba(220,38,38,0.08)" stroke={selectedNetId === 'net-firewall' ? '#dc2626' : 'rgba(220,38,38,0.45)'} strokeWidth={selectedNetId === 'net-firewall' ? 2.6 : 1.5} />
+                  <text x="34" y="373" fontSize="12.5" fontWeight="800" fill="#dc2626">
+                    🧱 {th ? 'HOME ROUTER FIREWALL: ปิดพอร์ตขาเข้า 100% (0 OPEN INBOUND PORTS) — เชื่อมออกทาง Tunnel เท่านั้น' : 'HOME ROUTER FIREWALL: ZERO INBOUND PORTS OPEN (0 OPEN PORTS) — OUTBOUND TUNNELS ONLY'}
                   </text>
                 </g>
 
-                {/* Outbound Tunnel Arrow (Mac mini -> Cloudflare) */}
-                <line x1="218" y1="358" x2="218" y2="243" stroke="#ea580c" strokeWidth="2.4" markerEnd="url(#arr-orange)" />
-                <rect x="226" y="251" width="218" height="18" rx="4" fill="var(--bg-surface)" />
-                <text x="232" y="264" fontSize="10.5" fontWeight="700" fill="#ea580c">
-                  ↑ {th ? 'อุโมงค์ขาออก cloudflared (QUIC/TLS)' : 'Outbound cloudflared Tunnel (QUIC/TLS)'}
+                {/* Spacious Outbound Tunnel Channel (Mac mini <-> Cloudflare across firewall) */}
+                <line x1="170" y1="466" x2="170" y2="303" stroke="#ea580c" strokeWidth="2.4" markerStart="url(#arr-orange)" markerEnd="url(#arr-orange)" />
+                <rect x="184" y="400" width="330" height="40" rx="8" fill="var(--bg-surface)" stroke="rgba(234,88,12,0.4)" strokeWidth="1" />
+                <text x="196" y="416" fontSize="10.5" fontWeight="700" fill="#ea580c">
+                  ↑ {th ? 'Outbound cloudflared Tunnel (QUIC/TLS)' : 'Outbound cloudflared Tunnel (QUIC/TLS)'}
+                </text>
+                <text x="196" y="432" fontSize="10.5" fontWeight="600" fill="var(--text-secondary)">
+                  ↕ {th ? 'ทราฟฟิกนักศึกษา & Webhook → 127.0.0.1:3300' : 'Filtered student & webhook traffic ↔ 127.0.0.1:3300'}
                 </text>
 
-                {/* Outbound API Arrow (Mac mini / MacBook -> 3rd Party APIs) */}
-                <line x1="680" y1="358" x2="680" y2="124" stroke="#64748b" strokeWidth="1.8" strokeDasharray="5 4" markerEnd="url(#arr-blue)" />
-                <rect x="688" y="251" width="190" height="18" rx="4" fill="var(--bg-surface)" />
-                <text x="694" y="264" fontSize="10.5" fontWeight="600" fill="#64748b">
-                  ↑ {th ? 'เชื่อมต่อ API ขาออก (TLS 1.3)' : 'Outbound API calls (TLS 1.3)'}
+                {/* Spacious Outbound 3rd-Party API Channel (Mac mini/MacBook <-> Zone A 3rd Parties) */}
+                <line x1="744" y1="466" x2="744" y2="135" stroke="#64748b" strokeWidth="2" markerStart="url(#arr-slate)" markerEnd="url(#arr-slate)" />
+                <rect x="556" y="400" width="372" height="40" rx="8" fill="var(--bg-surface)" stroke="var(--border-light)" strokeWidth="1" />
+                <text x="568" y="416" fontSize="10.5" fontWeight="700" fill="#475569">
+                  ↑ {th ? 'Outbound TLS 1.3: OAuth, LINE Reply, Email, Git' : 'Outbound TLS 1.3: OAuth, LINE Reply, Email, Git'}
+                </text>
+                <text x="568" y="432" fontSize="10.5" fontWeight="600" fill="var(--text-secondary)">
+                  ↓ {th ? 'Signed Identity Tokens & ข้อมูลสาธารณะ ม.รามฯ' : 'Signed Identity Tokens & Official RU Public Data'}
                 </text>
 
                 {/* Zone C: Private Tailscale WireGuard Mesh */}
-                <rect x="14" y="336" width="892" height="190" rx="14" fill="rgba(13,148,136,0.06)" stroke="#0d9488" strokeWidth="1.6" strokeDasharray="6 4" />
-                <text x="28" y="356" fontSize="11.5" fontWeight="700" fill="#0d9488">
-                  {th ? 'ZONE C · เครือข่ายส่วนตัว TAILSCALE WIREGUARD MESH (*.ts.net (Private Tailnet) — เข้ารหัส E2E ปิดจากสาธารณะ)' : 'ZONE C · PRIVATE TAILSCALE WIREGUARD MESH (*.ts.net (Private Tailnet) — E2E ENCRYPTED, ZERO PUBLIC EXPOSURE)'}
+                <rect x="16" y="454" width="928" height="222" rx="16" fill="rgba(13,148,136,0.05)" stroke="rgba(13,148,136,0.34)" strokeWidth="1.5" />
+                <text x="32" y="476" fontSize="11.5" fontWeight="800" fill="#0d9488">
+                  {th ? 'ZONE C · PRIVATE TAILSCALE WIREGUARD MESH (*.ts.net — เข้ารหัส E2E ปิดจากอินเทอร์เน็ตสาธารณะ)' : 'ZONE C · PRIVATE TAILSCALE WIREGUARD MESH (*.ts.net — E2E ENCRYPTED, ZERO PUBLIC EXPOSURE)'}
                 </text>
 
-                {/* Machine 1: Mac mini */}
+                {/* Machine 1: Production Mac mini */}
                 <g
                   className="sys-svg-node"
                   data-dimmed={isDimmed(NET_ITEMS['net-macmini'].filters)}
                   onClick={() => setSelectedNetId('net-macmini')}
                 >
-                  <rect className="sys-svg-box" x="28" y="368" width="276" height="144" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-macmini' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-macmini' ? 2.6 : 1.5} />
-                  <text x="42" y="391" fontSize="13.5" fontWeight="800" fill="var(--text-primary)">🖥️ Production Host · Mac mini (24/7)</text>
-                  <text x="42" y="410" fontSize="11" fill="#0d9488" fontWeight="700">127.0.0.1:3300 (Loopback Only!)</text>
-                  <text x="42" y="429" fontSize="11" fill="var(--text-secondary)">• Express API + React SPA + PDPA Guard</text>
-                  <text x="42" y="446" fontSize="11" fill="var(--text-secondary)">• SQLite WAL (studyos.db) + Watchdog</text>
-                  <text x="42" y="463" fontSize="11" fill="var(--text-secondary)">• 2-Lane LINE Support Sidecars (SSE)</text>
-                  <text x="42" y="480" fontSize="11" fill="var(--text-secondary)">• 🔐 Secret Vault (chmod 600 + NAS Key)</text>
-                  <text x="42" y="498" fontSize="10.5" fontWeight="600" fill="#ea580c">• cloudflared Outbound Tunnel Daemon</text>
+                  <rect className="sys-svg-box" x="32" y="490" width="268" height="148" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-macmini' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-macmini' ? 2.6 : 1.5} />
+                  <text x="46" y="513" fontSize="13" fontWeight="800" fill="var(--text-primary)">🖥️ Production Host · Mac mini</text>
+                  <text x="46" y="532" fontSize="11" fill="#0d9488" fontWeight="700">127.0.0.1:3300 (Loopback Only)</text>
+                  <text x="46" y="551" fontSize="11" fill="var(--text-secondary)">• Express API + React SPA + PDPA</text>
+                  <text x="46" y="568" fontSize="11" fill="var(--text-secondary)">• SQLite WAL (studyos.db) + Watchdog</text>
+                  <text x="46" y="585" fontSize="11" fill="var(--text-secondary)">• 2-Lane LINE Support Sidecars (SSE)</text>
+                  <text x="46" y="602" fontSize="11" fill="var(--text-secondary)">• 🔐 Secrets Vault (chmod 600)</text>
+                  <text x="46" y="620" fontSize="10.5" fontWeight="600" fill="#ea580c">• cloudflared Outbound Tunnel</text>
                 </g>
 
                 {/* Machine 2: MacBook Pro */}
@@ -1869,14 +1941,14 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   data-dimmed={isDimmed(NET_ITEMS['net-macbook'].filters)}
                   onClick={() => setSelectedNetId('net-macbook')}
                 >
-                  <rect className="sys-svg-box" x="332" y="368" width="268" height="144" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-macbook' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-macbook' ? 2.6 : 1.5} />
-                  <text x="346" y="391" fontSize="13.5" fontWeight="800" fill="var(--text-primary)">💻 MacBook Pro (M5 Max · 128GB)</text>
-                  <text x="346" y="410" fontSize="11" fill="#db2777" fontWeight="700">Qwen 4 35B-A3B (:9095 · $0 API)</text>
-                  <text x="346" y="429" fontSize="11" fill="var(--text-secondary)">• Local Qwen 4 35B (llama-server + Vision)</text>
-                  <text x="346" y="446" fontSize="11" fill="var(--text-secondary)">• MLX 3rd-pass + Skeptic Editorial QA</text>
-                  <text x="346" y="463" fontSize="11" fill="var(--text-secondary)">• Quiz Bank Writer + Blind QA + Dedup</text>
-                  <text x="346" y="480" fontSize="11" fill="var(--text-secondary)">• wave.sh DB Backup & Atomic Import</text>
-                  <text x="346" y="498" fontSize="10.5" fontWeight="600" fill="#0d9488">• Tailscale Only (100% Local AI)</text>
+                  <rect className="sys-svg-box" x="350" y="490" width="260" height="148" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-macbook' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-macbook' ? 2.6 : 1.5} />
+                  <text x="364" y="513" fontSize="13" fontWeight="800" fill="var(--text-primary)">💻 MacBook Pro (M5 Max · 128GB)</text>
+                  <text x="364" y="532" fontSize="11" fill="#db2777" fontWeight="700">Qwen 4 35B-A3B (:9095 · $0 API)</text>
+                  <text x="364" y="551" fontSize="11" fill="var(--text-secondary)">• Local Qwen 4 35B (llama-server)</text>
+                  <text x="364" y="568" fontSize="11" fill="var(--text-secondary)">• MLX 3rd-Pass + Skeptic QA</text>
+                  <text x="364" y="585" fontSize="11" fill="var(--text-secondary)">• Quiz Writer + Blind QA + Dedup</text>
+                  <text x="364" y="602" fontSize="11" fill="var(--text-secondary)">• wave.sh DB Backup & Import</text>
+                  <text x="364" y="620" fontSize="10.5" fontWeight="600" fill="#0d9488">• Tailscale Only (100% Local AI)</text>
                 </g>
 
                 {/* Machine 3: GPU Workstation */}
@@ -1885,68 +1957,108 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                   data-dimmed={isDimmed(NET_ITEMS['net-patpc'].filters)}
                   onClick={() => setSelectedNetId('net-patpc')}
                 >
-                  <rect className="sys-svg-box" x="628" y="368" width="262" height="144" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-patpc' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-patpc' ? 2.6 : 1.5} />
-                  <text x="642" y="391" fontSize="13.5" fontWeight="800" fill="var(--text-primary)">⚡ GPU Workstation (RTX 5090 + 4090)</text>
-                  <text x="642" y="410" fontSize="11" fill="#7c3aed" fontWeight="700">96GB RAM · {th ? 'ไม่มีข้อมูลส่วนตัวนักศึกษา' : 'Zero Student PII!'}</text>
-                  <text x="642" y="429" fontSize="11" fill="var(--text-secondary)">• 3× GPU Whisper Workers (5090/4090)</text>
-                  <text x="642" y="446" fontSize="11" fill="var(--text-secondary)">• Dual-Pass Thai Typhoon + Large-v3</text>
-                  <text x="642" y="463" fontSize="11" fill="var(--text-secondary)">• Atomic .worker-claim Queue Locks</text>
-                  <text x="642" y="480" fontSize="11" fill="var(--text-secondary)">• Private SMB Share (/lectures)</text>
-                  <text x="642" y="498" fontSize="10.5" fontWeight="600" fill="#0d9488">• Public University Audio Only</text>
+                  <rect className="sys-svg-box" x="660" y="490" width="268" height="148" rx="11" fill="var(--bg-surface)" stroke={selectedNetId === 'net-patpc' ? '#0d9488' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-patpc' ? 2.6 : 1.5} />
+                  <text x="674" y="513" fontSize="13" fontWeight="800" fill="var(--text-primary)">⚡ GPU Workstation (5090 + 4090)</text>
+                  <text x="674" y="532" fontSize="11" fill="#7c3aed" fontWeight="700">96GB RAM · {th ? 'Zero Student PII' : 'Zero Student PII'}</text>
+                  <text x="674" y="551" fontSize="11" fill="var(--text-secondary)">• 3× GPU Whisper Workers</text>
+                  <text x="674" y="568" fontSize="11" fill="var(--text-secondary)">• Dual-Pass Typhoon + Large-v3</text>
+                  <text x="674" y="585" fontSize="11" fill="var(--text-secondary)">• Atomic .worker-claim Locks</text>
+                  <text x="674" y="602" fontSize="11" fill="var(--text-secondary)">• Private SMB Share (/lectures)</text>
+                  <text x="674" y="620" fontSize="10.5" fontWeight="600" fill="#0d9488">• Public University Audio Only</text>
                 </g>
 
-                {/* Mesh Links between machines */}
-                <line x1="304" y1="440" x2="330" y2="440" stroke="#0d9488" strokeWidth="2.2" markerStart="url(#arr-teal)" markerEnd="url(#arr-teal)" />
-                <line x1="600" y1="440" x2="626" y2="440" stroke="#0d9488" strokeWidth="2.2" markerStart="url(#arr-teal)" markerEnd="url(#arr-teal)" />
+                {/* Labeled Mesh Links inside Zone C */}
+                <line x1="302" y1="564" x2="348" y2="564" stroke="#0d9488" strokeWidth="2.4" markerStart="url(#arr-teal)" markerEnd="url(#arr-teal)" />
+                <line x1="612" y1="564" x2="658" y2="564" stroke="#0d9488" strokeWidth="2.4" markerStart="url(#arr-teal)" markerEnd="url(#arr-teal)" />
+                <text x="190" y="661" fontSize="10.5" fontWeight="700" fill="#0d9488">
+                  ↔ {th ? 'SSH + wave.sh Import + Local Qwen4 :9095' : 'SSH + wave.sh DB Import + Local Qwen4 :9095'}
+                </text>
+                <text x="560" y="661" fontSize="10.5" fontWeight="700" fill="#0d9488">
+                  ↔ {th ? 'Private SMB: ไฟล์เสียงและบทถอดเสียงสาธารณะ (/lectures)' : 'Private SMB: Public Audio & Raw Transcripts (/lectures)'}
+                </text>
 
-                {/* Arrow Mac mini -> Backup NAS */}
-                <line x1="166" y1="512" x2="166" y2="554" stroke="#7c3aed" strokeWidth="2.4" markerEnd="url(#arr-purple)" />
-                <text x="176" y="544" fontSize="10.5" fontWeight="700" fill="#7c3aed">
-                  ↓ {th ? 'LAN SMB · เข้ารหัส AES-256 ก่อนส่งออก + Deletion Journal ทุกไม่กี่นาที' : 'LAN SMB · Pre-Encrypted AES-256 DMG (nightly) + UUID Deletion Journal (minutes)'}
+                {/* Spacious Arrow: Mac mini -> Backup NAS */}
+                <line x1="166" y1="638" x2="166" y2="730" stroke="#7c3aed" strokeWidth="2.4" markerEnd="url(#arr-purple)" />
+                <rect x="182" y="688" width="600" height="32" rx="8" fill="var(--bg-surface)" stroke="rgba(124,58,237,0.38)" strokeWidth="1" />
+                <text x="194" y="708" fontSize="10.5" fontWeight="700" fill="#7c3aed">
+                  ↓ {th ? 'LAN SMB: ภาพดิสก์เข้ารหัส AES-256 (ทุกคืน, ลบวันที่ 6) + Deletion Journal แฮช UUID (ทุกไม่กี่นาที)' : 'LAN SMB: Pre-Encrypted AES-256 DMG (nightly, D+6 prune) + UUID Deletion Journal (minutes)'}
                 </text>
 
                 {/* Zone D: Isolated Home LAN Vault (Backup NAS) */}
-                <rect x="14" y="556" width="892" height="82" rx="14" fill="rgba(124,58,237,0.06)" stroke="#7c3aed" strokeWidth="1.6" strokeDasharray="6 4" />
-                <text x="28" y="576" fontSize="11.5" fontWeight="700" fill="#7c3aed">
-                  {th ? 'ZONE D · ตู้เซฟสำรองข้อมูลแยกเครื่องในวง LAN (ISOLATED BACKUP VAULT)' : 'ZONE D · ISOLATED HOME LAN BACKUP VAULT (ZERO INTERNET EXPOSURE)'}
+                <rect x="16" y="734" width="928" height="84" rx="16" fill="rgba(124,58,237,0.05)" stroke="rgba(124,58,237,0.36)" strokeWidth="1.5" />
+                <text x="32" y="756" fontSize="11.5" fontWeight="800" fill="#7c3aed">
+                  {th ? 'ZONE D · ISOLATED LAN BACKUP VAULT (ZERO INTERNET EXPOSURE)' : 'ZONE D · ISOLATED HOME LAN BACKUP VAULT (ZERO INTERNET EXPOSURE)'}
                 </text>
                 <g
                   className="sys-svg-node"
                   data-dimmed={isDimmed(NET_ITEMS['net-nas'].filters)}
                   onClick={() => setSelectedNetId('net-nas')}
                 >
-                  <rect className="sys-svg-box" x="28" y="584" width="862" height="44" rx="10" fill="var(--bg-surface)" stroke={selectedNetId === 'net-nas' ? '#7c3aed' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-nas' ? 2.6 : 1.4} />
-                  <text x="44" y="604" fontSize="13" fontWeight="800" fill="var(--text-primary)">💾 Backup NAS (Encrypted Off-Host Storage)</text>
-                  <text x="44" y="620" fontSize="11.5" fill="var(--text-secondary)">
-                    {th
-                      ? 'เก็บภาพดิสก์ SQLite เข้ารหัส AES-256 (ลบอัตโนมัติวันที่ 6 ตาม PDPA) + Deletion Journal แฮช UUID · รหัสผ่านไม่ได้เก็บไว้บน NAS!'
-                      : 'AES-256 encrypted SQLite snapshots (auto-pruned at D+6 for 14-day PDPA SLA) + UUID-hashed Deletion Journal · Passphrase stays off-NAS!'}
+                  <rect className="sys-svg-box" x="32" y="766" width="896" height="40" rx="10" fill="var(--bg-surface)" stroke={selectedNetId === 'net-nas' ? '#7c3aed' : 'var(--border-light)'} strokeWidth={selectedNetId === 'net-nas' ? 2.6 : 1.4} />
+                  <text x="48" y="791" fontSize="12.5" fontWeight="700" fill="var(--text-primary)">
+                    💾 Backup NAS — {th ? 'AES-256 DB Snapshots (D+6) + UUID Deletion Journal (รหัสผ่านแยกเก็บเฉพาะ Mac mini)' : 'AES-256 DB Snapshots (D+6) + UUID Deletion Journal (Passphrase stays off-NAS)'}
                   </text>
                 </g>
               </svg>
             </div>
           )}
 
-          {/* DIAGRAM 3: DETAILED SWIMLANE FLOWS */}
+          {/* DIAGRAM 3: DETAILED SWIMLANE FLOWS (Customer-Facing vs Non-Functional + Guaranteed Horizontal Scroll) */}
           {diagram === 'swimlane' && (
-            <div>
-              <div className="sys-scenario-bar" role="group" aria-label={th ? 'เลือกสถานการณ์' : 'Select end-to-end journey'}>
-                {(Object.keys(SWIM_SCENARIOS) as SwimScenarioId[]).map((sid) => (
-                  <button
-                    key={sid}
-                    type="button"
-                    aria-pressed={scenario === sid}
-                    onClick={() => handleScenarioChange(sid)}
-                  >
-                    {pick(SWIM_SCENARIOS[sid].label, lang)}
-                  </button>
-                ))}
-              </div>
-              <p style={{ margin: '0 0 12px', fontSize: 13 }}>{pick(activeScenario.summary, lang)}</p>
+            <div className="sys-swim-wrap">
+              <div className="sys-scenario-groups">
+                <div className="sys-scenario-group">
+                  <span className="sys-scenario-group-label">
+                    🙋‍♀️ {th ? 'Customer-Facing Flows (เส้นทางที่นักศึกษาใช้งานจริง)' : 'Customer-Facing Flows (Real Student Actions)'}
+                  </span>
+                  <div className="sys-scenario-bar" role="group" aria-label={th ? 'เส้นทางฝั่งนักศึกษา' : 'Customer-facing flows'}>
+                    {customerScenarios.map((sid) => (
+                      <button
+                        key={sid}
+                        type="button"
+                        aria-pressed={scenario === sid}
+                        onClick={() => handleScenarioChange(sid)}
+                      >
+                        {pick(SWIM_SCENARIOS[sid].label, lang)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-              <div className="sys-swim-scroll">
+                <div className="sys-scenario-group">
+                  <span className="sys-scenario-group-label">
+                    ⚙️ {th ? 'Non-Functional & Background Operations (เบื้องหลังความปลอดภัย คุณภาพ และโรงงานเนื้อหา)' : 'Non-Functional & Background Operations (Security, Reliability & Content Factory)'}
+                  </span>
+                  <div className="sys-scenario-bar" role="group" aria-label={th ? 'ระบบเบื้องหลัง' : 'Non-functional flows'}>
+                    {nonFunctionalScenarios.map((sid) => (
+                      <button
+                        key={sid}
+                        type="button"
+                        aria-pressed={scenario === sid}
+                        onClick={() => handleScenarioChange(sid)}
+                      >
+                        {pick(SWIM_SCENARIOS[sid].label, lang)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="sys-swim-toolbar">
+                <p style={{ margin: 0, fontSize: 13, flex: '1 1 320px' }}>{pick(activeScenario.summary, lang)}</p>
+                <div className="sys-swim-scroll-btns" aria-label={th ? 'เลื่อนดูขั้นตอนซ้ายขวา' : 'Scroll swimlane horizontally'}>
+                  <button type="button" onClick={() => scrollSwim(-280)} title={th ? 'เลื่อนซ้าย' : 'Scroll left'}>
+                    ← {th ? 'ซ้าย' : 'Left'}
+                  </button>
+                  <button type="button" onClick={() => scrollSwim(280)} title={th ? 'เลื่อนขวาเพื่อดูขั้นตอนถัดไป' : 'Scroll right for later steps'}>
+                    {th ? 'ขวา' : 'Right'} →
+                  </button>
+                </div>
+              </div>
+
+              <div className="sys-swim-scroll" ref={swimScrollRef}>
                 <div className="sys-swim-grid">
-                  {SWIM_LANES.map((lane) => {
+                  {visibleLanes.map((lane) => {
                     const laneSteps = activeScenario.steps.filter((s) => s.lane === lane.id);
                     return (
                       <div key={lane.id} className="sys-lane" style={{ ['--lane-color' as string]: lane.color }}>
@@ -1956,7 +2068,7 @@ export default function SystemArchitectureTab({ lang }: { lang: Lang }) {
                         </div>
                         <div
                           className="sys-lane-cells"
-                          style={{ gridTemplateColumns: `repeat(${activeScenario.cols}, minmax(104px, 1fr))` }}
+                          style={{ gridTemplateColumns: `repeat(${activeScenario.cols}, 168px)` }}
                         >
                           {Array.from({ length: activeScenario.cols }, (_, idx) => {
                             const colNum = idx + 1;
