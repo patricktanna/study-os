@@ -2089,18 +2089,6 @@ curl -fsS http://127.0.0.1:3300/api/health   # Roll back to dist.prev if non-200
           )}
 
         </main>
-
-        {/* Right Sticky On-This-Page TOC */}
-        <aside className="docs-right-toc" aria-label="On this page">
-          <h4>{isTh ? "ในเอกสารนี้" : "On This Page"}</h4>
-          <ul>
-            {CHAPTERS.map((ch) => (
-              <li key={ch.id}>
-                <a href={`#${ch.id}`}>{ch.shortEn}</a>
-              </li>
-            ))}
-          </ul>
-        </aside>
       </div>
     </div>
   );
