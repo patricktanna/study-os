@@ -1202,7 +1202,25 @@ function Dashboard() {
         <h1>{copy.title}</h1>
         <p>{copy.subtitle}</p>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <a
+          href={withBase('/docs')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            height: 36,
+            padding: '0 12px',
+            borderRadius: 8,
+            border: '1px solid var(--border-light)',
+            background: 'var(--bg-surface)',
+            color: 'var(--accent-text)',
+            fontSize: 13,
+            fontWeight: 700,
+            textDecoration: 'none',
+          }}
+        >
+          {lang === 'th' ? 'เอกสารวิศวกรรม (/docs)' : 'Engineering Docs'}
+        </a>
         <LanguageToggle />
         <ThemeToggle />
       </div>

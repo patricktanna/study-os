@@ -15,15 +15,22 @@ import "@fontsource/ibm-plex-sans-thai-looped/700.css";
 import "./index.css";
 
 const SiteStats = lazy(() => import("./screens/SiteStats.tsx"));
+const DeveloperDocs = lazy(() => import("./screens/DeveloperDocs.tsx"));
 
 installCrashReporting();
 
-const isStatsRoute = window.location.pathname.replace(/\/$/, "") === `${BASE}/stats`;
+const normalizedPath = window.location.pathname.replace(/\/$/, "");
+const isStatsRoute = normalizedPath === `${BASE}/stats`;
+const isDocsRoute = normalizedPath === `${BASE}/docs`;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppErrorBoundary>
-      {isStatsRoute ? (
+      {isDocsRoute ? (
+        <Suspense fallback={<div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />}>
+          <DeveloperDocs />
+        </Suspense>
+      ) : isStatsRoute ? (
         <Suspense fallback={<div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />}>
           <SiteStats />
         </Suspense>
