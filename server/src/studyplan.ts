@@ -77,14 +77,23 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 function getSettings(db: DB, userId: string): PlanSettings {
   const weekdayStart = getSetting(db, "sp_weekday_start", "19:00", userId);
   const weekendStart = getSetting(db, "sp_weekend_start", "09:00", userId);
+  const weekdayHoursRaw = Number(getSetting(db, "sp_weekday_hours", "2", userId));
+  const weekendHoursRaw = Number(getSetting(db, "sp_weekend_hours", "5", userId));
+  const readingSpeedRaw = Number(getSetting(db, "sp_reading_speed", "10", userId));
+  const workdayHoursRaw = Number(getSetting(db, "sp_workday_hours", "1", userId));
   const lectureMinutesRaw = Number(getSetting(db, "sp_lecture_minutes", "60", userId));
   const maxLecturesRaw = Number(getSetting(db, "sp_max_lectures_per_day", "0", userId));
+  let blockedDates: string[] = [];
+  try {
+    const parsed = JSON.parse(getSetting(db, "sp_blocked_dates", "[]", userId)) as unknown;
+    if (Array.isArray(parsed)) blockedDates = parsed.filter((d): d is string => typeof d === "string");
+  } catch { /* ignore malformed blocked_dates */ }
   return {
-    weekday_hours: Number(getSetting(db, "sp_weekday_hours", "2", userId)),
-    weekend_hours: Number(getSetting(db, "sp_weekend_hours", "5", userId)),
-    reading_speed: Number(getSetting(db, "sp_reading_speed", "10", userId)),
-    blocked_dates: JSON.parse(getSetting(db, "sp_blocked_dates", "[]", userId)) as string[],
-    workday_hours: Number(getSetting(db, "sp_workday_hours", "1", userId)),
+    weekday_hours: Number.isFinite(weekdayHoursRaw) && weekdayHoursRaw >= 0 && weekdayHoursRaw <= 12 ? weekdayHoursRaw : 2,
+    weekend_hours: Number.isFinite(weekendHoursRaw) && weekendHoursRaw >= 0 && weekendHoursRaw <= 16 ? weekendHoursRaw : 5,
+    reading_speed: Number.isFinite(readingSpeedRaw) && readingSpeedRaw >= 1 && readingSpeedRaw <= 100 ? readingSpeedRaw : 10,
+    blocked_dates: blockedDates,
+    workday_hours: Number.isFinite(workdayHoursRaw) && workdayHoursRaw >= 0 && workdayHoursRaw <= 12 ? workdayHoursRaw : 1,
     weekday_start: TIME_RE.test(weekdayStart) ? weekdayStart : "19:00",
     weekend_start: TIME_RE.test(weekendStart) ? weekendStart : "09:00",
     lecture_minutes: Number.isFinite(lectureMinutesRaw) && lectureMinutesRaw >= 15 && lectureMinutesRaw <= 240 ? Math.round(lectureMinutesRaw) : 60,
@@ -626,8 +635,14 @@ function planIsStale(db: DB, userId: string, plan: { generated_at: string; setti
   if (saved !== planFingerprint(db, userId, plan.generated_at)) return true;
   // An exam it planned for has gone (an e-Test day), and that course has another exam ahead (the
   // final, if she still sits it): the plan has nothing for it.
-  const planned = new Map((JSON.parse(saved) as { courses: [string, string][] }).courses.map(([c, d]) => [c, d]));
-  return getCoursesForPlanning(db, addDaysISO(today, -1), userId).some((c) => planned.has(c.course_code) && planned.get(c.course_code)! < today && c.exam_date > planned.get(c.course_code)!);
+  try {
+    const parsed = JSON.parse(saved) as { courses?: [string, string][] };
+    if (!Array.isArray(parsed?.courses)) return true;
+    const planned = new Map(parsed.courses.map(([c, d]) => [c, d]));
+    return getCoursesForPlanning(db, addDaysISO(today, -1), userId).some((c) => planned.has(c.course_code) && planned.get(c.course_code)! < today && c.exam_date > planned.get(c.course_code)!);
+  } catch {
+    return true;
+  }
 }
 
 // ---- router ----

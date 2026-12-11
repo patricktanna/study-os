@@ -68,7 +68,7 @@ export default function StudyPlan() {
       </div>
 
       {view === "setup" ? (
-        <Setup onGenerated={() => loadPlan()} hasPlan={!!plan?.plan} />
+        <StudyPlanSetup onGenerated={() => loadPlan()} hasPlan={!!plan?.plan} />
       ) : plan?.plan ? (
         <PlanView data={plan} onRefresh={() => loadPlan(true)} />
       ) : (
@@ -153,16 +153,18 @@ export function CoursesChaptersHeading({
   );
 }
 
-function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
+export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
   const { t, lang } = useT();
+  const workdayId = useId();
   const [dayOff, setDayOff] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [editingChaptersOf, setEditingChaptersOf] = useState<string | null>(null);
   const [chapterEditDraft, setChapterEditDraft] = useState("");
   const [chapterBusyCode, setChapterBusyCode] = useState<string | null>(null);
   const [lectureDrafts, setLectureDrafts] = useState<Record<string, string>>({});
-  const loadCourses = () => getJSON<{ courses: PlanCourse[] }>("/api/studyplan/courses").then((c) => setCourses(c.courses));
+  const loadCourses = () => getJSON<{ courses: PlanCourse[] }>("/api/studyplan/courses").then((c) => setCourses(c.courses ?? []));
   const [settings, setSettings] = useState<PlanSettings | null>(null);
   const [courses, setCourses] = useState<PlanCourse[]>([]);
   const [saving, setSaving] = useState(false);
@@ -170,18 +172,26 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
   const [result, setResult] = useState<{ taskCount: number; feasibility: string; warnings: string[] } | null>(null);
   const [hintDismissed, setHintDismissed] = useState(false);
   const [chaptersHintDismissed, setChaptersHintDismissed] = useState(false);
-  usePlanningChanged(change => { if (affectsCurrentCourses(change)) void loadCourses(); });
+  usePlanningChanged(change => { if (affectsCurrentCourses(change)) void loadCourses().catch(() => {}); });
 
-  useEffect(() => {
+  const loadSetup = () => {
+    setLoadFailed(false);
     Promise.all([
       getJSON<PlanSettings>("/api/studyplan/settings"),
       getJSON<{ courses: PlanCourse[] }>("/api/studyplan/courses"),
     ]).then(([s, c]) => {
       setSettings(s);
-      setCourses(c.courses);
+      setCourses(c.courses ?? []);
+    }).catch(() => {
+      setLoadFailed(true);
     });
+  };
+
+  useEffect(() => {
+    loadSetup();
   }, []);
 
+  if (loadFailed && !settings) return <ErrorBox onRetry={loadSetup} />;
   if (!settings) return <Loading>{t("status.connecting")}</Loading>;
 
   const saveDaysOff = (dates: string[]) => {
@@ -273,8 +283,8 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
     }
   };
 
-  const workdayId = useId();
   const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
+  const blockedDates = Array.isArray(settings.blocked_dates) ? settings.blocked_dates : [];
 
   return (
     <div className="space-y-4">
@@ -388,18 +398,18 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
             <input type="date" aria-label={t("sp.daysOff")} value={dayOff} onChange={(e) => setDayOff(e.target.value)}
               className="flex-1 rounded-lg border px-3 py-2 text-sm min-h-11" style={inputStyle} />
             <button
-              onClick={() => { if (dayOff && !settings.blocked_dates.includes(dayOff)) saveDaysOff([...settings.blocked_dates, dayOff].sort()); setDayOff(""); }}
+              onClick={() => { if (dayOff && !blockedDates.includes(dayOff)) saveDaysOff([...blockedDates, dayOff].sort()); setDayOff(""); }}
               disabled={!dayOff}
               className="px-4 rounded-lg text-sm min-h-11 disabled:opacity-50"
               style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-primary)" }}
             >{t("sp.addDayOff")}</button>
           </div>
-          {settings.blocked_dates.length > 0 && (
+          {blockedDates.length > 0 && (
             <ul className="flex flex-wrap gap-2 mt-2">
-              {settings.blocked_dates.map((d) => (
+              {blockedDates.map((d) => (
                 <li key={d} className="inline-flex items-center gap-1 rounded-full pl-3 text-sm" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
                   {formatDate(d, lang)}
-                  <button onClick={() => saveDaysOff(settings.blocked_dates.filter((x) => x !== d))} className="tap-area px-2" aria-label={t("sp.removeDayOff", { date: formatDate(d, lang) })}>
+                  <button onClick={() => saveDaysOff(blockedDates.filter((x) => x !== d))} className="tap-area px-2" aria-label={t("sp.removeDayOff", { date: formatDate(d, lang) })}>
                     <Icon name="x" size={14} />
                   </button>
                 </li>
@@ -586,8 +596,8 @@ function Setup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boo
 
 function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => void }) {
   const { t } = useT();
-  const [tasks, setTasks] = useState(data.tasks);
-  const [selectedDate, setSelectedDate] = useState(data.today);
+  const [tasks, setTasks] = useState(data.tasks ?? []);
+  const [selectedDate, setSelectedDate] = useState(data.today ?? "");
   const [rescheduling, setRescheduling] = useState(false);
   const [noTime, setNoTime] = useState<string[]>([]);
   const [updating, setUpdating] = useState(false);
@@ -599,7 +609,7 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
     try { await postJSON("/api/studyplan/generate", {}); setNoTime([]); onRefresh(); } catch { setActionFailed(true); } finally { setUpdating(false); }
   };
   // The quiet refresh brings new tasks: show them.
-  useEffect(() => setTasks(data.tasks), [data.tasks]);
+  useEffect(() => setTasks(data.tasks ?? []), [data.tasks]);
 
   const tasksByDate: Record<string, StudyTask[]> = {};
   for (const task of tasks) {
@@ -673,7 +683,7 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
       )}
 
       <div className="space-y-2">
-        {data.statuses.map((s) => (
+        {(data.statuses ?? []).map((s) => (
           <CourseStatusCard key={s.course_code} status={s} />
         ))}
       </div>
@@ -914,6 +924,7 @@ function masteryColor(score: number): string {
 
 function formatShortDate(dateStr: string): string {
   const d = new Date(`${dateStr}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateStr;
   const day = d.getUTCDate();
   const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   return `${day} ${months[d.getUTCMonth()]}`;

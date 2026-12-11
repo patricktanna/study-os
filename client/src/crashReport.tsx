@@ -99,6 +99,20 @@ export function installCrashReporting() {
 const CHUNK_RELOAD_KEY = "studyos.chunkReloaded";
 const CHUNK_ERR_RE = /Loading chunk|Importing a module script failed|Failed to fetch dynamically imported module|Unable to preload CSS/i;
 
+export function isErrorBoundaryThai(): boolean {
+  try {
+    const stored = typeof localStorage !== "undefined" ? localStorage.getItem("studyos.lang") : null;
+    if (stored === "th") return true;
+    if (stored === "en") return false;
+  } catch { /* storage blocked */ }
+  if (typeof document !== "undefined") {
+    const docLang = document.documentElement?.lang?.toLowerCase();
+    if (docLang?.startsWith("en")) return false;
+    if (docLang?.startsWith("th")) return true;
+  }
+  return true;
+}
+
 export class AppErrorBoundary extends Component<{ children: ReactNode }, { crashed: boolean; errorCode: string | null }> {
   state: { crashed: boolean; errorCode: string | null } = { crashed: false, errorCode: null };
 
@@ -121,7 +135,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { crash
 
   render() {
     if (!this.state.crashed) return this.props.children;
-    const isThai = typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("th");
+    const isThai = isErrorBoundaryThai();
     return (
       <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "24px", textAlign: "center", background: "var(--bg-base, #fff)", color: "var(--text-primary, #111)" }}>
         <div style={{ maxWidth: "420px" }}>
