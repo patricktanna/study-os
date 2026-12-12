@@ -878,6 +878,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                 <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
                   {onlyPicked && query.trim() ? t("tc.noneInPicked") : t("tc.none")}
                 </p>
+                {!onlyPicked && query.trim() && (
+                  <p className="text-xs leading-relaxed max-w-sm mx-auto" style={{ color: "var(--text-tertiary)" }}>
+                    {t("tc.noneHint")}
+                  </p>
+                )}
                 {onlyPicked && (
                   <button
                     type="button"
