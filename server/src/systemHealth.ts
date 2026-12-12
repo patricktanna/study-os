@@ -112,6 +112,8 @@ export type SystemHealthSnapshot = {
     totalBytes: number;
     usedBytes: number;
     availableBytes: number;
+    rawAvailableBytes: number;
+    purgeableBytes: number;
     usedPct: number;
     dbBytes: number;
     walBytes: number;
@@ -211,6 +213,43 @@ function readCpuTotals(): { idle: number; total: number } {
   return { idle, total };
 }
 
+/** Parse stdout from JXA `NSURLVolumeAvailableCapacityForImportantUsageKey` query. */
+export function parseDarwinImportantAvailableBytes(stdout: string): number | null {
+  const trimmed = stdout.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const n = Number(trimmed);
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+/** Combine POSIX statfs bytes with optional macOS APFS important-usage available bytes (incl. purgeable). */
+export function computeStorageUsage(raw: {
+  totalBytes: number;
+  rawAvailableBytes: number;
+  rawUsedBytes: number;
+  importantAvailableBytes?: number | null;
+}): {
+  usedBytes: number;
+  availableBytes: number;
+  rawAvailableBytes: number;
+  purgeableBytes: number;
+  usedPct: number;
+} {
+  const totalBytes = Math.max(0, raw.totalBytes);
+  const rawAvailableBytes = Math.max(0, Math.min(totalBytes, raw.rawAvailableBytes));
+  const imp = raw.importantAvailableBytes;
+  const availableBytes =
+    imp != null && Number.isFinite(imp) && imp > rawAvailableBytes
+      ? Math.min(totalBytes, Math.round(imp))
+      : rawAvailableBytes;
+  const purgeableBytes = Math.max(0, availableBytes - rawAvailableBytes);
+  const usedBytes =
+    purgeableBytes > 0
+      ? Math.max(0, totalBytes - availableBytes)
+      : Math.max(0, raw.rawUsedBytes);
+  const usedPct = totalBytes > 0 ? round1((usedBytes / totalBytes) * 100) : 0;
+  return { usedBytes, availableBytes, rawAvailableBytes, purgeableBytes, usedPct };
+}
+
 /** Parse macOS `vm_stat` output so cached/purgeable pages are counted as available RAM. */
 export function parseDarwinVmStat(stdout: string, totalBytes: number): { usedBytes: number; availableBytes: number } | null {
   const pageMatch = /page size of (\d+) bytes/i.exec(stdout);
@@ -264,6 +303,8 @@ export class SystemHealthMonitor {
     totalBytes: 0,
     usedBytes: 0,
     availableBytes: 0,
+    rawAvailableBytes: 0,
+    purgeableBytes: 0,
     usedPct: 0,
     dbBytes: 0,
     walBytes: 0,
@@ -361,20 +402,25 @@ export class SystemHealthMonitor {
     if (drop > 0) this.reqs.splice(0, drop);
   }
 
-  private refreshStorageSync(): void {
+  private refreshStorageSync(importantAvailableBytes: number | null = null): void {
     const isMem = this.dbPath === ':memory:';
     const dataDir = isMem ? process.cwd() : dirname(this.dbPath);
     let totalBytes = 0;
-    let availableBytes = 0;
-    let usedBytes = 0;
-    let usedPct = 0;
+    let rawAvailableBytes = 0;
+    let rawUsedBytes = 0;
     try {
       const st = statfsSync(dataDir);
       totalBytes = st.blocks * st.bsize;
-      availableBytes = st.bavail * st.bsize;
-      usedBytes = Math.max(0, totalBytes - st.bfree * st.bsize);
-      usedPct = totalBytes > 0 ? round1((usedBytes / totalBytes) * 100) : 0;
+      rawAvailableBytes = st.bavail * st.bsize;
+      rawUsedBytes = Math.max(0, totalBytes - st.bfree * st.bsize);
     } catch { /* statfs unavailable */ }
+
+    const effective = computeStorageUsage({
+      totalBytes,
+      rawAvailableBytes,
+      rawUsedBytes,
+      importantAvailableBytes,
+    });
 
     const dbBytes = isMem ? 0 : safeFileSize(this.dbPath);
     const walBytes = isMem ? 0 : safeFileSize(`${this.dbPath}-wal`) + safeFileSize(`${this.dbPath}-shm`);
@@ -385,9 +431,11 @@ export class SystemHealthMonitor {
     this.storageCache = {
       mountPath: dataDir,
       totalBytes,
-      usedBytes,
-      availableBytes,
-      usedPct,
+      usedBytes: effective.usedBytes,
+      availableBytes: effective.availableBytes,
+      rawAvailableBytes: effective.rawAvailableBytes,
+      purgeableBytes: effective.purgeableBytes,
+      usedPct: effective.usedPct,
       dbBytes,
       walBytes,
       backupsBytes,
@@ -395,6 +443,21 @@ export class SystemHealthMonitor {
       logsBytes,
     };
     this.storageLastAt = Date.now();
+  }
+
+  private async refreshStorage(): Promise<void> {
+    let importantAvailableBytes: number | null = null;
+    if (process.platform === 'darwin') {
+      const isMem = this.dbPath === ':memory:';
+      const dataDir = isMem ? process.cwd() : dirname(this.dbPath);
+      try {
+        const jxa =
+          'function run(argv){ObjC.import("Foundation");var u=$.NSURL.fileURLWithPath(argv[0]);var o=Ref();return u.getResourceValueForKeyError(o,$.NSURLVolumeAvailableCapacityForImportantUsageKey,null)?String(o[0].longLongValue):"";}';
+        const { stdout } = await execFileAsync('/usr/bin/osascript', ['-l', 'JavaScript', '-e', jxa, dataDir], { timeout: 2000 });
+        importantAvailableBytes = parseDarwinImportantAvailableBytes(stdout);
+      } catch { /* fall back to raw statfsSync */ }
+    }
+    this.refreshStorageSync(importantAvailableBytes);
   }
 
   private async refreshHostMemory(): Promise<void> {
@@ -447,8 +510,8 @@ export class SystemHealthMonitor {
 
     // 4. Host memory & storage
     await this.refreshHostMemory();
-    if (now - this.storageLastAt >= 60_000) {
-      this.refreshStorageSync();
+    if (now - this.storageLastAt >= 60_000 || (process.platform === 'darwin' && this.storageCache.purgeableBytes === 0 && this.history.length === 0)) {
+      await this.refreshStorage();
     }
 
     // 5. Prune request window & record 1-minute history bucket
@@ -520,6 +583,7 @@ export class SystemHealthMonitor {
     const memUsedPct = totalMem > 0 ? round1((this.hostMemUsedBytes / totalMem) * 100) : 0;
     const t5m = this.computeTrafficStats(now, WINDOW_5M_MS);
     const availGb = this.storageCache.availableBytes / (1024 ** 3);
+    const rawAvailGb = this.storageCache.rawAvailableBytes / (1024 ** 3);
 
     const conditions: Array<{ code: AlertCode; severity: AlertSeverity; title: string; detail: string } | null> = [
       this.elP95Ms >= 500
@@ -537,8 +601,16 @@ export class SystemHealthMonitor {
         : memUsedPct >= 88
           ? { code: 'host_ram', severity: 'degraded', title: 'Mac mini memory elevated', detail: `Host memory used is ${memUsedPct}% (Node RSS ${round1(process.memoryUsage().rss / (1024 * 1024))} MB).` }
           : null,
-      this.storageCache.totalBytes > 0 && (this.storageCache.usedPct >= 90 || availGb < 10)
-        ? { code: 'disk_space', severity: 'critical', title: 'Disk space critically low', detail: `Disk ${this.storageCache.usedPct}% used (${round1(availGb)} GB free).` }
+      this.storageCache.totalBytes > 0 && (this.storageCache.usedPct >= 90 || availGb < 10 || rawAvailGb < 10)
+        ? {
+            code: 'disk_space',
+            severity: 'critical',
+            title: 'Disk space critically low',
+            detail:
+              rawAvailGb < 10 && availGb >= 10
+                ? `Non-purgeable disk space is critically low (${round1(rawAvailGb)} GB raw free; ${round1(availGb)} GB incl. purgeable).`
+                : `Disk ${this.storageCache.usedPct}% used (${round1(availGb)} GB free).`,
+          }
         : this.storageCache.totalBytes > 0 && (this.storageCache.usedPct >= 82 || availGb < 20)
           ? { code: 'disk_space', severity: 'degraded', title: 'Disk space running low', detail: `Disk ${this.storageCache.usedPct}% used (${round1(availGb)} GB free).` }
           : null,

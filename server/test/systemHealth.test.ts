@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { openDb } from '../src/db.js';
 import { findOrCreateUser } from '../src/auth.js';
 import { createSiteStatsRouter } from '../src/siteStats.js';
-import { parseDarwinVmStat, SystemHealthMonitor } from '../src/systemHealth.js';
+import { computeStorageUsage, parseDarwinImportantAvailableBytes, parseDarwinVmStat, SystemHealthMonitor } from '../src/systemHealth.js';
 import type { Mailer } from '../src/mail.js';
 
 describe('systemHealth monitor', () => {
@@ -25,6 +25,36 @@ describe('systemHealth monitor', () => {
     // Available = (10000 + 200000 + 5000 + 50000) * 16384 = 4,341,760,000 (~4.04 GB)
     expect(parsed!.availableBytes).toBe(265_000 * 16384);
     expect(parsed!.usedBytes).toBe(total - 265_000 * 16384);
+  });
+
+  it('parses macOS important-usage disk capacity and counts APFS purgeable space as available', () => {
+    expect(parseDarwinImportantAvailableBytes('76295526193\n')).toBe(76_295_526_193);
+    expect(parseDarwinImportantAvailableBytes('')).toBeNull();
+    expect(parseDarwinImportantAvailableBytes('ERR')).toBeNull();
+
+    const total = 245_107_195_904;
+    const rawAvail = 36_577_898_496;
+    const rawUsed = total - rawAvail;
+    const withPurgeable = computeStorageUsage({
+      totalBytes: total,
+      rawAvailableBytes: rawAvail,
+      rawUsedBytes: rawUsed,
+      importantAvailableBytes: 76_295_526_193,
+    });
+    expect(withPurgeable.availableBytes).toBe(76_295_526_193);
+    expect(withPurgeable.rawAvailableBytes).toBe(rawAvail);
+    expect(withPurgeable.purgeableBytes).toBe(76_295_526_193 - rawAvail);
+    expect(withPurgeable.usedPct).toBeCloseTo(68.9, 1);
+
+    const fallback = computeStorageUsage({
+      totalBytes: total,
+      rawAvailableBytes: rawAvail,
+      rawUsedBytes: rawUsed,
+      importantAvailableBytes: null,
+    });
+    expect(fallback.availableBytes).toBe(rawAvail);
+    expect(fallback.purgeableBytes).toBe(0);
+    expect(fallback.usedPct).toBeCloseTo(85.1, 1);
   });
 
   it('tracks route p95 latency, slow requests, and 5xx spikes with hysteresis and recovery alerts', async () => {

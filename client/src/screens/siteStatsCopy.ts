@@ -244,7 +244,7 @@ export type StatsCopy = {
   sysMemory: string;
   sysMemoryNote: (used: string, total: string, avail: string, rss: string) => string;
   sysStorage: string;
-  sysStorageNote: (avail: string, total: string, db: string, backups: string, logs: string) => string;
+  sysStorageNote: (avail: string, total: string, db: string, backups: string, logs: string, purgeable?: string) => string;
   sysLast15m: (reqs15: string, reqs1: string, p50: number, p95: number, err5: string, slow: string) => string;
   sysWatchdog: (status: string, time: string) => string;
   trend: string;
@@ -595,7 +595,7 @@ const EN: StatsCopy = {
   sysMemory: 'Mac mini memory',
   sysMemoryNote: (used, total, avail, rss) => `${used} / ${total} (${avail} avail) · Node RSS ${rss}`,
   sysStorage: 'Storage & app data',
-  sysStorageNote: (avail, total, db, backups, logs) => `${avail} free of ${total} · DB ${db} · Backups ${backups} · Logs ${logs}`,
+  sysStorageNote: (avail, total, db, backups, logs, purgeable) => `${avail} free of ${total}${purgeable ? ` (incl. ${purgeable} purgeable)` : ''} · DB ${db} · Backups ${backups} · Logs ${logs}`,
   sysLast15m: (r15, r1, p50, p95, err5, slow) => `Last 15 min: ${r15} API reqs (${r1}/min) · p50 ${p50} ms · p95 ${p95} ms · 5xx: ${err5} · slow (≥500ms): ${slow}`,
   sysWatchdog: (status, time) => ` · External watchdog: ${status} (${time})`,
   trend: 'Trend',
@@ -990,7 +990,7 @@ const TH: StatsCopy = {
   sysMemory: 'หน่วยความจำ (RAM) Mac mini',
   sysMemoryNote: (used, total, avail, rss) => `ใช้ไป ${used} / ${total} (ว่าง ${avail}) · Node RSS ${rss}`,
   sysStorage: 'พื้นที่จัดเก็บและข้อมูลระบบ',
-  sysStorageNote: (avail, total, db, backups, logs) => `ว่าง ${avail} จาก ${total} · ฐานข้อมูล ${db} · สำรองข้อมูล ${backups} · บันทึก ${logs}`,
+  sysStorageNote: (avail, total, db, backups, logs, purgeable) => `ว่าง ${avail} จาก ${total}${purgeable ? ` (รวมพื้นที่ล้างได้ ${purgeable})` : ''} · ฐานข้อมูล ${db} · สำรองข้อมูล ${backups} · บันทึก ${logs}`,
   sysLast15m: (r15, r1, p50, p95, err5, slow) => `15 นาทีล่าสุด: ${r15} คำขอ API (${r1}/นาที) · p50 ${p50} ms · p95 ${p95} ms · 5xx: ${err5} · ช้า (≥500ms): ${slow}`,
   sysWatchdog: (status, time) => ` · ระบบเฝ้าระวังภายนอก: ${status} (${time})`,
   trend: 'แนวโน้ม',

@@ -128,7 +128,7 @@ type SystemHealthReport =
       cpu: { cores: number; hostCpuPct: number; nodeCpuPct: number; loadAvg1m: number; loadAvg5m: number; loadAvg15m: number };
       eventLoop: { p50Ms: number; p95Ms: number; maxMs: number };
       memory: { hostTotalBytes: number; hostUsedBytes: number; hostAvailableBytes: number; hostUsedPct: number; source: string; nodeRssBytes: number; nodeHeapUsedBytes: number; nodeHeapTotalBytes: number };
-      storage: { mountPath: string; totalBytes: number; usedBytes: number; availableBytes: number; usedPct: number; dbBytes: number; walBytes: number; backupsBytes: number; uploadsBytes: number; logsBytes: number };
+      storage: { mountPath: string; totalBytes: number; usedBytes: number; availableBytes: number; rawAvailableBytes?: number; purgeableBytes?: number; usedPct: number; dbBytes: number; walBytes: number; backupsBytes: number; uploadsBytes: number; logsBytes: number };
       traffic: { windowMinutes: number; requestsLast1m: number; requestsLast15m: number; errors5xxLast15m: number; slowRequestsLast15m: number; p50Ms: number; p95Ms: number; maxMs: number; slowestRoutes: SysRoutePerf[]; recent5xx?: SysRecent5xx[]; logged5xx?: SysLogged5xx[] };
       alerts: { active: SysAlert[]; recent: SysAlert[]; emailEnabled: boolean };
       watchdog: { lastLine: string | null; lastCheckedAt: string | null; status: string | null };
@@ -1789,7 +1789,14 @@ function Dashboard() {
               [
                 copy.sysStorage,
                 `${sysData.storage.usedPct.toFixed(1)}%`,
-                copy.sysStorageNote(formatBytes(sysData.storage.availableBytes), formatBytes(sysData.storage.totalBytes), formatBytes(sysData.storage.dbBytes + sysData.storage.walBytes), formatBytes(sysData.storage.backupsBytes), formatBytes(sysData.storage.logsBytes)),
+                copy.sysStorageNote(
+                  formatBytes(sysData.storage.availableBytes),
+                  formatBytes(sysData.storage.totalBytes),
+                  formatBytes(sysData.storage.dbBytes + sysData.storage.walBytes),
+                  formatBytes(sysData.storage.backupsBytes),
+                  formatBytes(sysData.storage.logsBytes),
+                  (sysData.storage.purgeableBytes ?? 0) >= 100 * 1024 * 1024 ? formatBytes(sysData.storage.purgeableBytes!) : undefined,
+                ),
               ],
             ].map(([label, value, note]) => <div className="stats-panel" style={{ marginBottom: 0 }} key={label}><p className="stats-eyebrow">{label}</p><strong className="stats-value">{value}</strong><p>{note}</p></div>)}</div>
 
