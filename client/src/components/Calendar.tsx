@@ -241,7 +241,9 @@ export default function Calendar() {
     setMonth(today.slice(0, 7));
     setSelected(today);
   }
-  const onToday = view === "month" ? month === today.slice(0, 7) : shown.includes(today);
+  const onToday = view === "month"
+    ? month === today.slice(0, 7) && selected === today
+    : shown.includes(today);
 
   const year = Number(month.slice(0, 4));
   const mon = Number(month.slice(5, 7));
