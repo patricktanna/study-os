@@ -18,7 +18,7 @@ import { courseExams, termExamWindows } from "./termExams.js";
 import { myExams } from "./myExams.js";
 import { pendingDatedRetakes } from "./retakeExams.js";
 import { ETESTING_PERIODS } from "./etestingBookings.js";
-import { assignSections, EXAM_PERIODS } from "./termSchedule.js";
+import { assignSections, examPeriods } from "./termSchedule.js";
 import { recordFeedOff } from "./deletionJournal.js";
 import { APP_NAME, APP_NAME_TH } from "./brand.js";
 import { campusOf, usesOpenRegistrarCalendar, usesSeparateSchedule } from "./curriculum/service.js";
@@ -64,11 +64,12 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
   const ru = (db.prepare("SELECT university_id FROM user_profiles WHERE user_id = ?").get(userId) as { university_id: string | null } | undefined)?.university_id === "ru";
   const stamp = `${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
   const codes = termCourses(db, userId, term);
+  const campus = campusOf(db, userId);
   const separate = usesSeparateSchedule(db, userId);
   const names = new Map((codes.length ? db.prepare(`SELECT code, name_th, name_en FROM courses WHERE code IN (${codes.map(() => "?").join(",")})`).all(...codes) as { code: string; name_th: string; name_en: string | null }[] : [])
     .map((c) => [c.code, lang === "en" && c.name_en ? c.name_en : c.name_th || c.name_en]));
   const title = (code: string) => `${code} ${names.get(code) ?? ""}`.trim();
-  const windows = termExamWindows(db, term);
+  const windows = termExamWindows(db, term, campus);
   const termId = term.replace("/", "-");
   const events: string[][] = [];
   // Every event carries the site's address: the iPhone app's busy-time reader leaves out events
@@ -77,9 +78,9 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
   const event = (uid: string, lines: string[]) => events.push(["BEGIN:VEVENT", `UID:${uid}@termtrail`, `DTSTAMP:${stamp}`, ...lines, `URL:${site}`, "END:VEVENT"]);
   const short = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 8);
 
-  // Classes: weekly, inside the teaching weeks (omitted when the programme manages a separate schedule).
+  // Classes: weekly, inside the teaching weeks (omitted for separate-schedule programmes and regional campus, which has no fixed weekly timetable).
   const lastClassDay = windows.finals ? addDays(windows.finals.from, -1) : null;
-  if (!examsOnly && !separate && windows.term_start && lastClassDay && codes.length) {
+  if (!examsOnly && !separate && campus !== "regional" && windows.term_start && lastClassDay && codes.length) {
     type RawFeedSession = { course_code: string; weekday: number; start_time: string; end_time: string; room: string | null; kind: string | null };
     const rawSessions = db.prepare(
       `SELECT course_code, weekday, start_time, end_time, room, kind FROM class_sessions
@@ -123,7 +124,7 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
   }
 
   // Finals, as printed; a faculty-arranged exam only once she has entered its date (myExams.ts).
-  const exams = courseExams(db, term, codes);
+  const exams = courseExams(db, term, codes, campus);
   const mine = new Map(myExams(db, userId, term).map((m) => [m.course_code, m]));
   for (const m of mine.values()) {
     if (!m.own || m.booking?.status === "PASSED") continue;
@@ -151,16 +152,21 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
       `DESCRIPTION:${esc(desc)}`,
     ]);
   }
+  const periods = examPeriods(campus);
   for (const code of codes) {
     if (separate) continue;
     if (mine.get(code)?.booking?.status === "PASSED") continue;
     const e = exams[code];
-    if (!e?.exam_date || !e.exam_slot) continue;
-    const p = EXAM_PERIODS[e.exam_slot];
+    if (!e?.exam_date) continue;
+    const p = e.exam_slot ? periods[e.exam_slot] : undefined;
+    const start = e.exam_start ?? p?.start;
+    const end = e.exam_end ?? p?.end;
+    if (!start || !end) continue;
+    const slotLabel = e.exam_slot ? ` (${w.period} ${e.exam_slot})` : "";
     event(`final-${termId}-${code}`, [
-      `DTSTART;TZID=Asia/Bangkok:${ymd(e.exam_date)}T${hms(p.start)}`,
-      `DTEND;TZID=Asia/Bangkok:${ymd(e.exam_date)}T${hms(p.end)}`,
-      `SUMMARY:${esc(`${w.final} ${title(code)} (${w.period} ${e.exam_slot})`)}`,
+      `DTSTART;TZID=Asia/Bangkok:${ymd(e.exam_date)}T${hms(start)}`,
+      `DTEND;TZID=Asia/Bangkok:${ymd(e.exam_date)}T${hms(end)}`,
+      `SUMMARY:${esc(`${w.final} ${title(code)}${slotLabel}`)}`,
       `DESCRIPTION:${esc(mine.get(code)?.seat ? `${w.seat}: ${mine.get(code)!.seat}` : w.finalNote)}`,
     ]);
   }
@@ -174,7 +180,6 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
     // Official RU regular, late, add/drop, retake, and summer registration windows (campus-specific).
     const hasRegTable = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ru_registration_windows'").get();
     if (hasRegTable && usesOpenRegistrarCalendar(db, userId)) {
-      const campus = campusOf(db, userId);
       type RegWindow = {
         id: string; kind: string; start_date: string; end_date: string;
         title_th: string; title_en: string; note_th: string; note_en: string;

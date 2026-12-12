@@ -271,3 +271,22 @@ describe("RU registration, add/drop, retake, and summer dates in ICS feed", () =
     expect(buildFeed(db, cu)).not.toContain("UID:reg-");
   });
 });
+
+describe("regional campus finals and classes in ICS feed", () => {
+  it("uses regional final exam dates and times (09:00-11:30 / 13:00-15:30) and omits central class_sessions", () => {
+    const id = findOrCreateUser(db, { email: "regional-finals@test" });
+    db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'reg-mgt', onboarded = 1, ui_lang = 'th' WHERE user_id = ?").run(id);
+    for (const c of ["ACC1104", "ACC1101"]) {
+      db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, '2/69', ?)").run(id, c);
+    }
+    const feed = buildFeed(db, id, new Date("2026-12-12T00:00:00Z")).replace(/\r\n /g, "");
+    // No central weekly class_sessions should leak for regional campus.
+    expect(feed).not.toContain("UID:class-");
+    expect(feed).not.toContain("RRULE:FREQ=WEEKLY");
+    // Period A regional exam: ACC1104 on 2027-03-27 09:00-11:30.
+    expect(feed).toContain("DTSTART;TZID=Asia/Bangkok:20270327T090000\r\nDTEND;TZID=Asia/Bangkok:20270327T113000\r\nSUMMARY:สอบไล่ ACC1104");
+    // Period B regional exam: ACC1101 on 2027-04-03 13:00-15:30 (not central 2027-03-15 09:30-12:00).
+    expect(feed).toContain("DTSTART;TZID=Asia/Bangkok:20270403T130000\r\nDTEND;TZID=Asia/Bangkok:20270403T153000\r\nSUMMARY:สอบไล่ ACC1101");
+    expect(feed).not.toContain("20270315T093000");
+  });
+});
