@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, type CalendarData, type CalEvent, type ClassSession, type CoursePrepSummary } from "../api.ts";
 import type { CampusStatus } from "../termFit.ts";
@@ -495,6 +495,45 @@ export default function Calendar() {
   );
 }
 
+const NOTE_LINK_RE = /(https?:\/\/[^\s)>,]+|\b(?:[a-z0-9-]+\.)+(?:ac\.th|co\.th|go\.th|or\.th|com|org|net|edu|io|app|th)(?:\/[^\s)>,]*)?)/gi;
+
+function linkifyNote(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(NOTE_LINK_RE)) {
+    const idx = m.index ?? 0;
+    if (idx > last) out.push(text.slice(last, idx));
+    const raw = m[0];
+    const trimmed = raw.replace(/[.,;:!?]+$/, "");
+    const trailing = raw.slice(trimmed.length);
+    const lower = trimmed.toLowerCase();
+    const href = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : lower === "e-service.ru.ac.th"
+        ? "https://beta-e-service.ru.ac.th/"
+        : lower.includes("regis.ru.ac.th")
+          ? `http://${trimmed}`
+          : `https://${trimmed}`;
+    out.push(
+      <a
+        key={`${idx}-${trimmed}`}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className="underline font-medium break-all"
+        style={{ color: "var(--accent-text)" }}
+      >
+        {trimmed}
+      </a>,
+    );
+    if (trailing) out.push(trailing);
+    last = idx + raw.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function EventRow({
   ev,
   t,
@@ -612,14 +651,14 @@ function EventRow({
           )}
           {ev.description && !ev.reminder_id && (
             <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-              {ev.description}
+              {linkifyNote(ev.description)}
             </span>
           )}
           {ev.description && ev.reminder_id && <CourseChip code={ev.description} className="text-xs" />}
           {ev.note && (
             <span className="w-full text-xs text-left leading-relaxed flex items-start gap-1.5" style={{ color: "var(--text-secondary)" }}>
               <Icon name="notebook" size={12} className="shrink-0 mt-0.5 opacity-70" />
-              <span className="min-w-0 flex-1">{ev.note}</span>
+              <span className="min-w-0 flex-1">{linkifyNote(ev.note)}</span>
             </span>
           )}
           {ev.done && !onToggle && (
