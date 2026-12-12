@@ -282,11 +282,13 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
       : "";
 
   let props = "";
-  if (pose === "nap") {
-    props += `<ellipse cx="0" cy="2" rx="25" ry="5.5" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.3"/>`;
-  } else if (pose === "zenNap") {
-    props += `<ellipse cx="0" cy="6" rx="22" ry="4.5" fill="#22c55e" opacity=".32"/>`;
-  }
+  const showGroundShadow = pose !== "hop" && pose !== "zenNap";
+  const shadowRx = isNap ? 16 : isSit ? 12.5 : 13.5;
+  const shadowMarkup = showGroundShadow
+    ? `<defs><radialGradient id="sp-ground-shadow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0f172a" stop-opacity=".18"/><stop offset="58%" stop-color="#0f172a" stop-opacity=".07"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs><ellipse cx="0.5" cy="1.2" rx="${shadowRx}" ry="2.8" fill="url(#sp-ground-shadow)"/>`
+    : pose === "zenNap"
+      ? `<defs><radialGradient id="sp-zen-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#22c55e" stop-opacity=".28"/><stop offset="65%" stop-color="#22c55e" stop-opacity=".08"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></radialGradient></defs><ellipse cx="0" cy="5.5" rx="18" ry="3.8" fill="url(#sp-zen-glow)"/>`
+      : "";
   if (pose === "eat" || pose === "boba" || pose === "spicy") {
     const kibbleColor = fx === "pandan" ? "#34d399" : pose === "boba" ? "#a855f7" : isSpicy ? "#f87171" : "#facc15";
     props += `<g transform="translate(27,-4)"><ellipse cx="0" cy="5" rx="9.5" ry="2.6" fill="#38bdf8" opacity=".32"/><path d="M-8,0 L8,0 L6,5.5 L-6,5.5 Z" fill="#312e81" stroke="#38bdf8" stroke-width="1.2"/><circle cx="-2.2" cy="-1.4" r="1.8" fill="${kibbleColor}"/><circle cx="2.2" cy="-1.4" r="1.8" fill="#fbbf24"/></g>`;
@@ -338,7 +340,6 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
     const showTongue = pose !== "lowBatt";
     bodyHtml = `
       <g class="sp-body ${c.cls}">
-        <ellipse cx="0" cy="1.2" rx="14" ry="3" fill="#0f172a" opacity=".26"/>
         <g class="sp-tail" transform="translate(0,5)"><path d="M-12.6,-13.6L-16.8,-19.2" stroke="${c.peri}" stroke-width="1.5" stroke-linecap="round"/><circle cx="-17.4" cy="-20.4" r="2.1" fill="${c.amb}"/></g>
         <g transform="rotate(-24 2 -12)">
           <rect x="-13.6" y="-17.5" width="23.5" height="12.2" rx="6.1" fill="${c.lav}"/>
@@ -373,7 +374,6 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
     const hindClass = pose === "legLift" ? "sp-hind-lift" : "sp-leg-a";
     bodyHtml = `
       <g class="sp-body ${c.cls}">
-        <ellipse cx="1" cy="1.2" rx="15" ry="3" fill="#0f172a" opacity=".26"/>
         <!-- Properly anchored 4 legs (each starting inside torso at y=-11.2 with its own attached paw) -->
         <g class="sp-leg-b"><path d="${rr(-6.8, -11.2, 3.6, 9.4, 1.6)}${rr(-7.4, -2.8, 5.6, 2.8, 1.3)}" fill="${c.shade}"/></g>
         <g class="sp-leg-a"><path d="${rr(8.2, -11.2, 3.6, 9.4, 1.6)}${rr(7.6, -2.8, 5.6, 2.8, 1.3)}" fill="${c.shade}"/></g>
@@ -398,7 +398,7 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
     `;
   }
 
-  return `${props}${bodyHtml}${fxHtml}`;
+  return `${shadowMarkup}${props}${bodyHtml}${fxHtml}`;
 }
 
 export function buildMessMarkup(kind: SpotMessKind): string {
