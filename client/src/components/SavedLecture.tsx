@@ -211,7 +211,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   return <div ref={container} data-lecture-reader="">
     <fieldset disabled={writingAnnotation || !!editor} className="min-w-0 border-0 p-0 space-y-3">
     <h2 className="text-lg font-bold"><CourseChip code={code} className="mr-2"/>{lectureLabel(t, lecture.no)}</h2>
-    {spot?.state?.enabled && !spot.state.weeklyBall.found && spot.state.weeklyBall.courseCode === code && (
+    {spot?.state?.available && spot.state.enabled && !spot.state.weeklyBall.found && spot.state.weeklyBall.courseCode === code && (
       <div
         className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-sm"
         style={{

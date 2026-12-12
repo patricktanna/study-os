@@ -452,7 +452,7 @@ function Shell() {
         style={{ marginLeft: layout === "sidebar" ? "15rem" : layout === "rail" ? "calc(4.5rem + env(safe-area-inset-left))" : 0 }}
       >
         {/* Cozy Thai day/night atmospheric backdrop fading softly behind the upper content area */}
-        <SceneryBackdrop tab={tab} enabled={spotState?.enabled !== false} />
+        <SceneryBackdrop tab={tab} enabled={Boolean(spotState?.available && spotState?.enabled)} />
 
         {/* Top bar — phone */}
         {layout === "phone" && (

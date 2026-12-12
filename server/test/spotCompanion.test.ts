@@ -5,11 +5,11 @@ import { openDb } from "../src/db.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { createSpotCompanionRouter, getSpotState } from "../src/spotCompanion.js";
 
-async function withServer(db: ReturnType<typeof openDb>, userId: string) {
+async function withServer(db: ReturnType<typeof openDb>, userId: string, email = "spot-student@example.com") {
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {
-    (req as { user?: { id: string } }).user = { id: userId };
+    (req as { user?: { id: string; email: string } }).user = { id: userId, email };
     next();
   });
   app.use("/api", createSpotCompanionRouter(db));
@@ -155,6 +155,42 @@ describe("Spot (Robodog) companion economy & API", () => {
       expect(((await offRes.json()) as { enabled: boolean }).enabled).toBe(false);
     } finally {
       close();
+      db.close();
+    }
+  });
+
+  it("restricts Spot companion strictly to SPOT_COMPANION_EMAILS when configured", async () => {
+    const prev = process.env.SPOT_COMPANION_EMAILS;
+    process.env.SPOT_COMPANION_EMAILS = "amsima809@gmail.com";
+    const db = openDb(":memory:");
+    const otherId = findOrCreateUser(db, { email: "other-student@example.com" });
+    const allowedId = findOrCreateUser(db, { email: "amsima809@gmail.com" });
+    const otherSrv = await withServer(db, otherId, "other-student@example.com");
+    const allowedSrv = await withServer(db, allowedId, "amsima809@gmail.com");
+    try {
+      const blockedStateRes = await fetch(`${otherSrv.base}/api/spot/state`);
+      expect(blockedStateRes.status).toBe(200);
+      const blockedState = (await blockedStateRes.json()) as { available: boolean; enabled: boolean };
+      expect(blockedState.available).toBe(false);
+      expect(blockedState.enabled).toBe(false);
+
+      const buyRes = await fetch(`${otherSrv.base}/api/spot/buy`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ treatId: "bolt_kibble" }),
+      });
+      expect(buyRes.status).toBe(403);
+
+      const okStateRes = await fetch(`${allowedSrv.base}/api/spot/state`);
+      expect(okStateRes.status).toBe(200);
+      const okState = (await okStateRes.json()) as { available: boolean; enabled: boolean };
+      expect(okState.available).toBe(true);
+      expect(okState.enabled).toBe(true);
+    } finally {
+      if (prev === undefined) delete process.env.SPOT_COMPANION_EMAILS;
+      else process.env.SPOT_COMPANION_EMAILS = prev;
+      otherSrv.close();
+      allowedSrv.close();
       db.close();
     }
   });

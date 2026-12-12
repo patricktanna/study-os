@@ -53,7 +53,7 @@ function getNongTermHint(tab: string, isTh: boolean, ballCourse: string | null, 
 export function SpotHeaderPill() {
   const { state, setPouchOpen } = useSpot();
   const { lang } = useT();
-  if (!state?.enabled) return null;
+  if (!state?.available || !state?.enabled) return null;
   const pal = coatPalette(state.activeCoat);
   return (
     <button
@@ -81,7 +81,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  if (!pouchOpen || !state) return null;
+  if (!pouchOpen || !state?.available) return null;
 
   const isQuizScreen = tab === "quiz" || tab === "review" || tab === "mock";
   const isStudyScreen = tab === "studyplan" || tab === "stats";

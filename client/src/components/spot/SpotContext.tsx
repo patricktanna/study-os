@@ -27,6 +27,7 @@ export type SpotMessItem = {
 };
 
 export type SpotState = {
+  available: boolean;
   enabled: boolean;
   points: number;
   lifetimePoints: number;
@@ -155,8 +156,12 @@ export function SpotProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
+  const stateRef = useRef<SpotState | null>(null);
+  stateRef.current = state;
+
   const recordStudyEvent = useCallback(
     async (kind: "lecture_review" | "annotate", refId: string) => {
+      if (!stateRef.current?.available) return;
       try {
         const res = await postJSON<{ awarded: number; state: SpotState }>("/api/spot/event", { kind, refId });
         setState(res.state);

@@ -266,7 +266,7 @@ export default function Settings() {
       </section>
 
       {/* Cozy scenery & Spot robodog companion opt-out toggle */}
-      {spot?.state && (
+      {spot?.state?.available && (
         <section
           className="rounded-2xl border px-4 py-4 space-y-2"
           style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}

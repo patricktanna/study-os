@@ -75,6 +75,7 @@ type StateRow = {
 };
 
 export type SpotStateResponse = {
+  available: boolean;
   enabled: boolean;
   points: number;
   lifetimePoints: number;
@@ -434,6 +435,7 @@ export function getSpotState(db: DB, userId: string, now = new Date()): SpotStat
   ).all(userId) as Array<{ kind: string; points: number; createdAt: string }>;
 
   return {
+    available: true,
     enabled: row.enabled !== 0,
     points: row.points,
     lifetimePoints: row.lifetime_points,
@@ -474,8 +476,67 @@ const EventBody = z.object({
   refId: z.string().trim().min(1).max(120),
 });
 
+export function isSpotAllowedForEmail(
+  email: string | null | undefined,
+  allowEnv = process.env.SPOT_COMPANION_EMAILS,
+): boolean {
+  const raw = (allowEnv ?? "").trim();
+  if (!raw) return true;
+  const allowed = new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  if (allowed.size === 0) return true;
+  return Boolean(email && allowed.has(email.trim().toLowerCase()));
+}
+
+function unavailableSpotState(): SpotStateResponse {
+  return {
+    available: false,
+    enabled: false,
+    points: 0,
+    lifetimePoints: 0,
+    energy: 0,
+    mood: 0,
+    sleepyStandby: false,
+    activeCoat: "silver",
+    coatExpiresAt: null,
+    activeBuff: null,
+    buffExpiresAt: null,
+    pouch: {},
+    messes: [],
+    discoveredHints: [],
+    weeklyBall: { week: "", courseCode: null, found: true },
+    streak: { currentWeeks: 0, activeDaysThisWeek: 0, targetDaysPerWeek: 3, multiplier: 1 },
+    earlyBird: {
+      enrolledCourses: 0,
+      readyTwoWeeks: 0,
+      readyOneWeek: 0,
+      targetCourses: 0,
+      claimedTwoWeeks: false,
+      claimedOneWeek: false,
+    },
+    recentAwards: [],
+    treats: [],
+  };
+}
+
 export function createSpotCompanionRouter(db: DB): Router {
   const router = Router();
+
+  router.use("/spot", (req, res, next) => {
+    if (isSpotAllowedForEmail(req.user?.email)) {
+      next();
+      return;
+    }
+    if (req.method === "GET" && req.path === "/state") {
+      res.json(unavailableSpotState());
+      return;
+    }
+    res.status(403).json({ code: "SPOT_NOT_ENABLED", error: "Spot companion is not enabled for this account." });
+  });
 
   router.get("/spot/state", (req, res) => {
     res.json(getSpotState(db, req.user!.id));

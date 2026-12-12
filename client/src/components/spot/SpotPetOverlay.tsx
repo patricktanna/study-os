@@ -217,7 +217,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
   // Main smooth rAF animation loop (never teleports, pauses on hidden tab / modal / active quiz / tour / reduced motion)
   useEffect(() => {
-    if (!state?.enabled || suppressed) return;
+    if (!state?.available || !state?.enabled || suppressed) return;
     petRef.current.lastKey = "";
     let rafId = 0;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
@@ -267,6 +267,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       const curTab = tabRef.current;
       const modalOpen = Boolean(document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], [data-quiz-active="true"]'));
       if (
+        !s?.available ||
         !s?.enabled ||
         suppressedRef.current ||
         document.visibilityState === "hidden" ||
@@ -487,9 +488,9 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [state?.enabled, suppressed]);
+  }, [state?.available, state?.enabled, suppressed]);
 
-  if (!state?.enabled || suppressed || tab === "trail" || tab === "settings") return null;
+  if (!state?.available || !state?.enabled || suppressed || tab === "trail" || tab === "settings") return null;
 
   const floorOffset = layout === "phone" ? "calc(4.5rem + env(safe-area-inset-bottom))" : "0.75rem";
   const leftRailOffset = layout === "sidebar" ? 240 : layout === "rail" ? 72 : 0;
