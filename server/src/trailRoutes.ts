@@ -19,6 +19,7 @@ import { createCourseHistoryRouter } from "./courseHistory.js";
 import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
 import { COURSE_CODE, MAX_COURSES_PER_TERM_PLAN, readTermPlans } from "./termPlans.js";
 import { applyPre2565CreditRequirements, classifyPre2565LegacyCourse, LEGACY_BBA_GE_CODES, LEGACY_BBA_PRE2565_SUBSTITUTIONS, PRE_2565_RU_GE_CODES, shouldDrop2565Course } from "./legacyPre2565.js";
+import { codesSatisfying, conflictCodesFor, hasEquivalentInSet, satisfiedTargetsFor } from "./courseEquivalencies.js";
 
 export { passedCourses };
 
@@ -186,10 +187,11 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
     }
   }
   const inMajor = new Set(courses.map((c) => c.code));
+  const satisfiesMajor = (code: string) => satisfiedTargetsFor(code).some((t) => inMajor.has(t) && (t === code || !touched.has(t)));
   // For pre-2565 BBA cohorts (entry year <= 64), recognize official pre-2565 RU GE codes
   // and legacy major-prefix courses already passed or registered instead of overflowing into FREE.
   // Preserve passed-before-current order and keep overflow beyond GE quota in FREE when GE pool isn't fixed.
-  const rawOutside = [...new Set([...passed, ...current])].filter((c) => !inMajor.has(c));
+  const rawOutside = [...new Set([...passed, ...current])].filter((c) => !satisfiesMajor(c));
   if (entryYear !== null && entryYear <= 64 && rawOutside.length > 0) {
     const majorPrefixes = new Set(
       courses
@@ -371,6 +373,12 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
           AND pc.program_id = ?
      WHERE c.code IN (${codes.map(() => "?").join(",")})`,
   ).all(programId, ...codes) as (Omit<ThisTermCourse, "registered" | "suggested" | "category" | "classes" | keyof CourseExam> & { programCategory: string | null; courseCategory: string | null })[];
+  const programCategories = programId
+    ? new Map(
+        (db.prepare("SELECT course_code, category FROM program_courses WHERE program_id = ?").all(programId) as { course_code: string; category: string }[])
+          .map((r) => [r.course_code, r.category]),
+      )
+    : new Map<string, string>();
   const mine = new Set(registered), plan = new Set(suggested);
   const chosenSections = termCourseSections(db, userId, term);
   const exams = courseExams(db, term, rows.map((r) => r.code));
@@ -379,10 +387,13 @@ export function thisTermCourses(db: DB, userId: string): { term: string; courses
     term,
     courses: rows
       .map(({ programCategory, courseCategory, ...r }) => {
-        const legacy = !programCategory && programId && entryYear !== null && entryYear <= 64
+        const equivCategory = !programCategory
+          ? satisfiedTargetsFor(r.code).map((t) => programCategories.get(t)).find((cat) => cat && cat !== "FREE") ?? null
+          : null;
+        const legacy = !programCategory && !equivCategory && programId && entryYear !== null && entryYear <= 64
           ? classifyPre2565LegacyCourse(programId, r.code, majorPrefixes)
           : null;
-        return { ...r, classes: classMap.get(r.code)?.join(";") ?? null, category: programCategory ?? legacy ?? courseCategory, ...overrides.get(r.code), ...exams[r.code], ...(chosenSections[r.code] ? { section: chosenSections[r.code] } : {}), registered: mine.has(r.code), suggested: plan.has(r.code) };
+        return { ...r, classes: classMap.get(r.code)?.join(";") ?? null, category: programCategory ?? equivCategory ?? legacy ?? courseCategory, ...overrides.get(r.code), ...exams[r.code], ...(chosenSections[r.code] ? { section: chosenSections[r.code] } : {}), registered: mine.has(r.code), suggested: plan.has(r.code) };
       })
       .sort((a, b) => a.code.localeCompare(b.code)),
   };
@@ -488,19 +499,24 @@ function buildLegacyCurriculumOutline(db: DB, input: TrailInput, trail: ReturnTy
     if (!courseMeta[c.code]) courseMeta[c.code] = { name_th: c.name_th ?? c.code, name_en: c.name_en ?? null, credits: c.credits };
   }
   const outsidePassed = (input.otherCourses ?? []).map((o) => o.code).filter((c) => passedSet.has(c));
-  if (outsidePassed.length > 0) {
-    const rows = db.prepare(`SELECT code, name_th, name_en, credits FROM courses WHERE code IN (${outsidePassed.map(() => "?").join(",")})`).all(...outsidePassed) as { code: string; name_th: string; name_en: string | null; credits: number }[];
+  const extraMetaCodes = [...new Set([...outsidePassed, ...input.passed])].filter((c) => !courseMeta[c]);
+  if (extraMetaCodes.length > 0) {
+    const rows = db.prepare(`SELECT code, name_th, name_en, credits FROM courses WHERE code IN (${extraMetaCodes.map(() => "?").join(",")})`).all(...extraMetaCodes) as { code: string; name_th: string; name_en: string | null; credits: number }[];
     for (const r of rows) courseMeta[r.code] = { name_th: r.name_th, name_en: r.name_en, credits: r.credits };
   }
+  const consumedEquivs = new Set<string>();
+  const markConsumed = (code: string) => {
+    for (const c of conflictCodesFor(code)) consumedEquivs.add(c);
+  };
   const groups = (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[])
-    .filter((cat) => (input.required[cat] ?? 0) > 0 || (input.appliedExemptions?.[cat] ?? 0) > 0 || input.courses.some((c) => c.category === cat && passedSet.has(c.code)))
+    .filter((cat) => (input.required[cat] ?? 0) > 0 || (input.appliedExemptions?.[cat] ?? 0) > 0 || input.courses.some((c) => c.category === cat && hasEquivalentInSet(c.code, passedSet)))
     .map((cat) => {
       const catCourses = input.courses.filter((c) => c.category === cat).sort((a, b) => a.code.localeCompare(b.code));
       const exempt = input.appliedExemptions?.[cat] ?? 0;
       const required = (input.required[cat] ?? 0) + exempt;
       const earned = trail.creditAllocation.byCategory[cat].passed + exempt;
       if (cat === "FREE") {
-        const codes = [...new Set([...catCourses.filter((c) => passedSet.has(c.code)).map((c) => c.code), ...outsidePassed])].sort();
+        const codes = [...new Set([...catCourses.filter((c) => passedSet.has(c.code) && !consumedEquivs.has(c.code)).map((c) => c.code), ...outsidePassed.filter((c) => !consumedEquivs.has(c))])].sort();
         return {
           id: `legacy-${cat}`,
           name_th: LEGACY_CATEGORY_NAMES[cat].th,
@@ -517,10 +533,27 @@ function buildLegacyCurriculumOutline(db: DB, input: TrailInput, trail: ReturnTy
         };
       }
       const allowed = catCourses.map((c) => c.code);
-      const codes = allowed.filter((c) => passedSet.has(c));
       const poolCredits = catCourses.reduce((sum, c) => sum + c.credits, 0);
       const kind: "required" | "pool" = (cat === "CORE" || cat === "MAJOR_REQ") && poolCredits <= required ? "required" : "pool";
-      const missingCodes = kind === "required" ? allowed.filter((c) => !passedSet.has(c)) : [];
+      const codes: string[] = [];
+      const missingCodes: string[] = [];
+      const satisfiedBy: Record<string, string> = {};
+      for (const reqCode of allowed) {
+        if (passedSet.has(reqCode) && !consumedEquivs.has(reqCode)) {
+          codes.push(reqCode);
+          markConsumed(reqCode);
+        } else {
+          const eq = codesSatisfying(reqCode).find((c) => c !== reqCode && passedSet.has(c) && !consumedEquivs.has(c));
+          if (eq) {
+            codes.push(eq);
+            satisfiedBy[reqCode] = eq;
+            markConsumed(eq);
+            markConsumed(reqCode);
+          } else if (kind === "required") {
+            missingCodes.push(reqCode);
+          }
+        }
+      }
       return {
         id: `legacy-${cat}`,
         name_th: LEGACY_CATEGORY_NAMES[cat].th,
@@ -533,6 +566,7 @@ function buildLegacyCurriculumOutline(db: DB, input: TrailInput, trail: ReturnTy
         complete: earned >= required && (kind !== "required" || missingCodes.length === 0),
         codes,
         missingCodes,
+        ...(Object.keys(satisfiedBy).length ? { satisfiedBy } : {}),
         allowed,
       };
     });
@@ -766,7 +800,7 @@ export function createTrailRouter(db: DB): Router {
       };
       for (const leaf of leaves) {
         for (const code of allowedCodes(leaf, state.courses, regional)) {
-          if (rows.has(code) || doneNow.has(code)) continue;
+          if (rows.has(code) || hasEquivalentInSet(code, doneNow)) continue;
           const opt = makeOption(code, leaf.category, leaf.id, leaf.name_th, leaf.name_en, leaf.kind === "required");
           if (opt) rows.set(code, opt);
         }
@@ -811,7 +845,7 @@ export function createTrailRouter(db: DB): Router {
     const recordedOf = legacy.historyTerms.filter((t) => parseTerm(t).kind === kind).length;
     const rows = new Map<string, FutureOption>();
     for (const c of legacy.courses) {
-      if (doneNow.has(c.code)) continue;
+      if (hasEquivalentInSet(c.code, doneNow)) continue;
       const hist = legacy.history[c.code] ?? [];
       rows.set(c.code, {
         code: c.code,
@@ -850,7 +884,7 @@ export function createTrailRouter(db: DB): Router {
     for (const c of db.prepare(
       `SELECT c.code, c.name_th, c.name_en, c.credits FROM courses c WHERE ${freeWhere}`,
     ).all(...pre2565Codes) as { code: string; name_th: string; name_en: string | null; credits: number }[]) {
-      if (rows.has(c.code) || doneNow.has(c.code)) continue;
+      if (rows.has(c.code) || hasEquivalentInSet(c.code, doneNow) || conflictCodesFor(c.code).some((eq) => doneNow.has(eq))) continue;
       const hist = freeHist.get(c.code) ?? [];
       rows.set(c.code, {
         code: c.code,
@@ -924,9 +958,9 @@ export function createTrailRouter(db: DB): Router {
       delete plans[term];
     } else {
       const wanted = [...new Set(codes)];
-      const alreadyDone = wanted.filter((c) => doneSet.has(c));
+      const alreadyDone = wanted.filter((c) => hasEquivalentInSet(c, doneSet));
       if (alreadyDone.length > 0) {
-        return res.status(400).json({ error: `มีวิชาที่ผ่านหรือลงทะเบียนภาคนี้แล้ว: ${alreadyDone.join(", ")}`, code: "ALREADY_DONE" });
+        return res.status(400).json({ error: `มีวิชาที่ผ่านหรือลงทะเบียนภาคนี้แล้ว (รวมวิชาเทียบเท่า): ${alreadyDone.join(", ")}`, code: "ALREADY_DONE" });
       }
       const rows = db.prepare(`SELECT code, credits FROM courses WHERE code IN (${wanted.map(() => "?").join(",")})`).all(...wanted) as { code: string; credits: number }[];
       const creditMap = new Map(rows.map((r) => [r.code, r.credits]));

@@ -169,7 +169,7 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
 
   // Course transfer form
   const [courseCode, setCourseCode] = useState("");
-  const [suggestions, setSuggestions] = useState<Array<{ code: string; name_th: string; name_en: string | null; credits: number }>>([]);
+  const [suggestions, setSuggestions] = useState<Array<{ code: string; name_th: string; name_en: string | null; credits: number; equivalent_codes?: string[] }>>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [transferType, setTransferType] = useState<"external" | "internal">("external");
   const [countsInGpa, setCountsInGpa] = useState(false);
@@ -195,7 +195,7 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
       return;
     }
     const timer = setTimeout(() => {
-      getJSON<{ courses: Array<{ code: string; name_th: string; name_en: string | null; credits: number }> }>(
+      getJSON<{ courses: Array<{ code: string; name_th: string; name_en: string | null; credits: number; equivalent_codes?: string[] }> }>(
         `/api/credit-transfers/search?q=${encodeURIComponent(q)}`,
       )
         .then((res) => setSuggestions(res.courses))
@@ -365,7 +365,14 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
                               }}
                               className="w-full text-left px-2.5 py-2 hover:opacity-80 flex items-center justify-between gap-2 border-b last:border-b-0"
                               style={{ borderColor: "var(--border-light)", color: "var(--text-primary)" }}>
-                              <span className="truncate"><span className="font-semibold">{c.code}</span> · {lang === "en" && c.name_en ? c.name_en : c.name_th}</span>
+                              <span className="truncate">
+                                <span className="font-semibold">{c.code}</span> · {lang === "en" && c.name_en ? c.name_en : c.name_th}
+                                {c.equivalent_codes && c.equivalent_codes.length > 0 && (
+                                  <span className="ml-1" style={{ color: "var(--text-tertiary)" }}>
+                                    ({lang === "th" ? "เทียบเท่า" : "eq."} {c.equivalent_codes.join(", ")})
+                                  </span>
+                                )}
+                              </span>
                               <span className="shrink-0" style={{ color: "var(--text-tertiary)" }}>{c.credits} {lang === "th" ? "นก." : "cr."}</span>
                             </button>
                           </li>

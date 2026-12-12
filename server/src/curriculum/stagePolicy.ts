@@ -1,6 +1,7 @@
 import { finalYearStanding, lateStageSignals, type LateStageSignal } from '../planningStage.js';
 import { allocate, allowedCodes, ruleAppliesToRequirements, type Resolved } from './requirements.js';
 import type { CourseDefinition, CourseRule, CurriculumTrack, Requirement, RuleExpression } from './types.js';
+import { hasEquivalentInSet } from '../courseEquivalencies.js';
 
 export const isSeniorApproval = (approval: {id:string;name_en:string}) => approval.id==='senior-standing' || /senior standing/i.test(approval.name_en);
 function approvalsIn(expression?:RuleExpression):{id:string;name_th:string;name_en:string}[] {
@@ -76,6 +77,6 @@ export function stageContext(policy:StagePolicy,passed:Set<string>,resolved:Reso
   const exemptedCodes=exemptedLeafIds.size>0
     ? new Set(resolved.leaves.filter(l=>exemptedLeafIds.has(l.id)&&l.kind==='required').flatMap(l=>l.codes??[]))
     : null;
-  const remainingEarlier=new Map([...policy.earlierRequired].map(([code,earlier])=>[code,earlier.filter(c=>!passed.has(c)&&!exemptedCodes?.has(c))]));
+  const remainingEarlier=new Map([...policy.earlierRequired].map(([code,earlier])=>[code,earlier.filter(c=>!hasEquivalentInSet(c,passed)&&!exemptedCodes?.has(c))]));
   return {...policy,earnedCredits,remainingEarlier,standing:finalYearStanding({entryYear:policy.entryYear,termYear:Number(term.split('/')[1]),earnedCredits,requiredCredits:policy.requiredCredits})};
 }

@@ -17,7 +17,8 @@ import { courseChoiceGroups } from "./courseChoices.js";
 import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, parseTerm } from "./trail.js";
 import { readTermLimits } from "./termLimits.js";
 import { offeringWarnings } from "./offeringWarnings.js";
-import { classifyPre2565LegacyCourse } from "./legacyPre2565.js";
+import { classifyPre2565LegacyCourse, shouldDrop2565Course } from "./legacyPre2565.js";
+import { satisfiedTargetsFor } from "./courseEquivalencies.js";
 import { entryYearOf } from "./trailRoutes.js";
 import { buildCoursePrepMap } from "./coursePrep.js";
 import { courseReadinessFlags, getCourseReadinessIndex } from "./courseReadiness.js";
@@ -548,13 +549,20 @@ export function createApiRouter(db: DB): Router {
         const examInfo = separateSchedule
           ? { exam_date: null, exam_slot: null, exam_start: null, exam_end: null, exam_status: "faculty_arranged" as const, exam_note: "โครงการภาคพิเศษจัดตารางเรียน/สอบแยกจาก ม.ร.30", etesting: exams[o.code]?.etesting ?? false, etesting_essay: exams[o.code]?.etesting_essay ?? false }
           : exams[o.code];
+        const directCat = catalogue ? byCode.get(o.code) : undefined;
+        const equivTarget = catalogue && (!directCat || directCat.category === "FREE")
+          ? satisfiedTargetsFor(o.code).map(t => byCode.get(t)).find(t => t && t.category !== "FREE")
+          : undefined;
+        const resolvedCat = equivTarget
+          ? { category: equivTarget.category, group_id: equivTarget.group_id, curriculum_groups: equivTarget.curriculum_groups, equivalent_to: equivTarget.code }
+          : directCat;
         const row = { ...o, classes,
           note: separateSchedule ? null : (o as { note?: string | null }).note,
           registration_warnings: separateSchedule ? [] : warnings((o as { note?: string | null }).note),
           ...(state?.cohortSupported ? state.courses.get(o.code) : {}),
-          ...(catalogue ? byCode.get(o.code) ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...examInfo,
+          ...(catalogue ? resolvedCat ?? { category: 'OTHER', group_id: null, curriculum_groups: [] } : {}), ...examInfo,
           ...(facultyCourse && !examInfo?.exam_date && !examInfo?.exam_note ? { exam_note: 'คณะจัดสอบเอง (ตารางเรียน/สอบประกาศแยกจาก ม.ร.30)' } : {}),
-          ...(catalogue && !byCode.has(o.code) && catalogue_only === 1 && offered_code ? { degree_eligibility: 'unverified' } : {}),
+          ...(catalogue && !resolvedCat && catalogue_only === 1 && offered_code ? { degree_eligibility: 'unverified' } : {}),
           ...(unsupported ? { category: 'OFFERED', group_id: offeringGroup.id, curriculum_groups: [] } : {}),
           ...(!offered_code && !facultyCourse ? { category: 'UNLISTED', group_id: null, curriculum_groups: [] } : {}),
           offering_status: offered_code || facultyCourse ? "listed" : "not_listed",
@@ -605,6 +613,14 @@ export function createApiRouter(db: DB): Router {
     // so the picker can show how the exams of what she ticks fall (components/ExamFit.tsx).
     const exams = courseExams(db, term, options.map((o) => o.code), campus);
     const readiness = getCourseReadinessIndex(db, userId, campus, term);
+    const programCatByCode = new Map<string, string>();
+    if (programId) {
+      for (const r of db.prepare("SELECT course_code, category FROM program_courses WHERE program_id = ?").all(programId) as { course_code: string; category: string }[]) {
+        if (!programCatByCode.has(r.course_code) || r.category !== "FREE") {
+          programCatByCode.set(r.course_code, r.category);
+        }
+      }
+    }
     res.json({ term, creditLimit, graduatingLimit, termLimits, campus, lectureStatus: lectureStatus(db, term, campus), chosen: termCourses(db, userId, term), chosenSections: termCourseSections(db, userId, term), choiceGroups: courseChoiceGroups(db, userId), options: options.map(({ offering_sessions, outside_program, ...o }) => {
       let classes: string | null = fallbackClassesByCode.get(o.code)?.join(";") ?? null;
       if (offering_sessions) {
@@ -613,12 +629,29 @@ export function createApiRouter(db: DB): Router {
           if (formatted) classes = formatted;
         } catch { /* fallback */ }
       }
-      const legacyCategory = outside_program && programId && entryYear !== null && entryYear <= 64
+      const equivMatch = outside_program && programId
+        ? satisfiedTargetsFor(o.code)
+            .map((target) => ({ target, cat: programCatByCode.get(target) }))
+            .find((m): m is { target: string; cat: string } =>
+              !!m.cat && m.cat !== "FREE" && !shouldDrop2565Course(programId, entryYear, m.target, m.cat, new Set()),
+            )
+        : undefined;
+      const legacyCategory = equivMatch?.cat ?? (outside_program && programId && entryYear !== null && entryYear <= 64
         ? classifyPre2565LegacyCourse(programId, o.code, majorPrefixes)
-        : null;
+        : null);
       const category = legacyCategory ?? o.category;
       const unverified = outside_program && !legacyCategory;
-      return { ...o, category, classes, ...exams[o.code], ...(unverified ? { degree_eligibility: 'unverified' as const } : {}), class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown', registration_warnings: warnings((o as { note?: string | null }).note), ...courseReadinessFlags(readiness, o.code, category) };
+      return {
+        ...o,
+        category,
+        ...(equivMatch ? { equivalent_to: equivMatch.target } : {}),
+        classes,
+        ...exams[o.code],
+        ...(unverified ? { degree_eligibility: 'unverified' as const } : {}),
+        class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown',
+        registration_warnings: warnings((o as { note?: string | null }).note),
+        ...courseReadinessFlags(readiness, o.code, category),
+      };
     }), windows: termExamWindows(db, term, campus) });
   });
 

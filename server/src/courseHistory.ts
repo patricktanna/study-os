@@ -9,6 +9,7 @@ import { parseTerm, termIndex, type TermKind } from "./trail.js";
 import { curriculumState } from "./curriculum/service.js";
 import { allowedCodes } from "./curriculum/requirements.js";
 import { LEGACY_BBA_PRE2565_SUBSTITUTIONS, shouldDrop2565Course } from "./legacyPre2565.js";
+import { allEquivalentCodes } from "./courseEquivalencies.js";
 
 export type HistoryEntry = { code: string; term_id: string | null };
 type Profile = { university_id: string | null; program_id: string | null; entry_year: string | null; entry_term: string | null; curriculum_track: string | null; curriculum_selections: string };
@@ -94,7 +95,10 @@ function courses(db: DB, userId: string, profile: Profile | undefined): HistoryC
       }
     }
   }
-  return rows.map(row => ({ ...row, ...(curriculum?.courses.get(row.code)??{}), ...(suggested.get(row.code) ?? { category: "OTHER", required: false, planYear: null }), inProgramme: suggested.has(row.code) }));
+  return rows.map(row => {
+    const eq = allEquivalentCodes(row.code);
+    return { ...row, ...(curriculum?.courses.get(row.code) ?? {}), ...(suggested.get(row.code) ?? { category: "OTHER", required: false, planYear: null }), inProgramme: suggested.has(row.code), ...(eq.length > 0 ? { equivalent_codes: eq } : {}) };
+  });
 }
 
 export function courseHistory(db: DB, userId: string) {

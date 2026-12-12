@@ -16,6 +16,7 @@ import type { DB } from "./db.js";
 import { courseOverridesForUser, programmeDefinition } from "./curriculum/service.js";
 import { resolveRequirements } from "./curriculum/requirements.js";
 import { courseResults } from "./results.js";
+import { allEquivalentCodes } from "./courseEquivalencies.js";
 
 export const EXEMPTION_CATEGORIES = [
   "GE", "CORE", "PROFESSIONAL", "MAJOR_REQ", "MAJOR_ELEC", "MINOR", "FACULTY_ELEC", "FREE",
@@ -270,20 +271,44 @@ export function createCreditTransfersRouter(db: DB): Router {
     const codeQ = raw.replace(/\s+/g, "").toUpperCase();
     const textQ = raw.toLocaleLowerCase();
     const overrides = courseOverridesForUser(db, req.user!.id);
+    const equivMatches = allEquivalentCodes(codeQ);
+    const equivSql = equivMatches.length > 0
+      ? ` OR code IN (${equivMatches.map(() => "?").join(",")})`
+      : "";
     const rows = db.prepare(
       `SELECT code, name_th, name_en, credits
        FROM courses
-       WHERE code LIKE ? OR lower(name_th) LIKE ? OR lower(coalesce(name_en, '')) LIKE ?
-       ORDER BY CASE WHEN code = ? THEN 0 WHEN code LIKE ? THEN 1 ELSE 2 END, code
+       WHERE code LIKE ? OR lower(name_th) LIKE ? OR lower(coalesce(name_en, '')) LIKE ?${equivSql}
+       ORDER BY CASE
+         WHEN code = ? THEN 0
+         WHEN code LIKE ? THEN 1
+         ${equivMatches.length > 0 ? `WHEN code IN (${equivMatches.map(() => "?").join(",")}) THEN 2` : ""}
+         ELSE 3
+       END, code
        LIMIT 15`,
-    ).all(`%${codeQ}%`, `%${textQ}%`, `%${textQ}%`, codeQ, `${codeQ}%`) as Array<{
+    ).all(
+      `%${codeQ}%`,
+      `%${textQ}%`,
+      `%${textQ}%`,
+      ...equivMatches,
+      codeQ,
+      `${codeQ}%`,
+      ...equivMatches,
+    ) as Array<{
       code: string;
       name_th: string;
       name_en: string | null;
       credits: number;
     }>;
     res.json({
-      courses: rows.map((r) => ({ ...r, credits: overrides.get(r.code)?.credits ?? r.credits })),
+      courses: rows.map((r) => {
+        const eq = allEquivalentCodes(r.code);
+        return {
+          ...r,
+          credits: overrides.get(r.code)?.credits ?? r.credits,
+          ...(eq.length > 0 ? { equivalent_codes: eq } : {}),
+        };
+      }),
     });
   });
 

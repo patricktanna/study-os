@@ -16,6 +16,7 @@
  */
 import { finalYearPlanningPolicy, finalYearStanding, lateStageSignals } from "./planningStage.js";
 import { reservedAfterTerm } from "./termPlans.js";
+import { conflictCodesFor, hasEquivalentInSet, satisfiedTargetsFor } from "./courseEquivalencies.js";
 
 export type TermKind = "1" | "2" | "S";
 export type Category = "GE" | "CORE" | "MAJOR_REQ" | "MAJOR_ELEC" | "FREE";
@@ -198,13 +199,23 @@ export function allocateTrailCredits(input: Pick<TrailInput, "required" | "cours
     passed: { registered: 0, applied: 0, excess: 0 }, current: { registered: 0, applied: 0, excess: 0 },
     byCategory, excess: [],
   };
-  const seen = new Set<string>(), groupCounts = new Map<string, number>();
-  const apply = (phase: "passed" | "current", code: string | null, credits: number, category: Category, group: string | null) => {
+  const seen = new Set<string>(), consumedConflicts = new Set<string>(), claimedTargets = new Set<string>(), groupCounts = new Map<string, number>();
+  const resolveCourse = (code: string): TrailCourse | undefined => {
+    const direct = byCode.get(code);
+    if (direct) return direct;
+    const rank: Record<TrailCourse["category"], number> = { CORE: 0, MAJOR_REQ: 1, GE: 2, MAJOR_ELEC: 3 };
+    return satisfiedTargetsFor(code)
+      .filter((t) => !claimedTargets.has(t))
+      .map((t) => byCode.get(t))
+      .filter((c): c is TrailCourse => !!c)
+      .sort((a, b) => rank[a.category] - rank[b.category])[0];
+  };
+  const apply = (phase: "passed" | "current", code: string | null, credits: number, category: Category, group: string | null, forceExcess = false) => {
     result[phase].registered += credits;
-    const groupFull = group !== null && (groupCounts.get(group) ?? 0) >= (input.groups[group] ?? 1);
-    const remaining = Math.max(0, (input.required[category] ?? 0) - byCategory[category].passed - byCategory[category].current);
-    const applied = groupFull ? 0 : Math.min(credits, remaining);
-    if (group !== null && !groupFull) groupCounts.set(group, (groupCounts.get(group) ?? 0) + 1);
+    const groupFull = !forceExcess && group !== null && (groupCounts.get(group) ?? 0) >= (input.groups[group] ?? 1);
+    const remaining = forceExcess ? 0 : Math.max(0, (input.required[category] ?? 0) - byCategory[category].passed - byCategory[category].current);
+    const applied = forceExcess || groupFull ? 0 : Math.min(credits, remaining);
+    if (applied > 0 && group !== null && !groupFull) groupCounts.set(group, (groupCounts.get(group) ?? 0) + 1);
     byCategory[category][phase] += applied;
     result[phase].applied += applied;
     const excess = credits - applied;
@@ -212,13 +223,27 @@ export function allocateTrailCredits(input: Pick<TrailInput, "required" | "cours
     if (excess > 0) result.excess.push({ code, credits: excess, phase, category, group, reason: groupFull ? "GROUP_QUOTA" : "CATEGORY_QUOTA" });
   };
   for (const phase of ["passed", "current"] as const) {
-    // Stable ordering makes an unchanged set allocate identically after reload.
-    for (const code of [...new Set(input[phase])].sort()) {
+    // Prefer exact curriculum codes over equivalent substitutions; keep alphabetical order within each tier.
+    const sorted = [...new Set(input[phase])].sort((a, b) => (byCode.has(a) ? 0 : 1) - (byCode.has(b) ? 0 : 1) || a.localeCompare(b));
+    for (const code of sorted) {
       if (seen.has(code)) continue;
       seen.add(code);
-      const course = byCode.get(code);
-      if (course) apply(phase, code, course.credits, course.category, course.category === "GE" ? course.group : null);
-      else if (other.has(code)) apply(phase, code, other.get(code)!, "FREE", null);
+      if (consumedConflicts.has(code)) {
+        const fallbackCourse = byCode.get(code) ?? satisfiedTargetsFor(code).map((t) => byCode.get(t)).find(Boolean);
+        const cr = fallbackCourse?.credits ?? other.get(code);
+        if (cr !== undefined) apply(phase, code, cr, fallbackCourse?.category ?? "FREE", null, true);
+        continue;
+      }
+      const course = resolveCourse(code);
+      if (course) {
+        apply(phase, code, course.credits, course.category, course.category === "GE" ? course.group : null);
+        claimedTargets.add(course.code);
+        for (const c of conflictCodesFor(code)) consumedConflicts.add(c);
+        for (const c of conflictCodesFor(course.code)) consumedConflicts.add(c);
+      } else if (other.has(code)) {
+        apply(phase, code, other.get(code)!, "FREE", null);
+        for (const c of conflictCodesFor(code)) consumedConflicts.add(c);
+      }
     }
     if (phase === "passed" && input.otherCourses === undefined && input.otherCredits > 0) {
       apply(phase, null, input.otherCredits, "FREE", null);
@@ -272,7 +297,7 @@ export function buildTrail(input: TrailInput): Trail {
   const coreUnits: Unit[] = [];
   const majorReqUnits: Unit[] = [];
   for (const c of input.courses) {
-    if ((c.category === "CORE" || c.category === "MAJOR_REQ") && !done.has(c.code)) {
+    if ((c.category === "CORE" || c.category === "MAJOR_REQ") && !hasEquivalentInSet(c.code, done)) {
       const target = c.category === "CORE" ? coreUnits : majorReqUnits;
       target.push({ type: "course", category: c.category, credits: c.credits, rank: rankOf(c.planYear, c.planSem, c.code), candidates: [c.code] });
     }
@@ -286,12 +311,12 @@ export function buildTrail(input: TrailInput): Trail {
   const groups = new Map<string, TrailCourse[]>();
   const geUnits: Unit[] = [];
   for (const c of ge) {
-    if (!c.group) { if (!done.has(c.code)) geUnits.push({ type: "course", category: "GE", credits: c.credits, rank: rankOf(c.planYear, c.planSem, c.code), candidates: [c.code] }); continue; }
+    if (!c.group) { if (!hasEquivalentInSet(c.code, done)) geUnits.push({ type: "course", category: "GE", credits: c.credits, rank: rankOf(c.planYear, c.planSem, c.code), candidates: [c.code] }); continue; }
     (groups.get(c.group) ?? groups.set(c.group, []).get(c.group)!).push(c);
   }
   for (const [id, members] of groups) {
-    const need = (input.groups[id] ?? 1) - members.filter((m) => done.has(m.code)).length;
-    const open = members.filter((m) => !done.has(m.code));
+    const need = (input.groups[id] ?? 1) - members.filter((m) => hasEquivalentInSet(m.code, done)).length;
+    const open = members.filter((m) => !hasEquivalentInSet(m.code, done));
     for (let i = 0; i < Math.max(0, need) && open.length > 0; i++) {
       const single = open.length === 1 && need === 1;
       geUnits.push({
@@ -313,7 +338,7 @@ export function buildTrail(input: TrailInput): Trail {
     // A place that names a kind of elective ("… in Foreign Language") takes only that kind.
     const language = (c: TrailCourse) => /language|english/i.test(c.name_en ?? "");
     const wantsLanguage = slot ? /Foreign Language/i.test(slot.label) : null;
-    const pool = electives.filter((c) => !done.has(c.code) && (wantsLanguage === null || !electiveSlots.some((s) => /Foreign Language/i.test(s.label)) || language(c) === wantsLanguage));
+    const pool = electives.filter((c) => !hasEquivalentInSet(c.code, done) && (wantsLanguage === null || !electiveSlots.some((s) => /Foreign Language/i.test(s.label)) || language(c) === wantsLanguage));
     units.push({
       type: "choice", category: "MAJOR_ELEC", credits: Math.min(3, electiveLeft - i * 3), label: slot?.label,
       rank: slot ? rankOf(slot.planYear, slot.planSem) : 42, candidates: pool.map((c) => c.code),
@@ -377,13 +402,14 @@ export function buildTrail(input: TrailInput): Trail {
       if (manualCodes && manualCodes.length > 0) {
         const otherMap = new Map((input.otherCourses ?? []).map((c) => [c.code, c.credits]));
         for (const code of manualCodes) {
-          if (done.has(code) || used.has(code)) continue;
-          const course = byCode.get(code);
-          const credits = course?.credits ?? otherMap.get(code) ?? 3;
-          let matchedIdx = remaining.findIndex((u) => u.candidates.includes(code));
-          if (matchedIdx < 0 && !course) matchedIdx = remaining.findIndex((u) => u.type === "free");
-          let category: Category = course?.category ?? "FREE";
-          let itemType: TrailItem["type"] = course ? (course.category === "CORE" || course.category === "MAJOR_REQ" ? "course" : "choice") : "choice";
+          if (hasEquivalentInSet(code, done) || hasEquivalentInSet(code, used)) continue;
+          const equivCourse = byCode.get(code) ?? satisfiedTargetsFor(code).map((t) => byCode.get(t)).find((c) => !!c);
+          const credits = byCode.get(code)?.credits ?? equivCourse?.credits ?? otherMap.get(code) ?? 3;
+          const targets = satisfiedTargetsFor(code);
+          let matchedIdx = remaining.findIndex((u) => targets.some((t) => u.candidates.includes(t)));
+          if (matchedIdx < 0 && !equivCourse) matchedIdx = remaining.findIndex((u) => u.type === "free");
+          let category: Category = equivCourse?.category ?? "FREE";
+          let itemType: TrailItem["type"] = equivCourse ? (equivCourse.category === "CORE" || equivCourse.category === "MAJOR_REQ" ? "course" : "choice") : "choice";
           let label: string | undefined;
           if (matchedIdx >= 0) {
             const [u] = remaining.splice(matchedIdx, 1);
@@ -414,8 +440,8 @@ export function buildTrail(input: TrailInput): Trail {
       let reservedFree = 0;
       const reservedGeGroups = new Map<string, number>();
       for (const code of reservedForLater) {
-        if (done.has(code) || used.has(code)) continue;
-        const c = byCode.get(code);
+        if (hasEquivalentInSet(code, done) || hasEquivalentInSet(code, used)) continue;
+        const c = byCode.get(code) ?? satisfiedTargetsFor(code).map((t) => byCode.get(t)).find((x) => !!x);
         if (!c) reservedFree++;
         else if (c.category === "MAJOR_ELEC") reservedMajorElec++;
         else if (c.category === "GE" && c.group) reservedGeGroups.set(c.group, (reservedGeGroups.get(c.group) ?? 0) + 1);
@@ -446,7 +472,7 @@ export function buildTrail(input: TrailInput): Trail {
         } else {
           // A course goes in a kind of term it has run in before. With no record at all (a new
           // course), a regular term is assumed and the plan says so.
-          const open = u.candidates.filter((c) => !used.has(c) && !reservedForLater.has(c));
+          const open = u.candidates.filter((c) => !hasEquivalentInSet(c, used) && !hasEquivalentInSet(c, reservedForLater));
           const fits = open
             .filter(c => (standing.eligible || !lateStage.has(c)) && load + (byCode.get(c)?.credits ?? u.credits) <= max)
             .filter((c) => (onList ? onList.has(c) && !(list!.exams[c] && examsTaken.has(list!.exams[c])) : offeredIn(c, kind) > 0 || (!everOffered(c) && kind !== "S")))

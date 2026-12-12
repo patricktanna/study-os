@@ -5,6 +5,7 @@ import { allocate, resolveRequirements, allowedCodes, ruleAppliesToRequirements 
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
 import { readTermLimits } from '../termLimits.js';
 import { readTermPlans } from '../termPlans.js';
+import { conflictCodesFor, findEquivalentInSet } from '../courseEquivalencies.js';
 
 type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string; trail_term_plans?: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
@@ -506,6 +507,12 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
       const reasons=[];
       if(!separate&&!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
       if(passed.has(code))reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
+      else {
+        const eq = findEquivalentInSet(code, passed);
+        if (eq) reasons.push(`บันทึกว่าผ่านวิชาเทียบเท่า (${eq}) แล้ว`);
+      }
+      const dup = wanted.find(other => other !== code && conflictCodesFor(code).includes(other));
+      if (dup) reasons.push(`เลือกรหัสวิชาที่เทียบเท่ากันในภาคเดียวกัน (${dup})`);
       return reasons.length?[{code,reasons}]:[];
     });
     const max=parseTerm(term).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;
@@ -522,6 +529,12 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
       const reasons=[];
       if(!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
       if(passed.has(code))reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
+      else {
+        const eq = findEquivalentInSet(code, passed);
+        if (eq) reasons.push(`บันทึกว่าผ่านวิชาเทียบเท่า (${eq}) แล้ว`);
+      }
+      const dup = wanted.find(other => other !== code && conflictCodesFor(code).includes(other));
+      if (dup) reasons.push(`เลือกรหัสวิชาที่เทียบเท่ากันในภาคเดียวกัน (${dup})`);
       return reasons.length?[{code,reasons}]:[];
     });
     const max=parseTerm(term).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;
@@ -531,10 +544,17 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
   const input=curriculumInput(db,userId,true,s);
   if(!input||!s.resolved)return [{code:'',reasons:[s.cohortSupported?'เลือกแผนการเรียนก่อน':'ยังไม่ได้ตรวจสอบข้อกำหนดหลักสูตรสำหรับปีที่คุณเข้าศึกษา ประวัติวิชาที่ผ่านยังบันทึกได้']}];
   const ctx:RuleContext={passed:new Set(input.passed),concurrent:new Set(wanted),registered:new Set(input.registered),approvals:new Set(input.approvals),courses:s.courses,resolved:s.resolved,future:false};
+  const passedSet = new Set(input.passed);
   const issues:{code:string;reasons:string[];kind?:'credit_limit'}[]=wanted.flatMap(code=>{
     const check=checkEligibility(code,s.resolved!.rules,ctx,input.currentTerm);
     if(input.published&&!input.published.offered.includes(code))check.reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
-    if(input.passed.includes(code))check.reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
+    if(passedSet.has(code))check.reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
+    else {
+      const eq = findEquivalentInSet(code, passedSet);
+      if (eq) check.reasons.push(`บันทึกว่าผ่านวิชาเทียบเท่า (${eq}) แล้ว`);
+    }
+    const dup = wanted.find(other => other !== code && conflictCodesFor(code).includes(other));
+    if (dup) check.reasons.push(`เลือกรหัสวิชาที่เทียบเท่ากันในภาคเดียวกัน (${dup})`);
     return check.reasons.length?[{code,reasons:check.reasons}]:[];
   });
   const max=parseTerm(input.currentTerm).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;

@@ -1,4 +1,5 @@
 import type { CourseDefinition, CurriculumProgram, CurriculumTrack, MinorDefinition, Requirement, CourseRule, CourseFilter } from './types.js';
+import { codesSatisfying, conflictCodesFor } from '../courseEquivalencies.js';
 
 export type Choices = Record<string, string>;
 export type ChoicePrompt = { id: string; name_th: string; name_en: string; options: { id: string; name_th: string; name_en: string }[]; selected: string | null };
@@ -200,7 +201,7 @@ export function resolveRequirements(programme: CurriculumProgram, track: Curricu
   out.rules = out.rules.filter(rule => ruleAppliesToRequirements(rule, out));
   return out;
 }
-export type RequirementProgress = { id: string; name_th: string; name_en: string; category: string; kind: 'required' | 'pool'; required: number; earned: number; allocatedCredits: number; exemptCredits?: number; codes: string[]; missingCodes: string[]; complete: boolean; remainingCourses: number; allowed: string[] };
+export type RequirementProgress = { id: string; name_th: string; name_en: string; category: string; kind: 'required' | 'pool'; required: number; earned: number; allocatedCredits: number; exemptCredits?: number; codes: string[]; missingCodes: string[]; satisfiedBy?: Record<string, string>; complete: boolean; remainingCourses: number; allowed: string[] };
 type AllocationMetadata = {
   courses: Map<string, CourseDefinition>;
   regionalCodes?: Set<string>;
@@ -243,23 +244,43 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
   const assignedCreditTotals = new Array<number>(ordered.length).fill(0);
   const owner = new Map<string, number>();
   const credit = (code: string) => courses.get(code)!.credits;
-  const available = ordered.map(r => {
+  const equivTargets = ordered.map(() => new Map<string, string>());
+  const available = ordered.map((r, i) => {
     if (done.size === 0) return [];
     const sorted = sortedEligibility.get(r.id)!;
-    if (sorted.length <= done.size * 4) return sorted.filter(c => done.has(c));
-    const rankMap = eligibilityRank.get(r.id)!;
-    const matched: string[] = [];
-    for (const c of done) if (rankMap.has(c)) matched.push(c);
-    matched.sort((a, b) => rankMap.get(a)! - rankMap.get(b)!);
-    return matched;
+    let exact: string[];
+    if (sorted.length <= done.size * 4) {
+      exact = sorted.filter(c => done.has(c));
+    } else {
+      const rankMap = eligibilityRank.get(r.id)!;
+      const matched: string[] = [];
+      for (const c of done) if (rankMap.has(c)) matched.push(c);
+      matched.sort((a, b) => rankMap.get(a)! - rankMap.get(b)!);
+      exact = matched;
+    }
+    if (r.kind !== 'required' && r.codes === undefined && r.category === 'FREE') return exact;
+    const seenInGroup = new Set(exact);
+    const equivs: string[] = [];
+    for (const reqCode of sorted) {
+      if (done.has(reqCode)) continue;
+      for (const candidate of codesSatisfying(reqCode)) {
+        if (candidate === reqCode || !done.has(candidate) || seenInGroup.has(candidate)) continue;
+        if (!courses.has(candidate) || r.filter?.exclude?.includes(candidate)) continue;
+        seenInGroup.add(candidate);
+        equivTargets[i].set(candidate, reqCode);
+        equivs.push(candidate);
+      }
+    }
+    return equivs.length ? [...exact, ...equivs] : exact;
   });
+  const conflictsOwned = (code: string) => conflictCodesFor(code).some(c => owner.has(c));
   const assignedCredits = (i: number) => assignedCreditTotals[i];
   const full = (i: number) => ordered[i].kind === 'required'
-    ? (ordered[i].codes ?? []).every(c => assignments[i].includes(c))
+    ? (ordered[i].codes ?? []).every(c => codesSatisfying(c).some(cand => assignments[i].includes(cand)))
     : assignedCreditTotals[i] >= ordered[i].credits && assignments[i].length >= (ordered[i].minCourses ?? 0);
   const fits = (i: number, code: string) => (ordered[i].maxCourses === undefined || assignments[i].length < ordered[i].maxCourses!) &&
     (ordered[i].maxCredits === undefined || assignedCreditTotals[i] + credit(code) <= ordered[i].maxCredits!);
-  const candidatesFor = (i: number) => [...available[i].filter(c => !owner.has(c)), ...available[i].filter(c => owner.has(c))];
+  const candidatesFor = (i: number) => [...available[i].filter(c => !conflictsOwned(c)), ...available[i].filter(c => owner.has(c))];
   const add = (i: number, code: string) => { assignments[i].push(code); assignedCreditTotals[i] += credit(code); owner.set(code, i); };
   const remove = (i: number, code: string) => {
     const idx = assignments[i].indexOf(code);
@@ -269,7 +290,7 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
   // Reserve compulsory courses first; all later repairs move only elective allocations.
   for (let i = 0; i < ordered.length; i++) {
     for (const code of available[i]) {
-      if (owner.has(code)) continue;
+      if (conflictsOwned(code)) continue;
       if (ordered[i].kind !== 'required' && full(i)) break;
       if (!fits(i, code)) continue;
       add(i, code);
@@ -306,6 +327,7 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
         removed.forEach(c=>remove(i,c));
         if (!fits(i,code)) { restore(snapshot); continue; }
         if (previousOwner !== undefined) remove(previousOwner,code);
+        if (conflictsOwned(code)) { restore(snapshot); continue; }
         add(i,code);
         const protectedNext = new Set([...protectedGroups,i]);
         const donorRestored = previousOwner === undefined || repair(previousOwner,priorCredits,priorCount,protectedNext,seen);
@@ -323,7 +345,19 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
   const remainingExemption = new Map<string, number>(Object.entries(exemptions ?? {}).filter(([, cr]) => cr > 0));
   const groups: RequirementProgress[] = ordered.map((r,i) => {
     const picked=assignments[i], courseEarned=assignedCredits(i);
-    const missingCodes = r.kind === 'required' ? (r.codes ?? []).filter(c => !picked.includes(c)) : [];
+    const satisfiedBy: Record<string, string> = {};
+    const missingCodes = r.kind === 'required' ? (r.codes ?? []).filter(req => {
+      if (picked.includes(req)) return false;
+      const match = codesSatisfying(req).find(c => c !== req && picked.includes(c));
+      if (match) { satisfiedBy[req] = match; return false; }
+      return true;
+    }) : [];
+    if (r.kind !== 'required') {
+      for (const c of picked) {
+        const target = equivTargets[i].get(c);
+        if (target && !picked.includes(target)) satisfiedBy[target] = c;
+      }
+    }
     const baseEarned = Math.min(courseEarned, r.credits);
     const availExempt = remainingExemption.get(r.category) ?? 0;
     const exemptUsed = availExempt > 0 && baseEarned < r.credits ? Math.min(availExempt, r.credits - baseEarned) : 0;
@@ -333,7 +367,7 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
       ? (missingCodes.length === 0 || (exemptUsed > 0 && earned >= r.credits))
       : earned >= r.credits && (exemptUsed > 0 || picked.length >= (r.minCourses ?? 0));
     const remainingCourses = complete ? 0 : Math.max(0, (r.minCourses ?? 0) - picked.length);
-    return { id:r.id,name_th:r.name_th,name_en:r.name_en,category:r.category,kind:r.kind === 'required' ? 'required' : 'pool',required:r.credits,earned,allocatedCredits:courseEarned,...(exemptUsed > 0 ? { exemptCredits: exemptUsed } : {}),codes:picked,missingCodes:complete ? [] : missingCodes,complete,remainingCourses,allowed:eligibility.get(r.id)! };
+    return { id:r.id,name_th:r.name_th,name_en:r.name_en,category:r.category,kind:r.kind === 'required' ? 'required' : 'pool',required:r.credits,earned,allocatedCredits:courseEarned,...(exemptUsed > 0 ? { exemptCredits: exemptUsed } : {}),codes:picked,missingCodes:complete ? [] : missingCodes,...(Object.keys(satisfiedBy).length ? { satisfiedBy } : {}),complete,remainingCourses,allowed:eligibility.get(r.id)! };
   });
   for (const r of resolved.pending) {
     const availExempt = remainingExemption.get(r.category) ?? 0;

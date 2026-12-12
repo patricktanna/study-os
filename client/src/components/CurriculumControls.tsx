@@ -23,6 +23,7 @@ export type CurriculumGroup = {
   missingCodes: string[];
   codes: string[];
   allowed: string[];
+  satisfiedBy?: Record<string, string>;
 };
 export type CourseMetaMap = Record<string, { name_th: string; name_en: string | null; credits: number }>;
 export type ProgramStructure = {
@@ -384,10 +385,12 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits, onOpe
         </div>
         {groups.map((group) => {
           const passedSet = new Set(group.codes);
+          const satisfiedBy = group.satisfiedBy ?? {};
+          const satisfiedTargets = new Set(Object.keys(satisfiedBy));
           const isOpenFree = (group.category === "FREE" && group.allowed.length === 0) || group.allowed.length > 120;
           const allCodes = isOpenFree
             ? [...new Set(group.codes)].sort()
-            : [...new Set([...group.codes, ...group.missingCodes, ...group.allowed])].sort();
+            : [...new Set([...group.codes, ...group.missingCodes, ...group.allowed.filter((c) => !satisfiedTargets.has(c) || passedSet.has(c))])].sort();
           const requiredCount = group.kind === "required" ? allCodes.length : null;
           const passedCount = allCodes.filter((c) => passedSet.has(c)).length;
           return (
@@ -419,6 +422,9 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits, onOpe
                     const done = passedSet.has(code);
                     const meta = courseMeta[code];
                     const title = courseTitle(code);
+                    const targets = Object.entries(satisfiedBy)
+                      .filter(([, src]) => src === code)
+                      .map(([target]) => target);
                     return (
                       <li key={code} className="flex items-start justify-between gap-2 py-0.5" style={{ color: done ? "var(--text-primary)" : "var(--text-secondary)" }}>
                         <span className="min-w-0">
@@ -427,6 +433,11 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits, onOpe
                           </span>
                           <span className="font-semibold">{code}</span>
                           {title ? ` ${title}` : ""}
+                          {targets.length > 0 && (
+                            <span className="ml-1 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                              ({lang === "th" ? "เทียบเท่า" : "eq."} {targets.join(", ")})
+                            </span>
+                          )}
                         </span>
                         {meta ? <span className="shrink-0" style={{ color: "var(--text-tertiary)" }}>{meta.credits} {lang === "th" ? "นก." : "cr."}</span> : null}
                       </li>

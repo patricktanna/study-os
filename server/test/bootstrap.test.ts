@@ -72,10 +72,10 @@ describe("Phase 24 — first start of a new database", () => {
     const filledLater = new Set([
       "PSY3203", "PSY4201", "PSY4497", "PSY4499", "ANT4068", "SOC3066", "SOC3068",
       "PHI1000", "PHI1001", "PHI1003", "THA1001", "THA1002", "HED1101", "MCS1460",
-      "BUS2101",
+      "BUS2101", "LAW1004", "LAW2016",
     ]);
     const missingThai = rows.filter(row => !row.name_th.trim());
-    expect(missingThai).toHaveLength(538);
+    expect(missingThai).toHaveLength(536);
     expect(missingThai.map(row => row.code).sort()).toEqual(audit.courses.filter(row => !row.name_th && !filledLater.has(row.code)).map(row => row.code).sort());
     expect(missingThai.every(row => !!row.name_en?.trim())).toBe(true);
     expect(rows.filter(row => !row.name_th.trim() && !row.name_en?.trim()).map(row => row.code)).toEqual([]);

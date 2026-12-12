@@ -39,6 +39,7 @@ type Option = {
   class_status?: 'known' | 'none' | 'unknown' | 'unverified';
   registration_warnings?: { kind: 'cohort' | 'programme'; name_th: string; name_en: string }[];
   degree_eligibility?: 'unverified';
+  equivalent_to?: string;
   has_summary?: boolean;
   has_practice?: boolean;
   has_ondemand?: boolean;
@@ -948,6 +949,11 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
                           <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                             <CourseChip code={o.code} className="mr-1.5" />
                             {lang === "en" && o.name_en ? o.name_en : (o.name_th || o.name_en)}
+                            {o.equivalent_to && (
+                              <span className="ml-1.5 text-xs font-normal" style={{ color: "var(--text-tertiary)" }}>
+                                ({lang === "th" ? "เทียบเท่า" : "eq."} {o.equivalent_to})
+                              </span>
+                            )}
                             {data?.groups && suggested.includes(o.code) && <span className="block text-xs mt-1" style={{ color: "var(--accent-text)" }}>{t("tc.fromTrail")}</span>}
                           </span>
                           <span className="block text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>

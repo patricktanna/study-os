@@ -5,6 +5,7 @@ export type HistoryCourse = {
   name_en: string | null;
   credits: number | null;
   recommended?: boolean;
+  equivalent_codes?: string[];
 };
 export type HistoryRecord = { code: string; term: string | null };
 export type HistoryTerm = { id: string; academicYear: number; term: "1" | "2" | "S" };
@@ -30,11 +31,13 @@ export function findHistoryCourses<T extends HistoryCourse>(courses: T[], query:
   const score = (course: T) => {
     if (codeQuery && course.code === codeQuery) return 0;
     if (codeQuery && course.code.startsWith(codeQuery)) return 1;
-    return course.recommended ? 2 : 3;
+    if (codeQuery && course.equivalent_codes?.some(eq => eq === codeQuery)) return 2;
+    return course.recommended ? 3 : 4;
   };
   return courses.filter(course => {
     if (words.length === 0) return true;
     if (course.code.includes(codeQuery)) return true;
+    if (codeQuery.length >= 3 && course.equivalent_codes?.some(eq => eq.includes(codeQuery))) return true;
     const names = normalizedNames(course);
     return words.every(word => names.includes(word));
   }).sort((a, b) => score(a) - score(b) || (words.length ? 0 : Number(picked.has(a.code)) - Number(picked.has(b.code))) || a.code.localeCompare(b.code));

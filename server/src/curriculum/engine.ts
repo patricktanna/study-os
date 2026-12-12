@@ -5,6 +5,7 @@ import { allocate, creditsOf, resolveRequirements, ruleAppliesToRequirements, ty
 import { freeElectiveRank } from './suggestions.js';
 import { finalYearPlanningPolicy, finalYearPlanningReason } from '../planningStage.js';
 import { createStagePolicy, stageContext, isSeniorApproval, type StageContext } from './stagePolicy.js';
+import { conflictCodesFor, findEquivalentInSet, hasEquivalentInSet, satisfiedTargetsFor } from '../courseEquivalencies.js';
 
 export type CurriculumInput = {
   programme: CurriculumProgram; track: CurriculumTrack; courses: CourseDefinition[]; minors: MinorDefinition[];
@@ -53,11 +54,11 @@ function withoutCourses(resolved: Resolved, except: string[], courses: Map<strin
 function expression(e: RuleExpression, c: RuleContext, simultaneous = false): Eligibility {
   const result = (eligible: boolean, reason = ''): Eligibility => ({ eligible, reasons: eligible ? [] : [reason], conditions: [] });
   if ('concurrent' in e) return expression(e.concurrent, c, true);
-  if ('course' in e) return result(c.passed.has(e.course) || (simultaneous && c.concurrent.has(e.course)), e.course);
+  if ('course' in e) return result(hasEquivalentInSet(e.course, c.passed) || (simultaneous && hasEquivalentInSet(e.course, c.concurrent)), e.course);
   if ('earnedCredits' in e) return result(creditsOf(c.passed, c.courses) >= e.earnedCredits, `ต้องผ่านอย่างน้อย ${e.earnedCredits} หน่วยกิต`);
   if ('registeredCredits' in e) {
     const r = e.registeredCredits;
-    const cs = [...c.registered].filter(code => (!r.codes || r.codes.includes(code)) && (!r.prefixes || r.prefixes.some(p => code.startsWith(p))));
+    const cs = [...c.registered].filter(code => (!r.codes || satisfiedTargetsFor(code).some(t => r.codes!.includes(t))) && (!r.prefixes || r.prefixes.some(p => code.startsWith(p))));
     return result(creditsOf(cs, c.courses) >= r.credits, `ต้องมีประวัติลงทะเบียน ${r.credits} หน่วยกิต${r.prefixes ? ' (' + r.prefixes.join(', ') + ')' : ''}`);
   }
   if ('approval' in e) {
@@ -100,7 +101,7 @@ export function checkEligibility(code: string, rules: CourseRule[], context: Rul
     if (r.consent) results.push(expression({ approval: r.consent }, context));
     if (r.subjectCredits) {
       const s = r.subjectCredits;
-      const codes = [...context.passed].filter(c => (!s.codes || s.codes.includes(c)) && (!s.prefixes || s.prefixes.some(p => c.startsWith(p))));
+      const codes = [...context.passed].filter(c => (!s.codes || satisfiedTargetsFor(c).some(t => s.codes!.includes(t))) && (!s.prefixes || s.prefixes.some(p => c.startsWith(p))));
       const enough = creditsOf(codes, context.courses) >= s.credits;
       results.push({ eligible: enough, reasons: enough ? [] : [`ต้องผ่านวิชาในกลุ่มที่กำหนด ${s.credits} หน่วยกิต`], conditions: [] });
     }
@@ -331,14 +332,14 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     if ('all' in e) return e.all.flatMap(expressionCourses);
     if ('any' in e || 'atLeast' in e) {
       const variants = ('any' in e ? e.any : e.atLeast.of).map(x => ({ codes: expressionCourses(x), satisfied: expression(x, { passed: passedAndCurrent, concurrent: new Set(), registered: initialRegisteredSet, approvals, courses, resolved, future: false }).eligible }));
-      const score = (cs: string[]) => cs.length === 0 ? 100000 : cs.reduce((n, c) => n + (passed.has(c) || current.has(c) ? 0 : blockedCodes.has(c) ? 10000 : knownInRequirements.has(c) ? 1 : 10) + (courses.get(c)?.credits ?? 100), 0);
+      const score = (cs: string[]) => cs.length === 0 ? 100000 : cs.reduce((n, c) => n + (hasEquivalentInSet(c, passed) || hasEquivalentInSet(c, current) ? 0 : blockedCodes.has(c) ? 10000 : knownInRequirements.has(c) ? 1 : 10) + (courses.get(c)?.credits ?? 100), 0);
       variants.sort((a, b) => (a.satisfied ? -1 : score(a.codes)) - (b.satisfied ? -1 : score(b.codes)));
       return variants.slice(0, 'any' in e ? 1 : e.atLeast.count).flatMap(v => v.satisfied ? [] : v.codes);
     }
     return [];
   };
   const visitDependency = (code: string, seen = new Set<string>(), bucket = dependencyCodes) => {
-    if (seen.has(code) || passed.has(code) || current.has(code)) return;
+    if (seen.has(code) || hasEquivalentInSet(code, passed) || hasEquivalentInSet(code, current)) return;
     seen.add(code);
     for (const rule of rulesByCode.get(code) ?? []) for (const c of [...expressionCourses(rule.prerequisite), ...expressionCourses(rule.corequisite)]) {
       bucket.add(c); visitDependency(c, seen, bucket);
@@ -412,12 +413,18 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     const context = (): RuleContext => ({ passed: done, concurrent: chosen, registered: new Set(registered), approvals, courses, resolved, future: term !== input.currentTerm,planningStage });
     const manualCodes = term !== input.currentTerm ? input.termPlans?.[term] : undefined;
     if (manualCodes && manualCodes.length > 0 && cap > 0) {
-      const manualValid = manualCodes.filter(c => courses.has(c) && !done.has(c) && !chosen.has(c));
+      const manualValid = manualCodes.filter(c => courses.has(c) && !hasEquivalentInSet(c, done) && !hasEquivalentInSet(c, chosen));
       const ctx = { ...context(), concurrent: new Set([...chosen, ...manualValid]) };
       for (const c of manualValid) {
         const curStatus = allocate(resolved, new Set([...done, ...chosen]), courses, regional, input.exemptions);
+        const targets = satisfiedTargetsFor(c);
+        const matchesGroup = (id: string) => {
+          const allowed = allowedSetByGroup.get(id);
+          return allowed ? targets.some(t => allowed.has(t)) : false;
+        };
         const progressGroup = curStatus.groups.find(g => !g.complete && (allowedSetByGroup.get(g.id)?.has(c) ?? false))
-          ?? curStatus.groups.find(g => allowedSetByGroup.get(g.id)?.has(c) ?? false);
+          ?? curStatus.groups.find(g => !g.complete && matchesGroup(g.id))
+          ?? curStatus.groups.find(g => matchesGroup(g.id));
         const extra = !progressGroup;
         if (extra) supplementary.add(c);
         const course = courses.get(c)!;
@@ -520,7 +527,8 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         allowedLen,
       });
       const codeAllowedInGroup = (code: string, g: GroupRow, source: Requirement): boolean => {
-        if (done.has(code) || chosen.has(code) || reservedForLater.has(code)) return false;
+        if (hasEquivalentInSet(code, done) || hasEquivalentInSet(code, chosen) || hasEquivalentInSet(code, reservedForLater)) return false;
+        if (conflictCodesFor(code).some(c => done.has(c) || chosen.has(c) || reservedForLater.has(c))) return false;
         if (source.kind !== 'required' && courses.get(code)?.credits === 0 && g.remainingCourses === 0) return false;
         return source.maxCredits === undefined || g.allocatedCredits + courses.get(code)!.credits <= source.maxCredits;
       };
@@ -555,7 +563,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       if (dependencyCodes.size) {
         const extraHeads: Head[] = [];
         for (const code of dependencyCodes) {
-          if (done.has(code) || chosen.has(code) || reservedForLater.has(code) || !courses.has(code)) continue;
+          if (done.has(code) || chosen.has(code) || reservedForLater.has(code) || hasEquivalentInSet(code, done) || hasEquivalentInSet(code, chosen) || hasEquivalentInSet(code, reservedForLater) || !courses.has(code)) continue;
           const alreadyCandidate = streams.some(s => {
             const inList = s.group.missingCodes.length ? s.group.missingCodes.includes(code) : (allowedSetByGroup.get(s.group.id)?.has(code) ?? false);
             return inList && codeAllowedInGroup(code, s.group, s.source!);
@@ -625,7 +633,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
           if (published?.exams[c]) usedExams.add(published.exams[c]);
           checks[j].conditions.forEach(x => conditional.add(x));
           const hist = input.history[c] ?? [];
-          items.push({ type: progressGroup && leavesById.get(progressGroup.id)?.kind === 'required' ? 'course' : 'choice', code: c, credits: course.credits, category: progressGroup?.category ?? 'FREE', label: progressGroup?.name_th ?? 'วิชาเพิ่มเติมเพื่อให้ครบเงื่อนไข', requirementId: progressGroup?.id, extra, conditions: checks[j].conditions, alternatives: c === code ? group.allowed.filter(x => x !== code && !done.has(x) && !chosen.has(x)).slice(0, 100) : [], offered: hist.length ? hist.filter(t => parseTerm(t).kind === kind).length : null, of: recorded[kind], confirmed: !!offered });
+          items.push({ type: progressGroup && leavesById.get(progressGroup.id)?.kind === 'required' ? 'course' : 'choice', code: c, credits: course.credits, category: progressGroup?.category ?? 'FREE', label: progressGroup?.name_th ?? 'วิชาเพิ่มเติมเพื่อให้ครบเงื่อนไข', requirementId: progressGroup?.id, extra, conditions: checks[j].conditions, alternatives: c === code ? group.allowed.filter(x => x !== code && !hasEquivalentInSet(x, done) && !hasEquivalentInSet(x, chosen)).slice(0, 100) : [], offered: hist.length ? hist.filter(t => parseTerm(t).kind === kind).length : null, of: recorded[kind], confirmed: !!offered });
         }
         placed = true; break;
       }
@@ -719,7 +727,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       const context: RuleContext = {passed:completed,concurrent,registered:new Set(registrations),approvals,courses,resolved,future:planned.term!==input.currentTerm,planningStage:stageContext(policy,completed,resolved,courses,planned.term,regional,input.exemptions)};
       for (const code of current) if (planned.term===input.currentTerm && !checkEligibility(code,resolved.rules,{...context,planningStage:undefined},planned.term).eligible) return false;
       for (const item of planned.items) {
-        if (!item.code || completed.has(item.code) || !offeringFits(item.code,planned) || regional && !regional.has(item.code)) return false;
+        if (!item.code || hasEquivalentInSet(item.code, completed) || !offeringFits(item.code,planned) || regional && !regional.has(item.code)) return false;
         const check = checkEligibility(item.code,resolved.rules,context,planned.term);
         if (!check.eligible || !added.has(item.code) && check.conditions.some(c=>!item.conditions?.includes(c))) return false;
         if (added.has(item.code)) item.conditions = check.conditions;
@@ -776,7 +784,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       if (effectiveCredits <= group.required) continue;
       const removable = [...group.codes, ...extras].filter(c => !protectedCourses.has(c) && courses.get(c)!.credits > 0 && terms.some(t => t.items.some(i => i.code === c)))
         .sort((a, b) => courses.get(a)!.credits - courses.get(b)!.credits || a.localeCompare(b));
-      const alternatives = group.allowed.filter(c => !done.has(c) && courses.get(c)!.credits > 0 && (!regional || regional.has(c)) && terms.some(t => offeringFits(c, t) && checkEligibility(c, resolved.rules, { passed: done, concurrent: new Set([c]), registered, approvals, courses, resolved, future: true }, t.term).eligible))
+      const alternatives = group.allowed.filter(c => !hasEquivalentInSet(c, done) && !conflictCodesFor(c).some(x => done.has(x)) && courses.get(c)!.credits > 0 && (!regional || regional.has(c)) && terms.some(t => offeringFits(c, t) && checkEligibility(c, resolved.rules, { passed: done, concurrent: new Set([c]), registered, approvals, courses, resolved, future: true }, t.term).eligible))
         .sort((a, b) => rankOf(a, group.id, group.category === 'FREE') - rankOf(b, group.id, group.category === 'FREE') || (group.category === 'FREE' ? cachedFreeRank(a) - cachedFreeRank(b) : 0) || a.localeCompare(b));
       const exchange = (removed: string[]): boolean => {
         const removedCredits=creditsOf(removed,courses), minimum=Math.max(0,group.required-effectiveCredits+removedCredits);
@@ -831,7 +839,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
   const finalContext:RuleContext={passed:done,concurrent:new Set(),registered,approvals,courses,resolved,future:true,planningStage:stageContext(policy,done,resolved,courses,term,regional,input.exemptions)};
   const unplaced=after.groups.filter(g=>!g.complete).map(g=>{
     const pending=resolved.pending.some(r=>r.id===g.id);
-    const candidates=(g.missingCodes.length?g.missingCodes:g.allowed).filter(c=>!done.has(c));
+    const candidates=(g.missingCodes.length?g.missingCodes:g.allowed).filter(c=>!hasEquivalentInSet(c, done));
     const detailSet = new Set<string>();
     if (pending) {
       detailSet.add(`เลือก ${g.name_th} ก่อน จึงจะจัดรายวิชาในกลุ่มนี้ได้`);
@@ -868,7 +876,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     mandatorySummer: expected.groups.some(g=>{
       if(g.complete)return false;
       const onlySummer=(code:string)=>summerOnly.has(code)||resolved.rules.some(r=>r.code===code&&(r.plannedTerms??r.offeredTerms)?.length===1&&(r.plannedTerms??r.offeredTerms)![0]==='S');
-      const remaining=g.allowed.filter(c=>!passed.has(c)&&!current.has(c));
+      const remaining=g.allowed.filter(c=>!hasEquivalentInSet(c, passed)&&!hasEquivalentInSet(c, current));
       return g.missingCodes.length?g.missingCodes.some(onlySummer):remaining.length>0&&remaining.every(onlySummer);
     }),
   };
