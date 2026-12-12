@@ -47,6 +47,19 @@ export function usesSeparateSchedule(db: DB, userId: string): boolean {
   if (!profile?.program_id || (profile.university_id && profile.university_id !== 'ru')) return false;
   return Boolean(programStructure(db, profile.program_id)?.separateSchedule);
 }
+const CLOSED_REGISTRATION_FACULTIES = new Set(['fac-eng', 'fac-nurs', 'fac-iis']);
+/** True when a Ramkhamhaeng student follows the open-admission registrar calendar (central/regional ม.ร.30), rather than closed-faculty registration. */
+export function usesOpenRegistrarCalendar(db: DB, userId: string): boolean {
+  const profile = db.prepare(
+    `SELECT up.university_id, up.program_id, p.faculty_id
+     FROM user_profiles up LEFT JOIN programs p ON p.id = up.program_id
+     WHERE up.user_id = ?`,
+  ).get(userId) as { university_id: string | null; program_id: string | null; faculty_id: string | null } | undefined;
+  if (!profile || (profile.university_id && profile.university_id !== 'ru')) return false;
+  if (profile.faculty_id && CLOSED_REGISTRATION_FACULTIES.has(profile.faculty_id)) return false;
+  if (profile.program_id && programStructure(db, profile.program_id)?.separateSchedule) return false;
+  return true;
+}
 const hasCreditTransfersTable = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_transfers'").get();
 function passedCourseCodes(db: DB, userId: string): string[] {
   const sql = hasCreditTransfersTable(db)

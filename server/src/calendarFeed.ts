@@ -21,7 +21,7 @@ import { ETESTING_PERIODS } from "./etestingBookings.js";
 import { assignSections, EXAM_PERIODS } from "./termSchedule.js";
 import { recordFeedOff } from "./deletionJournal.js";
 import { APP_NAME, APP_NAME_TH } from "./brand.js";
-import { usesSeparateSchedule } from "./curriculum/service.js";
+import { campusOf, usesOpenRegistrarCalendar, usesSeparateSchedule } from "./curriculum/service.js";
 
 type Lang = "th" | "en";
 
@@ -166,15 +166,49 @@ export function buildFeed(db: DB, userId: string, now = new Date(), opts: { exam
   }
 
   if (ru) {
+    const registrationAlarms = (summary: string): string[] => [
+      // 09:00 Bangkok the day before (-15h from 00:00) and 09:00 on opening day (+9h from 00:00).
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(summary)}`, "TRIGGER:-PT15H", "END:VALARM",
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(summary)}`, "TRIGGER:PT9H", "END:VALARM",
+    ];
+    // Official RU regular, late, add/drop, retake, and summer registration windows (campus-specific).
+    const hasRegTable = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ru_registration_windows'").get();
+    if (hasRegTable && usesOpenRegistrarCalendar(db, userId)) {
+      const campus = campusOf(db, userId);
+      type RegWindow = {
+        id: string; kind: string; start_date: string; end_date: string;
+        title_th: string; title_en: string; note_th: string; note_en: string;
+      };
+      const regRows = db.prepare(
+        `SELECT id, kind, start_date, end_date, title_th, title_en, note_th, note_en
+         FROM ru_registration_windows WHERE campus IN (?, 'both') ORDER BY start_date, id`,
+      ).all(campus) as RegWindow[];
+      const examRegKinds = new Set(["retake", "retake_late", "etesting_reg"]);
+      for (const r of regRows) {
+        if (examsOnly && !examRegKinds.has(r.kind)) continue;
+        const summary = lang === "en" ? r.title_en : r.title_th;
+        const note = lang === "en" ? r.note_en : r.note_th;
+        event(`reg-${r.id.replace(/[^A-Za-z0-9_-]/g, "-")}`, [
+          `DTSTART;VALUE=DATE:${ymd(r.start_date)}`,
+          `DTEND;VALUE=DATE:${ymd(addDays(r.end_date, 1))}`,
+          `SUMMARY:${esc(summary)}`,
+          `DESCRIPTION:${esc(note)}`,
+          "TRANSP:TRANSPARENT",
+          ...registrationAlarms(summary),
+        ]);
+      }
+    }
     // e-Testing registration, as all-day events over the days it is open.
     const et = windows.etesting;
     if (et) {
       const hours = [et.registration_opens ? `${w.opens} ${et.registration_opens}` : "", et.registration_closes ? `${w.closes} ${et.registration_closes}` : ""].filter(Boolean).join(", ");
+      const summary = w.etReg + (hours ? ` · ${hours}` : "");
       event(`etesting-registration-${termId}`, [
         `DTSTART;VALUE=DATE:${ymd(et.registration_start)}`,
         `DTEND;VALUE=DATE:${ymd(addDays(et.registration_end, 1))}`,
-        `SUMMARY:${esc(w.etReg + (hours ? ` · ${hours}` : ""))}`,
+        `SUMMARY:${esc(summary)}`,
         "TRANSP:TRANSPARENT",
+        ...registrationAlarms(summary),
       ]);
     }
     // Her own e-Testing bookings, for courses she is still registered in.

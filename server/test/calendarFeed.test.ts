@@ -85,7 +85,8 @@ describe("what the feed holds (term 2/2569)", () => {
     const u = student("sections@test", ["LAW2116"]);
     const law = buildFeed(db, u).replace(/\r\n /g, "");
     expect(law).toContain("(SEC. 1\\, one of 2 sections)");
-    expect((law.match(/TRANSP:TRANSPARENT/g) ?? []).length).toBe(3); // two sections + the e-Testing registration days
+    const regCount = (db.prepare("SELECT COUNT(*) AS n FROM ru_registration_windows WHERE campus IN ('central', 'both')").get() as { n: number }).n;
+    expect((law.match(/TRANSP:TRANSPARENT/g) ?? []).length).toBe(3 + regCount); // two sections + e-Testing registration + RU central registration windows
   });
   it("gives every event a stable UID, the same on every fetch", () => {
     const uids = (s: string) => [...s.matchAll(/^UID:(.+)$/gm)].map((m) => m[1]);
@@ -214,5 +215,59 @@ describe("exams-only feed (?only=exams)", () => {
     for (const key of ["feed.scopeLabel", "feed.scopeAll", "feed.scopeExams", "feed.scopeExamsHint", "feed.googleMobileHelpBodyExams"]) {
       expect(i18n.split(`"${key}":`).length - 1, key).toBe(2);
     }
+  });
+});
+
+describe("RU registration, add/drop, retake, and summer dates in ICS feed", () => {
+  it("includes verified Central dates with VALARM alerts and omits Regional-only dates", () => {
+    const u = student("reg-central@test", ["ACC1101"], "th");
+    const feed = buildFeed(db, u, new Date("2026-12-12T00:00:00Z")).replace(/\r\n /g, "");
+    expect(feed).toContain("UID:reg-re1-69-central-retake@termtrail");
+    expect(feed).toContain("DTSTART;VALUE=DATE:20261214\r\nDTEND;VALUE=DATE:20261219\r\nSUMMARY:ลงทะเบียนสอบซ่อม ภาค 1/2569 (ส่วนกลาง)");
+    expect(feed).toContain("UID:reg-re1-69-central-retake_late@termtrail");
+    expect(feed).toContain("DTSTART;VALUE=DATE:20261223\r\nDTEND;VALUE=DATE:20261224");
+    expect(feed).toContain("UID:reg-2-69-central-late@termtrail");
+    expect(feed).toContain("DTSTART;VALUE=DATE:20270105\r\nDTEND;VALUE=DATE:20270107");
+    expect(feed).toContain("UID:reg-2-69-central-add_drop@termtrail");
+    expect(feed).toContain("DTSTART;VALUE=DATE:20270125\r\nDTEND;VALUE=DATE:20270130");
+    expect(feed).toContain("UID:reg-S-69-central-summer@termtrail");
+    expect(feed).toContain("DTSTART;VALUE=DATE:20270315\r\nDTEND;VALUE=DATE:20270321");
+    expect(feed).toContain("UID:reg-S-69-central-summer_add_drop@termtrail");
+    expect(feed).toContain("BEGIN:VALARM\r\nACTION:DISPLAY");
+    expect(feed).toContain("TRIGGER:-PT15H");
+    expect(feed).toContain("TRIGGER:PT9H");
+    expect(feed).not.toContain("UID:reg-re1-69-regional-retake@termtrail");
+    expect(feed).not.toContain("UID:reg-2-69-regional-add_drop@termtrail");
+  });
+
+  it("includes Regional-only dates for Regional students and filters ?only=exams to exam registrations", () => {
+    const id = findOrCreateUser(db, { email: "reg-regional@test" });
+    db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'reg-mgt', onboarded = 1, ui_lang = 'en' WHERE user_id = ?").run(id);
+    const full = buildFeed(db, id, new Date("2026-12-12T00:00:00Z")).replace(/\r\n /g, "");
+    expect(full).toContain("UID:reg-re1-69-regional-retake@termtrail");
+    expect(full).toContain("DTSTART;VALUE=DATE:20261224\r\nDTEND;VALUE=DATE:20261229\r\nSUMMARY:Retake registration\\, term 1/2569 (Regional)");
+    expect(full).toContain("UID:reg-re1-69-regional-retake_late@termtrail");
+    expect(full).toContain("UID:reg-2-69-regional-add_drop@termtrail");
+    expect(full).toContain("DTSTART;VALUE=DATE:20270111\r\nDTEND;VALUE=DATE:20270115");
+    expect(full).toContain("UID:reg-S-69-regional-summer@termtrail");
+    expect(full).toContain("DTSTART;VALUE=DATE:20270326\r\nDTEND;VALUE=DATE:20270401");
+    expect(full).not.toContain("UID:reg-2-69-central-late@termtrail");
+
+    const exams = buildFeed(db, id, new Date("2026-12-12T00:00:00Z"), { examsOnly: true }).replace(/\r\n /g, "");
+    expect(exams).toContain("UID:reg-re1-69-regional-retake@termtrail");
+    expect(exams).toContain("UID:reg-re1-69-regional-retake_late@termtrail");
+    expect(exams).toContain("UID:etesting-registration-2-69@termtrail");
+    expect(exams).not.toContain("UID:reg-2-69-regional-add_drop@termtrail");
+    expect(exams).not.toContain("UID:reg-S-69-regional-summer@termtrail");
+  });
+
+  it("omits open-admission MR30 registration dates for closed-faculty/special programmes and non-RU students", () => {
+    const special = findOrCreateUser(db, { email: "reg-special@test" });
+    db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'central-pol-government-special', onboarded = 1, ui_lang = 'th' WHERE user_id = ?").run(special);
+    expect(buildFeed(db, special)).not.toContain("UID:reg-");
+
+    const cu = findOrCreateUser(db, { email: "reg-cu@test" });
+    db.prepare("UPDATE user_profiles SET university_id = 'cu', onboarded = 1, ui_lang = 'th' WHERE user_id = ?").run(cu);
+    expect(buildFeed(db, cu)).not.toContain("UID:reg-");
   });
 });

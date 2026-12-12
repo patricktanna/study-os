@@ -20,7 +20,7 @@ function student(email: string, codes: string[]): string {
   for (const c of codes) db.prepare("INSERT INTO plan_items (user_id, term_id, course_code) VALUES (?, ?, ?)").run(id, TERM, c);
   return id;
 }
-const mine = (u: string) => db.prepare("SELECT s.source_key, r.id, r.title, r.note, r.date, r.time FROM reminder_sources s JOIN reminders r ON r.id = s.reminder_id WHERE s.user_id = ? AND s.source_key NOT LIKE 'etesting:%' ORDER BY s.source_key").all(u) as { source_key: string; id: number; title: string; note: string; date: string; time: string }[];
+const mine = (u: string) => db.prepare("SELECT s.source_key, r.id, r.title, r.note, r.date, r.time FROM reminder_sources s JOIN reminders r ON r.id = s.reminder_id WHERE s.user_id = ? AND s.source_key NOT LIKE 'etesting:%' AND s.source_key NOT LIKE 'reg:%' ORDER BY s.source_key").all(u) as { source_key: string; id: number; title: string; note: string; date: string; time: string }[];
 
 describe("reminders from her own exams", () => {
   it("makes the evening-before, seat and time-off reminders with the right days", () => {

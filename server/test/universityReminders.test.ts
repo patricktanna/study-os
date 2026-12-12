@@ -40,6 +40,7 @@ const student = (email: string, university = "ru") => {
 const at = (bangkok: string) => new Date(`${bangkok}+07:00`);
 const mine = (u: string) => db.prepare("SELECT id, title, note, date, time, kind FROM reminders WHERE user_id = ? ORDER BY date, time").all(u) as { id: number; title: string; note: string | null; date: string; time: string; kind: string }[];
 const NOV_15 = at("2026-11-15T12:00:00");
+const etestingOnly = () => universityReminders(db).filter((r) => r.key.startsWith("etesting:"));
 
 describe("e-Testing 2/2569, as the announcement of 26 Oct 2569 prints it", () => {
   it("has the registration, the central and regional exam days, and the source", () => {
@@ -84,8 +85,8 @@ describe("the reminders made from it", () => {
 
   it("are put in a Ramkhamhaeng student's list once, in her language", () => {
     const u = student("once@test");
-    expect(syncUniversityReminders(db, u, "th", NOV_15)).toBe(3);
-    expect(syncUniversityReminders(db, u, "th", NOV_15)).toBe(0);
+    expect(syncUniversityReminders(db, u, "th", NOV_15, etestingOnly())).toBe(3);
+    expect(syncUniversityReminders(db, u, "th", NOV_15, etestingOnly())).toBe(0);
     const list = mine(u);
     expect(list.map((x) => [x.kind, x.date, x.time])).toEqual([["reminder", "2026-12-14", "09:00"], ["reminder", "2026-12-21", "10:00"], ["reminder", "2026-12-25", "09:00"]]);
     expect(list[0].title).toBe("อีก 1 สัปดาห์ เปิดลงทะเบียนสอบ e-Testing ภาค 2/2569");
@@ -99,46 +100,46 @@ describe("the reminders made from it", () => {
 
   it("never come back once deleted", () => {
     const u = student("deleted@test");
-    syncUniversityReminders(db, u, "th", NOV_15);
+    syncUniversityReminders(db, u, "th", NOV_15, etestingOnly());
     const first = mine(u)[0];
     db.prepare("DELETE FROM reminders WHERE id = ?").run(first.id);
-    expect(syncUniversityReminders(db, u, "th", NOV_15)).toBe(0);
-    expect(syncUniversityReminders(db, u, "en", NOV_15)).toBe(2); // the other two follow the language
+    expect(syncUniversityReminders(db, u, "th", NOV_15, etestingOnly())).toBe(0);
+    expect(syncUniversityReminders(db, u, "en", NOV_15, etestingOnly())).toBe(2); // the other two follow the language
     expect(mine(u).map((x) => x.date)).toEqual(["2026-12-21", "2026-12-25"]);
   });
 
   it("follow her language unless she edited them", () => {
     const u = student("lang@test");
-    syncUniversityReminders(db, u, "th", NOV_15);
+    syncUniversityReminders(db, u, "th", NOV_15, etestingOnly());
     const [week] = mine(u);
     db.prepare("UPDATE reminders SET title = 'ลงทะเบียน e-Testing วิชา MKT2101!' WHERE id = ?").run(week.id);
-    expect(syncUniversityReminders(db, u, "en", NOV_15)).toBe(2);
+    expect(syncUniversityReminders(db, u, "en", NOV_15, etestingOnly())).toBe(2);
     const after = mine(u);
     expect(after[0].title).toBe("ลงทะเบียน e-Testing วิชา MKT2101!"); // hers, untouched
     expect(after[1].title).toBe("e-Testing registration for term 2/2569 is open");
     expect(after[2].note).toContain("Register 21–25 Dec 2026");
     // and back again
-    expect(syncUniversityReminders(db, u, "th", NOV_15)).toBe(2);
+    expect(syncUniversityReminders(db, u, "th", NOV_15, etestingOnly())).toBe(2);
     expect(mine(u)[1].title).toBe("เปิดลงทะเบียนสอบ e-Testing ภาค 2/2569 แล้ว");
   });
 
   it("skip days already gone for a student who joins late, but keep today's", () => {
     const u = student("late@test");
-    expect(syncUniversityReminders(db, u, "th", at("2026-12-21T11:00:00"))).toBe(2);
+    expect(syncUniversityReminders(db, u, "th", at("2026-12-21T11:00:00"), etestingOnly())).toBe(2);
     expect(mine(u).map((x) => x.date)).toEqual(["2026-12-21", "2026-12-25"]);
     const v = student("later@test");
-    expect(syncUniversityReminders(db, v, "th", at("2026-12-26T00:30:00"))).toBe(0);
+    expect(syncUniversityReminders(db, v, "th", at("2026-12-26T00:30:00"), etestingOnly())).toBe(0);
   });
 
   it("are given at the very moment one comes due (the notification round runs then)", () => {
     const u = student("on-the-minute@test");
-    expect(syncUniversityReminders(db, u, "th", at("2026-12-14T09:00:30"))).toBe(3);
+    expect(syncUniversityReminders(db, u, "th", at("2026-12-14T09:00:30"), etestingOnly())).toBe(3);
     expect(dueItems(db, u, at("2026-12-14T09:01:00")).map((o) => o.date)).toEqual(["2026-12-14"]);
   });
 
   it("come due at their time, for the in-app alert and the phone notification", () => {
     const u = student("due@test");
-    syncUniversityReminders(db, u, "th", NOV_15);
+    syncUniversityReminders(db, u, "th", NOV_15, etestingOnly());
     expect(dueItems(db, u, at("2026-12-21T09:59:00")).map((o) => o.date)).toEqual([]);
     expect(dueItems(db, u, at("2026-12-21T10:05:00")).map((o) => [o.date, o.time])).toEqual([["2026-12-21", "10:00"]]);
   });
@@ -150,7 +151,7 @@ describe("the reminders made from it", () => {
     const fake = async (url: string) => { sent.push(url); return { status: 201 }; };
     expect(await sendDuePushes(db, generateVapidKeys(), at("2026-12-14T09:02:00"), fake)).toBe(1);
     expect(sent).toEqual(["https://fcm.googleapis.com/fcm/send/abc"]);
-    expect(mine(u)[0].title).toBe("e-Testing registration for term 2/2569 opens in a week");
+    expect(mine(u).some((r) => r.date === "2026-12-14" && r.title === "e-Testing registration for term 2/2569 opens in a week")).toBe(true);
     // once only
     expect(await sendDuePushes(db, generateVapidKeys(), at("2026-12-14T09:03:00"), fake)).toBe(0);
     db.prepare("DELETE FROM push_subscriptions WHERE user_id = ?").run(u);
@@ -162,7 +163,7 @@ describe("the reminders made from it", () => {
     const body = (await r.json()) as { changed: number };
     // Created only for days not yet gone: the test runs on the real clock.
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
-    const ahead = universityReminders(db).filter((x) => x.date >= today).length;
+    const ahead = universityReminders(db, "central").filter((x) => x.date >= today).length;
     expect(body.changed).toBe(ahead);
   });
 });
@@ -179,7 +180,7 @@ describe("keeping them right", () => {
     await fetch(`${base}/api/reminders/university`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: "en" }) });
     expect(readingLanguage(db, u)).toBe("en");
     await sendDuePushes(db, generateVapidKeys(), at("2026-11-20T08:00:00"), fake);
-    expect(mine(u).every((r) => /^e-Testing|^Last day/.test(r.title))).toBe(true);
+    expect(mine(u).every((r) => !/[\u0E00-\u0E7F]/.test(r.title))).toBe(true);
     db.prepare("DELETE FROM push_subscriptions WHERE user_id = ?").run(u);
   });
 
@@ -194,14 +195,14 @@ describe("keeping them right", () => {
 
   it("never reword a reminder whose day is gone", () => {
     const u = student("gone@test");
-    syncUniversityReminders(db, u, "th", NOV_15);
-    expect(syncUniversityReminders(db, u, "en", at("2026-12-22T08:00:00"))).toBe(1); // only the 25th
+    syncUniversityReminders(db, u, "th", NOV_15, etestingOnly());
+    expect(syncUniversityReminders(db, u, "en", at("2026-12-22T08:00:00"), etestingOnly())).toBe(1); // only the 25th
     expect(mine(u).map((r) => /^e-Testing|^Last/.test(r.title))).toEqual([false, false, true]);
   });
 
   it("move with the university when it changes a date, unless she edited it (then a new one is added)", () => {
     const u = student("moved@test");
-    syncUniversityReminders(db, u, "en", NOV_15);
+    syncUniversityReminders(db, u, "en", NOV_15, etestingOnly());
     const [week, open, last] = mine(u);
     db.prepare("UPDATE reminders SET title = 'My own note about the last day' WHERE id = ?").run(last.id);
     db.prepare("INSERT INTO reminder_pushes (reminder_id, date) VALUES (?, '2026-12-21')").run(open.id);
@@ -209,7 +210,7 @@ describe("keeping them right", () => {
     try {
       // Suppose the office postponed registration by a day, opening at 13:00, closing on the 26th.
       db.prepare("UPDATE etesting_schedule SET registration_start = '2026-12-22', registration_end = '2026-12-26', registration_opens = '13:00' WHERE term_id = '2/69'").run();
-      expect(syncUniversityReminders(db, u, "en", NOV_15)).toBe(3);
+      expect(syncUniversityReminders(db, u, "en", NOV_15, etestingOnly())).toBe(3);
       const after = mine(u);
       expect(after.find((r) => r.id === week.id)).toMatchObject({ date: "2026-12-15", time: "09:00" });
       expect(after.find((r) => r.id === open.id)).toMatchObject({ date: "2026-12-22", time: "13:00" });
@@ -218,7 +219,7 @@ describe("keeping them right", () => {
       // Her edited one stays as she made it; a new one carries the new date.
       expect(after.find((r) => r.id === last.id)).toMatchObject({ title: "My own note about the last day", date: "2026-12-25" });
       expect(after.filter((r) => r.title === "Last day to register for e-Testing, term 2/2569").map((r) => r.date)).toEqual(["2026-12-26"]);
-      expect(syncUniversityReminders(db, u, "en", NOV_15)).toBe(0); // and it settles
+      expect(syncUniversityReminders(db, u, "en", NOV_15, etestingOnly())).toBe(0); // and it settles
     } finally {
       db.prepare("UPDATE etesting_schedule SET registration_start = ?, registration_end = ?, registration_opens = ? WHERE term_id = '2/69'").run(before.registration_start, before.registration_end, before.registration_opens);
     }
@@ -281,5 +282,39 @@ describe("the calendar", () => {
     const dec = (await month("2026-12")).events, jan = (await month("2027-01")).events;
     expect(Object.values(dec).flat().filter((e) => e.type === "etesting")).toEqual([]);
     expect(Object.values(jan).flat().filter((e) => e.type === "etesting")).toEqual([]);
+  });
+});
+
+describe("RU regular, summer, add/drop, and retake registration reminders", () => {
+  it("generates verified Central & Regional registration reminders and scopes by campus", () => {
+    const central = student("reg-rem-central@test");
+    const dec12 = at("2026-12-12T08:00:00");
+    syncUniversityReminders(db, central, "th", dec12);
+    const cList = mine(central);
+    expect(cList.some((r) => r.date === "2026-12-14" && r.title.includes("ลงทะเบียนสอบซ่อม ภาค 1/2569 (ส่วนกลาง)"))).toBe(true);
+    expect(cList.some((r) => r.date === "2026-12-23" && r.title.includes("ลงทะเบียนสอบซ่อมล่าช้า ภาค 1/2569 (ส่วนกลาง"))).toBe(true);
+    expect(cList.some((r) => r.date === "2027-01-05" && r.title.includes("ลงทะเบียนเรียนล่าช้า ภาค 2/2569 (ส่วนกลาง"))).toBe(true);
+    expect(cList.some((r) => r.date === "2027-01-25" && r.title.includes("บอกเลิก–บอกเพิ่มกระบวนวิชา ภาค 2/2569 (ส่วนกลาง)"))).toBe(true);
+    expect(cList.some((r) => r.date === "2027-03-15" && r.title.includes("ลงทะเบียนเรียน ภาคฤดูร้อน/2569 (ส่วนกลาง)"))).toBe(true);
+    expect(cList.some((r) => r.title.includes("ส่วนภูมิภาค"))).toBe(false);
+
+    // Switching the student to a Regional programme replaces future Central reg reminders with Regional ones.
+    db.prepare("UPDATE user_profiles SET program_id = 'reg-mgt' WHERE user_id = ?").run(central);
+    syncUniversityReminders(db, central, "en", dec12);
+    const rList = mine(central);
+    expect(rList.some((r) => r.date === "2026-12-24" && r.title.includes("Retake registration, term 1/2569 (Regional)"))).toBe(true);
+    expect(rList.some((r) => r.date === "2027-01-11" && r.title.includes("Add/drop courses, term 2/2569 (Regional)"))).toBe(true);
+    expect(rList.some((r) => r.date === "2027-03-26" && r.title.includes("Summer course registration, S/2569 (Regional)"))).toBe(true);
+    expect(rList.some((r) => r.title.includes("(Central"))).toBe(false);
+  });
+
+  it("does not add open-admission MR30 registration reminders to closed-faculty or separate-schedule students", () => {
+    const special = findOrCreateUser(db, { email: "reg-rem-special@test" });
+    db.prepare("UPDATE user_profiles SET university_id = 'ru', program_id = 'central-pol-government-special', onboarded = 1 WHERE user_id = ?").run(special);
+    syncUniversityReminders(db, special, "th", at("2026-12-12T08:00:00"));
+    const list = mine(special);
+    expect(list.some((r) => r.title.includes("e-Testing"))).toBe(true);
+    expect(list.some((r) => r.title.includes("บอกเลิก–บอกเพิ่ม"))).toBe(false);
+    expect(list.some((r) => r.title.includes("ลงทะเบียนสอบซ่อม"))).toBe(false);
   });
 });

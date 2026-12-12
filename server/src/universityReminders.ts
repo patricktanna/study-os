@@ -14,10 +14,11 @@ import type { DB } from "./db.js";
 import { myExams } from "./myExams.js";
 import { pendingDatedRetakes } from "./retakeExams.js";
 import { APP_NAME } from "./brand.js";
+import { campusOf, usesOpenRegistrarCalendar } from "./curriculum/service.js";
 
 type Lang = "th" | "en";
 type Text = Record<Lang, string>;
-export type UniversityReminder = { key: string; date: string; time: string; title: Text; note: Text };
+export type UniversityReminder = { key: string; date: string; time: string; title: Text; note: Text; campus?: "central" | "regional" | "both" };
 
 type Schedule = {
   term_id: string; registration_start: string; registration_end: string; registration_opens: string | null; registration_closes: string | null;
@@ -46,8 +47,8 @@ const addDays = (iso: string, n: number) => { const d = new Date(`${iso}T00:00:0
 /** "2/69" -> "2/2569" */
 const termName = (id: string) => { const [k, yy] = id.split("/"); return `${k}/25${yy}`; };
 
-/** The university's reminders for every term with an e-Testing schedule. */
-export function universityReminders(db: DB): UniversityReminder[] {
+/** The university's reminders for every term with an e-Testing schedule and verified RU registration windows. */
+export function universityReminders(db: DB, campus?: "central" | "regional"): UniversityReminder[] {
   const rows = db.prepare(
     `SELECT term_id, registration_start, registration_end, registration_opens, registration_closes, payment_deadline,
             exam_start, exam_end, central_closed, regional_dates FROM etesting_schedule ORDER BY registration_start`,
@@ -97,6 +98,45 @@ export function universityReminders(db: DB): UniversityReminder[] {
         title: { th: `วันสุดท้ายลงทะเบียนสอบ e-Testing ภาค ${term}`, en: `Last day to register for e-Testing, term ${term}` },
       },
     );
+  }
+  const hasRegTable = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ru_registration_windows'").get();
+  if (hasRegTable) {
+    type RegRow = {
+      id: string; campus: "central" | "regional" | "both";
+      start_date: string; end_date: string; opens_time: string | null;
+      title_th: string; title_en: string; note_th: string; note_en: string;
+    };
+    const regRows = db.prepare(
+      `SELECT id, campus, start_date, end_date, opens_time, title_th, title_en, note_th, note_en
+       FROM ru_registration_windows
+       ${campus ? "WHERE campus IN (?, 'both')" : ""}
+       ORDER BY start_date, id`,
+    ).all(...(campus ? [campus] : [])) as RegRow[];
+    for (const r of regRows) {
+      const note: Text = { th: r.note_th, en: r.note_en };
+      const opens = r.opens_time ?? "09:00";
+      if (r.start_date === r.end_date) {
+        out.push({
+          key: `reg:${r.id}:day`, date: r.start_date, time: opens, campus: r.campus,
+          title: { th: r.title_th, en: r.title_en }, note,
+        });
+      } else {
+        out.push(
+          {
+            key: `reg:${r.id}:week`, date: addDays(r.start_date, -7), time: "09:00", campus: r.campus,
+            title: { th: `อีก 1 สัปดาห์ ${r.title_th}`, en: `${r.title_en} opens in a week` }, note,
+          },
+          {
+            key: `reg:${r.id}:open`, date: r.start_date, time: opens, campus: r.campus,
+            title: { th: `เปิด${r.title_th}แล้ว`, en: `${r.title_en} is open` }, note,
+          },
+          {
+            key: `reg:${r.id}:last`, date: r.end_date, time: "09:00", campus: r.campus,
+            title: { th: `วันสุดท้าย${r.title_th}`, en: `Last day: ${r.title_en}` }, note,
+          },
+        );
+      }
+    }
   }
   return out;
 }
@@ -204,10 +244,17 @@ export function syncUniversityReminders(db: DB, userId: string, lang: Lang, now 
   const uni = (db.prepare("SELECT university_id FROM user_profiles WHERE user_id = ?").get(userId) as { university_id: string | null } | undefined)?.university_id;
   if (uni !== "ru") return 0;
   const today = bangkokDate(now);
+  const campus = campusOf(db, userId);
+  const openReg = usesOpenRegistrarCalendar(db, userId);
+  const scopedUniversity = university.filter((r) => {
+    if (r.key.startsWith("reg:") && !openReg) return false;
+    if (r.campus && r.campus !== "both" && r.campus !== campus) return false;
+    return true;
+  });
   // Her own exams' reminders: a problem with them (a bad date) never stops the university's.
   let personal: UniversityReminder[] = [];
   try { personal = examReminders(db, userId, today); } catch (err) { console.error("[StudyOS] exam reminders failed:", err); }
-  const list = [...university, ...personal];
+  const list = [...scopedUniversity, ...personal];
   const term = (db.prepare("SELECT value FROM settings WHERE key = 'current_term_id'").get() as { value: string } | undefined)?.value ?? "2/69";
   const seen = db.prepare("SELECT reminder_id, lang, title, note, date, time FROM reminder_sources WHERE user_id = ? AND source_key = ?");
   const reminderOf = db.prepare("SELECT id, title, note, date, time FROM reminders WHERE id = ? AND user_id = ?");
@@ -265,8 +312,9 @@ export function syncUniversityReminders(db: DB, userId: string, lang: Lang, now 
     // taken away if still ahead and untouched by her. One she edited stays hers.
     // Only this term's: a new term must not take away the last term's reminders still ahead.
     for (const g of db.prepare("SELECT source_key, reminder_id, title, note, date, time FROM reminder_sources WHERE user_id = ?").all(userId) as (Given & { source_key: string })[]) {
-      if (!PERSONAL.test(g.source_key) || wanted.has(g.source_key) || g.date < today) continue;
-      if (!g.source_key.startsWith("retake:") && !g.source_key.includes(`:${term}`)) continue;
+      const cleanupReg = g.source_key.startsWith("reg:") && !wanted.has(g.source_key) && g.date >= today;
+      const cleanupPersonal = PERSONAL.test(g.source_key) && !wanted.has(g.source_key) && g.date >= today && (g.source_key.startsWith("retake:") || g.source_key.includes(`:${term}`));
+      if (!cleanupReg && !cleanupPersonal) continue;
       const cur = g.reminder_id === null ? undefined : (reminderOf.get(g.reminder_id, userId) as { id: number; title: string; note: string | null; date: string; time: string } | undefined);
       // She deleted it: keep the record, so it never comes back. She edited it: it is hers.
       if (!cur || !(cur.title === g.title && cur.note === g.note && cur.date === g.date && cur.time === g.time)) continue;
