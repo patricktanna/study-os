@@ -513,7 +513,7 @@ function Shell() {
               ? "px-8 py-7"
               : layout === "rail"
                 ? "px-6 py-5"
-                : "px-5 py-5 pb-36"
+                : "px-5 py-5 pb-[calc(10rem+env(safe-area-inset-bottom))]"
           } ${
             layout === "sidebar"
               ? (tab === "settings" || destination(tab).narrow ? "max-w-5xl" : "max-w-7xl")

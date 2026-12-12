@@ -1,4 +1,4 @@
-import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { lectureLabel } from "../lectureLabel";
 import { useT } from "../i18n.tsx";
 import {
@@ -19,7 +19,7 @@ import { consumeNoteFormRequest } from "../shareIntake.ts";
 import { consumeCourseFocus } from "../courseFocus.ts";
 import { formatDate, formatTime } from "../format.ts";
 import { PrivateNoteSummary } from "../components/PrivateNoteSummary.tsx";
-import { AddButton, Card, ConfirmDialog, ErrorBox, LayoutContext, Loading } from "../components/ui.tsx";
+import { AddButton, Card, ConfirmDialog, ErrorBox, Loading } from "../components/ui.tsx";
 
 /** Photos one note may carry: the same number as MAX_NOTE_PHOTOS in server/src/notes.ts. */
 const MAX_NOTE_PHOTOS = 20;
@@ -58,7 +58,6 @@ type View =
   | { screen: "add" };
 
 export default function Notes() {
-  const layout = useContext(LayoutContext);
   const { t } = useT();
   const [courseFocus] = useState(() => consumeCourseFocus("notes"));
   // Opens straight on the form when something was just shared into the app, or "+ New note" from a class prep sheet.
@@ -107,10 +106,6 @@ export default function Notes() {
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("notes.title")}</h1>
         {view.screen !== "add" && (
           <div data-tour="notes-add-btn">
-            {/* On a phone the main button floats at the bottom; this one at the top is the same action, for convenience (owner 2026-11-16). */}
-            {layout === "phone" && (
-              <AddButton inline label={t("notes.addShort")} onClick={() => { setResult(null); setAddCourseCode(undefined); setView({ screen: "add" }); }} />
-            )}
             <AddButton
               label={t("notes.addShort")}
               onClick={() => {

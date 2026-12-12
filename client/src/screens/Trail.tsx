@@ -130,6 +130,7 @@ export default function Trail() {
   const [resettingTerm, setResettingTerm] = useState<string | null>(null);
   const [pendingRetakes, setPendingRetakes] = useState<Set<string>>(new Set());
   const [setupOpen, setSetupOpen] = useState<boolean | null>(null);
+  const [showUpcomingTerms, setShowUpcomingTerms] = useState(false);
   const [transferOpenSignal, setTransferOpenSignal] = useState(0);
   const [pendingScrollTarget, setPendingScrollTarget] = useState<"trail-setup-panel" | "trail-credit-transfers" | null>(null);
   const [celebration, setCelebration] = useState<CelebrationEvent | null>(null);
@@ -403,7 +404,15 @@ export default function Trail() {
     ? `${lang === "en" && data.curriculum.programme.name_en ? data.curriculum.programme.name_en : data.curriculum.programme.name_th}${data.curriculum.entryYear ? ` (${data.curriculum.entryYear})` : ""}`
     : null;
   const scrollToTerm = (termId: string) => {
-    const el = document.getElementById(`trail-term-${termId.replace(/[^\w-]/g, "_")}`);
+    const targetId = `trail-term-${termId.replace(/[^\w-]/g, "_")}`;
+    if (data?.available && termId !== data.currentTerm) {
+      setShowUpcomingTerms(true);
+      requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return;
+    }
+    const el = document.getElementById(targetId);
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const openCreditTransfers = () => {
@@ -540,6 +549,7 @@ export default function Trail() {
             <span>·</span>
             <span>{t("trail.summers")}: {t(goal.summers ? "trail.summersOn" : "trail.summersOff")}</span>
           </div>
+          {!showSetup && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -572,6 +582,7 @@ export default function Trail() {
               {t("trail.termLoadTitle")}
             </button>
           </div>
+          )}
         </div>
       )}
 
@@ -821,41 +832,78 @@ export default function Trail() {
         {previewCourses.length > 0 && data.examWindows && (
           <div className="mt-3"><FitSummary courses={previewCourses} windows={data.examWindows} onPreview={() => setPreviewing(true)} /></div>
         )}
-        {nowCourses.length > 0 && (
-          <div className="mt-3 flex justify-end">
-            <EditCoursesButton count={registeredCount} onClick={() => setEditing(true)} disabled={busy} tourTarget={false} />
-          </div>
-        )}
       </Card>
       </div>
 
-      {/* Prompt right where students look for summer terms when summer is currently switched off. */}
-      {!complete && !goal.summers && laterTerms.length > 0 && (
-        <div
-          className="rounded-xl border border-dashed px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-          style={{ borderColor: "color-mix(in srgb, var(--accent) 42%, var(--border))", backgroundColor: "var(--bg-surface)" }}
-        >
-          <div className="flex items-start gap-2.5 min-w-0 flex-1">
-            <Icon name="sun" size={18} style={{ marginTop: 2, flexShrink: 0, color: "var(--accent-2, var(--accent-text))" }} />
-            <div className="min-w-0">
-              <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>{t("trail.summerHiddenTitle")}</p>
-              <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{t("trail.summerHiddenHint", { n: data.limits.summer })}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setGoal({ summers: true })}
-            className="rounded-xl px-3.5 min-h-10 text-sm font-semibold shrink-0 disabled:opacity-50"
-            style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)", border: "1px solid color-mix(in srgb, var(--accent) 32%, transparent)" }}
+      {/* Upcoming / other semesters stay collapsed by default so Pathways focuses on the current term first. */}
+      {laterTerms.length > 0 && (
+        <div data-upcoming-terms-section className="space-y-4">
+          <div
+            className="rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+            style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}
           >
-            + {t("trail.enableSummers")}
-          </button>
-        </div>
-      )}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+                {lang === "th"
+                  ? `แผนการเรียนภาคถัดไป (${laterTerms.length} ภาค)`
+                  : `Upcoming semester plans (${laterTerms.length} ${laterTerms.length === 1 ? "term" : "terms"})`}
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                {laterTerms.length === 1
+                  ? termName(laterTerms[0].term)
+                  : `${termName(laterTerms[0].term)} – ${termName(laterTerms[laterTerms.length - 1].term)}`}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-upcoming-terms-toggle
+              aria-expanded={showUpcomingTerms}
+              onClick={() => setShowUpcomingTerms((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 min-h-11 text-xs font-semibold shrink-0 transition-colors"
+              style={{
+                backgroundColor: showUpcomingTerms ? "var(--accent-light)" : "var(--bg-base)",
+                borderColor: showUpcomingTerms ? "var(--accent-text)" : "var(--border)",
+                color: showUpcomingTerms ? "var(--accent-text)" : "var(--text-primary)",
+              }}
+            >
+              <span>
+                {showUpcomingTerms
+                  ? (lang === "th" ? "ซ่อนแผนเทอมถัดไป" : "Hide upcoming terms")
+                  : (lang === "th" ? "ดูแผนเทอมถัดไป" : "Show upcoming terms")}
+              </span>
+              <Icon name="chevronDown" size={14} className={showUpcomingTerms ? "rotate-180 transition-transform" : "transition-transform"} />
+            </button>
+          </div>
 
-      {/* The terms after this one */}
-      {laterTerms.map((term, termIndex) => (
+          {showUpcomingTerms && (
+            <>
+              {/* Prompt right where students look for summer terms when summer is currently switched off. */}
+              {!complete && !goal.summers && (
+                <div
+                  className="rounded-xl border border-dashed px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                  style={{ borderColor: "color-mix(in srgb, var(--accent) 42%, var(--border))", backgroundColor: "var(--bg-surface)" }}
+                >
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <Icon name="sun" size={18} style={{ marginTop: 2, flexShrink: 0, color: "var(--accent-2, var(--accent-text))" }} />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>{t("trail.summerHiddenTitle")}</p>
+                      <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{t("trail.summerHiddenHint", { n: data.limits.summer })}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setGoal({ summers: true })}
+                    className="rounded-xl px-3.5 min-h-10 text-sm font-semibold shrink-0 disabled:opacity-50"
+                    style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)", border: "1px solid color-mix(in srgb, var(--accent) 32%, transparent)" }}
+                  >
+                    + {t("trail.enableSummers")}
+                  </button>
+                </div>
+              )}
+
+              {/* The terms after this one */}
+              {laterTerms.map((term, termIndex) => (
         <div key={term.term} id={`trail-term-${term.term.replace(/[^\w-]/g, "_")}`} data-tour={termIndex === 0 ? "trail-future-term" : undefined} className="scroll-mt-20">
         <Card>
           <div className="flex items-baseline justify-between gap-2 mb-2">
@@ -998,6 +1046,10 @@ export default function Trail() {
         </Card>
         </div>
       ))}
+            </>
+          )}
+        </div>
+      )}
       </div>
 
       {/* What it is based on, and what it cannot know */}

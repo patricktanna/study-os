@@ -324,7 +324,7 @@ export default function Calendar() {
       {/* The one way to add to the calendar. Clicking a day or an hour also opens it. */}
       <div className="flex items-center justify-between gap-3 px-3 py-2" style={{ borderBottom: "1px solid var(--border-light)" }}>
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t(view === "month" ? "cal.hintMonth" : "cal.hintGrid")}</p>
-        <AddButton label={t("cal.add")} onClick={() => setSheet({ date: view === "month" ? selected ?? today : anchor })} />
+        <AddButton tourTarget="today-quick-add" label={t("cal.add")} onClick={() => setSheet({ date: view === "month" ? selected ?? today : anchor })} />
       </div>
 
       {/* Swipe sideways anywhere on the grid for the next / previous month, week or day */}
@@ -406,7 +406,7 @@ export default function Calendar() {
         })}
       </div>
       {/* The key: only the kinds this month shows; hidden for the session once she hides it. */}
-      <div className="px-4 pb-3">
+      <div className="px-4 pb-4">
         <MarkKey items={keyItems(DOT_ORDER.filter((typ) => days.some((c) => c && data?.events[c.date]?.some((e) => dotOf(e) === typ))), t)} />
       </div>
 
@@ -467,14 +467,6 @@ export default function Calendar() {
               })}
             </ul>
           )}
-          <button
-            onClick={() => setSheet({ date: selected })}
-            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed min-h-11 text-sm font-medium"
-            style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
-          >
-            <Icon name="plus" size={16} />
-            {t("cal.addOnDay")}
-          </button>
         </div>
       )}
 

@@ -45,7 +45,7 @@ describe("Trail current-term Edit courses discoverability", () => {
     expect(bottomBtn).toContain("text-sm");
   });
 
-  it("places compact EditCoursesButton in the current-term header above the course list and surfaces over-limit passed-courses hint", () => {
+  it("places a single compact EditCoursesButton in the current-term header above the course list, collapses upcoming terms by default, and removes duplicate add controls on Today/Calendar/Notes", () => {
     const src = read("client/src/screens/Trail.tsx");
     const headerRowIdx = src.indexOf('t("trail.adjustTermLoad")');
     const compactBtnIdx = src.indexOf("<EditCoursesButton count={registeredCount} onClick={() => setEditing(true)} disabled={busy} compact />");
@@ -57,13 +57,25 @@ describe("Trail current-term Edit courses discoverability", () => {
     expect(compactBtnIdx).toBeGreaterThan(-1);
     expect(listIdx).toBeGreaterThan(-1);
     expect(overLimitIdx).toBeGreaterThan(-1);
-    expect(bottomBtnIdx).toBeGreaterThan(-1);
+    expect(bottomBtnIdx).toBe(-1); // single EditCoursesButton in current-term card
 
     expect(compactBtnIdx).toBeLessThan(headerRowIdx);
     expect(headerRowIdx).toBeLessThan(overLimitIdx);
     expect(overLimitIdx).toBeLessThan(listIdx);
-    expect(listIdx).toBeLessThan(bottomBtnIdx);
     expect(src).toContain("nowCredits > currentMaxCap");
     expect(src).toContain('t("trail.nowOverLimitPassedBtn")');
+    expect(src).toContain("useState(false)");
+    expect(src).toContain("data-upcoming-terms-toggle");
+
+    // Today & Calendar consolidate onto the single AddButton (no inline quick-add input or dashed day button)
+    const todaySrc = read("client/src/screens/Today.tsx");
+    expect(todaySrc).not.toContain("today.quickAdd");
+    const calSrc = read("client/src/components/Calendar.tsx");
+    expect(calSrc).not.toContain('t("cal.addOnDay")');
+    expect(calSrc).toContain("<AddButton");
+
+    // Notes keeps a single AddButton (no duplicate phone inline copy)
+    const notesSrc = read("client/src/screens/Notes.tsx");
+    expect(notesSrc).not.toContain("<AddButton inline");
   });
 });

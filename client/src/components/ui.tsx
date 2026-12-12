@@ -122,15 +122,16 @@ export const LayoutContext = createContext<Layout>("sidebar");
  *   the thumb and in view however far the page is scrolled;
  * - on wider layouts it sits where the screen puts it (top right), with its label.
  */
-export function AddButton({ label, onClick, expanded, inline }: { label: string; onClick: () => void; expanded?: boolean; /** Never float, even on a phone (a second, in-page copy of the main action). */ inline?: boolean }) {
+export function AddButton({ label, onClick, expanded, inline, tourTarget }: { label: string; onClick: () => void; expanded?: boolean; /** Never float, even on a phone (a second, in-page copy of the main action). */ inline?: boolean; tourTarget?: string }) {
   const floating = useContext(LayoutContext) === "phone" && !inline;
   const button = (
     <button
       onClick={onClick}
       aria-expanded={expanded}
+      data-tour={tourTarget}
       className={
         floating
-          ? "no-print fixed z-[15] inline-flex items-center gap-1.5 rounded-full pl-4 pr-5 min-h-14 font-semibold transition-all active:scale-[0.97]"
+          ? "no-print fixed z-[15] inline-flex items-center gap-1.5 rounded-full pl-3.5 pr-4 min-h-12 text-sm font-semibold transition-all active:scale-[0.97]"
           : "shrink-0 inline-flex items-center gap-1.5 rounded-xl pl-3 pr-4 min-h-11 text-sm font-semibold transition-all active:scale-[0.98]"
       }
       style={{
@@ -139,13 +140,13 @@ export function AddButton({ label, onClick, expanded, inline }: { label: string;
         ...(floating
           ? {
               right: "max(1rem, env(safe-area-inset-right))",
-              bottom: "calc(4.75rem + env(safe-area-inset-bottom))",
+              bottom: "calc(4.5rem + env(safe-area-inset-bottom))",
               boxShadow: "0 6px 20px rgba(0,0,0,0.35)",
             }
           : {}),
       }}
     >
-      <Icon name={expanded ? "x" : "plus"} size={floating ? 22 : 18} />
+      <Icon name={expanded ? "x" : "plus"} size={18} />
       {label}
     </button>
   );

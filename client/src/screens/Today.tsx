@@ -16,32 +16,17 @@ import { usePlanningChanged } from "../planningChanges.ts";
 import { ChooseCoursesCard } from "../components/TermCourses.tsx";
 
 /**
- * Today's reminders and to-dos, soonest first, with a one-line quick add.
+ * Today's reminders and to-dos, soonest first.
  * A timed item is marked "due now" once its time has arrived.
  */
 function TodayTodos({ data }: { data: TodayData }) {
   const { t } = useT();
-  const [title, setTitle] = useState("");
-  const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(bangkokTime());
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(bangkokTime()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
-
-  async function quickAdd(e: React.FormEvent) {
-    e.preventDefault();
-    if (!title.trim() || busy) return;
-    setBusy(true);
-    try {
-      await postJSON("/api/reminders", { kind: "todo", title: title.trim(), date: data.today });
-      setTitle("");
-      window.dispatchEvent(new Event("studyos:reminders-changed"));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   const open = data.reminders.filter((o) => !o.done).length;
 
@@ -58,7 +43,7 @@ function TodayTodos({ data }: { data: TodayData }) {
       </div>
 
       {data.reminders.length === 0 ? (
-        <p className="text-sm pb-2" style={{ color: "var(--text-tertiary)" }}>{t("rem.empty.today")}</p>
+        <p className="text-sm pb-1" style={{ color: "var(--text-tertiary)" }}>{t("rem.empty.today")}</p>
       ) : (
         <ul className="-mx-2">
           {data.reminders.map((o) => {
@@ -75,27 +60,6 @@ function TodayTodos({ data }: { data: TodayData }) {
           })}
         </ul>
       )}
-
-      <form data-tour="today-quick-add" onSubmit={quickAdd} className="flex gap-2 mt-1">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={200}
-          placeholder={t("today.quickAdd")}
-          aria-label={t("today.quickAdd")}
-          className="flex-1 min-w-0 rounded-xl border px-3 py-2.5 min-h-11"
-          style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" }}
-        />
-        <button
-          type="submit"
-          disabled={!title.trim() || busy}
-          aria-label={t("rem.add")}
-          className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 disabled:opacity-40"
-          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-        >
-          <Icon name="plus" size={20} />
-        </button>
-      </form>
     </Card>
   );
 }
