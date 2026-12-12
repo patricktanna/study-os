@@ -1366,6 +1366,669 @@
             }
           ]
         }
+      ],
+      "cohortVariants": [
+        {
+          "id": "reg-mgt",
+          "facultyId": "fac-bus",
+          "facultyName_th": "บริหารธุรกิจ",
+          "facultyName_en": "Business Administration",
+          "name_th": "การจัดการ",
+          "name_en": "Management",
+          "degree": "BBA",
+          "campus": "regional",
+          "totalCredits": 132,
+          "cohort": {
+            "entryFrom": 2562,
+            "entryTo": 2564,
+            "curriculumYear": 2560,
+            "note": "Verified 132-credit pre-2565 regional Management structure (2560 B.B.A. revision) from the official RU Faculty of Business Administration handbook and regional curriculum structure chart. Transfer or central-to-regional substitutions still require faculty approval."
+          },
+          "sources": [
+            {
+              "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+              "pages": [
+                92,
+                93,
+                94
+              ],
+              "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+            },
+            {
+              "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+              "pages": [
+                93,
+                94
+              ],
+              "note": "Cross-checked with official RU regional Business Administration 132-credit curriculum structure chart (2562/1)."
+            }
+          ],
+          "globalRuleOverrides": [
+            {
+              "code": "ENG1001",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93
+                ],
+                "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+              }
+            },
+            {
+              "code": "ENG1002",
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93
+                ],
+                "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+              }
+            }
+          ],
+          "courseOverrides": [
+            {
+              "code": "LIS1001",
+              "name_th": "สารสนเทศและเทคโนโลยีเพื่อการค้นคว้า",
+              "name_en": "Information and Technology for Searching",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 GE course required in 2562–2564 reg-mgt."
+              }
+            },
+            {
+              "code": "INT1004",
+              "name_th": "ความรู้เบื้องต้นเกี่ยวกับคอมพิวเตอร์ทางธุรกิจ",
+              "name_en": "Introduction to Computer for Business",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 GE course required in 2562–2564 reg-mgt."
+              }
+            },
+            {
+              "code": "THA1003",
+              "name_th": "การเตรียมเพื่อการพูดและการเขียน",
+              "name_en": "Preparation for Speech and Writing",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 GE course required in 2562–2564 reg-mgt."
+              }
+            },
+            {
+              "code": "RAM1000",
+              "name_th": "ความรู้คู่คุณธรรม",
+              "name_en": "Knowledge and Morality",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 GE course required in 2562–2564 reg-mgt."
+              }
+            },
+            {
+              "code": "BUS2101",
+              "name_th": "สารสนเทศและการสื่อสารทางธุรกิจ",
+              "name_en": "Business Information and Communication",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 Business Core course required in 2562–2564 reg-mgt."
+              }
+            },
+            {
+              "code": "ACC2134",
+              "name_th": "การบัญชีบริหาร",
+              "name_en": "Management Accounting",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 Major Required course in 2562–2564 reg-mgt."
+              }
+            },
+            {
+              "code": "ART1003",
+              "name_th": "",
+              "name_en": "Art Appreciation",
+              "credits": 2,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            },
+            {
+              "code": "HIS1001",
+              "name_th": "อารยธรรมตะวันตก",
+              "name_en": "Western Civilization",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            },
+            {
+              "code": "MCS1150",
+              "name_th": "",
+              "name_en": "Introduction to Mass Communication",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            },
+            {
+              "code": "PHI1003",
+              "name_th": "ปรัชญาเบื้องต้น",
+              "name_en": "Introduction to Philosophy",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            },
+            {
+              "code": "POL1100",
+              "name_th": "รัฐศาสตร์ทั่วไป",
+              "name_en": "Introduction to Political Sciences",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            },
+            {
+              "code": "SOC1003",
+              "name_th": "สังคมวิทยาและมานุษยวิทยาเบื้องต้น",
+              "name_en": "Introduction to Sociology and Anthropology",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            },
+            {
+              "code": "THA1001",
+              "name_th": "ลักษณะและการใช้ภาษาไทย",
+              "name_en": "Structure of Thai and Its Usage",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            },
+            {
+              "code": "THA1002",
+              "name_th": "ความรู้ทั่วไปทางวรรณคดีไทย",
+              "name_en": "Introduction to Thai Literature",
+              "credits": 3,
+              "catalogueOnly": false,
+              "source": {
+                "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                "pages": [
+                  93,
+                  94
+                ],
+                "note": "Pre-2565 university-wide GE course eligible as a Free Elective for 2562–2564 reg-mgt cohorts."
+              }
+            }
+          ],
+          "tracks": [
+            {
+              "id": "standard",
+              "name_th": "การจัดการ",
+              "name_en": "Management",
+              "requirements": [
+                {
+                  "id": "ge",
+                  "name_th": "ศึกษาทั่วไป",
+                  "name_en": "General education",
+                  "category": "GE",
+                  "credits": 33,
+                  "kind": "required",
+                  "codes": [
+                    "ENG1001",
+                    "ENG1002",
+                    "ENG2001",
+                    "ENG2002",
+                    "HPR1001",
+                    "LIS1001",
+                    "INT1004",
+                    "MTH1003",
+                    "POL1101",
+                    "PSY1001",
+                    "THA1003",
+                    "RAM1000"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                    "pages": [
+                      93
+                    ],
+                    "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+                  }
+                },
+                {
+                  "id": "core",
+                  "name_th": "วิชาแกน",
+                  "name_en": "Core",
+                  "category": "CORE",
+                  "credits": 42,
+                  "kind": "required",
+                  "codes": [
+                    "ACC1101",
+                    "ACC1102",
+                    "BUS2101",
+                    "ECO1121",
+                    "ECO1122",
+                    "FIN2101",
+                    "HRM2101",
+                    "LAW2116",
+                    "MGT2101",
+                    "MGT2102",
+                    "MGT3101",
+                    "MGT3102",
+                    "MKT2101",
+                    "STA2016"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                    "pages": [
+                      93
+                    ],
+                    "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+                  }
+                },
+                {
+                  "id": "major_req",
+                  "name_th": "เอกบังคับ",
+                  "name_en": "Major required",
+                  "category": "MAJOR_REQ",
+                  "credits": 30,
+                  "kind": "required",
+                  "codes": [
+                    "ACC2134",
+                    "MGT2201",
+                    "MGT2202",
+                    "MGT3203",
+                    "MGT3204",
+                    "MGT3205",
+                    "MGT4206",
+                    "MGT4207",
+                    "MGT4208",
+                    "MGT4209"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                    "pages": [
+                      94
+                    ],
+                    "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+                  }
+                },
+                {
+                  "id": "major_elec",
+                  "name_th": "เอกเลือก",
+                  "name_en": "Major elective",
+                  "category": "MAJOR_ELEC",
+                  "credits": 21,
+                  "kind": "pool",
+                  "codes": [
+                    "MGT3401",
+                    "MGT3402",
+                    "MGT3403",
+                    "MGT3404",
+                    "MGT3405",
+                    "MGT3408",
+                    "MGT3409",
+                    "MGT3303",
+                    "MGT3411"
+                  ],
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                    "pages": [
+                      94
+                    ],
+                    "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+                  }
+                },
+                {
+                  "id": "free",
+                  "name_th": "เลือกเสรี",
+                  "name_en": "Free electives",
+                  "category": "FREE",
+                  "credits": 6,
+                  "kind": "pool",
+                  "filter": {
+                    "campus": "regional",
+                    "exclude": [
+                      "ACC1130",
+                      "ECO1003",
+                      "INT1005",
+                      "LAW2015",
+                      "LAW3015",
+                      "LAW2033",
+                      "LAW2034",
+                      "LAW3035",
+                      "LAW3036",
+                      "MTH1101",
+                      "MTH1102",
+                      "MTH1103",
+                      "MGT1001",
+                      "MGT4004",
+                      "STA1003"
+                    ]
+                  },
+                  "source": {
+                    "url": "https://www.ru.ac.th/th/Center_study_plan/16/04_64.pdf",
+                    "pages": [
+                      94
+                    ],
+                    "note": "Official RU 2564 Faculty of Business Administration handbook (2560 B.B.A. Management 132-credit curriculum)."
+                  }
+                }
+              ],
+              "rules": [],
+              "plan": [
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "ENG1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "HPR1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "LIS1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "MTH1003"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "POL1101"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "PSY1001"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "ACC1101"
+                },
+                {
+                  "year": 1,
+                  "semester": "1",
+                  "code": "ECO1121"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "ENG1002"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "INT1004"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "THA1003"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "ACC1102"
+                },
+                {
+                  "year": 1,
+                  "semester": "2",
+                  "code": "ECO1122"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "ENG2001"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "FIN2101"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "MGT2101"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "MKT2101"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "ACC2134"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "MGT2202"
+                },
+                {
+                  "year": 2,
+                  "semester": "1",
+                  "code": "MGT3310"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "ENG2002"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "HRM2101"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "LAW2116"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "MGT2102"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "MGT3401"
+                },
+                {
+                  "year": 2,
+                  "semester": "2",
+                  "code": "MGT3408"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "BUS2101"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "MGT3102"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "STA2016"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "MGT3203"
+                },
+                {
+                  "year": 3,
+                  "semester": "1",
+                  "code": "MGT3405"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "MGT3204"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "MGT4206"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "MGT4209"
+                },
+                {
+                  "year": 3,
+                  "semester": "2",
+                  "code": "MGT3403"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "MGT2201"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "MGT4207"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "MGT4208"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "MGT3404"
+                },
+                {
+                  "year": 4,
+                  "semester": "1",
+                  "code": "MGT3412"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "RAM1000"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "MGT3101"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "MGT3205"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "MGT3402"
+                },
+                {
+                  "year": 4,
+                  "semester": "2",
+                  "code": "MGT3409"
+                }
+              ],
+              "notes": [
+                {
+                  "th": "ใช้โครงสร้างหลักสูตร 132 หน่วยกิต สำหรับปีเข้า 2562–2564 ตามโครงสร้างหลักสูตรคณะบริหารธุรกิจ (ส่วนภูมิภาค) และคู่มือหลักสูตร บธ.บ. การจัดการ การเทียบโอนและการย้ายระบบต้องได้รับอนุมัติจากคณะ",
+                  "en": "Uses the verified 132-credit pre-2565 regional Management requirements (2562–2564 entry cohorts). Transfer credit and campus-change substitutions require faculty approval."
+                }
+              ]
+            }
+          ]
+        }
       ]
     },
     {

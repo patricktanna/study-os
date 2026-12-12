@@ -65,7 +65,8 @@ describe('verified historical regional and Political Science requirements', () =
     expect(political.tracks.map(t=>t.requirements.find(r=>r.id==='major-elective')!.codes!.length)).toEqual(expected);
     for (const track of political.tracks) expect(track.requirements.reduce((n,r)=>n+r.credits,0)).toBe(126);
     expect(political.tracks[1].requirements.find(r=>r.id==='major-elective')!.codes!.includes('POL4214')).toBe(year===2569);
-    for (const programme of ['reg-law','reg-mgt','reg-pa','reg-cdm','political-science']) expect(curriculumSupport(db,{program_id:programme,entry_year:'2564'}).status).toBe('unsupported_cohort');
+    for (const programme of ['reg-law','reg-pa','reg-cdm','political-science']) expect(curriculumSupport(db,{program_id:programme,entry_year:'2564'}).status).toBe('unsupported_cohort');
+    expect(curriculumSupport(db,{program_id:'reg-mgt',entry_year:'2561'}).status).toBe('unsupported_cohort');
   });
 
   it('uses the original regional CDM minor and elective pool without changing newer cohorts', () => {
@@ -203,5 +204,62 @@ describe('verified historical regional and Political Science requirements', () =
     expect(view.groups.filter(g => g.category === 'GE').reduce((n, g) => n + g.earned, 0)).toBe(12);
     expect(view.groups.find(g => g.category === 'FREE')!.earned).toBe(0);
     expect(view.groups.find(g => g.category === 'FREE')!.allowed).not.toContain('RAM1114');
+  });
+
+  it.each([2562, 2563, 2564])('supports verified pre-2565 132-credit reg-mgt requirements in %i without widening 2565+ cohorts', year => {
+    expect(curriculumSupport(db, { program_id: 'reg-mgt', entry_year: String(year) })).toMatchObject({
+      status: 'verified',
+      entryFrom: 2562,
+      entryTo: 2564,
+    });
+    const def = programmeDefinition(db, 'reg-mgt', year)!;
+    expect(def.totalCredits).toBe(132);
+    expect(def.tracks[0].requirements.map(r => [r.category, r.credits])).toEqual([
+      ['GE', 33],
+      ['CORE', 42],
+      ['MAJOR_REQ', 30],
+      ['MAJOR_ELEC', 21],
+      ['FREE', 6],
+    ]);
+
+    const id = student('reg-mgt', year);
+    const trail = buildCurriculumTrail(curriculumInput(db, id)!);
+    expect(trail.unplaced).toEqual([]);
+    expect(trail.credits.total).toBe(132);
+    expect(trail.terms.reduce((n, t) => n + t.credits, 0)).toBe(132);
+    expect(trail.terms.every(t => t.credits <= t.max)).toBe(true);
+    const plannedCodes = trail.terms.flatMap(t => t.items.flatMap(i => i.code ? [i.code] : []));
+    for (const expectedCode of ['ENG1001', 'ENG1002', 'LIS1001', 'INT1004', 'THA1003', 'RAM1000', 'ACC1101', 'ACC1102', 'BUS2101', 'ACC2134', 'MGT3310', 'MGT3412']) {
+      expect(plannedCodes).toContain(expectedCode);
+    }
+
+    const hist = courseHistory(db, id);
+    const samplePasses = [
+      { code: 'ENG1001', term_id: '1/62' },
+      { code: 'LIS1001', term_id: '1/62' },
+      { code: 'ACC1101', term_id: '1/62' },
+      { code: 'BUS2101', term_id: '1/64' },
+      { code: 'ACC2134', term_id: '1/63' },
+      { code: 'MGT3401', term_id: '2/63' },
+      { code: 'MGT3310', term_id: '1/63' },
+    ];
+    saveCourseHistory(db, id, { entries: samplePasses, revision: hist.revision });
+    const view = curriculumView(db, id)!;
+    expect(view.cohortSupported).toBe(true);
+    expect(view.unallocatedPassed).toEqual([]);
+    expect(view.groups.find(g => g.id === 'ge')!.earned).toBe(5);
+    expect(view.groups.find(g => g.id === 'core')!.earned).toBe(6);
+    expect(view.groups.find(g => g.id === 'major_req')!.earned).toBe(3);
+    expect(view.groups.find(g => g.id === 'major_elec')!.earned).toBe(3);
+    expect(view.groups.find(g => g.id === 'free')!.earned).toBe(3);
+    expect((view.courseMeta as Record<string, { name_th: string }>).BUS2101?.name_th).toBe('สารสนเทศและการสื่อสารทางธุรกิจ');
+
+    // Ensure 2565+ reg-mgt FREE electives remain unaffected by pre-2565 courseOverrides
+    const modernId = student('reg-mgt', 2565);
+    const modernView = curriculumView(db, modernId)!;
+    const modernFree = modernView.groups.find(g => g.category === 'FREE')!.allowed;
+    for (const pre2565Only of ['LIS1001', 'INT1004', 'THA1003', 'RAM1000', 'BUS2101', 'ACC2134', 'ART1003', 'HIS1001']) {
+      expect(modernFree).not.toContain(pre2565Only);
+    }
   });
 });

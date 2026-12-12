@@ -59,8 +59,8 @@ describe('current-term enrollment is independent of historical degree verificati
     expect((await request(user,'/term-courses',{codes:[]})).status).toBe(200);
     expect((await request(user,'/schedule/week')).body.classes).toEqual([]);
   });
-  it.each(['reg-law','reg-mgt','reg-cdm','reg-pa'])('%s lists only its campus offerings and preserves regional exam clocks',async programme=>{
-    const user=student(programme,'64');
+  it.each([['reg-law','64'],['reg-mgt','61'],['reg-cdm','64'],['reg-pa','64']] as const)('%s lists only its campus offerings and preserves regional exam clocks',async (programme, unsupportedYear)=>{
+    const user=student(programme, unsupportedYear);
     const offerings=db.prepare("SELECT course_code,exam_date,exam_start,exam_end FROM regional_term_offerings WHERE term_id='2/69' ORDER BY course_code").all() as any[];
     const picker=(await request(user,'/term-courses')).body;
     expect(picker.campus).toBe('regional');expect(picker.options.map((o:any)=>o.code)).toEqual(offerings.map(o=>o.course_code));
