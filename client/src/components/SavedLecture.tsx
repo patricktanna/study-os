@@ -230,8 +230,8 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
           />
           <span className="font-medium leading-snug" style={{ color: "var(--text-primary)" }}>
             {lang === "th"
-              ? "เจอลูกบอลโฮโลแกรมของ Spot ที่แอบซ่อนไว้สัปดาห์นี้แล้ว!"
-              : "You found Spot’s hidden weekly Holo-Ball!"}
+              ? `เจอลูกบอลโฮโลแกรมของ ${spot.state.petName || "Spot"} ที่แอบซ่อนไว้สัปดาห์นี้แล้ว!`
+              : `You found ${spot.state.petName || "Spot"}’s hidden weekly Holo-Ball!`}
           </span>
         </div>
         <button
@@ -244,7 +244,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
           className="rounded-xl px-3.5 min-h-10 text-xs font-semibold shrink-0 transition-transform active:scale-95"
           style={{ backgroundColor: "var(--accent)", color: "#fff" }}
         >
-          {lang === "th" ? "โยนให้ Spot รับ (+25 แต้ม)" : "Toss to Spot (+25 pts)"}
+          {lang === "th" ? `โยนให้ ${spot.state.petName || "Spot"} รับ (+25 แต้ม)` : `Toss to ${spot.state.petName || "Spot"} (+25 pts)`}
         </button>
       </div>
     )}

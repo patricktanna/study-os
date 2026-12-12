@@ -8,6 +8,9 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
+import { validatePetName } from "./spotNameFilter.js";
+
+export const SWEATER_COST = 150;
 
 export type SpotCoat = "silver" | "gold" | "aurora";
 export type SpotBuff = "electro" | "chayen" | "matcha" | "boba" | "pandan" | "spicy" | "mooping";
@@ -71,12 +74,19 @@ type StateRow = {
   weekly_ball_week: string | null;
   weekly_ball_course: string | null;
   weekly_ball_found: number;
+  pet_name?: string;
+  sweater_owned?: number;
+  sweater_on?: number;
   updated_at: string;
 };
 
 export type SpotStateResponse = {
   available: boolean;
   enabled: boolean;
+  petName: string;
+  sweaterOwned: boolean;
+  sweaterOn: boolean;
+  sweaterCost: number;
   points: number;
   lifetimePoints: number;
   energy: number;
@@ -437,6 +447,10 @@ export function getSpotState(db: DB, userId: string, now = new Date()): SpotStat
   return {
     available: true,
     enabled: row.enabled !== 0,
+    petName: (row.pet_name && row.pet_name.trim()) ? row.pet_name.trim() : "Spot",
+    sweaterOwned: Boolean(row.sweater_owned),
+    sweaterOn: Boolean(row.sweater_owned && row.sweater_on),
+    sweaterCost: SWEATER_COST,
     points: row.points,
     lifetimePoints: row.lifetime_points,
     energy,
@@ -471,6 +485,11 @@ const ScreenBody = z.object({ screen: z.string().min(1) });
 const CatchBody = z.object({ courseCode: z.string().trim().min(1).max(32) });
 const CleanBody = z.object({ messId: z.string().min(1) });
 const SettingsBody = z.object({ enabled: z.boolean() });
+const NameBody = z.object({ name: z.string() });
+const SweaterBody = z.object({
+  action: z.enum(["buy", "toggle"]),
+  wear: z.boolean().optional(),
+});
 const EventBody = z.object({
   kind: z.enum(["lecture_review", "annotate"]),
   refId: z.string().trim().min(1).max(120),
@@ -496,6 +515,10 @@ function unavailableSpotState(): SpotStateResponse {
   return {
     available: false,
     enabled: false,
+    petName: "Spot",
+    sweaterOwned: false,
+    sweaterOn: false,
+    sweaterCost: SWEATER_COST,
     points: 0,
     lifetimePoints: 0,
     energy: 0,
@@ -553,6 +576,76 @@ export function createSpotCompanionRouter(db: DB): Router {
     db.prepare("UPDATE spot_companion_state SET enabled = ?, updated_at = ? WHERE user_id = ?")
       .run(parsed.data.enabled ? 1 : 0, now.toISOString(), req.user!.id);
     res.json(getSpotState(db, req.user!.id, now));
+  });
+
+  router.patch("/spot/name", (req, res) => {
+    const parsed = NameBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        code: "INVALID_NAME",
+        error: "Please enter a valid name.",
+        errorEn: "Please enter a valid name.",
+        errorTh: "กรุณากรอกชื่อที่ถูกต้องค่ะ",
+      });
+      return;
+    }
+    const check = validatePetName(parsed.data.name);
+    if (!check.ok) {
+      res.status(400).json({
+        code: check.code,
+        error: check.errorEn,
+        errorEn: check.errorEn,
+        errorTh: check.errorTh,
+      });
+      return;
+    }
+    const now = new Date();
+    ensureState(db, req.user!.id, now);
+    db.prepare("UPDATE spot_companion_state SET pet_name = ?, updated_at = ? WHERE user_id = ?")
+      .run(check.clean, now.toISOString(), req.user!.id);
+    res.json({ petName: check.clean, state: getSpotState(db, req.user!.id, now) });
+  });
+
+  router.post("/spot/sweater", (req, res) => {
+    const parsed = SweaterBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid sweater action" });
+      return;
+    }
+    const userId = req.user!.id;
+    const now = new Date();
+    syncMilestonesAndProgress(db, userId, now);
+
+    const outcome = db.transaction(() => {
+      const row = ensureState(db, userId, now);
+      if (parsed.data.action === "buy") {
+        if (row.sweater_owned) {
+          db.prepare("UPDATE spot_companion_state SET sweater_on = 1, updated_at = ? WHERE user_id = ?")
+            .run(now.toISOString(), userId);
+          return { ok: true as const };
+        }
+        if (row.points < SWEATER_COST) {
+          return { ok: false as const, code: 409, error: "NOT_ENOUGH_POINTS" };
+        }
+        db.prepare(
+          "UPDATE spot_companion_state SET points = points - ?, sweater_owned = 1, sweater_on = 1, updated_at = ? WHERE user_id = ?",
+        ).run(SWEATER_COST, now.toISOString(), userId);
+        return { ok: true as const };
+      }
+      if (!row.sweater_owned) {
+        return { ok: false as const, code: 409, error: "SWEATER_NOT_OWNED" };
+      }
+      const nextWear = parsed.data.wear === undefined ? (row.sweater_on ? 0 : 1) : parsed.data.wear ? 1 : 0;
+      db.prepare("UPDATE spot_companion_state SET sweater_on = ?, updated_at = ? WHERE user_id = ?")
+        .run(nextWear, now.toISOString(), userId);
+      return { ok: true as const };
+    })();
+
+    if (!outcome.ok) {
+      res.status(outcome.code).json({ code: outcome.error, error: "Could not update sweater." });
+      return;
+    }
+    res.json({ state: getSpotState(db, userId, now) });
   });
 
   router.post("/spot/event", (req, res) => {

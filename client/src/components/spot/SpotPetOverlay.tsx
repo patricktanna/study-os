@@ -253,10 +253,12 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
 
       const coat: SpotCoat = stateRef.current?.activeCoat ?? "silver";
-      const key = `${p.pose}|${p.fx}|${coat}|${p.dir}`;
+      const petName = stateRef.current?.petName ?? "Spot";
+      const sweaterOn = Boolean(stateRef.current?.sweaterOn);
+      const key = `${p.pose}|${p.fx}|${coat}|${p.dir}|${petName}|${sweaterOn ? 1 : 0}`;
       if (key !== p.lastKey) {
         p.lastKey = key;
-        svg.innerHTML = `<g class="sp-pose-${p.pose}" transform="scale(${p.dir}, 1)">${buildSpotMarkup(p.pose, coat, p.fx)}</g>`;
+        svg.innerHTML = `<g class="sp-pose-${p.pose}" transform="scale(${p.dir}, 1)">${buildSpotMarkup(p.pose, coat, p.fx, { petName, sweaterOn, dir: p.dir })}</g>`;
       }
     };
 
@@ -544,7 +546,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         ref={nodeRef}
         role="button"
         tabIndex={-1}
-        aria-label={isTh ? "แตะน้อง Spot เพื่อเปิดกระเป๋าขนม" : "Tap Spot to open Treat Pouch"}
+        aria-label={isTh ? `แตะน้อง ${state.petName} เพื่อเปิดกระเป๋าขนม` : `Tap ${state.petName} to open Treat Pouch`}
         onClick={() => setPouchOpen(true)}
         className="pointer-events-auto fixed left-0 top-0 cursor-pointer select-none w-[107px] h-[77px] sm:w-[128px] sm:h-[92px]"
         style={{

@@ -29,6 +29,10 @@ export type SpotMessItem = {
 export type SpotState = {
   available: boolean;
   enabled: boolean;
+  petName: string;
+  sweaterOwned: boolean;
+  sweaterOn: boolean;
+  sweaterCost: number;
   points: number;
   lifetimePoints: number;
   energy: number;
@@ -83,6 +87,8 @@ type SpotCtxValue = {
   showToast: (msg: string, durationMs?: number) => void;
   refresh: () => Promise<void>;
   setEnabled: (enabled: boolean, toastMsg?: string) => Promise<void>;
+  renamePet: (name: string) => Promise<{ ok: boolean; code?: string; errorEn?: string; errorTh?: string }>;
+  updateSweater: (action: "buy" | "toggle", wear?: boolean) => Promise<{ ok: boolean; code?: string }>;
   buyTreat: (treatId: string) => Promise<boolean>;
   feedTreat: (treatId: string, screen: string, buyIfNeeded?: boolean) => Promise<{ ok: boolean; code?: string; error?: string }>;
   takeNap: (screen: string) => Promise<{ ok: boolean; code?: string }>;
@@ -234,6 +240,33 @@ export function SpotProvider({ children }: { children: ReactNode }) {
     [flashToast, wakeFromSession],
   );
 
+  const renamePet = useCallback(async (name: string) => {
+    try {
+      const res = await patchJSON<{ petName: string; state: SpotState }>("/api/spot/name", { name });
+      setState(res.state);
+      return { ok: true };
+    } catch (err: unknown) {
+      const e = err as { code?: string; errorEn?: string; errorTh?: string; error?: string };
+      return {
+        ok: false,
+        code: e?.code,
+        errorEn: e?.errorEn || e?.error,
+        errorTh: e?.errorTh || e?.error,
+      };
+    }
+  }, []);
+
+  const updateSweater = useCallback(async (action: "buy" | "toggle", wear?: boolean) => {
+    try {
+      const res = await postJSON<{ state: SpotState }>("/api/spot/sweater", { action, wear });
+      setState(res.state);
+      return { ok: true };
+    } catch (err: unknown) {
+      const e = err as { code?: string };
+      return { ok: false, code: e?.code };
+    }
+  }, []);
+
   const buyTreat = useCallback(async (treatId: string): Promise<boolean> => {
     try {
       const res = await postJSON<{ state: SpotState }>("/api/spot/buy", { treatId });
@@ -328,6 +361,8 @@ export function SpotProvider({ children }: { children: ReactNode }) {
         showToast: flashToast,
         refresh,
         setEnabled,
+        renamePet,
+        updateSweater,
         buyTreat,
         feedTreat,
         takeNap,

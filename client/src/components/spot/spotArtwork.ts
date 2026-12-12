@@ -252,8 +252,42 @@ const rr = (x: number, y: number, w: number, h: number, r: number) =>
 const circ = (x: number, y: number, r: number) =>
   `M${x - r},${y}a${r},${r} 0 1 0 ${r * 2},0a${r},${r} 0 1 0 ${-r * 2},0Z`;
 
-export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): string {
+function escapeXml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function uprightText(
+  x: number,
+  y: number,
+  text: string,
+  dir: 1 | -1,
+  fontSize: number,
+  fill: string,
+): string {
+  const safe = escapeXml(text);
+  // Cancel outer horizontal mirror when facing left so bowl & sweater names ALWAYS read left-to-right!
+  const flip = dir === -1 ? ` transform="translate(${x}, ${y}) scale(-1, 1) translate(${-x}, ${-y})"` : "";
+  return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fontSize}" font-weight="800" fill="${fill}"${flip}>${safe}</text>`;
+}
+
+export function buildSpotMarkup(
+  pose: SpotPose,
+  coat: SpotCoat,
+  fx: SpotFx,
+  opts?: { petName?: string; sweaterOn?: boolean; dir?: 1 | -1 },
+): string {
   const c = coatPalette(coat);
+  const petName = (opts?.petName ?? "Spot").trim() || "Spot";
+  const sweaterOn = Boolean(opts?.sweaterOn);
+  const dir: 1 | -1 = opts?.dir ?? 1;
+  const labelShort = petName.length > 9 ? petName.slice(0, 9) : petName;
+  const bowlFont = labelShort.length > 7 ? 3.1 : labelShort.length > 5 ? 3.6 : 4.2;
+  const sweaterFont = labelShort.length > 7 ? 3.2 : labelShort.length > 5 ? 3.8 : 4.4;
   const isSit = pose === "sit" || pose === "sitTilt" || pose === "scratch" || pose === "lickChops" || pose === "lowBatt";
   const isNap = pose === "nap" || pose === "zenNap";
   const isSpicy = pose === "spicy";
@@ -296,7 +330,7 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
       : "";
   if (pose === "eat" || pose === "boba" || pose === "spicy") {
     const kibbleColor = fx === "pandan" ? "#34d399" : pose === "boba" ? "#a855f7" : isSpicy ? "#f87171" : "#facc15";
-    props += `<g transform="translate(27,-4)"><ellipse cx="0" cy="5" rx="9.5" ry="2.6" fill="#38bdf8" opacity=".32"/><path d="M-8,0 L8,0 L6,5.5 L-6,5.5 Z" fill="#312e81" stroke="#38bdf8" stroke-width="1.2"/><circle cx="-2.2" cy="-1.4" r="1.8" fill="${kibbleColor}"/><circle cx="2.2" cy="-1.4" r="1.8" fill="#fbbf24"/></g>`;
+    props += `<g transform="translate(27,-4.6)"><ellipse cx="0" cy="6.2" rx="11.5" ry="2.6" fill="#38bdf8" opacity=".28"/><path d="M-10.5,0 L10.5,0 L8.4,6.6 L-8.4,6.6 Z" fill="#312e81" stroke="#38bdf8" stroke-width="1.1"/><circle cx="-2.4" cy="-1.4" r="1.8" fill="${kibbleColor}"/><circle cx="2.4" cy="-1.4" r="1.8" fill="#fbbf24"/>${uprightText(0, 4.9, labelShort, dir, bowlFont, "#fef3c7")}</g>`;
   }
 
   let fxHtml = "";
@@ -330,6 +364,11 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
         <rect x="-14.4" y="-14.2" width="25.6" height="12.2" rx="6.1" fill="${c.lav}"/>
         <path d="M-13.8,-6.8Q-12.5,-2 -8.2,-2H5.2Q9.7,-2 11,-7Q5.1,-4.3 -1.4,-4.3Q-7.9,-4.3 -13.8,-6.8Z" fill="${c.peri}"/>
         <path d="M-5.6,-14.2H-.8V-4.3H-5.6Z" fill="${c.cream}"/>
+        ${
+          sweaterOn
+            ? `<rect x="-11.4" y="-14.5" width="17.8" height="12.6" rx="3.4" fill="#be185d" stroke="#fbcfe8" stroke-width=".6"/><rect x="-11.4" y="-14.5" width="2.2" height="12.6" rx="1" fill="#fef3c7"/><rect x="4.2" y="-14.5" width="2.2" height="12.6" rx="1" fill="#fef3c7"/>${uprightText(-2.5, -6.9, labelShort, dir, sweaterFont, "#fef9c3")}`
+            : ""
+        }
         <g transform="translate(0,9.6) rotate(8 14 -21)">
           <path d="M10.4,-26.6Q9.2,-34.8 14.6,-34.4Q18.4,-33.8 17.6,-26.6Z" fill="${c.peri}"/>
           <rect x="6.4" y="-29.2" width="16.6" height="14.8" rx="7.3" fill="${c.lav}"/>
@@ -350,6 +389,11 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
           <rect x="-13.6" y="-17.5" width="23.5" height="12.2" rx="6.1" fill="${c.lav}"/>
           <path d="M-13.1,-10.2Q-11.8,-5.3 -7.5,-5.3H4.6Q8.8,-5.3 9.9,-10.2Q4.5,-7.6 -1.5,-7.6Q-7.5,-7.6 -13.1,-10.2Z" fill="${c.peri}"/>
           <path d="M-5.2,-17.5H-.6V-7.6H-5.2Z" fill="${c.cream}"/>
+          ${
+            sweaterOn
+              ? `<rect x="-10.2" y="-17.8" width="16.4" height="12.6" rx="3.2" fill="#be185d" stroke="#fbcfe8" stroke-width=".6"/><rect x="-10.2" y="-17.8" width="2" height="12.6" rx=".9" fill="#fef3c7"/><rect x="4.2" y="-17.8" width="2" height="12.6" rx=".9" fill="#fef3c7"/>${uprightText(-2, -10.2, labelShort, dir, sweaterFont, "#fef9c3")}`
+              : ""
+          }
         </g>
         <path d="${rr(5.4, -11.5, 3.8, 11, 1.6)}${rr(3.6, -2.6, 6.2, 2.6, 1.2)}" fill="${c.peri}"/>
         ${
@@ -388,6 +432,11 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
         <rect x="-14.2" y="-18.8" width="25.4" height="12.2" rx="6.1" fill="${c.lav}"/>
         <path d="M-13.7,-11.4Q-12.4,-6.6 -8.1,-6.6H5.1Q9.6,-6.6 10.9,-11.6Q5,-8.9 -1.5,-8.9Q-8,-8.9 -13.7,-11.4Z" fill="${c.peri}"/>
         <path d="M-5.6,-18.8H-.8V-8.9H-5.6Z" fill="${c.cream}"/>
+        ${
+          sweaterOn
+            ? `<rect x="-11.2" y="-19.1" width="17.8" height="12.6" rx="3.4" fill="#be185d" stroke="#fbcfe8" stroke-width=".6"/><rect x="-11.2" y="-19.1" width="2.2" height="12.6" rx="1" fill="#fef3c7"/><rect x="4.4" y="-19.1" width="2.2" height="12.6" rx="1" fill="#fef3c7"/>${uprightText(-2.3, -11.5, labelShort, dir, sweaterFont, "#fef9c3")}`
+            : ""
+        }
         <g class="sp-head">
           <path d="M10.4,-26.6Q9.2,-34.8 14.6,-34.4Q18.4,-33.8 17.6,-26.6Z" fill="${c.peri}"/>
           <rect x="6.4" y="-29.2" width="16.6" height="14.8" rx="7.3" fill="${c.lav}"/>

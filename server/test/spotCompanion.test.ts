@@ -194,4 +194,78 @@ describe("Spot (Robodog) companion economy & API", () => {
       db.close();
     }
   });
+
+  it("allows friendly custom pet names, blocks profane/political/religious/too-long names with a frank reason, and unlocks the name sweater", async () => {
+    const db = openDb(":memory:");
+    const userId = findOrCreateUser(db, { email: "namer@example.com" });
+    const { base, close } = await withServer(db, userId, "namer@example.com");
+    try {
+      // Seed enough points to buy the 150-pt sweater
+      await fetch(`${base}/api/spot/state`);
+      db.prepare("UPDATE spot_companion_state SET points = 250 WHERE user_id = ?").run(userId);
+
+      // 1. Friendly English & Thai names succeed
+      const okEn = await fetch(`${base}/api/spot/name`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Mochi" }),
+      });
+      expect(okEn.status).toBe(200);
+      expect(((await okEn.json()) as { petName: string }).petName).toBe("Mochi");
+
+      const okTh = await fetch(`${base}/api/spot/name`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "น้องถั่ว" }),
+      });
+      expect(okTh.status).toBe(200);
+      expect(((await okTh.json()) as { petName: string }).petName).toBe("น้องถั่ว");
+
+      // 2. Over 12 visible chars rejected with INVALID_NAME
+      const tooLong = await fetch(`${base}/api/spot/name`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "SuperLongPuppyName" }),
+      });
+      expect(tooLong.status).toBe(400);
+      expect(((await tooLong.json()) as { code: string }).code).toBe("INVALID_NAME");
+
+      // 3. Profane, political, religious, and l33tspeak names rejected with frank PR explanation
+      for (const bad of ["F*ck", "Sh1tDog", "Trump", "ประยุทธ์", "Buddha", "Allah", "เหี้ยมาก", "ม.112"]) {
+        const res = await fetch(`${base}/api/spot/name`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: bad }),
+        });
+        expect(res.status, `expected ${bad} to be rejected`).toBe(400);
+        const body = (await res.json()) as { code: string; errorEn: string; errorTh: string };
+        expect(body.code).toBe("DISALLOWED_NAME");
+        expect(body.errorEn).toContain("bad PR");
+        expect(body.errorTh).toContain("ภาพลักษณ์");
+      }
+
+      // 4. Buy & toggle Cozy Name Sweater (150 pts)
+      const buySw = await fetch(`${base}/api/spot/sweater`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "buy" }),
+      });
+      expect(buySw.status).toBe(200);
+      const swState = ((await buySw.json()) as { state: { points: number; sweaterOwned: boolean; sweaterOn: boolean } }).state;
+      expect(swState.points).toBe(100);
+      expect(swState.sweaterOwned).toBe(true);
+      expect(swState.sweaterOn).toBe(true);
+
+      const offSw = await fetch(`${base}/api/spot/sweater`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle", wear: false }),
+      });
+      expect(offSw.status).toBe(200);
+      expect(((await offSw.json()) as { state: { sweaterOn: boolean } }).state.sweaterOn).toBe(false);
+    } finally {
+      close();
+      db.close();
+    }
+  });
 });
