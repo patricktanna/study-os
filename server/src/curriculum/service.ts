@@ -507,12 +507,6 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
       const reasons=[];
       if(!separate&&!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
       if(passed.has(code))reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
-      else {
-        const eq = findEquivalentInSet(code, passed);
-        if (eq) reasons.push(`บันทึกว่าผ่านวิชาเทียบเท่า (${eq}) แล้ว`);
-      }
-      const dup = wanted.find(other => other !== code && conflictCodesFor(code).includes(other));
-      if (dup) reasons.push(`เลือกรหัสวิชาที่เทียบเท่ากันในภาคเดียวกัน (${dup})`);
       return reasons.length?[{code,reasons}]:[];
     });
     const max=parseTerm(term).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;
@@ -529,12 +523,6 @@ export function validateRegistration(db:DB,userId:string,wanted:string[]):{code:
       const reasons=[];
       if(!offered.has(code))reasons.push('ยังไม่มีรายวิชานี้ในประกาศเปิดสอนของส่วนที่เลือก');
       if(passed.has(code))reasons.push('บันทึกว่าผ่านวิชานี้แล้ว');
-      else {
-        const eq = findEquivalentInSet(code, passed);
-        if (eq) reasons.push(`บันทึกว่าผ่านวิชาเทียบเท่า (${eq}) แล้ว`);
-      }
-      const dup = wanted.find(other => other !== code && conflictCodesFor(code).includes(other));
-      if (dup) reasons.push(`เลือกรหัสวิชาที่เทียบเท่ากันในภาคเดียวกัน (${dup})`);
       return reasons.length?[{code,reasons}]:[];
     });
     const max=parseTerm(term).kind==='S'?CREDIT_LIMITS.summer:CREDIT_LIMITS.regular;

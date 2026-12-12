@@ -18,7 +18,7 @@ import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, parseTerm
 import { readTermLimits } from "./termLimits.js";
 import { offeringWarnings } from "./offeringWarnings.js";
 import { classifyPre2565LegacyCourse, shouldDrop2565Course } from "./legacyPre2565.js";
-import { satisfiedTargetsFor } from "./courseEquivalencies.js";
+import { conflictCodesFor } from "./courseEquivalencies.js";
 import { entryYearOf } from "./trailRoutes.js";
 import { buildCoursePrepMap } from "./coursePrep.js";
 import { courseReadinessFlags, getCourseReadinessIndex } from "./courseReadiness.js";
@@ -551,7 +551,7 @@ export function createApiRouter(db: DB): Router {
           : exams[o.code];
         const directCat = catalogue ? byCode.get(o.code) : undefined;
         const equivTarget = catalogue && (!directCat || directCat.category === "FREE")
-          ? satisfiedTargetsFor(o.code).map(t => byCode.get(t)).find(t => t && t.category !== "FREE")
+          ? conflictCodesFor(o.code).filter(t => t !== o.code).map(t => byCode.get(t)).find(t => t && t.category !== "FREE")
           : undefined;
         const resolvedCat = equivTarget
           ? { category: equivTarget.category, group_id: equivTarget.group_id, curriculum_groups: equivTarget.curriculum_groups, equivalent_to: equivTarget.code }
@@ -630,7 +630,8 @@ export function createApiRouter(db: DB): Router {
         } catch { /* fallback */ }
       }
       const equivMatch = outside_program && programId
-        ? satisfiedTargetsFor(o.code)
+        ? conflictCodesFor(o.code)
+            .filter((target) => target !== o.code)
             .map((target) => ({ target, cat: programCatByCode.get(target) }))
             .find((m): m is { target: string; cat: string } =>
               !!m.cat && m.cat !== "FREE" && !shouldDrop2565Course(programId, entryYear, m.target, m.cat, new Set()),
