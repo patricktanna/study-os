@@ -288,13 +288,21 @@ describe("future-term course planning (trail_term_plans)", () => {
       expect(picker.status).toBe(200);
       const psy = picker.body.options.find((o: any) => o.code === "PSY1001");
       const cdm = picker.body.options.find((o: any) => o.code === "CDM1101");
+      const eco = picker.body.options.find((o: any) => o.code === "ECO1003");
+      const hed = picker.body.options.find((o: any) => o.code === "HED1101");
+      const ram1314 = picker.body.options.find((o: any) => o.code === "RAM1314");
       expect(psy).toMatchObject({ code: "PSY1001", category: "FREE", required: false, credits: 3 });
       expect(cdm).toMatchObject({ code: "CDM1101", category: "FREE", required: false, credits: 3 });
+      expect(eco).toMatchObject({ code: "ECO1003", name_th: "เศรษฐศาสตร์ทั่วไป", category: "FREE", required: false, credits: 3 });
+      expect(hed).toMatchObject({ code: "HED1101", name_th: "การสร้างเสริมสุขภาพเพื่อชีวิต", category: "FREE", required: false, credits: 2 });
+      expect(ram1314).toMatchObject({ code: "RAM1314", category: "FREE", required: false, credits: 3 });
       expect(psy.offered).toBeGreaterThan(0);
       expect(cdm.offered).toBeGreaterThan(0);
       // Catalogue-only historical/external and 62-64 cohort courses stay hidden from 65+ open FREE electives.
       expect(picker.body.options.some((o: any) => o.code === "EDU4501")).toBe(false);
       expect(picker.body.options.some((o: any) => o.code === "MCS1150")).toBe(false);
+      expect(picker.body.options.some((o: any) => o.code === "PHI1000")).toBe(false);
+      expect(picker.body.options.some((o: any) => o.code === "PHI1003")).toBe(false);
 
       // Pin PSY1001 + CDM1101 + 2-credit LAW1101 into S/70 and verify exact credits & FREE slot reservation.
       const saved = await putJson("/trail/term-plan", { term: "S/70", codes: ["PSY1001", "CDM1101", "LAW1101"] });
@@ -317,19 +325,37 @@ describe("future-term course planning (trail_term_plans)", () => {
       expect(saved.body.names.some((n: any) => n.code === "PSY1001")).toBe(true);
       expect(saved.body.names.some((n: any) => n.code === "CDM1101")).toBe(true);
 
-      // 62-64 bus-ib student: MCS1150 is available under FREE (and PSY1001 is under GE).
+      // 62-64 bus-ib student: MCS1150, PHI1000, and PHI1003 (with verified Thai titles) are available under FREE (and PSY1001 under GE).
       activeUser = ib64Student;
       const picker64 = await getJson("/trail/term-plan?term=S/70");
       expect(picker64.status).toBe(200);
       const mcs64 = picker64.body.options.find((o: any) => o.code === "MCS1150");
+      const phi1000 = picker64.body.options.find((o: any) => o.code === "PHI1000");
+      const phi1003 = picker64.body.options.find((o: any) => o.code === "PHI1003");
       expect(mcs64).toMatchObject({ code: "MCS1150", category: "FREE", required: false, credits: 3 });
+      expect(phi1000).toMatchObject({ code: "PHI1000", name_th: "หลักการดำรงชีวิตในสังคม", category: "FREE", required: false, credits: 3 });
+      expect(phi1003).toMatchObject({ code: "PHI1003", name_th: "ปรัชญาเบื้องต้น", category: "FREE", required: false, credits: 3 });
       expect(mcs64.offered).toBeGreaterThan(0);
+      expect(phi1000.offered).toBeGreaterThan(0);
+      expect(phi1003.offered).toBeGreaterThan(0);
       expect(picker64.body.options.find((o: any) => o.code === "PSY1001")).toMatchObject({ code: "PSY1001", category: "GE" });
 
-      const saved64 = await putJson("/trail/term-plan", { term: "S/70", codes: ["MCS1150"] });
+      const saved64 = await putJson("/trail/term-plan", { term: "S/70", codes: ["PHI1000", "PHI1003"] });
       expect(saved64.status).toBe(200);
       const s70_64 = saved64.body.trail.terms.find((t: any) => t.term === "S/70");
-      expect(s70_64.items).toEqual([expect.objectContaining({ code: "MCS1150", category: "FREE", credits: 3 })]);
+      expect(s70_64.items).toEqual([
+        expect.objectContaining({ code: "PHI1000", category: "FREE", credits: 3 }),
+        expect.objectContaining({ code: "PHI1003", category: "FREE", credits: 3 }),
+      ]);
+
+      // Curriculum programme (Law 69): open electives ECO1003 & RAM1314 appear in FREE while 2-cr HED1101 respects Law's 3-cr FREE filter.
+      activeUser = lawStudent;
+      const lawPicker = await getJson("/trail/term-plan?term=1/70");
+      expect(lawPicker.status).toBe(200);
+      expect(lawPicker.body.options.find((o: any) => o.code === "ECO1003")).toMatchObject({ code: "ECO1003", category: "FREE", credits: 3 });
+      expect(lawPicker.body.options.find((o: any) => o.code === "RAM1314")).toMatchObject({ code: "RAM1314", category: "FREE", credits: 3 });
+      expect(lawPicker.body.options.some((o: any) => o.code === "HED1101")).toBe(false);
+      expect(lawPicker.body.options.some((o: any) => o.code === "PHI1000")).toBe(false);
     } finally {
       activeUser = prevUser;
     }
