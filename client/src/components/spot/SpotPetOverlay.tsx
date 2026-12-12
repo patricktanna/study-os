@@ -47,7 +47,7 @@ function discoverPerches(minX: number, vw: number, floorY: number): PerchRect[] 
   return out;
 }
 
-export function SpotPetOverlay({ tab, layout }: { tab: string; layout: Layout }) {
+export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: string; layout: Layout; suppressed?: boolean }) {
   const { state, setPouchOpen, cleanMess, subscribeCommands, toast } = useSpot();
   const { lang } = useT();
   const isTh = lang === "th";
@@ -63,6 +63,16 @@ export function SpotPetOverlay({ tab, layout }: { tab: string; layout: Layout })
   tabRef.current = tab;
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
+  const suppressedRef = useRef(suppressed);
+  suppressedRef.current = suppressed;
+
+  useEffect(() => {
+    if (suppressed) {
+      setScreenLickCoat(null);
+      setBallPos(null);
+      setPouchOpen(false);
+    }
+  }, [suppressed, setPouchOpen]);
 
   const petRef = useRef({
     x: -55,
@@ -142,9 +152,10 @@ export function SpotPetOverlay({ tab, layout }: { tab: string; layout: Layout })
     });
   }, [subscribeCommands]);
 
-  // Main smooth rAF animation loop (never teleports, pauses on hidden tab / modal / active quiz / reduced motion)
+  // Main smooth rAF animation loop (never teleports, pauses on hidden tab / modal / active quiz / tour / reduced motion)
   useEffect(() => {
-    if (!state?.enabled) return;
+    if (!state?.enabled || suppressed) return;
+    petRef.current.lastKey = "";
     let rafId = 0;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
 
@@ -194,12 +205,16 @@ export function SpotPetOverlay({ tab, layout }: { tab: string; layout: Layout })
       const modalOpen = Boolean(document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], [data-quiz-active="true"]'));
       if (
         !s?.enabled ||
+        suppressedRef.current ||
         document.visibilityState === "hidden" ||
         modalOpen ||
         curTab === "trail" ||
         curTab === "settings"
       ) {
-        if (nodeRef.current) nodeRef.current.style.opacity = "0";
+        if (nodeRef.current) {
+          nodeRef.current.style.opacity = "0";
+          nodeRef.current.style.pointerEvents = "none";
+        }
         return;
       }
 
@@ -306,9 +321,9 @@ export function SpotPetOverlay({ tab, layout }: { tab: string; layout: Layout })
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [state?.enabled]);
+  }, [state?.enabled, suppressed]);
 
-  if (!state?.enabled || tab === "trail" || tab === "settings") return null;
+  if (!state?.enabled || suppressed || tab === "trail" || tab === "settings") return null;
 
   const floorOffset = layout === "phone" ? "calc(4.5rem + env(safe-area-inset-bottom))" : "0.75rem";
   const leftRailOffset = layout === "sidebar" ? 240 : layout === "rail" ? 72 : 0;

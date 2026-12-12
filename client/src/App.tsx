@@ -628,7 +628,7 @@ function Shell() {
         onChangeMode={setTourMode}
       />
 
-      <SpotPetOverlay tab={tab} layout={layout} />
+      <SpotPetOverlay tab={tab} layout={layout} suppressed={tourMode !== null} />
       <SpotPouchDrawer tab={tab} />
 
       {leaving && (
