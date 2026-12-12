@@ -168,7 +168,7 @@ export default function Planner() {
 type SetStatus = (code: string, status: string, grade: string | null | undefined, termId?: string) => void;
 type ScheduleRetake = (code: string, originalTermId: string) => Promise<void>;
 
-function ResultsTab({ data, retakes, onSetStatus, onScheduleRetake }: { data: PlanData; retakes: RetakeExam[]; onSetStatus: SetStatus; onScheduleRetake: ScheduleRetake }) {
+export function ResultsTab({ data, retakes, onSetStatus, onScheduleRetake }: { data: PlanData; retakes: RetakeExam[]; onSetStatus: SetStatus; onScheduleRetake: ScheduleRetake }) {
   const { t, lang } = useT();
   const nothing = data.terms.length === 0 && data.before.length === 0;
   return (
@@ -220,7 +220,22 @@ function ResultsTab({ data, retakes, onSetStatus, onScheduleRetake }: { data: Pl
 
       {data.before.length > 0 && (
         <Card>
-          <h2 className="font-semibold mb-2" style={{ color: "var(--accent-text)" }}>{t("grades.before")}</h2>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h2 className="font-semibold" style={{ color: "var(--accent-text)" }}>{t("grades.before")}</h2>
+              <InfoTip label={t("grades.beforeEditAria")} align="left">
+                {t("grades.beforeEditBody")}
+              </InfoTip>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo("trail")}
+              className="tap-area text-xs font-medium shrink-0 rounded-lg px-2 py-1 hover:underline underline-offset-2"
+              style={{ color: "var(--accent-text)" }}
+            >
+              {t("grades.editCourses")}
+            </button>
+          </div>
           <ul className="space-y-1.5">
             {data.before.map((c) => (
               <li key={c.course_code} className="flex items-center gap-2 text-sm rounded-md px-2 py-1" style={{ borderLeft: "4px solid var(--success)", backgroundColor: "color-mix(in srgb, var(--success-bg) 40%, transparent)" }}>
