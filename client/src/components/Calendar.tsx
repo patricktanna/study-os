@@ -517,60 +517,44 @@ function EventRow({
 
   return (
     <li
-      className="flex items-start gap-2 rounded-xl px-3 py-2"
+      className="flex items-start gap-2.5 rounded-xl px-3 py-2.5"
       style={{ background: "var(--bg-surface)", border: "1px solid var(--border-light)" }}
     >
-      {onToggle && (
-        <button
-          onClick={onToggle}
-          role="checkbox"
-          aria-checked={!!ev.done}
-          aria-label={`${t(ev.done ? "rem.markUndone" : "rem.markDone")}: ${ev.name_th || ev.name_en || ""}`}
-          className="shrink-0 -ml-2 -my-1.5 w-11 h-11 flex items-center justify-center"
-        >
-          <span
-            className="w-5 h-5 rounded-full flex items-center justify-center"
-            style={{
-              border: `2px solid ${ev.done ? "var(--accent)" : "var(--text-tertiary)"}`,
-              backgroundColor: ev.done ? "var(--accent)" : "transparent",
-              color: "#fff",
-            }}
-          >
-            {ev.done && <Icon name="check" size={12} />}
-          </span>
-        </button>
-      )}
-      {/* What it is: for a course, its one chip carries the mark (owner 2026-11-16: "the icon and
-          color matching alone on a single chip is enough"); otherwise a chip with the kind's name. */}
-      {ev.course_code ? (
-        <span className="sr-only">{label}</span>
-      ) : (
-        <span
-          className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full mt-0.5 shrink-0"
-          style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
-        >
-          <DotMark type={dot} size={12} />
-          {label}
-        </span>
-      )}
-
       <div
-        className={`flex-1 min-w-0 ${onOpen ? "cursor-pointer" : ""}`}
+        className={`flex-1 min-w-0 text-left ${onOpen ? "cursor-pointer" : ""}`}
         onClick={onOpen}
         role={onOpen ? "button" : undefined}
         tabIndex={onOpen ? 0 : undefined}
         onKeyDown={onOpen ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } } : undefined}
       >
         {ev.course_code ? (
-          <CourseTitle code={ev.course_code} name_th={ev.name_th} name_en={ev.name_en} className="text-sm font-medium" kind={dot} />
+          <>
+            <span className="sr-only">{label}</span>
+            <CourseTitle code={ev.course_code} name_th={ev.name_th} name_en={ev.name_en} className="text-sm font-medium" kind={dot} />
+          </>
         ) : (
-          <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-            {/* The university's own entries (e-Testing) carry both languages; a student's reminder has one. */}
-            {lang === "en" && ev.name_en ? ev.name_en : (ev.name_th || ev.name_en)}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full shrink-0"
+              style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+            >
+              <DotMark type={dot} size={12} />
+              {label}
+            </span>
+            <span
+              className="text-sm font-medium"
+              style={{
+                color: ev.done ? "var(--text-tertiary)" : "var(--text-primary)",
+                textDecoration: ev.done ? "line-through" : "none",
+              }}
+            >
+              {/* The university's own entries (e-Testing) carry both languages; a student's reminder has one. */}
+              {lang === "en" && ev.name_en ? ev.name_en : (ev.name_th || ev.name_en)}
+            </span>
+          </div>
         )}
 
-        <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-left">
           {ev.start_time && !ev.end_time && (
             <span className="text-xs flex items-center gap-1" style={{ color: "var(--text-tertiary)" }}>
               <Icon name="clock" size={12} />
@@ -633,9 +617,9 @@ function EventRow({
           )}
           {ev.description && ev.reminder_id && <CourseChip code={ev.description} className="text-xs" />}
           {ev.note && (
-            <span className="text-xs flex items-center gap-1" style={{ color: "var(--text-tertiary)" }}>
-              <Icon name="notebook" size={12} />
-              {ev.note}
+            <span className="w-full text-xs text-left leading-relaxed flex items-start gap-1.5" style={{ color: "var(--text-secondary)" }}>
+              <Icon name="notebook" size={12} className="shrink-0 mt-0.5 opacity-70" />
+              <span className="min-w-0 flex-1">{ev.note}</span>
             </span>
           )}
           {ev.done && !onToggle && (
@@ -646,6 +630,33 @@ function EventRow({
           )}
         </div>
       </div>
+      {onToggle && (
+        <button
+          type="button"
+          onClick={onToggle}
+          role="checkbox"
+          aria-checked={!!ev.done}
+          aria-label={`${t(ev.done ? "rem.markUndone" : "rem.markDone")}: ${ev.name_th || ev.name_en || ""}`}
+          className="shrink-0 self-start inline-flex items-center gap-1.5 rounded-xl border px-2.5 min-h-10 text-xs font-semibold whitespace-nowrap transition-colors"
+          style={{
+            borderColor: ev.done ? "var(--accent)" : "var(--border)",
+            backgroundColor: ev.done ? "var(--accent-light)" : "var(--bg-base)",
+            color: ev.done ? "var(--accent-text)" : "var(--text-secondary)",
+          }}
+        >
+          <span
+            className="w-4 h-4 rounded flex items-center justify-center shrink-0 transition-colors"
+            style={{
+              border: `2px solid ${ev.done ? "var(--accent)" : "var(--text-tertiary)"}`,
+              backgroundColor: ev.done ? "var(--accent)" : "transparent",
+              color: "#fff",
+            }}
+          >
+            {ev.done && <Icon name="check" size={11} />}
+          </span>
+          <span>{t("cal.done")}</span>
+        </button>
+      )}
       {prep && onOpen && (
         <button
           type="button"
