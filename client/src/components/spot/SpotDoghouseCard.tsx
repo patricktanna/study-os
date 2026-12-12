@@ -10,16 +10,18 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../i18n.tsx";
-import { useSpotOptional } from "./SpotContext.tsx";
+import { resolvePetName, useSpotOptional } from "./SpotContext.tsx";
 import { coatPalette, injectSpotCss } from "./spotArtwork.ts";
 
 function LiteralDoghouseSvg({
   inside,
+  settleIn,
   coat,
   petName,
   sweaterOn,
 }: {
   inside: boolean;
+  settleIn: boolean;
   coat: "silver" | "gold" | "aurora";
   petName: string;
   sweaterOn: boolean;
@@ -93,6 +95,7 @@ function LiteralDoghouseSvg({
       {inside ? (
         /* Spot lying down INSIDE the doghouse, front paws stretched forward, looking UP at the user! */
         <g transform="translate(140, 166)">
+          <g className={settleIn ? "dh-settle-in" : undefined}>
           {/* Soft floor shadow inside doorway */}
           <ellipse cx="0" cy="-1" rx="32" ry="4.5" fill="#09071a" opacity=".55" />
 
@@ -155,6 +158,7 @@ function LiteralDoghouseSvg({
             <circle cx="11.5" cy="-9.5" r="2.2" fill="#fb7185" opacity=".45" />
             <path d="M-3,-7.6 Q0,-5.4 3,-7.6" fill="none" stroke={c.shade} strokeWidth="1.4" strokeLinecap="round" />
           </g>
+          </g>
         </g>
       ) : (
         /* Spot is OUT playing — happy paw prints trailing out across the grass! */
@@ -196,8 +200,10 @@ export function SpotDoghouseCard() {
   const spot = useSpotOptional();
   const houseRef = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
+  const [enteringHouse, setEnteringHouse] = useState(false);
+  const [justSettled, setJustSettled] = useState(false);
   const [editingName, setEditingName] = useState(false);
-  const [draftName, setDraftName] = useState(spot?.state?.petName ?? "Spot");
+  const [draftName, setDraftName] = useState(resolvePetName(spot?.state?.petName, lang));
   const [nameError, setNameError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -205,26 +211,29 @@ export function SpotDoghouseCard() {
   }, []);
 
   useEffect(() => {
-    if (spot?.state?.petName) setDraftName(spot.state.petName);
-  }, [spot?.state?.petName]);
+    if (spot?.state?.petName) setDraftName(resolvePetName(spot.state.petName, lang));
+  }, [spot?.state?.petName, lang]);
 
   if (!spot?.state?.available) return null;
 
-  const petName = spot.state.petName || "Spot";
+  const petName = resolvePetName(spot.state.petName, lang);
   const isOutPlaying = spot.state.enabled && !spot.dismissedForSession;
 
   function doghouseOrigin(): { originX: number; originY: number } {
     const r = houseRef.current?.getBoundingClientRect();
     if (!r) return { originX: window.innerWidth / 2, originY: window.innerHeight - 60 };
-    return { originX: r.left + r.width * 0.5, originY: r.bottom - 14 };
+    // Exact doorway threshold coordinates inside viewBox="0 0 280 185": (140, 166)
+    return { originX: r.left + r.width * 0.5, originY: r.top + r.height * (166 / 185) };
   }
 
   async function handleToggleHouse() {
     if (busy) return;
     setBusy(true);
     try {
+      const origin = doghouseOrigin();
       if (!isOutPlaying) {
-        const origin = doghouseOrigin();
+        setEnteringHouse(false);
+        setJustSettled(false);
         if (!spot!.state!.enabled) {
           await spot!.setEnabled(
             true,
@@ -237,16 +246,30 @@ export function SpotDoghouseCard() {
             3400,
           );
         }
-        // Trigger excited 5-second run-around across Settings starting right from the doghouse!
-        window.setTimeout(() => {
-          spot!.triggerCommand({ kind: "letOut", originX: origin.originX, originY: origin.originY });
-        }, 60);
+        // Bound straight OUT of the doghouse doorway and zoom around Settings!
+        spot!.triggerCommand({ kind: "letOut", originX: origin.originX, originY: origin.originY });
       } else {
+        setEnteringHouse(true);
+        setJustSettled(false);
+        let settled = false;
+        const finishEnter = () => {
+          if (settled) return;
+          settled = true;
+          setEnteringHouse(false);
+          setJustSettled(true);
+        };
+        // Trigger smooth trot INTO the doghouse doorway BEFORE disabling so Spot stays animated until tucked inside
+        spot!.triggerCommand({
+          kind: "goInside",
+          targetX: origin.originX,
+          targetY: origin.originY,
+          onEntered: finishEnter,
+        });
         await spot!.setEnabled(
           false,
           isTh
             ? `เรียก ${petName} เข้าบ้านแล้ว แตะที่บ้านหมาเพื่อปล่อยน้องออกมาเล่นได้เสมอ!`
-            : `${petName} went into his doghouse — tap the doghouse anytime to let him back out!`,
+            : `${petName} ran back into his doghouse — tap the doghouse anytime to let him back out!`,
         );
       }
     } finally {
@@ -287,7 +310,8 @@ export function SpotDoghouseCard() {
         className="group relative flex flex-col items-center cursor-pointer transition-transform hover:scale-[1.03] active:scale-[0.98] focus:outline-none"
       >
         <LiteralDoghouseSvg
-          inside={!isOutPlaying}
+          inside={!isOutPlaying && !enteringHouse}
+          settleIn={justSettled}
           coat={spot.state.activeCoat}
           petName={petName}
           sweaterOn={spot.state.sweaterOn}

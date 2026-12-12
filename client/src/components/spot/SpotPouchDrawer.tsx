@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { useT } from "../../i18n.tsx";
-import { useSpot } from "./SpotContext.tsx";
+import { resolvePetName, useSpot } from "./SpotContext.tsx";
 import { coatPalette } from "./spotArtwork.ts";
 import { navigateTo, type DestId } from "../../destinations.tsx";
 
@@ -62,11 +62,12 @@ export function SpotHeaderPill() {
   const { lang } = useT();
   if (!state?.available || !state?.enabled || dismissedForSession) return null;
   const pal = coatPalette(state.activeCoat);
+  const pillName = resolvePetName(state.petName, lang);
   return (
     <button
       type="button"
       onClick={() => setPouchOpen(true)}
-      aria-label={lang === "th" ? `เปิดกระเป๋าขนมและแต้มของ ${state.petName || "Spot"}` : `Open ${state.petName || "Spot"}'s Treat Pouch and study points`}
+      aria-label={lang === "th" ? `เปิดกระเป๋าขนมและแต้มของ ${pillName}` : `Open ${pillName}'s Treat Pouch and study points`}
       className="inline-flex items-center gap-1.5 rounded-full border px-2.5 h-8 text-xs font-semibold transition-transform hover:scale-[1.03] mr-1 shrink-0"
       style={{
         backgroundColor: "var(--bg-base)",
@@ -102,12 +103,12 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
-  const [draftName, setDraftName] = useState(state?.petName ?? "Spot");
+  const [draftName, setDraftName] = useState(resolvePetName(state?.petName, lang));
   const [nameError, setNameError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (state?.petName) setDraftName(state.petName);
-  }, [state?.petName]);
+    if (state?.petName) setDraftName(resolvePetName(state.petName, lang));
+  }, [state?.petName, lang]);
 
   const toastEl = toast ? (
     <div
@@ -126,7 +127,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
 
   if (!pouchOpen || !state?.available) return toastEl;
 
-  const petName = state.petName || "Spot";
+  const petName = resolvePetName(state.petName, lang);
   const isQuizScreen = tab === "quiz" || tab === "review" || tab === "mock";
   const isStudyScreen = tab === "studyplan" || tab === "stats";
   const hint = getNongTermHint(tab, isTh, state.weeklyBall.courseCode, state.weeklyBall.found, state.messes.length, petName);
@@ -181,14 +182,14 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
         if (res.code === "WRONG_SCREEN_FOR_FEED") {
           setFeedback(
             isTh
-              ? "Spot ดมแล้วส่ายหัว! น้องยอมกินขนมเฉพาะตอนอยู่หน้า “ฝึกทำ” (Quizzes) เท่านั้นนะ"
-              : "Spot sniffs and shakes his head — he only willingly eats treats on the Quizzes screen!",
+              ? `${petName} ดมแล้วส่ายหัว! น้องยอมกินขนมเฉพาะตอนอยู่หน้า “ฝึกทำ” (Quizzes) เท่านั้นนะ`
+              : `${petName} sniffs and shakes his head — he only willingly eats treats on the Quizzes screen!`,
           );
         } else {
           const bought = await buyTreat(treatId);
           setFeedback(
             bought
-              ? isTh ? "เก็บใส่กระเป๋าแล้ว! พา Spot ไปหน้า “ฝึกทำ” เพื่อป้อนขนมได้เลย" : "Saved to pouch! Visit Quizzes to feed it to Spot."
+              ? isTh ? `เก็บใส่กระเป๋าแล้ว! พา ${petName} ไปหน้า “ฝึกทำ” เพื่อป้อนขนมได้เลย` : `Saved to pouch! Visit Quizzes to feed it to ${petName}.`
               : isTh ? "แต้มยังไม่พอค่ะ" : "Not enough points yet.",
           );
         }
@@ -208,8 +209,8 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
     } else {
       setFeedback(
         isTh
-          ? "Spot ชอบขดตัวนอนเฉพาะหน้า “แผนอ่าน” หรือ “ความคืบหน้า” เท่านั้นนะ!"
-          : "Spot only curls up to nap on the Study Plan or Progress screen!",
+          ? `${petName} ชอบขดตัวนอนเฉพาะหน้า “แผนอ่าน” หรือ “ความคืบหน้า” เท่านั้นนะ!`
+          : `${petName} only curls up to nap on the Study Plan or Progress screen!`,
       );
     }
   }
@@ -233,7 +234,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isTh ? "กระเป๋าขนมและแต้มเรียนของ Spot" : "Spot's Treat Pouch & Study Streaks"}
+      aria-label={isTh ? `กระเป๋าขนมและแต้มเรียนของ ${petName}` : `${petName}'s Treat Pouch & Study Streaks`}
       onClick={() => setPouchOpen(false)}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4"
       style={{ backgroundColor: "rgba(10, 10, 22, 0.58)", backdropFilter: "blur(4px)" }}

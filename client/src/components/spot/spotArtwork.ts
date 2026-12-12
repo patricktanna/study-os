@@ -89,6 +89,8 @@ export const SPOT_CSS = `
 @keyframes sp-glass-tongue{0%,14%{transform:translateY(38px) scaleY(.25);opacity:0}26%{transform:translateY(20px) scaleY(.95);opacity:1}56%{transform:translateY(-44px) scaleY(1.25);opacity:1}72%{transform:translateY(14px) scaleY(.4);opacity:0}100%{opacity:0}}
 @keyframes sp-drool-fade{0%,22%{opacity:0;transform:scaleY(.3)}38%{opacity:.85;transform:scaleY(1)}75%{opacity:.65;transform:translateY(8px)}100%{opacity:0;transform:translateY(22px)}}
 @keyframes sp-drop-slide{0%,32%{opacity:0;transform:translateY(0)}44%{opacity:.9;transform:translateY(6px)}100%{opacity:0;transform:translateY(52px)}}
+@keyframes dh-settle-in{0%{transform:translateY(-8px) scale(.86);opacity:0}58%{transform:translateY(2px) scale(1.04,.94);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+.dh-settle-in{transform-box:fill-box;transform-origin:50% 95%;animation:dh-settle-in .38s cubic-bezier(.22,1,.36,1) both}
 
 .sp-leg-a,.sp-leg-b,.sp-hind-lift{transform-box:fill-box;transform-origin:50% 10%}
 .sp-tail{transform-box:fill-box;transform-origin:95% 85%;animation:sp-tail-gentle 1.8s ease-in-out infinite}

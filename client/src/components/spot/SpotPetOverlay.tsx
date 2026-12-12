@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Layout } from "../ui.tsx";
 import { useT } from "../../i18n.tsx";
-import { useSpot, type SpotCommand } from "./SpotContext.tsx";
+import { resolvePetName, useSpot, type SpotCommand } from "./SpotContext.tsx";
 import {
   buildMessMarkup,
   buildScreenLickSvg,
@@ -57,15 +57,17 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
   const svgRef = useRef<SVGSVGElement>(null);
   const [screenLickCoat, setScreenLickCoat] = useState<SpotCoat | null>(null);
   const [ballPos, setBallPos] = useState<{ x: number; y: number } | null>(null);
-  const [settingsBurst, setSettingsBurst] = useState(false);
-  const settingsBurstTimer = useRef<number | null>(null);
-  const settingsBurstRef = useRef(false);
-  settingsBurstRef.current = settingsBurst;
+  const [doghouseAnim, setDoghouseAnim] = useState<"letOut" | "goInside" | null>(null);
+  const doghouseTimer = useRef<number | null>(null);
+  const doghouseAnimRef = useRef<"letOut" | "goInside" | null>(null);
+  doghouseAnimRef.current = doghouseAnim;
 
   const stateRef = useRef(state);
   stateRef.current = state;
   const tabRef = useRef(tab);
   tabRef.current = tab;
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
   const suppressedRef = useRef(isSuppressed);
@@ -118,6 +120,8 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     x: -55,
     y: 160,
     dir: 1 as 1 | -1,
+    scale: 1,
+    opacity: 1,
     pose: "trot" as SpotPose,
     fx: null as SpotFx,
     lastKey: "",
@@ -162,14 +166,18 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
       p.current = null;
       p.hidden = false;
+      p.scale = 1;
+      p.opacity = 1;
       p.phase = "quiet";
       p.quietCyclesLeft = 3;
-      if (p.x < minX - 24) {
-        p.x = minX - 64;
-        p.y = floorY;
-      } else if (p.x > vw + 24) {
-        p.x = vw + 64;
-        p.y = floorY;
+      if (cmd.kind !== "letOut" && cmd.kind !== "goInside") {
+        if (p.x < minX - 24) {
+          p.x = minX - 64;
+          p.y = floorY;
+        } else if (p.x > vw + 24) {
+          p.x = vw + 64;
+          p.y = floorY;
+        }
       }
 
       if (cmd.kind === "treat") {
@@ -215,41 +223,91 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           { type: "wait", pose: "sitTilt", dur: 1400, fx: "hearts" },
         ];
       } else if (cmd.kind === "letOut") {
-        // Excitedly burst right out of the Settings doghouse and zoom around for ~4.8 seconds!
+        // Smoothly bound straight OUT of the doghouse doorway and zoom around Settings for ~4.8 seconds!
         const startX = cmd.originX ?? (minX + vw) / 2;
-        const startY = Math.min(floorY, cmd.originY ?? floorY);
+        const startY = cmd.originY ?? floorY;
+        const grassY = Math.min(floorY, startY + 8);
+        const exitRightX = Math.min(vw - 64, startX + 74);
         p.x = startX;
-        p.y = startY;
+        p.y = startY - 6;
         p.dir = 1;
+        p.scale = 0.62;
+        p.opacity = 0.25;
         p.hidden = false;
         p.phase = "entrance";
         p.quietCyclesLeft = 0;
-        const leftX = Math.max(minX + 68, vw * 0.24);
+        const leftX = Math.max(minX + 68, vw * 0.22);
         const rightX = Math.min(vw - 68, vw * 0.78);
         const midX = (leftX + rightX) / 2;
         p.queue = [
-          ...hopSteps(Math.min(rightX, startX + 75), floorY, 64, 460, "sparks"),
+          { type: "doorway", mode: "out", tx: exitRightX, ty: grassY, dur: 420, pose: "dash", fx: "sparks" },
           { type: "walk", tx: leftX, ty: floorY, speed: 340, pose: "dash", fx: "sparks" },
           ...hopSteps(midX, floorY - 24, 58, 430, "hearts"),
           { type: "walk", tx: rightX, ty: floorY, speed: 330, pose: "dash", fx: "sparks" },
           { type: "wait", pose: "tailSpin", dur: 950, fx: "hearts" },
-          { type: "wait", pose: "bow", dur: 650, fx: "hearts" },
+          { type: "wait", pose: "bow", dur: 600, fx: "hearts" },
           { type: "walk", tx: vw + 85, ty: floorY, speed: 270, pose: "dash", fx: "sparks" },
         ];
-        setSettingsBurst(true);
-        if (settingsBurstTimer.current != null) window.clearTimeout(settingsBurstTimer.current);
-        settingsBurstTimer.current = window.setTimeout(() => {
-          setSettingsBurst(false);
-        }, 5200);
+        setDoghouseAnim("letOut");
+        if (doghouseTimer.current != null) window.clearTimeout(doghouseTimer.current);
+        doghouseTimer.current = window.setTimeout(() => {
+          setDoghouseAnim((cur) => (cur === "letOut" ? null : cur));
+        }, 5400);
+      } else if (cmd.kind === "goInside") {
+        // Trot happily across Settings and duck back INTO his arched doghouse doorway!
+        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+        if (reduced) {
+          setDoghouseAnim(null);
+          cmd.onEntered?.();
+          return;
+        }
+        const doorX = cmd.targetX;
+        const doorY = cmd.targetY;
+        const grassY = Math.min(floorY, doorY + 6);
+        const alreadyVisibleOnSettings =
+          doghouseAnimRef.current === "letOut" && !p.hidden && p.x > minX - 20 && p.x < vw + 20;
+        if (!alreadyVisibleOnSettings) {
+          const fromLeft = doorX >= (minX + vw) * 0.45;
+          p.x = fromLeft ? Math.max(minX - 48, doorX - 240) : Math.min(vw + 48, doorX + 240);
+          p.y = grassY;
+          p.dir = fromLeft ? 1 : -1;
+        }
+        p.scale = 1;
+        p.opacity = 1;
+        p.hidden = false;
+        const fromLeft = p.x <= doorX;
+        const approachX = fromLeft ? Math.max(minX + 36, doorX - 66) : Math.min(vw - 36, doorX + 66);
+        p.queue = [
+          { type: "walk", tx: approachX, ty: grassY, speed: 300, pose: "trot", fx: "hearts" },
+          { type: "wait", pose: "bow", dur: 220, fx: "hearts" },
+          {
+            type: "doorway",
+            mode: "in",
+            tx: doorX,
+            ty: doorY - 6,
+            dur: 440,
+            pose: "trot",
+            fx: "hearts",
+            onDone: cmd.onEntered,
+          },
+        ];
+        setDoghouseAnim("goInside");
+        if (doghouseTimer.current != null) window.clearTimeout(doghouseTimer.current);
+        doghouseTimer.current = window.setTimeout(() => {
+          setDoghouseAnim((cur) => (cur === "goInside" ? null : cur));
+          cmd.onEntered?.();
+        }, 2600);
       } else if (cmd.kind === "screenLick") {
         p.queue = [{ type: "screenLick", dur: 4500 }];
       }
     });
   }, [subscribeCommands]);
 
+  const shouldRunOverlay = Boolean(state?.available && ((state?.enabled && !isSuppressed) || doghouseAnim === "goInside"));
+
   // Main smooth rAF animation loop (never teleports, pauses on hidden tab / modal / active quiz / tour / reduced motion)
   useEffect(() => {
-    if (!state?.available || !state?.enabled || isSuppressed) return;
+    if (!shouldRunOverlay) return;
     petRef.current.lastKey = "";
     let rafId = 0;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
@@ -279,12 +337,12 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         node.style.pointerEvents = "none";
         return;
       }
-      node.style.opacity = "1";
-      node.style.pointerEvents = "auto";
-      node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      node.style.opacity = p.opacity.toFixed(3);
+      node.style.pointerEvents = p.opacity < 0.25 ? "none" : "auto";
+      node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${p.scale.toFixed(3)})`;
 
       const coat: SpotCoat = stateRef.current?.activeCoat ?? "silver";
-      const petName = stateRef.current?.petName ?? "Spot";
+      const petName = resolvePetName(stateRef.current?.petName, langRef.current);
       const sweaterOn = Boolean(stateRef.current?.sweaterOn);
       const key = `${p.pose}|${p.fx}|${coat}|${p.dir}|${petName}|${sweaterOn ? 1 : 0}`;
       if (key !== p.lastKey) {
@@ -299,15 +357,15 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       // Pause cleanly if browser tab is backgrounded, or a modal / active quiz is open, or on Trail/Settings
       const s = stateRef.current;
       const curTab = tabRef.current;
+      const isEnteringHouse = doghouseAnimRef.current === "goInside";
       const modalOpen = Boolean(document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], [data-quiz-active="true"]'));
       if (
         !s?.available ||
-        !s?.enabled ||
-        suppressedRef.current ||
+        (!isEnteringHouse && (!s?.enabled || suppressedRef.current)) ||
         document.visibilityState === "hidden" ||
         modalOpen ||
         curTab === "trail" ||
-        (curTab === "settings" && !settingsBurstRef.current)
+        (curTab === "settings" && !doghouseAnimRef.current)
       ) {
         if (nodeRef.current) {
           nodeRef.current.style.opacity = "0";
@@ -377,17 +435,31 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           if (Math.abs(next.tx - p.x) > 2) p.dir = next.tx >= p.x ? 1 : -1;
           p.pose = next.pose;
           p.fx = next.fx ?? null;
+          p.scale = 1;
+          p.opacity = 1;
           p.hidden = false;
         } else if (next.type === "hop") {
           computedDur = next.dur;
           if (Math.abs(next.tx - p.x) > 2) p.dir = next.tx >= p.x ? 1 : -1;
           p.pose = "hop";
           p.fx = next.fx ?? null;
+          p.scale = 1;
+          p.opacity = 1;
+          p.hidden = false;
+        } else if (next.type === "doorway") {
+          computedDur = next.dur;
+          if (Math.abs(next.tx - p.x) > 2) p.dir = next.tx >= p.x ? 1 : -1;
+          p.pose = next.pose;
+          p.fx = next.fx ?? null;
+          p.scale = next.mode === "out" ? 0.62 : 1;
+          p.opacity = next.mode === "out" ? 0.25 : 1;
           p.hidden = false;
         } else if (next.type === "wait") {
           computedDur = next.dur;
           p.pose = next.pose;
           p.fx = next.fx ?? null;
+          p.scale = 1;
+          p.opacity = 1;
           p.hidden = false;
         } else if (next.type === "chase") {
           computedDur = next.dur;
@@ -425,6 +497,17 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         p.x = step.sx + (step.tx - step.sx) * ease;
         p.y = step.sy + (step.ty - step.sy) * ease - Math.sin(Math.PI * t) * step.arc;
+      } else if (step.type === "doorway") {
+        const ease = step.mode === "out" ? 1 - Math.pow(1 - t, 2) : t * t;
+        p.x = step.sx + (step.tx - step.sx) * ease;
+        p.y = step.sy + (step.ty - step.sy) * ease - Math.sin(Math.PI * t) * (step.mode === "out" ? 16 : 10);
+        if (step.mode === "out") {
+          p.scale = 0.62 + 0.38 * ease;
+          p.opacity = 0.25 + 0.75 * Math.min(1, t * 2.2);
+        } else {
+          p.scale = 1 - 0.38 * ease;
+          p.opacity = 1 - 0.85 * Math.max(0, (t - 0.35) / 0.65);
+        }
       } else if (step.type === "chase") {
         const ch = chaseRef.current;
         const dt = Math.min(0.05, Math.max(0.004, (now - ch.lastFrameAt) / 1000));
@@ -511,6 +594,18 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           p.x = Math.random() < 0.5 ? minX - 68 : vw + 68;
           p.y = floorY;
           p.hidden = false;
+        } else if (step.type === "doorway") {
+          p.scale = 1;
+          p.opacity = 1;
+          if (step.mode === "in") {
+            p.hidden = true;
+            if (doghouseTimer.current != null) {
+              window.clearTimeout(doghouseTimer.current);
+              doghouseTimer.current = null;
+            }
+            setDoghouseAnim(null);
+            step.onDone?.();
+          }
         } else if (step.type === "screenLick") {
           p.hidden = false;
         }
@@ -522,20 +617,22 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [state?.available, state?.enabled, isSuppressed, settingsBurst]);
+  }, [shouldRunOverlay, doghouseAnim]);
 
-  if (!state?.available || !state?.enabled || isSuppressed || tab === "trail" || (tab === "settings" && !settingsBurst)) return null;
+  if (!shouldRunOverlay || tab === "trail" || (tab === "settings" && !doghouseAnim)) return null;
+
+  const displayName = resolvePetName(state?.petName, lang);
 
   const floorOffset = layout === "phone" ? "calc(4.5rem + env(safe-area-inset-bottom))" : "0.75rem";
   const leftRailOffset = layout === "sidebar" ? 240 : layout === "rail" ? 72 : 0;
 
   return (
     <div
-      aria-label={isTh ? "น้องหมาหุ่นยนต์ Spot" : "Spot companion overlay"}
+      aria-label={isTh ? `น้องหมาหุ่นยนต์ ${displayName}` : `${displayName} companion overlay`}
       className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
     >
       {/* Recyclable dropped nuts/bolts/golden-gears/coolant puddles along floor edge */}
-      {state.messes.map((m) => (
+      {state && state.messes.map((m) => (
         <button
           key={m.id}
           type="button"
@@ -577,7 +674,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         ref={nodeRef}
         role="button"
         tabIndex={-1}
-        aria-label={isTh ? `แตะน้อง ${state.petName} เพื่อเปิดกระเป๋าขนม` : `Tap ${state.petName} to open Treat Pouch`}
+        aria-label={isTh ? `แตะน้อง ${displayName} เพื่อเปิดกระเป๋าขนม` : `Tap ${displayName} to open Treat Pouch`}
         onClick={() => setPouchOpen(true)}
         className="pointer-events-auto fixed left-0 top-0 cursor-pointer select-none w-[107px] h-[77px] sm:w-[128px] sm:h-[92px]"
         style={{

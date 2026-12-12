@@ -16,7 +16,7 @@ import ReportAiButton from "./ReportAiButton.tsx";
 import { nearestCue, stampPattern, summaryCitations, type Cue } from "../lectureCitations.ts";
 import type { OnDemandCourse } from "../onDemand.ts";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
-import { emitSpotStudyEvent, useSpotOptional } from "./spot/SpotContext.tsx";
+import { emitSpotStudyEvent, resolvePetName, useSpotOptional } from "./spot/SpotContext.tsx";
 
 export type Lecture = { no: number; url: string; has_summary: boolean; transcript: { cues: number; minutes: number } | null };
 export type LectureCourse = { code: string; name_th: string; name_en: string | null; mine?: boolean; lectures: Lecture[]; onDemand?: OnDemandCourse };
@@ -230,8 +230,8 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
           />
           <span className="font-medium leading-snug" style={{ color: "var(--text-primary)" }}>
             {lang === "th"
-              ? `เจอลูกบอลโฮโลแกรมของ ${spot.state.petName || "Spot"} ที่แอบซ่อนไว้สัปดาห์นี้แล้ว!`
-              : `You found ${spot.state.petName || "Spot"}’s hidden weekly Holo-Ball!`}
+              ? `เจอลูกบอลโฮโลแกรมของ ${resolvePetName(spot.state.petName, lang)} ที่แอบซ่อนไว้สัปดาห์นี้แล้ว!`
+              : `You found ${resolvePetName(spot.state.petName, lang)}’s hidden weekly Holo-Ball!`}
           </span>
         </div>
         <button
@@ -244,7 +244,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
           className="rounded-xl px-3.5 min-h-10 text-xs font-semibold shrink-0 transition-transform active:scale-95"
           style={{ backgroundColor: "var(--accent)", color: "#fff" }}
         >
-          {lang === "th" ? `โยนให้ ${spot.state.petName || "Spot"} รับ (+25 แต้ม)` : `Toss to ${spot.state.petName || "Spot"} (+25 pts)`}
+          {lang === "th" ? `โยนให้ ${resolvePetName(spot.state.petName, lang)} รับ (+25 แต้ม)` : `Toss to ${resolvePetName(spot.state.petName, lang)} (+25 pts)`}
         </button>
       </div>
     )}

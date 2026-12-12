@@ -68,6 +68,18 @@ export type SpotState = {
   treats: SpotTreatInfo[];
 };
 
+export const DEFAULT_PET_NAME_EN = "Spot";
+export const DEFAULT_PET_NAME_TH = "น็อต";
+
+/** Localized default name: when the student hasn't set a custom name ("Spot"), show "น็อต" in Thai. */
+export function resolvePetName(petName: string | null | undefined, lang: string): string {
+  const clean = (petName ?? "").trim();
+  if (!clean || clean === DEFAULT_PET_NAME_EN) {
+    return lang === "th" ? DEFAULT_PET_NAME_TH : DEFAULT_PET_NAME_EN;
+  }
+  return clean;
+}
+
 export type SpotCommand =
   | { kind: "treat"; reaction: string; messX?: number; messKind?: SpotMessKind }
   | { kind: "nap" }
@@ -75,6 +87,7 @@ export type SpotCommand =
   | { kind: "pet" }
   | { kind: "chase"; dur?: number }
   | { kind: "letOut"; originX?: number; originY?: number }
+  | { kind: "goInside"; targetX: number; targetY: number; onEntered?: () => void }
   | { kind: "screenLick" };
 
 type SpotCtxValue = {
