@@ -135,12 +135,18 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
       lectures: { no: number; url: string; has_summary: boolean; note_mode: LectureNoteMode; image_count: number; transcript: { cues: number; minutes: number } | null }[];
     };
     const term = termCourses(db, userId, currentTermId(db));
+    const retakes = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retake_exams'").get()
+      ? (db.prepare(
+          "SELECT DISTINCT course_code FROM retake_exams WHERE user_id = ? AND status = 'PENDING' ORDER BY course_code",
+        ).all(userId) as { course_code: string }[]).map((r) => r.course_code)
+      : [];
+    const active = [...new Set([...term, ...retakes])].sort();
     // A recording listed under another code of the same course (ACC1101/ACC1103) is still hers.
-    const chosen = new Set([...term, ...(term.length === 0 ? [] : (db.prepare(
+    const chosen = new Set([...active, ...(active.length === 0 ? [] : (db.prepare(
       `SELECT DISTINCT alias.course_code FROM course_lectures picked
        JOIN course_lectures alias ON alias.shared_transcript_id = picked.shared_transcript_id
-       WHERE picked.course_code IN (${term.map(() => "?").join(",")})`,
-    ).all(...term) as { course_code: string }[]).map((r) => r.course_code))]);
+       WHERE picked.course_code IN (${active.map(() => "?").join(",")})`,
+    ).all(...active) as { course_code: string }[]).map((r) => r.course_code))]);
     const byCourse = new Map<string, Course>();
     for (const r of rows) {
       if (!byCourse.has(r.course_code)) {
@@ -157,10 +163,10 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
     // programme filter), so the page can say so instead of leaving the course out.
     const recorded = new Set((db.prepare("SELECT DISTINCT course_code FROM course_lectures").all() as { course_code: string }[])
       .map((r) => r.course_code));
-    const unrecorded = term.filter((code) => !recorded.has(code)).map((code) =>
+    const unrecorded = active.filter((code) => !recorded.has(code)).map((code) =>
       db.prepare("SELECT code, name_th, name_en FROM courses WHERE code = ?").get(code) as { code: string; name_th: string; name_en: string | null } | undefined)
       .filter((c) => c !== undefined);
-    const others = ownCoursesOnly(userId) && term.length > 0 ? [] : listed.filter((c) => !c.mine);
+    const others = ownCoursesOnly(userId) && active.length > 0 ? [] : listed.filter((c) => !c.mine);
     const currentTerm = currentTermId(db), campus = campusOf(db, userId);
     const withOnDemand = <T extends { code: string }>(course: T) => ({ ...course, onDemand: lookupOnDemand(db, course.code, campus, currentTerm) });
     res.json({ courses: [...listed.filter((c) => c.mine), ...others].map(withOnDemand), unrecorded: unrecorded.map(withOnDemand), onDemandIndex: getOnDemandIndexMeta(db, currentTerm) });

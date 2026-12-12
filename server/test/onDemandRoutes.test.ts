@@ -82,6 +82,25 @@ describe("On Demand links are separate from saved lecture content",()=>{
     expect(regional.links.map((l:any)=>[l.campus,l.briefing])).toEqual([["regional",true],["central",false]]);
     db.prepare("UPDATE user_profiles SET program_id='bus-mkt' WHERE user_id=?").run(user);
   });
+  it("surfaces 1/69 RU On Demand links in unrecorded for a pending retake_exams course", async () => {
+    const retakeUser = findOrCreateUser(db, { email: "retake-ondemand@example.test" });
+    db.prepare("UPDATE user_profiles SET university_id='ru',program_id='bus-mkt',entry_year='69',onboarded=1 WHERE user_id=?").run(retakeUser);
+    db.prepare("INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, status) VALUES (?, 'COS1101', '1/69', 'ซ่อม 1/69', 'central', 'PENDING')").run(retakeUser);
+    const app = express();
+    app.use((req, _res, next) => { req.user = { id: retakeUser } as Express.User; next(); });
+    app.use("/api", createLecturesRouter(db));
+    const localServer = app.listen(0, "127.0.0.1");
+    await new Promise<void>((resolve) => localServer.once("listening", resolve));
+    try {
+      const url = `http://127.0.0.1:${(localServer.address() as AddressInfo).port}/api/lectures`;
+      const body = await (await fetch(url)).json() as any;
+      const cos = body.unrecorded.find((c: any) => c.code === "COS1101");
+      expect(cos).toBeTruthy();
+      expect(cos.onDemand).toMatchObject({ status: "previous", links: [{ term: "1/69", lectureCount: 12 }] });
+    } finally {
+      localServer.close();
+    }
+  });
   it("only accepts course codes, never a user-supplied URL or credentials",async()=>{
     for(const query of ["", "?codes=https%3A%2F%2Fexample.com", "?codes=RAM1101,password", "?codes=RAM1101&codes=RAM1111"]){
       expect((await get("/ondemand"+query)).status).toBe(400);

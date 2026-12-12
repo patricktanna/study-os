@@ -103,6 +103,35 @@ describe("saved lectures", () => {
     delete process.env.OWN_COURSES_ONLY_USERS;
     process.env.SHARED_LECTURE_USERS = [a, b].join(",");
   });
+  it("includes pending retake_exams courses (not passed/failed) in mine and unrecorded, even with no 2/69 plan_items", async () => {
+    importSavedLectures(db, root);
+    const user = "lecture-test-retake";
+    process.env.SHARED_LECTURE_USERS = [a, b, user].join(",");
+    db.prepare("INSERT INTO users (id,email,created_at,last_login_at) VALUES (?, ?, datetime('now'),datetime('now'))").run(user, user + "@example.test");
+    db.prepare("INSERT INTO user_profiles (user_id, university_id, program_id, onboarded) VALUES (?, 'ru', 'bus-adpr', 1)").run(user);
+    db.prepare(
+      `INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, status)
+       VALUES (?, 'ACC1101', '1/69', 'ซ่อม 1/69', 'central', 'PENDING'),
+              (?, 'ECO1121', '1/69', 'ซ่อม 1/69', 'central', 'PENDING'),
+              (?, 'POL1101', '1/69', 'ซ่อม 1/69', 'central', 'PASSED'),
+              (?, 'MGT2101', '1/69', 'ซ่อม 1/69', 'central', 'FAILED')`,
+    ).run(user, user, user, user);
+    type Listing = { courses: { code: string; mine: boolean }[]; unrecorded: { code: string }[] };
+    try {
+      const listing = (await (await request("/lectures", user)).json()) as Listing;
+      expect(listing.courses.filter((c) => c.mine).map((c) => c.code)).toEqual(["ACC1103"]);
+      expect(listing.courses.find((c) => c.code === "POL1101")?.mine).toBe(false);
+      expect(listing.unrecorded.map((c) => c.code)).toEqual(["ECO1121"]);
+
+      process.env.OWN_COURSES_ONLY_USERS = user;
+      const own = (await (await request("/lectures", user)).json()) as Listing;
+      expect(own.courses.map((c) => c.code)).toEqual(["ACC1103"]);
+      expect(own.unrecorded.map((c) => c.code)).toEqual(["ECO1121"]);
+    } finally {
+      delete process.env.OWN_COURSES_ONLY_USERS;
+      process.env.SHARED_LECTURE_USERS = [a, b].join(",");
+    }
+  });
   it("imports each recording once, serves both catalogue aliases, and keeps private edits on re-import", async () => {
     expect(importSavedLectures(db, root)).toEqual({recordings:112, catalogueLinks:157});
     expect(await (await request(summary)).json()).toMatchObject({ summary_md: "Original [00:02]" });
