@@ -42,11 +42,14 @@ export type DirectorContext = {
   currentY: number;
   recentIds: string[];
   canScreenLick: boolean;
+  /** "entrance" = crisp 5-8s lively arrival burst; "quiet" = calm, mostly-still study-buddy mode. */
+  phase: "entrance" | "quiet";
 };
 
 export type PlannedEpisode = {
   id: string;
   steps: PetStep[];
+  nextPhase: "entrance" | "quiet";
 };
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -100,136 +103,184 @@ export function planProceduralEpisode(ctx: DirectorContext): PlannedEpisode {
   const isBoosted = ctx.activeBuff === "chayen" || ctx.activeCoat !== "silver";
   const isSleepy = ctx.energy <= 35 || isLateNight;
 
-  const p1 = pickPerch(ctx);
-  const p2 = ctx.perches.length > 1 ? ctx.perches[(ctx.perches.indexOf(p1) + 1) % ctx.perches.length] : p1;
   const safeLeft = ctx.minX + 58;
   const safeRight = ctx.viewportW - 58;
-  const exitLeft = ctx.minX - 78;
   const exitRight = ctx.viewportW + 78;
-  const spotX = clamp(p1.left + Math.random() * Math.max(20, p1.right - p1.left), safeLeft, safeRight);
+
+  // =========================================================================
+  // PHASE B: QUIET STUDY-BUDDY MODE (stays parked in place, mostly still!)
+  // Cycles softly between sleeping, sitting/quizzical, quiet nibbling, and
+  // sitting with an occasional lazy hind-leg ear scratch.
+  // =========================================================================
+  if (ctx.phase === "quiet") {
+    const quietCandidates: Array<{ id: string; weight: number; build: () => PetStep[] }> = [
+      // 1. Curled-up sleeping (or levitating Matcha Zen nap) — 15-22s still
+      {
+        id: "quiet_sleep",
+        weight: isStudyScreen ? 4.8 : isSleepy ? 4.4 : 2.5,
+        build: () => [
+          { type: "wait", pose: "sit", dur: 1100 },
+          {
+            type: "wait",
+            pose: ctx.activeBuff === "matcha" ? "zenNap" : "nap",
+            dur: 15000 + Math.random() * 7000,
+            fx: "zzz",
+          },
+        ],
+      },
+      // 2. Sitting calmly & looking quizzical (gentle head-tilt every few seconds)
+      {
+        id: "quiet_quizzical",
+        weight: isNotesScreen ? 3.2 : 2.8,
+        build: () => [
+          { type: "wait", pose: "sit", dur: 4200 + Math.random() * 1800 },
+          { type: "wait", pose: "sitTilt", dur: 3800 + Math.random() * 1600 },
+          { type: "wait", pose: "sit", dur: 4500 + Math.random() * 1800 },
+          { type: "wait", pose: "sitTilt", dur: 3200 + Math.random() * 1200 },
+        ],
+      },
+      // 3. Quietly nibbling / eating a snack in place (extra cozy on Quizzes!)
+      {
+        id: "quiet_eat",
+        weight: isQuizScreen ? 3.6 : 1.7,
+        build: () => [
+          { type: "wait", pose: "sit", dur: 1800 },
+          { type: "wait", pose: "eat", dur: 3200 },
+          { type: "wait", pose: "lickChops", dur: 2100 },
+          { type: "wait", pose: "sit", dur: 5800 + Math.random() * 2400 },
+        ],
+      },
+      // 4. Sitting still & scratching behind ear with hind foot, then settling back
+      {
+        id: "quiet_scratch",
+        weight: 2.5,
+        build: () => [
+          { type: "wait", pose: "sit", dur: 4400 + Math.random() * 1800 },
+          { type: "wait", pose: "scratch", dur: 2400 },
+          { type: "wait", pose: "headShake", dur: 520 },
+          { type: "wait", pose: "sitTilt", dur: 3400 },
+          { type: "wait", pose: "sit", dur: 4600 + Math.random() * 2000 },
+        ],
+      },
+      // 5. Gentle low-battery standby if away for days
+      {
+        id: "quiet_low_batt",
+        weight: ctx.energy <= 32 ? 4.5 : 0,
+        build: () => [{ type: "wait", pose: "lowBatt", dur: 16000 + Math.random() * 6000 }],
+      },
+    ];
+    const chosen = pickWeighted(
+      quietCandidates.filter((c) => c.weight > 0),
+      ctx.recentIds,
+    );
+    return { id: chosen.id, steps: chosen.build(), nextPhase: "quiet" };
+  }
+
+  // =========================================================================
+  // PHASE A: CRISP 4-5s LIVELY ENTRANCE BURST -> then settles into Quiet Mode
+  // =========================================================================
+  const p1 = pickPerch(ctx);
+  const perchRightX = clamp(p1.right - 26, safeLeft, safeRight);
+  const perchMidX = clamp(p1.cx, safeLeft, safeRight);
+  const perchLeftX = clamp(p1.left + 22, safeLeft, safeRight);
   const floorX = clamp(safeLeft + Math.random() * Math.max(40, safeRight - safeLeft), safeLeft, safeRight);
 
-  const allCandidates: Array<{ id: string; weight: number; build: () => PetStep[] }> = [
-    // 1. Curious Sniff, Lick & Distracted Dash (!)
+  const entranceCandidates: Array<{ id: string; weight: number; build: () => PetStep[] }> = [
+    // 1. Trot in, hop onto card perch, quick sniff & lick, then settle (~4.5s)
     {
-      id: "sniff_lick_dash",
-      weight: isSleepy ? 0.8 : isMorning ? 2.6 : 2.1,
+      id: "enter_sniff_lick",
+      weight: isSleepy ? 1.0 : isMorning ? 2.8 : 2.4,
       build: () => [
-        { type: "walk", tx: spotX, ty: ctx.floorY, speed: 95, pose: "trot" },
-        ...hopSteps(clamp(p1.cx, safeLeft, safeRight), p1.topY, 54),
-        { type: "wait", pose: "sniff", dur: 1400 },
-        { type: "wait", pose: "lick", dur: 1650 },
-        { type: "wait", pose: "sit", dur: 650, fx: "alert" },
-        ...hopSteps(clamp(p2.cx, safeLeft, safeRight), ctx.floorY, 46),
-        { type: "walk", tx: Math.random() < 0.5 ? exitRight : exitLeft, ty: ctx.floorY, speed: 245, pose: "dash" },
-        { type: "offscreen", dur: 7000 + Math.random() * 6000 },
+        { type: "walk", tx: perchLeftX, ty: ctx.floorY, speed: 205, pose: "trot" },
+        ...hopSteps(perchMidX, p1.topY, 46, 460),
+        { type: "wait", pose: "sniff", dur: 950 },
+        { type: "wait", pose: "lick", dur: 1050 },
       ],
     },
-    // 2. Sit Calmly & Hind-Leg Ear Scratch + Head Shake
+    // 2. Hop onto card rim, short sniff-creep -> cute sneeze -> settle (~4.4s)
     {
-      id: "sit_ear_scratch",
-      weight: isStudyScreen ? 2.4 : 2.2,
-      build: () => [
-        ...hopSteps(clamp(p1.right - 20, safeLeft, safeRight), p1.topY, 50),
-        { type: "wait", pose: "sit", dur: 1600 },
-        { type: "wait", pose: "scratch", dur: 2500 },
-        { type: "wait", pose: "headShake", dur: 620 },
-        { type: "wait", pose: "sitTilt", dur: 2100 },
-        ...hopSteps(floorX, ctx.floorY, 46),
-        { type: "walk", tx: exitLeft, ty: ctx.floorY, speed: 82, pose: "stroll" },
-        { type: "offscreen", dur: 8000 + Math.random() * 6000 },
-      ],
-    },
-    // 3. Sniff Trail along card rim -> Cute Sneeze!
-    {
-      id: "sniff_sneeze",
-      weight: isMorning ? 2.2 : 1.5,
+      id: "enter_sniff_sneeze",
+      weight: isMorning ? 2.4 : 1.7,
       build: () => {
-        const a = clamp(p1.left + 16, safeLeft, safeRight);
-        const b = clamp(p1.left + 84, safeLeft, safeRight);
+        const b = clamp(perchLeftX + 52, safeLeft, safeRight);
         return [
-          ...hopSteps(a, p1.topY, 48),
-          { type: "walk", tx: b, ty: p1.topY, speed: 44, pose: "creep" },
-          { type: "wait", pose: "sniff", dur: 1100 },
-          { type: "wait", pose: "sneeze", dur: 950, fx: "sneeze" },
-          { type: "wait", pose: "headShake", dur: 520 },
-          { type: "wait", pose: "sit", dur: 1600 },
+          ...hopSteps(perchLeftX, p1.topY, 44, 450),
+          { type: "walk", tx: b, ty: p1.topY, speed: 62, pose: "creep" },
+          { type: "wait", pose: "sniff", dur: 750 },
+          { type: "wait", pose: "sneeze", dur: 820, fx: "sneeze" },
+          { type: "wait", pose: "headShake", dur: 440 },
         ];
       },
     },
-    // 4. Tail-Chase Spin & Play-Bow
+    // 3. Play-bow & quick happy tail-spin -> hop onto cozy perch (~4.5s)
     {
-      id: "tail_chase_play",
-      weight: isBoosted ? 3.0 : isSleepy ? 0.5 : 1.7,
+      id: "enter_play_spin",
+      weight: isBoosted ? 3.2 : isSleepy ? 0.6 : 1.9,
       build: () => [
-        { type: "walk", tx: floorX, ty: ctx.floorY, speed: 120, pose: "trot" },
-        { type: "wait", pose: "bow", dur: 1450 },
-        { type: "wait", pose: "tailSpin", dur: 1750, fx: isBoosted ? "sparks" : null },
-        { type: "wait", pose: "sit", dur: 1200, fx: "hearts" },
+        { type: "walk", tx: floorX, ty: ctx.floorY, speed: 215, pose: "trot" },
+        { type: "wait", pose: "bow", dur: 850 },
+        { type: "wait", pose: "tailSpin", dur: 1100, fx: isBoosted ? "sparks" : null },
+        ...hopSteps(perchRightX, p1.topY, 46, 460),
       ],
     },
-    // 5. Cozy Curl-Up Nap (strongly preferred on Study Plan / Progress & Late Night!)
+    // 4. Cozy perch hop -> quick ear scratch -> settle (~4.2s, favorite on Study Plan!)
     {
-      id: "cozy_nap",
-      weight: isStudyScreen ? 5.5 : isSleepy ? 3.8 : 0.7,
+      id: "enter_cozy_perch",
+      weight: isStudyScreen ? 4.8 : isSleepy ? 3.6 : 1.8,
       build: () => [
-        ...hopSteps(clamp(p1.right - 26, safeLeft, safeRight), p1.topY, 44),
-        { type: "wait", pose: "sit", dur: 1100 },
-        { type: "wait", pose: ctx.activeBuff === "matcha" ? "zenNap" : "nap", dur: 9500, fx: "zzz" },
-        { type: "wait", pose: "headShake", dur: 550 },
-        { type: "wait", pose: "sitTilt", dur: 1400 },
+        { type: "walk", tx: perchRightX, ty: ctx.floorY, speed: 180, pose: "stroll" },
+        ...hopSteps(perchRightX, p1.topY, 42, 450),
+        { type: "wait", pose: "scratch", dur: 1450 },
+        { type: "wait", pose: "headShake", dur: 440 },
       ],
     },
-    // 6. Polite Hungry Head-Tilt & Chop-Lick on Quizzes screen (hints he eats here!)
+    // 5. Polite hungry chop-lick entrance on Quizzes screen (~4.4s)
     {
-      id: "quiz_treat_hint",
-      weight: isQuizScreen && ctx.points >= 30 ? 4.4 : 0.25,
+      id: "enter_quiz_hint",
+      weight: isQuizScreen && ctx.points >= 30 ? 4.6 : 0.25,
       build: () => [
-        ...hopSteps(clamp(p1.cx, safeLeft, safeRight), p1.topY, 48),
-        { type: "wait", pose: "sitTilt", dur: 1600 },
-        { type: "wait", pose: "lickChops", dur: 2200 },
-        { type: "wait", pose: "bow", dur: 1200 },
-        { type: "wait", pose: "sit", dur: 1800 },
+        ...hopSteps(perchMidX, p1.topY, 46, 450),
+        { type: "wait", pose: "sitTilt", dur: 900 },
+        { type: "wait", pose: "lickChops", dur: 1500 },
+        { type: "wait", pose: "bow", dur: 850 },
       ],
     },
-    // 7. Excited Play-Bow Hint when hidden weekly Holo-Ball is on this Notes screen!
+    // 6. Excited Holo-Ball play-bow on Lecture Notes when weekly ball is unfound (~4.5s)
     {
-      id: "notes_ball_hint",
+      id: "enter_notes_ball",
       weight: isNotesScreen && ctx.hasUnfoundBallHere ? 6.0 : 0,
       build: () => [
-        { type: "walk", tx: clamp(p1.cx, safeLeft, safeRight), ty: ctx.floorY, speed: 135, pose: "trot" },
-        { type: "wait", pose: "bow", dur: 2200, fx: "alert" },
-        { type: "wait", pose: "tailSpin", dur: 1100, fx: "sparks" },
-        { type: "wait", pose: "sitTilt", dur: 1800 },
+        { type: "walk", tx: perchMidX, ty: ctx.floorY, speed: 210, pose: "trot" },
+        { type: "wait", pose: "bow", dur: 1150, fx: "alert" },
+        { type: "wait", pose: "tailSpin", dur: 950, fx: "sparks" },
+        ...hopSteps(perchRightX, p1.topY, 46, 450),
       ],
     },
-    // 8. Rare Surprise Close-Up Screen Lick (leaves fading saliva streak on glass!)
+    // 7. Rare Surprise Close-Up Screen Lick -> then hops to corner & settles (~5.4s)
     {
-      id: "screen_lick",
-      weight: ctx.canScreenLick && !isQuizScreen && !isNotesScreen ? 0.55 : 0,
+      id: "enter_screen_lick",
+      weight: ctx.canScreenLick && !isQuizScreen && !isNotesScreen ? 0.45 : 0,
       build: () => [
-        { type: "walk", tx: (safeLeft + safeRight) / 2, ty: ctx.floorY, speed: 130, pose: "trot" },
-        { type: "wait", pose: "sitTilt", dur: 700, fx: "alert" },
-        { type: "screenLick", dur: 4500 },
-        { type: "wait", pose: "headShake", dur: 550 },
-        { type: "walk", tx: exitRight, ty: ctx.floorY, speed: 155, pose: "trot" },
-        { type: "offscreen", dur: 9000 + Math.random() * 6000 },
+        { type: "walk", tx: (safeLeft + safeRight) / 2, ty: ctx.floorY, speed: 220, pose: "trot" },
+        { type: "screenLick", dur: 3900 },
+        ...hopSteps(perchRightX, p1.topY, 42, 440),
       ],
     },
-    // 9. Gentle Low-Battery Standby (if away for days — cozy, zero guilt)
+    // 8. Quick sniff + hop to perch (quiet arrival variant, ~4.0s)
     {
-      id: "sleepy_standby",
-      weight: ctx.energy <= 32 ? 4.2 : 0,
+      id: "enter_quiet_arrival",
+      weight: isSleepy ? 2.4 : 1.2,
       build: () => [
-        { type: "walk", tx: clamp(safeRight - 42, safeLeft, safeRight), ty: ctx.floorY, speed: 62, pose: "stroll" },
-        { type: "wait", pose: "lowBatt", dur: 6500 },
+        { type: "walk", tx: perchRightX, ty: ctx.floorY, speed: 190, pose: "trot" },
+        ...hopSteps(perchRightX, p1.topY, 44, 450),
+        { type: "wait", pose: "sniff", dur: 900 },
+        { type: "wait", pose: "sitTilt", dur: 900 },
       ],
     },
   ];
-  const candidates = allCandidates.filter((c) => c.weight > 0);
-
+  const candidates = entranceCandidates.filter((c) => c.weight > 0);
   const chosen = pickWeighted(candidates, ctx.recentIds);
-  return { id: chosen.id, steps: chosen.build() };
+  return { id: chosen.id, steps: chosen.build(), nextPhase: "quiet" };
 }
 
 /** Build an immediate animated treat reaction sequence when the student feeds Spot! */

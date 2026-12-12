@@ -87,7 +87,24 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     recentIds: [] as string[],
     lastScreenLickAt: 0,
     hidden: false,
+    phase: "entrance" as "entrance" | "quiet",
+    quietCyclesLeft: 0,
   });
+
+  // On tab switch, give Spot a fresh crisp 5-8s arrival burst for the new screen, then settle into Quiet Mode
+  const prevTabRef = useRef(tab);
+  useEffect(() => {
+    if (prevTabRef.current === tab) return;
+    prevTabRef.current = tab;
+    const p = petRef.current;
+    p.phase = "entrance";
+    p.quietCyclesLeft = 0;
+    // If he was sitting quietly on the old screen's card perch, interrupt gently so he re-anchors to the new screen
+    if (p.current?.type === "wait") {
+      p.current = null;
+      p.queue = [];
+    }
+  }, [tab]);
 
   useEffect(() => {
     injectSpotCss();
@@ -105,6 +122,8 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
       p.current = null;
       p.hidden = false;
+      p.phase = "quiet";
+      p.quietCyclesLeft = 3;
       if (p.x < minX - 24) {
         p.x = minX - 64;
         p.y = floorY;
@@ -254,10 +273,21 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
             currentY: p.y,
             recentIds: p.recentIds,
             canScreenLick: now - p.lastScreenLickAt > 240_000,
+            phase: p.phase,
           });
           p.recentIds.push(planned.id);
           if (p.recentIds.length > 4) p.recentIds.shift();
           p.queue = planned.steps;
+          if (p.phase === "entrance") {
+            p.phase = "quiet";
+            // Stay calmly parked in quiet study-buddy mode for 6–10 cycles (~2–3 min) so he never distracts while studying
+            p.quietCyclesLeft = 6 + Math.floor(Math.random() * 5);
+          } else {
+            p.quietCyclesLeft -= 1;
+            if (p.quietCyclesLeft <= 0) {
+              p.phase = "entrance";
+            }
+          }
         }
         const next = p.queue.shift()!;
         p.stepStart = now;
