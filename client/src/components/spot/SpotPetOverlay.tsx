@@ -63,6 +63,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
   doghouseAnimRef.current = doghouseAnim;
   const wakeRef = useRef<() => void>(() => {});
   const renderNowRef = useRef<() => void>(() => {});
+  const hoverPetRef = useRef(false);
   const dragRef = useRef<{
     active: boolean;
     pointerId: number;
@@ -476,8 +477,8 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         return;
       }
 
-      // While user is holding to pet or carrying/dragging Spot, pause AI steps and render live interaction
-      if (dragRef.current.active && (dragRef.current.mode === "petting" || dragRef.current.mode === "dragging")) {
+      // While user is hovering to pet (desktop), holding to pet, or dragging Spot, pause AI steps and render live interaction
+      if (hoverPetRef.current || (dragRef.current.active && (dragRef.current.mode === "petting" || dragRef.current.mode === "dragging"))) {
         renderDogDom();
         return;
       }
@@ -745,6 +746,31 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     };
   }, [shouldRunOverlay, doghouseAnim]);
 
+  const handlePetPointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    if (dragRef.current.active || doghouseAnimRef.current) return;
+    hoverPetRef.current = true;
+    const p = petRef.current;
+    p.pose = "petted";
+    p.fx = "hearts";
+    p.scale = 1;
+    p.opacity = 1;
+    p.hidden = false;
+    renderNowRef.current();
+  };
+
+  const handlePetPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !hoverPetRef.current) return;
+    hoverPetRef.current = false;
+    if (dragRef.current.active && dragRef.current.mode === "dragging") return;
+    const p = petRef.current;
+    p.current = null;
+    p.phase = "quiet";
+    p.quietCyclesLeft = 6;
+    p.queue = [{ type: "wait", pose: "sitTilt", dur: 950, fx: "hearts" }];
+    wakeRef.current();
+  };
+
   const handlePetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.stopPropagation();
@@ -798,6 +824,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         window.clearTimeout(d.petTimer);
         d.petTimer = null;
       }
+      hoverPetRef.current = false;
       d.mode = "dragging";
       const p = petRef.current;
       p.pose = "carried";
@@ -844,6 +871,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     }
     const p = petRef.current;
     if (mode === "pending") {
+      hoverPetRef.current = false;
       setPouchOpen(true);
     } else if (mode === "petting") {
       p.current = null;
@@ -925,6 +953,8 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         role="button"
         tabIndex={-1}
         aria-label={isTh ? `แตะน้อง ${petLabel} เพื่อเปิดกระเป๋าขนม หรือกดค้างเพื่อลูบ/อุ้มย้าย` : `Tap ${petLabel} for Treat Pouch, hold to pet, or drag to move`}
+        onPointerEnter={handlePetPointerEnter}
+        onPointerLeave={handlePetPointerLeave}
         onPointerDown={handlePetPointerDown}
         onPointerMove={handlePetPointerMove}
         onPointerUp={handlePetPointerEnd}
