@@ -19,7 +19,6 @@ import {
 import { formatDate, timeRange } from "../format.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
-import { CalendarSyncLink } from "../components/CalendarLinks.tsx";
 import { RuLink } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
 import { ManageTermCoursesButton } from "../components/TermCourses.tsx";
@@ -640,8 +639,8 @@ function RetakeExamsSection({ retakes, regularCodes, onChanged }: { retakes: Ret
             </p>
             <p className="mt-1.5">
               {lang === "th"
-                ? "เปิดแจ้งเตือนเด้งบนเครื่องได้ที่ วันนี้ → ต้องทำ → แจ้งเตือนแม้ปิดแอป (หรือซิงก์ปฏิทินด้านบน)"
-                : "Turn on device alerts under Today → To-dos → Notify me when the app is closed (or sync to your calendar above)."}
+                ? "เปิดแจ้งเตือนเด้งบนเครื่องได้ที่ วันนี้ → ต้องทำ → แจ้งเตือนแม้ปิดแอป (หรือซิงก์ปฏิทินได้ที่ ตั้งค่า → ปฏิทิน)"
+                : "Turn on device alerts under Today → To-dos → Notify me when the app is closed (or sync your calendar under Settings → Calendars)."}
             </p>
             <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
               <RuLink href="http://www.regis.ru.ac.th/index.php/schedule/mr30_central">{lang === "th" ? "ตารางสอบซ่อม ม.รามฯ" : "RU retake timetable"}</RuLink>
@@ -847,10 +846,7 @@ export default function Exams() {
     <div className="space-y-4">
       <div data-tour="exams-list" className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("exams.title")}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
-          <CalendarSyncLink variant="pill" />
-        </div>
+        <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
       </div>
 
       {data.chosen === false ? (

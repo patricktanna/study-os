@@ -77,5 +77,10 @@ describe("Trail current-term Edit courses discoverability", () => {
     // Notes keeps a single AddButton (no duplicate phone inline copy)
     const notesSrc = read("client/src/screens/Notes.tsx");
     expect(notesSrc).not.toContain("<AddButton inline");
+
+    // Calendar sync shortcut stays in Home Calendar + Settings (removed redundant pills in Week & Exams headers)
+    expect(calSrc).toContain('<CalendarSyncLink variant="bar" />');
+    expect(read("client/src/screens/Week.tsx")).not.toContain("CalendarSyncLink");
+    expect(read("client/src/screens/Exams.tsx")).not.toContain("CalendarSyncLink");
   });
 });

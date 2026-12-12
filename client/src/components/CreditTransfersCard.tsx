@@ -269,32 +269,35 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
   const summary = data?.summary;
   const content = (
       <div className="space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h2 className={embedded ? "text-sm font-semibold" : "font-semibold"} style={{ color: "var(--text-primary)" }}>
-                {lang === "th" ? "เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา" : "Credit transfers & category exemptions"}
-              </h2>
-              <InfoTip
-                label={lang === "th" ? "วิธีใช้การเทียบโอนและย้ายคณะ" : "About credit transfers and faculty changes"}
-                align="left"
-              >
-                {lang === "th"
-                  ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิ ปวส. (เทียบโอนตรง) และย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา (อย่ากรอกซ้ำทั้งข้อ 1 ข้อ 2 และวิชาที่ผ่านแล้ว) · นักศึกษาพรีดีกรีที่เตรียมเข้าภาคอินเตอร์สามารถกด \"เช็กเข้าภาคอินเตอร์ (IIS)\" เพื่อตรวจสอบรายวิชาได้"
-                  : "Supports external/diploma direct transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions (avoid duplicating credits). Pre-degree students targeting IIS-RU can tap \"Pre-degree → IIS\" to preview transferable courses."}
-              </InfoTip>
-            </div>
-            <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-              {summary && summary.totalCredits > 0
-                ? (lang === "th"
-                    ? `เทียบโอนรายวิชา ${summary.transferCount} วิชา (${summary.transferCredits} นก.) · ยกเว้นรายหมวด ${summary.exemptionCredits} นก.`
-                    : `${summary.transferCount} transferred courses (${summary.transferCredits} cr.) · ${summary.exemptionCredits} cr. category exemptions`)
-                : (lang === "th"
-                    ? "บันทึกวิชาเทียบโอนจากสถาบันอื่น ย้ายคณะ/สาขาภายใน ม.รามฯ หรือยกเว้นรายหมวด"
-                    : "Record external transfers, internal RU faculty changes, or category block exemptions.")}
-            </p>
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5">
+            <h2 className={embedded ? "text-sm font-semibold" : "font-semibold"} style={{ color: "var(--text-primary)" }}>
+              {lang === "th" ? "เทียบโอนหน่วยกิตและยกเว้นหมวดวิชา" : "Credit transfers & category exemptions"}
+            </h2>
+            <InfoTip
+              label={lang === "th" ? "วิธีใช้การเทียบโอนและย้ายคณะ" : "About credit transfers and faculty changes"}
+              align="left"
+            >
+              {lang === "th"
+                ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิ ปวส. (เทียบโอนตรง) และย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา (อย่ากรอกซ้ำทั้งข้อ 1 ข้อ 2 และวิชาที่ผ่านแล้ว) · นักศึกษาพรีดีกรีที่เตรียมเข้าภาคอินเตอร์สามารถกด \"เช็กเข้าภาคอินเตอร์ (IIS)\" เพื่อตรวจสอบรายวิชาได้"
+                : "Supports external/diploma direct transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions (avoid duplicating credits). Pre-degree students targeting IIS-RU can tap \"Pre-degree → IIS\" to preview transferable courses."}
+            </InfoTip>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+          <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+            {summary && summary.totalCredits > 0
+              ? (lang === "th"
+                  ? `เทียบโอนรายวิชา ${summary.transferCount} วิชา (${summary.transferCredits} นก.) · ยกเว้นรายหมวด ${summary.exemptionCredits} นก.`
+                  : `${summary.transferCount} transferred courses (${summary.transferCredits} cr.) · ${summary.exemptionCredits} cr. category exemptions`)
+              : (lang === "th"
+                  ? "บันทึกวิชาเทียบโอนจากสถาบันอื่น ย้ายคณะ/สาขาภายใน ม.รามฯ หรือยกเว้นรายหมวด"
+                  : "Record external transfers, internal RU faculty changes, or category block exemptions.")}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <button type="button" disabled={disabled} onClick={() => setOpen((v) => !v)}
+              className="rounded-xl border px-3 min-h-10 text-xs font-semibold shrink-0 disabled:opacity-50"
+              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
+              {open ? (lang === "th" ? "ซ่อน" : "Hide") : (lang === "th" ? "จัดการ" : "Manage")}
+            </button>
             <button type="button" disabled={disabled} onClick={() => {
               if (open && iisOpen) { setIisOpen(false); }
               else { setOpen(true); setIisOpen(true); }
@@ -302,11 +305,6 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
               className="rounded-xl border px-2.5 min-h-10 text-xs font-medium shrink-0 disabled:opacity-50"
               style={{ borderColor: iisOpen && open ? "var(--accent)" : "var(--border)", color: "var(--accent-text)" }}>
               {lang === "th" ? "เช็กเข้าภาคอินเตอร์ (IIS)" : "Pre-degree → IIS"}
-            </button>
-            <button type="button" disabled={disabled} onClick={() => setOpen((v) => !v)}
-              className="rounded-xl border px-3 min-h-10 text-xs font-semibold shrink-0 disabled:opacity-50"
-              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
-              {open ? (lang === "th" ? "ซ่อน" : "Hide") : (lang === "th" ? "จัดการ" : "Manage")}
             </button>
           </div>
         </div>

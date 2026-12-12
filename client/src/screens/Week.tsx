@@ -6,7 +6,6 @@ import { weekdayName } from "../format.ts";
 import ClassRows from "../components/ClassRows.tsx";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
-import { CalendarSyncLink } from "../components/CalendarLinks.tsx";
 import { ManageTermCoursesButton } from "../components/TermCourses.tsx";
 
 export function NoScheduledLectures({ courses }: { courses: NonNullable<WeekData['noScheduledLectures']> }) {
@@ -61,10 +60,7 @@ export default function Week() {
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("week.title")}</h1>
           <InfoTip label={t("week.infoAria")} align="left">{t("week.infoBody")}</InfoTip>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
-          <CalendarSyncLink variant="pill" />
-        </div>
+        <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
       </div>
 
       {days.length === 0 && !data.noScheduledLectures?.length && !data.unscheduledCourses?.length ? (
