@@ -18,7 +18,7 @@ import { allowedCodes } from "./curriculum/requirements.js";
 import { createCourseHistoryRouter } from "./courseHistory.js";
 import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
 import { COURSE_CODE, MAX_COURSES_PER_TERM_PLAN, readTermPlans } from "./termPlans.js";
-import { applyPre2565CreditRequirements, classifyPre2565LegacyCourse, LEGACY_BBA_GE_CODES, LEGACY_BBA_PRE2565_SUBSTITUTIONS, shouldDrop2565Course } from "./legacyPre2565.js";
+import { applyPre2565CreditRequirements, classifyPre2565LegacyCourse, LEGACY_BBA_GE_CODES, LEGACY_BBA_PRE2565_SUBSTITUTIONS, PRE_2565_RU_GE_CODES, shouldDrop2565Course } from "./legacyPre2565.js";
 
 export { passedCourses };
 
@@ -228,13 +228,26 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
       inMajor.add(code);
     }
   }
-  // Passed or current courses outside the major's lists count towards free electives.
-  const outside = [...new Set([...passed, ...current])].filter((c) => !inMajor.has(c));
-  const otherCourses = outside.length === 0 ? [] : db.prepare(
-    `SELECT code, credits FROM courses WHERE code IN (${outside.map(() => "?").join(",")})`,
-  ).all(...outside) as NonNullable<TrailInput["otherCourses"]>;
-  const otherCredits = otherCourses.reduce((sum, course) => sum + course.credits, 0);
   const goal = storedGoal(db, userId);
+  const termPlans = readTermPlans(goal.termPlansRaw, now, [...passed, ...current]);
+  const pinnedOutside = [...new Set(Object.values(termPlans).flat())].filter((c) => !inMajor.has(c));
+  // Passed or current courses outside the major's lists count towards free electives;
+  // pinned future outside courses also need their credits and offering history in `buildTrail`.
+  const outside = [...new Set([...passed, ...current])].filter((c) => !inMajor.has(c));
+  const outsideSet = new Set(outside);
+  const allOutside = [...new Set([...outside, ...pinnedOutside])];
+  const otherCourses = allOutside.length === 0 ? [] : db.prepare(
+    `SELECT code, credits FROM courses WHERE code IN (${allOutside.map(() => "?").join(",")})`,
+  ).all(...allOutside) as NonNullable<TrailInput["otherCourses"]>;
+  const otherCredits = otherCourses.reduce((sum, course) => sum + (outsideSet.has(course.code) ? course.credits : 0), 0);
+  const missingHistCodes = allOutside.filter((c) => !(c in history));
+  if (missingHistCodes.length > 0) {
+    for (const r of db.prepare(
+      `SELECT course_code, term_id FROM course_offering_history WHERE course_code IN (${missingHistCodes.map(() => "?").join(",")})`,
+    ).all(...missingHistCodes) as { course_code: string; term_id: string }[]) {
+      (history[r.course_code] ??= []).push(r.term_id);
+    }
+  }
   // Nothing chosen for this term yet: the plan starts with this term, and uses its published
   // course list (what really runs, and when each exam is) if there is one.
   const fromNow = current.length === 0;
@@ -244,7 +257,6 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   const published = listed.length > 0
     ? { term: now, offered: listed.map((r) => r.course_code).filter((c) => inMajor.has(c)), exams: Object.fromEntries(listed.filter((r) => r.exam_date && inMajor.has(r.course_code)).map((r) => [r.course_code, `${r.exam_date} ${r.exam_slot}`])) }
     : undefined;
-  const termPlans = readTermPlans(goal.termPlansRaw, now, [...passed, ...current]);
   const input: TrailInput = {
     firstTerm: fromNow ? now : nextTerm(now, goal.summers), published,
     required, courses, slots, groups, history, historyTerms,
@@ -816,6 +828,45 @@ export function createTrailRouter(db: DB): Router {
         plannedTerm: plannedTermOf.get(c.code) ?? null,
         warnings: [],
         ...courseReadinessFlags(readiness, c.code, c.category),
+      });
+    }
+    // Include university-wide open courses (catalogue_only = 0) under FREE electives, matching curriculum programmes.
+    // For pre-2565 (entry_year <= 64) legacy cohorts, also include official 2560–2564 RU courses (e.g. MCS1150) outside their major/GE list.
+    const includePre2565Free = legacy.entryYear != null && legacy.entryYear <= 64;
+    const pre2565Codes = includePre2565Free ? [...PRE_2565_RU_GE_CODES] : [];
+    const pre2565Placeholders = pre2565Codes.map(() => "?").join(",");
+    const freeWhere = includePre2565Free && pre2565Codes.length > 0
+      ? `(COALESCE(c.catalogue_only, 0) = 0 OR c.code IN (${pre2565Placeholders}))`
+      : "COALESCE(c.catalogue_only, 0) = 0";
+    const freeHist = new Map<string, string[]>();
+    for (const r of db.prepare(
+      `SELECT h.course_code, h.term_id
+       FROM course_offering_history h
+       JOIN courses c ON c.code = h.course_code
+       WHERE ${freeWhere}`,
+    ).all(...pre2565Codes) as { course_code: string; term_id: string }[]) {
+      (freeHist.get(r.course_code) ?? freeHist.set(r.course_code, []).get(r.course_code)!).push(r.term_id);
+    }
+    for (const c of db.prepare(
+      `SELECT c.code, c.name_th, c.name_en, c.credits FROM courses c WHERE ${freeWhere}`,
+    ).all(...pre2565Codes) as { code: string; name_th: string; name_en: string | null; credits: number }[]) {
+      if (rows.has(c.code) || doneNow.has(c.code)) continue;
+      const hist = freeHist.get(c.code) ?? [];
+      rows.set(c.code, {
+        code: c.code,
+        name_th: c.name_th,
+        name_en: c.name_en,
+        credits: c.credits,
+        category: "FREE",
+        group_id: null,
+        group_name_th: null,
+        group_name_en: null,
+        required: false,
+        offered: hist.length ? hist.filter((t) => parseTerm(t).kind === kind).length : null,
+        of: recordedOf,
+        plannedTerm: plannedTermOf.get(c.code) ?? null,
+        warnings: [],
+        ...courseReadinessFlags(readiness, c.code, "FREE"),
       });
     }
     const extraCodes = [...planned, ...Object.keys(pinnedElsewhere)].filter((c) => !rows.has(c) && !doneNow.has(c));

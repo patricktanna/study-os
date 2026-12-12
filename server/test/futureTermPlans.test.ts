@@ -9,13 +9,14 @@ import { createTrailRouter } from "../src/trailRoutes.js";
 import { readTermPlans } from "../src/termPlans.js";
 import { exportAccount } from "../src/accountExport.js";
 
-let db: DB, server: Server, base: string, lawStudent: string, otherStudent: string;
+let db: DB, server: Server, base: string, lawStudent: string, otherStudent: string, activeUser: string;
 
 beforeAll(async () => {
   db = openDb(":memory:");
   seedDatabase(db, { reset: false });
   lawStudent = findOrCreateUser(db, { email: "future-plan-law@example.test" });
   otherStudent = findOrCreateUser(db, { email: "future-plan-other@example.test" });
+  activeUser = lawStudent;
   for (const id of [lawStudent, otherStudent]) {
     db.prepare(
       "UPDATE user_profiles SET university_id='ru', program_id='law', entry_year='69', entry_term='2', trail_summers=1, trail_max=18, onboarded=1 WHERE user_id=?",
@@ -29,7 +30,7 @@ beforeAll(async () => {
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {
-    (req as unknown as { user: { id: string } }).user = { id: lawStudent };
+    (req as unknown as { user: { id: string } }).user = { id: activeUser };
     next();
   });
   app.use("/api", createTrailRouter(db));
@@ -269,5 +270,68 @@ describe("future-term course planning (trail_term_plans)", () => {
       "S/69": ["LAW1102"],
       "1/70": ["LAW1103"],
     });
+  });
+
+  it("includes university-wide FREE electives (PSY1001, CDM1101) for 65+ legacy BBA and cohort-restricted MCS1150 for 62-64, pinning them cleanly in S/70", async () => {
+    const ibStudent = findOrCreateUser(db, { email: "future-plan-bus-ib@example.test" });
+    db.prepare(
+      "UPDATE user_profiles SET university_id='ru', program_id='bus-ib', entry_year='68', entry_term='2', trail_summers=1, trail_max=18, onboarded=1 WHERE user_id=?",
+    ).run(ibStudent);
+    const ib64Student = findOrCreateUser(db, { email: "future-plan-bus-ib-64@example.test" });
+    db.prepare(
+      "UPDATE user_profiles SET university_id='ru', program_id='bus-ib', entry_year='64', entry_term='2', trail_summers=1, trail_max=18, onboarded=1 WHERE user_id=?",
+    ).run(ib64Student);
+    const prevUser = activeUser;
+    activeUser = ibStudent;
+    try {
+      const picker = await getJson("/trail/term-plan?term=S/70");
+      expect(picker.status).toBe(200);
+      const psy = picker.body.options.find((o: any) => o.code === "PSY1001");
+      const cdm = picker.body.options.find((o: any) => o.code === "CDM1101");
+      expect(psy).toMatchObject({ code: "PSY1001", category: "FREE", required: false, credits: 3 });
+      expect(cdm).toMatchObject({ code: "CDM1101", category: "FREE", required: false, credits: 3 });
+      expect(psy.offered).toBeGreaterThan(0);
+      expect(cdm.offered).toBeGreaterThan(0);
+      // Catalogue-only historical/external and 62-64 cohort courses stay hidden from 65+ open FREE electives.
+      expect(picker.body.options.some((o: any) => o.code === "EDU4501")).toBe(false);
+      expect(picker.body.options.some((o: any) => o.code === "MCS1150")).toBe(false);
+
+      // Pin PSY1001 + CDM1101 + 2-credit LAW1101 into S/70 and verify exact credits & FREE slot reservation.
+      const saved = await putJson("/trail/term-plan", { term: "S/70", codes: ["PSY1001", "CDM1101", "LAW1101"] });
+      expect(saved.status).toBe(200);
+      const s70 = saved.body.trail.terms.find((t: any) => t.term === "S/70");
+      expect(s70).toBeTruthy();
+      expect(s70.manual).toBe(true);
+      expect(s70.credits).toBe(8);
+      expect(s70.items.map((i: any) => ({ code: i.code, credits: i.credits, category: i.category }))).toEqual([
+        { code: "PSY1001", credits: 3, category: "FREE" },
+        { code: "CDM1101", credits: 3, category: "FREE" },
+        { code: "LAW1101", credits: 2, category: "FREE" },
+      ]);
+      // Earlier auto-planned terms must not generate unallocated FREE placeholders since S/70 already fills FREE.
+      const earlierFree = saved.body.trail.terms
+        .filter((t: any) => t.term !== "S/70")
+        .flatMap((t: any) => t.items.filter((i: any) => i.category === "FREE"));
+      expect(earlierFree).toEqual([]);
+      expect(saved.body.trail.creditAllocation.excess).toEqual([]);
+      expect(saved.body.names.some((n: any) => n.code === "PSY1001")).toBe(true);
+      expect(saved.body.names.some((n: any) => n.code === "CDM1101")).toBe(true);
+
+      // 62-64 bus-ib student: MCS1150 is available under FREE (and PSY1001 is under GE).
+      activeUser = ib64Student;
+      const picker64 = await getJson("/trail/term-plan?term=S/70");
+      expect(picker64.status).toBe(200);
+      const mcs64 = picker64.body.options.find((o: any) => o.code === "MCS1150");
+      expect(mcs64).toMatchObject({ code: "MCS1150", category: "FREE", required: false, credits: 3 });
+      expect(mcs64.offered).toBeGreaterThan(0);
+      expect(picker64.body.options.find((o: any) => o.code === "PSY1001")).toMatchObject({ code: "PSY1001", category: "GE" });
+
+      const saved64 = await putJson("/trail/term-plan", { term: "S/70", codes: ["MCS1150"] });
+      expect(saved64.status).toBe(200);
+      const s70_64 = saved64.body.trail.terms.find((t: any) => t.term === "S/70");
+      expect(s70_64.items).toEqual([expect.objectContaining({ code: "MCS1150", category: "FREE", credits: 3 })]);
+    } finally {
+      activeUser = prevUser;
+    }
   });
 });
