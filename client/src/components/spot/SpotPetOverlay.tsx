@@ -621,14 +621,14 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
   if (!shouldRunOverlay || tab === "trail" || (tab === "settings" && !doghouseAnim)) return null;
 
-  const displayName = resolvePetName(state?.petName, lang);
+  const petLabel = resolvePetName(state?.petName, lang);
 
   const floorOffset = layout === "phone" ? "calc(4.5rem + env(safe-area-inset-bottom))" : "0.75rem";
   const leftRailOffset = layout === "sidebar" ? 240 : layout === "rail" ? 72 : 0;
 
   return (
     <div
-      aria-label={isTh ? `น้องหมาหุ่นยนต์ ${displayName}` : `${displayName} companion overlay`}
+      aria-label={isTh ? `น้องหมาหุ่นยนต์ ${petLabel}` : `${petLabel} companion overlay`}
       className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
     >
       {/* Recyclable dropped nuts/bolts/golden-gears/coolant puddles along floor edge */}
@@ -674,7 +674,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         ref={nodeRef}
         role="button"
         tabIndex={-1}
-        aria-label={isTh ? `แตะน้อง ${displayName} เพื่อเปิดกระเป๋าขนม` : `Tap ${displayName} to open Treat Pouch`}
+        aria-label={isTh ? `แตะน้อง ${petLabel} เพื่อเปิดกระเป๋าขนม` : `Tap ${petLabel} to open Treat Pouch`}
         onClick={() => setPouchOpen(true)}
         className="pointer-events-auto fixed left-0 top-0 cursor-pointer select-none w-[107px] h-[77px] sm:w-[128px] sm:h-[92px]"
         style={{
