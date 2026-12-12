@@ -48,9 +48,10 @@ function discoverPerches(minX: number, vw: number, floorY: number): PerchRect[] 
 }
 
 export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: string; layout: Layout; suppressed?: boolean }) {
-  const { state, setPouchOpen, cleanMess, subscribeCommands, toast } = useSpot();
+  const { state, dismissedForSession, setPouchOpen, cleanMess, subscribeCommands } = useSpot();
   const { lang } = useT();
   const isTh = lang === "th";
+  const isSuppressed = suppressed || dismissedForSession;
 
   const nodeRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -63,16 +64,16 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
   tabRef.current = tab;
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
-  const suppressedRef = useRef(suppressed);
-  suppressedRef.current = suppressed;
+  const suppressedRef = useRef(isSuppressed);
+  suppressedRef.current = isSuppressed;
 
   useEffect(() => {
-    if (suppressed) {
+    if (isSuppressed) {
       setScreenLickCoat(null);
       setBallPos(null);
       setPouchOpen(false);
     }
-  }, [suppressed, setPouchOpen]);
+  }, [isSuppressed, setPouchOpen]);
 
   const pointerRef = useRef({ x: 0, y: 0, lastAt: 0 });
   const chaseRef = useRef({
@@ -217,7 +218,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
   // Main smooth rAF animation loop (never teleports, pauses on hidden tab / modal / active quiz / tour / reduced motion)
   useEffect(() => {
-    if (!state?.available || !state?.enabled || suppressed) return;
+    if (!state?.available || !state?.enabled || isSuppressed) return;
     petRef.current.lastKey = "";
     let rafId = 0;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
@@ -488,9 +489,9 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [state?.available, state?.enabled, suppressed]);
+  }, [state?.available, state?.enabled, isSuppressed]);
 
-  if (!state?.available || !state?.enabled || suppressed || tab === "trail" || tab === "settings") return null;
+  if (!state?.available || !state?.enabled || isSuppressed || tab === "trail" || tab === "settings") return null;
 
   const floorOffset = layout === "phone" ? "calc(4.5rem + env(safe-area-inset-bottom))" : "0.75rem";
   const leftRailOffset = layout === "sidebar" ? 240 : layout === "rail" ? 72 : 0;
@@ -565,22 +566,6 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
             className="w-72 sm:w-80 h-auto overflow-visible"
             dangerouslySetInnerHTML={{ __html: buildScreenLickSvg(screenLickCoat) }}
           />
-        </div>
-      )}
-
-      {/* Subtle floating +pts toast */}
-      {toast && (
-        <div
-          role="status"
-          className="fixed left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-lg border backdrop-blur-md"
-          style={{
-            bottom: layout === "phone" ? "calc(5.2rem + env(safe-area-inset-bottom))" : "1.5rem",
-            backgroundColor: "color-mix(in srgb, var(--bg-surface) 92%, transparent)",
-            borderColor: "var(--accent)",
-            color: "var(--accent-text)",
-          }}
-        >
-          {toast}
         </div>
       )}
     </div>

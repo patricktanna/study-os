@@ -51,9 +51,9 @@ function getNongTermHint(tab: string, isTh: boolean, ballCourse: string | null, 
 }
 
 export function SpotHeaderPill() {
-  const { state, setPouchOpen } = useSpot();
+  const { state, dismissedForSession, setPouchOpen } = useSpot();
   const { lang } = useT();
-  if (!state?.available || !state?.enabled) return null;
+  if (!state?.available || !state?.enabled || dismissedForSession) return null;
   const pal = coatPalette(state.activeCoat);
   return (
     <button
@@ -75,13 +75,39 @@ export function SpotHeaderPill() {
 }
 
 export function SpotPouchDrawer({ tab }: { tab: string }) {
-  const { state, pouchOpen, setPouchOpen, feedTreat, buyTreat, takeNap, triggerCommand } = useSpot();
+  const {
+    state,
+    pouchOpen,
+    setPouchOpen,
+    dismissForSession,
+    setEnabled,
+    toast,
+    feedTreat,
+    buyTreat,
+    takeNap,
+    triggerCommand,
+  } = useSpot();
   const { lang } = useT();
   const isTh = lang === "th";
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  if (!pouchOpen || !state?.available) return null;
+  const toastEl = toast ? (
+    <div
+      role="status"
+      className="fixed left-1/2 -translate-x-1/2 z-50 max-w-[92vw] text-center px-4 py-2 rounded-2xl text-xs font-semibold shadow-lg border backdrop-blur-md"
+      style={{
+        bottom: "calc(5.25rem + env(safe-area-inset-bottom))",
+        backgroundColor: "color-mix(in srgb, var(--bg-surface) 95%, transparent)",
+        borderColor: "var(--accent)",
+        color: "var(--accent-text)",
+      }}
+    >
+      {toast}
+    </div>
+  ) : null;
+
+  if (!pouchOpen || !state?.available) return toastEl;
 
   const isQuizScreen = tab === "quiz" || tab === "review" || tab === "mock";
   const isStudyScreen = tab === "studyplan" || tab === "stats";
@@ -151,6 +177,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
   const ebPct = Math.min(100, Math.round((state.earlyBird.readyTwoWeeks / Math.max(1, state.earlyBird.targetCourses)) * 100));
 
   return (
+    <>
     <div
       role="dialog"
       aria-modal="true"
@@ -181,6 +208,52 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
           >
             ✕
           </button>
+        </div>
+
+        {/* Top quick dismiss / turn-off bar with doghouse reminder */}
+        <div
+          className="rounded-xl border px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+          style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-light)" }}
+        >
+          <span className="text-[11px] leading-snug" style={{ color: "var(--text-secondary)" }}>
+            {isTh
+              ? "อยากพักหน้าจอเงียบๆ? ปล่อยน้องออกมาเล่นใหม่ได้เสมอที่บ้านน้องใน “ตั้งค่า”"
+              : "Need a quiet screen? You can always let Spot out to play again from his doghouse in Settings."}
+          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={busyId !== null}
+              onClick={() =>
+                dismissForSession(
+                  isTh
+                    ? "น้อง Spot เข้าบ้านพักรอบนี้แล้ว แวะไปปล่อยน้องออกมาเล่นได้เสมอที่ “ตั้งค่า”!"
+                    : "Spot is resting in his doghouse for this session — you can always let him out to play again in Settings!",
+                )
+              }
+              className="rounded-lg border px-2.5 py-1.5 font-medium transition-colors"
+              style={{ borderColor: "var(--border)", color: "var(--text-primary)", backgroundColor: "var(--bg-surface)" }}
+            >
+              {isTh ? "ให้พักรอบนี้" : "Dismiss for session"}
+            </button>
+            <button
+              type="button"
+              disabled={busyId !== null}
+              onClick={() => {
+                setBusyId("turnoff");
+                void setEnabled(
+                  false,
+                  isTh
+                    ? "ปิดน้อง Spot แล้ว แวะไปปล่อยน้องออกจากบ้านมาเล่นได้เสมอที่หน้า “ตั้งค่า”!"
+                    : "Spot is turned off — you can always let him out to play again from his doghouse in Settings!",
+                ).finally(() => setBusyId(null));
+              }}
+              className="rounded-lg border px-2.5 py-1.5 font-medium transition-colors"
+              style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
+            >
+              {isTh ? "ปิดน้อง Spot" : "Turn off"}
+            </button>
+          </div>
         </div>
 
         {/* Nong Term Hint Bubble */}
@@ -330,5 +403,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
         </div>
       </div>
     </div>
+    {toastEl}
+    </>
   );
 }

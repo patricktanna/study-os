@@ -76,9 +76,13 @@ type SpotCtxValue = {
   state: SpotState | null;
   pouchOpen: boolean;
   setPouchOpen: (open: boolean) => void;
+  dismissedForSession: boolean;
+  dismissForSession: (message?: string) => void;
+  wakeFromSession: () => void;
   toast: string | null;
+  showToast: (msg: string, durationMs?: number) => void;
   refresh: () => Promise<void>;
-  setEnabled: (enabled: boolean) => Promise<void>;
+  setEnabled: (enabled: boolean, toastMsg?: string) => Promise<void>;
   buyTreat: (treatId: string) => Promise<boolean>;
   feedTreat: (treatId: string, screen: string, buyIfNeeded?: boolean) => Promise<{ ok: boolean; code?: string; error?: string }>;
   takeNap: (screen: string) => Promise<{ ok: boolean; code?: string }>;
@@ -106,17 +110,51 @@ export function emitSpotRefresh() {
   window.dispatchEvent(new Event(SPOT_REFRESH_EVENT));
 }
 
+const SESSION_DISMISS_KEY = "termtrail.spot.dismissedSession";
+
+function readSessionDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(SESSION_DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function SpotProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SpotState | null>(null);
   const [pouchOpen, setPouchOpen] = useState(false);
+  const [dismissedForSession, setDismissedForSession] = useState<boolean>(readSessionDismissed);
   const [toast, setToast] = useState<string | null>(null);
   const listeners = useRef(new Set<(cmd: SpotCommand) => void>());
   const toastTimer = useRef<number | null>(null);
 
-  const flashToast = useCallback((msg: string) => {
+  const flashToast = useCallback((msg: string, durationMs = 3400) => {
     setToast(msg);
     if (toastTimer.current != null) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 3200);
+    toastTimer.current = window.setTimeout(() => setToast(null), durationMs);
+  }, []);
+
+  const dismissForSession = useCallback(
+    (message?: string) => {
+      try {
+        sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
+      } catch {
+        /* ignore storage block */
+      }
+      setDismissedForSession(true);
+      setPouchOpen(false);
+      if (message) flashToast(message, 5200);
+    },
+    [flashToast],
+  );
+
+  const wakeFromSession = useCallback(() => {
+    try {
+      sessionStorage.removeItem(SESSION_DISMISS_KEY);
+    } catch {
+      /* ignore */
+    }
+    setDismissedForSession(false);
   }, []);
 
   const triggerCommand = useCallback((cmd: SpotCommand) => {
@@ -182,11 +220,19 @@ export function SpotProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(SPOT_EVENT, handler);
   }, [recordStudyEvent]);
 
-  const setEnabled = useCallback(async (enabled: boolean) => {
-    const next = await patchJSON<SpotState>("/api/spot/settings", { enabled });
-    setState(next);
-    if (!enabled) setPouchOpen(false);
-  }, []);
+  const setEnabled = useCallback(
+    async (enabled: boolean, toastMsg?: string) => {
+      const next = await patchJSON<SpotState>("/api/spot/settings", { enabled });
+      setState(next);
+      if (enabled) {
+        wakeFromSession();
+      } else {
+        setPouchOpen(false);
+      }
+      if (toastMsg) flashToast(toastMsg, 5200);
+    },
+    [flashToast, wakeFromSession],
+  );
 
   const buyTreat = useCallback(async (treatId: string): Promise<boolean> => {
     try {
@@ -275,7 +321,11 @@ export function SpotProvider({ children }: { children: ReactNode }) {
         state,
         pouchOpen,
         setPouchOpen,
+        dismissedForSession,
+        dismissForSession,
+        wakeFromSession,
         toast,
+        showToast: flashToast,
         refresh,
         setEnabled,
         buyTreat,
