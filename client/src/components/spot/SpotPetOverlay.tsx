@@ -62,6 +62,16 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
   const doghouseAnimRef = useRef<"letOut" | "goInside" | null>(null);
   doghouseAnimRef.current = doghouseAnim;
   const wakeRef = useRef<() => void>(() => {});
+  const renderNowRef = useRef<() => void>(() => {});
+  const dragRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    mode: "pending" | "petting" | "dragging";
+    startX: number;
+    startY: number;
+    lastX: number;
+    petTimer: number | null;
+  }>({ active: false, pointerId: -1, mode: "pending", startX: 0, startY: 0, lastX: 0, petTimer: null });
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -394,6 +404,41 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         svg.innerHTML = `<g class="sp-pose-${p.pose}" transform="scale(${p.dir}, 1)">${buildSpotMarkup(p.pose, coat, p.fx, { petName, sweaterOn, dir: p.dir })}</g>`;
       }
     };
+    renderNowRef.current = renderDogDom;
+
+    const onResize = () => {
+      const p = petRef.current;
+      if (p.hidden) return;
+      const { vw, minX, floorY } = getBounds();
+      const safeL = minX + 64;
+      const safeR = Math.max(safeL, vw - 64);
+      const safeTop = 104;
+      const nextX = Math.max(safeL, Math.min(safeR, p.x));
+      const nextY = Math.max(safeTop, Math.min(floorY, p.y));
+      let changed = false;
+      if (nextX !== p.x || nextY !== p.y) {
+        p.x = nextX;
+        p.y = nextY;
+        changed = true;
+      }
+      if (p.current && (p.current.type === "walk" || p.current.type === "hop")) {
+        const isIntentionalExit = p.current.tx > vw + 20 || p.current.tx < minX - 20;
+        if (!isIntentionalExit) {
+          const clampedTx = Math.max(safeL, Math.min(safeR, p.current.tx));
+          const clampedTy = Math.max(safeTop, Math.min(floorY, p.current.ty));
+          if (clampedTx !== p.current.tx || clampedTy !== p.current.ty) {
+            p.current.tx = clampedTx;
+            p.current.ty = clampedTy;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        renderDogDom();
+        wake();
+      }
+    };
+    window.addEventListener("resize", onResize, { passive: true });
 
     const tick = (now: number) => {
       rafId = 0;
@@ -428,6 +473,12 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       if (cachedModalOpen) {
         hideNode();
         scheduleNext(400);
+        return;
+      }
+
+      // While user is holding to pet or carrying/dragging Spot, pause AI steps and render live interaction
+      if (dragRef.current.active && (dragRef.current.mode === "petting" || dragRef.current.mode === "dragging")) {
+        renderDogDom();
         return;
       }
 
@@ -688,9 +739,120 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     return () => {
       clearScheduled();
       document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("resize", onResize);
       wakeRef.current = () => {};
+      renderNowRef.current = () => {};
     };
   }, [shouldRunOverlay, doghouseAnim]);
+
+  const handlePetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.stopPropagation();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore capture failure */
+    }
+    const d = dragRef.current;
+    if (d.petTimer != null) window.clearTimeout(d.petTimer);
+    d.active = true;
+    d.pointerId = e.pointerId;
+    d.mode = "pending";
+    d.startX = e.clientX;
+    d.startY = e.clientY;
+    d.lastX = e.clientX;
+    d.petTimer = window.setTimeout(() => {
+      if (!dragRef.current.active || dragRef.current.mode !== "pending") return;
+      dragRef.current.mode = "petting";
+      const p = petRef.current;
+      p.pose = "petted";
+      p.fx = "hearts";
+      p.scale = 1;
+      p.opacity = 1;
+      p.hidden = false;
+      renderNowRef.current();
+    }, 230);
+  };
+
+  const handlePetPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== e.pointerId) return;
+    const dist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
+    if (d.mode !== "dragging" && dist >= 12) {
+      if (d.petTimer != null) {
+        window.clearTimeout(d.petTimer);
+        d.petTimer = null;
+      }
+      d.mode = "dragging";
+      const p = petRef.current;
+      p.pose = "carried";
+      p.fx = null;
+      p.scale = 1.05;
+      p.opacity = 1;
+      p.hidden = false;
+      p.current = null;
+      p.queue = [];
+    }
+    if (d.mode === "dragging") {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const minX = layoutRef.current === "sidebar" ? 248 : layoutRef.current === "rail" ? 76 : 12;
+      const floorY = layoutRef.current === "phone" ? vh - 74 : vh - 14;
+      const safeL = minX + 60;
+      const safeR = Math.max(safeL, vw - 60);
+      const p = petRef.current;
+      p.x = Math.max(safeL, Math.min(safeR, e.clientX));
+      p.y = Math.max(108, Math.min(floorY, e.clientY + 56));
+      if (Math.abs(e.clientX - d.lastX) > 3) {
+        p.dir = e.clientX >= d.lastX ? 1 : -1;
+        d.lastX = e.clientX;
+      }
+      renderNowRef.current();
+    }
+  };
+
+  const handlePetPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== e.pointerId) return;
+    if (d.petTimer != null) {
+      window.clearTimeout(d.petTimer);
+      d.petTimer = null;
+    }
+    const mode = d.mode;
+    d.active = false;
+    d.mode = "pending";
+    d.pointerId = -1;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    const p = petRef.current;
+    if (mode === "pending") {
+      setPouchOpen(true);
+    } else if (mode === "petting") {
+      p.current = null;
+      p.phase = "quiet";
+      p.quietCyclesLeft = 6;
+      p.queue = [
+        { type: "wait", pose: "petted", dur: 750, fx: "hearts" },
+        { type: "wait", pose: "sitTilt", dur: 1300, fx: "hearts" },
+      ];
+      wakeRef.current();
+    } else if (mode === "dragging") {
+      p.scale = 1;
+      p.opacity = 1;
+      p.current = null;
+      p.phase = "quiet";
+      p.quietCyclesLeft = 8;
+      p.queue = [
+        { type: "wait", pose: "land", dur: 180 },
+        { type: "wait", pose: "headShake", dur: 520 },
+        { type: "wait", pose: "sit", dur: 7000 },
+      ];
+      wakeRef.current();
+    }
+  };
 
   if (!shouldRunOverlay || tab === "trail" || (tab === "settings" && !doghouseAnim)) return null;
 
@@ -742,23 +904,30 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         </div>
       )}
 
-      {/* Persistent free-roaming Desktop-Pet Spot (matched 1:1 to TourPup pixel scale: 1.77px/u desktop, 1.48px/u phone) */}
+      {/* Persistent free-roaming Desktop-Pet Spot (50% larger, matched 1:1 to TourPup scale; tap=pouch, hold=pet, drag=pick up!) */}
       <div
         ref={nodeRef}
         role="button"
         tabIndex={-1}
-        aria-label={isTh ? `แตะน้อง ${petLabel} เพื่อเปิดกระเป๋าขนม` : `Tap ${petLabel} to open Treat Pouch`}
-        onClick={() => setPouchOpen(true)}
-        className="pointer-events-auto fixed left-0 top-0 cursor-pointer select-none w-[107px] h-[77px] sm:w-[128px] sm:h-[92px]"
+        aria-label={isTh ? `แตะน้อง ${petLabel} เพื่อเปิดกระเป๋าขนม หรือกดค้างเพื่อลูบ/อุ้มย้าย` : `Tap ${petLabel} for Treat Pouch, hold to pet, or drag to move`}
+        onPointerDown={handlePetPointerDown}
+        onPointerMove={handlePetPointerMove}
+        onPointerUp={handlePetPointerEnd}
+        onPointerCancel={handlePetPointerEnd}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") setPouchOpen(true);
+        }}
+        className="pointer-events-auto fixed left-0 top-0 cursor-grab active:cursor-grabbing select-none w-[160px] h-[116px] sm:w-[192px] sm:h-[138px]"
         style={{
           opacity: 0,
+          touchAction: "none",
           willChange: "transform",
         }}
       >
         <svg ref={svgRef} viewBox="-34 -46 72 52" className="w-full h-full overflow-visible" />
       </div>
 
-      {/* Rare Surprise Close-Up Screen Lick (leaves translucent saliva streak fading over ~4s) */}
+      {/* Surprise Close-Up Screen Lick (~70% of viewport, right up in your face leaving glistening saliva!) */}
       {screenLickCoat && (
         <div
           aria-hidden="true"
@@ -766,7 +935,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         >
           <svg
             viewBox="0 0 292 260"
-            className="w-72 sm:w-80 h-auto overflow-visible"
+            className="w-[min(92vw,76vh)] max-w-[780px] h-auto overflow-visible"
             dangerouslySetInnerHTML={{ __html: buildScreenLickSvg(screenLickCoat) }}
           />
         </div>

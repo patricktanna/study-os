@@ -570,7 +570,16 @@ function SceneArtwork({ scene, isNight }: { scene: SceneryId; isNight: boolean }
               <path d="M-24,22 Q0,2 24,22 Z" fill="#15803d" stroke="#86efac" strokeWidth="1" />
               <WarmHalo x={0} y={32} r={isNight ? 66 : 32} color="#fde68a" opacity={isNight ? 0.65 : 0.25} />
             </g>
+            {/* Lower oak credenza & warm library reading table extending seamlessly to y=440 */}
+            <rect x="736" y="328" width="388" height="112" fill={woodDark} opacity=".92" />
+            <rect x="752" y="344" width="168" height="78" rx="6" fill={woodMid} opacity=".55" />
+            <rect x="936" y="344" width="168" height="78" rx="6" fill={woodMid} opacity=".55" />
           </g>
+          {/* Warm oak wainscoting & sunlit floor plane below the arched window down to y=440 */}
+          <rect x="0" y="316" width="736" height="124" fill={isNight ? "#1a1328" : "#edd8be"} opacity=".72" />
+          <line x1="0" y1="316" x2="736" y2="316" stroke={woodMid} strokeWidth="5" opacity=".7" />
+          <path d="M0,378 L1200,378 L1200,440 L0,440 Z" fill={isNight ? "#140f21" : "#dcc09b"} opacity=".82" />
+          <polygon points="415,378 730,378 810,440 460,440" fill="url(#sc-lib-beam)" opacity=".65" />
         </>
       );
     }
@@ -646,10 +655,21 @@ function SceneArtwork({ scene, isNight }: { scene: SceneryId; isNight: boolean }
             <line x1="142" y1="24" x2="152" y2="-4" stroke="#f43f5e" strokeWidth="3" strokeLinecap="round" />
           </g>
 
-          {/* Lush foreground Monstera leaves framing far-right corner */}
+          {/* Lower timber café bar front, cozy window banquette & warm floor extending cleanly to y=440 */}
+          <rect x="0" y="292" width="1200" height="148" fill={isNight ? "#221628" : "#e8cfb1"} opacity=".86" />
+          <rect x="736" y="302" width="464" height="138" fill={wood} opacity=".92" />
+          {[770, 818, 866, 914, 962, 1010, 1058, 1106, 1154].map((sx) => (
+            <line key={sx} x1={sx} y1="306" x2={sx} y2="440" stroke={woodHi} strokeWidth="3" opacity=".4" />
+          ))}
+          {/* Cozy cushioned window booth on left */}
+          <rect x="176" y="318" width="538" height="36" rx="12" fill={isNight ? "#3b2342" : "#c07d4c"} opacity=".78" />
+          <rect x="176" y="354" width="538" height="86" fill={isNight ? "#1a1122" : "#b5865a"} opacity=".65" />
+
+          {/* Lush foreground Monstera leaves framing far-right corner down to y=440 */}
           <g opacity={isNight ? 0.82 : 0.9}>
             <path d="M1200,260 Q1125,212 1082,250 Q1108,296 1200,310 Z" fill={isNight ? "#0e4434" : "#15803d"} />
             <path d="M1200,218 Q1142,160 1106,192 Q1128,236 1200,256 Z" fill={isNight ? "#156347" : "#22c55e"} />
+            <path d="M1200,336 Q1112,302 1068,354 Q1102,408 1200,420 Z" fill={isNight ? "#0b3529" : "#166534"} />
           </g>
         </>
       );
@@ -707,6 +727,14 @@ function SceneArtwork({ scene, isNight }: { scene: SceneryId; isNight: boolean }
               <WarmHalo key={fx} x={fx} y={i % 2 === 0 ? 32 : 42} r={isNight ? 20 : 10} color="#fde68a" opacity={isNight ? 0.68 : 0.3} />
             ))}
           </g>
+
+          {/* Full-height warm loft desk surface, curtain drapes & cozy bedroom floor down to y=440 */}
+          <rect x="0" y="308" width="1200" height="132" fill={isNight ? "#1b1734" : "#ead7c3"} opacity=".86" />
+          <path d="M470,300 L536,300 Q524,370 538,440 L470,440 Z" fill={isNight ? "#2a224d" : "#fff7ed"} opacity=".58" />
+          <path d="M1050,300 L982,300 Q994,370 980,440 L1050,440 Z" fill={isNight ? "#2a224d" : "#fff7ed"} opacity=".58" />
+          <rect x="780" y="314" width="420" height="18" rx="6" fill={frame} opacity=".92" />
+          <rect x="802" y="332" width="398" height="108" fill={isNight ? "#131026" : "#d8bea2"} opacity=".78" />
+          <ellipse cx="980" cy="340" rx="140" ry="26" fill="#fde68a" opacity={isNight ? 0.14 : 0.18} />
 
           {/* Cozy study desk corner on right with articulated warm task lamp, open laptop & succulent */}
           <g transform="translate(860, 232)">
@@ -782,9 +810,9 @@ function SceneArtwork({ scene, isNight }: { scene: SceneryId; isNight: boolean }
             ))}
           </g>
 
-          {/* Volumetric dappled sunbeams filtering down through the canopy */}
-          <polygon points="680,108 755,108 615,380 485,380" fill="url(#sc-tree-beam)" />
-          <polygon points="840,118 915,118 810,390 690,390" fill="url(#sc-tree-beam)" />
+          {/* Volumetric dappled sunbeams filtering all the way down through the canopy */}
+          <polygon points="680,108 755,108 585,440 445,440" fill="url(#sc-tree-beam)" />
+          <polygon points="840,118 915,118 785,440 655,440" fill="url(#sc-tree-beam)" />
 
           {/* Nighttime fairy lights draped gently along the main Rain Tree limb + fireflies */}
           {isNight ? (
@@ -828,24 +856,30 @@ function SceneArtwork({ scene, isNight }: { scene: SceneryId; isNight: boolean }
           </defs>
           <rect width="1200" height="440" fill="url(#sc-lab-bg)" />
 
-          {/* Sweeping glass atrium window looking out onto green campus terrace & sky */}
+          {/* Tall floor-to-ceiling glass atrium window looking out onto green campus terrace & sky */}
           <g transform="translate(220, 20)">
             <clipPath id="sc-lab-win">
-              <path d="M0,260 L0,24 Q0,0 24,0 L640,0 Q664,0 664,24 L664,260 Z" />
+              <path d="M0,410 L0,24 Q0,0 24,0 L640,0 Q664,0 664,24 L664,410 Z" />
             </clipPath>
             <g clipPath="url(#sc-lab-win)">
-              <rect width="670" height="260" fill={isNight ? "#0d1330" : "#bae6fd"} />
-              <rect y="120" width="670" height="140" fill={isNight ? "#241d52" : "#fde68a"} opacity=".45" />
+              <rect width="670" height="410" fill={isNight ? "#0d1330" : "#bae6fd"} />
+              <rect y="140" width="670" height="180" fill={isNight ? "#241d52" : "#fde68a"} opacity=".45" />
               <circle cx="545" cy="64" r="24" fill={isNight ? "#fef3c7" : "#fffbeb"} opacity=".92" />
               {isNight && <circle cx="554" cy="59" r="21" fill="#0d1330" />}
-              <path d="M-10,260 Q140,185 320,218 Q490,175 680,214 L680,260 Z" fill={isNight ? "#153636" : "#4ade80"} opacity=".65" />
+              <path d="M-10,410 L-10,240 Q140,192 320,224 Q490,184 680,220 L680,410 Z" fill={isNight ? "#153636" : "#4ade80"} opacity=".65" />
+              <path d="M-10,410 L-10,302 Q180,268 380,298 Q540,272 680,296 L680,410 Z" fill={isNight ? "#0e2929" : "#22c55e"} opacity=".55" />
               {/* Distant futuristic skywalk ribbon outside atrium */}
-              <path d="M0,154 Q330,138 670,150" fill="none" stroke={isNight ? "#38bdf8" : "#6366f1"} strokeWidth="4" opacity=".62" />
+              <path d="M0,162 Q330,146 670,158" fill="none" stroke={isNight ? "#38bdf8" : "#6366f1"} strokeWidth="4" opacity=".62" />
             </g>
             {/* Architectural mullion columns */}
-            <line x1="220" y1="0" x2="220" y2="260" stroke={isNight ? "#312e81" : "#c7d2fe"} strokeWidth="5" />
-            <line x1="445" y1="0" x2="445" y2="260" stroke={isNight ? "#312e81" : "#c7d2fe"} strokeWidth="5" />
+            <line x1="220" y1="0" x2="220" y2="410" stroke={isNight ? "#312e81" : "#c7d2fe"} strokeWidth="5" />
+            <line x1="445" y1="0" x2="445" y2="410" stroke={isNight ? "#312e81" : "#c7d2fe"} strokeWidth="5" />
+            <line x1="0" y1="278" x2="664" y2="278" stroke={isNight ? "#312e81" : "#c7d2fe"} strokeWidth="4" opacity=".7" />
           </g>
+          {/* Warm architectural timber study bench & floor plane extending down to y=440 */}
+          <rect x="0" y="346" width="1200" height="94" fill={isNight ? "#161533" : "#e2daf8"} opacity=".65" />
+          <rect x="860" y="316" width="340" height="16" rx="6" fill={slat} opacity=".82" />
+          <rect x="880" y="332" width="320" height="108" fill={isNight ? "#221836" : "#d8c4b0"} opacity=".65" />
 
           {/* Warm timber acoustic ceiling slats angled elegantly on the right */}
           <g opacity={isNight ? 0.65 : 0.78}>
@@ -903,7 +937,7 @@ export function SceneryBackdrop({ tab, enabled = true }: { tab: string; enabled?
       data-scenery={scene}
       data-scenery-time={isNight ? "night" : "day"}
       className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden z-0 select-none"
-      style={{ height: "clamp(540px, 80dvh, 780px)" }}
+      style={{ height: "min(100%, max(640px, 94dvh))" }}
     >
       <svg
         viewBox="0 0 1200 440"
@@ -922,13 +956,13 @@ export function SceneryBackdrop({ tab, enabled = true }: { tab: string; enabled?
             "linear-gradient(180deg, color-mix(in srgb, var(--bg-base) 56%, transparent) 0%, color-mix(in srgb, var(--bg-base) 22%, transparent) 58%, transparent 100%)",
         }}
       />
-      {/* Hold scenery rich down to ~50% of the viewport, then fade out smoothly & gradually */}
+      {/* Hold scenery rich down past 50% of the screen, then fade out smoothly & gradually */}
       <div
         className="absolute inset-x-0 bottom-0"
         style={{
-          height: "54%",
+          height: "48%",
           background:
-            "linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-base) 14%, transparent) 24%, color-mix(in srgb, var(--bg-base) 46%, transparent) 54%, color-mix(in srgb, var(--bg-base) 82%, transparent) 80%, var(--bg-base) 100%)",
+            "linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-base) 10%, transparent) 22%, color-mix(in srgb, var(--bg-base) 32%, transparent) 46%, color-mix(in srgb, var(--bg-base) 64%, transparent) 72%, color-mix(in srgb, var(--bg-base) 90%, transparent) 90%, var(--bg-base) 100%)",
         }}
       />
       {/* Gentle left legibility scrim so screen titles remain crisp */}

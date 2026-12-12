@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { useT } from "../../i18n.tsx";
 import { resolvePetName, useSpot } from "./SpotContext.tsx";
 import { navigateTo, type DestId } from "../../destinations.tsx";
+import { SpotSweaterIcon, SpotTreatIcon } from "./SpotTreatIcons.tsx";
 
 const TREAT_COPY: Record<string, { th: string; en: string; descTh: string; descEn: string; dot: string }> = {
   bolt_kibble: { th: "คิบเบิ้ลน็อตกรอบ", en: "Bolt-Kibble", descTh: "กรอบอร่อย เติมพลังไว กระดิกหางดีใจ", descEn: "Crunchy recharge + happy tail wag", dot: "#94a3b8" },
@@ -428,14 +429,8 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
             borderColor: state.sweaterOn ? "#be185d" : "var(--border-light)",
           }}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span
-              aria-hidden="true"
-              className="px-2 py-1 rounded-lg font-extrabold text-[10px] tracking-wide shrink-0"
-              style={{ backgroundColor: "#be185d", color: "#fef9c3", border: "1.5px solid #fef3c7" }}
-            >
-              {petName.slice(0, 8)}
-            </span>
+          <div className="flex items-center gap-3 min-w-0">
+            <SpotSweaterIcon petName={petName} />
             <div className="min-w-0">
               <div className="font-semibold">
                 {isTh ? `เสื้อไหมพรมปักชื่อ “${petName}”` : `Cozy Name Sweater (“${petName}”)`}
@@ -493,23 +488,25 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                   type="button"
                   disabled={busyId !== null}
                   onClick={() => void handleTreatClick(tr.id)}
-                  className="text-left rounded-xl border p-2.5 transition-colors flex flex-col justify-between gap-1"
+                  className="text-left rounded-xl border p-2.5 transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center gap-2.5"
                   style={{
                     backgroundColor: "var(--bg-base)",
                     borderColor: owned > 0 ? "var(--accent)" : "var(--border-light)",
-                    opacity: affordable ? 1 : 0.58,
+                    opacity: affordable ? 1 : 0.62,
                   }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: copy.dot }} />
-                      {isTh ? copy.th : copy.en}
-                    </span>
-                    <span className="font-mono font-bold shrink-0" style={{ color: owned > 0 ? "var(--accent-text)" : "var(--text-secondary)" }}>
-                      {owned > 0 ? `×${owned}` : `${tr.cost} pts`}
-                    </span>
+                  <SpotTreatIcon id={tr.id} />
+                  <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold truncate">
+                        {isTh ? copy.th : copy.en}
+                      </span>
+                      <span className="font-mono font-bold shrink-0" style={{ color: owned > 0 ? "var(--accent-text)" : "var(--text-secondary)" }}>
+                        {owned > 0 ? `×${owned}` : `${tr.cost} pts`}
+                      </span>
+                    </div>
+                    <span className="leading-snug" style={{ color: "var(--text-secondary)" }}>{isTh ? copy.descTh : copy.descEn}</span>
                   </div>
-                  <span style={{ color: "var(--text-secondary)" }}>{isTh ? copy.descTh : copy.descEn}</span>
                 </button>
               );
             })}

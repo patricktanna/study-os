@@ -35,7 +35,9 @@ export type SpotPose =
   | "boba"
   | "sheepishDrop"
   | "legLift"
-  | "lowBatt";
+  | "lowBatt"
+  | "petted"
+  | "carried";
 
 export type SpotFx =
   | null
@@ -83,6 +85,11 @@ export const SPOT_CSS = `
 @keyframes sp-aurora{0%{filter:hue-rotate(0deg) saturate(1.35)}50%{filter:hue-rotate(160deg) saturate(1.6)}100%{filter:hue-rotate(360deg) saturate(1.35)}}
 @keyframes sp-batt{0%,100%{opacity:.4}50%{opacity:1}}
 @keyframes sp-bubble{0%,100%{transform:translateY(0) scale(.85);opacity:.6}50%{transform:translateY(-5px) scale(1.15);opacity:1}}
+@keyframes sp-pet-stretch{0%,100%{transform:translateY(1px) scaleX(1.06) scaleY(.95)}50%{transform:translateY(-.8px) scaleX(1.1) scaleY(.92)}}
+@keyframes sp-pet-head{0%,100%{transform:rotate(-15deg) translate(1px,-2px)}50%{transform:rotate(-22deg) translate(1.8px,-3.6px)}}
+@keyframes sp-carried-sway{0%,100%{transform:rotate(-6deg) translateY(-1.5px)}50%{transform:rotate(6deg) translateY(1.5px)}}
+@keyframes sp-air-leg-a{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(38deg)}}
+@keyframes sp-air-leg-b{0%,100%{transform:rotate(38deg)}50%{transform:rotate(-38deg)}}
 
 /* Close-up Screen-Lick surprise overlay */
 @keyframes sp-glass-enter{0%{transform:translateY(115%) scale(.75);opacity:0}18%{transform:translateY(10%) scale(1.02);opacity:1}76%{transform:translateY(8%) scale(1.04);opacity:1}100%{transform:translateY(120%) scale(.8);opacity:0}}
@@ -170,6 +177,15 @@ export const SPOT_CSS = `
 .sp-pose-sheepishDrop .sp-body{transform:translateY(3.4px) rotate(-10deg)}
 .sp-pose-legLift .sp-hind-lift{transform:rotate(58deg) translate(2px,-4px)}
 .sp-pose-lowBatt .sp-tail{animation:sp-tail-gentle 2.8s ease-in-out infinite}
+.sp-pose-petted .sp-body{transform-box:fill-box;transform-origin:50% 90%;animation:sp-pet-stretch 1.2s ease-in-out infinite}
+.sp-pose-petted .sp-head{animation:sp-pet-head 1.2s ease-in-out infinite}
+.sp-pose-petted .sp-ear{transform:rotate(-14deg)}
+.sp-pose-petted .sp-tail{animation:sp-tail-wag .3s ease-in-out infinite}
+.sp-pose-carried .sp-body{transform-box:fill-box;transform-origin:50% 28%;animation:sp-carried-sway .52s ease-in-out infinite}
+.sp-pose-carried .sp-leg-a{animation:sp-air-leg-a .11s ease-in-out infinite}
+.sp-pose-carried .sp-leg-b{animation:sp-air-leg-b .11s ease-in-out infinite}
+.sp-pose-carried .sp-tail{animation:sp-tail-turbo .16s ease-in-out infinite}
+.sp-pose-carried .sp-ear{animation:sp-ear-flop .18s ease-in-out infinite}
 .sp-low-batt{animation:sp-batt 1.7s ease-in-out infinite}
 
 .sp-coat-gold{animation:sp-gold 2.2s ease-in-out infinite}
@@ -301,7 +317,8 @@ export function buildSpotMarkup(
     pose === "dash" ||
     pose === "hop" ||
     pose === "tailSpin" ||
-    pose === "scratch";
+    pose === "scratch" ||
+    pose === "petted";
 
   let eyes = `<path class="sp-eye" d="M14.7,-22.5h.01M19.1,-22.5h.01" fill="none" stroke="${c.eye}" stroke-width="2.5" stroke-linecap="round"/>`;
   if (isHappy) {
@@ -313,7 +330,7 @@ export function buildSpotMarkup(
   }
 
   const blush =
-    pose === "sheepishDrop" || fx === "blush"
+    pose === "sheepishDrop" || pose === "petted" || fx === "blush"
       ? `<circle cx="13.2" cy="-19.5" r="1.4" fill="#fb7185" opacity=".85"/><circle cx="20.6" cy="-19.5" r="1.4" fill="#fb7185" opacity=".85"/>`
       : "";
 
@@ -323,7 +340,7 @@ export function buildSpotMarkup(
       : "";
 
   let props = "";
-  const showGroundShadow = pose !== "hop" && pose !== "zenNap" && pose !== "tailSpin";
+  const showGroundShadow = pose !== "hop" && pose !== "zenNap" && pose !== "tailSpin" && pose !== "carried";
   const shadowRx = isNap ? 16 : isSit ? 12.5 : 13.5;
   const shadowMarkup = showGroundShadow
     ? `<defs><radialGradient id="sp-ground-shadow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0f172a" stop-opacity=".18"/><stop offset="58%" stop-color="#0f172a" stop-opacity=".07"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs><ellipse cx="0.5" cy="1.2" rx="${shadowRx}" ry="2.8" fill="url(#sp-ground-shadow)"/>`
@@ -476,30 +493,36 @@ export function buildMessMarkup(kind: SpotMessKind): string {
 export function buildScreenLickSvg(coat: SpotCoat): string {
   const c = coatPalette(coat);
   return `
-    <!-- Translucent glistening slobber streak & sliding droplets left on the glass -->
+    <!-- Big translucent glistening slobber streaks & slow-sliding droplets left across the glass -->
     <g class="sp-drool-fade">
-      <path d="M134,215 Q122,140 132,74 Q146,56 162,74 Q174,142 158,215 Z" fill="rgba(186,230,253,0.42)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
-      <ellipse cx="140" cy="108" rx="5" ry="18" fill="rgba(255,255,255,0.48)"/>
-      <circle cx="155" cy="152" r="4" fill="rgba(255,255,255,0.55)"/>
+      <path d="M122,235 Q108,142 124,42 Q146,16 172,42 Q188,146 168,235 Z" fill="rgba(186,230,253,0.44)" stroke="rgba(255,255,255,0.58)" stroke-width="2.5"/>
+      <ellipse cx="136" cy="92" rx="7" ry="28" fill="rgba(255,255,255,0.52)"/>
+      <ellipse cx="162" cy="144" rx="5.5" ry="18" fill="rgba(255,255,255,0.45)"/>
+      <circle cx="152" cy="64" r="5" fill="rgba(255,255,255,0.6)"/>
     </g>
-    <circle cx="136" cy="116" r="4.5" fill="rgba(186,230,253,0.75)" class="sp-drop-slide"/>
-    <circle cx="158" cy="96" r="3.5" fill="rgba(224,242,254,0.8)" class="sp-drop-slide" style="animation-delay:.35s"/>
+    <circle cx="130" cy="98" r="6" fill="rgba(186,230,253,0.8)" class="sp-drop-slide"/>
+    <circle cx="164" cy="76" r="4.8" fill="rgba(224,242,254,0.85)" class="sp-drop-slide" style="animation-delay:.32s"/>
+    <circle cx="146" cy="126" r="4" fill="rgba(186,230,253,0.72)" class="sp-drop-slide" style="animation-delay:.64s"/>
 
-    <!-- Oversized goofy close-up Spot snout pressed against the screen! -->
+    <!-- Huge right-in-your-face close-up Spot snout pressed against the glass! -->
     <g class="sp-glass-enter ${c.cls}">
-      <!-- Ears peeking wide -->
-      <ellipse cx="78" cy="138" rx="22" ry="38" fill="${c.shade}" transform="rotate(-22 78 138)"/>
-      <ellipse cx="212" cy="134" rx="20" ry="34" fill="${c.peri}" transform="rotate(20 212 134)"/>
-      <!-- Big round lavender puppy head -->
-      <rect x="82" y="102" width="128" height="118" rx="54" fill="${c.lav}" stroke="${c.peri}" stroke-width="3"/>
-      <!-- Amber collar peek -->
-      <path d="M98,212 Q146,232 194,212" fill="none" stroke="${c.amb}" stroke-width="11" stroke-linecap="round"/>
-      <circle cx="146" cy="226" r="9" fill="${c.amb}"/>
-      <!-- Dark visor + giant joyful ^ ^ eyes -->
-      <rect x="100" y="124" width="92" height="54" rx="24" fill="${c.ink}"/>
-      <path d="M116,154 Q128,136 140,154 M152,154 Q164,136 176,154" fill="none" stroke="${c.eye}" stroke-width="6" stroke-linecap="round"/>
-      <!-- Giant glossy coral tongue dragging upward across the glass! -->
-      <path class="sp-glass-tongue" d="M126,184 Q120,126 146,112 Q172,126 166,184 Q146,198 126,184 Z" fill="${c.coral}" stroke="#f472b6" stroke-width="2.5"/>
+      <!-- Big floppy ears framing the screen -->
+      <ellipse cx="52" cy="148" rx="30" ry="54" fill="${c.shade}" transform="rotate(-20 52 148)"/>
+      <ellipse cx="240" cy="144" rx="28" ry="50" fill="${c.peri}" transform="rotate(18 240 144)"/>
+      <!-- Giant round lavender puppy head filling ~70% of the viewport -->
+      <rect x="56" y="84" width="180" height="162" rx="72" fill="${c.lav}" stroke="${c.peri}" stroke-width="3.5"/>
+      <!-- Amber collar & gleaming tag peeking at bottom -->
+      <path d="M78,232 Q146,258 214,232" fill="none" stroke="${c.amb}" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="146" cy="250" r="11" fill="${c.amb}"/>
+      <!-- Big dark visor + giant joyful ^ ^ eyes -->
+      <rect x="82" y="110" width="128" height="72" rx="32" fill="${c.ink}"/>
+      <path d="M104,152 Q121,128 138,152 M154,152 Q171,128 188,152" fill="none" stroke="${c.eye}" stroke-width="7.5" stroke-linecap="round"/>
+      <!-- Rosy happy cheeks -->
+      <circle cx="94" cy="196" r="9.5" fill="#fb7185" opacity=".5"/>
+      <circle cx="198" cy="196" r="9.5" fill="#fb7185" opacity=".5"/>
+      <!-- Giant glossy coral tongue dragging way up across the screen! -->
+      <path class="sp-glass-tongue" d="M118,202 Q110,122 146,98 Q182,122 174,202 Q146,222 118,202 Z" fill="${c.coral}" stroke="#f472b6" stroke-width="3"/>
+      <path class="sp-glass-tongue" d="M146,118 L146,184" stroke="#fda4af" stroke-width="3" stroke-linecap="round" opacity=".65"/>
     </g>
   `;
 }

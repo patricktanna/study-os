@@ -51,8 +51,8 @@ interface PupCoords {
 }
 
 function pupDims(vw: number): { w: number; h: number } {
-  // ~2x larger so all 5 animations (run, sniff, sit, hop, curious) read crisply on mobile & desktop
-  const w = vw < 640 ? 92 : 110;
+  // 50% larger so all 5 animations (run, sniff, sit, hop, curious) feel expressive and lively on mobile & desktop
+  const w = vw < 640 ? 138 : 165;
   return { w, h: Math.round(w * 0.92) };
 }
 
