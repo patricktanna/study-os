@@ -105,11 +105,11 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
       p.current = null;
       p.hidden = false;
-      if (p.x < minX - 20) {
-        p.x = minX - 28;
+      if (p.x < minX - 24) {
+        p.x = minX - 64;
         p.y = floorY;
-      } else if (p.x > vw + 20) {
-        p.x = vw + 28;
+      } else if (p.x > vw + 24) {
+        p.x = vw + 64;
         p.y = floorY;
       }
 
@@ -170,7 +170,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     // Place Spot smoothly just off-screen on first mount
     const initB = getBounds();
     if (petRef.current.x === -55) {
-      petRef.current.x = initB.minX - 40;
+      petRef.current.x = initB.minX - 68;
       petRef.current.y = initB.floorY;
     }
 
@@ -307,7 +307,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       if (t >= 1) {
         if (step.type === "offscreen") {
           // Prepare clean off-screen entry coordinates at floor height so he walks back in smoothly
-          p.x = Math.random() < 0.5 ? minX - 38 : vw + 38;
+          p.x = Math.random() < 0.5 ? minX - 68 : vw + 68;
           p.y = floorY;
           p.hidden = false;
         } else if (step.type === "screenLick") {
@@ -371,17 +371,15 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         </div>
       )}
 
-      {/* Persistent free-roaming Desktop-Pet Spot (never teleports, always on top!) */}
+      {/* Persistent free-roaming Desktop-Pet Spot (matched 1:1 to TourPup pixel scale: 1.77px/u desktop, 1.48px/u phone) */}
       <div
         ref={nodeRef}
         role="button"
         tabIndex={-1}
         aria-label={isTh ? "แตะน้อง Spot เพื่อเปิดกระเป๋าขนม" : "Tap Spot to open Treat Pouch"}
         onClick={() => setPouchOpen(true)}
-        className="pointer-events-auto fixed left-0 top-0 cursor-pointer select-none"
+        className="pointer-events-auto fixed left-0 top-0 cursor-pointer select-none w-[107px] h-[77px] sm:w-[128px] sm:h-[92px]"
         style={{
-          width: 68,
-          height: 60,
           opacity: 0,
           willChange: "transform",
         }}

@@ -102,10 +102,10 @@ export function planProceduralEpisode(ctx: DirectorContext): PlannedEpisode {
 
   const p1 = pickPerch(ctx);
   const p2 = ctx.perches.length > 1 ? ctx.perches[(ctx.perches.indexOf(p1) + 1) % ctx.perches.length] : p1;
-  const safeLeft = ctx.minX + 36;
-  const safeRight = ctx.viewportW - 36;
-  const exitLeft = ctx.minX - 55;
-  const exitRight = ctx.viewportW + 55;
+  const safeLeft = ctx.minX + 58;
+  const safeRight = ctx.viewportW - 58;
+  const exitLeft = ctx.minX - 78;
+  const exitRight = ctx.viewportW + 78;
   const spotX = clamp(p1.left + Math.random() * Math.max(20, p1.right - p1.left), safeLeft, safeRight);
   const floorX = clamp(safeLeft + Math.random() * Math.max(40, safeRight - safeLeft), safeLeft, safeRight);
 
