@@ -1729,8 +1729,6 @@ function Dashboard() {
         })()}
       </section>
 
-      {!data.collectionEnabled && <aside className="stats-notice">{copy.collectionOffNotice}</aside>}
-
       <section className="stats-panel" aria-label={copy.sysAria}>
         <div className="stats-section-head">
           <div>
