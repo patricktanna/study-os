@@ -778,7 +778,22 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     const d = dragRef.current;
     if (!d.active || d.pointerId !== e.pointerId) return;
     const dist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
-    if (d.mode !== "dragging" && dist >= 12) {
+    // Petting deadzone (~half Spot's body width): rubbing inside lets you pet him; moving outside picks him up!
+    const pickupDeadzone = window.innerWidth < 640 ? 48 : 56;
+    if (d.mode === "pending" && dist >= 10 && dist < pickupDeadzone) {
+      if (d.petTimer != null) {
+        window.clearTimeout(d.petTimer);
+        d.petTimer = null;
+      }
+      d.mode = "petting";
+      const p = petRef.current;
+      p.pose = "petted";
+      p.fx = "hearts";
+      p.scale = 1;
+      p.opacity = 1;
+      p.hidden = false;
+      renderNowRef.current();
+    } else if (d.mode !== "dragging" && dist >= pickupDeadzone) {
       if (d.petTimer != null) {
         window.clearTimeout(d.petTimer);
         d.petTimer = null;

@@ -87,9 +87,9 @@ export const SPOT_CSS = `
 @keyframes sp-bubble{0%,100%{transform:translateY(0) scale(.85);opacity:.6}50%{transform:translateY(-5px) scale(1.15);opacity:1}}
 @keyframes sp-pet-stretch{0%,100%{transform:translateY(1px) scaleX(1.06) scaleY(.95)}50%{transform:translateY(-.8px) scaleX(1.1) scaleY(.92)}}
 @keyframes sp-pet-head{0%,100%{transform:rotate(-15deg) translate(1px,-2px)}50%{transform:rotate(-22deg) translate(1.8px,-3.6px)}}
-@keyframes sp-carried-sway{0%,100%{transform:rotate(-6deg) translateY(-1.5px)}50%{transform:rotate(6deg) translateY(1.5px)}}
-@keyframes sp-air-leg-a{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(38deg)}}
-@keyframes sp-air-leg-b{0%,100%{transform:rotate(38deg)}50%{transform:rotate(-38deg)}}
+@keyframes sp-carried-sway{0%,100%{transform:rotate(-5deg) translateY(-1.5px)}50%{transform:rotate(5deg) translateY(1.5px)}}
+@keyframes sp-air-leg-a{0%,100%{transform:rotate(-32deg)}50%{transform:rotate(32deg)}}
+@keyframes sp-air-leg-b{0%,100%{transform:rotate(32deg)}50%{transform:rotate(-32deg)}}
 
 /* Close-up Screen-Lick surprise overlay */
 @keyframes sp-glass-enter{0%{transform:translateY(115%) scale(.75);opacity:0}18%{transform:translateY(10%) scale(1.02);opacity:1}76%{transform:translateY(8%) scale(1.04);opacity:1}100%{transform:translateY(120%) scale(.8);opacity:0}}
@@ -181,11 +181,11 @@ export const SPOT_CSS = `
 .sp-pose-petted .sp-head{animation:sp-pet-head 1.2s ease-in-out infinite}
 .sp-pose-petted .sp-ear{transform:rotate(-14deg)}
 .sp-pose-petted .sp-tail{animation:sp-tail-wag .3s ease-in-out infinite}
-.sp-pose-carried .sp-body{transform-box:fill-box;transform-origin:50% 28%;animation:sp-carried-sway .52s ease-in-out infinite}
-.sp-pose-carried .sp-leg-a{animation:sp-air-leg-a .11s ease-in-out infinite}
-.sp-pose-carried .sp-leg-b{animation:sp-air-leg-b .11s ease-in-out infinite}
-.sp-pose-carried .sp-tail{animation:sp-tail-turbo .16s ease-in-out infinite}
-.sp-pose-carried .sp-ear{animation:sp-ear-flop .18s ease-in-out infinite}
+.sp-pose-carried .sp-body{transform-box:fill-box;transform-origin:50% 28%;animation:sp-carried-sway .68s ease-in-out infinite}
+.sp-pose-carried .sp-leg-a{animation:sp-air-leg-a .22s ease-in-out infinite}
+.sp-pose-carried .sp-leg-b{animation:sp-air-leg-b .22s ease-in-out infinite}
+.sp-pose-carried .sp-tail{animation:sp-tail-turbo .24s ease-in-out infinite}
+.sp-pose-carried .sp-ear{animation:sp-ear-flop .24s ease-in-out infinite}
 .sp-low-batt{animation:sp-batt 1.7s ease-in-out infinite}
 
 .sp-coat-gold{animation:sp-gold 2.2s ease-in-out infinite}
