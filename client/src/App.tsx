@@ -451,8 +451,8 @@ function Shell() {
         className="flex-1 flex flex-col relative"
         style={{ marginLeft: layout === "sidebar" ? "15rem" : layout === "rail" ? "calc(4.5rem + env(safe-area-inset-left))" : 0 }}
       >
-        {/* Cozy Thai day/night atmospheric backdrop fading softly behind the upper content area */}
-        <SceneryBackdrop tab={tab} enabled={Boolean(spotState?.available && spotState?.enabled)} />
+        {/* Cozy Thai day/night atmospheric backdrop (always on for allowed accounts, independent of Spot toggle) */}
+        <SceneryBackdrop tab={tab} enabled={Boolean(spotState?.available)} />
 
         {/* Top bar — phone */}
         {layout === "phone" && (
@@ -518,7 +518,7 @@ function Shell() {
         {/* Screen content. Wide screens get generous room on desktop; reading/form screens stay comfortably wide instead of cramped. */}
         <main
           data-tour="screen-root"
-          data-has-scenery={spotState?.available && spotState?.enabled && tab !== "trail" && tab !== "settings" ? "true" : undefined}
+          data-has-scenery={spotState?.available && tab !== "trail" && tab !== "settings" ? "true" : undefined}
           className={`relative z-[1] flex-1 w-full mx-auto ${
             layout === "sidebar"
               ? "px-8 py-7"

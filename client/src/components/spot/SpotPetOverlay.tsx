@@ -57,6 +57,10 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
   const svgRef = useRef<SVGSVGElement>(null);
   const [screenLickCoat, setScreenLickCoat] = useState<SpotCoat | null>(null);
   const [ballPos, setBallPos] = useState<{ x: number; y: number } | null>(null);
+  const [settingsBurst, setSettingsBurst] = useState(false);
+  const settingsBurstTimer = useRef<number | null>(null);
+  const settingsBurstRef = useRef(false);
+  settingsBurstRef.current = settingsBurst;
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -210,6 +214,33 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           { type: "wait", pose: "lick", dur: 1100, fx: "hearts" },
           { type: "wait", pose: "sitTilt", dur: 1400, fx: "hearts" },
         ];
+      } else if (cmd.kind === "letOut") {
+        // Excitedly burst right out of the Settings doghouse and zoom around for ~4.8 seconds!
+        const startX = cmd.originX ?? (minX + vw) / 2;
+        const startY = Math.min(floorY, cmd.originY ?? floorY);
+        p.x = startX;
+        p.y = startY;
+        p.dir = 1;
+        p.hidden = false;
+        p.phase = "entrance";
+        p.quietCyclesLeft = 0;
+        const leftX = Math.max(minX + 68, vw * 0.24);
+        const rightX = Math.min(vw - 68, vw * 0.78);
+        const midX = (leftX + rightX) / 2;
+        p.queue = [
+          ...hopSteps(Math.min(rightX, startX + 75), floorY, 64, 460, "sparks"),
+          { type: "walk", tx: leftX, ty: floorY, speed: 340, pose: "dash", fx: "sparks" },
+          ...hopSteps(midX, floorY - 24, 58, 430, "hearts"),
+          { type: "walk", tx: rightX, ty: floorY, speed: 330, pose: "dash", fx: "sparks" },
+          { type: "wait", pose: "tailSpin", dur: 950, fx: "hearts" },
+          { type: "wait", pose: "bow", dur: 650, fx: "hearts" },
+          { type: "walk", tx: vw + 85, ty: floorY, speed: 270, pose: "dash", fx: "sparks" },
+        ];
+        setSettingsBurst(true);
+        if (settingsBurstTimer.current != null) window.clearTimeout(settingsBurstTimer.current);
+        settingsBurstTimer.current = window.setTimeout(() => {
+          setSettingsBurst(false);
+        }, 5200);
       } else if (cmd.kind === "screenLick") {
         p.queue = [{ type: "screenLick", dur: 4500 }];
       }
@@ -276,7 +307,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         document.visibilityState === "hidden" ||
         modalOpen ||
         curTab === "trail" ||
-        curTab === "settings"
+        (curTab === "settings" && !settingsBurstRef.current)
       ) {
         if (nodeRef.current) {
           nodeRef.current.style.opacity = "0";
@@ -491,9 +522,9 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [state?.available, state?.enabled, isSuppressed]);
+  }, [state?.available, state?.enabled, isSuppressed, settingsBurst]);
 
-  if (!state?.available || !state?.enabled || isSuppressed || tab === "trail" || tab === "settings") return null;
+  if (!state?.available || !state?.enabled || isSuppressed || tab === "trail" || (tab === "settings" && !settingsBurst)) return null;
 
   const floorOffset = layout === "phone" ? "calc(4.5rem + env(safe-area-inset-bottom))" : "0.75rem";
   const leftRailOffset = layout === "sidebar" ? 240 : layout === "rail" ? 72 : 0;
