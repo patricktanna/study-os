@@ -146,4 +146,64 @@ describe("StudyPlan courses & chapters discoverability", () => {
     expect(retakeEn).toContain("Retake exam");
     expect(retakeEn).toContain("43 days left");
   });
+
+  it("estimateStudyPace reacts immediately to hours/day, study days, and pending chapters with TH/EN i18n parity", async () => {
+    const { estimateStudyPace } = await import(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url).href);
+    const courses = [
+      { course_code: "RAM1131", exam_date: "2027-03-09", chapters: [], lecture_count: 10 },
+      { course_code: "ACC1103", exam_date: "2027-03-14", chapters: [], lecture_count: 12 },
+    ];
+    const baseOpts = {
+      todayISO: "2026-12-13",
+      studyDays: [1, 2, 3, 4, 5],
+      weekdayHours: 2,
+      weekendHours: 2,
+      splitWeekend: false,
+      readingSpeed: 10,
+      lectureMinutes: 60,
+    };
+
+    const at2h = estimateStudyPace(courses, baseOpts);
+    const at4h = estimateStudyPace(courses, { ...baseOpts, weekdayHours: 4, weekendHours: 4 });
+    const at2Days = estimateStudyPace(courses, { ...baseOpts, studyDays: [6, 7] });
+    const tightSchedule = estimateStudyPace(courses, {
+      ...baseOpts,
+      studyDays: [6],
+      weekdayHours: 1,
+      weekendHours: 1,
+      pendingChapters: { ACC1103: "10" },
+    });
+
+    expect(at2h.status).toBe("on_track");
+    expect(at2h.totalLectures).toBe(22);
+    expect(at2h.totalChapters).toBe(0);
+    // Raising daily hours visibly lowers usagePct and finishes earlier
+    expect(at4h.usagePct).toBeLessThan(at2h.usagePct);
+    expect(at4h.finishDaysBeforeLastExam).toBeGreaterThan(at2h.finishDaysBeforeLastExam);
+    // Dropping study days visibly increases avgHoursPerStudyDay and usagePct
+    expect(at2Days.avgHoursPerStudyDay).toBeGreaterThan(at2h.avgHoursPerStudyDay);
+    expect(at2Days.usagePct).toBeGreaterThan(at2h.usagePct);
+    // Under-budgeted schedule flags "over" with concrete shortfall & extra hrs/day
+    expect(tightSchedule.status).toBe("over");
+    expect(tightSchedule.totalChapters).toBe(10);
+    expect(tightSchedule.shortHours).toBeGreaterThan(0);
+    expect(tightSchedule.extraHoursPerDay).toBeGreaterThan(0);
+
+    const i18nSrc = readFileSync(new URL("../../client/src/i18n.tsx", import.meta.url), "utf8");
+    for (const key of [
+      "sp.paceOnTrack",
+      "sp.paceTight",
+      "sp.paceOver",
+      "sp.paceEmpty",
+      "sp.paceWorkLectures",
+      "sp.paceWorkChapters",
+      "sp.paceWorkBoth",
+      "sp.paceLoad",
+      "sp.paceFinishEarly",
+      "sp.paceNeedMore",
+    ]) {
+      const matches = [...i18nSrc.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+    }
+  });
 });

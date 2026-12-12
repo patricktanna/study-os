@@ -551,12 +551,27 @@ function StepperInput({
   );
 }
 
+export type StudyPaceEstimate = {
+  status: "empty" | "on_track" | "tight" | "over";
+  totalChapters: number;
+  totalLectures: number;
+  chaptersPerWeek: number;
+  lecturesPerWeek: number;
+  avgHoursPerStudyDay: number;
+  usagePct: number;
+  finishDaysBeforeLastExam: number;
+  shortHours: number;
+  extraHoursPerDay: number;
+};
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
 /**
- * Suggest a realistic per-course chapter count (only for courses without chapters yet)
- * based on the student's selected study days & daily hours, leaving a 20% buffer AND
- * the full final 7 days before each exam open for review & practice exams.
+ * Estimate live weekly study pace, daily load, and pre-exam readiness from the student's
+ * chosen study days, hours/day, chapters, and recorded lectures (reserving a 20% buffer
+ * plus the final 7 days before each exam for review & practice exams — matching the server).
  */
-export function suggestChaptersByCourse(
+export function estimateStudyPace(
   courses: ReadonlyArray<Pick<PlanCourse, "course_code" | "exam_date" | "chapters" | "lecture_count">>,
   opts: {
     todayISO: string;
@@ -564,73 +579,174 @@ export function suggestChaptersByCourse(
     weekdayHours: number;
     weekendHours: number;
     splitWeekend: boolean;
+    blockedDates?: readonly string[];
     readingSpeed: number;
     lectureMinutes: number;
+    pendingChapters?: Record<string, string>;
+    pendingLectures?: Record<string, string>;
   },
-): Record<string, number> {
-  const out: Record<string, number> = {};
-  const need = courses.filter((c) => c.chapters.length === 0);
-  if (need.length === 0 || opts.studyDays.length === 0) return out;
-
+): StudyPaceEstimate {
+  const empty: StudyPaceEstimate = {
+    status: "empty",
+    totalChapters: 0,
+    totalLectures: 0,
+    chaptersPerWeek: 0,
+    lecturesPerWeek: 0,
+    avgHoursPerStudyDay: 0,
+    usagePct: 0,
+    finishDaysBeforeLastExam: 0,
+    shortHours: 0,
+    extraHoursPerDay: 0,
+  };
   const today = parseISODate(opts.todayISO);
-  if (!today) return out;
-  const daySet = new Set(opts.studyDays);
-  const wdH = Math.max(0, opts.weekdayHours);
-  const weH = opts.splitWeekend ? Math.max(0, opts.weekendHours) : wdH;
+  if (!today || courses.length === 0) return empty;
+
   const speed = Math.max(1, opts.readingSpeed || 10);
   const lecMin = Math.max(15, opts.lectureMinutes || 60);
-  const minsPerChapter = Math.ceil((20 / speed) * 60) + 20; // 20 default pages + 20m chapter quiz
+  const defaultChapterMins = Math.ceil((20 / speed) * 60) + 20;
 
-  const budgetBefore = (examISO: string): number => {
-    const exam = parseISODate(examISO);
-    if (!exam) return 0;
-    // Reserve the final 7 days before the exam for review & mock exams
-    const endMs = exam.getTime() - 8 * 86_400_000;
-    const startMs = today.getTime() + 86_400_000;
-    if (endMs < startMs) return 0;
-    let total = 0;
-    for (let ms = startMs; ms <= endMs; ms += 86_400_000) {
-      const utcDay = new Date(ms).getUTCDay();
+  const upcoming = courses
+    .filter((c) => c.exam_date > opts.todayISO)
+    .sort((a, b) => a.exam_date.localeCompare(b.exam_date));
+  if (upcoming.length === 0) return empty;
+
+  let totalChapters = 0;
+  let totalLectures = 0;
+  let totalWorkMins = 0;
+  const workByCourse: Array<{ examMs: number; deadlineMs: number; mins: number }> = [];
+
+  for (const c of upcoming) {
+    const exam = parseISODate(c.exam_date);
+    if (!exam) continue;
+    const lecDraft = opts.pendingLectures?.[c.course_code];
+    const lecCount = lecDraft !== undefined
+      ? Math.min(80, Math.max(0, Math.round(Number(lecDraft) || 0)))
+      : (c.lecture_count ?? 0);
+    let chCount = c.chapters.length;
+    let chMins = 0;
+    if (chCount > 0) {
+      for (const ch of c.chapters) {
+        chMins += Math.ceil((Math.max(1, ch.page_count || 20) / speed) * 60) + 20;
+      }
+    } else {
+      const pendingRaw = opts.pendingChapters?.[c.course_code];
+      const pending = pendingRaw ? Math.min(40, Math.max(0, Math.round(Number(pendingRaw) || 0))) : 0;
+      chCount = pending;
+      chMins = pending * defaultChapterMins;
+    }
+    const mins = lecCount * lecMin + chMins;
+    totalChapters += chCount;
+    totalLectures += lecCount;
+    totalWorkMins += mins;
+    workByCourse.push({
+      examMs: exam.getTime(),
+      deadlineMs: exam.getTime() - 8 * 86_400_000,
+      mins,
+    });
+  }
+
+  if (totalWorkMins <= 0) return empty;
+
+  const daySet = new Set(opts.studyDays);
+  const blockedSet = new Set(opts.blockedDates ?? []);
+  const wdH = Math.max(0, opts.weekdayHours);
+  const weH = opts.splitWeekend ? Math.max(0, opts.weekendHours) : wdH;
+  const latestExamMs = workByCourse[workByCourse.length - 1].examMs;
+  const lastStudyMs = latestExamMs - 8 * 86_400_000;
+  const startMs = today.getTime() + 86_400_000;
+
+  const slots: Array<{ ms: number; budgetMins: number }> = [];
+  let totalBudgetMins = 0;
+  if (lastStudyMs >= startMs && daySet.size > 0) {
+    for (let ms = startMs; ms <= lastStudyMs; ms += 86_400_000) {
+      const d = new Date(ms);
+      const iso = d.toISOString().slice(0, 10);
+      if (blockedSet.has(iso)) continue;
+      const utcDay = d.getUTCDay();
       const isoDay = utcDay === 0 ? 7 : utcDay;
       if (!daySet.has(isoDay)) continue;
       const hrs = isoDay >= 6 ? weH : wdH;
-      total += Math.floor(hrs * 60 * 0.8); // keep 20% breathing room
+      const budgetMins = Math.floor(hrs * 60 * 0.8);
+      if (budgetMins <= 0) continue;
+      slots.push({ ms, budgetMins });
+      totalBudgetMins += budgetMins;
     }
-    return total;
+  }
+
+  const weeksWindow = Math.max(1, (Math.max(startMs, lastStudyMs) - today.getTime()) / (7 * 86_400_000));
+  const chaptersPerWeek = totalChapters > 0 ? Math.max(0.1, round1(totalChapters / weeksWindow)) : 0;
+  const lecturesPerWeek = totalLectures > 0 ? Math.max(0.1, round1(totalLectures / weeksWindow)) : 0;
+
+  // Check cumulative feasibility against each exam's pre-review deadline
+  let cumWork = 0;
+  let worstShortfall = 0;
+  let worstSlotCount = Math.max(1, slots.length);
+  for (const cw of workByCourse) {
+    cumWork += cw.mins;
+    let avail = 0;
+    let count = 0;
+    for (const s of slots) {
+      if (s.ms > cw.deadlineMs) break;
+      avail += s.budgetMins;
+      count += 1;
+    }
+    if (cumWork - avail > worstShortfall) {
+      worstShortfall = cumWork - avail;
+      worstSlotCount = Math.max(1, count);
+    }
+  }
+  if (totalWorkMins - totalBudgetMins > worstShortfall) {
+    worstShortfall = totalWorkMins - totalBudgetMins;
+    worstSlotCount = Math.max(1, slots.length);
+  }
+
+  const avgHoursPerStudyDay = slots.length > 0
+    ? Math.max(0.1, round1(totalWorkMins / slots.length / 60))
+    : round1(totalWorkMins / 60);
+  const usagePct = totalBudgetMins > 0 ? Math.round((totalWorkMins / totalBudgetMins) * 100) : 100;
+
+  if (worstShortfall > 0 || slots.length === 0) {
+    const shortHours = Math.max(0.5, Math.ceil((worstShortfall / 60) * 2) / 2);
+    const extraHoursPerDay = Math.max(0.5, Math.ceil((worstShortfall / worstSlotCount / (60 * 0.8)) * 2) / 2);
+    return {
+      status: "over",
+      totalChapters,
+      totalLectures,
+      chaptersPerWeek,
+      lecturesPerWeek,
+      avgHoursPerStudyDay,
+      usagePct,
+      finishDaysBeforeLastExam: 0,
+      shortHours,
+      extraHoursPerDay,
+    };
+  }
+
+  // Find when all work completes at the student's chosen daily budget
+  let acc = 0;
+  let finishMs = lastStudyMs;
+  for (const s of slots) {
+    acc += s.budgetMins;
+    if (acc >= totalWorkMins) {
+      finishMs = s.ms;
+      break;
+    }
+  }
+  const finishDaysBeforeLastExam = Math.max(7, Math.round((latestExamMs - finishMs) / 86_400_000));
+  const status = usagePct > 85 ? "tight" : "on_track";
+
+  return {
+    status,
+    totalChapters,
+    totalLectures,
+    chaptersPerWeek,
+    lecturesPerWeek,
+    avgHoursPerStudyDay,
+    usagePct,
+    finishDaysBeforeLastExam,
+    shortHours: 0,
+    extraHoursPerDay: 0,
   };
-
-  // Total committed minutes from existing chapters + all scheduled recorded lectures
-  let committedMins = 0;
-  let latestExam = "";
-  for (const c of courses) {
-    if (c.exam_date > latestExam) latestExam = c.exam_date;
-    committedMins += (c.lecture_count ?? 0) * lecMin;
-    for (const ch of c.chapters) {
-      committedMins += Math.ceil((Math.max(1, ch.page_count || 20) / speed) * 60) + 20;
-    }
-  }
-  const totalAvailable = latestExam ? budgetBefore(latestExam) : 0;
-  const sharedSpare = Math.max(0, totalAvailable - committedMins);
-  const fairShare = sharedSpare / need.length;
-
-  for (const c of need) {
-    const courseWindow = budgetBefore(c.exam_date);
-    if (courseWindow <= 0) {
-      out[c.course_code] = 0;
-      continue;
-    }
-    const lecHere = (c.lecture_count ?? 0) * lecMin;
-    const usable = Math.min(fairShare, Math.max(0, courseWindow - lecHere));
-    const raw = Math.floor(usable / minsPerChapter);
-    if ((c.lecture_count ?? 0) > 0) {
-      // Already has recorded lectures: add comfortable chapter coverage without overloading
-      out[c.course_code] = Math.min(10, Math.max(0, raw));
-    } else {
-      // No recorded lectures: suggest at least 2 chapters if time allows, capped at 12
-      out[c.course_code] = Math.min(12, Math.max(raw > 0 ? Math.max(2, raw) : 2, 0));
-    }
-  }
-  return out;
 }
 
 export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
@@ -690,9 +806,9 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
       .catch(() => { setSettings((s) => (s ? { ...s, blocked_dates: was } : s)); setSaveFailed(true); })
       .finally(() => setSaving(false));
   };
-  /** No document uploaded for a course: she says how many chapters, and the plan can read them. */
+  /** No document uploaded for a course: student optionally says how many chapters. */
   const addChapters = async (code: string, explicitCount?: number) => {
-    const raw = explicitCount ?? Number(chapterCounts[code] ?? suggestedChapters[code] ?? 0);
+    const raw = explicitCount ?? Number(chapterCounts[code] || 0);
     const n = Math.min(40, Math.max(1, Math.round(raw || 0)));
     if (!n) return;
     setSaveFailed(false);
@@ -740,14 +856,18 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
 
   const studyDays: number[] = Array.isArray(settings.study_days) ? settings.study_days : [1, 2, 3, 4, 5, 6, 7];
   const dailyHours = settings.weekday_hours > 0 ? settings.weekday_hours : settings.weekend_hours > 0 ? settings.weekend_hours : 2;
-  const suggestedChapters = suggestChaptersByCourse(courses, {
+  const blockedDates = Array.isArray(settings.blocked_dates) ? settings.blocked_dates : [];
+  const pace = estimateStudyPace(courses, {
     todayISO: bangkokTodayISO(),
     studyDays,
     weekdayHours: splitWeekend ? settings.weekday_hours : dailyHours,
     weekendHours: splitWeekend ? settings.weekend_hours : dailyHours,
     splitWeekend,
+    blockedDates,
     readingSpeed: settings.reading_speed,
     lectureMinutes: settings.lecture_minutes ?? 60,
+    pendingChapters: chapterCounts,
+    pendingLectures: lectureDrafts,
   });
   const setUniformHours = (val: number) => {
     const clamped = Number.isFinite(val) ? Math.min(12, Math.max(0.5, val)) : 2;
@@ -806,10 +926,10 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
           const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
           if (val !== (c.lecture_count ?? 0)) await saveCourseLectures(c.course_code, val);
         }
-        // Auto-commit suggested or entered chapters for courses that don't have chapters yet
+        // Auto-commit any chapter count the student typed without clicking "Add"
         if (c.chapters.length === 0) {
-          const chRaw = chapterCounts[c.course_code] ?? String(suggestedChapters[c.course_code] ?? 0);
-          const chCount = Math.min(40, Math.max(0, Math.round(Number(chRaw) || 0)));
+          const chRaw = chapterCounts[c.course_code];
+          const chCount = chRaw ? Math.min(40, Math.max(0, Math.round(Number(chRaw) || 0))) : 0;
           if (chCount > 0) {
             await postJSON("/api/chapters", {
               course_code: c.course_code,
@@ -831,7 +951,6 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   };
 
   const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
-  const blockedDates = Array.isArray(settings.blocked_dates) ? settings.blocked_dates : [];
 
   return (
     <div className="space-y-4">
@@ -950,6 +1069,54 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
               <p className="text-xs mt-1.5" style={{ color: "var(--danger)" }}>{t("sp.studyDaysEmpty")}</p>
             )}
           </div>
+
+          {courses.length > 0 && studyDays.length > 0 && (
+            <div
+              data-study-pace-preview
+              className="rounded-xl border px-3 py-2.5 text-xs space-y-1"
+              style={{
+                borderColor: "var(--border-light)",
+                backgroundColor: "var(--bg-base)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              {pace.status === "empty" ? (
+                <p style={{ color: "var(--text-tertiary)" }}>{t("sp.paceEmpty")}</p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+                      {pace.totalChapters > 0 && pace.totalLectures > 0
+                        ? t("sp.paceWorkBoth", { chapters: pace.chaptersPerWeek, lectures: pace.lecturesPerWeek })
+                        : pace.totalLectures > 0
+                          ? t("sp.paceWorkLectures", { lectures: pace.lecturesPerWeek })
+                          : t("sp.paceWorkChapters", { chapters: pace.chaptersPerWeek })}
+                    </span>
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                      style={
+                        pace.status === "on_track"
+                          ? { backgroundColor: "var(--success-bg)", color: "var(--success)" }
+                          : pace.status === "tight"
+                            ? { backgroundColor: "var(--warning-bg)", color: "var(--warning)" }
+                            : { backgroundColor: "var(--danger-bg)", color: "var(--danger)" }
+                      }
+                    >
+                      {t(pace.status === "on_track" ? "sp.paceOnTrack" : pace.status === "tight" ? "sp.paceTight" : "sp.paceOver")}
+                    </span>
+                  </div>
+                  <p style={{ color: "var(--text-tertiary)" }}>
+                    {t("sp.paceLoad", { pct: pace.usagePct, hrs: pace.avgHoursPerStudyDay })}
+                  </p>
+                  <p style={{ color: pace.status === "over" ? "var(--danger)" : "var(--text-secondary)" }}>
+                    {pace.status === "over"
+                      ? t("sp.paceNeedMore", { shortHrs: pace.shortHours, extra: pace.extraHoursPerDay })
+                      : t("sp.paceFinishEarly", { days: pace.finishDaysBeforeLastExam })}
+                  </p>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Collapsible More options: keeps advanced settings out of the way while preserving everything for power users */}
@@ -1147,7 +1314,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                     )}
                   </div>
                 ) : (
-                  // Nothing uploaded for it: autofill suggested chapter count based on chosen days/hours (editable with ▲/▼)
+                  // Nothing uploaded for it: optional textbook chapter count (editable with ▲/▼)
                   <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
                     <label htmlFor={`chapters-${c.course_code}`} className="flex-1 min-w-36">{t("sp.howManyChapters")}</label>
                     <div className="flex items-center gap-2 shrink-0 ml-auto">
@@ -1156,14 +1323,14 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                         min={0}
                         max={40}
                         placeholder={t("sp.chaptersPlaceholder")}
-                        value={chapterCounts[c.course_code] ?? (suggestedChapters[c.course_code] ? String(suggestedChapters[c.course_code]) : "0")}
+                        value={chapterCounts[c.course_code] ?? ""}
                         onChange={(raw) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: raw }))}
-                        onStep={(next) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: String(next) }))}
+                        onStep={(next) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: next > 0 ? String(next) : "" }))}
                         className="w-24"
                       />
                       <button
                         onClick={() => void addChapters(c.course_code)}
-                        disabled={!Number(chapterCounts[c.course_code] ?? suggestedChapters[c.course_code] ?? 0)}
+                        disabled={!Number(chapterCounts[c.course_code] || 0)}
                         className="w-16 rounded-lg text-xs font-semibold min-h-10 shrink-0 disabled:opacity-50"
                         style={{ backgroundColor: "var(--accent)", color: "#fff" }}
                       >
