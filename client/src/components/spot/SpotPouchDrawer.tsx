@@ -8,7 +8,6 @@
 import { useEffect, useState } from "react";
 import { useT } from "../../i18n.tsx";
 import { resolvePetName, useSpot } from "./SpotContext.tsx";
-import { coatPalette } from "./spotArtwork.ts";
 import { navigateTo, type DestId } from "../../destinations.tsx";
 
 const TREAT_COPY: Record<string, { th: string; en: string; descTh: string; descEn: string; dot: string }> = {
@@ -57,31 +56,6 @@ function getNongTermHint(
     : `Tip: ${petName} loves napping on Study Plan, only eats treats on Quizzes, and hides a glowing Holo-Ball in one of this week’s Lecture Notes!`;
 }
 
-export function SpotHeaderPill() {
-  const { state, dismissedForSession, setPouchOpen } = useSpot();
-  const { lang } = useT();
-  if (!state?.available || !state?.enabled || dismissedForSession) return null;
-  const pal = coatPalette(state.activeCoat);
-  const pillName = resolvePetName(state.petName, lang);
-  return (
-    <button
-      type="button"
-      onClick={() => setPouchOpen(true)}
-      aria-label={lang === "th" ? `เปิดกระเป๋าขนมและแต้มของ ${pillName}` : `Open ${pillName}'s Treat Pouch and study points`}
-      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 h-8 text-xs font-semibold transition-transform hover:scale-[1.03] mr-1 shrink-0"
-      style={{
-        backgroundColor: "var(--bg-base)",
-        borderColor: state.activeCoat === "gold" ? "#facc15" : "var(--border)",
-        color: "var(--accent-text)",
-      }}
-    >
-      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: pal.dot }} />
-      <span className="tabular-nums">{state.points}</span>
-      <span className="hidden sm:inline opacity-75">pts</span>
-    </button>
-  );
-}
-
 export function SpotPouchDrawer({ tab }: { tab: string }) {
   const {
     state,
@@ -92,7 +66,6 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
     renamePet,
     updateSweater,
     showToast,
-    toast,
     feedTreat,
     buyTreat,
     takeNap,
@@ -110,22 +83,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
     if (state?.petName) setDraftName(resolvePetName(state.petName, lang));
   }, [state?.petName, lang]);
 
-  const toastEl = toast ? (
-    <div
-      role="status"
-      className="fixed left-1/2 -translate-x-1/2 z-50 max-w-[92vw] text-center px-4 py-2 rounded-2xl text-xs font-semibold shadow-lg border backdrop-blur-md"
-      style={{
-        bottom: "calc(5.25rem + env(safe-area-inset-bottom))",
-        backgroundColor: "color-mix(in srgb, var(--bg-surface) 95%, transparent)",
-        borderColor: "var(--accent)",
-        color: "var(--accent-text)",
-      }}
-    >
-      {toast}
-    </div>
-  ) : null;
-
-  if (!pouchOpen || !state?.available) return toastEl;
+  if (!pouchOpen || !state?.available) return null;
 
   const petName = resolvePetName(state.petName, lang);
   const isQuizScreen = tab === "quiz" || tab === "review" || tab === "mock";
@@ -230,7 +188,6 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
   const ebPct = Math.min(100, Math.round((state.earlyBird.readyTwoWeeks / Math.max(1, state.earlyBird.targetCourses)) * 100));
 
   return (
-    <>
     <div
       role="dialog"
       aria-modal="true"
@@ -560,7 +517,5 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
         </div>
       </div>
     </div>
-    {toastEl}
-    </>
   );
 }

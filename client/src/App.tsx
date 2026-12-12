@@ -22,10 +22,14 @@ import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
 import TermieTour, { type TourMode } from "./components/TermieTour.tsx";
 import { FIRST_TOUR_PENDING_KEY, tourAnnouncedKey, tourSeenKey } from "./tourScripts.ts";
-import { SceneryBackdrop } from "./components/SceneryBackdrop.tsx";
 import { SpotProvider, useSpot } from "./components/spot/SpotContext.tsx";
-import { SpotPetOverlay } from "./components/spot/SpotPetOverlay.tsx";
-import { SpotHeaderPill, SpotPouchDrawer } from "./components/spot/SpotPouchDrawer.tsx";
+import { SpotHeaderPill, SpotToast } from "./components/spot/SpotChrome.tsx";
+
+// Heavy decorative scenery + Spot pet + pouch chunks are lazy-loaded after initial screen paint
+// so login, first paint, and users without Spot pay zero initial bundle cost.
+const SceneryBackdrop = lazy(() => import("./components/SceneryBackdrop.tsx").then((m) => ({ default: m.SceneryBackdrop })));
+const SpotPetOverlay = lazy(() => import("./components/spot/SpotPetOverlay.tsx").then((m) => ({ default: m.SpotPetOverlay })));
+const SpotPouchDrawer = lazy(() => import("./components/spot/SpotPouchDrawer.tsx").then((m) => ({ default: m.SpotPouchDrawer })));
 
 const Onboarding = lazy(() => import("./screens/Onboarding.tsx"));
 const Settings = lazy(() => import("./screens/Settings.tsx"));
@@ -146,10 +150,32 @@ function readSavedTab(): Tab {
 function Shell() {
   const canViewStats = useContext(StatsOwnerContext);
   const currentUser = useContext(AccountContext);
-  const { state: spotState } = useSpot();
+  const { state: spotState, pouchOpen, dismissedForSession } = useSpot();
   const { t, lang } = useT();
   const [tab, setTab] = useState<Tab>(() => (readLectureLink() ? "library" : readSavedTab()));
   const [tourMode, setTourMode] = useState<TourMode | null>(null);
+  // Defer decorative scenery + Spot pet chunks until after first paint / browser idle
+  const [idleReady, setIdleReady] = useState(false);
+  const [petChunkMounted, setPetChunkMounted] = useState(false);
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(() => setIdleReady(true), { timeout: 450 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const tmr = window.setTimeout(() => setIdleReady(true), 180);
+    return () => window.clearTimeout(tmr);
+  }, []);
+  const shouldMountPet =
+    idleReady &&
+    Boolean(spotState?.available) &&
+    (petChunkMounted || (spotState!.enabled && !dismissedForSession) || tab === "settings");
+  useEffect(() => {
+    if (shouldMountPet && !petChunkMounted) setPetChunkMounted(true);
+  }, [shouldMountPet, petChunkMounted]);
   // Remember the active screen in this tab so hitting browser Refresh stays on the exact same page.
   useEffect(() => {
     try { sessionStorage.setItem(ACTIVE_TAB_KEY, tab); } catch { /* storage blocked */ }
@@ -451,8 +477,12 @@ function Shell() {
         className="flex-1 flex flex-col relative"
         style={{ marginLeft: layout === "sidebar" ? "15rem" : layout === "rail" ? "calc(4.5rem + env(safe-area-inset-left))" : 0 }}
       >
-        {/* Cozy Thai day/night atmospheric backdrop (always on for allowed accounts, independent of Spot toggle) */}
-        <SceneryBackdrop tab={tab} enabled={Boolean(spotState?.available)} />
+        {/* Cozy Thai day/night atmospheric backdrop (lazy-loaded after first paint; independent of Spot toggle) */}
+        {idleReady && spotState?.available && (
+          <Suspense fallback={null}>
+            <SceneryBackdrop tab={tab} enabled />
+          </Suspense>
+        )}
 
         {/* Top bar — phone */}
         {layout === "phone" && (
@@ -629,8 +659,17 @@ function Shell() {
         onChangeMode={setTourMode}
       />
 
-      <SpotPetOverlay tab={tab} layout={layout} suppressed={tourMode !== null} />
-      <SpotPouchDrawer tab={tab} />
+      {shouldMountPet && (
+        <Suspense fallback={null}>
+          <SpotPetOverlay tab={tab} layout={layout} suppressed={tourMode !== null} />
+        </Suspense>
+      )}
+      {pouchOpen && spotState?.available && (
+        <Suspense fallback={null}>
+          <SpotPouchDrawer tab={tab} />
+        </Suspense>
+      )}
+      <SpotToast />
 
       {leaving && (
         <ConfirmDialog

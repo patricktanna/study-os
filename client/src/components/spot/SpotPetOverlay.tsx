@@ -61,6 +61,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
   const doghouseTimer = useRef<number | null>(null);
   const doghouseAnimRef = useRef<"letOut" | "goInside" | null>(null);
   doghouseAnimRef.current = doghouseAnim;
+  const wakeRef = useRef<() => void>(() => {});
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -148,6 +149,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       p.current = null;
       p.queue = [];
     }
+    wakeRef.current();
   }, [tab]);
 
   useEffect(() => {
@@ -300,17 +302,52 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       } else if (cmd.kind === "screenLick") {
         p.queue = [{ type: "screenLick", dur: 4500 }];
       }
+      wakeRef.current();
     });
   }, [subscribeCommands]);
 
   const shouldRunOverlay = Boolean(state?.available && ((state?.enabled && !isSuppressed) || doghouseAnim === "goInside"));
 
-  // Main smooth rAF animation loop (never teleports, pauses on hidden tab / modal / active quiz / tour / reduced motion)
+  // Main smooth rAF animation loop with Quiet Mode sleep (sleeps rAF during static poses & hidden tabs for ~0% idle CPU)
   useEffect(() => {
     if (!shouldRunOverlay) return;
     petRef.current.lastKey = "";
     let rafId = 0;
+    let sleepTimer = 0;
+    let cachedModalOpen = false;
+    let lastModalCheck = 0;
+    let lastTransformKey = "";
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+
+    const clearScheduled = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (sleepTimer) {
+        window.clearTimeout(sleepTimer);
+        sleepTimer = 0;
+      }
+    };
+
+    const scheduleNext = (delayMs: number) => {
+      clearScheduled();
+      if (delayMs <= 0) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        sleepTimer = window.setTimeout(() => {
+          sleepTimer = 0;
+          rafId = window.requestAnimationFrame(tick);
+        }, delayMs);
+      }
+    };
+
+    const wake = () => {
+      lastModalCheck = 0;
+      scheduleNext(0);
+    };
+    wakeRef.current = wake;
+    document.addEventListener("visibilitychange", wake);
 
     const getBounds = () => {
       const vw = window.innerWidth;
@@ -333,13 +370,20 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       const svg = svgRef.current;
       if (!node || !svg) return;
       if (p.hidden) {
-        node.style.opacity = "0";
-        node.style.pointerEvents = "none";
+        if (lastTransformKey !== "hidden") {
+          lastTransformKey = "hidden";
+          node.style.opacity = "0";
+          node.style.pointerEvents = "none";
+        }
         return;
       }
-      node.style.opacity = p.opacity.toFixed(3);
-      node.style.pointerEvents = p.opacity < 0.25 ? "none" : "auto";
-      node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${p.scale.toFixed(3)})`;
+      const txKey = `${p.x.toFixed(1)}|${p.y.toFixed(1)}|${p.scale.toFixed(3)}|${p.opacity.toFixed(3)}`;
+      if (txKey !== lastTransformKey) {
+        lastTransformKey = txKey;
+        node.style.opacity = p.opacity.toFixed(3);
+        node.style.pointerEvents = p.opacity < 0.25 ? "none" : "auto";
+        node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${p.scale.toFixed(3)})`;
+      }
 
       const coat: SpotCoat = stateRef.current?.activeCoat ?? "silver";
       const petName = resolvePetName(stateRef.current?.petName, langRef.current);
@@ -352,25 +396,38 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     };
 
     const tick = (now: number) => {
-      rafId = window.requestAnimationFrame(tick);
+      rafId = 0;
 
-      // Pause cleanly if browser tab is backgrounded, or a modal / active quiz is open, or on Trail/Settings
+      // Pause cleanly with 0% CPU when browser tab is backgrounded, or on Trail/Settings
       const s = stateRef.current;
       const curTab = tabRef.current;
       const isEnteringHouse = doghouseAnimRef.current === "goInside";
-      const modalOpen = Boolean(document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], [data-quiz-active="true"]'));
+      const hideNode = () => {
+        if (nodeRef.current && lastTransformKey !== "hidden") {
+          lastTransformKey = "hidden";
+          nodeRef.current.style.opacity = "0";
+          nodeRef.current.style.pointerEvents = "none";
+        }
+      };
+
       if (
         !s?.available ||
         (!isEnteringHouse && (!s?.enabled || suppressedRef.current)) ||
         document.visibilityState === "hidden" ||
-        modalOpen ||
         curTab === "trail" ||
         (curTab === "settings" && !doghouseAnimRef.current)
       ) {
-        if (nodeRef.current) {
-          nodeRef.current.style.opacity = "0";
-          nodeRef.current.style.pointerEvents = "none";
-        }
+        hideNode();
+        return;
+      }
+
+      if (now - lastModalCheck >= 240) {
+        cachedModalOpen = Boolean(document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"], [data-quiz-active="true"]'));
+        lastModalCheck = now;
+      }
+      if (cachedModalOpen) {
+        hideNode();
+        scheduleNext(400);
         return;
       }
 
@@ -613,10 +670,26 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       }
 
       renderDogDom();
+
+      // Sleep rAF during stationary poses (Quiet Mode nap/sit/scratch, offscreen, screenLick)
+      // so GPU CSS keyframes run with ~0% JS CPU; stay at 60fps during active movement!
+      const active = p.current;
+      if (!active) {
+        scheduleNext(0);
+      } else if (active.type === "wait" || active.type === "offscreen" || active.type === "screenLick") {
+        const remaining = Math.max(16, active.computedDur - (now - p.stepStart));
+        scheduleNext(Math.min(remaining, 450));
+      } else {
+        scheduleNext(0);
+      }
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    scheduleNext(0);
+    return () => {
+      clearScheduled();
+      document.removeEventListener("visibilitychange", wake);
+      wakeRef.current = () => {};
+    };
   }, [shouldRunOverlay, doghouseAnim]);
 
   if (!shouldRunOverlay || tab === "trail" || (tab === "settings" && !doghouseAnim)) return null;
