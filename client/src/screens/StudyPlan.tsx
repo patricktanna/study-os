@@ -964,16 +964,18 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                   </div>
                 ) : (
                   // Nothing uploaded for it: the number of chapters is enough to plan the reading.
-                  <div className="flex flex-wrap items-center gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
                     <label htmlFor={`chapters-${c.course_code}`} className="flex-1 min-w-36">{t("sp.howManyChapters")}</label>
-                    <input id={`chapters-${c.course_code}`} type="number" min="1" max="40" inputMode="numeric"
-                      placeholder={t("sp.chaptersPlaceholder")}
-                      value={chapterCounts[c.course_code] ?? ""}
-                      onChange={(e) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
-                      className="w-24 rounded border px-2 py-1 text-right text-sm min-h-11" style={inputStyle} />
-                    <button onClick={() => void addChapters(c.course_code)} disabled={!Number(chapterCounts[c.course_code])}
-                      className="px-3 rounded-lg text-sm min-h-11 disabled:opacity-50"
-                      style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{t("sp.addChapters")}</button>
+                    <div className="flex items-center gap-2 shrink-0 ml-auto">
+                      <input id={`chapters-${c.course_code}`} type="number" min="1" max="40" inputMode="numeric"
+                        placeholder={t("sp.chaptersPlaceholder")}
+                        value={chapterCounts[c.course_code] ?? ""}
+                        onChange={(e) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
+                        className="w-20 rounded-lg border px-2.5 py-1 text-right text-sm min-h-10" style={inputStyle} />
+                      <button onClick={() => void addChapters(c.course_code)} disabled={!Number(chapterCounts[c.course_code])}
+                        className="w-16 rounded-lg text-xs font-semibold min-h-10 shrink-0 disabled:opacity-50"
+                        style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{t("sp.addChapters")}</button>
+                    </div>
                   </div>
                 )}
                 {c.chapters.length > 0 && (
@@ -997,34 +999,36 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                     ))}
                   </ul>
                 )}
-                <div className="flex flex-wrap items-center gap-2 mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
                   <LectureTapesLabel htmlFor={`lectures-${c.course_code}`} showInfoTip={idx === 0} />
-                  {c.ondemand_lectures != null && c.ondemand_lectures > 0 && (c.lecture_count ?? 0) !== c.ondemand_lectures && (
-                    <button
-                      type="button"
-                      onClick={() => void saveCourseLectures(c.course_code, c.ondemand_lectures!)}
-                      className="rounded-lg border px-2 min-h-9 text-xs font-medium"
-                      style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
-                    >
-                      {t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
-                    </button>
-                  )}
-                  <input
-                    id={`lectures-${c.course_code}`}
-                    type="number" min="0" max="80" inputMode="numeric"
-                    value={lectureDrafts[c.course_code] ?? (c.lecture_count ? String(c.lecture_count) : "")}
-                    placeholder="0"
-                    onChange={(e) => setLectureDrafts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
-                    onBlur={() => {
-                      const raw = lectureDrafts[c.course_code];
-                      if (raw === undefined) return;
-                      const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
-                      if (val !== (c.lecture_count ?? 0)) void saveCourseLectures(c.course_code, val);
-                    }}
-                    className="w-16 rounded border px-2 py-1 text-right text-sm min-h-10"
-                    style={inputStyle}
-                  />
-                  <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("sp.tapesUnit")}</span>
+                  <div className="flex items-center gap-2 shrink-0 ml-auto">
+                    {c.ondemand_lectures != null && c.ondemand_lectures > 0 && (c.lecture_count ?? 0) !== c.ondemand_lectures && (
+                      <button
+                        type="button"
+                        onClick={() => void saveCourseLectures(c.course_code, c.ondemand_lectures!)}
+                        className="rounded-lg border px-2.5 min-h-10 text-xs font-medium whitespace-nowrap"
+                        style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+                      >
+                        {t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
+                      </button>
+                    )}
+                    <input
+                      id={`lectures-${c.course_code}`}
+                      type="number" min="0" max="80" inputMode="numeric"
+                      value={lectureDrafts[c.course_code] ?? (c.lecture_count ? String(c.lecture_count) : "")}
+                      placeholder="0"
+                      onChange={(e) => setLectureDrafts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
+                      onBlur={() => {
+                        const raw = lectureDrafts[c.course_code];
+                        if (raw === undefined) return;
+                        const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
+                        if (val !== (c.lecture_count ?? 0)) void saveCourseLectures(c.course_code, val);
+                      }}
+                      className="w-20 rounded-lg border px-2.5 py-1 text-right text-sm min-h-10"
+                      style={inputStyle}
+                    />
+                    <span className="w-16 text-xs shrink-0" style={{ color: "var(--text-tertiary)" }}>{t("sp.tapesUnit")}</span>
+                  </div>
                 </div>
               </div>
             ))}
