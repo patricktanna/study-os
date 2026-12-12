@@ -473,6 +473,84 @@ export function CoursesChaptersHeading({
   );
 }
 
+/** Number input with always-visible crisp up/down increment arrows (works consistently on desktop & mobile). */
+function StepperInput({
+  id,
+  ariaLabel,
+  value,
+  placeholder,
+  min,
+  max,
+  step = 1,
+  onChange,
+  onStep,
+  onBlur,
+  className = "w-24",
+}: {
+  id?: string;
+  ariaLabel?: string;
+  value: string;
+  placeholder?: string;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (raw: string) => void;
+  onStep: (next: number) => void;
+  onBlur?: () => void;
+  className?: string;
+}) {
+  const currentNum = Number(value);
+  const bump = (delta: number) => {
+    const base = value.trim() === "" || !Number.isFinite(currentNum) ? Math.max(0, min) : currentNum;
+    const next = Math.round(Math.min(max, Math.max(min, base + delta)) * 100) / 100;
+    onStep(next);
+  };
+  return (
+    <div
+      className={`${className} inline-flex items-stretch rounded-lg border overflow-hidden min-h-10`}
+      style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" }}
+    >
+      <input
+        id={id}
+        aria-label={ariaLabel}
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        inputMode={step < 1 ? "decimal" : "numeric"}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        className="w-full min-w-0 bg-transparent px-2 py-1 text-right text-sm focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        style={{ color: "var(--text-primary)" }}
+      />
+      <div className="flex flex-col border-l shrink-0 w-7" style={{ borderColor: "var(--border)" }}>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Increase"
+          onClick={() => bump(step)}
+          className="flex-1 flex items-center justify-center border-b hover:opacity-80 active:opacity-60"
+          style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}
+        >
+          <Icon name="chevronUp" size={12} />
+        </button>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Decrease"
+          onClick={() => bump(-step)}
+          className="flex-1 flex items-center justify-center hover:opacity-80 active:opacity-60"
+          style={{ backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}
+        >
+          <Icon name="chevronDown" size={12} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
   const { t, lang } = useT();
   const workdayId = useId();
@@ -672,16 +750,18 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                 {t("sp.hoursPerDay")}
               </label>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <input
-                  type="number"
-                  step="0.5"
-                  min="0.5"
-                  max="12"
-                  aria-label={t("sp.hoursPerDay")}
-                  value={dailyHours}
-                  onChange={(e) => setUniformHours(Number(e.target.value))}
-                  className="w-24 rounded-lg border px-3 py-2 text-sm min-h-11 font-medium"
-                  style={inputStyle}
+                <StepperInput
+                  ariaLabel={t("sp.hoursPerDay")}
+                  value={String(dailyHours)}
+                  min={0.5}
+                  max={12}
+                  step={0.5}
+                  onChange={(raw) => {
+                    const n = Number(raw);
+                    if (Number.isFinite(n) && n >= 0.5 && n <= 12) setUniformHours(n);
+                  }}
+                  onStep={(next) => setUniformHours(next)}
+                  className="w-24"
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {[1, 2, 3, 4].map((preset) => {
@@ -967,11 +1047,16 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                   <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
                     <label htmlFor={`chapters-${c.course_code}`} className="flex-1 min-w-36">{t("sp.howManyChapters")}</label>
                     <div className="flex items-center gap-2 shrink-0 ml-auto">
-                      <input id={`chapters-${c.course_code}`} type="number" min="1" max="40" inputMode="numeric"
+                      <StepperInput
+                        id={`chapters-${c.course_code}`}
+                        min={1}
+                        max={40}
                         placeholder={t("sp.chaptersPlaceholder")}
                         value={chapterCounts[c.course_code] ?? ""}
-                        onChange={(e) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
-                        className="w-20 rounded-lg border px-2.5 py-1 text-right text-sm min-h-10" style={inputStyle} />
+                        onChange={(raw) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: raw }))}
+                        onStep={(next) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: String(next) }))}
+                        className="w-24"
+                      />
                       <button onClick={() => void addChapters(c.course_code)} disabled={!Number(chapterCounts[c.course_code])}
                         className="w-16 rounded-lg text-xs font-semibold min-h-10 shrink-0 disabled:opacity-50"
                         style={{ backgroundColor: "var(--accent)", color: "#fff" }}>{t("sp.addChapters")}</button>
@@ -1012,20 +1097,21 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                         {t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
                       </button>
                     )}
-                    <input
+                    <StepperInput
                       id={`lectures-${c.course_code}`}
-                      type="number" min="0" max="80" inputMode="numeric"
-                      value={lectureDrafts[c.course_code] ?? (c.lecture_count ? String(c.lecture_count) : "")}
+                      min={0}
+                      max={80}
                       placeholder="0"
-                      onChange={(e) => setLectureDrafts((prev) => ({ ...prev, [c.course_code]: e.target.value }))}
+                      value={lectureDrafts[c.course_code] ?? (c.lecture_count != null ? String(c.lecture_count) : "0")}
+                      onChange={(raw) => setLectureDrafts((prev) => ({ ...prev, [c.course_code]: raw }))}
+                      onStep={(next) => void saveCourseLectures(c.course_code, next)}
                       onBlur={() => {
                         const raw = lectureDrafts[c.course_code];
                         if (raw === undefined) return;
                         const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
                         if (val !== (c.lecture_count ?? 0)) void saveCourseLectures(c.course_code, val);
                       }}
-                      className="w-20 rounded-lg border px-2.5 py-1 text-right text-sm min-h-10"
-                      style={inputStyle}
+                      className="w-24"
                     />
                     <span className="w-16 text-xs shrink-0" style={{ color: "var(--text-tertiary)" }}>{t("sp.tapesUnit")}</span>
                   </div>

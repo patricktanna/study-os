@@ -150,7 +150,7 @@ function getCourseLectureCounts(db: DB, userId: string): Record<string, number> 
     const out: Record<string, number> = {};
     for (const [k, v] of Object.entries(raw)) {
       const n = Number(v);
-      if (Number.isInteger(n) && n > 0 && n <= 80) out[k] = n;
+      if (Number.isInteger(n) && n >= 0 && n <= 80) out[k] = n;
     }
     return out;
   } catch {
@@ -276,7 +276,11 @@ function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExa
       const pool = own.length > 0 ? own : od.links.filter((l) => l.lectureCount > 0);
       if (pool.length > 0) ondemand_lectures = Math.max(...pool.map((l) => l.lectureCount));
     } catch { /* ignore if on-demand table absent */ }
-    return { ...e, chapters, total_pages, lecture_count: lectureCounts[e.course_code] ?? 0, ondemand_lectures };
+    const hasSavedCount = Object.prototype.hasOwnProperty.call(lectureCounts, e.course_code);
+    const lecture_count = hasSavedCount
+      ? lectureCounts[e.course_code]
+      : (ondemand_lectures != null && ondemand_lectures > 0 ? ondemand_lectures : 0);
+    return { ...e, chapters, total_pages, lecture_count, ondemand_lectures };
   });
 }
 
@@ -775,8 +779,7 @@ export function createStudyPlanRouter(db: DB): Router {
       return res.status(400).json({ error: "ข้อมูลรหัสวิชาหรือจำนวนเทปไม่ถูกต้อง" });
     }
     const counts = getCourseLectureCounts(db, userId);
-    if (count === 0) delete counts[code];
-    else counts[code] = count;
+    counts[code] = count;
     setSetting(db, "sp_course_lectures", JSON.stringify(counts), userId);
     res.json({ ok: true, course_lectures: counts });
   });
