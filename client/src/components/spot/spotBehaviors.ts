@@ -14,6 +14,7 @@ export type PetStep =
   | { type: "walk"; tx: number; ty: number; speed: number; pose: SpotPose; fx?: SpotFx }
   | { type: "hop"; tx: number; ty: number; dur: number; arc: number; fx?: SpotFx }
   | { type: "wait"; pose: SpotPose; dur: number; fx?: SpotFx }
+  | { type: "chase"; dur: number }
   | { type: "screenLick"; dur: number }
   | { type: "offscreen"; dur: number };
 
@@ -277,6 +278,17 @@ export function planProceduralEpisode(ctx: DirectorContext): PlannedEpisode {
         { type: "wait", pose: "sitTilt", dur: 900 },
       ],
     },
+    // 9. Special-occasion playful mouse/finger chase (boosted coat/Cha-Yen or rare happy surprise!)
+    {
+      id: "enter_pointer_chase",
+      weight: !isSleepy && !isStudyScreen ? (isBoosted ? 1.8 : 0.45) : 0,
+      build: () => [
+        { type: "walk", tx: perchMidX, ty: ctx.floorY, speed: 205, pose: "trot" },
+        { type: "wait", pose: "bow", dur: 650, fx: "alert" },
+        { type: "chase", dur: 9000 },
+        ...hopSteps(perchRightX, p1.topY, 44, 480, "hearts"),
+      ],
+    },
   ];
   const candidates = entranceCandidates.filter((c) => c.weight > 0);
   const chosen = pickWeighted(candidates, ctx.recentIds);
@@ -297,20 +309,29 @@ export function buildTreatReactionSteps(
 
   if (reaction === "zoomies") {
     steps.push(
-      { type: "wait", pose: "eat", dur: 1100, fx: "sparks" },
-      ...hopSteps(safeLeft, ctx.floorY, 42, 420, "sparks"),
+      { type: "wait", pose: "eat", dur: 1000, fx: "sparks" },
+      ...hopSteps(safeLeft, ctx.floorY, 42, 400, "sparks"),
       { type: "walk", tx: safeRight, ty: ctx.floorY, speed: 390, pose: "dash", fx: "sparks" },
-      { type: "walk", tx: safeLeft, ty: ctx.floorY, speed: 390, pose: "dash", fx: "sparks" },
-      ...hopSteps(cx, py, 58, 560, "sparks"),
-      { type: "wait", pose: "sit", dur: 1600, fx: "hearts" },
+      { type: "wait", pose: "bow", dur: 500, fx: "alert" },
+      { type: "chase", dur: 11000 },
+      ...hopSteps(cx, py, 50, 500, "hearts"),
+      { type: "wait", pose: "sit", dur: 1200, fx: "hearts" },
     );
   } else if (reaction === "spin" || reaction === "gold" || reaction === "aurora") {
     const fx: SpotFx = reaction === "spin" ? "pandan" : "sparks";
     steps.push(
-      { type: "wait", pose: "eat", dur: 1200, fx },
-      { type: "wait", pose: "tailSpin", dur: 1850, fx },
-      ...hopSteps(cx, py, 56, 520, fx),
-      { type: "wait", pose: "sit", dur: 1800, fx: "hearts" },
+      { type: "wait", pose: "eat", dur: 1100, fx },
+      { type: "wait", pose: "tailSpin", dur: 1550, fx },
+      ...(reaction === "gold" || reaction === "aurora" ? [{ type: "chase" as const, dur: 11000 }] : []),
+      ...hopSteps(cx, py, 50, 500, fx),
+      { type: "wait", pose: "sit", dur: 1400, fx: "hearts" },
+    );
+  } else if (reaction === "turbo") {
+    steps.push(
+      { type: "wait", pose: "eat", dur: 1000, fx: "sparks" },
+      { type: "wait", pose: "tailSpin", dur: 1200, fx: "sparks" },
+      { type: "chase", dur: 9500 },
+      ...hopSteps(cx, py, 46, 480, "hearts"),
     );
   } else if (reaction === "spicy") {
     steps.push(

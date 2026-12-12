@@ -68,6 +68,7 @@ export type SpotCommand =
   | { kind: "nap" }
   | { kind: "catch" }
   | { kind: "pet" }
+  | { kind: "chase"; dur?: number }
   | { kind: "screenLick" };
 
 type SpotCtxValue = {

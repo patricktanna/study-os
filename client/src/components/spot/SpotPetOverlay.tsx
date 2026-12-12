@@ -74,6 +74,41 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     }
   }, [suppressed, setPouchOpen]);
 
+  const pointerRef = useRef({ x: 0, y: 0, lastAt: 0 });
+  const chaseRef = useRef({
+    baseY: 0,
+    hopOffset: 0,
+    hopVy: 0,
+    nextHopAt: 0,
+    caughtUntil: 0,
+    caughtCooldownUntil: 0,
+    lastFrameAt: 0,
+  });
+
+  // Track mouse / finger position passively so Spot can chase it on special occasions
+  useEffect(() => {
+    const onPointer = (e: PointerEvent) => {
+      pointerRef.current.x = e.clientX;
+      pointerRef.current.y = e.clientY;
+      pointerRef.current.lastAt = performance.now();
+    };
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      pointerRef.current.x = t.clientX;
+      pointerRef.current.y = t.clientY;
+      pointerRef.current.lastAt = performance.now();
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("touchmove", onTouch);
+    };
+  }, []);
+
   const petRef = useRef({
     x: -55,
     y: 160,
@@ -157,8 +192,17 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         p.queue = [
           { type: "wait", pose: "bow", dur: 450 },
           ...hopSteps(landX, floorY, 68, 660, "sparks"),
-          { type: "wait", pose: "tailSpin", dur: 1200, fx: "sparks" },
-          { type: "wait", pose: "sit", dur: 1600, fx: "hearts" },
+          { type: "wait", pose: "tailSpin", dur: 1100, fx: "sparks" },
+          { type: "chase", dur: 9000 },
+          ...hopSteps(perches[0] ? perches[0].right - 24 : vw - 68, perches[0] ? perches[0].topY : floorY, 44, 480, "hearts"),
+        ];
+      } else if (cmd.kind === "chase") {
+        const landX = perches[0] ? perches[0].right - 24 : vw - 68;
+        const landY = perches[0] ? perches[0].topY : floorY;
+        p.queue = [
+          { type: "wait", pose: "bow", dur: 520, fx: "alert" },
+          { type: "chase", dur: cmd.dur ?? 11000 },
+          ...hopSteps(landX, landY, 44, 480, "hearts"),
         ];
       } else if (cmd.kind === "pet") {
         p.queue = [
@@ -310,6 +354,20 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           p.pose = next.pose;
           p.fx = next.fx ?? null;
           p.hidden = false;
+        } else if (next.type === "chase") {
+          computedDur = next.dur;
+          p.pose = "bow";
+          p.fx = "alert";
+          p.hidden = false;
+          chaseRef.current = {
+            baseY: p.y,
+            hopOffset: 0,
+            hopVy: 0,
+            nextHopAt: now + 350,
+            caughtUntil: 0,
+            caughtCooldownUntil: 0,
+            lastFrameAt: now,
+          };
         } else if (next.type === "screenLick") {
           computedDur = next.dur;
           p.lastScreenLickAt = now;
@@ -332,6 +390,84 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         p.x = step.sx + (step.tx - step.sx) * ease;
         p.y = step.sy + (step.ty - step.sy) * ease - Math.sin(Math.PI * t) * step.arc;
+      } else if (step.type === "chase") {
+        const ch = chaseRef.current;
+        const dt = Math.min(0.05, Math.max(0.004, (now - ch.lastFrameAt) / 1000));
+        ch.lastFrameAt = now;
+        const ptr = pointerRef.current;
+        const hasFreshPtr = ptr.lastAt > 0 && now - ptr.lastAt < 8000;
+        const safeL = minX + 46;
+        const safeR = vw - 46;
+        const tx = hasFreshPtr ? Math.max(safeL, Math.min(safeR, ptr.x)) : (safeL + safeR) / 2;
+        const ty = hasFreshPtr ? Math.max(118, Math.min(floorY, ptr.y + 38)) : floorY;
+        const dx = tx - p.x;
+        const dy = ty - ch.baseY;
+        const dist = Math.hypot(dx, dy);
+
+        if (Math.abs(dx) > 4) p.dir = dx >= 0 ? 1 : -1;
+
+        // Celebrate briefly when Spot boops the cursor/finger!
+        if (hasFreshPtr && dist < 40 && now >= ch.caughtCooldownUntil) {
+          ch.caughtUntil = now + 520;
+          ch.caughtCooldownUntil = now + 1350;
+          ch.hopVy = -260;
+        }
+
+        if (now < ch.caughtUntil) {
+          p.pose = ch.hopOffset < -4 ? "hop" : "lick";
+          p.fx = "hearts";
+        } else if (!hasFreshPtr) {
+          // Excitedly waiting for you to wiggle your mouse or finger
+          p.pose = "bow";
+          p.fx = "alert";
+        } else {
+          // Steer horizontally toward pointer
+          const speed = Math.abs(dx) > 130 ? 320 : Math.abs(dx) > 40 ? 210 : 95;
+          if (Math.abs(dx) > 8) {
+            p.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt);
+          }
+
+          // Launch playful small hops when chasing close or when pointer is above Spot!
+          if (ch.hopOffset >= 0 && now >= ch.nextHopAt && (ty < ch.baseY - 22 || dist < 145)) {
+            const wantHigh = ty < ch.baseY - 28;
+            ch.hopVy = wantHigh ? -(360 + Math.random() * 110) : -(240 + Math.random() * 90);
+            ch.nextHopAt = now + (wantHigh ? 460 : 780) + Math.random() * 340;
+          }
+
+          // Glide baseline vertically toward cursor while hopping (or gently settle toward floor)
+          const targetBaseY = Math.max(124, Math.min(floorY, ty));
+          const ySpeed = ch.hopOffset < 0 ? 230 : 120;
+          if (Math.abs(targetBaseY - ch.baseY) > 3) {
+            ch.baseY += Math.sign(targetBaseY - ch.baseY) * Math.min(Math.abs(targetBaseY - ch.baseY), ySpeed * dt);
+          }
+
+          if (ch.hopOffset < -4) {
+            p.pose = "hop";
+            p.fx = "sparks";
+          } else if (Math.abs(dx) > 120) {
+            p.pose = "dash";
+            p.fx = "sparks";
+          } else if (Math.abs(dx) > 16) {
+            p.pose = "trot";
+            p.fx = null;
+          } else {
+            p.pose = "bow";
+            p.fx = "hearts";
+          }
+        }
+
+        // Integrate playful hop arc with crisp gravity
+        if (ch.hopOffset < 0 || ch.hopVy < 0) {
+          ch.hopOffset += ch.hopVy * dt;
+          ch.hopVy += 1550 * dt;
+          if (ch.hopOffset >= 0) {
+            ch.hopOffset = 0;
+            ch.hopVy = 0;
+          }
+        }
+
+        p.x = Math.max(safeL, Math.min(safeR, p.x));
+        p.y = Math.max(92, Math.min(floorY, ch.baseY + ch.hopOffset));
       }
 
       if (t >= 1) {

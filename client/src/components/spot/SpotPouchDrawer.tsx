@@ -259,6 +259,17 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
             type="button"
             onClick={() => {
               setPouchOpen(false);
+              triggerCommand({ kind: "chase", dur: 11000 });
+            }}
+            className="rounded-xl border px-3 py-2 font-semibold"
+            style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
+          >
+            {isTh ? "ชวนวิ่งไล่จับเคอร์เซอร์!" : "Play Chase!"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPouchOpen(false);
               triggerCommand({ kind: "screenLick" });
             }}
             className="rounded-xl border px-3 py-2 font-medium"
