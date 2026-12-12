@@ -191,7 +191,12 @@ export const SPOT_CSS = `
 `;
 
 export function injectSpotCss() {
-  if (typeof document === "undefined" || document.getElementById("tt-spot-css")) return;
+  if (typeof document === "undefined") return;
+  const existing = document.getElementById("tt-spot-css");
+  if (existing) {
+    existing.textContent = SPOT_CSS;
+    return;
+  }
   const s = document.createElement("style");
   s.id = "tt-spot-css";
   s.textContent = SPOT_CSS;
@@ -282,7 +287,7 @@ export function buildSpotMarkup(pose: SpotPose, coat: SpotCoat, fx: SpotFx): str
       : "";
 
   let props = "";
-  const showGroundShadow = pose !== "hop" && pose !== "zenNap";
+  const showGroundShadow = pose !== "hop" && pose !== "zenNap" && pose !== "tailSpin";
   const shadowRx = isNap ? 16 : isSit ? 12.5 : 13.5;
   const shadowMarkup = showGroundShadow
     ? `<defs><radialGradient id="sp-ground-shadow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0f172a" stop-opacity=".18"/><stop offset="58%" stop-color="#0f172a" stop-opacity=".07"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs><ellipse cx="0.5" cy="1.2" rx="${shadowRx}" ry="2.8" fill="url(#sp-ground-shadow)"/>`
