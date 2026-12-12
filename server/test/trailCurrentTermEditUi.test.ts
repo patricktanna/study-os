@@ -49,7 +49,7 @@ describe("Trail current-term Edit courses discoverability", () => {
     const src = read("client/src/screens/Trail.tsx");
     const headerRowIdx = src.indexOf('t("trail.adjustTermLoad")');
     const compactBtnIdx = src.indexOf("<EditCoursesButton count={registeredCount} onClick={() => setEditing(true)} disabled={busy} compact />");
-    const listIdx = src.indexOf("nowCourses.map((c) =>");
+    const listIdx = src.indexOf("visibleNowCourses.map(renderNowCourseRow)");
     const overLimitIdx = src.indexOf("data-current-over-limit-hint");
     const bottomBtnIdx = src.indexOf("<EditCoursesButton count={registeredCount} onClick={() => setEditing(true)} disabled={busy} tourTarget={false} />");
 
@@ -82,5 +82,59 @@ describe("Trail current-term Edit courses discoverability", () => {
     expect(calSrc).toContain('<CalendarSyncLink variant="bar" />');
     expect(read("client/src/screens/Week.tsx")).not.toContain("CalendarSyncLink");
     expect(read("client/src/screens/Exams.tsx")).not.toContain("CalendarSyncLink");
+  });
+
+  it("hides unpicked suggested courses behind a collapsed disclosure toggle once courses are registered (TH & EN)", async () => {
+    const i18nSrc = read("client/src/i18n.tsx");
+    for (const key of ["trail.showUnpickedSuggestions", "trail.hideUnpickedSuggestions"]) {
+      const matches = [...i18nSrc.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+    }
+
+    const trailSrc = read("client/src/screens/Trail.tsx");
+    expect(trailSrc).toContain("const [showUnpickedSuggestions, setShowUnpickedSuggestions] = useState(false);");
+    expect(trailSrc).toContain("data-unpicked-suggestions-toggle");
+    expect(trailSrc).toContain("hiddenSuggestedCourses.map(renderNowCourseRow)");
+
+    const { partitionCurrentTermCourses } = await import(
+      new URL("../../client/src/screens/Trail.tsx", import.meta.url).href
+    );
+    const sample = [
+      { code: "MGT3411", on: false, suggested: true },
+      { code: "PSY2001", on: true, suggested: true },
+      { code: "PSY2002", on: false, suggested: false },
+      { code: "THA1002", on: false, suggested: true },
+    ];
+
+    // Before any course is registered: everything stays in the primary list.
+    const beforeAny = partitionCurrentTermCourses(
+      sample.map((c) => ({ ...c, on: false })),
+      false,
+      {},
+      {},
+    );
+    expect(beforeAny.visible.map((c: { code: string }) => c.code)).toEqual(["MGT3411", "PSY2001", "PSY2002", "THA1002"]);
+    expect(beforeAny.hiddenSuggested).toEqual([]);
+
+    // Once registered courses exist: registered + freshly unticked + optimistic unticks stay visible;
+    // pure unpicked suggestions move into hiddenSuggested.
+    const withRegistered = partitionCurrentTermCourses(
+      sample,
+      true,
+      { PSY2002: { code: "PSY2002" } },
+      {},
+    );
+    expect(withRegistered.visible.map((c: { code: string }) => c.code)).toEqual(["PSY2001", "PSY2002"]);
+    expect(withRegistered.hiddenSuggested.map((c: { code: string }) => c.code)).toEqual(["MGT3411", "THA1002"]);
+
+    // An in-flight untick (ticked[code] === false before dropped is populated) stays visible without flicker.
+    const whileUnticking = partitionCurrentTermCourses(
+      sample,
+      true,
+      {},
+      { PSY2002: false },
+    );
+    expect(whileUnticking.visible.map((c: { code: string }) => c.code)).toEqual(["PSY2001", "PSY2002"]);
+    expect(whileUnticking.hiddenSuggested.map((c: { code: string }) => c.code)).toEqual(["MGT3411", "THA1002"]);
   });
 });

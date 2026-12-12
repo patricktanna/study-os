@@ -99,6 +99,32 @@ type LastRun = {
   exam_note: string | null;
 };
 
+/**
+ * Split current-term rows into the primary visible list and pure unpicked suggestions.
+ * Once at least one course is registered (`anyOn`), keep registered courses and freshly
+ * unticked rows in the primary list while tucking unpicked suggestions behind a toggle.
+ */
+export function partitionCurrentTermCourses<T extends { code: string; on: boolean }>(
+  nowCourses: T[],
+  anyOn: boolean,
+  dropped: Record<string, unknown>,
+  ticked: Record<string, boolean>,
+): { visible: T[]; hiddenSuggested: T[] } {
+  if (!anyOn) {
+    return { visible: nowCourses, hiddenSuggested: [] };
+  }
+  const visible: T[] = [];
+  const hiddenSuggested: T[] = [];
+  for (const c of nowCourses) {
+    if (c.on || Boolean(dropped[c.code]) || ticked[c.code] === false) {
+      visible.push(c);
+    } else {
+      hiddenSuggested.push(c);
+    }
+  }
+  return { visible, hiddenSuggested };
+}
+
 export default function Trail() {
   const { t, lang } = useT();
   const [data, setData] = useState<TrailData | null>(null);
@@ -131,6 +157,7 @@ export default function Trail() {
   const [pendingRetakes, setPendingRetakes] = useState<Set<string>>(new Set());
   const [setupOpen, setSetupOpen] = useState<boolean | null>(null);
   const [showUpcomingTerms, setShowUpcomingTerms] = useState(false);
+  const [showUnpickedSuggestions, setShowUnpickedSuggestions] = useState(false);
   const [transferOpenSignal, setTransferOpenSignal] = useState(0);
   const [pendingScrollTarget, setPendingScrollTarget] = useState<"trail-setup-panel" | "trail-credit-transfers" | null>(null);
   const [celebration, setCelebration] = useState<CelebrationEvent | null>(null);
@@ -355,6 +382,12 @@ export default function Trail() {
     .sort((a, b) => a.code.localeCompare(b.code))
     .map((c) => ({ ...c, on: ticked[c.code] ?? c.registered }));
   const anyOn = nowCourses.some((c) => c.on);
+  const { visible: visibleNowCourses, hiddenSuggested: hiddenSuggestedCourses } = partitionCurrentTermCourses(
+    nowCourses,
+    anyOn,
+    dropped,
+    ticked,
+  );
   // What the preview shows: the registered courses; before any are registered, the trail's suggestions.
   const previewCourses = anyOn ? nowCourses.filter((c) => c.on) : nowCourses.filter((c) => c.suggested);
   // e-Testing this term, while its registration is still ahead or open.
@@ -420,6 +453,45 @@ export default function Trail() {
     setTransferOpenSignal((n) => n + 1);
     setPendingScrollTarget("trail-credit-transfers");
   };
+  const renderNowCourseRow = (c: (typeof nowCourses)[number]) => (
+    <li key={c.code}>
+      <button role="checkbox" aria-checked={c.on} disabled={busy} onClick={() => toggleThisTerm(c.code)} className="pick-row disabled:opacity-70">
+        <span
+          className="mt-0.5 w-6 h-6 shrink-0 rounded-md flex items-center justify-center"
+          style={{ border: `2px solid ${c.on ? "var(--accent)" : "var(--text-tertiary)"}`, backgroundColor: c.on ? "var(--accent)" : "transparent", color: "#fff" }}
+        >
+          {c.on && <Icon name="check" size={14} />}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+            <CourseChip code={c.code} className="mr-1.5" />
+            {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
+          </span>
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
+            {/* What it is now, in words as well as the tick. Registered; or, before
+                anything is registered, what the trail suggests; or not registered,
+                with the later term the plan has moved it to. */}
+            {c.on ? (
+              <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--success-bg)", color: "var(--success)" }}>{t("trail.registered")}</span>
+            ) : !anyOn && c.suggested ? (
+              <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "color-mix(in srgb, var(--accent-2, var(--accent)) 16%, transparent)", color: "var(--accent-2, var(--accent-text))" }}>{t("trail.suggestedTag")}</span>
+            ) : (
+              <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
+                {plannedFor(c.code) ? t("trail.notRegisteredFor", { term: termName(plannedFor(c.code)!) }) : t("trail.notRegistered")}
+              </span>
+            )}
+            {pendingRetakes.has(c.code) && (
+              <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--amber-text)" }}>
+                {t("trail.retakeTag")}
+              </span>
+            )}
+            <span>{t("trail.credits", { n: c.credits })}</span>
+            {c.category && <span>· {categoryName(c.category)}</span>}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
 
   const setupSection = (
     <div id="trail-setup-panel" data-tour="trail-setup-panel" className="space-y-4 scroll-mt-20">
@@ -778,48 +850,41 @@ export default function Trail() {
         {tickFailed && (
           <p role="alert" className="text-sm mb-3" style={{ color: "var(--danger)" }}>{t("trail.tickFailed")}</p>
         )}
-        {nowCourses.length > 0 && (
+        {visibleNowCourses.length > 0 && (
           <ul className="pick-list" aria-busy={!!ticking}>
-            {nowCourses.map((c) => (
-              <li key={c.code}>
-                <button role="checkbox" aria-checked={c.on} disabled={busy} onClick={() => toggleThisTerm(c.code)} className="pick-row disabled:opacity-70">
-                  <span
-                    className="mt-0.5 w-6 h-6 shrink-0 rounded-md flex items-center justify-center"
-                    style={{ border: `2px solid ${c.on ? "var(--accent)" : "var(--text-tertiary)"}`, backgroundColor: c.on ? "var(--accent)" : "transparent", color: "#fff" }}
-                  >
-                    {c.on && <Icon name="check" size={14} />}
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                      <CourseChip code={c.code} className="mr-1.5" />
-                      {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
-                    </span>
-                    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
-                      {/* What it is now, in words as well as the tick. Registered; or, before
-                          anything is registered, what the trail suggests; or not registered,
-                          with the later term the plan has moved it to. */}
-                      {c.on ? (
-                        <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--success-bg)", color: "var(--success)" }}>{t("trail.registered")}</span>
-                      ) : !anyOn && c.suggested ? (
-                        <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "color-mix(in srgb, var(--accent-2, var(--accent)) 16%, transparent)", color: "var(--accent-2, var(--accent-text))" }}>{t("trail.suggestedTag")}</span>
-                      ) : (
-                        <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
-                          {plannedFor(c.code) ? t("trail.notRegisteredFor", { term: termName(plannedFor(c.code)!) }) : t("trail.notRegistered")}
-                        </span>
-                      )}
-                      {pendingRetakes.has(c.code) && (
-                        <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--amber-text)" }}>
-                          {t("trail.retakeTag")}
-                        </span>
-                      )}
-                      <span>{t("trail.credits", { n: c.credits })}</span>
-                      {c.category && <span>· {categoryName(c.category)}</span>}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
+            {visibleNowCourses.map(renderNowCourseRow)}
           </ul>
+        )}
+        {hiddenSuggestedCourses.length > 0 && (
+          <div className="mt-2 pt-2 border-t" style={{ borderColor: "var(--border-light)" }}>
+            <button
+              type="button"
+              data-unpicked-suggestions-toggle
+              aria-expanded={showUnpickedSuggestions}
+              onClick={() => setShowUnpickedSuggestions((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 min-h-11 text-xs font-medium transition-colors"
+              style={{
+                color: showUnpickedSuggestions ? "var(--accent-text)" : "var(--text-secondary)",
+                backgroundColor: showUnpickedSuggestions ? "var(--accent-light)" : "transparent",
+              }}
+            >
+              <span>
+                {showUnpickedSuggestions
+                  ? t("trail.hideUnpickedSuggestions")
+                  : t("trail.showUnpickedSuggestions", { count: hiddenSuggestedCourses.length })}
+              </span>
+              <Icon
+                name="chevronDown"
+                size={14}
+                className={showUnpickedSuggestions ? "rotate-180 transition-transform" : "transition-transform"}
+              />
+            </button>
+            {showUnpickedSuggestions && (
+              <ul className="pick-list mt-1" aria-busy={!!ticking}>
+                {hiddenSuggestedCourses.map(renderNowCourseRow)}
+              </ul>
+            )}
+          </div>
         )}
         {placesNow.length > 0 && (
           <ul className="mt-3 space-y-1.5 text-sm" style={{ color: "var(--text-secondary)" }}>
