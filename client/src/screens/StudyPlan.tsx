@@ -89,6 +89,327 @@ export function shouldShowChaptersHint(
   return hasPlan ? allMissing : anyMissing;
 }
 
+const MAX_DAYS_OFF = 366;
+export const MAX_DAYS_OFF_RANGE = 90;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseISODate(iso: string): Date | null {
+  if (!ISO_DATE_RE.test(iso)) return null;
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) return null;
+  return d;
+}
+
+/** Current YYYY-MM-DD in Thailand (UTC+7, fixed year-round). */
+export function bangkokTodayISO(): string {
+  return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/** Merge, deduplicate, validate, and sort YYYY-MM-DD blocked dates up to `limit`. */
+export function mergeBlockedDates(
+  existing: readonly string[],
+  additions: readonly string[],
+  limit = MAX_DAYS_OFF,
+): string[] {
+  const valid = new Set<string>();
+  for (const raw of [...existing, ...additions]) {
+    if (parseISODate(raw)) valid.add(raw);
+  }
+  return [...valid].sort().slice(0, limit);
+}
+
+/** Expand an inclusive YYYY-MM-DD range, guarding against reversed order or oversized spans. */
+export function expandDateRange(
+  startISO: string,
+  endISO: string,
+  maxDays = MAX_DAYS_OFF_RANGE,
+): { dates: string[]; tooLong: boolean; invalidOrder: boolean } {
+  const start = parseISODate(startISO);
+  const end = parseISODate(endISO);
+  if (!start || !end) return { dates: [], tooLong: false, invalidOrder: false };
+  if (endISO < startISO) return { dates: [], tooLong: false, invalidOrder: true };
+  const totalDays = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+  if (totalDays > maxDays) return { dates: [], tooLong: true, invalidOrder: false };
+  const dates: string[] = [];
+  for (let i = 0; i < totalDays; i++) {
+    const d = new Date(start.getTime() + i * 86_400_000);
+    dates.push(d.toISOString().slice(0, 10));
+  }
+  return { dates, tooLong: false, invalidOrder: false };
+}
+
+/** Shift a "YYYY-MM" string by `delta` months. */
+export function shiftMonthISO(month: string, delta: number): string {
+  const y = Number(month.slice(0, 4));
+  const m = Number(month.slice(5, 7)) + delta;
+  return new Date(Date.UTC(y, m - 1, 1)).toISOString().slice(0, 7);
+}
+
+/** Return Monday-first grid cells ("YYYY-MM-DD" or null padding) for a "YYYY-MM" month. */
+export function monthGridDays(month: string): (string | null)[] {
+  const first = parseISODate(`${month}-01`);
+  if (!first) return [];
+  const y = first.getUTCFullYear();
+  const m = first.getUTCMonth();
+  const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const leading = (first.getUTCDay() + 6) % 7; // Monday = 0 .. Sunday = 6
+  const cells: (string | null)[] = Array(leading).fill(null);
+  for (let day = 1; day <= daysInMonth; day++) {
+    cells.push(`${month}-${String(day).padStart(2, "0")}`);
+  }
+  while (cells.length % 7 !== 0) cells.push(null);
+  return cells;
+}
+
+function monthHeading(month: string, lang: "th" | "en"): string {
+  const d = new Date(`${month}-15T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return month;
+  const locale = lang === "th" ? "th-TH-u-ca-buddhist" : "en-GB";
+  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+}
+
+const WEEKDAY_KEYS = ["cal.mon", "cal.tue", "cal.wed", "cal.thu", "cal.fri", "cal.sat", "cal.sun"] as const;
+
+export function DaysOffPicker({
+  blockedDates,
+  saving = false,
+  onSave,
+}: {
+  blockedDates: readonly string[];
+  saving?: boolean;
+  onSave: (dates: string[]) => void;
+}) {
+  const { t, lang } = useT();
+  const [dayOff, setDayOff] = useState("");
+  const [multiDayOpen, setMultiDayOpen] = useState(false);
+  const [rangeStart, setRangeStart] = useState("");
+  const [rangeEnd, setRangeEnd] = useState("");
+  const [calMonth, setCalMonth] = useState(() => bangkokTodayISO().slice(0, 7));
+  const [multiDayDraft, setMultiDayDraft] = useState<string[]>(() => mergeBlockedDates([], blockedDates));
+
+  useEffect(() => {
+    setMultiDayDraft(mergeBlockedDates([], blockedDates));
+  }, [blockedDates]);
+
+  const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
+  const normalizedBlocked = mergeBlockedDates([], blockedDates);
+  const rangeInfo = expandDateRange(rangeStart, rangeEnd);
+  const multiDayDraftSet = new Set(multiDayDraft);
+  const multiDayDirty =
+    multiDayDraft.length !== normalizedBlocked.length ||
+    multiDayDraft.some((d, i) => d !== normalizedBlocked[i]);
+
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("sp.daysOff")}</p>
+        <button
+          type="button"
+          data-multi-day-off-toggle
+          aria-expanded={multiDayOpen}
+          onClick={() => {
+            if (!multiDayOpen) setMultiDayDraft(normalizedBlocked);
+            setMultiDayOpen((v) => !v);
+          }}
+          className="text-xs font-medium min-h-9 px-2 rounded-lg transition-colors"
+          style={{
+            color: "var(--accent-text)",
+            backgroundColor: multiDayOpen ? "var(--accent-light)" : "transparent",
+          }}
+        >
+          {multiDayOpen ? t("sp.multiDayHide") : t("sp.multiDayToggle")}
+        </button>
+      </div>
+      <div className="flex gap-2 mt-1">
+        <input
+          type="date"
+          aria-label={t("sp.daysOff")}
+          value={dayOff}
+          onChange={(e) => setDayOff(e.target.value)}
+          className="flex-1 min-w-0 rounded-lg border px-3 py-2 text-sm min-h-11"
+          style={inputStyle}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            if (dayOff) {
+              const next = mergeBlockedDates(normalizedBlocked, [dayOff]);
+              if (next.length !== normalizedBlocked.length) onSave(next);
+            }
+            setDayOff("");
+          }}
+          disabled={!dayOff}
+          className="px-4 rounded-lg text-sm min-h-11 disabled:opacity-50"
+          style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-primary)" }}
+        >
+          {t("sp.addDayOff")}
+        </button>
+      </div>
+
+      {multiDayOpen && (
+        <div
+          data-multi-day-off-panel
+          className="mt-2.5 rounded-xl border p-3 space-y-3"
+          style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)" }}
+        >
+          {/* Batch-add a contiguous date range */}
+          <div className="space-y-2">
+            <p className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>{t("sp.rangeTitle")}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs min-w-0" style={{ color: "var(--text-tertiary)" }}>
+                {t("sp.rangeStart")}
+                <input
+                  type="date"
+                  aria-label={t("sp.rangeStart")}
+                  value={rangeStart}
+                  onChange={(e) => setRangeStart(e.target.value)}
+                  className="mt-1 w-full min-w-0 rounded-lg border px-2.5 py-1.5 text-xs sm:text-sm min-h-10"
+                  style={inputStyle}
+                />
+              </label>
+              <label className="text-xs min-w-0" style={{ color: "var(--text-tertiary)" }}>
+                {t("sp.rangeEnd")}
+                <input
+                  type="date"
+                  aria-label={t("sp.rangeEnd")}
+                  value={rangeEnd}
+                  min={rangeStart || undefined}
+                  onChange={(e) => setRangeEnd(e.target.value)}
+                  className="mt-1 w-full min-w-0 rounded-lg border px-2.5 py-1.5 text-xs sm:text-sm min-h-10"
+                  style={inputStyle}
+                />
+              </label>
+            </div>
+            {rangeInfo.invalidOrder && (
+              <p className="text-xs" style={{ color: "var(--danger)" }}>{t("sp.rangeInvalidOrder")}</p>
+            )}
+            {rangeInfo.tooLong && (
+              <p className="text-xs" style={{ color: "var(--danger)" }}>{t("sp.rangeTooLong", { max: MAX_DAYS_OFF_RANGE })}</p>
+            )}
+            <button
+              type="button"
+              disabled={saving || rangeInfo.dates.length === 0}
+              onClick={() => {
+                onSave(mergeBlockedDates(normalizedBlocked, rangeInfo.dates));
+                setRangeStart("");
+                setRangeEnd("");
+              }}
+              className="w-full rounded-lg px-3 min-h-10 text-xs sm:text-sm font-medium disabled:opacity-50"
+              style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+            >
+              {rangeInfo.dates.length === 0
+                ? t("sp.addRange")
+                : rangeInfo.dates.length === 1
+                  ? t("sp.addRangeOne")
+                  : t("sp.addRangeCount", { count: rangeInfo.dates.length })}
+            </button>
+          </div>
+
+          {/* Interactive multi-day month calendar */}
+          <div className="pt-2.5 border-t space-y-2" style={{ borderColor: "var(--border-light)" }}>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>{t("sp.multiPickTitle")}</p>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label={t("fit.prevMonth")}
+                  onClick={() => setCalMonth((m) => shiftMonthISO(m, -1))}
+                  className="min-h-9 min-w-9 rounded-lg flex items-center justify-center border"
+                  style={{ borderColor: "var(--border)", color: "var(--text-primary)", backgroundColor: "var(--bg-surface)" }}
+                >
+                  <Icon name="chevronLeft" size={14} />
+                </button>
+                <span className="text-xs font-semibold px-1.5 min-w-24 text-center" style={{ color: "var(--text-primary)" }}>
+                  {monthHeading(calMonth, lang)}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t("fit.nextMonth")}
+                  onClick={() => setCalMonth((m) => shiftMonthISO(m, 1))}
+                  className="min-h-9 min-w-9 rounded-lg flex items-center justify-center border"
+                  style={{ borderColor: "var(--border)", color: "var(--text-primary)", backgroundColor: "var(--bg-surface)" }}
+                >
+                  <Icon name="chevronRight" size={14} />
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {WEEKDAY_KEYS.map((k) => (
+                <span key={k} className="text-[11px] font-medium py-0.5" style={{ color: "var(--text-tertiary)" }}>
+                  {t(k)}
+                </span>
+              ))}
+              {monthGridDays(calMonth).map((iso, i) => {
+                if (!iso) return <span key={`pad-${i}`} className="h-9" />;
+                const selected = multiDayDraftSet.has(iso);
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={formatDate(iso, lang)}
+                    onClick={() =>
+                      setMultiDayDraft((prev) =>
+                        prev.includes(iso) ? prev.filter((x) => x !== iso) : mergeBlockedDates(prev, [iso]),
+                      )
+                    }
+                    className="h-9 rounded-lg text-xs font-medium transition-colors"
+                    style={{
+                      backgroundColor: selected ? "var(--accent)" : "var(--bg-surface)",
+                      color: selected ? "#fff" : "var(--text-primary)",
+                      border: `1px solid ${selected ? "var(--accent)" : "var(--border-light)"}`,
+                    }}
+                  >
+                    {Number(iso.slice(8))}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+                {multiDayDraft.length === 1
+                  ? t("sp.multiPickSelectedOne")
+                  : t("sp.multiPickSelected", { count: multiDayDraft.length })}
+              </span>
+              <button
+                type="button"
+                disabled={saving || !multiDayDirty}
+                onClick={() => onSave(multiDayDraft)}
+                className="rounded-lg px-3.5 min-h-10 text-xs sm:text-sm font-semibold disabled:opacity-50"
+                style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+              >
+                {t("sp.multiPickSave")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {normalizedBlocked.length > 0 && (
+        <ul className="flex flex-wrap gap-2 mt-2">
+          {normalizedBlocked.map((d) => (
+            <li
+              key={d}
+              className="inline-flex items-center gap-1 rounded-full pl-3 text-sm"
+              style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}
+            >
+              {formatDate(d, lang)}
+              <button
+                type="button"
+                onClick={() => onSave(normalizedBlocked.filter((x) => x !== d))}
+                className="tap-area px-2"
+                aria-label={t("sp.removeDayOff", { date: formatDate(d, lang) })}
+              >
+                <Icon name="x" size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function WorkdayHoursLabel({ htmlFor }: { htmlFor?: string }) {
   const { t } = useT();
   return (
@@ -156,7 +477,6 @@ export function CoursesChaptersHeading({
 export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
   const { t, lang } = useT();
   const workdayId = useId();
-  const [dayOff, setDayOff] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
@@ -392,31 +712,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
         </div>
         {saveFailed && <p role="alert" className="text-sm mt-3" style={{ color: "var(--danger)" }}>{t("exams.saveFailed")}</p>}
         {/* Days off: no study planned (a trip, a family day). */}
-        <div className="mt-4">
-          <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("sp.daysOff")}</p>
-          <div className="flex gap-2 mt-1">
-            <input type="date" aria-label={t("sp.daysOff")} value={dayOff} onChange={(e) => setDayOff(e.target.value)}
-              className="flex-1 rounded-lg border px-3 py-2 text-sm min-h-11" style={inputStyle} />
-            <button
-              onClick={() => { if (dayOff && !blockedDates.includes(dayOff)) saveDaysOff([...blockedDates, dayOff].sort()); setDayOff(""); }}
-              disabled={!dayOff}
-              className="px-4 rounded-lg text-sm min-h-11 disabled:opacity-50"
-              style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-primary)" }}
-            >{t("sp.addDayOff")}</button>
-          </div>
-          {blockedDates.length > 0 && (
-            <ul className="flex flex-wrap gap-2 mt-2">
-              {blockedDates.map((d) => (
-                <li key={d} className="inline-flex items-center gap-1 rounded-full pl-3 text-sm" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
-                  {formatDate(d, lang)}
-                  <button onClick={() => saveDaysOff(blockedDates.filter((x) => x !== d))} className="tap-area px-2" aria-label={t("sp.removeDayOff", { date: formatDate(d, lang) })}>
-                    <Icon name="x" size={14} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <DaysOffPicker blockedDates={blockedDates} saving={saving} onSave={saveDaysOff} />
       </Card>
 
       {courses.length > 0 ? (
