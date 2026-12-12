@@ -518,6 +518,7 @@ function Shell() {
         {/* Screen content. Wide screens get generous room on desktop; reading/form screens stay comfortably wide instead of cramped. */}
         <main
           data-tour="screen-root"
+          data-has-scenery={spotState?.available && spotState?.enabled && tab !== "trail" && tab !== "settings" ? "true" : undefined}
           className={`relative z-[1] flex-1 w-full mx-auto ${
             layout === "sidebar"
               ? "px-8 py-7"

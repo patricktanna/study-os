@@ -26,8 +26,16 @@ export default function PolicyBanner() {
     setDismissed(true);
   };
   return (
-    <div className="px-5 lg:px-8 pt-3 w-full max-w-5xl mx-auto">
-      <div role="status" className="rounded-2xl px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1" style={{ backgroundColor: "var(--accent-light)", color: "var(--text-primary)" }}>
+    <div className="relative z-[2] px-5 lg:px-8 pt-3 w-full max-w-5xl mx-auto">
+      <div
+        role="status"
+        className="rounded-2xl border px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 shadow-sm backdrop-blur-md"
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--bg-surface) 92%, var(--accent-light))",
+          borderColor: "var(--accent)",
+          color: "var(--text-primary)",
+        }}
+      >
         <p className="text-sm flex-1 min-w-[12rem]">{t("policy.banner", { date: formatPolicyDate(upcoming.version, lang) })}</p>
         <button type="button" onClick={() => setReading(true)} className="min-h-11 px-2 text-sm font-semibold underline underline-offset-2" style={{ color: "var(--accent-text)" }}>
           {t("policy.bannerRead")}

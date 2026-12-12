@@ -903,32 +903,41 @@ export function SceneryBackdrop({ tab, enabled = true }: { tab: string; enabled?
       data-scenery={scene}
       data-scenery-time={isNight ? "night" : "day"}
       className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden z-0 select-none"
-      style={{ height: 440 }}
+      style={{ height: "clamp(540px, 80dvh, 780px)" }}
     >
       <svg
         viewBox="0 0 1200 440"
-        preserveAspectRatio="xMidYMin slice"
+        preserveAspectRatio="xMidYMid slice"
         className="w-full h-full block"
-        style={{ opacity: isNight ? 0.66 : 0.56 }}
+        style={{ opacity: isNight ? 0.54 : 0.52 }}
       >
         <SceneArtwork scene={scene} isNight={isNight} />
       </svg>
-      {/* Gradual multi-stop fade into the active theme's --bg-base */}
+      {/* Gentle top readability veil so uncontained screen titles & subtitles stay crisp */}
+      <div
+        className="absolute inset-x-0 top-0"
+        style={{
+          height: 170,
+          background:
+            "linear-gradient(180deg, color-mix(in srgb, var(--bg-base) 56%, transparent) 0%, color-mix(in srgb, var(--bg-base) 22%, transparent) 58%, transparent 100%)",
+        }}
+      />
+      {/* Hold scenery rich down to ~50% of the viewport, then fade out smoothly & gradually */}
       <div
         className="absolute inset-x-0 bottom-0"
         style={{
-          height: 350,
+          height: "54%",
           background:
-            "linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-base) 16%, transparent) 24%, color-mix(in srgb, var(--bg-base) 54%, transparent) 56%, color-mix(in srgb, var(--bg-base) 88%, transparent) 82%, var(--bg-base) 100%)",
+            "linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-base) 14%, transparent) 24%, color-mix(in srgb, var(--bg-base) 46%, transparent) 54%, color-mix(in srgb, var(--bg-base) 82%, transparent) 80%, var(--bg-base) 100%)",
         }}
       />
       {/* Gentle left legibility scrim so screen titles remain crisp */}
       <div
         className="absolute inset-y-0 left-0"
         style={{
-          width: "44%",
+          width: "46%",
           background:
-            "linear-gradient(90deg, color-mix(in srgb, var(--bg-base) 70%, transparent) 0%, color-mix(in srgb, var(--bg-base) 26%, transparent) 58%, transparent 100%)",
+            "linear-gradient(90deg, color-mix(in srgb, var(--bg-base) 62%, transparent) 0%, color-mix(in srgb, var(--bg-base) 22%, transparent) 58%, transparent 100%)",
         }}
       />
     </div>

@@ -375,3 +375,39 @@ html.keyboard-open [role="alertdialog"] {
 /* While the on-screen keyboard is up, the note's text box is never taller than the
    space left above it, so the line being typed stays in sight (it scrolls inside). */
 html.keyboard-open .note-text:focus { max-height: calc(100dvh - var(--keyboard-inset, 0px) - 7rem); }
+
+/* ── Scenery backdrop text contrast boost (light & dark) ──
+   When the cozy Thai scenery backdrop is visible behind <main>, lift muted gray text contrast
+   and add a soft halo on uncontained headings/subtitles so text never gets lost over artwork. */
+main[data-has-scenery="true"] {
+  --text-secondary: #3f3854;
+  --text-tertiary: #564e6d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) main[data-has-scenery="true"] {
+    --text-secondary: #d5d1e6;
+    --text-tertiary: #bab4cf;
+  }
+}
+:root[data-theme="dark"] main[data-has-scenery="true"] {
+  --text-secondary: #d5d1e6;
+  --text-tertiary: #bab4cf;
+}
+main[data-has-scenery="true"] .section-tabs {
+  background-color: color-mix(in srgb, var(--bg-surface) 74%, transparent);
+  backdrop-filter: blur(8px);
+}
+main[data-has-scenery="true"] h1,
+main[data-has-scenery="true"] .animate-fade-in > div > div:first-child > p,
+main[data-has-scenery="true"] .animate-fade-in > div > p {
+  text-shadow:
+    0 1px 10px color-mix(in srgb, var(--bg-base) 92%, transparent),
+    0 1px 2px color-mix(in srgb, var(--bg-base) 96%, transparent);
+}
+/* Keep cards crisp and shadow-free inside their own opaque surfaces */
+main[data-has-scenery="true"] section h1,
+main[data-has-scenery="true"] section p,
+main[data-has-scenery="true"] .rounded-2xl p,
+main[data-has-scenery="true"] .rounded-xl p {
+  text-shadow: none;
+}
