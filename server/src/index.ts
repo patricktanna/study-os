@@ -23,6 +23,7 @@ import { scheduleDailyBackups } from "./backup.js";
 import { AI_IS_FREE } from "./ai.js";
 import { createAiConsentRouter } from "./aiConsent.js";
 import { createAndroidBetaRouter } from "./androidBeta.js";
+import { createSpotCompanionRouter } from "./spotCompanion.js";
 import { createStorePublicRouter } from "./storePublic.js";
 import { createAiReportsRouter } from "./aiReports.js";
 import { createApiRouter } from "./api.js";
@@ -240,6 +241,7 @@ app.use("/api", createAccountDeleteRouter(db));
 // nothing of hers is sent to DeepSeek (ai.ts checks it at the moment of sending).
 app.use("/api", createAiConsentRouter(db));
 app.use("/api", createAndroidBetaRouter(db));
+app.use("/api", createSpotCompanionRouter(db));
 app.use("/api", createAiReportsRouter(db, { prune: isProd }));
 
 // Notifications when the app is closed: routes for devices, and the half-minute check for due items.

@@ -128,6 +128,10 @@ export function studentData(db: DB, uploads: string) {
     if (tables().includes("android_beta_signups")) {
       db.prepare("INSERT INTO android_beta_signups (user_id, play_email, status, created_at) VALUES (?, ?, 'pending', datetime('now'))").run(u, `${tag}-beta@gmail.com`);
     }
+    if (tables().includes("spot_companion_state")) {
+      db.prepare("INSERT INTO spot_companion_state (user_id, points, lifetime_points, updated_at) VALUES (?, 120, 120, datetime('now'))").run(u);
+      db.prepare("INSERT INTO spot_point_events (user_id, event_key, kind, points, created_at) VALUES (?, ?, 'starter_study_plan', 100, datetime('now'))").run(u, `starter:study_plan:${tag}`);
+    }
     db.prepare("INSERT INTO ai_usage (created_at, model, purpose, user_id) VALUES (datetime('now'), 'm', 'summary', ?)").run(u);
     db.prepare("INSERT INTO ai_reports (user_id, kind, reason, excerpt, created_at) VALUES (?, 'note_summary', 'wrong', ?, datetime('now'))").run(u, `ai text of ${tag}`);
     for (const f of [`${tag}-photo.jpg`, `${tag}-doc.pdf`, `${tag}-page.jpg`, "both.jpg"]) writeFileSync(join(uploads, f), "x");

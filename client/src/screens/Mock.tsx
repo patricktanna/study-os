@@ -21,6 +21,7 @@ import { ChooseCoursesCard } from "../components/TermCourses.tsx";
 import { navigateTo } from "../destinations.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
 import ReportAiButton from "../components/ReportAiButton.tsx";
+import { emitSpotRefresh } from "../components/spot/SpotContext.tsx";
 
 type MockQuestion = QuizQuestion & { chapter_id?: number | null };
 type GradeCutoff = { label: string; min_pct: number };
@@ -567,6 +568,7 @@ function Runner({
       const r = await postJSON<MockResultData>(`/api/mock/${mockId}/finish`, {
         time_per_q: timePerQ,
       });
+      emitSpotRefresh();
       onFinish({ ...r, shortUnmarked: hasWritten && (!markWritten || refused) });
     } catch {
       onFinish({
@@ -590,7 +592,7 @@ function Runner({
   const currentAnswer = answers[String(q.id)] || "";
 
   return (
-    <div ref={containerRef} className="space-y-3">
+    <div ref={containerRef} data-quiz-active="true" className="space-y-3">
       {/* Top bar */}
       <div
         className="flex items-center justify-between rounded-xl px-3 py-2 sticky top-0 z-20"

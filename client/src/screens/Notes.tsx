@@ -24,6 +24,7 @@ import { AddButton, Card, ConfirmDialog, ErrorBox, Loading } from "../components
 /** Photos one note may carry: the same number as MAX_NOTE_PHOTOS in server/src/notes.ts. */
 const MAX_NOTE_PHOTOS = 20;
 import { DRAFT_CHANGED, clearNoteDraft, isEmptyDraft, loadNoteDraft, noteDraftKey, saveNoteDraft, type Drawing, type NoteDraft } from "../noteDraft.ts";
+import { emitSpotStudyEvent } from "../components/spot/SpotContext.tsx";
 import { SketchNotes } from "../components/SketchNotes.tsx";
 import { Markdown } from "../components/Markdown.tsx";
 import Icon from "../components/Icon.tsx";
@@ -1008,6 +1009,7 @@ function AddNote({
       const r = await postForm<NoteLearning & { id: number }>("/api/notes", form);
       saved.current = true; // the note is on the server: the draft is no longer needed
       await clearNoteDraft(draftKey);
+      emitSpotStudyEvent("annotate", `note:${r.id}`);
       onCreated(r);
     } catch (e) {
       const err = e as ApiError;

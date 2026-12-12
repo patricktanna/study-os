@@ -16,6 +16,7 @@ import ReportAiButton from "./ReportAiButton.tsx";
 import { nearestCue, stampPattern, summaryCitations, type Cue } from "../lectureCitations.ts";
 import type { OnDemandCourse } from "../onDemand.ts";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
+import { emitSpotStudyEvent, useSpotOptional } from "./spot/SpotContext.tsx";
 
 export type Lecture = { no: number; url: string; has_summary: boolean; transcript: { cues: number; minutes: number } | null };
 export type LectureCourse = { code: string; name_th: string; name_en: string | null; mine?: boolean; lectures: Lecture[]; onDemand?: OnDemandCourse };
@@ -66,7 +67,9 @@ export function SavedLecture({ which, onDeleted }: { which: OpenLecture; onDelet
 }
 
 function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const spot = useSpotOptional();
+  const [catchingBall, setCatchingBall] = useState(false);
   const { code, lecture } = which;
   const [tab, setTab] = useState<Tab>(which.tab);
   const [annotationTarget, setAnnotationTarget] = useState<{ source: AnnotationSource; id: number } | null>(() =>
@@ -113,6 +116,10 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   function switchTab(v: Tab) {
     setTab(v); setFocus(null); setBack(null); setError(""); setAnnotationTarget(null);
   }
+
+  useEffect(() => {
+    emitSpotStudyEvent("lecture_review", `${code}:${lecture.no}`);
+  }, [code, lecture.no]);
 
   useEffect(() => {
     let alive = true;
@@ -204,6 +211,43 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   return <div ref={container} data-lecture-reader="">
     <fieldset disabled={writingAnnotation || !!editor} className="min-w-0 border-0 p-0 space-y-3">
     <h2 className="text-lg font-bold"><CourseChip code={code} className="mr-2"/>{lectureLabel(t, lecture.no)}</h2>
+    {spot?.state?.enabled && !spot.state.weeklyBall.found && spot.state.weeklyBall.courseCode === code && (
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-sm"
+        style={{
+          background: "linear-gradient(135deg, color-mix(in srgb, var(--accent-light) 90%, #38bdf8 10%), var(--bg-surface))",
+          borderColor: "var(--accent)",
+        }}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            aria-hidden="true"
+            className="w-7 h-7 rounded-full shrink-0 inline-flex items-center justify-center shadow"
+            style={{
+              background: "radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 48%, #6366f1 100%)",
+              boxShadow: "0 0 12px rgba(56,189,248,.65)",
+            }}
+          />
+          <span className="font-medium leading-snug" style={{ color: "var(--text-primary)" }}>
+            {lang === "th"
+              ? "เจอลูกบอลโฮโลแกรมของ Spot ที่แอบซ่อนไว้สัปดาห์นี้แล้ว!"
+              : "You found Spot’s hidden weekly Holo-Ball!"}
+          </span>
+        </div>
+        <button
+          type="button"
+          disabled={catchingBall}
+          onClick={() => {
+            setCatchingBall(true);
+            void spot.playCatch(code).finally(() => setCatchingBall(false));
+          }}
+          className="rounded-xl px-3.5 min-h-10 text-xs font-semibold shrink-0 transition-transform active:scale-95"
+          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+        >
+          {lang === "th" ? "โยนให้ Spot รับ (+25 แต้ม)" : "Toss to Spot (+25 pts)"}
+        </button>
+      </div>
+    )}
     <div data-tour="lecture-summary-tabs" className="flex flex-wrap items-center gap-2">
       {(["notes", "transcript"] as const).filter(v => v === "notes" || lecture.transcript).map(v =>
         <button key={v} aria-pressed={tab === v} onClick={() => switchTab(v)} aria-label={v === "transcript" ? t("lec.transcript") : undefined}

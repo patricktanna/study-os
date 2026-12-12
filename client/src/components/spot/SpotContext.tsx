@@ -1,0 +1,298 @@
+/**
+ * Shared client context for Spot (Robodog) companion state, treat actions, study point triggers,
+ * and live animation commands (feed reactions, nap, catch, screen-lick, mess cleanup).
+ */
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { getJSON, patchJSON, postJSON } from "../../api.ts";
+import type { SpotCoat, SpotMessKind } from "./spotArtwork.ts";
+
+export type SpotTreatInfo = {
+  id: string;
+  tier: 1 | 2 | 3 | 4;
+  cost: number;
+  energyGain: number;
+  moodGain: number;
+  coat?: SpotCoat;
+  coatMinutes?: number;
+  buff?: string;
+  buffMinutes?: number;
+  reaction: string;
+};
+
+export type SpotMessItem = {
+  id: string;
+  kind: SpotMessKind;
+  xPct: number;
+  createdAt: string;
+};
+
+export type SpotState = {
+  enabled: boolean;
+  points: number;
+  lifetimePoints: number;
+  energy: number;
+  mood: number;
+  sleepyStandby: boolean;
+  activeCoat: SpotCoat;
+  coatExpiresAt: string | null;
+  activeBuff: string | null;
+  buffExpiresAt: string | null;
+  pouch: Record<string, number>;
+  messes: SpotMessItem[];
+  discoveredHints: string[];
+  weeklyBall: {
+    week: string;
+    courseCode: string | null;
+    found: boolean;
+  };
+  streak: {
+    currentWeeks: number;
+    activeDaysThisWeek: number;
+    targetDaysPerWeek: number;
+    multiplier: number;
+  };
+  earlyBird: {
+    enrolledCourses: number;
+    readyTwoWeeks: number;
+    readyOneWeek: number;
+    targetCourses: number;
+    claimedTwoWeeks: boolean;
+    claimedOneWeek: boolean;
+  };
+  recentAwards: Array<{ kind: string; points: number; createdAt: string }>;
+  treats: SpotTreatInfo[];
+};
+
+export type SpotCommand =
+  | { kind: "treat"; reaction: string; messX?: number; messKind?: SpotMessKind }
+  | { kind: "nap" }
+  | { kind: "catch" }
+  | { kind: "pet" }
+  | { kind: "screenLick" };
+
+type SpotCtxValue = {
+  state: SpotState | null;
+  pouchOpen: boolean;
+  setPouchOpen: (open: boolean) => void;
+  toast: string | null;
+  refresh: () => Promise<void>;
+  setEnabled: (enabled: boolean) => Promise<void>;
+  buyTreat: (treatId: string) => Promise<boolean>;
+  feedTreat: (treatId: string, screen: string, buyIfNeeded?: boolean) => Promise<{ ok: boolean; code?: string; error?: string }>;
+  takeNap: (screen: string) => Promise<{ ok: boolean; code?: string }>;
+  playCatch: (courseCode: string) => Promise<{ ok: boolean; awarded: number }>;
+  cleanMess: (messId: string) => Promise<number>;
+  recordStudyEvent: (kind: "lecture_review" | "annotate", refId: string) => Promise<void>;
+  triggerCommand: (cmd: SpotCommand) => void;
+  subscribeCommands: (fn: (cmd: SpotCommand) => void) => () => void;
+};
+
+const SpotContext = createContext<SpotCtxValue | null>(null);
+
+export const SPOT_EVENT = "termtrail:spot-event";
+export const SPOT_REFRESH_EVENT = "termtrail:spot-refresh";
+
+/** Helper screens can call without importing context directly (e.g. after saving an annotation or opening a summary). */
+export function emitSpotStudyEvent(kind: "lecture_review" | "annotate", refId: string) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(SPOT_EVENT, { detail: { kind, refId } }));
+}
+
+/** Ask SpotProvider to re-sync points/streaks/early-bird bonuses (e.g. right after finishing a quiz or mock exam). */
+export function emitSpotRefresh() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(SPOT_REFRESH_EVENT));
+}
+
+export function SpotProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<SpotState | null>(null);
+  const [pouchOpen, setPouchOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const listeners = useRef(new Set<(cmd: SpotCommand) => void>());
+  const toastTimer = useRef<number | null>(null);
+
+  const flashToast = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimer.current != null) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  const triggerCommand = useCallback((cmd: SpotCommand) => {
+    for (const fn of listeners.current) fn(cmd);
+  }, []);
+
+  const subscribeCommands = useCallback((fn: (cmd: SpotCommand) => void) => {
+    listeners.current.add(fn);
+    return () => {
+      listeners.current.delete(fn);
+    };
+  }, []);
+
+  const prevLifetime = useRef<number | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const next = await getJSON<SpotState>("/api/spot/state");
+      if (prevLifetime.current !== null && next.lifetimePoints > prevLifetime.current) {
+        flashToast(`+${next.lifetimePoints - prevLifetime.current} pts`);
+      }
+      prevLifetime.current = next.lifetimePoints;
+      setState(next);
+    } catch {
+      /* offline or unauthenticated — keep quiet */
+    }
+  }, [flashToast]);
+
+  useEffect(() => {
+    void refresh();
+    const onFocus = () => { void refresh(); };
+    window.addEventListener("focus", onFocus);
+    window.addEventListener(SPOT_REFRESH_EVENT, onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener(SPOT_REFRESH_EVENT, onFocus);
+    };
+  }, [refresh]);
+
+  const recordStudyEvent = useCallback(
+    async (kind: "lecture_review" | "annotate", refId: string) => {
+      try {
+        const res = await postJSON<{ awarded: number; state: SpotState }>("/api/spot/event", { kind, refId });
+        setState(res.state);
+        if (res.awarded > 0) flashToast(`+${res.awarded} pts`);
+      } catch {
+        /* ignore offline */
+      }
+    },
+    [flashToast],
+  );
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ kind: "lecture_review" | "annotate"; refId: string }>).detail;
+      if (detail?.kind && detail?.refId) void recordStudyEvent(detail.kind, detail.refId);
+    };
+    window.addEventListener(SPOT_EVENT, handler);
+    return () => window.removeEventListener(SPOT_EVENT, handler);
+  }, [recordStudyEvent]);
+
+  const setEnabled = useCallback(async (enabled: boolean) => {
+    const next = await patchJSON<SpotState>("/api/spot/settings", { enabled });
+    setState(next);
+    if (!enabled) setPouchOpen(false);
+  }, []);
+
+  const buyTreat = useCallback(async (treatId: string): Promise<boolean> => {
+    try {
+      const res = await postJSON<{ state: SpotState }>("/api/spot/buy", { treatId });
+      setState(res.state);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const feedTreat = useCallback(
+    async (treatId: string, screen: string, buyIfNeeded = true) => {
+      try {
+        const res = await postJSON<{
+          reaction: string;
+          spawnedMess?: SpotMessItem | null;
+          state: SpotState;
+        }>("/api/spot/feed", { treatId, screen, buyIfNeeded });
+        setState(res.state);
+        const messX = res.spawnedMess ? (res.spawnedMess.xPct / 100) * window.innerWidth : undefined;
+        triggerCommand({
+          kind: "treat",
+          reaction: res.reaction,
+          messX,
+          messKind: res.spawnedMess?.kind,
+        });
+        return { ok: true };
+      } catch (err: unknown) {
+        const e = err as { code?: string; error?: string; state?: SpotState };
+        if (e?.state) setState(e.state);
+        return { ok: false, code: e?.code, error: e?.error };
+      }
+    },
+    [triggerCommand],
+  );
+
+  const takeNap = useCallback(
+    async (screen: string) => {
+      try {
+        const res = await postJSON<{ state: SpotState }>("/api/spot/nap", { screen });
+        setState(res.state);
+        triggerCommand({ kind: "nap" });
+        return { ok: true };
+      } catch (err: unknown) {
+        const e = err as { code?: string; state?: SpotState };
+        if (e?.state) setState(e.state);
+        return { ok: false, code: e?.code };
+      }
+    },
+    [triggerCommand],
+  );
+
+  const playCatch = useCallback(
+    async (courseCode: string) => {
+      try {
+        const res = await postJSON<{ awarded: number; state: SpotState }>("/api/spot/catch", { courseCode });
+        setState(res.state);
+        triggerCommand({ kind: "catch" });
+        if (res.awarded > 0) flashToast(`+${res.awarded} pts · Holo-Ball!`);
+        return { ok: true, awarded: res.awarded };
+      } catch {
+        return { ok: false, awarded: 0 };
+      }
+    },
+    [flashToast, triggerCommand],
+  );
+
+  const cleanMess = useCallback(
+    async (messId: string) => {
+      try {
+        const res = await postJSON<{ awarded: number; state: SpotState }>("/api/spot/clean", { messId });
+        setState(res.state);
+        if (res.awarded > 0) flashToast(`+${res.awarded} pts`);
+        return res.awarded;
+      } catch {
+        return 0;
+      }
+    },
+    [flashToast],
+  );
+
+  return (
+    <SpotContext.Provider
+      value={{
+        state,
+        pouchOpen,
+        setPouchOpen,
+        toast,
+        refresh,
+        setEnabled,
+        buyTreat,
+        feedTreat,
+        takeNap,
+        playCatch,
+        cleanMess,
+        recordStudyEvent,
+        triggerCommand,
+        subscribeCommands,
+      }}
+    >
+      {children}
+    </SpotContext.Provider>
+  );
+}
+
+export function useSpot() {
+  const ctx = useContext(SpotContext);
+  if (!ctx) throw new Error("useSpot must be used inside SpotProvider");
+  return ctx;
+}
+
+export function useSpotOptional() {
+  return useContext(SpotContext);
+}

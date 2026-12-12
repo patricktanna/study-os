@@ -17,6 +17,7 @@ import SupportContact from "../components/SupportContact.tsx";
 import PrivacySettings from "../components/PrivacySettings.tsx";
 import { ProgrammeSettings } from "../components/CurriculumControls.tsx";
 import { PALETTES, DEFAULT_SWATCH, forcedMode, FONTS, FONT_SAMPLE, fontStack, loadFontPreviews } from "../theme.ts";
+import { useSpotOptional } from "../components/spot/SpotContext.tsx";
 
 const THEMES = [
   { id: "light", icon: "sun" },
@@ -38,6 +39,8 @@ export default function Settings() {
   const { t, lang, setLang } = useT();
   const clock = useSyncExternalStore(subscribeClock, getClock);
   const { theme, setTheme, colour, setColour, font, setFont } = useTheme();
+  const spot = useSpotOptional();
+  const [spotSaving, setSpotSaving] = useState(false);
   useEffect(loadFontPreviews, []);
   const [pickingSchool, setPickingSchool] = useState(false);
   const highContrast = forcedMode(colour) !== null;
@@ -261,6 +264,54 @@ export default function Settings() {
           ))}
         </div>
       </section>
+
+      {/* Cozy scenery & Spot robodog companion opt-out toggle */}
+      {spot?.state && (
+        <section
+          className="rounded-2xl border px-4 py-4 space-y-2"
+          style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", boxShadow: "var(--shadow-sm)" }}
+        >
+          <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>
+            {lang === "th" ? "ฉากหลังสบายตา & น้องหมา Spot" : "Cozy scenery & Spot companion"}
+          </h2>
+          <p className="text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+            {lang === "th"
+              ? "แสดงฉากหลังเมืองไทยตามช่วงเวลาและให้น้องหมาหุ่นยนต์ Spot ออกมาเดินเล่นเป็นเพื่อนระหว่างอ่านหนังสือ (ปิดได้ทุกเมื่อ)"
+              : "Show day/night cozy Thai study scenery and let Spot the robodog roam beside your study screens (can be toggled off anytime)."}
+          </p>
+          <div
+            role="radiogroup"
+            aria-label={lang === "th" ? "ฉากหลังสบายตา & น้องหมา Spot" : "Cozy scenery & Spot companion"}
+            className="grid grid-cols-2 gap-1 rounded-xl p-1"
+            style={{ backgroundColor: "var(--bg-base)" }}
+          >
+            {([true, false] as const).map((val) => {
+              const on = spot.state!.enabled === val;
+              return (
+                <button
+                  key={String(val)}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  disabled={spotSaving}
+                  onClick={() => {
+                    if (on) return;
+                    setSpotSaving(true);
+                    void spot.setEnabled(val).finally(() => setSpotSaving(false));
+                  }}
+                  className="rounded-lg py-2.5 text-sm font-medium transition-colors min-h-11"
+                  style={{
+                    backgroundColor: on ? "var(--accent)" : "transparent",
+                    color: on ? "#fff" : "var(--text-secondary)",
+                  }}
+                >
+                  {val ? (lang === "th" ? "เปิดใช้งาน" : "On") : (lang === "th" ? "ปิด" : "Off")}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Her term in her own calendar apps, and their busy times in this one */}
       <CalendarLinks />

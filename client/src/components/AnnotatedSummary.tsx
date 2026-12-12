@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { getJSON, deleteJSON, postJSON, putJSON } from "../api.ts";
+import { emitSpotStudyEvent } from "./spot/SpotContext.tsx";
 import { withBase } from "../base.ts";
 import { useT } from "../i18n.tsx";
 import { drawWithPencilKit, hasNativeInk, penAccent } from "../nativeInk.ts";
@@ -228,6 +229,7 @@ export function AnnotatedSummary({ courseCode, sessionNo, source = "summary", fi
         : await postJSON<Annotation>(listURL, { ...ink, key: ed.key, anchor: ed.anchor });
       focusNext.current = row.id;
       update(row);
+      if (!ed.previous) emitSpotStudyEvent("annotate", `ann:${row.id}`);
       setPending(null); setEditor(null); setPen(false);
     } catch {
       setError(failed);

@@ -7,6 +7,7 @@ import { Card, ErrorBox, Loading } from "./ui.tsx";
 import { CourseTitle } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
+import { emitSpotRefresh } from "./spot/SpotContext.tsx";
 
 const base = "/api/course-mocks";
 const primary = "min-h-11 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white disabled:opacity-50";
@@ -270,14 +271,14 @@ function PaperRunner({ initial, course, onFinish, exit }: {
   async function finish() {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(false);
-    try { apply(await postJSON<Attempt>(path + "/finish", {revision: paper.revision})); }
+    try { apply(await postJSON<Attempt>(path + "/finish", {revision: paper.revision})); emitSpotRefresh(); }
     catch {
       try { apply(await getAttempt(initial.id)); } catch { /* Retry is available below. */ }
       setError(true); setConfirm(false);
     } finally { lock.current = false; setBusy(false); }
   }
   const blocked = busy || expired;
-  return <div className="space-y-4">
+  return <div data-quiz-active="true" className="space-y-4">
     <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2">
       <div className="text-sm"><CourseTitle kind="exam" inline code={paper.course_code} {...names(course)} className="font-semibold" /> · {t("paper.form", {form: paper.form_key})}</div>
       <div className={'flex items-center gap-2 font-medium ' + (seconds <= 300 ? 'text-[var(--danger)]' : '')}>

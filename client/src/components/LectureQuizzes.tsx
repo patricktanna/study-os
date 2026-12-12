@@ -8,6 +8,7 @@ import { Card, ErrorBox, InfoTip, Loading } from "./ui.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
 import { QuizAnswerReaction, QuizExplanationMascot, QuizResultMascot } from "./QuizMascot.tsx";
 import { CourseSelect } from "./CourseSelect.tsx";
+import { emitSpotRefresh } from "./spot/SpotContext.tsx";
 
 const api = "/api/lecture-quizzes";
 const primary = "min-h-11 rounded-lg bg-[var(--accent)] px-4 font-semibold text-white disabled:opacity-50";
@@ -284,12 +285,13 @@ function AttemptForm({ attempt, title, busy, onBusy, onGraded }: {
       setDraftFailed(false);
       if (updated.status === "completed") {
         try { localStorage.removeItem(draftKey(attempt.id)); } catch { /* optional */ }
+        emitSpotRefresh();
       }
     } catch { setFailed(true); }
     finally { lock.current = false; onBusy(false); }
   }
 
-  return <Card><div className="space-y-4">
+  return <div data-quiz-active="true"><Card><div className="space-y-4">
     <div className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-sm text-[var(--text-secondary)]">
       <span>{title}</span><span>{t("quiz.question", { n: index + 1, total: attempt.questions.length })}</span>
     </div>
@@ -323,7 +325,7 @@ function AttemptForm({ attempt, title, busy, onBusy, onGraded }: {
         : <button type="button" className={primary} disabled={choice === undefined || busy}
             onClick={() => void check()}>{t("quiz.checkAnswer")}</button>}
     </div>
-  </div></Card>;
+  </div></Card></div>;
 }
 
 function QuestionExplanation({ attempt, question }: { attempt: Attempt; question: Question }) {

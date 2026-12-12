@@ -84,6 +84,9 @@ export const STEPS: readonly string[] = [
   "DELETE FROM notification_settings WHERE user_id = ?",
   // What she reported as a wrong or harmful AI result (aiReports.ts).
   "DELETE FROM ai_reports WHERE user_id = ?",
+  // Spot (Robodog) companion progress, treats, streaks and study points (spotCompanion.ts).
+  "DELETE FROM spot_point_events WHERE user_id = ?",
+  "DELETE FROM spot_companion_state WHERE user_id = ?",
 ];
 
 /**

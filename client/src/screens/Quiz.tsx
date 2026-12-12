@@ -13,6 +13,7 @@ import {
 import { Card, ConfirmDialog, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { draftOwner } from "../noteDraft.ts";
 import { setUnsaved } from "../unsaved.ts";
+import { emitSpotRefresh } from "../components/spot/SpotContext.tsx";
 import Icon from "../components/Icon.tsx";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
@@ -427,6 +428,7 @@ function Runner({
 
   function next() {
     if (idx + 1 >= questions.length) {
+      emitSpotRefresh();
       onComplete(results);
     } else {
       setIdx(idx + 1);
@@ -440,6 +442,7 @@ function Runner({
   if (busy) return <Loading>{t("quiz.grading")}</Loading>;
 
   return (
+    <div data-quiz-active="true">
     <Card>
       <div className="space-y-3">
         <div className="text-xs" style={{ color: "var(--text-tertiary)" }}>
@@ -600,6 +603,7 @@ function Runner({
         )}
       </div>
     </Card>
+    </div>
   );
 }
 

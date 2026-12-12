@@ -22,6 +22,10 @@ import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
 import TermieTour, { type TourMode } from "./components/TermieTour.tsx";
 import { FIRST_TOUR_PENDING_KEY, tourAnnouncedKey, tourSeenKey } from "./tourScripts.ts";
+import { SceneryBackdrop } from "./components/SceneryBackdrop.tsx";
+import { SpotProvider, useSpot } from "./components/spot/SpotContext.tsx";
+import { SpotPetOverlay } from "./components/spot/SpotPetOverlay.tsx";
+import { SpotHeaderPill, SpotPouchDrawer } from "./components/spot/SpotPouchDrawer.tsx";
 
 const Onboarding = lazy(() => import("./screens/Onboarding.tsx"));
 const Settings = lazy(() => import("./screens/Settings.tsx"));
@@ -142,6 +146,7 @@ function readSavedTab(): Tab {
 function Shell() {
   const canViewStats = useContext(StatsOwnerContext);
   const currentUser = useContext(AccountContext);
+  const { state: spotState } = useSpot();
   const { t, lang } = useT();
   const [tab, setTab] = useState<Tab>(() => (readLectureLink() ? "library" : readSavedTab()));
   const [tourMode, setTourMode] = useState<TourMode | null>(null);
@@ -443,9 +448,12 @@ function Shell() {
 
       {/* Main area */}
       <div
-        className="flex-1 flex flex-col"
+        className="flex-1 flex flex-col relative"
         style={{ marginLeft: layout === "sidebar" ? "15rem" : layout === "rail" ? "calc(4.5rem + env(safe-area-inset-left))" : 0 }}
       >
+        {/* Cozy Thai day/night atmospheric backdrop fading softly behind the upper content area */}
+        <SceneryBackdrop tab={tab} enabled={spotState?.enabled !== false} />
+
         {/* Top bar — phone */}
         {layout === "phone" && (
           <header
@@ -463,6 +471,7 @@ function Shell() {
                 <span className="font-bold" style={{ color: "var(--accent-text)" }}>{t("app.name")}</span>
               </div>
               <div className="flex items-center">
+                <SpotHeaderPill />
                 {helpTourBtn}
                 {gear}
                 <ThemeToggle />
@@ -483,6 +492,7 @@ function Shell() {
               className={`flex justify-end items-center ${layout === "sidebar" ? "px-6 py-1" : "px-3 py-0.5"}`}
               style={{ paddingRight: layout === "sidebar" ? "max(1.5rem, env(safe-area-inset-right))" : "max(0.75rem, env(safe-area-inset-right))" }}
             >
+              <SpotHeaderPill />
               {helpTourBtn}
               <ThemeToggle />
               {accountMenu()}
@@ -508,7 +518,7 @@ function Shell() {
         {/* Screen content. Wide screens get generous room on desktop; reading/form screens stay comfortably wide instead of cramped. */}
         <main
           data-tour="screen-root"
-          className={`flex-1 w-full mx-auto ${
+          className={`relative z-[1] flex-1 w-full mx-auto ${
             layout === "sidebar"
               ? "px-8 py-7"
               : layout === "rail"
@@ -617,6 +627,9 @@ function Shell() {
         onNavigate={(next) => open(next)}
         onChangeMode={setTourMode}
       />
+
+      <SpotPetOverlay tab={tab} layout={layout} />
+      <SpotPouchDrawer tab={tab} />
 
       {leaving && (
         <ConfirmDialog
@@ -812,7 +825,9 @@ function AuthGate() {
         {/* Her answer to the AI notice, per account (another account gets its own; aiConsent.ts). */}
         <AiConsentProvider key={user.id}>
           <StatsOwnerContext.Provider value={!!user.can_view_stats}>
-            <Shell />
+            <SpotProvider key={user.id}>
+              <Shell />
+            </SpotProvider>
           </StatsOwnerContext.Provider>
         </AiConsentProvider>
       </SubscriptionProvider>
