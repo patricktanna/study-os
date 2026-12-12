@@ -6,7 +6,7 @@ import { weekdayName } from "../format.ts";
 import ClassRows from "../components/ClassRows.tsx";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
-import { ManageTermCoursesButton } from "../components/TermCourses.tsx";
+import TermCoursesPicker, { EditCoursesButton } from "../components/TermCourses.tsx";
 
 export function NoScheduledLectures({ courses }: { courses: NonNullable<WeekData['noScheduledLectures']> }) {
   const { t } = useT();
@@ -35,6 +35,7 @@ export default function Week() {
   const [error, setError] = useState(false);
 
   const [attempt, setAttempt] = useState(0);
+  const [editing, setEditing] = useState(false);
   usePlanningChanged(change => { if (affectsCurrentCourses(change)) setAttempt(n => n + 1); });
 
   useEffect(() => {
@@ -45,6 +46,12 @@ export default function Week() {
   if (error) return <ErrorBox onRetry={() => setAttempt((n) => n + 1)} />;
   if (!data) return <Loading>{t("status.connecting")}</Loading>;
 
+  const chosenCount = new Set([
+    ...data.classes.map((c) => c.course_code),
+    ...(data.noScheduledLectures ?? []).map((c) => c.course_code),
+    ...(data.unscheduledCourses ?? []).map((c) => c.course_code),
+  ]).size;
+
   const byDay = new Map<number, ClassSession[]>();
   for (const c of data.classes) {
     const list = byDay.get(c.weekday) ?? [];
@@ -54,16 +61,26 @@ export default function Week() {
   const days = [...byDay.keys()].sort((a, b) => a - b);
 
   return (
-    <div className="wide-grid space-y-4">
+    <div className={editing ? "space-y-4" : "wide-grid space-y-4"}>
       <div className="span-all flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("week.title")}</h1>
           <InfoTip label={t("week.infoAria")} align="left">{t("week.infoBody")}</InfoTip>
         </div>
-        <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
+        {!editing && data.chosen !== false && (
+          <EditCoursesButton count={chosenCount} onClick={() => setEditing(true)} tourTarget={false} compact />
+        )}
       </div>
 
-      {days.length === 0 && !data.noScheduledLectures?.length && !data.unscheduledCourses?.length ? (
+      {editing ? (
+        <TermCoursesPicker
+          inline
+          onClose={() => {
+            setEditing(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : days.length === 0 && !data.noScheduledLectures?.length && !data.unscheduledCourses?.length ? (
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t(data.chosen === false ? "week.chooseFirst" : "week.empty")}</p>
       ) : (
         days.map((wd) => (
@@ -77,8 +94,8 @@ export default function Week() {
           </Card>
         ))
       )}
-      <NoScheduledLectures courses={data.noScheduledLectures ?? []} />
-      <UnscheduledCourses courses={data.unscheduledCourses ?? []} campus={data.campus} separateSchedule={data.separateSchedule} />
+      {!editing && <NoScheduledLectures courses={data.noScheduledLectures ?? []} />}
+      {!editing && <UnscheduledCourses courses={data.unscheduledCourses ?? []} campus={data.campus} separateSchedule={data.separateSchedule} />}
     </div>
   );
 }

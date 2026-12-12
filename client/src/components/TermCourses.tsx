@@ -402,7 +402,7 @@ export function ChooseCoursesCard({ onChanged, onTrail = false }: { onChanged?: 
  * is before this term's ("earlier"), or before 2565 ("older": ID 62-64 follow an older curriculum
  * the app does not have, docs/OPEN_ITEMS.md). Then the passed courses come first.
  */
-export default function TermCoursesPicker({ onClose, returning }: { onClose: () => void; returning?: "earlier" | "older" }) {
+export default function TermCoursesPicker({ onClose, returning, inline = false }: { onClose: () => void; returning?: "earlier" | "older"; inline?: boolean }) {
   const { t, lang } = useT();
   const [data, setData] = useState<Data | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -758,17 +758,24 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
     }
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center" style={{ background: "rgba(0,0,0,0.5)" }} onClick={event => { if (isBackdropClick(event)) onClose(); }}>
-      <div
-        ref={sheet}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("tc.title")}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-lg flex flex-col overflow-hidden rounded-t-3xl md:rounded-3xl border animate-slide-up"
-        style={{ height: "min(92dvh, 760px)", backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }}
-      >
+  const content = (
+    <div
+      ref={sheet}
+      role={inline ? undefined : "dialog"}
+      aria-modal={inline ? undefined : true}
+      aria-label={inline ? undefined : t("tc.title")}
+      onClick={inline ? undefined : (e) => e.stopPropagation()}
+      className={
+        inline
+          ? "w-full flex flex-col rounded-2xl border"
+          : "w-full md:max-w-2xl flex flex-col overflow-hidden rounded-t-3xl md:rounded-3xl border animate-slide-up"
+      }
+      style={
+        inline
+          ? { backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }
+          : { height: "min(92dvh, 780px)", backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)" }
+      }
+    >
         <div className="shrink-0 flex items-start justify-between gap-2 px-5 pt-4 md:pt-5">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>{t("tc.title")}</h2>
@@ -857,7 +864,7 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           </div>
         )}
 
-        <div className="flex-1 min-h-36 overflow-y-auto px-3 pb-2">
+        <div className={inline ? "px-3 pb-3" : "flex-1 min-h-36 overflow-y-auto px-3 pb-2"}>
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
           {!data && error && (
             <div className="py-8 px-4 text-center space-y-3">
@@ -1087,7 +1094,19 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           )}
         </div>
 
-        {data?.planningState!=='CHOOSE_TRACK' && <div className="shrink-0 px-5 pt-2.5 border-t" style={{ borderColor: "var(--border-light)", paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+        {data?.planningState!=='CHOOSE_TRACK' && (
+          <div
+            className={
+              inline
+                ? "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-0 z-20 px-5 pt-3 pb-3 border-t rounded-b-2xl shadow-lg"
+                : "shrink-0 px-5 pt-2.5 border-t"
+            }
+            style={{
+              borderColor: "var(--border-light)",
+              backgroundColor: "var(--bg-surface)",
+              ...(inline ? {} : { paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }),
+            }}
+          >
           {data && error && <p role="alert" className="text-sm mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
           {(savedWarnings.length > 0 || (data && !returning) || data?.creditLimit != null || data?.choiceGroups) && (
             <div data-tc-notices className="max-h-[min(8.5rem,20dvh)] overflow-y-auto space-y-2 mb-2 pr-0.5">
@@ -1169,8 +1188,13 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
               </button>
             )}
           </div>
-        </div>}
-      </div>
+        </div>
+        )}
+    </div>
+  );
+
+  const subModals = (
+    <>
       {markingPassed && <PassedPicker onClose={() => { setMarkingPassed(false); load(true); }} />}
       {previewing && data && (
         <TermPreview
@@ -1181,6 +1205,22 @@ export default function TermCoursesPicker({ onClose, returning }: { onClose: () 
           onClose={() => setPreviewing(false)}
         />
       )}
+    </>
+  );
+
+  if (inline) {
+    return (
+      <>
+        {content}
+        {subModals}
+      </>
+    );
+  }
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center" style={{ background: "rgba(0,0,0,0.5)" }} onClick={event => { if (isBackdropClick(event)) onClose(); }}>
+      {content}
+      {subModals}
     </div>,
     document.body,
   );

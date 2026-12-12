@@ -30,6 +30,10 @@ type PlanSettings = {
   lecture_minutes: number;
   /** Maximum recorded lecture tapes per day (0 = no cap beyond daily hours). */
   max_lectures_per_day: number;
+  /** ISO weekdays the student studies (1 = Mon .. 7 = Sun). Optional for backwards-compatible callers. */
+  study_days?: number[];
+  /** True when the user explicitly saved different weekday vs weekend hours (not untouched defaults). */
+  has_custom_split?: boolean;
 };
 /** Her own events adding up to this many hours make a "long day" (owner 2026-11-15: a working student's shift days). */
 export const LONG_DAY_HOURS = 6;
@@ -73,12 +77,25 @@ type TaskInsert = {
 // ---- helpers ----
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const ALL_STUDY_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+
+function parseStudyDays(raw: unknown): number[] | null {
+  if (!Array.isArray(raw)) return null;
+  const set = new Set<number>();
+  for (const item of raw) {
+    const n = Number(item);
+    if (Number.isInteger(n) && n >= 1 && n <= 7) set.add(n);
+  }
+  return [...set].sort((a, b) => a - b);
+}
 
 function getSettings(db: DB, userId: string): PlanSettings {
   const weekdayStart = getSetting(db, "sp_weekday_start", "19:00", userId);
   const weekendStart = getSetting(db, "sp_weekend_start", "09:00", userId);
-  const weekdayHoursRaw = Number(getSetting(db, "sp_weekday_hours", "2", userId));
-  const weekendHoursRaw = Number(getSetting(db, "sp_weekend_hours", "5", userId));
+  const weekdayHoursStr = getSetting(db, "sp_weekday_hours", "", userId);
+  const weekendHoursStr = getSetting(db, "sp_weekend_hours", "", userId);
+  const weekdayHoursRaw = Number(weekdayHoursStr || "2");
+  const weekendHoursRaw = Number(weekendHoursStr || "5");
   const readingSpeedRaw = Number(getSetting(db, "sp_reading_speed", "10", userId));
   const workdayHoursRaw = Number(getSetting(db, "sp_workday_hours", "1", userId));
   const lectureMinutesRaw = Number(getSetting(db, "sp_lecture_minutes", "60", userId));
@@ -88,9 +105,33 @@ function getSettings(db: DB, userId: string): PlanSettings {
     const parsed = JSON.parse(getSetting(db, "sp_blocked_dates", "[]", userId)) as unknown;
     if (Array.isArray(parsed)) blockedDates = parsed.filter((d): d is string => typeof d === "string");
   } catch { /* ignore malformed blocked_dates */ }
+
+  const weekdayHours = Number.isFinite(weekdayHoursRaw) && weekdayHoursRaw >= 0 && weekdayHoursRaw <= 12 ? weekdayHoursRaw : 2;
+  const weekendHours = Number.isFinite(weekendHoursRaw) && weekendHoursRaw >= 0 && weekendHoursRaw <= 16 ? weekendHoursRaw : 5;
+
+  let studyDays: number[] | null = null;
+  const rawStudyDays = getSetting(db, "sp_study_days", "", userId);
+  if (rawStudyDays) {
+    try {
+      studyDays = parseStudyDays(JSON.parse(rawStudyDays));
+    } catch { /* ignore malformed study_days */ }
+  }
+  if (!studyDays) {
+    // Backwards-compatible default derived from existing weekday/weekend hours
+    if (weekdayHours > 0 && weekendHours > 0) studyDays = [...ALL_STUDY_DAYS];
+    else if (weekdayHours > 0 && weekendHours === 0) studyDays = [1, 2, 3, 4, 5];
+    else if (weekdayHours === 0 && weekendHours > 0) studyDays = [6, 7];
+    else studyDays = [];
+  }
+
+  // Only treat weekday/weekend as an intentional custom split when the user saved non-default distinct hours
+  const hasSavedHours = weekdayHoursStr !== "" || weekendHoursStr !== "";
+  const isUntouchedLegacyDefault = weekdayHours === 2 && weekendHours === 5;
+  const hasCustomSplit = hasSavedHours && weekdayHours !== weekendHours && !isUntouchedLegacyDefault && weekdayHours > 0 && weekendHours > 0;
+
   return {
-    weekday_hours: Number.isFinite(weekdayHoursRaw) && weekdayHoursRaw >= 0 && weekdayHoursRaw <= 12 ? weekdayHoursRaw : 2,
-    weekend_hours: Number.isFinite(weekendHoursRaw) && weekendHoursRaw >= 0 && weekendHoursRaw <= 16 ? weekendHoursRaw : 5,
+    weekday_hours: weekdayHours,
+    weekend_hours: weekendHours,
     reading_speed: Number.isFinite(readingSpeedRaw) && readingSpeedRaw >= 1 && readingSpeedRaw <= 100 ? readingSpeedRaw : 10,
     blocked_dates: blockedDates,
     workday_hours: Number.isFinite(workdayHoursRaw) && workdayHoursRaw >= 0 && workdayHoursRaw <= 12 ? workdayHoursRaw : 1,
@@ -98,6 +139,8 @@ function getSettings(db: DB, userId: string): PlanSettings {
     weekend_start: TIME_RE.test(weekendStart) ? weekendStart : "09:00",
     lecture_minutes: Number.isFinite(lectureMinutesRaw) && lectureMinutesRaw >= 15 && lectureMinutesRaw <= 240 ? Math.round(lectureMinutesRaw) : 60,
     max_lectures_per_day: Number.isInteger(maxLecturesRaw) && maxLecturesRaw >= 0 && maxLecturesRaw <= 10 ? maxLecturesRaw : 0,
+    study_days: studyDays,
+    has_custom_split: hasCustomSplit,
   };
 }
 
@@ -125,13 +168,19 @@ function saveSettings(db: DB, s: Partial<PlanSettings>, userId: string): void {
   if (s.weekend_start != null) setSetting(db, "sp_weekend_start", s.weekend_start, userId);
   if (s.lecture_minutes != null) setSetting(db, "sp_lecture_minutes", String(s.lecture_minutes), userId);
   if (s.max_lectures_per_day != null) setSetting(db, "sp_max_lectures_per_day", String(s.max_lectures_per_day), userId);
+  if (s.study_days != null) setSetting(db, "sp_study_days", JSON.stringify(s.study_days), userId);
+}
+
+/** ISO weekday for YYYY-MM-DD (1 = Mon .. 7 = Sun). */
+function isoWeekday(dateStr: string): number {
+  const d = new Date(`${dateStr}T12:00:00Z`).getUTCDay();
+  return d === 0 ? 7 : d;
 }
 
 /** Is the date a weekend (Sat=6, Sun=7)? */
 function isWeekend(dateStr: string): boolean {
-  const d = new Date(`${dateStr}T12:00:00Z`);
-  const day = d.getUTCDay(); // 0=Sun, 6=Sat
-  return day === 0 || day === 6;
+  const day = isoWeekday(dateStr);
+  return day === 6 || day === 7;
 }
 
 /**
@@ -155,8 +204,10 @@ export function dayCapacity(db: DB, userId: string, settings: PlanSettings, from
     total += curB - curA;
     busy[date] = total;
   }
+  const allowedDays = Array.isArray(settings.study_days) ? new Set(settings.study_days) : null;
   for (let d = from; d <= to; d = addDaysISO(d, 1)) {
-    const hours = settings.blocked_dates.includes(d) ? 0
+    const offWeekday = allowedDays !== null && !allowedDays.has(isoWeekday(d));
+    const hours = offWeekday || settings.blocked_dates.includes(d) ? 0
       : (busy[d] ?? 0) >= LONG_DAY_HOURS * 60 ? Math.min(settings.workday_hours, isWeekend(d) ? settings.weekend_hours : settings.weekday_hours)
       : isWeekend(d) ? settings.weekend_hours : settings.weekday_hours;
     out[d] = Math.floor(hours * 60 * 0.8);
@@ -688,7 +739,7 @@ export function createStudyPlanRouter(db: DB): Router {
   // Update planner settings
   router.put("/studyplan/settings", (req, res) => {
     const userId = req.user!.id;
-    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start, lecture_minutes, max_lectures_per_day } = req.body;
+    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start, lecture_minutes, max_lectures_per_day, study_days } = req.body;
     const update: Partial<PlanSettings> = {};
     if (weekday_hours != null && Number.isFinite(Number(weekday_hours)) && Number(weekday_hours) >= 0 && Number(weekday_hours) <= 12) {
       update.weekday_hours = Number(weekday_hours);
@@ -706,6 +757,10 @@ export function createStudyPlanRouter(db: DB): Router {
     }
     if (max_lectures_per_day != null && Number.isInteger(Number(max_lectures_per_day)) && Number(max_lectures_per_day) >= 0 && Number(max_lectures_per_day) <= 10) {
       update.max_lectures_per_day = Number(max_lectures_per_day);
+    }
+    const parsedDays = parseStudyDays(study_days);
+    if (parsedDays !== null) {
+      update.study_days = parsedDays;
     }
     saveSettings(db, update, userId);
     res.json({ ok: true, ...getSettings(db, userId) });

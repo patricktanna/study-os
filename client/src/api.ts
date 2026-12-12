@@ -713,6 +713,10 @@ export type PlanSettings = {
   lecture_minutes?: number;
   /** Max recorded lecture tapes per day (0 = limited only by daily study hours). */
   max_lectures_per_day?: number;
+  /** ISO weekdays the student studies (1 = Mon .. 7 = Sun). */
+  study_days?: number[];
+  /** True when the user explicitly saved different weekday vs weekend hours. */
+  has_custom_split?: boolean;
 };
 
 export type PlanChapter = {

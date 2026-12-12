@@ -21,7 +21,6 @@ import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseTitle } from "../components/CourseTitle.tsx";
 import { RuLink } from "../components/TermPreview.tsx";
 import { RU_LINKS } from "../ruLinks.ts";
-import { ManageTermCoursesButton } from "../components/TermCourses.tsx";
 
 const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
 const daysUntil = (today: string, date: string) => Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
@@ -846,7 +845,6 @@ export default function Exams() {
     <div className="space-y-4">
       <div data-tour="exams-list" className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("exams.title")}</h1>
-        <ManageTermCoursesButton onChanged={() => setAttempt((n) => n + 1)} />
       </div>
 
       {data.chosen === false ? (

@@ -434,4 +434,38 @@ describe("review fixes (Phase 73)", () => {
       days_left: 35,
     });
   });
+
+  it("respects selected study_days and preserves legacy weekday/weekend hours backwards-compatibly", async () => {
+    const u = student("studydays@example.com", "bus-mkt", ["RAM1111"]);
+    // Legacy default without sp_study_days: all 7 days active, not marked as custom split
+    const initial = await settingsOf(u);
+    expect(initial.study_days).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(initial.has_custom_split).toBe(false);
+
+    // Legacy user who set weekend_hours = 0 derives Mon–Fri study_days automatically
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 3, weekend_hours: 0 });
+    expect((await settingsOf(u)).study_days).toEqual([1, 2, 3, 4, 5]);
+
+    // Explicit custom split preserves has_custom_split = true
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 1.5, weekend_hours: 4 });
+    const split = await settingsOf(u);
+    expect(split.has_custom_split).toBe(true);
+    expect(split.weekday_hours).toBe(1.5);
+    expect(split.weekend_hours).toBe(4);
+
+    // Selecting specific days (Mon=1, Wed=3, Sat=6) zeroes capacity on all other weekdays
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 2, weekend_hours: 2, study_days: [1, 3, 6] });
+    const custom = await settingsOf(u);
+    expect(custom.study_days).toEqual([1, 3, 6]);
+    expect(custom.has_custom_split).toBe(false);
+    // 2026-12-14 is Mon (1), 15 Tue (2), 16 Wed (3), 17 Thu (4), 18 Fri (5), 19 Sat (6), 20 Sun (7)
+    const cap = dayCapacity(db, u, custom, "2026-12-14", "2026-12-20");
+    expect(cap["2026-12-14"]).toBe(96); // Mon: 2h * 60 * 0.8
+    expect(cap["2026-12-15"]).toBe(0);  // Tue: off
+    expect(cap["2026-12-16"]).toBe(96); // Wed: on
+    expect(cap["2026-12-17"]).toBe(0);  // Thu: off
+    expect(cap["2026-12-18"]).toBe(0);  // Fri: off
+    expect(cap["2026-12-19"]).toBe(96); // Sat: on
+    expect(cap["2026-12-20"]).toBe(0);  // Sun: off
+  });
 });
