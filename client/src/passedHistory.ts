@@ -90,7 +90,7 @@ export function historyTermLabel(term: string | null, lang: string): string {
 /** The server supplies terms; older existing terms may only be retained for their original courses. */
 export function termsForHistoryEdit(terms: HistoryTerm[], currentTerm: string, original: HistoryRecord[], codes: string[] = []): HistoryTerm[] {
   const current = historyTermOrder(currentTerm);
-  const firstYear = Math.floor(current / 3) - 4;
+  const firstYear = Math.floor(current / 3) - 7;
   return terms.filter(term => {
     if (historyTermOrder(term.id) >= current) return false;
     if (term.academicYear >= firstYear) return true;

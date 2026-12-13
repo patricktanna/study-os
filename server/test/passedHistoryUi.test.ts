@@ -24,6 +24,8 @@ const courses: Course[] = [
 ];
 const byCode = new Map(courses.map(course => [course.code, course]));
 const terms: Term[] = [
+  { id: "1/61", academicYear: 2561, term: "1" },
+  { id: "1/62", academicYear: 2562, term: "1" },
   { id: "1/64", academicYear: 2564, term: "1" },
   { id: "1/65", academicYear: 2565, term: "1" },
   { id: "2/68", academicYear: 2568, term: "2" },
@@ -79,14 +81,14 @@ describe("past academic terms", () => {
     expect(history.historyTermLabel(null, "en")).toBe("Term not recorded");
   });
 
-  it("offers only past terms for new courses, including pre-entry history within the four-year window", () => {
-    expect(history.termsForHistoryEdit(terms, "2/69", []).map(term => term.id)).toEqual(["1/65", "2/68", "S/68", "1/69"]);
+  it("offers only past terms for new courses, including pre-entry history within the eight-year window", () => {
+    expect(history.termsForHistoryEdit(terms, "2/69", []).map(term => term.id)).toEqual(["1/62", "1/64", "1/65", "2/68", "S/68", "1/69"]);
   });
 
   it("retains an older term only for its own saved courses, never as a shortcut for another course", () => {
-    const original: RecordEntry[] = [{ code: "LAW1101", term: "1/64" }, { code: "PHY1103", term: null }];
-    expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101"]).map(term => term.id)).toContain("1/64");
-    expect(history.termsForHistoryEdit(terms, "2/69", original, ["PHY1103"]).map(term => term.id)).not.toContain("1/64");
-    expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101", "PHY1103"]).map(term => term.id)).not.toContain("1/64");
+    const original: RecordEntry[] = [{ code: "LAW1101", term: "1/61" }, { code: "PHY1103", term: null }];
+    expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101"]).map(term => term.id)).toContain("1/61");
+    expect(history.termsForHistoryEdit(terms, "2/69", original, ["PHY1103"]).map(term => term.id)).not.toContain("1/61");
+    expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101", "PHY1103"]).map(term => term.id)).not.toContain("1/61");
   });
 });
