@@ -263,6 +263,17 @@ describe("Spot (Robodog) companion economy & API", () => {
       });
       expect(offSw.status).toBe(200);
       expect(((await offSw.json()) as { state: { sweaterOn: boolean } }).state.sweaterOn).toBe(false);
+
+      // 5. Base coat color selector persists via PATCH /api/spot/settings and drives activeCoat
+      const colorRes = await fetch(`${base}/api/spot/settings`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ baseCoat: "peach" }),
+      });
+      expect(colorRes.status).toBe(200);
+      const colorState = (await colorRes.json()) as { baseCoat: string; activeCoat: string };
+      expect(colorState.baseCoat).toBe("peach");
+      expect(colorState.activeCoat).toBe("peach");
     } finally {
       close();
       db.close();

@@ -4,7 +4,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { getJSON, patchJSON, postJSON } from "../../api.ts";
-import type { SpotCoat, SpotMessKind } from "./spotArtwork.ts";
+import type { SpotBaseCoat, SpotCoat, SpotMessKind } from "./spotArtwork.ts";
 
 export type SpotTreatInfo = {
   id: string;
@@ -30,6 +30,7 @@ export type SpotState = {
   available: boolean;
   enabled: boolean;
   petName: string;
+  baseCoat: SpotBaseCoat;
   sweaterOwned: boolean;
   sweaterOn: boolean;
   sweaterCost: number;
@@ -101,6 +102,7 @@ type SpotCtxValue = {
   showToast: (msg: string, durationMs?: number) => void;
   refresh: () => Promise<void>;
   setEnabled: (enabled: boolean, toastMsg?: string) => Promise<void>;
+  setBaseCoat: (baseCoat: SpotBaseCoat) => Promise<void>;
   renamePet: (name: string) => Promise<{ ok: boolean; code?: string; errorEn?: string; errorTh?: string }>;
   updateSweater: (action: "buy" | "toggle", wear?: boolean) => Promise<{ ok: boolean; code?: string }>;
   buyTreat: (treatId: string) => Promise<boolean>;
@@ -254,6 +256,11 @@ export function SpotProvider({ children }: { children: ReactNode }) {
     [flashToast, wakeFromSession],
   );
 
+  const setBaseCoat = useCallback(async (baseCoat: SpotBaseCoat) => {
+    const next = await patchJSON<SpotState>("/api/spot/settings", { baseCoat });
+    setState(next);
+  }, []);
+
   const renamePet = useCallback(async (name: string) => {
     try {
       const res = await patchJSON<{ petName: string; state: SpotState }>("/api/spot/name", { name });
@@ -375,6 +382,7 @@ export function SpotProvider({ children }: { children: ReactNode }) {
         showToast: flashToast,
         refresh,
         setEnabled,
+        setBaseCoat,
         renamePet,
         updateSweater,
         buyTreat,

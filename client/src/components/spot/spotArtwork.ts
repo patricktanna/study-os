@@ -7,7 +7,16 @@
  * overlapping ear-flop & tail lag, and 18+ expressive poses.
  */
 
-export type SpotCoat = "silver" | "gold" | "aurora";
+export type SpotBaseCoat = "silver" | "sky" | "mint" | "peach" | "rose" | "midnight";
+export type SpotCoat = SpotBaseCoat | "gold" | "aurora";
+export const SPOT_BASE_COAT_OPTIONS: ReadonlyArray<{ id: SpotBaseCoat; swatch: string; labelEn: string; labelTh: string }> = [
+  { id: "silver", swatch: "#a5a0f0", labelEn: "Lavender", labelTh: "ลาเวนเดอร์" },
+  { id: "sky", swatch: "#60a5fa", labelEn: "Sky Blue", labelTh: "ฟ้าสกาย" },
+  { id: "mint", swatch: "#34d399", labelEn: "Mint", labelTh: "มิ้นต์" },
+  { id: "peach", swatch: "#fb923c", labelEn: "Peach", labelTh: "พีช" },
+  { id: "rose", swatch: "#f472b6", labelEn: "Rose", labelTh: "ชมพูโรส" },
+  { id: "midnight", swatch: "#64748b", labelEn: "Slate", labelTh: "เทาเข้ม" },
+];
 export type SpotMessKind = "nut_bolt" | "spring" | "gold_gear" | "coolant" | "chayen_coolant";
 
 export type SpotPose =
@@ -248,6 +257,76 @@ export function coatPalette(coat: SpotCoat) {
       eye: "#34d399",
       cls: "sp-coat-aurora",
       dot: "#c084fc",
+    };
+  }
+  if (coat === "sky") {
+    return {
+      lav: "#93c5fd",
+      peri: "#60a5fa",
+      shade: "#2563eb",
+      cream: "#e0f2fe",
+      amb: "#fbbf24",
+      coral: "#fb7185",
+      ink: "#1c1b33",
+      eye: "#fef08a",
+      cls: "",
+      dot: "#60a5fa",
+    };
+  }
+  if (coat === "mint") {
+    return {
+      lav: "#86efac",
+      peri: "#34d399",
+      shade: "#059669",
+      cream: "#dcfce7",
+      amb: "#fbbf24",
+      coral: "#f472b6",
+      ink: "#1c1b33",
+      eye: "#fef08a",
+      cls: "",
+      dot: "#34d399",
+    };
+  }
+  if (coat === "peach") {
+    return {
+      lav: "#fdba74",
+      peri: "#fb923c",
+      shade: "#c2410c",
+      cream: "#ffedd5",
+      amb: "#38bdf8",
+      coral: "#fb7185",
+      ink: "#1c1b33",
+      eye: "#38bdf8",
+      cls: "",
+      dot: "#fb923c",
+    };
+  }
+  if (coat === "rose") {
+    return {
+      lav: "#f9a8d4",
+      peri: "#f472b6",
+      shade: "#be185d",
+      cream: "#fce7f3",
+      amb: "#fbbf24",
+      coral: "#fda4af",
+      ink: "#1c1b33",
+      eye: "#fde047",
+      cls: "",
+      dot: "#f472b6",
+    };
+  }
+  if (coat === "midnight") {
+    return {
+      lav: "#94a3b8",
+      peri: "#64748b",
+      shade: "#334155",
+      cream: "#e2e8f0",
+      amb: "#38bdf8",
+      coral: "#f472b6",
+      ink: "#0f172a",
+      eye: "#38bdf8",
+      cls: "",
+      dot: "#64748b",
     };
   }
   return {

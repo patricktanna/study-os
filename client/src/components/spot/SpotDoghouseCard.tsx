@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../i18n.tsx";
 import { resolvePetName, useSpotOptional } from "./SpotContext.tsx";
-import { coatPalette, injectSpotCss } from "./spotArtwork.ts";
+import { coatPalette, injectSpotCss, type SpotCoat } from "./spotArtwork.ts";
 
 function LiteralDoghouseSvg({
   inside,
@@ -22,7 +22,7 @@ function LiteralDoghouseSvg({
 }: {
   inside: boolean;
   settleIn: boolean;
-  coat: "silver" | "gold" | "aurora";
+  coat: SpotCoat;
   petName: string;
   sweaterOn: boolean;
 }) {

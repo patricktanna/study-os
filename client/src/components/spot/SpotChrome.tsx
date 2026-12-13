@@ -6,8 +6,13 @@
 import { useT } from "../../i18n.tsx";
 import { resolvePetName, useSpot } from "./SpotContext.tsx";
 
-const COAT_DOT: Record<"silver" | "gold" | "aurora", string> = {
+const COAT_DOT: Record<string, string> = {
   silver: "#a78bfa",
+  sky: "#60a5fa",
+  mint: "#34d399",
+  peach: "#fb923c",
+  rose: "#f472b6",
+  midnight: "#64748b",
   gold: "#facc15",
   aurora: "#c084fc",
 };

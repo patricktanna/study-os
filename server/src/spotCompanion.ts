@@ -12,7 +12,10 @@ import { validatePetName } from "./spotNameFilter.js";
 
 export const SWEATER_COST = 150;
 
-export type SpotCoat = "silver" | "gold" | "aurora";
+export type SpotBaseCoat = "silver" | "sky" | "mint" | "peach" | "rose" | "midnight";
+export type SpotCoat = SpotBaseCoat | "gold" | "aurora";
+export const SPOT_BASE_COATS: readonly SpotBaseCoat[] = ["silver", "sky", "mint", "peach", "rose", "midnight"];
+const BASE_COAT_SET = new Set<string>(SPOT_BASE_COATS);
 export type SpotBuff = "electro" | "chayen" | "matcha" | "boba" | "pandan" | "spicy" | "mooping";
 export type SpotMessKind = "nut_bolt" | "spring" | "gold_gear" | "coolant" | "chayen_coolant";
 
@@ -75,6 +78,7 @@ type StateRow = {
   weekly_ball_course: string | null;
   weekly_ball_found: number;
   pet_name?: string;
+  base_coat?: string;
   sweater_owned?: number;
   sweater_on?: number;
   updated_at: string;
@@ -84,6 +88,7 @@ export type SpotStateResponse = {
   available: boolean;
   enabled: boolean;
   petName: string;
+  baseCoat: SpotBaseCoat;
   sweaterOwned: boolean;
   sweaterOn: boolean;
   sweaterCost: number;
@@ -424,10 +429,11 @@ export function getSpotState(db: DB, userId: string, now = new Date()): SpotStat
   const row = ensureState(db, userId, now);
 
   // Expire temporary Gold / Aurora coat & active buff cleanly when their timer ends
-  let activeCoat: SpotCoat = row.active_coat;
+  const baseCoat: SpotBaseCoat = row.base_coat && BASE_COAT_SET.has(row.base_coat) ? (row.base_coat as SpotBaseCoat) : "silver";
+  let activeCoat: SpotCoat = row.active_coat === "gold" || row.active_coat === "aurora" ? row.active_coat : baseCoat;
   let coatExpiresAt = row.coat_expires_at;
-  if (activeCoat !== "silver" && coatExpiresAt && Date.parse(coatExpiresAt) <= now.getTime()) {
-    activeCoat = "silver";
+  if ((activeCoat === "gold" || activeCoat === "aurora") && coatExpiresAt && Date.parse(coatExpiresAt) <= now.getTime()) {
+    activeCoat = baseCoat;
     coatExpiresAt = null;
     db.prepare("UPDATE spot_companion_state SET active_coat = 'silver', coat_expires_at = NULL WHERE user_id = ?").run(userId);
   }
@@ -448,6 +454,7 @@ export function getSpotState(db: DB, userId: string, now = new Date()): SpotStat
     available: true,
     enabled: row.enabled !== 0,
     petName: (row.pet_name && row.pet_name.trim()) ? row.pet_name.trim() : "Spot",
+    baseCoat,
     sweaterOwned: Boolean(row.sweater_owned),
     sweaterOn: Boolean(row.sweater_owned && row.sweater_on),
     sweaterCost: SWEATER_COST,
@@ -484,7 +491,10 @@ const FeedBody = z.object({
 const ScreenBody = z.object({ screen: z.string().min(1) });
 const CatchBody = z.object({ courseCode: z.string().trim().min(1).max(32) });
 const CleanBody = z.object({ messId: z.string().min(1) });
-const SettingsBody = z.object({ enabled: z.boolean() });
+const SettingsBody = z.object({
+  enabled: z.boolean().optional(),
+  baseCoat: z.enum(["silver", "sky", "mint", "peach", "rose", "midnight"]).optional(),
+}).refine((v) => v.enabled !== undefined || v.baseCoat !== undefined, { message: "Nothing to update" });
 const NameBody = z.object({ name: z.string() });
 const SweaterBody = z.object({
   action: z.enum(["buy", "toggle"]),
@@ -516,6 +526,7 @@ function unavailableSpotState(): SpotStateResponse {
     available: false,
     enabled: false,
     petName: "Spot",
+    baseCoat: "silver",
     sweaterOwned: false,
     sweaterOn: false,
     sweaterCost: SWEATER_COST,
@@ -573,8 +584,14 @@ export function createSpotCompanionRouter(db: DB): Router {
     }
     const now = new Date();
     ensureState(db, req.user!.id, now);
-    db.prepare("UPDATE spot_companion_state SET enabled = ?, updated_at = ? WHERE user_id = ?")
-      .run(parsed.data.enabled ? 1 : 0, now.toISOString(), req.user!.id);
+    if (parsed.data.enabled !== undefined) {
+      db.prepare("UPDATE spot_companion_state SET enabled = ?, updated_at = ? WHERE user_id = ?")
+        .run(parsed.data.enabled ? 1 : 0, now.toISOString(), req.user!.id);
+    }
+    if (parsed.data.baseCoat !== undefined) {
+      db.prepare("UPDATE spot_companion_state SET base_coat = ?, updated_at = ? WHERE user_id = ?")
+        .run(parsed.data.baseCoat, now.toISOString(), req.user!.id);
+    }
     res.json(getSpotState(db, req.user!.id, now));
   });
 

@@ -1,14 +1,11 @@
 /**
  * Compact Spot (Robodog) Pouch, Treat Shop, Weekly Streak & Early-Bird Exam Bonus drawer,
- * plus Nong Term's rotating screen-discovery hints.
- *
- * Hidden behind a single unobtrusive points pill in the top bar (or tapping Spot directly)
- * so main app screens stay 100% clean.
+ * plus inline pet rename, prominent points hero, color selector, and Nong Term's hints.
  */
 import { useEffect, useState } from "react";
 import { useT } from "../../i18n.tsx";
 import { resolvePetName, useSpot } from "./SpotContext.tsx";
-import { navigateTo, type DestId } from "../../destinations.tsx";
+import { SPOT_BASE_COAT_OPTIONS, type SpotBaseCoat } from "./spotArtwork.ts";
 import { SpotSweaterIcon, SpotTreatIcon } from "./SpotTreatIcons.tsx";
 
 const TREAT_COPY: Record<string, { th: string; en: string; descTh: string; descEn: string; dot: string }> = {
@@ -20,7 +17,7 @@ const TREAT_COPY: Record<string, { th: string; en: string; descTh: string; descE
   chayen_cell: { th: "แบตชาเย็น", en: "Cha-Yen Energy Cell", descTh: "วิ่งซูมมี่ทั่วหน้าจอแบบความเร็วสูง!", descEn: "High-speed full-screen zoomies!", dot: "#f97316" },
   matcha_zen: { th: "แคปซูลมัทฉะเซน", en: "Matcha Zen Capsule", descTh: "ลอยตัวงีบเซนสุดสงบขณะอ่านหนังสือ", descEn: "Levitating emerald zen-nap aura", dot: "#22c55e" },
   boba_plasma: { th: "ชานมไข่มุกพลาสมา", en: "Boba Plasma Cup", descTh: "กระโดดงับฟองไข่มุกเรืองแสง!", descEn: "Pops floating purple boba pearls!", dot: "#a855f7" },
-  mango_sticky_byte: { th: "ข้าวเหนียวมะม่วงไบต์", en: "Mango Sticky-Byte", descTh: "แปลงร่างเป็นสีทอง 30 นาที!", descEn: "Turns Silver → GOLD for 30 min!", dot: "#facc15" },
+  mango_sticky_byte: { th: "ข้าวเหนียวมะม่วงไบต์", en: "Mango Sticky-Byte", descTh: "แปลงร่างเป็นสีทอง 30 นาที!", descEn: "Turns GOLD for 30 min!", dot: "#facc15" },
   galaxy_durian: { th: "แกนทุเรียนกาแล็กซี", en: "Galaxy Durian Core", descTh: "ร่างโฮโลออโรรา + มงกุฎดาว 30 นาที!", descEn: "Holo-Aurora coat + star crown (30 min)!", dot: "#c084fc" },
 };
 
@@ -39,8 +36,8 @@ function getNongTermHint(
   }
   if (tab === "studyplan" || tab === "stats") {
     return isTh
-      ? `หน้านี้คือมุมโปรดของ ${petName} เลย! กดให้น้องขดตัวนอนชาร์จแบตที่นี่ได้นะ`
-      : `This is ${petName}’s favorite cozy spot — tap Nap to let him curl up and recharge beside you!`;
+      ? `หน้านี้คือมุมโปรดของ ${petName} เลย! น้องจะแวะมาขดตัวนอนพักชาร์จแบตข้างๆ เวลาพี่อ่านหนังสือ`
+      : `This is ${petName}’s favorite cozy spot — he loves curling up to nap beside you while you study!`;
   }
   if (tab === "quiz" || tab === "mock" || tab === "review") {
     return isTh
@@ -64,19 +61,17 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
     setPouchOpen,
     dismissForSession,
     setEnabled,
+    setBaseCoat,
     renamePet,
     updateSweater,
     showToast,
     feedTreat,
     buyTreat,
-    takeNap,
-    triggerCommand,
   } = useSpot();
   const { lang } = useT();
   const isTh = lang === "th";
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [renaming, setRenaming] = useState(false);
   const [draftName, setDraftName] = useState(resolvePetName(state?.petName, lang));
   const [nameError, setNameError] = useState<string | null>(null);
 
@@ -87,24 +82,34 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
   if (!pouchOpen || !state?.available) return null;
 
   const petName = resolvePetName(state.petName, lang);
+  const nameDirty = draftName.trim() !== "" && draftName.trim() !== petName;
   const isQuizScreen = tab === "quiz" || tab === "review" || tab === "mock";
-  const isStudyScreen = tab === "studyplan" || tab === "stats";
   const hint = getNongTermHint(tab, isTh, state.weeklyBall.courseCode, state.weeklyBall.found, state.messes.length, petName);
 
   async function handleSaveName(e: React.FormEvent) {
     e.preventDefault();
+    if (!draftName.trim()) return;
     setBusyId("rename");
     setNameError(null);
     const res = await renamePet(draftName);
     setBusyId(null);
     if (res.ok) {
-      setRenaming(false);
       showToast(
         isTh ? `ตั้งชื่อน้องเป็น “${draftName.trim()}” แล้ว!` : `Renamed your pup to “${draftName.trim()}”!`,
         3200,
       );
     } else {
       setNameError(isTh ? (res.errorTh ?? "ตั้งชื่อนี้ไม่ได้ค่ะ") : (res.errorEn ?? "Cannot use that name."));
+    }
+  }
+
+  async function handleColorPick(color: SpotBaseCoat) {
+    if (!state || busyId !== null || state.baseCoat === color) return;
+    setBusyId(`coat:${color}`);
+    try {
+      await setBaseCoat(color);
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -158,33 +163,12 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
     }
   }
 
-  async function handleNap() {
-    setBusyId("nap");
-    setFeedback(null);
-    const res = await takeNap(tab);
-    setBusyId(null);
-    if (res.ok) {
-      setPouchOpen(false);
-    } else {
-      setFeedback(
-        isTh
-          ? `${petName} ชอบขดตัวนอนเฉพาะหน้า “แผนอ่าน” หรือ “ความคืบหน้า” เท่านั้นนะ!`
-          : `${petName} only curls up to nap on the Study Plan or Progress screen!`,
-      );
-    }
-  }
-
-  const go = (dest: DestId) => {
-    setPouchOpen(false);
-    navigateTo(dest);
-  };
-
-  const coatLabel =
+  const specialCoatBadge =
     state.activeCoat === "gold"
       ? isTh ? "ร่างทอง (30 นาที)" : "Gleaming Gold"
       : state.activeCoat === "aurora"
         ? isTh ? "ร่างโฮโลออโรรา" : "Holo-Aurora"
-        : isTh ? "สีเงิน-ลาเวนเดอร์" : "Silver-Lavender";
+        : null;
 
   const ebPct = Math.min(100, Math.round((state.earlyBird.readyTwoWeeks / Math.max(1, state.earlyBird.targetCourses)) * 100));
 
@@ -202,127 +186,180 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
         className="w-full max-w-lg max-h-[86dvh] overflow-y-auto rounded-2xl border p-4 sm:p-5 space-y-4 shadow-2xl"
         style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-light)", color: "var(--text-primary)" }}
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base font-bold">
-                {isTh ? `กระเป๋าขนม & แต้มเรียนของ ${petName}` : `${petName}’s Pouch & Study Streaks`}
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setRenaming((v) => !v);
-                  setNameError(null);
-                }}
-                className="rounded-lg border px-2 py-0.5 text-[11px] font-medium"
-                style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
-              >
-                {isTh ? "เปลี่ยนชื่อ" : "Rename"}
-              </button>
-            </div>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>
-              {state.points} pts · {coatLabel} · {isTh ? `พลังงาน ${state.energy}%` : `Energy ${state.energy}%`}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setPouchOpen(false)}
-            aria-label={isTh ? "ปิด" : "Close"}
-            className="w-9 h-9 rounded-xl border text-xs font-bold flex items-center justify-center shrink-0"
-            style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Inline pet rename form (max 12 chars + frank safety/PR notice) */}
-        {renaming && (
-          <form
-            onSubmit={(e) => void handleSaveName(e)}
-            className="rounded-xl border p-3 space-y-2 text-xs"
-            style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-light)" }}
-          >
-            <div className="flex flex-wrap items-center gap-2">
+        {/* Top Header: Inline editable name right at the top + close button */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <form onSubmit={(e) => void handleSaveName(e)} className="flex items-center gap-2 flex-1 min-w-0">
+              <label htmlFor="spot-top-name-input" className="sr-only">
+                {isTh ? "ชื่อน้องหมา" : "Pup’s name"}
+              </label>
               <input
+                id="spot-top-name-input"
                 type="text"
                 value={draftName}
                 maxLength={18}
-                onChange={(e) => setDraftName(e.target.value)}
+                onChange={(e) => {
+                  setDraftName(e.target.value);
+                  if (nameError) setNameError(null);
+                }}
                 placeholder={isTh ? "ตั้งชื่อน้อง (สูงสุด 12 ตัวอักษร)" : "Pup’s name (max 12 chars)"}
-                className="flex-1 min-w-[9rem] rounded-lg border px-3 min-h-10 text-sm"
-                style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                className="flex-1 min-w-0 rounded-xl border px-3 h-10 text-base font-bold"
+                style={{
+                  backgroundColor: "var(--bg-base)",
+                  borderColor: nameDirty ? "var(--accent)" : "var(--border)",
+                  color: "var(--text-primary)",
+                }}
               />
-              <button
-                type="submit"
-                disabled={busyId !== null}
-                className="rounded-lg px-3.5 min-h-10 text-xs font-semibold"
-                style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-              >
-                {isTh ? "บันทึก" : "Save"}
-              </button>
-            </div>
-            <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-              {isTh
-                ? "ชื่อจะแสดงบนป้ายบ้านหมา ชามอาหาร และเสื้อไหมพรมของน้อง (สูงสุด 12 ตัวอักษร)"
-                : "Appears on his doghouse, food bowl, and cozy name sweater (12 characters max)."}
+              {nameDirty && (
+                <button
+                  type="submit"
+                  disabled={busyId !== null}
+                  className="rounded-xl px-3.5 h-10 text-xs font-semibold shrink-0"
+                  style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+                >
+                  {isTh ? "บันทึก" : "Save"}
+                </button>
+              )}
+            </form>
+            <button
+              type="button"
+              onClick={() => setPouchOpen(false)}
+              aria-label={isTh ? "ปิด" : "Close"}
+              className="w-10 h-10 rounded-xl border text-xs font-bold flex items-center justify-center shrink-0"
+              style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
+            >
+              ✕
+            </button>
+          </div>
+          {nameError && (
+            <p
+              role="alert"
+              className="rounded-xl border px-3 py-2 text-xs leading-relaxed"
+              style={{ backgroundColor: "var(--warning-bg)", borderColor: "var(--warning)", color: "var(--text-primary)" }}
+            >
+              {nameError}
             </p>
-            {nameError && (
-              <p
-                role="alert"
-                className="rounded-lg border px-3 py-2 text-xs leading-relaxed"
-                style={{ backgroundColor: "var(--warning-bg)", borderColor: "var(--warning)", color: "var(--text-primary)" }}
-              >
-                {nameError}
-              </p>
-            )}
-          </form>
-        )}
+          )}
+        </div>
 
-        {/* Top quick dismiss / turn-off bar with doghouse reminder */}
+        {/* Prominent Points Hero */}
         <div
-          className="rounded-xl border px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+          className="rounded-2xl border px-4 py-3.5 flex items-center justify-between gap-3"
+          style={{
+            background: "linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--bg-base)), color-mix(in srgb, #facc15 12%, var(--bg-base)))",
+            borderColor: "color-mix(in srgb, var(--accent) 35%, var(--border-light))",
+          }}
+        >
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-secondary)" }}>
+              {isTh ? "แต้มเรียนสะสม" : "Study Points"}
+            </div>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-3xl font-extrabold tabular-nums leading-none" style={{ color: "var(--accent-text)" }}>
+                {state.points}
+              </span>
+              <span className="text-sm font-bold" style={{ color: "var(--text-secondary)" }}>
+                {isTh ? "แต้ม" : "pts"}
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-1 text-xs">
+            <span
+              className="rounded-full px-2.5 py-1 font-semibold tabular-nums"
+              style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-primary)", border: "1px solid var(--border-light)" }}
+            >
+              {isTh ? `พลังงาน ${state.energy}%` : `Energy ${state.energy}%`}
+            </span>
+            {specialCoatBadge && (
+              <span
+                className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
+              >
+                {specialCoatBadge}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Color Selector + Dismiss / Turn Off bar */}
+        <div
+          className="rounded-xl border px-3 py-2.5 space-y-2.5 text-xs"
           style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-light)" }}
         >
-          <span className="text-[11px] leading-snug" style={{ color: "var(--text-secondary)" }}>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Spot Color Selector */}
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+                {isTh ? "สีน้อง" : "Color"}
+              </span>
+              <div className="flex items-center gap-1.5" role="radiogroup" aria-label={isTh ? "เลือกสีน้อง" : "Choose pup color"}>
+                {SPOT_BASE_COAT_OPTIONS.map((opt) => {
+                  const selected = state.baseCoat === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-label={isTh ? opt.labelTh : opt.labelEn}
+                      title={isTh ? opt.labelTh : opt.labelEn}
+                      disabled={busyId !== null}
+                      onClick={() => void handleColorPick(opt.id)}
+                      className="w-6 h-6 rounded-full transition-transform hover:scale-110 active:scale-95 flex items-center justify-center"
+                      style={{
+                        backgroundColor: opt.swatch,
+                        boxShadow: selected ? "0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent)" : "inset 0 0 0 1px rgba(0,0,0,0.16)",
+                      }}
+                    >
+                      {selected && <span className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Dismiss & Turn Off */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() =>
+                  dismissForSession(
+                    isTh
+                      ? `น้อง ${petName} เข้าบ้านพักรอบนี้แล้ว แวะไปปล่อยน้องออกมาเล่นได้เสมอที่ “ตั้งค่า”!`
+                      : `${petName} is resting in his doghouse for this session — you can always let him out to play again in Settings!`,
+                  )
+                }
+                className="rounded-lg border px-2.5 py-1.5 font-medium transition-colors"
+                style={{ borderColor: "var(--border)", color: "var(--text-primary)", backgroundColor: "var(--bg-surface)" }}
+              >
+                {isTh ? "ให้พักรอบนี้" : "Dismiss for session"}
+              </button>
+              <button
+                type="button"
+                disabled={busyId !== null}
+                onClick={() => {
+                  setBusyId("turnoff");
+                  void setEnabled(
+                    false,
+                    isTh
+                      ? `ปิดน้อง ${petName} แล้ว แวะไปปล่อยน้องออกจากบ้านมาเล่นได้เสมอที่หน้า “ตั้งค่า”!`
+                      : `${petName} is turned off — you can always let him out to play again from his doghouse in Settings!`,
+                  ).finally(() => setBusyId(null));
+                }}
+                className="rounded-lg border px-2.5 py-1.5 font-medium transition-colors"
+                style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
+              >
+                {isTh ? `ปิดน้อง ${petName}` : "Turn off"}
+              </button>
+            </div>
+          </div>
+
+          <p className="text-[11px] leading-snug" style={{ color: "var(--text-tertiary)" }}>
             {isTh
               ? `อยากพักหน้าจอเงียบๆ? ปล่อยน้อง ${petName} ออกมาเล่นใหม่ได้เสมอที่บ้านน้องใน “ตั้งค่า”`
               : `Need a quiet screen? You can always let ${petName} out to play again from his doghouse in Settings.`}
-          </span>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              disabled={busyId !== null}
-              onClick={() =>
-                dismissForSession(
-                  isTh
-                    ? `น้อง ${petName} เข้าบ้านพักรอบนี้แล้ว แวะไปปล่อยน้องออกมาเล่นได้เสมอที่ “ตั้งค่า”!`
-                    : `${petName} is resting in his doghouse for this session — you can always let him out to play again in Settings!`,
-                )
-              }
-              className="rounded-lg border px-2.5 py-1.5 font-medium transition-colors"
-              style={{ borderColor: "var(--border)", color: "var(--text-primary)", backgroundColor: "var(--bg-surface)" }}
-            >
-              {isTh ? "ให้พักรอบนี้" : "Dismiss for session"}
-            </button>
-            <button
-              type="button"
-              disabled={busyId !== null}
-              onClick={() => {
-                setBusyId("turnoff");
-                void setEnabled(
-                  false,
-                  isTh
-                    ? `ปิดน้อง ${petName} แล้ว แวะไปปล่อยน้องออกจากบ้านมาเล่นได้เสมอที่หน้า “ตั้งค่า”!`
-                    : `${petName} is turned off — you can always let him out to play again from his doghouse in Settings!`,
-                ).finally(() => setBusyId(null));
-              }}
-              className="rounded-lg border px-2.5 py-1.5 font-medium transition-colors"
-              style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
-            >
-              {isTh ? `ปิดน้อง ${petName}` : "Turn off"}
-            </button>
-          </div>
+          </p>
         </div>
 
         {/* Nong Term Hint Bubble */}
@@ -374,51 +411,6 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                 : isTh ? "+300 แต้ม + ข้าวเหนียวมะม่วงไบต์ฟรี!" : "+300 pts + free Mango Sticky-Byte!"}
             </p>
           </div>
-        </div>
-
-        {/* Quick Spot Actions */}
-        <div className="flex flex-wrap gap-2 text-xs">
-          <button
-            type="button"
-            disabled={busyId !== null}
-            onClick={() => void handleNap()}
-            className="rounded-xl border px-3 py-2 font-semibold"
-            style={{ borderColor: isStudyScreen ? "var(--accent)" : "var(--border)", color: "var(--accent-text)" }}
-          >
-            {isTh ? "ให้นอนพักชาร์จแบต (หน้าแผนอ่าน)" : "Curl Up & Nap (Study Plan)"}
-          </button>
-          {!isQuizScreen && (
-            <button
-              type="button"
-              onClick={() => go("quiz")}
-              className="rounded-xl border px-3 py-2 font-semibold"
-              style={{ borderColor: "var(--border)", color: "var(--text-primary)" }}
-            >
-              {isTh ? "ไปหน้าฝึกทำเพื่อป้อนขนม →" : "Go to Quizzes to Feed →"}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setPouchOpen(false);
-              triggerCommand({ kind: "chase", dur: 11000 });
-            }}
-            className="rounded-xl border px-3 py-2 font-semibold"
-            style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
-          >
-            {isTh ? "ชวนวิ่งไล่จับเคอร์เซอร์!" : "Play Chase!"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPouchOpen(false);
-              triggerCommand({ kind: "screenLick" });
-            }}
-            className="rounded-xl border px-3 py-2 font-medium"
-            style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
-          >
-            {isTh ? `เรียก ${petName} มาใกล้ๆ` : `Call ${petName} Closer`}
-          </button>
         </div>
 
         {/* Cozy Name Sweater wearable unlock */}
