@@ -68,14 +68,20 @@ describe("Phase 24 — first start of a new database", () => {
     // 115 subsequently adds verified Thai titles for 3 Sociology/Anthropology 2/2569 offerings from official RU Humanities M.K.2.
     // 127 subsequently adds verified Thai titles for 7 pre-2565 GE & open electives (PHI1000, PHI1001, PHI1003, THA1001, THA1002, HED1101, MCS1460).
     // 128 subsequently adds verified Thai title for BUS2101 from official RU 2564 BA handbook.
+    // 134 subsequently adds verified Thai titles for 33 Mass Communication (MCS*) courses from official RU 2564 handbook.
     const audit = JSON.parse(readFileSync(new URL('../../docs/research/course-picker-c-fixes-2026-12-06.json', import.meta.url), 'utf8')) as { courses: { code: string; name_th: string }[] };
     const filledLater = new Set([
       "PSY3203", "PSY4201", "PSY4497", "PSY4499", "ANT4068", "SOC3066", "SOC3068",
       "PHI1000", "PHI1001", "PHI1003", "THA1001", "THA1002", "HED1101", "MCS1460",
       "BUS2101", "LAW1004", "LAW2016",
+      "MCS1150", "MCS1250", "MCS1350", "MCS2150", "MCS2160", "MCS2260", "MCS2390",
+      "MCS3151", "MCS3190", "MCS4170", "MCS2161", "MCS2162", "MCS2170", "MCS2250",
+      "MCS2462", "MCS3181", "MCS3185", "MCS3250", "MCS3261", "MCS3354", "MCS3380",
+      "MCS3470", "MCS3471", "MCS3473", "MCS4150", "MCS4151", "MCS4350", "MCS4360",
+      "MCS4362", "MCS4450", "MCS4901", "MCS4902", "MCS4903",
     ]);
     const missingThai = rows.filter(row => !row.name_th.trim());
-    expect(missingThai).toHaveLength(536);
+    expect(missingThai).toHaveLength(503);
     expect(missingThai.map(row => row.code).sort()).toEqual(audit.courses.filter(row => !row.name_th && !filledLater.has(row.code)).map(row => row.code).sort());
     expect(missingThai.every(row => !!row.name_en?.trim())).toBe(true);
     expect(rows.filter(row => !row.name_th.trim() && !row.name_en?.trim()).map(row => row.code)).toEqual([]);

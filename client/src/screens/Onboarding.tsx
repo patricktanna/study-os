@@ -6,7 +6,7 @@ import { listUniversities } from "../data/universityList.ts";
 import { useUniversity } from "../components/UniversityPicker.tsx";
 import { PolicyLink } from "../components/LegalDoc.tsx";
 import { InfoTip } from "../components/ui.tsx";
-import { CampusField, MultiTrackFacultyHint, ProgrammeTrackField, programmeTracksSummary, programmeTrackRequired, programmeTrackValid, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
+import { CampusField, MultiTrackFacultyHint, ProgrammeTrackField, programmeOptionLabel, programmeTrackRequired, programmeTrackValid, entryYearBE, entryYearAllowed, fetchEntryYearChoices, programmeYearSupported, type Campus, type CatalogProgramme, type EntryYearChoices } from "../components/CurriculumControls.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
 import type { HistorySummary } from "../components/PastCoursesCard.tsx";
 import { programmeForYear } from "../trackSelection.ts";
@@ -232,14 +232,11 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               }}
             >
               <option value="">{t("onboard.select_program")}</option>
-              {programs.map((p) => {
-                const trs = programmeTracksSummary(p, lang);
-                return (
-                  <option key={p.id} value={p.id}>
-                    {name(p)}{trs ? ` — ${trs}` : ""} ({p.degree}{entryYear && (programmeYearSupported(p, entryYear, entryTerm) || p.verification_pending) ? `, ${programmeForYear(p,entryYearBE(entryYear),entryTerm)?.total_credits ?? p.total_credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})
-                  </option>
-                );
-              })}
+              {programs.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {programmeOptionLabel(p, lang, entryYear, entryTerm || "1", true)}
+                </option>
+              ))}
             </select>
             {facultyId && <MultiTrackFacultyHint programs={programs} />}
           </div>

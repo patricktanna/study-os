@@ -66,7 +66,12 @@ export function createProfileCatalogRouter(db: DB): Router {
       ORDER BY p.rowid`).all(faculty ?? null, faculty ?? null, campus ?? null, campus ?? null);
     return res.json((rows as (Record<string, unknown> & { definition_json: string | null; has_legacy: number })[]).map(({ definition_json, has_legacy, ...programme }) => {
       const definition=definition_json?JSON.parse(definition_json) as import('./curriculum/types.js').CurriculumProgram:null;
-      const describe=(version:NonNullable<typeof definition>)=>({entry_from:version.cohort.entryFrom,entry_to:version.cohort.entryTo??null,entry_from_term:version.cohort.entryFromTerm,entry_to_term:version.cohort.entryToTerm,total_credits:version.totalCredits,tracks:version.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en}))});
+      const describe=(version:Omit<NonNullable<typeof definition>,'cohortVariants'>)=>({
+        ...(definition && version !== definition && (version.name_th !== definition.name_th || version.name_en !== definition.name_en)
+          ? { name_th: version.name_th, name_en: version.name_en }
+          : {}),
+        entry_from:version.cohort.entryFrom,entry_to:version.cohort.entryTo??null,entry_from_term:version.cohort.entryFromTerm,entry_to_term:version.cohort.entryToTerm,total_credits:version.totalCredits,tracks:version.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en}))
+      });
       return {...programme,...(definition?describe(definition):{tracks:[]}),...(!definition && !has_legacy ? { verification_pending: true } : {}),cohort_variants:definition?.cohortVariants?.map(describe)??[]};
     }));
   });
@@ -126,8 +131,17 @@ export function createProfileCatalogRouter(db: DB): Router {
         p.degree, COALESCE(p.campus, 'central') AS campus,
         f.name_th AS faculty_name, f.name_en AS faculty_name_en
       FROM user_profiles up LEFT JOIN programs p ON p.id = up.program_id
-      LEFT JOIN faculties f ON f.id = up.faculty_id WHERE up.user_id = ?`).get(userId) as StoredProfile | undefined;
-    return res.json(profile ? { ...profile, curriculum_support: curriculumSupport(db, profile) } : { user_id: userId, campus: "central" });
+      LEFT JOIN faculties f ON f.id = up.faculty_id WHERE up.user_id = ?`).get(userId) as (StoredProfile & { program_name?: string | null; program_name_en?: string | null }) | undefined;
+    if (!profile) return res.json({ user_id: userId, campus: "central" });
+    const support = curriculumSupport(db, profile);
+    const cohortDef = profile.program_id && support.status === "verified"
+      ? programmeDefinition(db, profile.program_id, profileEntryYear(profile), profile.entry_term)
+      : null;
+    return res.json({
+      ...profile,
+      ...(cohortDef ? { program_name: cohortDef.name_th, program_name_en: cohortDef.name_en } : {}),
+      curriculum_support: support,
+    });
   });
 
   router.put("/profile", (req, res) => {

@@ -7,7 +7,17 @@ import { consumeTrackFocus, TRACK_FOCUS_EVENT, requiresProgrammeTrack, validProg
 
 export type Campus = "central" | "regional";
 type Named = { id: string; name_th: string; name_en: string | null };
-export type CatalogProgramme = Named & { faculty_id: string; degree: string; total_credits: number; campus?: Campus; entry_from?: number | null; entry_to?: number | null; entry_from_term?: string; entry_to_term?: string; verification_pending?: boolean; tracks?: Named[]; cohort_variants?: { entry_from: number; entry_to: number | null; entry_from_term?: string; entry_to_term?: string; total_credits: number; tracks: Named[] }[] };
+export type CohortVariantSummary = {
+  name_th?: string;
+  name_en?: string | null;
+  entry_from: number;
+  entry_to: number | null;
+  entry_from_term?: string;
+  entry_to_term?: string;
+  total_credits: number;
+  tracks: Named[];
+};
+export type CatalogProgramme = Named & { faculty_id: string; degree: string; total_credits: number; campus?: Campus; entry_from?: number | null; entry_to?: number | null; entry_from_term?: string; entry_to_term?: string; verification_pending?: boolean; tracks?: Named[]; cohort_variants?: CohortVariantSummary[] };
 export type EntryYearChoices = { years: number[]; currentTerm: string };
 export const fetchEntryYearChoices = () => getJSON<EntryYearChoices>("/api/catalog/entry-years");
 export type CurriculumGroup = {
@@ -79,24 +89,74 @@ export function programmeTracksSummary(p: CatalogProgramme, lang: string): strin
   const names = tracks.map(tr => lang === "en" ? (tr.name_en || tr.name_th) : tr.name_th);
   return names.join(" / ");
 }
+function renamedCohortVariants(p: CatalogProgramme): CohortVariantSummary[] {
+  return (p.cohort_variants ?? []).filter(
+    v => (v.name_th && v.name_th !== p.name_th) || (v.name_en && v.name_en !== p.name_en),
+  );
+}
+function cohortYearLabel(v: Pick<CohortVariantSummary, "entry_from" | "entry_to">, lang: string): string {
+  const from = lang === "th" ? String(v.entry_from).slice(-2) : String(v.entry_from);
+  const to = v.entry_to ? (lang === "th" ? String(v.entry_to).slice(-2) : String(v.entry_to)) : "";
+  if (v.entry_to && v.entry_to !== v.entry_from) return lang === "th" ? `รหัส ${from}–${to}` : `${from}–${to}`;
+  return lang === "th" ? `รหัส ${from}` : from;
+}
+export function programmeOptionLabel(p: CatalogProgramme, lang: string, year: string, term = "1", showDegree = false): string {
+  const y = entryYearBE(year);
+  const resolved = programmeForYear(p, y, term);
+  const baseName = lang === "en" && p.name_en ? p.name_en : p.name_th;
+  let title = baseName;
+  if (y !== null && resolved && programmeCohortMatches(resolved, y, term)) {
+    title = lang === "en" && resolved.name_en ? resolved.name_en : resolved.name_th;
+  } else {
+    const renamed = renamedCohortVariants(p);
+    if (renamed.length) {
+      const aliases = renamed.map(v => `${lang === "en" && v.name_en ? v.name_en : v.name_th || p.name_th} (${cohortYearLabel(v, lang)})`);
+      title = `${baseName} / ${aliases.join(" · ")}`;
+    }
+  }
+  const trs = programmeTracksSummary(resolved ?? p, lang);
+  const credits = resolved?.total_credits ?? p.total_credits;
+  const hasCredits = !!year && (programmeYearSupported(p, year, term) || p.verification_pending);
+  const suffix = showDegree
+    ? ` (${p.degree}${hasCredits ? `, ${credits} ${lang === "th" ? "หน่วยกิต" : "credits"}` : ""})`
+    : hasCredits ? ` (${credits})` : "";
+  return `${title}${trs ? ` — ${trs}` : ""}${suffix}`;
+}
 export function MultiTrackFacultyHint({ programs }: { programs: CatalogProgramme[] }) {
   const { lang } = useT();
   const multi = programs
     .map(p => ({ p, summary: programmeTracksSummary(p, lang) }))
     .filter(({ p, summary }) => summary && !(p.tracks ?? []).every(tr => /^แผน\s*[กขค]/.test(tr.name_th)));
-  if (!multi.length) return null;
+  const renamed = programs.flatMap(p => renamedCohortVariants(p).map(v => ({ p, v })));
+  if (!multi.length && !renamed.length) return null;
   return (
-    <p className="text-xs mt-1.5" style={{ color: "var(--text-tertiary)" }}>
-      {lang === "th" ? "หาเอกไม่เจอ? " : "Looking for a specific major? "}
-      {multi.map(({ p, summary }, idx) => (
-        <span key={p.id}>
-          {idx > 0 ? " · " : ""}
-          {lang === "th"
-            ? <><strong>{p.name_th}</strong> รวมเอก {summary.replaceAll(" / ", " · ")}</>
-            : <><strong>{p.name_en || p.name_th}</strong> includes {summary.replaceAll(" / ", " · ")}</>}
-        </span>
-      ))}
-    </p>
+    <div className="space-y-1 mt-1.5">
+      {multi.length > 0 && (
+        <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+          {lang === "th" ? "หาเอกไม่เจอ? " : "Looking for a specific major? "}
+          {multi.map(({ p, summary }, idx) => (
+            <span key={p.id}>
+              {idx > 0 ? " · " : ""}
+              {lang === "th"
+                ? <><strong>{p.name_th}</strong> รวมเอก {summary.replaceAll(" / ", " · ")}</>
+                : <><strong>{p.name_en || p.name_th}</strong> includes {summary.replaceAll(" / ", " · ")}</>}
+            </span>
+          ))}
+        </p>
+      )}
+      {renamed.map(({ p, v }) => {
+        const former = lang === "en" && v.name_en ? v.name_en : v.name_th || p.name_th;
+        const current = lang === "en" && p.name_en ? p.name_en : p.name_th;
+        const years = v.entry_to && v.entry_to !== v.entry_from ? `${v.entry_from}–${v.entry_to}` : String(v.entry_from);
+        return (
+          <p key={`${p.id}-${years}`} className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+            {lang === "th"
+              ? <>รหัส {years} หลักสูตร <strong>{former}</strong>: เลือก <strong>{current}</strong> แล้วระบุปีที่เข้าจริงด้านล่าง ระบบจะปรับเป็น {v.total_credits} หน่วยกิตให้อัตโนมัติ</>
+              : <>Cohorts {years} (<strong>{former}</strong>): choose <strong>{current}</strong> and enter your actual entry year below to load the {v.total_credits}-credit curriculum automatically.</>}
+          </p>
+        );
+      })}
+    </div>
   );
 }
 export function CampusField({ value, onChange, disabled }: { value: Campus; onChange: (value: Campus) => void; disabled?: boolean }) {
@@ -595,7 +655,7 @@ export function ProgrammeSettings({ onSaved, showCurriculum = true }: { onSaved?
         <form onSubmit={submit} className="space-y-3 mt-2">
           <CampusField value={campus} disabled={busy} onChange={value => { setCampus(value); setFaculty(""); setProgramme(""); setTrackId(''); setSaved(false); }} />
           <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "คณะ" : "Faculty"}</span><select value={faculty} required disabled={busy} onChange={e => { setFaculty(e.target.value); setProgramme(""); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกคณะ" : "Choose a faculty"}</option>{faculties.filter(f => availableFaculty.has(f.id)).map(f => <option key={f.id} value={f.id}>{name(f)}</option>)}</select></label>
-          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "หลักสูตร" : "Programme"}</span><select value={programme} required disabled={busy || !faculty} onChange={e => { setProgramme(e.target.value); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกหลักสูตร" : "Choose a programme"}</option>{inCampus.filter(p => p.faculty_id === faculty).map(p => { const trs = programmeTracksSummary(p, lang); const credits = programmeForYear(p, entryYearBE(year), term)?.total_credits ?? p.total_credits; return <option key={p.id} value={p.id}>{name(p)}{trs ? ` — ${trs}` : ""}{year && (programmeYearSupported(p, year, term) || p.verification_pending) ? ` (${credits})` : ""}</option>; })}</select></label>
+          <label className="block text-sm"><span className="block mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "หลักสูตร" : "Programme"}</span><select value={programme} required disabled={busy || !faculty} onChange={e => { setProgramme(e.target.value); setTrackId(''); setSaved(false); }} className={fieldClass} style={fieldStyle}><option value="">{lang === "th" ? "เลือกหลักสูตร" : "Choose a programme"}</option>{inCampus.filter(p => p.faculty_id === faculty).map(p => <option key={p.id} value={p.id}>{programmeOptionLabel(p, lang, year, term)}</option>)}</select></label>
           {faculty && <MultiTrackFacultyHint programs={inCampus.filter(p => p.faculty_id === faculty)} />}
           {needsTrack && <ProgrammeTrackField tracks={selected!.tracks!} value={trackId} disabled={busy} onChange={value=>{setTrackId(value);setSaved(false);}} />}
           <div className="grid grid-cols-2 gap-3">

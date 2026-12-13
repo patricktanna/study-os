@@ -40,6 +40,29 @@ export const SYMMETRIC_EQUIVALENCIES: readonly SymmetricEquivalency[] = [
     codes: ["INB3118", "INB4110"],
     source: "RU 2/2569 MR30 & RU 2564/2569 BA Handbooks: SME in International Trade (3 cr)",
   },
+  // Verified Faculty of Mass Communication 2560 (MCS*) <-> 2565+ (CDM*) renumberings (11_69.pdf pp. 499–501, 10_64.pdf pp. 417–419, 2/2569 MR30).
+  ...(
+    [
+      ["CDM1101", "MCS1150"], ["CDM2102", "MCS2160"], ["CDM2103", "MCS1151"],
+      ["CDM2104", "MCS3190"], ["CDM2105", "MCS2390"], ["CDM3106", "MCS4170"],
+      ["CDM2201", "MCS1450"], ["CDM2203", "MCS1460"], ["CDM2204", "MCS1250"],
+      ["CDM3205", "MCS3185"], ["CDM3206", "MCS4350"], ["CDM3207", "MCS4450"],
+      ["CDM3208", "MCS2170"], ["CDM3209", "MCS4151"], ["CDM3210", "MCS3380"],
+      ["CDM4211", "MCS4190"], ["CDM4212", "MCS4150"], ["CDM4213", "MCS4362"],
+      ["CDM4214", "MCS4470"], ["CDM4216", "MCS3473"], ["CDM2301", "MCS2250"],
+      ["CDM2302", "MCS2260"], ["CDM2303", "MCS1350"], ["CDM2304", "MCS3250"],
+      ["CDM2305", "MCS3281"], ["CDM3305", "MCS3182"], ["CDM3306", "MCS2471"],
+      ["CDM3307", "MCS3292"], ["CDM3308", "MCS3451"], ["CDM3309", "MCS3472"],
+      ["CDM4310", "MCS3261"], ["CDM4311", "MCS3271"], ["CDM4312", "MCS3251"],
+      ["CDM4313", "MCS3470"], ["CDM4314", "MCS3471"], ["CDM4316", "MCS2462"],
+      ["CDM2402", "MCS2150"], ["CDM2403", "MCS3151"], ["CDM3404", "MCS2161"],
+      ["CDM3405", "MCS4360"], ["CDM3406", "MCS3181"], ["CDM3407", "MCS2162"],
+      ["CDM4408", "MCS3461"], ["CDM4409", "MCS3184"], ["CDM4410", "MCS3354"],
+    ] as const
+  ).map((codes) => ({
+    codes,
+    source: "RU 2569 Mass Communication Handbook (11_69.pdf pp. 499–501), 2564 Handbook (10_64.pdf pp. 417–419) & 2/2569 MR30",
+  })),
 ];
 
 /** Verified one-way substitutions (never symmetric). */
