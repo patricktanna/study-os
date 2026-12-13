@@ -385,18 +385,6 @@ function Shell() {
       <Icon name="helpCircle" size={20} />
     </button>
   );
-  const gear = (
-    <button
-      onClick={() => open("settings")}
-      aria-label={t("nav.settings")}
-      title={t("nav.settings")}
-      aria-current={tab === "settings" ? "page" : undefined}
-      className="w-11 h-11 flex items-center justify-center rounded-full"
-      style={{ color: tab === "settings" ? "var(--accent-text)" : "var(--text-secondary)" }}
-    >
-      <Icon name="settings" size={20} />
-    </button>
-  );
   // Who is signed in, and signing out: the first letter of her email, at the far right (Account.tsx).
   const accountMenu = (up = false) => <AccountMenu onSettings={() => open("settings")} up={up} showStats={canViewStats} />;
 
@@ -427,11 +415,7 @@ function Shell() {
                 {s.id === "study" ? sideItem("notes") : s.pages.map(sideItem)}
               </div>
             ))}
-            <div className="pt-2 mt-3 border-t" style={{ borderColor: "var(--border-light)" }}>
-              {sideItem("settings")}
-            </div>
           </nav>
-          <SpotHeaderPill variant="sidebar" />
         </aside>
       )}
 
@@ -466,10 +450,6 @@ function Shell() {
                 <span className="max-w-full truncate leading-[1.6]">{t(s.label)}</span>
               </button>
             ))}
-            <div className="mt-auto pt-1 flex flex-col items-center">
-              <SpotHeaderPill variant="rail" />
-              {gear}
-            </div>
           </nav>
         </aside>
       )}
@@ -503,8 +483,8 @@ function Shell() {
                 <span className="font-bold" style={{ color: "var(--accent-text)" }}>{t("app.name")}</span>
               </div>
               <div className="flex items-center">
+                <SpotHeaderPill />
                 {helpTourBtn}
-                {gear}
                 <ThemeToggle />
                 {accountMenu()}
               </div>
@@ -523,6 +503,7 @@ function Shell() {
               className={`flex justify-end items-center ${layout === "sidebar" ? "px-6 py-1" : "px-3 py-0.5"}`}
               style={{ paddingRight: layout === "sidebar" ? "max(1.5rem, env(safe-area-inset-right))" : "max(0.75rem, env(safe-area-inset-right))" }}
             >
+              <SpotHeaderPill />
               {helpTourBtn}
               <ThemeToggle />
               {accountMenu()}
@@ -591,7 +572,6 @@ function Shell() {
               </div>
             )}
             <div className="animate-fade-in">
-              {layout === "phone" && <SpotHeaderPill variant="inline" />}
               <Suspense fallback={<Loading>{t("status.loading")}</Loading>}>
                 <Screen key={`${tab}:${reloads}`} />
               </Suspense>
