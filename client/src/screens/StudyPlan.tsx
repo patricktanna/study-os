@@ -4,7 +4,7 @@ import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import {
   getJSON, postJSON, putJSON,
-  type PlanSettings, type PlanCourse, type StudyPlanData, type StudyTask, type CourseStatus,
+  type PlanSettings, type PlanScope, type PlanCourse, type StudyPlanData, type StudyTask, type CourseStatus,
 } from "../api.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { ServerFileLink } from "../components/ServerFile.tsx";
@@ -749,6 +749,59 @@ export function estimateStudyPace(
   };
 }
 
+const PLAN_SCOPE_OPTIONS: ReadonlyArray<{ value: PlanScope; labelKey: string }> = [
+  { value: "all", labelKey: "sp.scopeAll" },
+  { value: "retake", labelKey: "sp.scopeRetake" },
+  { value: "regular", labelKey: "sp.scopeRegular" },
+];
+
+export function PlanScopeSwitcher({
+  value,
+  disabled = false,
+  onChange,
+}: {
+  value: PlanScope;
+  disabled?: boolean;
+  onChange: (scope: PlanScope) => void;
+}) {
+  const { t } = useT();
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2" data-plan-scope-switcher>
+      <span className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>
+        {t("sp.scopeLabel")}
+      </span>
+      <div
+        role="radiogroup"
+        aria-label={t("sp.scopeLabel")}
+        className="inline-flex flex-wrap rounded-xl border p-0.5 gap-0.5"
+        style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-base)" }}
+      >
+        {PLAN_SCOPE_OPTIONS.map((opt) => {
+          const active = value === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={disabled}
+              onClick={() => onChange(opt.value)}
+              className="rounded-lg px-2.5 min-h-9 text-xs font-medium transition-colors whitespace-nowrap disabled:opacity-50"
+              style={
+                active
+                  ? { backgroundColor: "var(--accent)", color: "#fff" }
+                  : { color: "var(--text-secondary)" }
+              }
+            >
+              {t(opt.labelKey)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
   const { t, lang } = useT();
   const workdayId = useId();
@@ -864,7 +917,12 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   const studyDays: number[] = Array.isArray(settings.study_days) ? settings.study_days : [1, 2, 3, 4, 5, 6, 7];
   const dailyHours = settings.weekday_hours > 0 ? settings.weekday_hours : settings.weekend_hours > 0 ? settings.weekend_hours : 2;
   const blockedDates = Array.isArray(settings.blocked_dates) ? settings.blocked_dates : [];
-  const pace = estimateStudyPace(courses, {
+  const planScope: PlanScope = settings.plan_scope ?? "all";
+  const retakeCourses = courses.filter((c) => c.exam_kind === "retake");
+  const regularCourses = courses.filter((c) => c.exam_kind !== "retake");
+  const hasBothScopes = retakeCourses.length > 0 && regularCourses.length > 0;
+  const scopedCourses = planScope === "retake" ? retakeCourses : planScope === "regular" ? regularCourses : courses;
+  const pace = estimateStudyPace(scopedCourses, {
     todayISO: bangkokTodayISO(),
     studyDays,
     weekdayHours: splitWeekend ? settings.weekday_hours : dailyHours,
@@ -930,6 +988,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
         weekday_hours: wdHours,
         weekend_hours: weHours,
         study_days: studyDays,
+        plan_scope: planScope,
       });
       for (const c of courses) {
         const raw = lectureDrafts[c.course_code];
@@ -962,6 +1021,151 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   };
 
   const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
+
+  const renderCourseRow = (c: PlanCourse, idx: number) => (
+    <div
+      key={c.course_code}
+      className="pb-3 last:border-0 last:pb-0"
+      style={{ borderBottom: "1px solid var(--border-light)" }}
+    >
+      <div className="flex justify-between items-center">
+        <CourseTitle code={c.course_code} name_th={c.name_th} name_en={c.name_en} inline className="text-sm font-medium" />
+        <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+          {t(c.exam_kind === "retake" ? "sp.examRetake" : c.exam_kind === "etesting" ? "sp.examEtesting" : c.exam_kind === "own" ? "sp.examOwn" : "sp.examDate")}: {formatDate(c.exam_date, lang)}
+        </span>
+      </div>
+      {c.chapters.length > 0 ? (
+        <div className="mt-1 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {c.chapters.length} {t("sp.chapters")} · {c.total_pages} {t("sp.pages")}
+            </p>
+            {editingChaptersOf !== c.course_code && (
+              <button
+                type="button"
+                onClick={() => { setEditingChaptersOf(c.course_code); setChapterEditDraft(String(c.chapters.length)); }}
+                className="text-xs font-medium underline py-1"
+                style={{ color: "var(--accent-text)" }}
+              >
+                {t("sp.editChapterCount")}
+              </button>
+            )}
+          </div>
+          {editingChaptersOf === c.course_code && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs" style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
+              <label htmlFor={`edit-chapters-${c.course_code}`} className="flex-1 min-w-32">{t("sp.chapterCountHint")}</label>
+              <input
+                id={`edit-chapters-${c.course_code}`}
+                type="number" min="0" max="40" inputMode="numeric"
+                value={chapterEditDraft}
+                onChange={(e) => setChapterEditDraft(e.target.value)}
+                className="w-16 rounded border px-2 py-1 text-right text-sm min-h-10"
+                style={inputStyle}
+              />
+              <button
+                type="button"
+                disabled={chapterBusyCode === c.course_code || chapterEditDraft.trim() === ""}
+                onClick={() => void updateChapterCount(c.course_code, Number(chapterEditDraft) || 0)}
+                className="px-3 rounded-lg text-xs font-medium min-h-10 disabled:opacity-50"
+                style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+              >
+                {t("sp.saveChapterCount")}
+              </button>
+              <button
+                type="button"
+                disabled={chapterBusyCode === c.course_code}
+                onClick={() => setEditingChaptersOf(null)}
+                className="px-2 text-xs min-h-10"
+                style={{ color: "var(--text-tertiary)" }}
+              >
+                {t("sp.cancelChapterCount")}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        // Nothing uploaded for it: optional textbook chapter count (editable with ▲/▼)
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+          <label htmlFor={`chapters-${c.course_code}`} className="flex-1 min-w-36">{t("sp.howManyChapters")}</label>
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <StepperInput
+              id={`chapters-${c.course_code}`}
+              min={0}
+              max={40}
+              placeholder={t("sp.chaptersPlaceholder")}
+              value={chapterCounts[c.course_code] ?? ""}
+              onChange={(raw) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: raw }))}
+              onStep={(next) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: next > 0 ? String(next) : "" }))}
+              className="w-24"
+            />
+            <button
+              onClick={() => void addChapters(c.course_code)}
+              disabled={!Number(chapterCounts[c.course_code] || 0)}
+              className="w-16 rounded-lg text-xs font-semibold min-h-10 shrink-0 disabled:opacity-50"
+              style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+            >
+              {t("sp.addChapters")}
+            </button>
+          </div>
+        </div>
+      )}
+      {c.chapters.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {c.chapters.map((ch) => (
+            <li key={ch.id} className="flex items-center gap-2 text-sm">
+              <span className="truncate flex-1" style={{ color: "var(--text-secondary)" }}>{ch.name}</span>
+              <input aria-label={ch.name}
+                type="number" min="1" value={ch.page_count}
+                onChange={(e) => updateChapterPages(ch.id, Number(e.target.value) || 1)}
+                className="w-16 rounded border px-2 py-1 text-right text-sm min-h-11"
+                style={inputStyle}
+              />
+              <span className="w-6 text-xs" style={{ color: "var(--text-tertiary)" }}>{t("sp.pg")}</span>
+              {ch.mastery > 0 && (
+                <span style={{ color: masteryColor(ch.mastery) }}>
+                  {Math.round(ch.mastery)}%
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
+        <LectureTapesLabel htmlFor={`lectures-${c.course_code}`} showInfoTip={idx === 0} />
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
+          {c.ondemand_lectures != null && c.ondemand_lectures > 0 && (c.lecture_count ?? 0) !== c.ondemand_lectures && (
+            <button
+              type="button"
+              onClick={() => void saveCourseLectures(c.course_code, c.ondemand_lectures!)}
+              className="rounded-lg border px-2.5 min-h-10 text-xs font-medium whitespace-nowrap"
+              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+            >
+              {c.ondemand_term
+                ? t("sp.useOnDemandCountTerm", { term: c.ondemand_term, n: c.ondemand_lectures })
+                : t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
+            </button>
+          )}
+          <StepperInput
+            id={`lectures-${c.course_code}`}
+            min={0}
+            max={80}
+            placeholder="0"
+            value={lectureDrafts[c.course_code] ?? (c.lecture_count != null ? String(c.lecture_count) : "0")}
+            onChange={(raw) => setLectureDrafts((prev) => ({ ...prev, [c.course_code]: raw }))}
+            onStep={(next) => void saveCourseLectures(c.course_code, next)}
+            onBlur={() => {
+              const raw = lectureDrafts[c.course_code];
+              if (raw === undefined) return;
+              const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
+              if (val !== (c.lecture_count ?? 0)) void saveCourseLectures(c.course_code, val);
+            }}
+            className="w-24"
+          />
+          <span className="w-16 text-xs shrink-0" style={{ color: "var(--text-tertiary)" }}>{t("sp.tapesUnit")}</span>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -1262,152 +1466,43 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
             showHint={shouldShowChaptersHint(courses, hasPlan, chaptersHintDismissed)}
             onDismissHint={() => setChaptersHintDismissed(true)}
           />
-          <div className="space-y-3">
-            {courses.map((c, idx) => (
-              <div
-                key={c.course_code}
-                className="pb-3 last:border-0 last:pb-0"
-                style={{ borderBottom: "1px solid var(--border-light)" }}
-              >
-                <div className="flex justify-between items-center">
-                  <CourseTitle code={c.course_code} name_th={c.name_th} name_en={c.name_en} inline className="text-sm font-medium" />
-                  <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-                    {t(c.exam_kind === "retake" ? "sp.examRetake" : c.exam_kind === "etesting" ? "sp.examEtesting" : c.exam_kind === "own" ? "sp.examOwn" : "sp.examDate")}: {formatDate(c.exam_date, lang)}
-                  </span>
-                </div>
-                {c.chapters.length > 0 ? (
-                  <div className="mt-1 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-                        {c.chapters.length} {t("sp.chapters")} · {c.total_pages} {t("sp.pages")}
-                      </p>
-                      {editingChaptersOf !== c.course_code && (
-                        <button
-                          type="button"
-                          onClick={() => { setEditingChaptersOf(c.course_code); setChapterEditDraft(String(c.chapters.length)); }}
-                          className="text-xs font-medium underline py-1"
-                          style={{ color: "var(--accent-text)" }}
-                        >
-                          {t("sp.editChapterCount")}
-                        </button>
-                      )}
-                    </div>
-                    {editingChaptersOf === c.course_code && (
-                      <div className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs" style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
-                        <label htmlFor={`edit-chapters-${c.course_code}`} className="flex-1 min-w-32">{t("sp.chapterCountHint")}</label>
-                        <input
-                          id={`edit-chapters-${c.course_code}`}
-                          type="number" min="0" max="40" inputMode="numeric"
-                          value={chapterEditDraft}
-                          onChange={(e) => setChapterEditDraft(e.target.value)}
-                          className="w-16 rounded border px-2 py-1 text-right text-sm min-h-10"
-                          style={inputStyle}
-                        />
-                        <button
-                          type="button"
-                          disabled={chapterBusyCode === c.course_code || chapterEditDraft.trim() === ""}
-                          onClick={() => void updateChapterCount(c.course_code, Number(chapterEditDraft) || 0)}
-                          className="px-3 rounded-lg text-xs font-medium min-h-10 disabled:opacity-50"
-                          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-                        >
-                          {t("sp.saveChapterCount")}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={chapterBusyCode === c.course_code}
-                          onClick={() => setEditingChaptersOf(null)}
-                          className="px-2 text-xs min-h-10"
-                          style={{ color: "var(--text-tertiary)" }}
-                        >
-                          {t("sp.cancelChapterCount")}
-                        </button>
-                      </div>
+          {(hasBothScopes || planScope !== "all") && (
+            <div className="mb-3 pb-3 border-b" style={{ borderColor: "var(--border-light)" }}>
+              <PlanScopeSwitcher
+                value={planScope}
+                disabled={saving || generating}
+                onChange={(next) => saveField("plan_scope", next)}
+              />
+            </div>
+          )}
+          {hasBothScopes ? (
+            <div className="space-y-4">
+              {[
+                { key: "retake" as const, title: t("sp.scopeGroupRetake", { n: retakeCourses.length }), list: retakeCourses, excluded: planScope === "regular" },
+                { key: "regular" as const, title: t("sp.scopeGroupRegular", { n: regularCourses.length }), list: regularCourses, excluded: planScope === "retake" },
+              ].map((grp) => (
+                <section key={grp.key} data-course-group={grp.key} className={grp.excluded ? "opacity-55 transition-opacity" : "transition-opacity"}>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h4 className="text-xs font-semibold" style={{ color: "var(--accent-text)" }}>
+                      {grp.title}
+                    </h4>
+                    {grp.excluded && (
+                      <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                        {t("sp.scopeExcluded")}
+                      </span>
                     )}
                   </div>
-                ) : (
-                  // Nothing uploaded for it: optional textbook chapter count (editable with ▲/▼)
-                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
-                    <label htmlFor={`chapters-${c.course_code}`} className="flex-1 min-w-36">{t("sp.howManyChapters")}</label>
-                    <div className="flex items-center gap-2 shrink-0 ml-auto">
-                      <StepperInput
-                        id={`chapters-${c.course_code}`}
-                        min={0}
-                        max={40}
-                        placeholder={t("sp.chaptersPlaceholder")}
-                        value={chapterCounts[c.course_code] ?? ""}
-                        onChange={(raw) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: raw }))}
-                        onStep={(next) => setChapterCounts((prev) => ({ ...prev, [c.course_code]: next > 0 ? String(next) : "" }))}
-                        className="w-24"
-                      />
-                      <button
-                        onClick={() => void addChapters(c.course_code)}
-                        disabled={!Number(chapterCounts[c.course_code] || 0)}
-                        className="w-16 rounded-lg text-xs font-semibold min-h-10 shrink-0 disabled:opacity-50"
-                        style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-                      >
-                        {t("sp.addChapters")}
-                      </button>
-                    </div>
+                  <div className="space-y-3">
+                    {grp.list.map((c, idx) => renderCourseRow(c, grp.key === "retake" ? idx : retakeCourses.length + idx))}
                   </div>
-                )}
-                {c.chapters.length > 0 && (
-                  <ul className="mt-2 space-y-1">
-                    {c.chapters.map((ch) => (
-                      <li key={ch.id} className="flex items-center gap-2 text-sm">
-                        <span className="truncate flex-1" style={{ color: "var(--text-secondary)" }}>{ch.name}</span>
-                        <input aria-label={ch.name}
-                          type="number" min="1" value={ch.page_count}
-                          onChange={(e) => updateChapterPages(ch.id, Number(e.target.value) || 1)}
-                          className="w-16 rounded border px-2 py-1 text-right text-sm min-h-11"
-                          style={inputStyle}
-                        />
-                        <span className="w-6 text-xs" style={{ color: "var(--text-tertiary)" }}>{t("sp.pg")}</span>
-                        {ch.mastery > 0 && (
-                          <span style={{ color: masteryColor(ch.mastery) }}>
-                            {Math.round(ch.mastery)}%
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
-                  <LectureTapesLabel htmlFor={`lectures-${c.course_code}`} showInfoTip={idx === 0} />
-                  <div className="flex items-center gap-2 shrink-0 ml-auto">
-                    {c.ondemand_lectures != null && c.ondemand_lectures > 0 && (c.lecture_count ?? 0) !== c.ondemand_lectures && (
-                      <button
-                        type="button"
-                        onClick={() => void saveCourseLectures(c.course_code, c.ondemand_lectures!)}
-                        className="rounded-lg border px-2.5 min-h-10 text-xs font-medium whitespace-nowrap"
-                        style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
-                      >
-                        {c.ondemand_term
-                          ? t("sp.useOnDemandCountTerm", { term: c.ondemand_term, n: c.ondemand_lectures })
-                          : t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
-                      </button>
-                    )}
-                    <StepperInput
-                      id={`lectures-${c.course_code}`}
-                      min={0}
-                      max={80}
-                      placeholder="0"
-                      value={lectureDrafts[c.course_code] ?? (c.lecture_count != null ? String(c.lecture_count) : "0")}
-                      onChange={(raw) => setLectureDrafts((prev) => ({ ...prev, [c.course_code]: raw }))}
-                      onStep={(next) => void saveCourseLectures(c.course_code, next)}
-                      onBlur={() => {
-                        const raw = lectureDrafts[c.course_code];
-                        if (raw === undefined) return;
-                        const val = Math.min(80, Math.max(0, Math.round(Number(raw) || 0)));
-                        if (val !== (c.lecture_count ?? 0)) void saveCourseLectures(c.course_code, val);
-                      }}
-                      className="w-24"
-                    />
-                    <span className="w-16 text-xs shrink-0" style={{ color: "var(--text-tertiary)" }}>{t("sp.tapesUnit")}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {courses.map((c, idx) => renderCourseRow(c, idx))}
+            </div>
+          )}
         </Card>
       ) : (
         <Card>
@@ -1448,7 +1543,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   );
 }
 
-function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => void }) {
+export function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => void }) {
   const { t } = useT();
   const [tasks, setTasks] = useState(data.tasks ?? []);
   const [selectedDate, setSelectedDate] = useState(data.today ?? "");
@@ -1456,11 +1551,28 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
   const [noTime, setNoTime] = useState<string[]>([]);
   const [updating, setUpdating] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
+  const planScope: PlanScope = data.plan?.plan_scope ?? data.plan_scope ?? "all";
+  const hasBothScopes = Boolean(data.has_retake && data.has_regular);
   /** Make the plan again from what has changed; ticked tasks are kept (the server carries them over). */
   const update = async () => {
     setUpdating(true);
     setActionFailed(false);
     try { await postJSON("/api/studyplan/generate", {}); setNoTime([]); onRefresh(); } catch { setActionFailed(true); } finally { setUpdating(false); }
+  };
+  const switchScope = async (nextScope: PlanScope) => {
+    if (nextScope === planScope || updating) return;
+    setUpdating(true);
+    setActionFailed(false);
+    try {
+      await putJSON("/api/studyplan/settings", { plan_scope: nextScope });
+      await postJSON("/api/studyplan/generate", {});
+      setNoTime([]);
+      onRefresh();
+    } catch {
+      setActionFailed(true);
+    } finally {
+      setUpdating(false);
+    }
   };
   // The quiet refresh brings new tasks: show them.
   useEffect(() => setTasks(data.tasks ?? []), [data.tasks]);
@@ -1504,9 +1616,18 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
   // Courses whose exam is over (or that she dropped) have nothing left to catch up for.
   const expired = new Set(data.expired ?? []);
   const overdueTasks = tasks.filter((t) => !t.done && t.date < data.today && !expired.has(t.course_code));
+  const statuses = data.statuses ?? [];
+  const retakeStatuses = statuses.filter((s) => s.exam_kind === "retake");
+  const regularStatuses = statuses.filter((s) => s.exam_kind !== "retake");
+  const showStatusGroups = retakeStatuses.length > 0 && regularStatuses.length > 0;
 
   return (
     <div className="space-y-4">
+      {(hasBothScopes || planScope !== "all") && (
+        <div className="rounded-xl border px-3 py-2" style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-surface)" }}>
+          <PlanScopeSwitcher value={planScope} disabled={updating} onChange={(next) => void switchScope(next)} />
+        </div>
+      )}
       {data.plan?.stale && (
         <div className="rounded-xl px-4 py-3 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--bg-accent)" }}>
           <p className="text-sm" style={{ color: "var(--text-primary)" }}>{t("sp.stale")}</p>
@@ -1536,11 +1657,32 @@ function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => v
         </div>
       )}
 
-      <div className="space-y-2">
-        {(data.statuses ?? []).map((s) => (
-          <CourseStatusCard key={s.course_code} status={s} />
-        ))}
-      </div>
+      {showStatusGroups ? (
+        <div className="space-y-3">
+          <section data-status-group="retake" className="space-y-2">
+            <h3 className="text-xs font-semibold px-0.5" style={{ color: "var(--accent-text)" }}>
+              {t("sp.scopeGroupRetake", { n: retakeStatuses.length })}
+            </h3>
+            {retakeStatuses.map((s) => (
+              <CourseStatusCard key={s.course_code} status={s} />
+            ))}
+          </section>
+          <section data-status-group="regular" className="space-y-2">
+            <h3 className="text-xs font-semibold px-0.5" style={{ color: "var(--text-tertiary)" }}>
+              {t("sp.scopeGroupRegular", { n: regularStatuses.length })}
+            </h3>
+            {regularStatuses.map((s) => (
+              <CourseStatusCard key={s.course_code} status={s} />
+            ))}
+          </section>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {statuses.map((s) => (
+            <CourseStatusCard key={s.course_code} status={s} />
+          ))}
+        </div>
+      )}
 
       {overdueTasks.length > 0 && (
         <div
@@ -1700,7 +1842,8 @@ function IcsExportSection() {
 
 const TYPE_ICONS: Record<string, string> = { read: "bookOpen", watch: "watch", quiz: "penTool", review: "rotateCcw", mock: "clipboard" };
 
-function TaskRow({ task, onToggle }: { task: StudyTask; onToggle: (id: number) => void }) {
+export function TaskRow({ task, onToggle }: { task: StudyTask; onToggle: (id: number) => void }) {
+  const { t } = useT();
   return (
     <Card>
       <div className="flex items-start gap-3">
@@ -1721,9 +1864,19 @@ function TaskRow({ task, onToggle }: { task: StudyTask; onToggle: (id: number) =
           >
             <span className="inline-flex items-center gap-1">{TYPE_ICONS[task.task_type] ? <Icon name={TYPE_ICONS[task.task_type]} size={14} className="inline" /> : null} {task.description}</span>
           </p>
-          <p className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
-            {task.course_name} · {task.minutes} min
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+            <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {task.course_name} · {task.minutes} min
+            </p>
+            {task.exam_kind === "retake" && (
+              <span
+                className="text-[11px] font-medium px-1.5 py-0.5 rounded-full whitespace-nowrap"
+                style={{ backgroundColor: "var(--bg-accent)", color: "var(--accent-text)" }}
+              >
+                {t("sp.examRetake")}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </Card>

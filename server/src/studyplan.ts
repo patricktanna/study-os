@@ -15,6 +15,8 @@ import { lookupOnDemand, previousOnDemandTerm } from "./onDemand.js";
 
 // ---- types ----
 
+export type PlanScope = "all" | "retake" | "regular";
+
 type PlanSettings = {
   weekday_hours: number;
   weekend_hours: number;
@@ -32,6 +34,8 @@ type PlanSettings = {
   max_lectures_per_day: number;
   /** ISO weekdays the student studies (1 = Mon .. 7 = Sun). Optional for backwards-compatible callers. */
   study_days?: number[];
+  /** Which upcoming exams to schedule: all, retake only, or current-term regular only. */
+  plan_scope?: PlanScope;
   /** True when the user explicitly saved different weekday vs weekend hours (not untouched defaults). */
   has_custom_split?: boolean;
 };
@@ -79,6 +83,20 @@ type TaskInsert = {
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ALL_STUDY_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+
+function parsePlanScope(raw: unknown): PlanScope | null {
+  return raw === "all" || raw === "retake" || raw === "regular" ? raw : null;
+}
+
+function planScopeFromSettingsJson(settingsJson: string | null): PlanScope {
+  if (!settingsJson) return "all";
+  try {
+    const parsed = JSON.parse(settingsJson) as { plan_scope?: unknown };
+    return parsePlanScope(parsed.plan_scope) ?? "all";
+  } catch {
+    return "all";
+  }
+}
 
 function parseStudyDays(raw: unknown): number[] | null {
   if (!Array.isArray(raw)) return null;
@@ -141,6 +159,7 @@ function getSettings(db: DB, userId: string): PlanSettings {
     lecture_minutes: Number.isFinite(lectureMinutesRaw) && lectureMinutesRaw >= 15 && lectureMinutesRaw <= 240 ? Math.round(lectureMinutesRaw) : 60,
     max_lectures_per_day: Number.isInteger(maxLecturesRaw) && maxLecturesRaw >= 0 && maxLecturesRaw <= 10 ? maxLecturesRaw : 0,
     study_days: studyDays,
+    plan_scope: parsePlanScope(getSetting(db, "sp_plan_scope", "all", userId)) ?? "all",
     has_custom_split: hasCustomSplit,
   };
 }
@@ -170,6 +189,7 @@ function saveSettings(db: DB, s: Partial<PlanSettings>, userId: string): void {
   if (s.lecture_minutes != null) setSetting(db, "sp_lecture_minutes", String(s.lecture_minutes), userId);
   if (s.max_lectures_per_day != null) setSetting(db, "sp_max_lectures_per_day", String(s.max_lectures_per_day), userId);
   if (s.study_days != null) setSetting(db, "sp_study_days", JSON.stringify(s.study_days), userId);
+  if (s.plan_scope != null) setSetting(db, "sp_plan_scope", s.plan_scope, userId);
 }
 
 /** ISO weekday for YYYY-MM-DD (1 = Mon .. 7 = Sun). */
@@ -230,36 +250,40 @@ type NextCourseExam = {
  * Earliest upcoming exam on or after `fromDate` for each course: prefers a booked e-Test or
  * dated pending retake over a later regular final (matching planning & countdown behaviour).
  */
-function nextExamByCourse(db: DB, userId: string, fromDate: string): Map<string, NextCourseExam> {
+function nextExamByCourse(db: DB, userId: string, fromDate: string, scope: PlanScope = "all"): Map<string, NextCourseExam> {
   const byCourse = new Map<string, NextCourseExam>();
-  for (const e of myExams(db, userId, undefined, fromDate)) {
-    if (!e.next) continue;
-    byCourse.set(e.course_code, { course_code: e.course_code, name_th: e.name_th, name_en: e.name_en, exam_date: e.next.date, exam_kind: e.next.kind });
+  if (scope !== "retake") {
+    for (const e of myExams(db, userId, undefined, fromDate)) {
+      if (!e.next) continue;
+      byCourse.set(e.course_code, { course_code: e.course_code, name_th: e.name_th, name_en: e.name_en, exam_date: e.next.date, exam_kind: e.next.kind });
+    }
   }
-  // Include dated pending retake exams so both planning and countdowns prefer an earlier retake date.
-  for (const r of pendingDatedRetakes(db, userId, fromDate)) {
-    if (r.exam_date < fromDate) continue;
-    const prev = byCourse.get(r.course_code);
-    if (!prev || r.exam_date < prev.exam_date) {
-      byCourse.set(r.course_code, {
-        course_code: r.course_code,
-        name_th: r.name_th,
-        name_en: r.name_en,
-        exam_date: r.exam_date,
-        exam_kind: "retake",
-        retake_original_term: r.original_term_id,
-        retake_campus: r.campus,
-      });
+  if (scope !== "regular") {
+    // Include dated pending retake exams so both planning and countdowns prefer an earlier retake date.
+    for (const r of pendingDatedRetakes(db, userId, fromDate)) {
+      if (r.exam_date < fromDate) continue;
+      const prev = byCourse.get(r.course_code);
+      if (!prev || r.exam_date < prev.exam_date) {
+        byCourse.set(r.course_code, {
+          course_code: r.course_code,
+          name_th: r.name_th,
+          name_en: r.name_en,
+          exam_date: r.exam_date,
+          exam_kind: "retake",
+          retake_original_term: r.original_term_id,
+          retake_campus: r.campus,
+        });
+      }
     }
   }
   return byCourse;
 }
 
 /** Get courses with upcoming exams (regular finals, e-Testing, and pending retake exams) and their chapters. */
-function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExam[] {
+function getCoursesForPlanning(db: DB, today: string, userId: string, scope: PlanScope = "all"): CourseExam[] {
   if (!hasCatalog(db, userId)) return [];
   const tomorrow = addDaysISO(today, 1);
-  const unique = [...nextExamByCourse(db, userId, tomorrow).values()]
+  const unique = [...nextExamByCourse(db, userId, tomorrow, scope).values()]
     .sort((a, b) => a.exam_date.localeCompare(b.exam_date) || a.course_code.localeCompare(b.course_code));
 
   const lectureCounts = getCourseLectureCounts(db, userId);
@@ -336,11 +360,17 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = [], todayTask
 } {
   const today = bangkokToday();
   const settings = getSettings(db, userId);
-  const courses = getCoursesForPlanning(db, today, userId);
+  const scope = settings.plan_scope ?? "all";
+  const courses = getCoursesForPlanning(db, today, userId, scope);
   const warnings: string[] = [];
 
   if (courses.length === 0) {
-    return { tasks: [], feasibility: "ok", warnings: ["ไม่พบวิชาที่มีตารางสอบข้างหน้า"] };
+    const emptyMsg = scope === "retake"
+      ? "ไม่พบวิชาสอบซ่อมที่มีวันสอบข้างหน้า"
+      : scope === "regular"
+        ? "ไม่พบวิชาภาคเรียนนี้ที่มีวันสอบข้างหน้า"
+        : "ไม่พบวิชาที่มีตารางสอบข้างหน้า";
+    return { tasks: [], feasibility: "ok", warnings: [emptyMsg] };
   }
 
   // Build per-course work items: recorded lectures, reading segments + quiz per chapter
@@ -676,9 +706,9 @@ type CourseStatus = {
   extra_hours_needed: number; // hours/day extra needed to catch up
 };
 
-function getCourseStatuses(db: DB, userId: string, planId: number, today: string): CourseStatus[] {
+function getCourseStatuses(db: DB, userId: string, planId: number, today: string, scope: PlanScope = "all"): CourseStatus[] {
   // Each course's next exam (pending retake, booked e-Test, final, or own date).
-  const examOf = nextExamByCourse(db, userId, today);
+  const examOf = nextExamByCourse(db, userId, today, scope);
   const rows = db.prepare(
     `SELECT st.course_code, c.name_th, c.name_en,
             NULL AS exam_date,
@@ -745,7 +775,8 @@ function getCourseStatuses(db: DB, userId: string, planId: number, today: string
  */
 function planFingerprint(db: DB, userId: string, from: string): string {
   const settings = getSettings(db, userId);
-  const courses = getCoursesForPlanning(db, from, userId);
+  const scope = settings.plan_scope ?? "all";
+  const courses = getCoursesForPlanning(db, from, userId, scope);
   const last = courses.map((c) => c.exam_date).sort().pop() ?? from;
   return JSON.stringify({
     settings,
@@ -765,7 +796,8 @@ function planIsStale(db: DB, userId: string, plan: { generated_at: string; setti
     const parsed = JSON.parse(saved) as { courses?: [string, string][] };
     if (!Array.isArray(parsed?.courses)) return true;
     const planned = new Map(parsed.courses.map(([c, d]) => [c, d]));
-    return getCoursesForPlanning(db, addDaysISO(today, -1), userId).some((c) => planned.has(c.course_code) && planned.get(c.course_code)! < today && c.exam_date > planned.get(c.course_code)!);
+    const scope = getSettings(db, userId).plan_scope ?? "all";
+    return getCoursesForPlanning(db, addDaysISO(today, -1), userId, scope).some((c) => planned.has(c.course_code) && planned.get(c.course_code)! < today && c.exam_date > planned.get(c.course_code)!);
   } catch {
     return true;
   }
@@ -785,7 +817,7 @@ export function createStudyPlanRouter(db: DB): Router {
   // Update planner settings
   router.put("/studyplan/settings", (req, res) => {
     const userId = req.user!.id;
-    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start, lecture_minutes, max_lectures_per_day, study_days } = req.body;
+    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start, lecture_minutes, max_lectures_per_day, study_days, plan_scope } = req.body;
     const update: Partial<PlanSettings> = {};
     if (weekday_hours != null && Number.isFinite(Number(weekday_hours)) && Number(weekday_hours) >= 0 && Number(weekday_hours) <= 12) {
       update.weekday_hours = Number(weekday_hours);
@@ -807,6 +839,10 @@ export function createStudyPlanRouter(db: DB): Router {
     const parsedDays = parseStudyDays(study_days);
     if (parsedDays !== null) {
       update.study_days = parsedDays;
+    }
+    const parsedScope = parsePlanScope(plan_scope);
+    if (parsedScope !== null) {
+      update.plan_scope = parsedScope;
     }
     saveSettings(db, update, userId);
     res.json({ ok: true, ...getSettings(db, userId) });
@@ -940,6 +976,14 @@ export function createStudyPlanRouter(db: DB): Router {
     if (!plan) return res.json({ plan: null, tasks: [], statuses: [] });
 
     const today = bangkokToday();
+    const planScope = planScopeFromSettingsJson(plan.settings_json);
+    const activeSettings = getSettings(db, userId);
+    const hasRetake = nextExamByCourse(db, userId, addDaysISO(today, 1), "retake").size > 0;
+    const hasRegular = nextExamByCourse(db, userId, addDaysISO(today, 1), "regular").size > 0;
+    const examKindByCourse = new Map<string, string>();
+    for (const [code, info] of nextExamByCourse(db, userId, addDaysISO(today, -1), "all")) examKindByCourse.set(code, info.exam_kind);
+    for (const [code, info] of nextExamByCourse(db, userId, addDaysISO(today, -1), planScope)) examKindByCourse.set(code, info.exam_kind);
+
     const rawTasks = db.prepare(
       `SELECT st.*, ch.name AS chapter_name, COALESCE(NULLIF(c.name_th,''),c.name_en) AS course_name
        FROM study_tasks st
@@ -947,13 +991,19 @@ export function createStudyPlanRouter(db: DB): Router {
        JOIN courses c ON c.code = st.course_code
        WHERE st.plan_id = ?
        ORDER BY st.date ASC, st.sort_order ASC`,
-    ).all(plan.id) as Array<{ course_code: string; task_type: string; lecture_no?: number | null } & Record<string, unknown>>;
-    const tasks = rawTasks.map((t) => ({ ...t, task_type: t.lecture_no != null ? "watch" : t.task_type }));
+    ).all(plan.id) as Array<{ course_code: string; task_type: string; lecture_no?: number | null; done: number } & Record<string, unknown>>;
 
-    const statuses = getCourseStatuses(db, userId, plan.id, today);
+    const statuses = getCourseStatuses(db, userId, plan.id, today, planScope);
     // Courses in the plan with no exam ahead any more (exam over, or no longer hers this term):
     // their unfinished tasks are not "overdue" — there is nothing left to do them for.
-    const ahead = new Set(getCoursesForPlanning(db, addDaysISO(today, -1), userId).map((c) => c.course_code));
+    const ahead = new Set(getCoursesForPlanning(db, addDaysISO(today, -1), userId, planScope).map((c) => c.course_code));
+    const tasks = rawTasks
+      .filter((t) => planScope === "all" || !(t.done && !ahead.has(t.course_code)))
+      .map((t) => ({
+        ...t,
+        task_type: t.lecture_no != null ? "watch" : t.task_type,
+        exam_kind: examKindByCourse.get(t.course_code) ?? null,
+      }));
     const expired = [...new Set((tasks as { course_code: string }[]).map((t) => t.course_code))].filter((c) => !ahead.has(c)).sort();
 
     res.json({
@@ -963,11 +1013,15 @@ export function createStudyPlanRouter(db: DB): Router {
         feasibility: plan.feasibility,
         warnings: JSON.parse(plan.warnings_json || "[]"),
         stale: planIsStale(db, userId, plan, today),
+        plan_scope: planScope,
       },
       tasks,
       expired,
       statuses,
       today,
+      plan_scope: activeSettings.plan_scope ?? "all",
+      has_retake: hasRetake,
+      has_regular: hasRegular,
     });
   });
 
@@ -991,7 +1045,7 @@ export function createStudyPlanRouter(db: DB): Router {
   // Reschedule: move overdue undone tasks to future dates
   router.post("/studyplan/reschedule", (req, res) => {
     const userId = req.user!.id;
-    const plan = db.prepare("SELECT id FROM study_plans WHERE status = 'active' AND user_id = ? ORDER BY id DESC LIMIT 1").get(userId) as { id: number } | undefined;
+    const plan = db.prepare("SELECT id, settings_json FROM study_plans WHERE status = 'active' AND user_id = ? ORDER BY id DESC LIMIT 1").get(userId) as { id: number; settings_json: string | null } | undefined;
     if (!plan) return res.status(404).json({ error: "ไม่มีแผนที่ใช้งานอยู่" });
 
     const today = bangkokToday();
@@ -1005,7 +1059,7 @@ export function createStudyPlanRouter(db: DB): Router {
     if (overdue.length === 0) return res.json({ rescheduled: 0, noTime: [], expired: [] });
 
     // A task moves to a day with room, before its course's exam: never to the exam day or after it.
-    const examOf = new Map(getCoursesForPlanning(db, addDaysISO(today, -1), userId).map((c) => [c.course_code, c.exam_date]));
+    const examOf = new Map(getCoursesForPlanning(db, addDaysISO(today, -1), userId, planScopeFromSettingsJson(plan.settings_json)).map((c) => [c.course_code, c.exam_date]));
     const last = [...examOf.values()].sort().pop() ?? today;
     const capacity = dayCapacity(db, userId, settings, today, addDaysISO(last, -1));
     const usedByDate: Record<string, number> = {};

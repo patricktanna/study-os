@@ -206,4 +206,86 @@ describe("StudyPlan courses & chapters discoverability", () => {
       expect(matches, key).toHaveLength(2);
     }
   });
+
+  it("renders PlanScopeSwitcher, grouped PlanView statuses, and retake TaskRow badge with Thai/English i18n parity", async () => {
+    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { PlanScopeSwitcher, PlanView, TaskRow } = await import(new URL("../../client/src/screens/StudyPlan.tsx", import.meta.url).href);
+
+    const sampleData = {
+      plan: { id: 1, generated_at: "2026-12-13", feasibility: "ok" as const, warnings: [], stale: false, plan_scope: "all" as const },
+      today: "2026-12-13",
+      has_retake: true,
+      has_regular: true,
+      plan_scope: "all" as const,
+      statuses: [
+        {
+          course_code: "LAW2101", name_th: "กฎหมายแพ่งและพาณิชย์ว่าด้วยทรัพย์สิน", name_en: null,
+          exam_date: "2027-01-22", exam_kind: "retake" as const, days_left: 40,
+          total_tasks: 16, done_tasks: 0, total_minutes: 960, done_minutes: 0, overdue_tasks: 0,
+          status: "on_track" as const, extra_hours_needed: 0,
+        },
+        {
+          course_code: "LAW2111", name_th: "กฎหมายอาญา 1", name_en: null,
+          exam_date: "2027-03-10", exam_kind: "final" as const, days_left: 87,
+          total_tasks: 4, done_tasks: 0, total_minutes: 240, done_minutes: 0, overdue_tasks: 0,
+          status: "on_track" as const, extra_hours_needed: 0,
+        },
+      ],
+      tasks: [
+        {
+          id: 10, plan_id: 1, course_code: "LAW2101", course_name: "กฎหมายทรัพย์สิน",
+          exam_kind: "retake" as const, date: "2026-12-13", task_type: "watch" as const,
+          chapter_id: null, chapter_name: null, lecture_no: 1,
+          description: "ฟังเทป LAW2101 ครั้งที่ 1/16 (60 นาที)", page_start: null, page_end: null,
+          minutes: 60, sort_order: 0, done: 0, done_at: null,
+        },
+        {
+          id: 11, plan_id: 1, course_code: "LAW2111", course_name: "กฎหมายอาญา 1",
+          exam_kind: "final" as const, date: "2026-12-13", task_type: "watch" as const,
+          chapter_id: null, chapter_name: null, lecture_no: 1,
+          description: "ฟังเทป LAW2111 ครั้งที่ 1/4 (60 นาที)", page_start: null, page_end: null,
+          minutes: 60, sort_order: 1, done: 0, done_at: null,
+        },
+      ],
+    };
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const htmlPlanTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(PlanView, { data: sampleData, onRefresh: () => {} })));
+    expect(htmlPlanTh).toContain("data-plan-scope-switcher");
+    expect(htmlPlanTh).toContain("ทั้งหมด");
+    expect(htmlPlanTh).toContain("เฉพาะสอบซ่อม");
+    expect(htmlPlanTh).toContain("เฉพาะเทอมนี้");
+    expect(htmlPlanTh).toContain('data-status-group="retake"');
+    expect(htmlPlanTh).toContain("วิชาสอบซ่อม (1)");
+    expect(htmlPlanTh).toContain('data-status-group="regular"');
+    expect(htmlPlanTh).toContain("วิชาเทอมนี้ (1)");
+
+    const htmlRetakeRowTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(TaskRow, { task: sampleData.tasks[0], onToggle: () => {} })));
+    expect(htmlRetakeRowTh).toContain("สอบซ่อม");
+    const htmlRegularRowTh = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(TaskRow, { task: sampleData.tasks[1], onToggle: () => {} })));
+    expect(htmlRegularRowTh).not.toContain("สอบซ่อม");
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const htmlSwitcherEn = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(PlanScopeSwitcher, { value: "retake", onChange: () => {} })));
+    expect(htmlSwitcherEn).toContain("Plan for");
+    expect(htmlSwitcherEn).toContain("Retakes only");
+    expect(htmlSwitcherEn).toContain("This term only");
+
+    const i18nSrc = readFileSync(new URL("../../client/src/i18n.tsx", import.meta.url), "utf8");
+    for (const key of [
+      "sp.scopeLabel",
+      "sp.scopeAll",
+      "sp.scopeRetake",
+      "sp.scopeRegular",
+      "sp.scopeGroupRetake",
+      "sp.scopeGroupRegular",
+      "sp.scopeExcluded",
+    ]) {
+      const matches = [...i18nSrc.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+    }
+  });
 });

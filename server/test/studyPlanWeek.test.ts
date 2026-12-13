@@ -573,4 +573,59 @@ describe("review fixes (Phase 73)", () => {
     const afterZero = (await tasksOf(u)).tasks as Array<{ date: string; done: number; task_type: string }>;
     expect(afterZero.filter((t) => t.date === today && !t.done)).toHaveLength(0);
   });
+
+  it("separates retake and current-term courses via plan_scope, marks plan stale on change, and tags tasks/statuses", async () => {
+    // Student has 2/69 courses (LAW2111, LAW1101) AND 1/69 pending retakes (LAW2101, LAW1102).
+    const u = student("scope-sep@example.com", "law-llb", ["LAW2111", "LAW1101"]);
+    const retakeDay = addDaysISO(bangkokToday(), 30);
+    db.prepare(
+      "INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, status) VALUES (?, 'LAW2101', '1/69', 'ซ่อม 1/69', 'central', ?, 'PENDING'), (?, 'LAW1102', '1/69', 'ซ่อม 1/69', 'central', ?, 'PENDING')",
+    ).run(u, retakeDay, u, retakeDay);
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW2101", lecture_count: 3 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW1102", lecture_count: 3 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW2111", lecture_count: 2 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW1101", lecture_count: 2 });
+
+    expect((await settingsOf(u)).plan_scope).toBe("all");
+    await call(u, "POST", "/studyplan/generate");
+    let plan = await tasksOf(u);
+    expect(plan.has_retake).toBe(true);
+    expect(plan.has_regular).toBe(true);
+    expect(plan.plan.plan_scope).toBe("all");
+    expect(new Set(plan.statuses.map((s: { course_code: string }) => s.course_code))).toEqual(new Set(["LAW2101", "LAW1102", "LAW2111", "LAW1101"]));
+    expect(plan.tasks.find((t: { course_code: string }) => t.course_code === "LAW2101").exam_kind).toBe("retake");
+    expect(plan.tasks.find((t: { course_code: string }) => t.course_code === "LAW2111").exam_kind).toBe("final");
+
+    // Tick one regular task before switching to retake-only.
+    const regTask = plan.tasks.find((t: { course_code: string }) => t.course_code === "LAW2111");
+    await call(u, "POST", `/studyplan/tasks/${regTask.id}/toggle`);
+
+    // Switching plan_scope to retake makes existing plan stale, and /studyplan/courses still returns all 4 courses for Settings UI.
+    const putRetake = await call(u, "PUT", "/studyplan/settings", { plan_scope: "retake" });
+    expect(putRetake.body.plan_scope).toBe("retake");
+    expect((await tasksOf(u)).plan.stale).toBe(true);
+    expect((await call(u, "GET", "/studyplan/courses")).body.courses).toHaveLength(4);
+
+    await call(u, "POST", "/studyplan/generate");
+    plan = await tasksOf(u);
+    expect(plan.plan.stale).toBe(false);
+    expect(plan.plan.plan_scope).toBe("retake");
+    expect(plan.has_retake).toBe(true);
+    expect(plan.has_regular).toBe(true);
+    expect(plan.statuses.map((s: { course_code: string }) => s.course_code).sort()).toEqual(["LAW1102", "LAW2101"]);
+    expect(plan.tasks.every((t: { course_code: string; exam_kind: string }) => ["LAW2101", "LAW1102"].includes(t.course_code) && t.exam_kind === "retake")).toBe(true);
+
+    // Switching to regular-only schedules only 2/69 courses and preserves the earlier completed LAW2111 task.
+    await call(u, "PUT", "/studyplan/settings", { plan_scope: "regular" });
+    await call(u, "POST", "/studyplan/generate");
+    plan = await tasksOf(u);
+    expect(plan.plan.plan_scope).toBe("regular");
+    expect(plan.statuses.map((s: { course_code: string }) => s.course_code).sort()).toEqual(["LAW1101", "LAW2111"]);
+    expect(plan.tasks.every((t: { course_code: string; exam_kind: string }) => ["LAW2111", "LAW1101"].includes(t.course_code) && t.exam_kind !== "retake")).toBe(true);
+    expect(plan.tasks.some((t: { id: number; course_code: string; done: number }) => t.course_code === "LAW2111" && t.done === 1)).toBe(true);
+
+    // Invalid plan_scope values are ignored.
+    await call(u, "PUT", "/studyplan/settings", { plan_scope: "bogus" });
+    expect((await settingsOf(u)).plan_scope).toBe("regular");
+  });
 });

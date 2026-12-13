@@ -698,6 +698,8 @@ export type WeaknessData = {
 };
 
 // ---------- Phase 3: study planner ----------
+export type PlanScope = "all" | "retake" | "regular";
+
 export type PlanSettings = {
   weekday_hours: number;
   weekend_hours: number;
@@ -715,6 +717,8 @@ export type PlanSettings = {
   max_lectures_per_day?: number;
   /** ISO weekdays the student studies (1 = Mon .. 7 = Sun). */
   study_days?: number[];
+  /** Which upcoming exams to include: all, retake only, or current-term regular only. */
+  plan_scope?: PlanScope;
   /** True when the user explicitly saved different weekday vs weekend hours. */
   has_custom_split?: boolean;
 };
@@ -747,6 +751,7 @@ export type StudyTask = {
   plan_id: number;
   course_code: string;
   course_name: string;
+  exam_kind?: "etesting" | "final" | "own" | "retake" | null;
   date: string;
   task_type: "read" | "quiz" | "review" | "mock" | "watch";
   chapter_id: number | null;
@@ -785,10 +790,14 @@ export type StudyPlanData = {
     warnings: string[];
     /** Her courses, exams, chapters, hours or shifts changed since it was made. */
     stale: boolean;
+    plan_scope?: PlanScope;
   } | null;
   tasks: StudyTask[];
   /** Courses in the plan with no exam ahead (over, or dropped): their tasks are not overdue. */
   expired?: string[];
   statuses: CourseStatus[];
   today: string;
+  plan_scope?: PlanScope;
+  has_retake?: boolean;
+  has_regular?: boolean;
 };
