@@ -430,7 +430,7 @@ function Shell() {
               {sideItem("settings")}
             </div>
           </nav>
-
+          <SpotHeaderPill variant="sidebar" />
         </aside>
       )}
 
@@ -466,6 +466,7 @@ function Shell() {
               </button>
             ))}
             <div className="mt-auto pt-1 flex flex-col items-center">
+              <SpotHeaderPill variant="rail" />
               {gear}
             </div>
           </nav>
@@ -501,7 +502,6 @@ function Shell() {
                 <span className="font-bold" style={{ color: "var(--accent-text)" }}>{t("app.name")}</span>
               </div>
               <div className="flex items-center">
-                <SpotHeaderPill />
                 {helpTourBtn}
                 {gear}
                 <ThemeToggle />
@@ -522,7 +522,6 @@ function Shell() {
               className={`flex justify-end items-center ${layout === "sidebar" ? "px-6 py-1" : "px-3 py-0.5"}`}
               style={{ paddingRight: layout === "sidebar" ? "max(1.5rem, env(safe-area-inset-right))" : "max(0.75rem, env(safe-area-inset-right))" }}
             >
-              <SpotHeaderPill />
               {helpTourBtn}
               <ThemeToggle />
               {accountMenu()}
@@ -591,6 +590,7 @@ function Shell() {
               </div>
             )}
             <div className="animate-fade-in">
+              {layout === "phone" && <SpotHeaderPill variant="inline" />}
               <Suspense fallback={<Loading>{t("status.loading")}</Loading>}>
                 <Screen key={`${tab}:${reloads}`} />
               </Suspense>
