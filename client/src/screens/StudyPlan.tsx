@@ -1,5 +1,5 @@
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import {
@@ -759,6 +759,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   const [chapterEditDraft, setChapterEditDraft] = useState("");
   const [chapterBusyCode, setChapterBusyCode] = useState<string | null>(null);
   const [lectureDrafts, setLectureDrafts] = useState<Record<string, string>>({});
+  const pendingLectureSaves = useRef<Set<Promise<void>>>(new Set());
   const loadCourses = () => getJSON<{ courses: PlanCourse[] }>("/api/studyplan/courses").then((c) => setCourses(c.courses ?? []));
   const [settings, setSettings] = useState<PlanSettings | null>(null);
   const [courses, setCourses] = useState<PlanCourse[]>([]);
@@ -832,16 +833,22 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
       setChapterBusyCode(null);
     }
   };
-  const saveCourseLectures = async (code: string, count: number) => {
+  const saveCourseLectures = (code: string, count: number): Promise<void> => {
     const clean = Math.min(80, Math.max(0, Math.round(count)));
     setSaveFailed(false);
-    try {
-      await putJSON("/api/studyplan/lectures", { course_code: code, lecture_count: clean });
-      setCourses((prev) => prev.map((c) => (c.course_code === code ? { ...c, lecture_count: clean } : c)));
-      setLectureDrafts((prev) => ({ ...prev, [code]: clean > 0 ? String(clean) : "" }));
-    } catch {
-      setSaveFailed(true);
-    }
+    setLectureDrafts((prev) => ({ ...prev, [code]: clean > 0 ? String(clean) : "" }));
+    const p = putJSON("/api/studyplan/lectures", { course_code: code, lecture_count: clean })
+      .then(() => {
+        setCourses((prev) => prev.map((c) => (c.course_code === code ? { ...c, lecture_count: clean } : c)));
+      })
+      .catch(() => {
+        setSaveFailed(true);
+      })
+      .finally(() => {
+        pendingLectureSaves.current.delete(p);
+      });
+    pendingLectureSaves.current.add(p);
+    return p;
   };
   const saveFields = (patch: Partial<PlanSettings>) => {
     const updated = { ...settings, ...patch };
@@ -910,7 +917,11 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
 
   const generate = async () => {
     setGenerating(true);
+    setSaveFailed(false);
     try {
+      if (pendingLectureSaves.current.size > 0) {
+        await Promise.all([...pendingLectureSaves.current]);
+      }
       const wdHours = Number.isFinite(settings.weekday_hours) ? Math.min(12, Math.max(0, settings.weekday_hours)) : 2;
       const weHours = splitWeekend
         ? (Number.isFinite(settings.weekend_hours) ? Math.min(16, Math.max(0, settings.weekend_hours)) : 5)

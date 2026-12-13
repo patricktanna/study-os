@@ -196,15 +196,18 @@ describe("review fixes (Phase 73)", () => {
     expect(same[0].done).toBe(1);
   });
 
-  it("keeps today's unfinished tasks when the plan is updated", async () => {
+  it("keeps today's unfinished tasks when the plan is updated without duplicating them tomorrow", async () => {
     const u = student("today-keep@example.com", "bus-mkt", ["RAM1111"]);
     chapters(u, "RAM1111", 2, 10);
     await call(u, "POST", "/studyplan/generate");
     const t = (await tasksOf(u)).tasks[0];
     db.prepare("UPDATE study_tasks SET date = ? WHERE id = ?").run(bangkokToday(), t.id);
     await call(u, "POST", "/studyplan/generate");
-    const kept = (await tasksOf(u)).tasks.filter((x: { date: string; done: number }) => x.date === bangkokToday() && !x.done);
+    const tasks = (await tasksOf(u)).tasks as Array<{ date: string; done: number; task_type: string; chapter_id: number | null; page_start: number | null }>;
+    const kept = tasks.filter((x) => x.date === bangkokToday() && !x.done);
     expect(kept.length).toBe(1);
+    const sameChunk = tasks.filter((x) => x.task_type === t.task_type && x.chapter_id === t.chapter_id && x.page_start === t.page_start);
+    expect(sameChunk).toHaveLength(1);
   });
 
   it("counts overlapping events once when deciding a long day", async () => {
@@ -510,5 +513,64 @@ describe("review fixes (Phase 73)", () => {
     const uRegular = student("regular-od-central@example.com", "law-llb", ["LAW2101"]);
     const regularCourses = (await call(uRegular, "GET", "/studyplan/courses")).body.courses as Array<{ course_code: string; exam_kind: string; lecture_count: number; ondemand_lectures: number | null; ondemand_term: string | null }>;
     expect(regularCourses.find((c) => c.course_code === "LAW2101")).toMatchObject({ exam_kind: "final", lecture_count: 4, ondemand_lectures: 4, ondemand_term: "2/69" });
+  });
+
+  it("replaces stale undone lecture tasks on today when regenerating with updated lecture counts", async () => {
+    const u = student("refresh-today-tapes@example.com", "law-llb", []);
+    const retakeDay = addDaysISO(bangkokToday(), 35);
+    db.prepare(
+      "INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, status) VALUES (?, 'LAW2101', '1/69', 'ซ่อม 1/69', 'central', ?, 'PENDING'), (?, 'LAW1102', '1/69', 'ซ่อม 1/69', 'central', ?, 'PENDING')",
+    ).run(u, retakeDay, u, retakeDay);
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 4, weekend_hours: 4, lecture_minutes: 60, max_lectures_per_day: 2 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW2101", lecture_count: 4 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW1102", lecture_count: 4 });
+    await call(u, "POST", "/studyplan/generate");
+
+    // Simulate yesterday's plan having left two undone 1/4 tape tasks on today.
+    const today = bangkokToday();
+    const tomorrow = addDaysISO(today, 1);
+    const oldPlan = await tasksOf(u);
+    const firstTwo = (oldPlan.tasks as Array<{ id: number; date: string }>).filter((t) => t.date === tomorrow);
+    expect(firstTwo).toHaveLength(2);
+    for (const t of firstTwo) db.prepare("UPDATE study_tasks SET date = ? WHERE id = ?").run(today, t.id);
+
+    // Now update lecture counts to 1/69 totals (16 and 15) and regenerate.
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW2101", lecture_count: 16 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW1102", lecture_count: 15 });
+    await call(u, "POST", "/studyplan/generate");
+
+    const refreshed = (await tasksOf(u)).tasks as Array<{ course_code: string; date: string; task_type: string; lecture_no: number | null; description: string; done: number }>;
+    const todayTasks = refreshed.filter((t) => t.date === today);
+    expect(todayTasks).toHaveLength(2);
+    expect(todayTasks.some((t) => t.course_code === "LAW2101" && t.description.includes("1/16"))).toBe(true);
+    expect(todayTasks.some((t) => t.course_code === "LAW1102" && t.description.includes("1/15"))).toBe(true);
+    expect(refreshed.some((t) => t.description.includes("/4"))).toBe(false);
+
+    const law2101Watches = refreshed.filter((t) => t.course_code === "LAW2101" && t.task_type === "watch");
+    const law1102Watches = refreshed.filter((t) => t.course_code === "LAW1102" && t.task_type === "watch");
+    expect(law2101Watches.map((t) => t.lecture_no).sort((a, b) => a! - b!)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+    expect(law1102Watches.map((t) => t.lecture_no).sort((a, b) => a! - b!)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+
+    // Keeping one completed lecture on today preserves it, respects max_lectures_per_day, and refreshes the remaining undone task.
+    const todayLaw2101 = refreshed.find((t) => t.date === today && t.course_code === "LAW2101") as unknown as { id: number };
+    await call(u, "POST", `/studyplan/tasks/${todayLaw2101.id}/toggle`);
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW2101", lecture_count: 18 });
+    await call(u, "POST", "/studyplan/generate");
+
+    const afterTick = (await tasksOf(u)).tasks as Array<{ course_code: string; date: string; task_type: string; lecture_no: number | null; description: string; done: number }>;
+    const todayAfterTick = afterTick.filter((t) => t.date === today);
+    expect(todayAfterTick).toHaveLength(2);
+    expect(todayAfterTick.find((t) => t.course_code === "LAW2101" && t.lecture_no === 1)?.done).toBe(1);
+    expect(todayAfterTick.find((t) => t.course_code === "LAW1102" && t.lecture_no === 1 && !t.done)?.description).toContain("1/15");
+    expect(afterTick.filter((t) => t.course_code === "LAW2101" && t.task_type === "watch").map((t) => t.lecture_no).sort((a, b) => a! - b!)).toEqual(
+      Array.from({ length: 18 }, (_, i) => i + 1),
+    );
+
+    // Zeroing lecture_count removes stale today tasks cleanly.
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW2101", lecture_count: 0 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "LAW1102", lecture_count: 0 });
+    await call(u, "POST", "/studyplan/generate");
+    const afterZero = (await tasksOf(u)).tasks as Array<{ date: string; done: number; task_type: string }>;
+    expect(afterZero.filter((t) => t.date === today && !t.done)).toHaveLength(0);
   });
 });

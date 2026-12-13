@@ -326,10 +326,10 @@ function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExa
 const doneKey = (t: { task_type: string; chapter_id: number | null; page_start: number | null; page_end: number | null }) =>
   `${t.task_type}|${t.chapter_id}|${t.page_start}|${t.page_end}`;
 
-/** A task kept from the plan being replaced: done ones, and today's not yet done. */
+/** A completed task kept from the plan being replaced. */
 type Carried = { course_code: string; date: string; task_type: string; chapter_id: number | null; lecture_no?: number | null; page_start: number | null; page_end: number | null; minutes: number; done: number };
 
-function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
+function generatePlan(db: DB, userId: string, carried: Carried[] = [], todayTaskCap = 0): {
   tasks: TaskInsert[];
   feasibility: "ok" | "tight" | "impossible";
   warnings: string[];
@@ -464,19 +464,23 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
   let sortCounter = 0;
   const unplaced: WorkItem[] = [];
   const lastExam = courses.map((c) => c.exam_date).sort().pop() ?? today;
-  const dayMinutes = dayCapacity(db, userId, settings, addDaysISO(today, 1), addDaysISO(lastExam, -1));
-  // Kept tasks on later days (done ahead of time) already used part of that day.
+  // Normally a new plan starts tomorrow; if the replaced plan had undone tasks on today,
+  // allow today to be freshly rescheduled (up to todayTaskCap tasks) so updates take effect today too.
+  const startDate = todayTaskCap > 0 ? today : addDaysISO(today, 1);
+  const dayMinutes = dayCapacity(db, userId, settings, startDate, addDaysISO(lastExam, -1));
+  // Kept tasks on later days (done ahead of time) or done earlier today already used part of that day.
   for (const t of carried) if (t.date in dayMinutes) dayMinutes[t.date] = Math.max(0, dayMinutes[t.date] - t.minutes);
   const capacityBefore = { ...dayMinutes };
   const squeezedDays = new Set<string>();
   let squeezedSlots = 0; // (course, reviewDate) slots that had time of their own but none left after other exams
+  let todayPlaced = 0;
 
   // The week before each exam first, earliest exam first: it is fixed to its days, while reading
   // can move earlier. Days -7 to -3: flashcards and a review quiz; -2 and -1: a mock exam.
   for (const course of courses) {
     for (let i = 7; i >= 1; i--) {
       const reviewDate = addDaysISO(course.exam_date, -i);
-      if (reviewDate <= today || !(reviewDate in dayMinutes)) continue;
+      if (reviewDate < startDate || !(reviewDate in dayMinutes)) continue;
       let rem = dayMinutes[reviewDate];
       if (rem < 15) {
         if (capacityBefore[reviewDate] >= 15) {
@@ -488,6 +492,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
       const add = (task_type: TaskInsert["task_type"], minutes: number, description: string) => {
         tasks.push({ course_code: course.course_code, date: reviewDate, task_type, chapter_id: null, description, page_start: null, page_end: null, minutes, sort_order: sortCounter++ });
         rem -= minutes;
+        if (reviewDate === today) todayPlaced++;
       };
       // Already on that day from the plan being replaced (done ahead, or today's): not again.
       const has = (type: string) => keptReview.has(`${course.course_code}|${reviewDate}|${type}`);
@@ -534,9 +539,9 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
     let remaining = dayMinutes[date];
     let lecturesToday = carriedLecturesByDate[date] ?? 0;
     let placedAny = courseKeys.length > 0;
-    while (placedAny && remaining >= 15) {
+    while (placedAny && remaining >= 15 && (date !== today || todayPlaced < todayTaskCap)) {
       placedAny = false;
-      for (let offset = 0; offset < courseKeys.length && remaining >= 15; offset++) {
+      for (let offset = 0; offset < courseKeys.length && remaining >= 15 && (date !== today || todayPlaced < todayTaskCap); offset++) {
         const ck = courseKeys[(dayIdx + offset) % courseKeys.length];
         const deadline = courseDeadlines[ck];
         if (!deadline || date > deadline) continue;
@@ -556,6 +561,7 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = []): {
         });
         remaining -= item.minutes;
         if (item.lecture_no != null) lecturesToday++;
+        if (date === today) todayPlaced++;
         placedAny = true;
       }
     }
@@ -882,15 +888,19 @@ export function createStudyPlanRouter(db: DB): Router {
     const today = bangkokToday();
 
     // What she has already ticked in the plan being replaced is kept, and not planned again.
+    // Today's undone tasks are NOT carried verbatim (they may carry stale lecture counts/chapters),
+    // and instead allow today to be freshly rescheduled with updated counts/settings.
     const old = db.prepare("SELECT id FROM study_plans WHERE status = 'active' AND user_id = ? ORDER BY id DESC LIMIT 1").get(userId) as { id: number } | undefined;
-    // Today's tasks not done yet are kept too: the new plan starts tomorrow.
     const doneBefore = old
-      ? (db.prepare("SELECT * FROM study_tasks WHERE plan_id = ? AND (done = 1 OR date = ?)").all(old.id, today) as Array<TaskInsert & Carried & { done_at: string | null }>)
+      ? (db.prepare("SELECT * FROM study_tasks WHERE plan_id = ? AND done = 1").all(old.id) as Array<TaskInsert & Carried & { done_at: string | null }>)
       : [];
+    const todayUndoneCount = old
+      ? (db.prepare("SELECT COUNT(*) AS n FROM study_tasks WHERE plan_id = ? AND done = 0 AND date = ?").get(old.id, today) as { n: number }).n
+      : 0;
     // Archive any existing active plan
     db.prepare("UPDATE study_plans SET status = 'archived' WHERE status = 'active' AND user_id = ?").run(userId);
 
-    const { tasks, feasibility, warnings } = generatePlan(db, userId, doneBefore);
+    const { tasks, feasibility, warnings } = generatePlan(db, userId, doneBefore, todayUndoneCount);
     const settings = getSettings(db, userId);
 
     const result = db.prepare(
