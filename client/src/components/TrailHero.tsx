@@ -476,9 +476,13 @@ export default function TrailHero({
       : `More than half your degree is already behind you — I'm so proud of you and glad to be right here with you! ${paceLine}`;
   } else {
     contextualTitle = lang === "th" ? "น้องเทอม: โค้งสุดท้ายแล้ว มองเห็นยอดเขาชัดเลย!" : "Nong Termie: Final stretch — the peak is right there!";
-    contextualBody = lang === "th"
-      ? `เหลืออีกแค่ ${left} หน่วยกิตเท่านั้น น้องเทอมภูมิใจในตัวเธอสุดๆ ไปให้ถึงยอดด้วยกันนะ!`
-      : `Only ${left} credits left to go — I'm so proud of how far you've come, let's finish strong together!`;
+    contextualBody = left === 0
+      ? (lang === "th"
+        ? "ลงทะเบียนครบทุกวิชาที่เหลือในเทอมนี้แล้ว! สู้ๆ กับการสอบปลายภาคนะ น้องเทอมเชียร์เต็มที่เลย"
+        : "All remaining credits are registered this term! You've got this for finals — I'm cheering you on to the finish line!")
+      : (lang === "th"
+        ? `เหลืออีกแค่ ${left} หน่วยกิตเท่านั้น น้องเทอมภูมิใจในตัวเธอสุดๆ ไปให้ถึงยอดด้วยกันนะ!`
+        : `Only ${left} credits left to go — I'm so proud of how far you've come, let's finish strong together!`);
   }
 
   const coachTitle = celCopy ? celCopy.title : contextualTitle;

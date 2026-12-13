@@ -7,7 +7,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import { getSetting, hasCatalog, termCourses, termCourseSections } from "./api.js";
-import { buildTrail, nextTerm, parseTerm, termCreditLimit, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, type Category, type TrailInput } from "./trail.js";
+import { buildTrail, nextTerm, parseTerm, targetTerms, termCreditLimit, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, type Category, type TrailInput } from "./trail.js";
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
 import { curriculumPayload } from "./curriculum/payload.js";
@@ -51,8 +51,8 @@ const regularAfter = (t: string, n: number) => { let x = t; for (let i = 0; i < 
 function storedGoal(db: DB, userId: string): { target: string | null; entryGuess: string | null; summers: boolean; maxPerTerm: number; termLimits: Record<string, number>; termPlansRaw: string | undefined; paceToTarget: boolean } {
   const p = db.prepare("SELECT program_id, entry_year, entry_term, target_years, trail_target, trail_summers, trail_max, trail_term_limits, trail_term_plans FROM user_profiles WHERE user_id = ?").get(userId) as Profile | undefined;
   const now = currentTerm(db);
-  // A target that is no longer in the future (the term has moved on) counts as not set.
-  const target = p?.trail_target && termIndex(p.trail_target) > termIndex(now) ? p.trail_target : null;
+  // A target earlier than the current term (the term has moved on) counts as not set.
+  const target = p?.trail_target && termIndex(p.trail_target) >= termIndex(now) ? p.trail_target : null;
   // Four years from entry: in term 1 of 67 it ends with term 2 of 70; in term 2 of 69, with term 1 of 73.
   const entry = entryYearOf(p?.entry_year);
   const years = Math.ceil(p?.target_years ?? 4);
@@ -587,10 +587,8 @@ export function trailPayload(db: DB, userId: string) {
   const goal: Goal = { target: input.targetTerm, summers: input.summers, maxPerTerm: stored.maxPerTerm, termLimits: stored.termLimits, termPlans: input.termPlans ?? {}, isDefault: !stored.target };
   const trail = buildTrail(input);
   const thisTerm = thisTermCourses(db, userId);
-  // Terms she may aim for: every regular term from the next one, eight years on.
-  const targets: string[] = [];
-  for (let t = nextTerm(input.currentTerm, false), i = 0; i < 16; i++, t = nextTerm(t, false)) targets.push(t);
-  if (!targets.includes(goal.target) && parseTerm(goal.target).kind !== "S") targets.push(goal.target);
+  // Terms she may aim for: current term, current-year summer, and eight years of regular terms (plus summers when enabled).
+  const targets = targetTerms(input.currentTerm, goal.summers, goal.target);
   // Names for every course the plan mentions.
   const codes = [...new Set([
     ...trail.terms.flatMap(t => t.items.flatMap(i => [i.code, ...(i.alternatives ?? [])])),
@@ -647,7 +645,7 @@ export function createTrailRouter(db: DB): Router {
     const parsed = goalSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "เป้าหมายไม่ถูกต้อง", code: "BAD_GOAL" });
     const { target, summers, maxPerTerm } = parsed.data;
-    if (target !== null && termIndex(target) <= termIndex(currentTerm(db))) return res.status(400).json({ error: "เลือกภาคเรียนในอนาคต", code: "BAD_GOAL" });
+    if (target !== null && termIndex(target) < termIndex(currentTerm(db))) return res.status(400).json({ error: "เลือกภาคเรียนปัจจุบันหรือภาคเรียนในอนาคต", code: "BAD_GOAL" });
     db.prepare("UPDATE user_profiles SET trail_target = ?, trail_summers = ?, trail_max = ? WHERE user_id = ?").run(target, summers ? 1 : 0, maxPerTerm, req.user!.id);
     // The plan as it is now, so the screen shows the change straight from this answer.
     res.json({ ok: true, ...trailPayload(db, req.user!.id) });
@@ -715,7 +713,7 @@ export function createTrailRouter(db: DB): Router {
       input.maxPerTerm = input.maxPerTerm >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular
         : Math.max(CREDIT_LIMITS.regularMin, Math.floor(input.maxPerTerm / 3) * 3);
       const storedTarget = state.profile.trail_target;
-      const hasTarget = !!storedTarget && TERM_ID.test(storedTarget) && termIndex(storedTarget) > termIndex(input.currentTerm);
+      const hasTarget = !!storedTarget && TERM_ID.test(storedTarget) && termIndex(storedTarget) >= termIndex(input.currentTerm);
       const trail = buildCurriculumTrailCached(db, {
         ...input,
         targetTerm: hasTarget ? input.targetTerm : regularAfter(input.currentTerm, 30),

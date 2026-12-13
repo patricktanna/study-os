@@ -17,7 +17,7 @@ import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { setPassedList } from "../src/results.js";
 import { createTrailRouter, loadTrailInput, suggestedCourses, trailGoal } from "../src/trailRoutes.js";
-import { buildTrail, CREDIT_LIMITS, nextTerm, parseTerm, termIndex } from "../src/trail.js";
+import { buildTrail, CREDIT_LIMITS, nextTerm, parseTerm, targetTerms, termIndex } from "../src/trail.js";
 import { offering } from "../src/termSchedule.js";
 
 let db: DB;
@@ -83,12 +83,19 @@ describe("the university's credit limits (regulation B.E. 2560, clause 13.4)", (
       const back = await put(u, { target: shown.goal.target, summers: shown.goal.summers, maxPerTerm: shown.goal.maxPerTerm });
       expect(back.body.trail, `stored ${stored}`).toEqual(shown.trail);
     }
-    // A target that is no longer in the future (the current term moved on) reads as the default.
-    db.prepare("UPDATE user_profiles SET trail_target = ? WHERE user_id = ?").run(NOW, u);
+    // A target that is now past (the current term moved on) reads as the default.
+    db.prepare("UPDATE user_profiles SET trail_target = '1/69' WHERE user_id = ?").run(u);
     const goal = trailGoal(db, u);
     expect(goal.isDefault).toBe(true);
     expect(termIndex(goal.target)).toBeGreaterThan(termIndex(NOW));
     expect((await put(u, { target: goal.target, summers: true, maxPerTerm: goal.maxPerTerm })).status).toBe(200);
+    // Current term (2/69) and current-year summer (S/69) remain active targets, not expired defaults.
+    for (const currentOrSummer of [NOW, "S/69"]) {
+      db.prepare("UPDATE user_profiles SET trail_target = ? WHERE user_id = ?").run(currentOrSummer, u);
+      const kept = trailGoal(db, u);
+      expect(kept.isDefault, currentOrSummer).toBe(false);
+      expect(kept.target, currentOrSummer).toBe(currentOrSummer);
+    }
   });
 });
 
@@ -456,5 +463,130 @@ describe("starting goal: review fixes (Phase 73)", () => {
     expect(r.body.goal.isDefault).toBe(true);
     expect(r.body.trail.achievable).toBe(true);
     expect(termIndex(r.body.goal.target)).toBeGreaterThan(termIndex("1/73"));
+  });
+});
+
+describe("graduating seniors targeting current term (2/69) or current-year summer (S/69)", () => {
+  it("builds target term lists including current term and current-year summer (plus future summers when enabled or saved)", () => {
+    const base = targetTerms("2/69", false);
+    expect(base.slice(0, 4)).toEqual(["2/69", "S/69", "1/70", "2/70"]);
+    expect(base).not.toContain("S/70");
+
+    const withSummers = targetTerms("2/69", true);
+    expect(withSummers.slice(0, 6)).toEqual(["2/69", "S/69", "1/70", "2/70", "S/70", "1/71"]);
+
+    expect(targetTerms("2/69", false, "S/70")).toContain("S/70");
+    expect(targetTerms("2/69", false, "1/69")).not.toContain("1/69");
+    expect(targetTerms("1/70", false).slice(0, 4)).toEqual(["1/70", "2/70", "S/70", "1/71"]);
+    expect(targetTerms("S/69", false).slice(0, 3)).toEqual(["S/69", "1/70", "2/70"]);
+  });
+
+  it("lets a 2564 senior pick 2/69 or S/69 in Trail goal while rejecting past terms", async () => {
+    const u = student("senior-64@example.com");
+    db.prepare("UPDATE user_profiles SET entry_year = '64', entry_term = '1' WHERE user_id = ?").run(u);
+    const plan = planOf(u);
+    db.prepare("UPDATE user_profiles SET trail_target = NULL, trail_max = NULL, trail_summers = 0 WHERE user_id = ?").run(u);
+    const lastTermCodes = plan.at(-1)!;
+    setPassedList(db, u, plan.slice(0, -1).flat());
+
+    // Initial targets include 2/69 and S/69 even before summers are turned on.
+    const initial = await get(u);
+    expect(initial.targets.slice(0, 3)).toEqual(["2/69", "S/69", "1/70"]);
+
+    // Rejects genuinely past terms.
+    for (const past of ["1/69", "S/68", "2/68"]) {
+      const bad = await put(u, { target: past, summers: false, maxPerTerm: 22 });
+      expect(bad.status, past).toBe(400);
+      expect(bad.body.code, past).toBe("BAD_GOAL");
+    }
+
+    // Can target current term 2/69 and finish in 2/69 when remaining courses fit.
+    const cur = await put(u, { target: "2/69", summers: false, maxPerTerm: 22 });
+    expect(cur.status).toBe(200);
+    expect(cur.body.goal).toMatchObject({ target: "2/69", isDefault: false });
+    expect(cur.body.trail).toMatchObject({ target: "2/69", achievable: true, finishTerm: "2/69" });
+
+    // Register all remaining courses except 1 (e.g. saved for summer S/69).
+    if (lastTermCodes.length >= 2) {
+      register(u, lastTermCodes.slice(0, -1));
+      const sumOff = await put(u, { target: "S/69", summers: false, maxPerTerm: 22 });
+      expect(sumOff.status).toBe(200);
+      expect(sumOff.body.goal).toMatchObject({ target: "S/69", summers: false, isDefault: false });
+      expect(sumOff.body.trail.achievable).toBe(false);
+      expect(sumOff.body.otherSummers).toMatchObject({ summers: true, achievable: true, earliestTerm: "S/69" });
+
+      const sumOn = await put(u, { target: "S/69", summers: true, maxPerTerm: 22 });
+      expect(sumOn.status).toBe(200);
+      expect(sumOn.body.goal).toMatchObject({ target: "S/69", summers: true, isDefault: false });
+      expect(sumOn.body.trail).toMatchObject({ target: "S/69", achievable: true, finishTerm: "S/69" });
+      expect(sumOn.body.targets).toContain("S/70");
+
+      // Switching summers off preserves an already-selected future summer in targets.
+      await put(u, { target: "S/70", summers: true, maxPerTerm: 22 });
+      const offKeep = await put(u, { target: "S/70", summers: false, maxPerTerm: 22 });
+      expect(offKeep.status).toBe(200);
+      expect(offKeep.body.targets).toContain("S/70");
+    }
+  });
+
+  it("shows finals encouragement rather than '0 credits left' in TrailHero when all remaining credits are registered this term", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { default: TrailHero } = await import(new URL("../../client/src/components/TrailHero.tsx", import.meta.url).href);
+
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    const prevStorage = (globalThis as { localStorage?: unknown }).localStorage;
+    try {
+      (globalThis as { window?: unknown }).window = { addEventListener: () => {}, removeEventListener: () => {} };
+      const renderHero = (lang: "th" | "en") => {
+        (globalThis as { localStorage?: unknown }).localStorage = { getItem: () => lang };
+        return renderToStaticMarkup(
+          createElement(
+            LanguageProvider,
+            null,
+            createElement(TrailHero, {
+              credits: { total: 132, done: 117, thisTerm: 15, left: 0 },
+              currentTerm: "2/69",
+              terms: [],
+              achievable: true,
+              complete: false,
+              finishTerm: "2/69",
+              earliestTerm: "2/69",
+              target: "2/69",
+              pace: 22,
+              customizedTermCount: 0,
+              summersOn: false,
+              otherSummersEarliest: "2/69",
+              aimTerm: "2/69",
+              pendingRetakeCount: 0,
+              unplacedCount: 0,
+              busy: false,
+              celebration: null,
+              onDismissCelebration: () => {},
+              onSelectTerm: () => {},
+              onEnableSummers: () => {},
+              onAimForTerm: () => {},
+              onOpenTermLimits: () => {},
+              termName: (id: string) => id,
+              progressInfoAria: "info",
+              progressInfoBody: "body",
+              progressSummaryText: "summary",
+            }),
+          ),
+        );
+      };
+
+      const th = renderHero("th");
+      expect(th).toContain("ลงทะเบียนครบทุกวิชาที่เหลือในเทอมนี้แล้ว");
+      expect(th).not.toContain("เหลืออีกแค่ 0 หน่วยกิต");
+
+      const en = renderHero("en");
+      expect(en).toContain("All remaining credits are registered this term!");
+      expect(en).not.toContain("Only 0 credits left");
+    } finally {
+      (globalThis as { window?: unknown }).window = prevWindow;
+      (globalThis as { localStorage?: unknown }).localStorage = prevStorage;
+    }
   });
 });

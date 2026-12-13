@@ -179,4 +179,26 @@ describe("the versioned trail screen contract", () => {
     const suggested=(await request(id,"trail/suggested")).body;
     expect(suggested.credits).toBeLessThanOrEqual(9); expect(suggested.codes).toContain("TST1001");
   });
+  it("allows current term (2/69) and current-year summer (S/69) targets in versioned curriculum trail", async () => {
+    const id=student();
+    setPassedList(db,id,["TST1001","TST1002","TST1003","TST1004"]);
+    const initial=(await request(id,"trail")).body;
+    expect(initial.targets.slice(0,3)).toEqual(["2/69","S/69","1/70"]);
+
+    expect((await request(id,"trail/goal",{target:"1/69",summers:false,maxPerTerm:22})).status).toBe(400);
+
+    const nowGoal=await request(id,"trail/goal",{target:"2/69",summers:false,maxPerTerm:22});
+    expect(nowGoal.status).toBe(200);
+    expect(nowGoal.body.goal).toMatchObject({target:"2/69",isDefault:false});
+    expect(nowGoal.body.trail).toMatchObject({target:"2/69",achievable:true,finishTerm:"2/69"});
+
+    // With something registered in 2/69 (e.g. TST1008 remaining as summer or 1/70), S/69 target is preserved & selectable.
+    db.prepare("INSERT INTO plan_items (user_id,term_id,course_code) VALUES (?,?,?)").run(id,NOW,"TST1008");
+    const summerGoal=await request(id,"trail/goal",{target:"S/69",summers:true,maxPerTerm:22});
+    expect(summerGoal.status).toBe(200);
+    expect(summerGoal.body.goal).toMatchObject({target:"S/69",summers:true,isDefault:false});
+    expect(summerGoal.body.trail).toMatchObject({target:"S/69",achievable:true,finishTerm:"2/69"});
+    expect(summerGoal.body.targets).toContain("S/70");
+    expect((await request(id,"trail/term-plan?term=1/70")).status).toBe(200);
+  });
 });

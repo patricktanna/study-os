@@ -2,7 +2,7 @@ import type { DB } from "../db.js";
 import { courseExams, etestingBefore, termExamWindows } from "../termExams.js";
 import { formatClassSessions, lectureStatus, type Offering } from "../termSchedule.js";
 import { termCourseSections } from "../api.js";
-import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, nextTerm, parseTerm, termIndex } from "../trail.js";
+import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, nextTerm, parseTerm, targetTerms, termIndex } from "../trail.js";
 import { allocate } from "./requirements.js";
 import { buildCurriculumTrailCached, curriculumInput, curriculumState, curriculumView, offeringTable, pendingCurriculumView } from "./service.js";
 import type { Campus } from "./types.js";
@@ -63,7 +63,7 @@ export function curriculumPayload(db: DB, userId: string) {
   const stored = state.profile;
   input.maxPerTerm = input.maxPerTerm >= CREDIT_LIMITS.regular ? CREDIT_LIMITS.regular
     : Math.max(CREDIT_LIMITS.regularMin, Math.floor(input.maxPerTerm / 3) * 3);
-  const hasTarget = !!stored.trail_target && /^[12S]\/\d{2}$/.test(stored.trail_target) && termIndex(stored.trail_target) > termIndex(input.currentTerm);
+  const hasTarget = !!stored.trail_target && /^[12S]\/\d{2}$/.test(stored.trail_target) && termIndex(stored.trail_target) >= termIndex(input.currentTerm);
   let trail = buildCurriculumTrailCached(db, { ...input, targetTerm: hasTarget ? input.targetTerm : advance(input.currentTerm, 30) });
   if (!hasTarget) {
     const profile = db.prepare("SELECT entry_year, entry_term, target_years FROM user_profiles WHERE user_id = ?").get(userId) as { entry_year: string | null; entry_term: string | null; target_years: number | null };
@@ -85,9 +85,7 @@ export function curriculumPayload(db: DB, userId: string) {
   const opposite = !input.summers;
   const other = buildCurriculumTrailCached(db, { ...input, summers: opposite, firstTerm: input.current.length ? nextTerm(input.currentTerm, opposite) : input.currentTerm });
   const otherFastest = input.maxPerTerm === CREDIT_LIMITS.regular ? other : buildCurriculumTrailCached(db, { ...input, summers: opposite, maxPerTerm: CREDIT_LIMITS.regular, firstTerm: input.current.length ? nextTerm(input.currentTerm, opposite) : input.currentTerm });
-  const targets = Array.from({ length: 16 }, (_, i) => advance(input.currentTerm, i + 1));
-  if (!targets.includes(goal.target)) targets.push(goal.target);
-  targets.sort((a, b) => termIndex(a) - termIndex(b));
+  const targets = targetTerms(input.currentTerm, input.summers, goal.target);
   const campus = input.programme.campus;
   const registered = new Set((db.prepare("SELECT DISTINCT course_code FROM plan_items WHERE user_id = ? AND term_id = ? AND course_code IS NOT NULL").all(userId, input.currentTerm) as { course_code: string }[]).map(r => r.course_code));
   const suggestion = input.current.length ? buildCurriculumTrailCached(db, { ...input, current: [], firstTerm: input.currentTerm }) : trail;

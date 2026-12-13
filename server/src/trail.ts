@@ -38,6 +38,28 @@ export function nextTerm(id: string, summers: boolean): string {
 }
 
 /**
+ * Candidate graduation target terms for Trail's "Graduate by" selector:
+ * includes the current term, the current academic year's summer term (e.g. S/69),
+ * the next 16 regular terms (8 academic years), future summer terms when `summers`
+ * is enabled, and any valid saved target at or after `currentTerm`.
+ */
+export function targetTerms(currentTerm: string, summers = false, savedTarget?: string | null): string[] {
+  const set = new Set<string>([currentTerm]);
+  const { year, kind } = parseTerm(currentTerm);
+  if (kind !== "S") set.add(`S/${year}`);
+  let t = currentTerm;
+  for (let i = 0; i < 16; i++) {
+    t = nextTerm(t, false);
+    set.add(t);
+    if (summers && parseTerm(t).kind === "2") set.add(`S/${parseTerm(t).year}`);
+  }
+  if (savedTarget && /^[12S]\/\d{2}$/.test(savedTarget) && termIndex(savedTarget) >= termIndex(currentTerm)) {
+    set.add(savedTarget);
+  }
+  return [...set].sort((a, b) => termIndex(a) - termIndex(b));
+}
+
+/**
  * The university's limits on credits a student may register for in one term: at least 9 and at
  * most 22 in a regular term, at most 9 in a summer term. Regulation of Ramkhamhaeng University
  * on Bachelor's Degree Study B.E. 2560 (ข้อบังคับมหาวิทยาลัยรามคำแหง ว่าด้วยการศึกษาระดับปริญญาตรี

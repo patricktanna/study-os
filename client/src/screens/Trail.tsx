@@ -414,7 +414,7 @@ export default function Trail() {
 
   /** Order of terms: 2/69 < S/69 < 1/70. */
   const ord = (id: string) => { const [k, yy] = id.split("/"); return +yy * 10 + (k === "1" ? 1 : k === "2" ? 2 : 3); };
-  // "Aim for": the earliest finish, or (a summer is not a graduation target here) the first target after it.
+  // "Aim for": the earliest finish in the target list (supports current term & summers).
   const aimTerm = trail.earliestTerm ? data.targets.find((x) => ord(x) >= ord(trail.earliestTerm!)) ?? null : null;
   const other = data.otherSummers;
   const summerLine = !other.earliestTerm
