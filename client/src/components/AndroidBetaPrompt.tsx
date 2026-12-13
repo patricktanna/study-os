@@ -15,8 +15,20 @@ type AndroidBetaStatus = {
 };
 
 const DISMISS_INVITE_KEY = "termtrail.androidBeta.inviteDismissed.v1";
-const DISMISS_INSTALL_KEY = "termtrail.androidBeta.installDismissed.v1";
+const SNOOZE_INSTALL_KEY = "termtrail.androidBeta.installSnoozedUntil.v2";
+const INSTALLED_CONFIRMED_KEY = "termtrail.androidBeta.installedConfirmed.v1";
+const INSTALL_SNOOZE_MS = 24 * 60 * 60 * 1000;
 const GMAIL_RE = /^[a-z0-9._%+-]+@(?:gmail|googlemail)\.com$/i;
+
+function isInstallPromptHidden(): boolean {
+  try {
+    if (localStorage.getItem(INSTALLED_CONFIRMED_KEY) === "1") return true;
+    const until = Number(localStorage.getItem(SNOOZE_INSTALL_KEY) || 0);
+    return Number.isFinite(until) && until > Date.now();
+  } catch {
+    return false;
+  }
+}
 
 function isAndroidMobileWeb(): boolean {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
@@ -41,9 +53,7 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
   const [inviteDismissed, setInviteDismissed] = useState(() => {
     try { return localStorage.getItem(DISMISS_INVITE_KEY) === "1"; } catch { return false; }
   });
-  const [installDismissed, setInstallDismissed] = useState(() => {
-    try { return localStorage.getItem(DISMISS_INSTALL_KEY) === "1"; } catch { return false; }
-  });
+  const [installDismissed, setInstallDismissed] = useState(() => isInstallPromptHidden());
 
   useEffect(() => {
     if (!eligible) return;
@@ -67,9 +77,14 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
     try { localStorage.setItem(DISMISS_INVITE_KEY, "1"); } catch { /* ok */ }
   };
 
-  const dismissInstall = () => {
+  const snoozeInstall = () => {
     setInstallDismissed(true);
-    try { localStorage.setItem(DISMISS_INSTALL_KEY, "1"); } catch { /* ok */ }
+    try { localStorage.setItem(SNOOZE_INSTALL_KEY, String(Date.now() + INSTALL_SNOOZE_MS)); } catch { /* ok */ }
+  };
+
+  const confirmInstalled = () => {
+    setInstallDismissed(true);
+    try { localStorage.setItem(INSTALLED_CONFIRMED_KEY, "1"); } catch { /* ok */ }
   };
 
   const handleJoin = async (e: React.FormEvent) => {
@@ -134,8 +149,8 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
             </div>
             <button
               type="button"
-              onClick={dismissInstall}
-              aria-label={isTh ? "ปิด" : "Close"}
+              onClick={snoozeInstall}
+              aria-label={isTh ? "ไว้เตือนใหม่พรุ่งนี้" : "Remind me tomorrow"}
               className="text-sm px-2 py-1 rounded-lg opacity-70 hover:opacity-100"
               style={{ color: "var(--text-secondary)" }}
             >
@@ -208,14 +223,24 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
             </li>
           </ol>
 
-          <button
-            type="button"
-            onClick={dismissInstall}
-            className="mt-3 w-full py-2 rounded-lg text-sm font-medium"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            {isTh ? "รับทราบ / ซ่อนหน้าต่างนี้" : "Got it / Hide"}
-          </button>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={snoozeInstall}
+              className="flex-1 py-2 rounded-lg text-sm font-medium border"
+              style={{ borderColor: "var(--border-light)", color: "var(--text-secondary)" }}
+            >
+              {isTh ? "ไว้เตือนใหม่พรุ่งนี้" : "Remind me tomorrow"}
+            </button>
+            <button
+              type="button"
+              onClick={confirmInstalled}
+              className="py-2 px-3 rounded-lg text-xs font-medium"
+              style={{ color: "var(--text-tertiary)" }}
+            >
+              {isTh ? "ติดตั้งแล้ว" : "Already installed"}
+            </button>
+          </div>
         </div>
       </div>
     );
