@@ -1370,7 +1370,9 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                         className="rounded-lg border px-2.5 min-h-10 text-xs font-medium whitespace-nowrap"
                         style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
                       >
-                        {t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
+                        {c.ondemand_term
+                          ? t("sp.useOnDemandCountTerm", { term: c.ondemand_term, n: c.ondemand_lectures })
+                          : t("sp.useOnDemandCount", { n: c.ondemand_lectures })}
                       </button>
                     )}
                     <StepperInput

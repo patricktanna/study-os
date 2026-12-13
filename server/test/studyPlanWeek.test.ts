@@ -15,6 +15,7 @@ import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { createStudyPlanRouter, dayCapacity, LONG_DAY_HOURS } from "../src/studyplan.js";
 import { createMyExamsRouter, myExams } from "../src/myExams.js";
+import { importOnDemandSnapshot } from "../src/onDemand.js";
 import { addDaysISO, bangkokToday } from "../src/api.js";
 
 let db: DB;
@@ -467,5 +468,47 @@ describe("review fixes (Phase 73)", () => {
     expect(cap["2026-12-18"]).toBe(0);  // Fri: off
     expect(cap["2026-12-19"]).toBe(96); // Sat: on
     expect(cap["2026-12-20"]).toBe(0);  // Sun: off
+  });
+
+  it("uses retake source term (1/69) instead of 2/69 for ondemand_lectures on retake courses across central and regional campuses", async () => {
+    const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const now = new Date().toISOString();
+    importOnDemandSnapshot(db, {
+      version: 1,
+      attemptedAt: now,
+      capturedAt: now,
+      terms: [{ term: "2/69", totalOfferings: 3, pages: 1 }, { term: "1/69", totalOfferings: 3, pages: 1 }],
+      entries: [
+        { code: "LAW2101", offeringId: uid(1), url: `https://ondemand.ru.ac.th/course-offerings/${uid(1)}/`, term: "2/69", campus: "central", briefing: false, lectureCount: 4, label: "LAW2101", title: "Law 2101" },
+        { code: "LAW2101", offeringId: uid(2), url: `https://ondemand.ru.ac.th/course-offerings/${uid(2)}/`, term: "1/69", campus: "central", briefing: false, lectureCount: 15, label: "LAW2101", title: "Law 2101" },
+        { code: "LAW2101", offeringId: uid(3), url: `https://ondemand.ru.ac.th/course-offerings/${uid(3)}/`, term: "2/69", campus: "regional", briefing: true, lectureCount: 2, label: "BRIEFING_LAW2101", title: "Law 2101" },
+        { code: "LAW2101", offeringId: uid(4), url: `https://ondemand.ru.ac.th/course-offerings/${uid(4)}/`, term: "1/69", campus: "regional", briefing: true, lectureCount: 9, label: "BRIEFING_LAW2101", title: "Law 2101" },
+        { code: "LAW1102", offeringId: uid(5), url: `https://ondemand.ru.ac.th/course-offerings/${uid(5)}/`, term: "2/69", campus: "central", briefing: false, lectureCount: 4, label: "LAW1102", title: "Law 1102" },
+        { code: "LAW1102", offeringId: uid(6), url: `https://ondemand.ru.ac.th/course-offerings/${uid(6)}/`, term: "1/69", campus: "central", briefing: false, lectureCount: 14, label: "LAW1102", title: "Law 1102" },
+      ],
+    });
+
+    const retakeDay = addDaysISO(bangkokToday(), 30);
+    // Central student: LAW2101 retake (1/69 -> 15), LAW1102 S/69 retake fallback (1/69 -> 14).
+    const uCentral = student("retake-od-central@example.com", "law-llb", ["LAW1101"]);
+    db.prepare(
+      "INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, status) VALUES (?, 'LAW2101', '1/69', 'ซ่อม 1/69', 'central', ?, 'PENDING'), (?, 'LAW1102', 'S/69', 'ซ่อม 1/69', 'central', ?, 'PENDING')",
+    ).run(uCentral, retakeDay, uCentral, retakeDay);
+
+    const centralCourses = (await call(uCentral, "GET", "/studyplan/courses")).body.courses as Array<{ course_code: string; exam_kind: string; lecture_count: number; ondemand_lectures: number | null; ondemand_term: string | null }>;
+    expect(centralCourses.find((c) => c.course_code === "LAW2101")).toMatchObject({ exam_kind: "retake", lecture_count: 15, ondemand_lectures: 15, ondemand_term: "1/69" });
+    expect(centralCourses.find((c) => c.course_code === "LAW1102")).toMatchObject({ exam_kind: "retake", lecture_count: 14, ondemand_lectures: 14, ondemand_term: "1/69" });
+
+    // Regional student: LAW2101 retake uses 1/69 regional (9), while a regular 2/69 LAW2101 course uses 2/69 regional (2).
+    const uRegional = student("retake-od-regional@example.com", "reg-law", []);
+    db.prepare(
+      "INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, exam_date, status) VALUES (?, 'LAW2101', '1/69', 'ซ่อม 1/69', 'regional', ?, 'PENDING')",
+    ).run(uRegional, retakeDay);
+    const regionalCourses = (await call(uRegional, "GET", "/studyplan/courses")).body.courses as Array<{ course_code: string; exam_kind: string; lecture_count: number; ondemand_lectures: number | null; ondemand_term: string | null }>;
+    expect(regionalCourses.find((c) => c.course_code === "LAW2101")).toMatchObject({ exam_kind: "retake", lecture_count: 9, ondemand_lectures: 9, ondemand_term: "1/69" });
+
+    const uRegular = student("regular-od-central@example.com", "law-llb", ["LAW2101"]);
+    const regularCourses = (await call(uRegular, "GET", "/studyplan/courses")).body.courses as Array<{ course_code: string; exam_kind: string; lecture_count: number; ondemand_lectures: number | null; ondemand_term: string | null }>;
+    expect(regularCourses.find((c) => c.course_code === "LAW2101")).toMatchObject({ exam_kind: "final", lecture_count: 4, ondemand_lectures: 4, ondemand_term: "2/69" });
   });
 });

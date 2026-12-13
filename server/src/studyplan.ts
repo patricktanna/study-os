@@ -11,7 +11,7 @@ import { campusOf } from "./curriculum/service.js";
 import { myExams, type ExamKind } from "./myExams.js";
 import { pendingDatedRetakes } from "./retakeExams.js";
 import { occurrencesInRange } from "./reminders.js";
-import { lookupOnDemand } from "./onDemand.js";
+import { lookupOnDemand, previousOnDemandTerm } from "./onDemand.js";
 
 // ---- types ----
 
@@ -59,6 +59,7 @@ type CourseExam = {
   total_pages: number;
   lecture_count: number;
   ondemand_lectures: number | null;
+  ondemand_term: string | null;
 };
 
 type TaskInsert = {
@@ -221,6 +222,8 @@ type NextCourseExam = {
   name_en: string | null;
   exam_date: string;
   exam_kind: ExamKind | "retake";
+  retake_original_term?: string;
+  retake_campus?: "central" | "regional";
 };
 
 /**
@@ -238,7 +241,15 @@ function nextExamByCourse(db: DB, userId: string, fromDate: string): Map<string,
     if (r.exam_date < fromDate) continue;
     const prev = byCourse.get(r.course_code);
     if (!prev || r.exam_date < prev.exam_date) {
-      byCourse.set(r.course_code, { course_code: r.course_code, name_th: r.name_th, name_en: r.name_en, exam_date: r.exam_date, exam_kind: "retake" });
+      byCourse.set(r.course_code, {
+        course_code: r.course_code,
+        name_th: r.name_th,
+        name_en: r.name_en,
+        exam_date: r.exam_date,
+        exam_kind: "retake",
+        retake_original_term: r.original_term_id,
+        retake_campus: r.campus,
+      });
     }
   }
   return byCourse;
@@ -269,18 +280,43 @@ function getCoursesForPlanning(db: DB, today: string, userId: string): CourseExa
     ).all(userId, e.course_code, userId) as ChapterInfo[];
 
     const total_pages = chapters.reduce((sum, ch) => sum + ch.page_count, 0);
+    const courseCampus = e.exam_kind === "retake" && e.retake_campus ? e.retake_campus : campus;
     let ondemand_lectures: number | null = null;
+    let ondemand_term: string | null = null;
     try {
-      const od = lookupOnDemand(db, e.course_code, campus, termNow);
-      const own = od.links.filter((l) => l.campus === campus && l.lectureCount > 0);
-      const pool = own.length > 0 ? own : od.links.filter((l) => l.lectureCount > 0);
-      if (pool.length > 0) ondemand_lectures = Math.max(...pool.map((l) => l.lectureCount));
+      const retakeTerm = e.exam_kind === "retake" ? (e.retake_original_term ?? previousOnDemandTerm(termNow)) : null;
+      const od = lookupOnDemand(db, e.course_code, courseCampus, termNow, retakeTerm ? { retakeTerm } : undefined);
+      let pool: typeof od.links = [];
+      if (e.exam_kind === "retake") {
+        // For a retake exam, prefer the retake's original/previous term over the newly started current term.
+        const preferredTerm = (retakeTerm && od.links.some((l) => l.term === retakeTerm && l.lectureCount > 0))
+          ? retakeTerm
+          : od.links.some((l) => l.term === od.previousTerm && l.lectureCount > 0)
+            ? od.previousTerm
+            : null;
+        if (preferredTerm) {
+          const termLinks = od.links.filter((l) => l.term === preferredTerm && l.lectureCount > 0);
+          const ownTerm = termLinks.filter((l) => l.campus === courseCampus);
+          pool = ownTerm.length > 0 ? ownTerm : termLinks;
+        }
+      }
+      if (pool.length === 0) {
+        const own = od.links.filter((l) => l.campus === courseCampus && l.lectureCount > 0);
+        const all = own.length > 0 ? own : od.links.filter((l) => l.lectureCount > 0);
+        const firstTerm = all[0]?.term;
+        pool = firstTerm ? all.filter((l) => l.term === firstTerm) : [];
+      }
+      if (pool.length > 0) {
+        ondemand_lectures = Math.max(...pool.map((l) => l.lectureCount));
+        ondemand_term = pool[0].term;
+      }
     } catch { /* ignore if on-demand table absent */ }
     const hasSavedCount = Object.prototype.hasOwnProperty.call(lectureCounts, e.course_code);
     const lecture_count = hasSavedCount
       ? lectureCounts[e.course_code]
       : (ondemand_lectures != null && ondemand_lectures > 0 ? ondemand_lectures : 0);
-    return { ...e, chapters, total_pages, lecture_count, ondemand_lectures };
+    const { retake_original_term: _rot, retake_campus: _rc, ...courseExam } = e;
+    return { ...courseExam, chapters, total_pages, lecture_count, ondemand_lectures, ondemand_term };
   });
 }
 

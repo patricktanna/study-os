@@ -15,6 +15,7 @@ import { sketchSources } from "./sketchRoutes.js";
 import { createAnnotationReader, visibleAnnotations } from "./lectureAnnotations.js";
 import { campusOf } from "./curriculum/service.js";
 import { getOnDemandIndexMeta, lookupOnDemand } from "./onDemand.js";
+import { pendingRetakeTermsByCourse } from "./retakeExams.js";
 
 import { canReadSharedLectures, getLecture, getLectureSummary, lectureFilter, ownCoursesOnly, type LectureNoteMode } from "./savedLectures.js";
 
@@ -96,7 +97,8 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
       return res.status(400).json({ code: "BAD_COURSES", error: "รหัสวิชาไม่ถูกต้อง" });
     }
     const term = currentTermId(db), campus = campusOf(db, req.user!.id);
-    return res.json({ courses: codes.map(code => lookupOnDemand(db, code, campus, term)), onDemandIndex: getOnDemandIndexMeta(db, term) });
+    const retakeTerms = pendingRetakeTermsByCourse(db, req.user!.id);
+    return res.json({ courses: codes.map(code => lookupOnDemand(db, code, campus, term, { retakeTerm: retakeTerms.get(code) })), onDemandIndex: getOnDemandIndexMeta(db, term) });
   });
 
   // Lecture links for the student's own courses, with which ones they hold a transcript for.
@@ -135,11 +137,8 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
       lectures: { no: number; url: string; has_summary: boolean; note_mode: LectureNoteMode; image_count: number; transcript: { cues: number; minutes: number } | null }[];
     };
     const term = termCourses(db, userId, currentTermId(db));
-    const retakes = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retake_exams'").get()
-      ? (db.prepare(
-          "SELECT DISTINCT course_code FROM retake_exams WHERE user_id = ? AND status = 'PENDING' ORDER BY course_code",
-        ).all(userId) as { course_code: string }[]).map((r) => r.course_code)
-      : [];
+    const retakeTerms = pendingRetakeTermsByCourse(db, userId);
+    const retakes = [...retakeTerms.keys()].sort();
     const active = [...new Set([...term, ...retakes])].sort();
     // A recording listed under another code of the same course (ACC1101/ACC1103) is still hers.
     const chosen = new Set([...active, ...(active.length === 0 ? [] : (db.prepare(
@@ -168,7 +167,7 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
       .filter((c) => c !== undefined);
     const others = ownCoursesOnly(userId) && active.length > 0 ? [] : listed.filter((c) => !c.mine);
     const currentTerm = currentTermId(db), campus = campusOf(db, userId);
-    const withOnDemand = <T extends { code: string }>(course: T) => ({ ...course, onDemand: lookupOnDemand(db, course.code, campus, currentTerm) });
+    const withOnDemand = <T extends { code: string }>(course: T) => ({ ...course, onDemand: lookupOnDemand(db, course.code, campus, currentTerm, { retakeTerm: retakeTerms.get(course.code) }) });
     res.json({ courses: [...listed.filter((c) => c.mine), ...others].map(withOnDemand), unrecorded: unrecorded.map(withOnDemand), onDemandIndex: getOnDemandIndexMeta(db, currentTerm) });
   });
 

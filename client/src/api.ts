@@ -739,6 +739,7 @@ export type PlanCourse = {
   total_pages: number;
   lecture_count?: number;
   ondemand_lectures?: number | null;
+  ondemand_term?: string | null;
 };
 
 export type StudyTask = {

@@ -6,13 +6,13 @@ import { openDb, type DB } from "../src/db.js";
 import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { createLecturesRouter } from "../src/lectures.js";
-import { importOnDemandSnapshot, type OnDemandSnapshot } from "../src/onDemand.js";
+import { importOnDemandSnapshot, type OnDemandEntry, type OnDemandSnapshot } from "../src/onDemand.js";
 
 const examples = ["ECO1121", "MGT2101", "RAM1101", "RAM1111", "RAM1131", "RAM1301"];
 let db: DB, server: Server, base: string, user: string;
 const previousShared = process.env.SHARED_LECTURE_USERS;
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
-const entry = (code: string, n: number, overrides = {}) => ({
+const entry = (code: string, n: number, overrides: Partial<OnDemandEntry> = {}): OnDemandEntry => ({
   code, offeringId: uuid(n), url: `https://ondemand.ru.ac.th/course-offerings/${uuid(n)}/`,
   label: code, title: `Public course ${code}`, term: "2/69", campus: "central", briefing: false, lectureCount: 3, ...overrides,
 });
@@ -99,6 +99,50 @@ describe("On Demand links are separate from saved lecture content",()=>{
       expect(cos.onDemand).toMatchObject({ status: "previous", links: [{ term: "1/69", lectureCount: 12 }] });
     } finally {
       localServer.close();
+    }
+  });
+  it("surfaces 1/69 RU On Demand links alongside 2/69 for pending retakes in /ondemand and /lectures across both campuses", async () => {
+    const snap = snapshot();
+    snap.terms = [{ term: "2/69", totalOfferings: 10, pages: 1 }, { term: "1/69", totalOfferings: 3, pages: 1 }];
+    snap.entries.push(
+      entry("LAW2101", 10, { term: "2/69", campus: "central", lectureCount: 4 }),
+      entry("LAW2101", 11, { term: "1/69", campus: "central", lectureCount: 15 }),
+      entry("LAW2101", 12, { term: "2/69", campus: "regional", briefing: true, label: "BRIEFING_LAW2101", lectureCount: 2 }),
+      entry("LAW2101", 13, { term: "1/69", campus: "regional", briefing: true, label: "BRIEFING_LAW2101", lectureCount: 8 }),
+    );
+    importOnDemandSnapshot(db, snap);
+
+    // Non-retake user sees only 2/69 for LAW2101.
+    const regular = (await get("/ondemand?codes=LAW2101")).body.courses[0];
+    expect(regular.retakeTerm).toBeUndefined();
+    expect(regular.links.map((l: any) => `${l.term}:${l.campus}:${l.lectureCount}`)).toEqual(["2/69:central:4", "2/69:regional:2"]);
+
+    // Central & regional retake users see 1/69 prioritized before 2/69 in both /ondemand and /lectures.
+    for (const [program, expectedCampus, expectedCounts] of [
+      ["law-llb", "central", ["1/69:central:15", "2/69:central:4", "1/69:regional:8", "2/69:regional:2"]],
+      ["reg-law", "regional", ["1/69:regional:8", "2/69:regional:2", "1/69:central:15", "2/69:central:4"]],
+    ] as const) {
+      const retakeUser = findOrCreateUser(db, { email: `retake-${expectedCampus}@example.test` });
+      db.prepare("UPDATE user_profiles SET university_id='ru',program_id=?,entry_year='69',onboarded=1 WHERE user_id=?").run(program, retakeUser);
+      db.prepare("INSERT INTO retake_exams (user_id, course_code, original_term_id, retake_cycle, campus, status) VALUES (?, 'LAW2101', '1/69', 'ซ่อม 1/69', ?, 'PENDING')").run(retakeUser, expectedCampus);
+      const app = express();
+      app.use((req, _res, next) => { req.user = { id: retakeUser } as Express.User; next(); });
+      app.use("/api", createLecturesRouter(db));
+      const localServer = app.listen(0, "127.0.0.1");
+      await new Promise<void>((resolve) => localServer.once("listening", resolve));
+      try {
+        const port = (localServer.address() as AddressInfo).port;
+        const odBody = await (await fetch(`http://127.0.0.1:${port}/api/ondemand?codes=LAW2101`)).json() as any;
+        expect(odBody.courses[0].retakeTerm).toBe("1/69");
+        expect(odBody.courses[0].links.map((l: any) => `${l.term}:${l.campus}:${l.lectureCount}`)).toEqual(expectedCounts);
+
+        const lecBody = await (await fetch(`http://127.0.0.1:${port}/api/lectures`)).json() as any;
+        const law = [...lecBody.courses, ...lecBody.unrecorded].find((c: any) => c.code === "LAW2101");
+        expect(law.onDemand.retakeTerm).toBe("1/69");
+        expect(law.onDemand.links.map((l: any) => `${l.term}:${l.campus}:${l.lectureCount}`)).toEqual(expectedCounts);
+      } finally {
+        localServer.close();
+      }
     }
   });
   it("only accepts course codes, never a user-supplied URL or credentials",async()=>{

@@ -78,6 +78,29 @@ describe('public RU On Demand index',()=>{
     expect(res.status).toBe('previous');
     expect(res.links.map(e=>`${e.term}:${e.campus}`)).toEqual(['1/69:regional','2/69:central']);
   });
+  it('keeps and prioritizes retake source/previous term links ahead of current term for both central and regional campuses',()=>{
+    const cCurr=entry('LAW2101','2/69',{offeringId:id(1),url:`https://ondemand.ru.ac.th/course-offerings/${id(1)}/`,campus:'central',lectureCount:4,label:'LAW2101_S1'});
+    const cPrev=entry('LAW2101','1/69',{offeringId:id(2),url:`https://ondemand.ru.ac.th/course-offerings/${id(2)}/`,campus:'central',lectureCount:15,label:'LAW2101_S1'});
+    const rCurr=entry('LAW2101','2/69',{offeringId:id(3),url:`https://ondemand.ru.ac.th/course-offerings/${id(3)}/`,campus:'regional',briefing:true,lectureCount:2,label:'BRIEFING_LAW2101'});
+    const rPrev=entry('LAW2101','1/69',{offeringId:id(4),url:`https://ondemand.ru.ac.th/course-offerings/${id(4)}/`,campus:'regional',briefing:true,lectureCount:8,label:'BRIEFING_LAW2101'});
+    importOnDemandSnapshot(db,snapshot([cCurr,cPrev,rCurr,rPrev]));
+
+    // Without retakeTerm: only current term is shown.
+    expect(lookupOnDemand(db,'LAW2101','central','2/69').links.map(e=>`${e.term}:${e.campus}:${e.lectureCount}`)).toEqual(['2/69:central:4','2/69:regional:2']);
+
+    // With retakeTerm='1/69': own-campus 1/69 comes first, then own-campus 2/69, then other-campus 1/69 and 2/69.
+    const central=lookupOnDemand(db,'LAW2101','central','2/69',{retakeTerm:'1/69'});
+    expect(central.retakeTerm).toBe('1/69');
+    expect(central.links.map(e=>`${e.term}:${e.campus}:${e.lectureCount}`)).toEqual(['1/69:central:15','2/69:central:4','1/69:regional:8','2/69:regional:2']);
+
+    const regional=lookupOnDemand(db,'LAW2101','regional','2/69',{retakeTerm:'1/69'});
+    expect(regional.retakeTerm).toBe('1/69');
+    expect(regional.links.map(e=>`${e.term}:${e.campus}:${e.lectureCount}`)).toEqual(['1/69:regional:8','2/69:regional:2','1/69:central:15','2/69:central:4']);
+
+    // When retakeTerm='S/69' is not in the snapshot, falls back to previousTerm ('1/69') ahead of '2/69'.
+    const summerRetake=lookupOnDemand(db,'LAW2101','central','2/69',{retakeTerm:'S/69'});
+    expect(summerRetake.links.map(e=>`${e.term}:${e.campus}:${e.lectureCount}`)).toEqual(['1/69:central:15','2/69:central:4','1/69:regional:8','2/69:regional:2']);
+  });
   it('does not claim current absence before verification or after term rollover',()=>{
     expect(lookupOnDemand(db,'LAW1001','central','2/69')).toMatchObject({status:'unverified',indexState:'unavailable',currentTermVerified:false});
     importOnDemandSnapshot(db,snapshot());

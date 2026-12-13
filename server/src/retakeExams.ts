@@ -148,6 +148,22 @@ export function pendingDatedRetakes(db: DB, userId: string, today = bangkokToday
   return listRetakeExams(db, userId, today).filter((r): r is RetakeExam & { exam_date: string } => r.status === "PENDING" && !!r.exam_date);
 }
 
+/** Map of course_code -> earliest pending retake's original_term_id for a user. */
+export function pendingRetakeTermsByCourse(db: DB, userId: string): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!hasTable(db)) return map;
+  const rows = db.prepare(
+    `SELECT course_code, original_term_id
+     FROM retake_exams
+     WHERE user_id = ? AND status = 'PENDING'
+     ORDER BY CASE WHEN exam_date IS NULL THEN 1 ELSE 0 END, exam_date ASC, id DESC`,
+  ).all(userId) as Array<{ course_code: string; original_term_id: string }>;
+  for (const r of rows) {
+    if (!map.has(r.course_code)) map.set(r.course_code, r.original_term_id);
+  }
+  return map;
+}
+
 export function createRetakeExamsRouter(db: DB): Router {
   const router = Router();
 

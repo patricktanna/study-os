@@ -22,8 +22,13 @@ export interface OnDemandIndexMeta {
 }
 export interface OnDemandLookup extends OnDemandIndexMeta {
   code: string; campus: OnDemandCampus; currentTerm: string; previousTerm: string;
+  retakeTerm?: string | null;
   status: 'current' | 'previous' | 'not_found' | 'unverified';
   links: OnDemandEntry[]; searchUrl: string;
+}
+export interface LookupOnDemandOptions {
+  /** Original/source term for a pending retake course (e.g. '1/69' or 'S/69'); keeps previous-term links visible and prioritized. */
+  retakeTerm?: string | null;
 }
 function validTerm(term: string): boolean { return /^[12S]\/\d{2}$/.test(term); }
 export function previousOnDemandTerm(term: string): string {
@@ -133,15 +138,30 @@ export function importOnDemandSnapshot(db: DB, snapshot: OnDemandSnapshot): void
     db.prepare('UPDATE on_demand_state SET last_attempt_at=?,last_success_at=?,last_error=?,terms_json=? WHERE id=1').run(attemptedAt,snapshot.capturedAt,newerAttemptError,JSON.stringify(snapshot.terms));
   }).immediate();
 }
-export function lookupOnDemand(db: DB, code: string, campus: OnDemandCampus, currentTerm: string): OnDemandLookup {
+export function lookupOnDemand(db: DB, code: string, campus: OnDemandCampus, currentTerm: string, options?: LookupOnDemandOptions): OnDemandLookup {
   code = code.trim().toUpperCase();
   const previousTerm = previousOnDemandTerm(currentTerm);
+  const requestedRetakeTerm = options?.retakeTerm && validTerm(options.retakeTerm) ? options.retakeTerm : null;
   const meta = getOnDemandIndexMeta(db, currentTerm);
-  const rows = db.prepare('SELECT code,offering_id AS offeringId,term_id AS term,campus,briefing,lecture_count AS lectureCount,label,title,url FROM on_demand_entries WHERE code=? AND term_id IN (?,?) AND lecture_count>0').all(code,currentTerm,previousTerm) as Array<Omit<OnDemandEntry,'briefing'> & {briefing:number}>;
+  const termsToQuery = requestedRetakeTerm && requestedRetakeTerm !== currentTerm && requestedRetakeTerm !== previousTerm
+    ? [currentTerm, previousTerm, requestedRetakeTerm]
+    : [currentTerm, previousTerm];
+  const placeholders = termsToQuery.map(() => '?').join(',');
+  const rows = db.prepare(`SELECT code,offering_id AS offeringId,term_id AS term,campus,briefing,lecture_count AS lectureCount,label,title,url FROM on_demand_entries WHERE code=? AND term_id IN (${placeholders}) AND lecture_count>0`).all(code, ...termsToQuery) as Array<Omit<OnDemandEntry,'briefing'> & {briefing:number}>;
   const ownCurrent = rows.filter(r => r.term === currentTerm && r.campus === campus);
   const ownPrevious = rows.filter(r => r.term === previousTerm && r.campus === campus);
+  const isRetake = requestedRetakeTerm != null && requestedRetakeTerm !== currentTerm;
   let links: typeof rows;
-  if (ownCurrent.length) {
+  let effectiveRetakeTerm: string | null = null;
+  if (isRetake) {
+    // Keep original/previous-term videos visible and prioritized alongside current-term links for pending retakes.
+    effectiveRetakeTerm = rows.some(r => r.term === requestedRetakeTerm)
+      ? requestedRetakeTerm
+      : rows.some(r => r.term === previousTerm)
+        ? previousTerm
+        : null;
+    links = [...rows];
+  } else if (ownCurrent.length) {
     links = rows.filter(r => r.term === currentTerm);
   } else if (ownPrevious.length) {
     // Keep previous-term offerings for the student's own campus instead of letting current-term
@@ -152,9 +172,15 @@ export function lookupOnDemand(db: DB, code: string, campus: OnDemandCampus, cur
     links = rows.filter(r => r.term === currentTerm);
     if (!links.length) links = rows.filter(r => r.term === previousTerm);
   }
-  links.sort((a,b) => Number(b.campus === campus)-Number(a.campus === campus) || (campus === 'regional' ? Number(b.briefing)-Number(a.briefing) : 0) || a.label.localeCompare(b.label) || a.offeringId.localeCompare(b.offeringId));
+  const termRank = (term: string): number => {
+    if (!isRetake) return 0;
+    if (effectiveRetakeTerm && term === effectiveRetakeTerm) return 0;
+    if (term === previousTerm) return 1;
+    return 2;
+  };
+  links.sort((a,b) => Number(b.campus === campus)-Number(a.campus === campus) || termRank(a.term)-termRank(b.term) || (campus === 'regional' ? Number(b.briefing)-Number(a.briefing) : 0) || a.label.localeCompare(b.label) || a.offeringId.localeCompare(b.offeringId));
   const status = ownCurrent.length ? 'current' : ownPrevious.length ? 'previous' : links.length ? (links[0].term === currentTerm ? 'current' : 'previous') : meta.currentTermVerified && meta.indexedTerms.includes(previousTerm) ? 'not_found' : 'unverified';
-  return { ...meta, code,campus,currentTerm,previousTerm,status,links:links.map(e => ({...e,briefing:!!e.briefing})),searchUrl:`${ORIGIN}/courses/?q=${encodeURIComponent(code)}` };
+  return { ...meta, code,campus,currentTerm,previousTerm,...(isRetake ? { retakeTerm: requestedRetakeTerm } : {}),status,links:links.map(e => ({...e,briefing:!!e.briefing})),searchUrl:`${ORIGIN}/courses/?q=${encodeURIComponent(code)}` };
 }
 export interface RefreshOnDemandOptions {
   fetch?: typeof globalThis.fetch; now?: () => Date; sleep?: (ms: number) => Promise<void>; currentTerm?: string;

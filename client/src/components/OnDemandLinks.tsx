@@ -29,6 +29,14 @@ export function OnDemandLinks({ code, data, refreshFailed = false }: { code: str
   const campus = current?.campus;
   const ownLinks = campus ? links.filter(link => link.campus === campus) : links;
   const otherLinks = campus ? links.filter(link => link.campus !== campus) : [];
+  const retakeTerm = current?.retakeTerm ?? null;
+  const effectiveRetakeTerm = retakeTerm
+    ? (links.some(link => link.term === retakeTerm)
+      ? retakeTerm
+      : links.some(link => link.term === current?.previousTerm)
+        ? current?.previousTerm ?? null
+        : null)
+    : null;
   const renderList = (items: typeof links) => (
     <ul className="space-y-2">
       {items.map(link => <li key={`${link.offeringId}/${link.url}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -38,7 +46,10 @@ export function OnDemandLinks({ code, data, refreshFailed = false }: { code: str
           <Icon name="watch" size={18}/>{t("onDemand.watch", { n: link.lectureCount })}<span aria-hidden>↗</span>
         </a>
         <span className="text-xs min-w-0 break-words" style={{ color: "var(--text-secondary)" }}>
-          <span className="block">{t("onDemand.term", { term: link.term })} · {t(link.term === current?.currentTerm ? "onDemand.current" : "onDemand.previous")}</span>
+          <span className="block">
+            {t("onDemand.term", { term: link.term })} · {t(link.term === current?.currentTerm ? "onDemand.current" : "onDemand.previous")}
+            {effectiveRetakeTerm && link.term === effectiveRetakeTerm ? ` · ${t("onDemand.retakeSource")}` : ""}
+          </span>
           <span className="block">{t(`onDemand.${link.campus}`)}{link.briefing ? ` · ${t("onDemand.briefing")}` : ""}{link.label ? ` · ${link.label}` : ""}</span>
         </span>
       </li>)}

@@ -28,7 +28,7 @@ describe('RU On Demand availability messages', () => {
     expect(hints[0]).toContain('ไม่ต้องใช้รหัสนักศึกษา');
     expect(hints[1]).toContain('Notes');
     expect(hints[1]).toContain('without an RU student ID');
-    for (const key of ['onDemand.loginHint', 'onDemand.infoAria', 'onDemand.infoBody', 'lib.lecturesHint']) {
+    for (const key of ['onDemand.loginHint', 'onDemand.infoAria', 'onDemand.infoBody', 'onDemand.retakeSource', 'sp.useOnDemandCountTerm', 'lib.lecturesHint']) {
       const matches = [...dictionary.matchAll(new RegExp(`"${key.replace('.', '\\.')}":\\s*"`, 'g'))];
       expect(matches).toHaveLength(2);
     }
@@ -137,8 +137,34 @@ describe('RU On Demand availability messages', () => {
       }
       expect(values[0]).toContain('ดูวิดีโอ');
       expect(values[0]).toContain('คลังเอกสาร');
-      expect(values[1]).toContain('Watch');
+    expect(values[1]).toContain('Watch');
       expect(values[1]).toContain('Document Library');
     }
+  });
+  it('suppresses missing-current-term notice and labels retake source videos clearly when retakeTerm has links', async () => {
+    const retakeOnlyPrev = { ...base, campus: 'central', retakeTerm: '1/69', status: 'previous', links: [{ ...link, term: '1/69', campus: 'central', lectureCount: 15 }] };
+    expect(helpers.onDemandNotice(retakeOnlyPrev)).toBeNull();
+
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { OnDemandLinks } = await import(new URL('../../client/src/components/OnDemandLinks.tsx', import.meta.url).href);
+    vi.stubGlobal('localStorage', { getItem: () => 'th' });
+    const data = {
+      ...base,
+      code: 'LAW2101',
+      campus: 'central',
+      retakeTerm: '1/69',
+      status: 'current',
+      links: [
+        { ...link, offeringId: 'prev-169', url: 'https://ondemand.ru.ac.th/course/prev-169/', term: '1/69', campus: 'central', briefing: false, lectureCount: 15, label: 'LAW2101' },
+        { ...link, offeringId: 'curr-269', url: 'https://ondemand.ru.ac.th/course/curr-269/', term: '2/69', campus: 'central', briefing: false, lectureCount: 4, label: 'LAW2101' },
+      ],
+    };
+    const html = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(OnDemandLinks, { code: 'LAW2101', data })));
+    expect(html).toContain('ดูวิดีโอ (15 ครั้ง)');
+    expect(html).toContain('ดูวิดีโอ (4 ครั้ง)');
+    expect(html).toContain('เทอม 1/69 · เทอมก่อนหน้า · สำหรับสอบซ่อม');
+    expect(html.indexOf('ดูวิดีโอ (15 ครั้ง)')).toBeLessThan(html.indexOf('ดูวิดีโอ (4 ครั้ง)'));
   });
 });

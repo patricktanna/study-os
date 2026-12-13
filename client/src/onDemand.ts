@@ -14,6 +14,7 @@ export type OnDemandCourse = {
   campus: "central" | "regional";
   currentTerm: string;
   previousTerm: string;
+  retakeTerm?: string | null;
   status: "current" | "previous" | "not_found" | "unverified";
   currentTermVerified: boolean;
   indexState: "fresh" | "stale" | "unavailable";
@@ -30,6 +31,12 @@ export function onDemandNotice(data: OnDemandCourse | null, loading = false, fai
   if (!data) return loading ? "loading" : "unverified";
   if (failed || data.indexState === "stale") return data.lastSuccessAt ? "stale" : "unverified";
   if (data.indexState !== "fresh" || !data.currentTermVerified) return "unverified";
+  if (data.retakeTerm && data.links.some(link =>
+    (link.term === data.retakeTerm || link.term === data.previousTerm)
+    && link.lectureCount > 0
+    && (data.campus !== "regional" || link.campus === "regional"))) {
+    return null;
+  }
   return data.links.some(link => link.term === data.currentTerm && link.lectureCount > 0 && (data.campus !== "regional" || link.campus === "regional")) ? null : "missing";
 }
 
