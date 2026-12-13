@@ -1,7 +1,7 @@
 /**
  * Android Closed Beta volunteer recruitment (Google Play 14-day / 12-tester closed test gate).
  *
- * Collects up to ANDROID_BETA_CAP (30) Google Play Gmail addresses from signed-in Android
+ * Collects up to ANDROID_BETA_CAP (80) Google Play Gmail addresses from signed-in Android
  * mobile-web users. Once the owner adds the emails to Google Play Console's Closed Testing
  * tester list and marks them `status = 'activated'`, those exact users see the 3-step
  * Google Play opt-in and install instructions in-app.
@@ -10,7 +10,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 
-export const ANDROID_BETA_CAP = 30;
+export const ANDROID_BETA_CAP = 80;
 export const PLAY_OPT_IN_URL = "https://play.google.com/apps/testing/com.patrick.termtrail";
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.patrick.termtrail";
 
