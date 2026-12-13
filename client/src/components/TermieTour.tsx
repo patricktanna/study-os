@@ -51,9 +51,9 @@ interface PupCoords {
 }
 
 function pupDims(vw: number): { w: number; h: number } {
-  // 50% larger so all 5 animations (run, sniff, sit, hop, curious) feel expressive and lively on mobile & desktop
-  const w = vw < 640 ? 138 : 165;
-  return { w, h: Math.round(w * 0.92) };
+  // Exact 1:1 size & 72x52 aspect ratio with SpotPetOverlay (160x116 mobile, 192x138 desktop)
+  const w = vw < 640 ? 160 : 192;
+  return { w, h: Math.round((w * 52) / 72) };
 }
 
 function prefersReducedMotion(): boolean {

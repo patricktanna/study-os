@@ -20,13 +20,14 @@ import PolicyBanner from "./components/PolicyBanner.tsx";
 import AppUpdatePrompt from "./components/AppUpdatePrompt.tsx";
 import { JUST_ONBOARDED } from "./components/TermCourses.tsx";
 import { AccountContext, AccountMenu } from "./components/Account.tsx";
-import TermieTour, { type TourMode } from "./components/TermieTour.tsx";
+import { type TourMode } from "./components/TermieTour.tsx";
 import { FIRST_TOUR_PENDING_KEY, tourAnnouncedKey, tourSeenKey } from "./tourScripts.ts";
 import { SpotProvider, useSpot } from "./components/spot/SpotContext.tsx";
 import { SpotHeaderPill, SpotToast } from "./components/spot/SpotChrome.tsx";
 
-// Heavy decorative scenery + Spot pet + pouch chunks are lazy-loaded after initial screen paint
-// so login, first paint, and users without Spot pay zero initial bundle cost.
+// Heavy decorative scenery + Spot pet + pouch + interactive tour chunks are lazy-loaded
+// so login, first paint, and idle sessions pay zero initial bundle cost.
+const TermieTour = lazy(() => import("./components/TermieTour.tsx"));
 const SceneryBackdrop = lazy(() => import("./components/SceneryBackdrop.tsx").then((m) => ({ default: m.SceneryBackdrop })));
 const SpotPetOverlay = lazy(() => import("./components/spot/SpotPetOverlay.tsx").then((m) => ({ default: m.SpotPetOverlay })));
 const SpotPouchDrawer = lazy(() => import("./components/spot/SpotPouchDrawer.tsx").then((m) => ({ default: m.SpotPouchDrawer })));
@@ -650,14 +651,18 @@ function Shell() {
         </div>
       )}
 
-      <TermieTour
-        mode={tourMode}
-        currentTab={tab}
-        layout={layout}
-        userId={currentUser?.id}
-        onNavigate={(next) => open(next)}
-        onChangeMode={setTourMode}
-      />
+      {tourMode !== null && (
+        <Suspense fallback={null}>
+          <TermieTour
+            mode={tourMode}
+            currentTab={tab}
+            layout={layout}
+            userId={currentUser?.id}
+            onNavigate={(next) => open(next)}
+            onChangeMode={setTourMode}
+          />
+        </Suspense>
+      )}
 
       {shouldMountPet && (
         <Suspense fallback={null}>

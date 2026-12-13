@@ -117,9 +117,9 @@ body[data-tour-active="1"] main {
 .tp-state-run .tp-ear-near { animation: tp-ear-run 260ms ease-in-out infinite; }
 .tp-state-run .tp-tail { animation: tp-tail-fast 220ms ease-in-out infinite alternate; }
 .tp-state-run .tp-shadow { animation: tp-shadow-run 260ms ease-in-out infinite; }
-.tp-state-run .tp-dust-1 { animation: tp-dust-puff 380ms ease-out infinite; }
-.tp-state-run .tp-dust-2 { animation: tp-dust-puff 380ms ease-out 120ms infinite; }
-.tp-state-run .tp-dust-3 { animation: tp-dust-puff 380ms ease-out 230ms infinite; }
+.tp-pup .tp-dust-1 { animation: tp-dust-puff 380ms ease-out infinite; }
+.tp-pup .tp-dust-2 { animation: tp-dust-puff 380ms ease-out 120ms infinite; }
+.tp-pup .tp-dust-3 { animation: tp-dust-puff 380ms ease-out 230ms infinite; }
 
 @keyframes tp-run-bounce {
   0%, 100% { transform: translateY(0); }
@@ -250,7 +250,7 @@ body[data-tour-active="1"] main {
 .tp-state-curious .tp-head { animation: tp-curious-tilt 1.8s ease-in-out infinite alternate; }
 .tp-state-curious .tp-ear-far { animation: tp-ear-perk 1.8s ease-in-out infinite alternate; }
 .tp-state-curious .tp-tail { animation: tp-wag-happy 1.2s ease-in-out infinite alternate; }
-.tp-state-curious .tp-question-bob { animation: tp-question-float 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.tp-pup .tp-question-bob { animation: tp-question-float 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
 @keyframes tp-curious-tilt {
   from { transform: rotate(4deg); }
