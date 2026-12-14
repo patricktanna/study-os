@@ -89,8 +89,8 @@ function guardRevision(a: Attempt, expected: number | undefined) {
   if (expected !== undefined && expected !== a.revision) throw new RequestError(409, "Attempt changed; reload before editing");
 }
 export function courseMockCatalog(db: DB, user: string, allForms = false) {
-  // Installed clients predating form selection can start and display only paper A.
-  const papers = visiblePapers(db, user).filter((p) => allForms || p.form_key === "A");
+  // Installed clients predating form selection can start and display only paper A (or its regional campus counterpart).
+  const papers = visiblePapers(db, user).filter((p) => allForms || p.form_key === "A" || p.form_key === "A-regional");
   const byId = new Map(papers.map((p) => [p.id, p]));
   const attempts = db.prepare(`SELECT id,paper_id,score,started_ms,finished_ms,expired FROM course_mock_attempts
     WHERE user_id=? ORDER BY id DESC`).all(user) as Pick<Attempt, "id" | "paper_id" | "score" | "started_ms" | "finished_ms" | "expired">[];
@@ -131,7 +131,11 @@ export function createCourseMockRouter(db: DB, clock = Date.now) {
     const result = db.transaction(() => {
       const now = clock();
       expireCourseMocks(db, now);
-      const versions = visiblePapers(db, user).filter((p) => p.code === data.course_code && p.form_key === data.form_key);
+      const visible = visiblePapers(db, user);
+      let versions = visible.filter((p) => p.code === data.course_code && p.form_key === data.form_key);
+      if (versions.length === 0 && data.form_key === "A") {
+        versions = visible.filter((p) => p.code === data.course_code && p.form_key === "A-regional");
+      }
       const paper = versions.find((p) => p.active);
       if (!paper) throw missing();
       const latest = db.prepare(`SELECT * FROM course_mock_attempts WHERE user_id=?

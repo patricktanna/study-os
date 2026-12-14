@@ -148,7 +148,7 @@ export function CourseMockExams({ history, legacy, onReading }: {
       const course = catalog.courses.find(c => c.code === item.course_code);
       return <Card key={item.id}><div className="flex flex-wrap items-center justify-between gap-2">
         <div><CourseTitle kind="exam" inline code={item.course_code} {...names(course)} />
-          <p className={quiet}>{t("paper.form", {form: item.form_key})} · {new Date(item.finished_ms).toLocaleString(lang === "th" ? "th-TH" : "en-GB", {dateStyle: "medium", timeStyle: "short"})} · {item.score}/{item.question_count}</p></div>
+          <p className={quiet}>{t("paper.form", {form: displayFormKey(item.form_key)})} · {new Date(item.finished_ms).toLocaleString(lang === "th" ? "th-TH" : "en-GB", {dateStyle: "medium", timeStyle: "short"})} · {item.score}/{item.question_count}</p></div>
         <button className={secondary} disabled={busy} onClick={() => void open(null, item.id)}>{t("paper.review")}</button>
       </div></Card>;
     })}</div> : <>
@@ -161,7 +161,7 @@ export function CourseMockExams({ history, legacy, onReading }: {
           {formatKey(course.code) && <p className={quiet}>{t("paper." + formatKey(course.code))}</p>}
           <ul className="mt-auto divide-y divide-[var(--border-light)]">
             {forms.map(form => {
-              const title = t("paper.form", {form: form.form_key});
+              const title = t("paper.form", {form: displayFormKey(form.form_key)});
               const action = t(form.active_attempt_id ? "mock.resume" : form.latest_completed_id ? "paper.samePaper" : "mock.startExam");
               return <li key={form.form_key} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="text-sm font-semibold">{title}</span>
@@ -182,6 +182,10 @@ export function CourseMockExams({ history, legacy, onReading }: {
     </>}
     <details className="border-t border-[var(--border)] pt-2"><summary className="min-h-11 cursor-pointer py-3 font-medium">{t(history ? "paper.customHistory" : "paper.custom")}</summary>{legacy}</details>
   </div>;
+}
+
+function displayFormKey(formKey: string) {
+  return formKey.replace(/-regional$/, "");
 }
 
 function formatKey(code: string) {
@@ -280,7 +284,7 @@ function PaperRunner({ initial, course, onFinish, exit }: {
   const blocked = busy || expired;
   return <div data-quiz-active="true" className="space-y-4">
     <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2">
-      <div className="text-sm"><CourseTitle kind="exam" inline code={paper.course_code} {...names(course)} className="font-semibold" /> · {t("paper.form", {form: paper.form_key})}</div>
+      <div className="text-sm"><CourseTitle kind="exam" inline code={paper.course_code} {...names(course)} className="font-semibold" /> · {t("paper.form", {form: displayFormKey(paper.form_key)})}</div>
       <div className={'flex items-center gap-2 font-medium ' + (seconds <= 300 ? 'text-[var(--danger)]' : '')}>
         <Icon name="clock" size={17} /><span className="text-xs">{t("mock.timeLeft")}</span>
         <span role="timer" className="font-semibold tabular-nums">{clock(seconds)}</span>
@@ -332,7 +336,7 @@ function PaperReview({ attempt, course, exit }: {attempt: Attempt; course?: Cour
   const [review, setReview] = useState(false);
   return <div className="space-y-4">
     <Card className="space-y-2"><CourseTitle kind="exam" code={attempt.course_code} {...names(course)} />
-      <p className={quiet}>{t("paper.form", {form: attempt.form_key})}</p>
+      <p className={quiet}>{t("paper.form", {form: displayFormKey(attempt.form_key)})}</p>
       <h2 className="text-2xl font-semibold">{t("mock.resultScore", {score: attempt.score ?? 0, max: attempt.question_count})}
         <span className="ml-2 text-base text-[var(--text-secondary)]">{Math.round(100 * (attempt.score ?? 0) / attempt.question_count)}%</span></h2>
       {attempt.expired && <p className={quiet}>{t("paper.expired")}</p>}

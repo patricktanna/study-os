@@ -401,4 +401,47 @@ describe("private transcript course mock exams", () => {
     expect((await list()).courses).toHaveLength(3);
     expect((await api(path)).status).toBe(404);
   });
+
+  it("isolates Central form A and Regional form A-regional papers by campus and supports default form A start", async () => {
+    const papers = fixtures();
+    importCourseMocks(db, papers);
+    // Add a Regional lecture + Regional Form A-regional paper for MGT3204 alongside its Central Form A paper
+    const regCues = JSON.stringify([{ startMs: 1000, endMs: 5000, text: "Regional management lecture content for dual-campus test" }]);
+    const regTid = Number(
+      db.prepare("INSERT INTO shared_lecture_transcripts(course_code,session_no,source_url,cues,cue_count,duration_ms,collected_at) VALUES('MGT3204',201,'https://ondemand.ru.ac.th/r/1',?,1,4000,?)")
+        .run(regCues, new Date(now).toISOString()).lastInsertRowid,
+    );
+    db.prepare("INSERT INTO course_lectures(course_code,session_no,url,source,shared_transcript_id) VALUES('MGT3204',201,'https://ondemand.ru.ac.th/r/1','ru-ondemand-regional',?)").run(regTid);
+    const regQuestions = JSON.stringify([
+      {
+        position: 1, session_no: 201, source_url: "https://ondemand.ru.ac.th/r/1", source_hash: "h",
+        evidence_ms: 1000, evidence_quote: "Regional management lecture", concept: "regional", stimulus: null,
+        stem: "Regional-only test question?", options: ["A", "B", "C", "D"], correct_index: 0, explanation: "exp",
+      },
+    ]);
+    const regPid = Number(
+      db.prepare("INSERT INTO course_mock_papers(course_code,form_key,version,content_hash,model,duration_min,question_count,questions,receipts,valid,active) VALUES('MGT3204','A-regional','A-reg-1','h1','qwen4-worker',45,1,?,'[]',1,1)")
+        .run(regQuestions).lastInsertRowid,
+    );
+    db.prepare("INSERT INTO course_mock_sources(paper_id,transcript_id) VALUES(?,?)").run(regPid, regTid);
+
+    // Central student sees ONLY Central Form A for MGT3204 (never A-regional)
+    const centralCat = await list();
+    const centralMgt = centralCat.courses.filter((c: { code: string }) => c.code === "MGT3204");
+    expect(centralMgt).toHaveLength(1);
+    expect(centralMgt[0].form_key).toBe("A");
+
+    // Regional student sees ONLY Regional Form A-regional for MGT3204 (never Central A)
+    const regProg = db.prepare("SELECT id FROM programs WHERE campus='regional' LIMIT 1").get() as { id: string };
+    db.prepare("UPDATE user_profiles SET program_id=? WHERE user_id=?").run(regProg.id, student);
+    const regionalCat = await list();
+    const regionalMgt = regionalCat.courses.filter((c: { code: string }) => c.code === "MGT3204");
+    expect(regionalMgt).toHaveLength(1);
+    expect(regionalMgt[0].form_key).toBe("A-regional");
+
+    // Starting with default form_key "A" (older clients) seamlessly resolves to A-regional
+    const started = await start("MGT3204");
+    expect(started.form_key).toBe("A-regional");
+    expect(started.questions[0].stem).toBe("Regional-only test question?");
+  });
 });
