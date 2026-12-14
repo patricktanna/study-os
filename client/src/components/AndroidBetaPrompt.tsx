@@ -16,13 +16,27 @@ type AndroidBetaStatus = {
 
 const DISMISS_INVITE_KEY = "termtrail.androidBeta.inviteDismissed.v1";
 const SNOOZE_INSTALL_KEY = "termtrail.androidBeta.installSnoozedUntil.v2";
+const INSTALL_SNOOZE_COUNT_KEY = "termtrail.androidBeta.installSnoozeCount.v1";
 const INSTALLED_CONFIRMED_KEY = "termtrail.androidBeta.installedConfirmed.v1";
 const INSTALL_SNOOZE_MS = 24 * 60 * 60 * 1000;
+const MAX_INSTALL_REMINDERS = 2;
 const GMAIL_RE = /^[a-z0-9._%+-]+@(?:gmail|googlemail)\.com$/i;
+
+function getInstallSnoozeCount(): number {
+  try {
+    const raw = Number(localStorage.getItem(INSTALL_SNOOZE_COUNT_KEY) || 0);
+    if (Number.isFinite(raw) && raw > 0) return Math.floor(raw);
+    const priorUntil = Number(localStorage.getItem(SNOOZE_INSTALL_KEY) || 0);
+    return Number.isFinite(priorUntil) && priorUntil > 0 ? 1 : 0;
+  } catch {
+    return 0;
+  }
+}
 
 function isInstallPromptHidden(): boolean {
   try {
     if (localStorage.getItem(INSTALLED_CONFIRMED_KEY) === "1") return true;
+    if (getInstallSnoozeCount() >= MAX_INSTALL_REMINDERS) return true;
     const until = Number(localStorage.getItem(SNOOZE_INSTALL_KEY) || 0);
     return Number.isFinite(until) && until > Date.now();
   } catch {
@@ -54,6 +68,7 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
     try { return localStorage.getItem(DISMISS_INVITE_KEY) === "1"; } catch { return false; }
   });
   const [installDismissed, setInstallDismissed] = useState(() => isInstallPromptHidden());
+  const [installSnoozeCount, setInstallSnoozeCount] = useState(() => getInstallSnoozeCount());
 
   useEffect(() => {
     if (!eligible) return;
@@ -78,8 +93,13 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
   };
 
   const snoozeInstall = () => {
+    const nextCount = Math.max(installSnoozeCount, getInstallSnoozeCount()) + 1;
+    setInstallSnoozeCount(nextCount);
     setInstallDismissed(true);
-    try { localStorage.setItem(SNOOZE_INSTALL_KEY, String(Date.now() + INSTALL_SNOOZE_MS)); } catch { /* ok */ }
+    try {
+      localStorage.setItem(INSTALL_SNOOZE_COUNT_KEY, String(nextCount));
+      localStorage.setItem(SNOOZE_INSTALL_KEY, String(Date.now() + INSTALL_SNOOZE_MS));
+    } catch { /* ok */ }
   };
 
   const confirmInstalled = () => {
@@ -117,8 +137,12 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
     }
   };
 
-  // Phase 2: Activated tester -> show 3-step Google Play opt-in & download guide
+  // Phase 2: Activated tester -> show 3-step Google Play opt-in & download guide (at most 2 times total)
   if (data.signedUp && data.status === "activated" && !installDismissed) {
+    const isFinalReminder = installSnoozeCount >= MAX_INSTALL_REMINDERS - 1;
+    const dismissLabel = isFinalReminder
+      ? (isTh ? "ปิดไว้ก่อน" : "Dismiss")
+      : (isTh ? "ไว้เตือนใหม่พรุ่งนี้" : "Remind me tomorrow");
     return (
       <div
         role="dialog"
@@ -150,7 +174,7 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
             <button
               type="button"
               onClick={snoozeInstall}
-              aria-label={isTh ? "ไว้เตือนใหม่พรุ่งนี้" : "Remind me tomorrow"}
+              aria-label={dismissLabel}
               className="text-sm px-2 py-1 rounded-lg opacity-70 hover:opacity-100"
               style={{ color: "var(--text-secondary)" }}
             >
@@ -230,7 +254,7 @@ export function AndroidBetaPrompt({ userEmail }: { userEmail: string }) {
               className="flex-1 py-2 rounded-lg text-sm font-medium border"
               style={{ borderColor: "var(--border-light)", color: "var(--text-secondary)" }}
             >
-              {isTh ? "ไว้เตือนใหม่พรุ่งนี้" : "Remind me tomorrow"}
+              {dismissLabel}
             </button>
             <button
               type="button"
