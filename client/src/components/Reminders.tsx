@@ -164,7 +164,7 @@ export function ReminderRow({ item, on, done, overdue, today, hideDate, onToggle
       {badge && (
         <span
           className="shrink-0 self-center text-xs font-semibold px-2 py-0.5 rounded-full"
-          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+          style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
         >
           {badge}
         </span>

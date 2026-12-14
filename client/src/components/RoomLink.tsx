@@ -22,10 +22,10 @@ export default function RoomLink({ room }: { room: string | null }) {
         aria-haspopup="dialog"
         aria-label={t("map.whereIs", { room })}
         title={t("map.whereIs", { room })}
-        className="inline-flex items-center gap-1 rounded-full border px-2.5 min-h-11 text-sm font-medium whitespace-nowrap"
+        className="inline-flex items-center gap-1 rounded-full border px-3 min-h-11 text-xs font-semibold whitespace-nowrap"
         style={{ borderColor: "var(--border)", color: "var(--accent-text)", backgroundColor: "var(--bg-surface)" }}
       >
-        <Icon name="mapPin" size={15} />
+        <Icon name="mapPin" size={14} />
         {room}
       </button>
       {open && <RoomMapSheet room={room} campus={place.campus} code={place.code} onClose={() => setOpen(false)} />}

@@ -438,7 +438,7 @@ export default function Calendar() {
               {selected === data?.today && (
                 <span
                   className="text-xs font-semibold px-2 py-0.5 rounded-full"
-                  style={{ background: "var(--accent)", color: "#fff" }}
+                  style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
                 >
                   {t("cal.today")}
                 </span>

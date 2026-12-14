@@ -189,16 +189,16 @@ input {
   transition: all var(--transition);
 }
 
-/* ── Scrollbar styling (subtle) ── */
+/* ── Scrollbar styling (hidden cleanly while preserving wheel/touch scroll) ── */
+html,
+body,
+* {
+  scrollbar-width: none;
+}
 ::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* ── Utility animation classes ── */
