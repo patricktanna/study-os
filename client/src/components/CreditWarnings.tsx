@@ -27,6 +27,9 @@ function excessReasonLabel(
   lang: 'th' | 'en',
   t: (key: string, params?: Record<string, string | number>) => string,
 ) {
+  if (row.reason === 'FREE_EXCLUDED') {
+    return t('trail.creditExcessFreeExcluded');
+  }
   if (row.reason === 'GROUP_QUOTA') {
     const groupLabel = row.group ? EXCESS_GROUP_LABELS[row.group]?.[lang === 'en' ? 1 : 0] : undefined;
     return groupLabel

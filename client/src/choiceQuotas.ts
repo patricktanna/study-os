@@ -18,5 +18,5 @@ export function choiceQuotaWarnings(groups: readonly ChoiceQuotaGroup[], selecte
 export type CreditAllocation = {
   passed: { registered: number; applied: number; excess: number };
   current: { registered: number; applied: number; excess: number };
-  excess: { code: string | null; credits: number; phase: 'passed' | 'current'; category: string; group: string | null; reason: 'GROUP_QUOTA' | 'CATEGORY_QUOTA' }[];
+  excess: { code: string | null; credits: number; phase: 'passed' | 'current'; category: string; group: string | null; reason: 'GROUP_QUOTA' | 'CATEGORY_QUOTA' | 'FREE_EXCLUDED' }[];
 };

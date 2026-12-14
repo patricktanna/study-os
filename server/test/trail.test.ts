@@ -165,6 +165,18 @@ describe("the trail planner", () => {
     expect(t.credits.left).toBe(27);
   });
 
+  it("spills a pinned future GE subgroup overflow into a remaining FREE slot", () => {
+    const t = buildTrail(base({
+      passed: ["GEN1001"],
+      termPlans: { "2/70": ["GEN1002"] },
+      firstTerm: "1/70",
+      targetTerm: "2/70",
+    }));
+    expect(t.terms.find((x) => x.term === "1/70")?.items.some((i) => i.category === "FREE")).toBe(false);
+    expect(t.terms.find((x) => x.term === "2/70")?.items).toContainEqual(expect.objectContaining({ code: "GEN1002", category: "FREE" }));
+    expect(t.terms.flatMap((x) => x.items).filter((i) => i.category === "FREE")).toHaveLength(1);
+  });
+
   it("is finished when nothing is left", () => {
     const all = base().courses.filter((c) => c.category !== "MAJOR_ELEC" && c.code !== "GEN1002").map((c) => c.code);
     const t = buildTrail(base({ passed: [...all, "ELE3001", "ELE3002"], otherCredits: 3 }));

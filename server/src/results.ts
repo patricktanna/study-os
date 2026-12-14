@@ -10,8 +10,9 @@
 import type { DB } from "./db.js";
 import { creditExemptionsByCategory, curriculumState, courseOverridesForUser, profileEntryYear } from "./curriculum/service.js";
 import { allocate } from "./curriculum/requirements.js";
-import { termIndex } from "./trail.js";
+import { allocateTrailCredits, termIndex, type Category } from "./trail.js";
 import { classifyPre2565LegacyCourse, LEGACY_BBA_33_GE_PROGRAMS, LEGACY_BBA_GE_CODES } from "./legacyPre2565.js";
+import { loadLegacyAllocationBase } from "./legacyAllocation.js";
 
 export type ResultStatus = "PASSED" | "FAILED";
 export type CourseResult = { course_code: string; term_id: string | null; status: ResultStatus; grade: string | null; credits: number };
@@ -146,6 +147,16 @@ export function passedCreditsByCategory(db: DB, userId: string): Record<string, 
     const progress = allocate(curriculum.resolved, new Set(passedCourses(db, userId)), curriculum.courses, regional, creditExemptionsByCategory(db, userId));
     const categories: Record<string, number> = {};
     for (const group of progress.groups) categories[group.category] = (categories[group.category] ?? 0) + group.earned;
+    return categories;
+  }
+  const legacyBase = loadLegacyAllocationBase(db, userId, { passed: passedCourses(db, userId), current: [] });
+  if (legacyBase) {
+    const allocation = allocateTrailCredits(legacyBase);
+    const categories: Record<string, number> = {};
+    for (const cat of ["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[]) {
+      const total = allocation.byCategory[cat].passed + (legacyBase.appliedExemptions[cat] ?? 0);
+      if (total > 0) categories[cat] = total;
+    }
     return categories;
   }
   const profile = db.prepare("SELECT program_id, entry_year FROM user_profiles WHERE user_id = ?").get(userId) as { program_id: string | null; entry_year: string | null } | undefined;

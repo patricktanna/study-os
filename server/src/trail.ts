@@ -162,6 +162,8 @@ export type TrailInput = {
   paceToTarget?: boolean;
   /** Category-level exemption credits already deducted from `required`. */
   appliedExemptions?: Partial<Record<Category, number>>;
+  /** Courses excluded from counting toward Free Electives (e.g. RU 05_69.pdf / 04_64.pdf). */
+  freeExclude?: readonly string[];
 };
 
 export type TrailItem = {
@@ -205,21 +207,31 @@ export type TrailCreditAllocation = {
   passed: { registered: number; applied: number; excess: number };
   current: { registered: number; applied: number; excess: number };
   byCategory: Record<Category, { passed: number; current: number }>;
-  excess: Array<{ code: string | null; credits: number; phase: "passed" | "current"; category: Category; group: string | null; reason: "GROUP_QUOTA" | "CATEGORY_QUOTA" }>;
+  allocatedCodes: Record<Category, { passed: string[]; current: string[] }>;
+  excess: Array<{ code: string | null; credits: number; phase: "passed" | "current"; category: Category; group: string | null; reason: "GROUP_QUOTA" | "CATEGORY_QUOTA" | "FREE_EXCLUDED" }>;
 };
 
 /** Allocate earned work before in-progress work. A choose-one group never creates a
- * second degree place just because both alternatives were registered. Overflow from
- * a named requirement is reported; the legacy data does not authorize moving it to FREE.
+ * second degree place just because both alternatives were registered. Within each phase,
+ * primary requirements fill first, then dedicated FREE courses, then eligible non-excluded
+ * GE/MAJOR_ELEC overflow spills into any remaining FREE quota.
  */
-export function allocateTrailCredits(input: Pick<TrailInput, "required" | "courses" | "groups" | "passed" | "current" | "otherCredits" | "otherCourses">): TrailCreditAllocation {
+export function allocateTrailCredits(input: Pick<TrailInput, "required" | "courses" | "groups" | "passed" | "current" | "otherCredits" | "otherCourses" | "freeExclude">): TrailCreditAllocation {
   const byCode = new Map(input.courses.map(course => [course.code, course]));
   const other = new Map(input.otherCourses?.map(course => [course.code, course.credits]));
+  const freeExcluded = new Set(input.freeExclude ?? []);
   const byCategory = Object.fromEntries((["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[])
     .map(category => [category, { passed: 0, current: 0 }])) as TrailCreditAllocation["byCategory"];
+  const allocatedCodes: TrailCreditAllocation["allocatedCodes"] = {
+    GE: { passed: [], current: [] },
+    CORE: { passed: [], current: [] },
+    MAJOR_REQ: { passed: [], current: [] },
+    MAJOR_ELEC: { passed: [], current: [] },
+    FREE: { passed: [], current: [] },
+  };
   const result: TrailCreditAllocation = {
     passed: { registered: 0, applied: 0, excess: 0 }, current: { registered: 0, applied: 0, excess: 0 },
-    byCategory, excess: [],
+    byCategory, allocatedCodes, excess: [],
   };
   const seen = new Set<string>(), consumedConflicts = new Set<string>(), claimedTargets = new Set<string>(), groupCounts = new Map<string, number>();
   const resolveCourse = (code: string): TrailCourse | undefined => {
@@ -232,44 +244,77 @@ export function allocateTrailCredits(input: Pick<TrailInput, "required" | "cours
       .filter((c): c is TrailCourse => !!c)
       .sort((a, b) => rank[a.category] - rank[b.category])[0];
   };
-  const apply = (phase: "passed" | "current", code: string | null, credits: number, category: Category, group: string | null, forceExcess = false) => {
-    result[phase].registered += credits;
-    const groupFull = !forceExcess && group !== null && (groupCounts.get(group) ?? 0) >= (input.groups[group] ?? 1);
-    const remaining = forceExcess ? 0 : Math.max(0, (input.required[category] ?? 0) - byCategory[category].passed - byCategory[category].current);
-    const applied = forceExcess || groupFull ? 0 : Math.min(credits, remaining);
-    if (applied > 0 && group !== null && !groupFull) groupCounts.set(group, (groupCounts.get(group) ?? 0) + 1);
-    byCategory[category][phase] += applied;
-    result[phase].applied += applied;
+  const recordExcess = (phase: "passed" | "current", code: string | null, credits: number, category: Category, group: string | null, reason: TrailCreditAllocation["excess"][number]["reason"]) => {
+    result[phase].excess += credits;
+    result.excess.push({ code, credits, phase, category, group, reason });
+  };
+  const applyFree = (phase: "passed" | "current", code: string | null, credits: number, overflowSource?: { category: Category; group: string | null; reason: "GROUP_QUOTA" | "CATEGORY_QUOTA" }) => {
+    if (code !== null && freeExcluded.has(code)) {
+      recordExcess(phase, code, credits, overflowSource?.category ?? "FREE", overflowSource?.group ?? null, overflowSource?.reason ?? "FREE_EXCLUDED");
+      return;
+    }
+    const remainingFree = Math.max(0, (input.required.FREE ?? 0) - byCategory.FREE.passed - byCategory.FREE.current);
+    const applied = Math.min(credits, remainingFree);
+    if (applied > 0) {
+      byCategory.FREE[phase] += applied;
+      result[phase].applied += applied;
+      if (code !== null) allocatedCodes.FREE[phase].push(code);
+    }
     const excess = credits - applied;
-    result[phase].excess += excess;
-    if (excess > 0) result.excess.push({ code, credits: excess, phase, category, group, reason: groupFull ? "GROUP_QUOTA" : "CATEGORY_QUOTA" });
+    if (excess > 0) {
+      recordExcess(phase, code, excess, overflowSource?.category ?? "FREE", overflowSource?.group ?? null, overflowSource?.reason ?? "CATEGORY_QUOTA");
+    }
   };
   for (const phase of ["passed", "current"] as const) {
     // Prefer exact curriculum codes over equivalent substitutions; keep alphabetical order within each tier.
     const sorted = [...new Set(input[phase])].sort((a, b) => (byCode.has(a) ? 0 : 1) - (byCode.has(b) ? 0 : 1) || a.localeCompare(b));
+    const dedicatedFree: Array<{ code: string; credits: number }> = [];
+    const spillOver: Array<{ code: string; credits: number; category: Category; group: string | null; reason: "GROUP_QUOTA" | "CATEGORY_QUOTA" }> = [];
     for (const code of sorted) {
       if (seen.has(code)) continue;
       seen.add(code);
       if (consumedConflicts.has(code)) {
         const fallbackCourse = byCode.get(code) ?? satisfiedTargetsFor(code).map((t) => byCode.get(t)).find(Boolean);
         const cr = fallbackCourse?.credits ?? other.get(code);
-        if (cr !== undefined) apply(phase, code, cr, fallbackCourse?.category ?? "FREE", null, true);
+        if (cr !== undefined) {
+          result[phase].registered += cr;
+          recordExcess(phase, code, cr, fallbackCourse?.category ?? "FREE", null, "CATEGORY_QUOTA");
+        }
         continue;
       }
       const course = resolveCourse(code);
       if (course) {
-        apply(phase, code, course.credits, course.category, course.category === "GE" ? course.group : null);
+        const group = course.category === "GE" ? course.group : null;
+        result[phase].registered += course.credits;
+        const groupFull = group !== null && (groupCounts.get(group) ?? 0) >= (input.groups[group] ?? 1);
+        const remaining = Math.max(0, (input.required[course.category] ?? 0) - byCategory[course.category].passed - byCategory[course.category].current);
+        const applied = groupFull ? 0 : Math.min(course.credits, remaining);
+        if (applied > 0 && group !== null && !groupFull) groupCounts.set(group, (groupCounts.get(group) ?? 0) + 1);
+        byCategory[course.category][phase] += applied;
+        result[phase].applied += applied;
+        if (applied > 0) allocatedCodes[course.category][phase].push(code);
+        const excess = course.credits - applied;
+        if (excess > 0) {
+          const reason: "GROUP_QUOTA" | "CATEGORY_QUOTA" = groupFull ? "GROUP_QUOTA" : "CATEGORY_QUOTA";
+          const canSpill = applied === 0 && (course.category === "GE" || course.category === "MAJOR_ELEC") && !freeExcluded.has(code) && !freeExcluded.has(course.code);
+          if (canSpill) spillOver.push({ code, credits: excess, category: course.category, group, reason });
+          else recordExcess(phase, code, excess, course.category, group, reason);
+        }
         claimedTargets.add(course.code);
         for (const c of conflictCodesFor(code)) consumedConflicts.add(c);
         for (const c of conflictCodesFor(course.code)) consumedConflicts.add(c);
       } else if (other.has(code)) {
-        apply(phase, code, other.get(code)!, "FREE", null);
+        result[phase].registered += other.get(code)!;
+        dedicatedFree.push({ code, credits: other.get(code)! });
         for (const c of conflictCodesFor(code)) consumedConflicts.add(c);
       }
     }
+    for (const item of dedicatedFree) applyFree(phase, item.code, item.credits);
     if (phase === "passed" && input.otherCourses === undefined && input.otherCredits > 0) {
-      apply(phase, null, input.otherCredits, "FREE", null);
+      result[phase].registered += input.otherCredits;
+      applyFree(phase, null, input.otherCredits);
     }
+    for (const item of spillOver) applyFree(phase, item.code, item.credits, item);
   }
   return result;
 }
@@ -289,6 +334,7 @@ const HORIZON = 24; // terms to look ahead when working out the earliest finish
 export function buildTrail(input: TrailInput): Trail {
   const done = new Set([...input.passed, ...input.current]);
   const byCode = new Map(input.courses.map(course => [course.code, course]));
+  const freeExcluded = new Set(input.freeExclude ?? []);
   const creditAllocation = allocateTrailCredits(input);
   const lateStage = new Set(input.courses.filter(course => lateStageSignals(course).length > 0).map(course => course.code));
   const recorded: Record<TermKind, number> = { "1": 0, "2": 0, S: 0 };
@@ -429,7 +475,8 @@ export function buildTrail(input: TrailInput): Trail {
           const credits = byCode.get(code)?.credits ?? equivCourse?.credits ?? otherMap.get(code) ?? 3;
           const targets = satisfiedTargetsFor(code);
           let matchedIdx = remaining.findIndex((u) => targets.some((t) => u.candidates.includes(t)));
-          if (matchedIdx < 0 && !equivCourse) matchedIdx = remaining.findIndex((u) => u.type === "free");
+          const canSpillToFree = !equivCourse || ((equivCourse.category === "GE" || equivCourse.category === "MAJOR_ELEC") && !freeExcluded.has(code) && !freeExcluded.has(equivCourse.code));
+          if (matchedIdx < 0 && canSpillToFree) matchedIdx = remaining.findIndex((u) => u.type === "free");
           let category: Category = equivCourse?.category ?? "FREE";
           let itemType: TrailItem["type"] = equivCourse ? (equivCourse.category === "CORE" || equivCourse.category === "MAJOR_REQ" ? "course" : "choice") : "choice";
           let label: string | undefined;
@@ -461,25 +508,45 @@ export function buildTrail(input: TrailInput): Trail {
       let reservedMajorElec = 0;
       let reservedFree = 0;
       const reservedGeGroups = new Map<string, number>();
+      let spillableMajorElec = 0;
+      const spillableGeGroups = new Map<string, number>();
       for (const code of reservedForLater) {
         if (hasEquivalentInSet(code, done) || hasEquivalentInSet(code, used)) continue;
         const c = byCode.get(code) ?? satisfiedTargetsFor(code).map((t) => byCode.get(t)).find((x) => !!x);
-        if (!c) reservedFree++;
-        else if (c.category === "MAJOR_ELEC") reservedMajorElec++;
-        else if (c.category === "GE" && c.group) reservedGeGroups.set(c.group, (reservedGeGroups.get(c.group) ?? 0) + 1);
+        if (!c) {
+          if (!freeExcluded.has(code)) reservedFree++;
+        } else if (c.category === "MAJOR_ELEC") {
+          reservedMajorElec++;
+          if (!freeExcluded.has(code) && !freeExcluded.has(c.code)) spillableMajorElec++;
+        } else if (c.category === "GE" && c.group) {
+          reservedGeGroups.set(c.group, (reservedGeGroups.get(c.group) ?? 0) + 1);
+          if (!freeExcluded.has(code) && !freeExcluded.has(c.code)) spillableGeGroups.set(c.group, (spillableGeGroups.get(c.group) ?? 0) + 1);
+        }
       }
       const skipReservedIndices = new Set<number>();
       if (reservedMajorElec > 0 || reservedFree > 0 || reservedGeGroups.size > 0) {
         for (let idx = remaining.length - 1; idx >= 0; idx--) {
           const u = remaining[idx];
-          if (u.type === "free" && reservedFree > 0) { skipReservedIndices.add(idx); reservedFree--; }
-          else if (u.category === "MAJOR_ELEC" && reservedMajorElec > 0) { skipReservedIndices.add(idx); reservedMajorElec--; }
-          else if (u.category === "GE" && u.candidates.length > 0) {
+          if (u.category === "MAJOR_ELEC" && reservedMajorElec > 0) {
+            skipReservedIndices.add(idx);
+            if (reservedMajorElec === spillableMajorElec) spillableMajorElec--;
+            reservedMajorElec--;
+          } else if (u.category === "GE" && u.candidates.length > 0) {
             const grp = byCode.get(u.candidates[0])?.group;
-            if (grp && (reservedGeGroups.get(grp) ?? 0) > 0) {
+            const grpCount = grp ? (reservedGeGroups.get(grp) ?? 0) : 0;
+            if (grp && grpCount > 0) {
               skipReservedIndices.add(idx);
-              reservedGeGroups.set(grp, reservedGeGroups.get(grp)! - 1);
+              if (grpCount === (spillableGeGroups.get(grp) ?? 0)) spillableGeGroups.set(grp, grpCount - 1);
+              reservedGeGroups.set(grp, grpCount - 1);
             }
+          }
+        }
+        let totalReservedFree = reservedFree + spillableMajorElec;
+        for (const n of spillableGeGroups.values()) totalReservedFree += n;
+        for (let idx = remaining.length - 1; idx >= 0 && totalReservedFree > 0; idx--) {
+          if (remaining[idx].type === "free" && !skipReservedIndices.has(idx)) {
+            skipReservedIndices.add(idx);
+            totalReservedFree--;
           }
         }
       }
