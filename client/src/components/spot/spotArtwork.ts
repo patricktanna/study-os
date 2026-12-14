@@ -482,7 +482,7 @@ export function buildSpotMarkup(
     const showTongue = pose !== "lowBatt";
     bodyHtml = `
       <g class="sp-body ${c.cls}">
-        <g class="sp-tail" transform="translate(0,5)"><path d="M-12.6,-13.6L-16.8,-19.2" stroke="${c.peri}" stroke-width="1.5" stroke-linecap="round"/><circle cx="-17.4" cy="-20.4" r="2.1" fill="${c.amb}"/></g>
+        <g class="sp-tail"><path d="M-11.2,-7.6L-16.4,-13.4" stroke="${c.peri}" stroke-width="1.5" stroke-linecap="round"/><circle cx="-17.1" cy="-14.3" r="2.1" fill="${c.amb}"/></g>
         <g transform="rotate(-24 2 -12)">
           <rect x="-13.6" y="-17.5" width="23.5" height="12.2" rx="6.1" fill="${c.lav}"/>
           <path d="M-13.1,-10.2Q-11.8,-5.3 -7.5,-5.3H4.6Q8.8,-5.3 9.9,-10.2Q4.5,-7.6 -1.5,-7.6Q-7.5,-7.6 -13.1,-10.2Z" fill="${c.peri}"/>
@@ -499,7 +499,7 @@ export function buildSpotMarkup(
             ? `<g class="sp-hind-scratch"><path d="${rr(-6.2, -13, 4.2, 9.2, 1.8)}${rr(-7.4, -5.4, 6.4, 2.8, 1.3)}" fill="${c.shade}"/></g>`
             : `<path d="${rr(-11.2, -7.6, 7.5, 7.4, 3.2)}${rr(-11.8, -2.8, 8.5, 2.8, 1.3)}" fill="${c.shade}"/>`
         }
-        <g class="sp-head" transform="${pose === "scratch" ? "translate(1,-2) rotate(-10 14 -22)" : "translate(1,-2)"}">
+        <g transform="${pose === "scratch" ? "translate(1,-2) rotate(-10 14 -22)" : "translate(1,-2)"}"><g class="sp-head">
           <path d="M10.4,-26.6Q9.2,-34.8 14.6,-34.4Q18.4,-33.8 17.6,-26.6Z" fill="${c.peri}"/>
           <rect x="6.4" y="-29.2" width="16.6" height="14.8" rx="7.3" fill="${c.lav}"/>
           <path d="M4.6,-21.4Q5,-14.4 11,-12.2L12,-14.3Q7.2,-16 7,-21.6Z${circ(8, -11.2, 1.9)}" fill="${c.amb}"/>
@@ -509,7 +509,7 @@ export function buildSpotMarkup(
           ${showTongue ? `<path d="M17.6,-15.4q.2,3.3 1.9,3.2q1.7,-.2 1.2,-3.6Z" fill="${c.coral}" class="sp-tongue"/>` : ""}
           <path class="sp-ear" d="M9,-28Q5.2,-28.4 4.6,-23.2Q4.2,-19 6.6,-17.4Q9.8,-19.4 10.8,-24.2Q11.4,-27.2 9,-28Z" fill="${c.shade}"/>
           ${crown}
-        </g>
+        </g></g>
         ${
           pose === "lowBatt"
             ? `<g class="sp-low-batt" transform="translate(8,-40)"><rect x="0" y="0" width="13" height="6.5" rx="1.6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.2"/><rect x="13" y="1.7" width="1.6" height="3" rx=".6" fill="#fbbf24"/><rect x="1.8" y="1.7" width="3.2" height="3" rx=".6" fill="#fbbf24"/></g>`

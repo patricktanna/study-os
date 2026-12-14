@@ -100,9 +100,11 @@ function LiteralDoghouseSvg({
           <ellipse cx="0" cy="-1" rx="32" ry="4.5" fill="#09071a" opacity=".55" />
 
           {/* Antenna tail wagging slowly behind him */}
-          <g className="sp-tail" transform="translate(-22, -16)">
-            <path d="M0,0 Q-9,-10 -6,-19" fill="none" stroke={c.peri} strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="-6" cy="-21" r="3.4" fill={c.amb} />
+          <g transform="translate(-22, -16)">
+            <g className="sp-tail">
+              <path d="M0,0 Q-9,-10 -6,-19" fill="none" stroke={c.peri} strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="-6" cy="-21" r="3.4" fill={c.amb} />
+            </g>
           </g>
 
           {/* Lying-down pebble torso */}
