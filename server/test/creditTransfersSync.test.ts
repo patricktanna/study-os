@@ -197,5 +197,26 @@ describe("credit transfers stay counted in planner, prerequisites and passed his
     const lawTrail = (await req(lawId, "trail")).body;
     expect(lawTrail.curriculum.groups.some((g: any) => g.kind === "required")).toBe(true);
     expect(lawTrail.curriculum.courseMeta.LAW1101).toMatchObject({ credits: 2 });
+
+    // 2/2568 Law student transferring pre-2565 GE course SOC1003 from Pre-degree into FREE electives
+    const preDegLawId = createStudent("law", "2568");
+    db.prepare("UPDATE user_profiles SET entry_term='2' WHERE user_id=?").run(preDegLawId);
+    const searchSoc = await req(preDegLawId, "credit-transfers/search?q=SOC1003");
+    expect(searchSoc.status).toBe(200);
+    expect(searchSoc.body.courses.some((c: any) => c.code === "SOC1003" && c.name_th === "สังคมวิทยาและมานุษยวิทยาเบื้องต้น" && c.credits === 3)).toBe(true);
+
+    const addSoc = await req(preDegLawId, "credit-transfers/courses", "POST", {
+      course_code: "SOC1003",
+      transfer_type: "internal",
+      counts_in_gpa: true,
+      grade: "B",
+    });
+    expect(addSoc.status).toBe(201);
+    expect(addSoc.body.transfers.some((t: any) => t.course_code === "SOC1003" && t.counts_in_gpa === true)).toBe(true);
+
+    const preDegTrail = (await req(preDegLawId, "trail")).body;
+    expect(preDegTrail.curriculum.groups.find((g: any) => g.id === "free")).toMatchObject({ earned: 3, codes: ["SOC1003"] });
+    expect(preDegTrail.curriculum.unallocatedPassed).toEqual([]);
+    expect(preDegTrail.trail.credits).toMatchObject({ total: 140, done: 3, left: 137 });
   });
 });

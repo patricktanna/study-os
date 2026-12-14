@@ -80,6 +80,7 @@ describe("Sociology & Anthropology (hum-sociology-anthropology) department cours
       expect(majorElecCodes.has(code), `${year}:${code}`).toBe(true);
     }
     expect(majorElecCodes.has("SOC1003")).toBe(false);
+    expect(catalogue.courses.some((c) => c.code === "SOC1003")).toBe(false);
 
     const state = curriculumState(db, user)!;
     const alloc = allocate(state.resolved!, new Set(["SOC2001", "SOC3066", "SOC3068"]), state.courses);
@@ -87,8 +88,10 @@ describe("Sociology & Anthropology (hum-sociology-anthropology) department cours
     expect(alloc.groups.find((g) => g.id === "free")?.codes).toEqual(["SOC3068"]);
     expect(alloc.unallocated).toEqual([]);
 
-    const excluded = allocate(state.resolved!, new Set(["SOC1003"]), state.courses);
-    expect(excluded.unallocated).toEqual(["SOC1003"]);
+    const passedSoc1003 = allocate(state.resolved!, new Set(["SOC1003"]), state.courses);
+    expect(passedSoc1003.groups.find((g) => g.id === "major-elective")?.codes).toEqual([]);
+    expect(passedSoc1003.groups.find((g) => g.id === "free")?.codes).toEqual(["SOC1003"]);
+    expect(passedSoc1003.unallocated).toEqual([]);
   });
 
   it("keeps catalogue_only = 1 ANT/SOC courses out of unrelated verified programmes like Law 69", () => {

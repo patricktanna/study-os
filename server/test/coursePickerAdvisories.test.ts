@@ -84,7 +84,11 @@ describe('registrar student-ID warnings remain advisory', () => {
     expect(before.groups).toEqual(catalogue.groups);
     expect(catalogue.courses.some(course => course.code === 'ACC2133')).toBe(false);
     const state = curriculumState(db, user)!;
-    expect(allocate(state.resolved!, new Set([...passed, 'ACC2133']), state.courses).credits).toBe(progress.credits);
+    // If already passed (e.g. transferred from Pre-degree), ACC2133 can fill an open FREE slot,
+    // while unpassed ACC2133 still stays out of allowed recommendations and curriculumCatalogue.
+    const freeGroup = state.resolved!.leaves.find(leaf => leaf.id === 'free')!;
+    expect(allocate(state.resolved!, new Set([...passed, 'ACC2133']), state.courses).credits).toBe(progress.credits + 3);
+    expect(allocate(state.resolved!, new Set(passed), state.courses).groups.find(group => group.id === freeGroup.id)?.allowed).not.toContain('ACC2133');
     expect((await request(user, '/term-courses', { codes: ['ACC2133', 'RAM1101'] })).status).toBe(200);
     const picker = (await request(user, '/term-courses')).body;
     expect(picker.chosen).toEqual(['ACC2133', 'RAM1101']);

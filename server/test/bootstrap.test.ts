@@ -69,6 +69,7 @@ describe("Phase 24 — first start of a new database", () => {
     // 127 subsequently adds verified Thai titles for 7 pre-2565 GE & open electives (PHI1000, PHI1001, PHI1003, THA1001, THA1002, HED1101, MCS1460).
     // 128 subsequently adds verified Thai title for BUS2101 from official RU 2564 BA handbook.
     // 134 subsequently adds verified Thai titles for 33 Mass Communication (MCS*) courses from official RU 2564 handbook.
+    // 136 subsequently adds verified Thai title for SOC1003 (สังคมวิทยาและมานุษยวิทยาเบื้องต้น) from official RU 2562–2564 handbooks.
     const audit = JSON.parse(readFileSync(new URL('../../docs/research/course-picker-c-fixes-2026-12-06.json', import.meta.url), 'utf8')) as { courses: { code: string; name_th: string }[] };
     const filledLater = new Set([
       "PSY3203", "PSY4201", "PSY4497", "PSY4499", "ANT4068", "SOC3066", "SOC3068",
@@ -79,9 +80,10 @@ describe("Phase 24 — first start of a new database", () => {
       "MCS2462", "MCS3181", "MCS3185", "MCS3250", "MCS3261", "MCS3354", "MCS3380",
       "MCS3470", "MCS3471", "MCS3473", "MCS4150", "MCS4151", "MCS4350", "MCS4360",
       "MCS4362", "MCS4450", "MCS4901", "MCS4902", "MCS4903",
+      "SOC1003",
     ]);
     const missingThai = rows.filter(row => !row.name_th.trim());
-    expect(missingThai).toHaveLength(503);
+    expect(missingThai).toHaveLength(502);
     expect(missingThai.map(row => row.code).sort()).toEqual(audit.courses.filter(row => !row.name_th && !filledLater.has(row.code)).map(row => row.code).sort());
     expect(missingThai.every(row => !!row.name_en?.trim())).toBe(true);
     expect(rows.filter(row => !row.name_th.trim() && !row.name_en?.trim()).map(row => row.code)).toEqual([]);

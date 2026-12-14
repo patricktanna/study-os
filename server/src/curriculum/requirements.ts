@@ -258,7 +258,28 @@ export function allocate(resolved: Resolved, done: Set<string>, courses: Map<str
       matched.sort((a, b) => rankMap.get(a)! - rankMap.get(b)!);
       exact = matched;
     }
-    if (r.kind !== 'required' && r.codes === undefined && r.category === 'FREE') return exact;
+    if (r.kind !== 'required' && r.codes === undefined && r.category === 'FREE') {
+      // Allow already-completed or credit-transferred catalogueOnly courses (e.g., pre-2565 GE
+      // courses such as SOC1003 transferred from Pre-degree into a 2565+ degree) to fill open
+      // FREE pools when they satisfy the pool's campus/credit/exclusion filters, while keeping
+      // them out of allowedCodes() so 2565+ curricula never suggest them as unpassed options.
+      const matchedSet = new Set(exact);
+      const extra: string[] = [];
+      for (const c of done) {
+        if (matchedSet.has(c)) continue;
+        const course = courses.get(c);
+        if (!course) continue;
+        if (regionalCodes && !regionalCodes.has(c)) continue;
+        if (r.filter && !matchesFilter(c, r.filter)) continue;
+        if (r.filter?.credits && !r.filter.credits.includes(course.credits)) continue;
+        extra.push(c);
+      }
+      if (extra.length) {
+        extra.sort((a, b) => a.localeCompare(b));
+        return [...exact, ...extra];
+      }
+      return exact;
+    }
     const seenInGroup = new Set(exact);
     const equivs: string[] = [];
     for (const reqCode of sorted) {

@@ -7,6 +7,7 @@ import { findOrCreateUser } from '../src/auth.js';
 import { buildCurriculumTrail } from '../src/curriculum/engine.js';
 import { allocate } from '../src/curriculum/requirements.js';
 import { courseHistory, saveCourseHistory } from '../src/courseHistory.js';
+import { curriculumCatalogue } from '../src/curriculum/catalogue.js';
 import { curriculumInput, curriculumState, curriculumSupport, curriculumView, programmeDefinition } from '../src/curriculum/service.js';
 
 const migrationDirectory = new URL('../migrations/', import.meta.url);
@@ -122,12 +123,31 @@ describe('central Law admission handbooks for 2567–2569', () => {
     expect(alloc63.unallocated).toEqual([]);
     expect(state63.resolved!.leaves.find(l => l.id === 'law-elective')?.codes).toEqual(expect.arrayContaining(['LAW3148', 'LAW4148']));
 
-    const user68 = findOrCreateUser(db, { email: 'law-2568-legacy-ge-isolated@test.invalid' });
-    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id='fac-law',program_id='law',entry_year='2568',entry_term='1',trail_target='2/80',trail_max=22,onboarded=1 WHERE user_id=?").run(user68);
+    const user68 = findOrCreateUser(db, { email: 'law-2568-legacy-ge-free@test.invalid' });
+    db.prepare("UPDATE user_profiles SET university_id='ru',faculty_id='fac-law',program_id='law',entry_year='2568',entry_term='2',trail_target='2/80',trail_max=22,onboarded=1 WHERE user_id=?").run(user68);
     const state68 = curriculumState(db, user68)!;
     const alloc68 = allocate(state68.resolved!, new Set(['SOC1003', 'HIS1001']), state68.courses);
-    expect(alloc68.groups.find(g => g.id === 'free')?.codes).toEqual([]);
-    expect(alloc68.unallocated).toEqual(['SOC1003', 'HIS1001']);
+    expect(alloc68.groups.find(g => g.id === 'free')).toMatchObject({ required: 6, earned: 6, codes: ['HIS1001', 'SOC1003'], complete: true });
+    expect(alloc68.unallocated).toEqual([]);
+    // Unpassed pre-2565 catalogue_only courses still must never be recommended for 2565+ cohorts.
+    expect(alloc68.groups.find(g => g.id === 'free')?.allowed).not.toContain('SOC1003');
+    expect(alloc68.groups.find(g => g.id === 'free')?.allowed).not.toContain('HIS1001');
+    expect(curriculumCatalogue(db, user68)?.courses.some(c => c.code === 'SOC1003' || c.code === 'HIS1001')).toBe(false);
+    // Excluded Law-for-non-law service courses (e.g. LAW1104) remain excluded from Law 2565+ FREE electives.
+    const allocExcluded = allocate(state68.resolved!, new Set(['LAW1104', 'SOC1003']), state68.courses);
+    expect(allocExcluded.groups.find(g => g.id === 'free')?.codes).toEqual(['SOC1003']);
+    expect(allocExcluded.unallocated).toEqual(['LAW1104']);
+    // Only 1 remaining 3-cr FREE course should be planned once SOC1003 is passed, without recommending SOC1003.
+    saveCourseHistory(db, user68, { entries: [{ code: 'SOC1003', term_id: '2/67' }], revision: courseHistory(db, user68).revision });
+    const view68 = curriculumView(db, user68)!;
+    expect(view68.groups.find(g => g.id === 'free')).toMatchObject({ required: 6, earned: 3, codes: ['SOC1003'] });
+    expect((view68.courseMeta as Record<string, { name_th: string }>).SOC1003?.name_th).toBe('สังคมวิทยาและมานุษยวิทยาเบื้องต้น');
+    expect(view68.unallocatedPassed).toEqual([]);
+    const plan68 = buildCurriculumTrail(curriculumInput(db, user68)!);
+    expect(plan68.credits).toEqual({ total: 140, done: 3, thisTerm: 0, left: 137 });
+    expect(plan68.unallocatedPassed).toEqual([]);
+    expect(plan68.terms.flatMap(t => t.items).filter(i => i.category === 'FREE')).toHaveLength(1);
+    expect(plan68.terms.flatMap(t => t.items).some(i => i.code === 'SOC1003')).toBe(false);
   });
 
   it('preserves all nine passed Accounting credits for Law2568 while allocating only the six allowed free credits', () => {
