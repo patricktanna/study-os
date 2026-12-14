@@ -272,4 +272,33 @@ describe("Trail credit transfers 1-tap discoverability", () => {
     expect(pickerSrc).toContain("เส้นทาง → เทียบโอนหน่วยกิต");
     expect(pickerSrc).toContain("Trail → Credit transfers");
   });
+
+  it("clarifies in CreditTransfersCard InfoTip that preliminary transfers can be logged for planning before RU paperwork (TH & EN)", async () => {
+    const src = read("client/src/components/CreditTransfersCard.tsx");
+    expect(src).toContain("วางแผนล่วงหน้า");
+    expect(src).toContain("แก้ไข/ลบทีหลังได้");
+    expect(src).toContain("ยื่นเรื่องเทียบโอนจริงกับทางมหาวิทยาลัย");
+    expect(src).toContain("plan ahead before RU paperwork is finalized");
+    expect(src).toContain("edit or remove them later");
+    expect(src).toContain("official transfer requests still must be submitted with RU");
+
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { default: CreditTransfersCard } = await import(
+      new URL("../../client/src/components/CreditTransfersCard.tsx", import.meta.url).href
+    );
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const thHtml = renderToStaticMarkup(
+      createElement(LanguageProvider, null, createElement(CreditTransfersCard, { openSignal: 0 })),
+    );
+    expect(thHtml).toContain('aria-label="วิธีใช้การเทียบโอนและย้ายคณะ"');
+
+    vi.stubGlobal("localStorage", { getItem: () => "en" });
+    const enHtml = renderToStaticMarkup(
+      createElement(LanguageProvider, null, createElement(CreditTransfersCard, { openSignal: 0 })),
+    );
+    expect(enHtml).toContain('aria-label="About credit transfers and faculty changes"');
+  });
 });

@@ -279,8 +279,8 @@ export default function CreditTransfersCard({ onChanged, disabled = false, embed
               align="left"
             >
               {lang === "th"
-                ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิ ปวส. (เทียบโอนตรง) และย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา (อย่ากรอกซ้ำทั้งข้อ 1 ข้อ 2 และวิชาที่ผ่านแล้ว) · นักศึกษาพรีดีกรีที่เตรียมเข้าภาคอินเตอร์สามารถกด \"เช็กเข้าภาคอินเตอร์ (IIS)\" เพื่อตรวจสอบรายวิชาได้"
-                : "Supports external/diploma direct transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions (avoid duplicating credits). Pre-degree students targeting IIS-RU can tap \"Pre-degree → IIS\" to preview transferable courses."}
+                ? "รองรับทั้งเทียบโอนจากสถาบันอื่น/วุฒิ ปวส. (เทียบโอนตรง) และย้ายคณะภายใน ม.รามฯ — กด \"จัดการ\" หากใบเทียบโอนระบุรหัสวิชา ม.รามฯ ให้กรอกในข้อ 1 เพื่อให้ระบบรู้วิชาที่ผ่านแล้วและไม่จัดซ้ำ ส่วนข้อ 2 ใช้เฉพาะกรณีไม่ระบุรหัสวิชา (อย่ากรอกซ้ำทั้งข้อ 1 ข้อ 2 และวิชาที่ผ่านแล้ว) · สามารถกรอกวิชาที่คาดว่าจะเทียบโอนเพื่อวางแผนล่วงหน้าก่อนทำเรื่องกับ ม.รามฯ เสร็จได้ (แก้ไข/ลบทีหลังได้) โดยต้องยื่นเรื่องเทียบโอนจริงกับทางมหาวิทยาลัยด้วยนะคะ · นักศึกษาพรีดีกรีที่เตรียมเข้าภาคอินเตอร์สามารถกด \"เช็กเข้าภาคอินเตอร์ (IIS)\" เพื่อตรวจสอบรายวิชาได้"
+                : "Supports external/diploma direct transfers and internal RU faculty changes — tap \"Manage\", enter specific RU course codes in section 1 so Trail skips them accurately, or use section 2 only for uncoded block exemptions (avoid duplicating credits). You can also log expected transfers anytime to plan ahead before RU paperwork is finalized (and edit or remove them later), though official transfer requests still must be submitted with RU. Pre-degree students targeting IIS-RU can tap \"Pre-degree → IIS\" to preview transferable courses."}
             </InfoTip>
           </div>
           <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
