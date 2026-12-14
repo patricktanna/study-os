@@ -9,7 +9,7 @@ import { NongTerm } from "../NongTerm.tsx";
 import { resolvePetName, useSpot } from "./SpotContext.tsx";
 import { SPOT_BASE_COAT_OPTIONS, type SpotBaseCoat } from "./spotArtwork.ts";
 import { SpotTreatIcon } from "./SpotTreatIcons.tsx";
-import { SpotColorIcon, SpotHouseIcon, SpotWardrobeIcon } from "./SpotWardrobeIcons.tsx";
+import { SpotColorIcon, SpotHouseIcon, SpotMysteryIcon, SpotWardrobeIcon } from "./SpotWardrobeIcons.tsx";
 import {
   SPOT_HOUSE_LEVELS,
   SPOT_ITEM_COPY,
@@ -224,10 +224,11 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
           const owned = owns(it.id);
           const isWorn = worn === it.id;
           const sweaterLocked = it.id === "costume_sweater" && !owned && state!.progress.quizPasses < state!.progress.quizPassesNeeded;
+          const mystery = !owned && state!.points < it.cost;
           return (
             <Tile
               key={it.id}
-              icon={<SpotWardrobeIcon id={it.id} coat={state!.baseCoat} petName={petName} />}
+              icon={mystery ? <SpotMysteryIcon /> : <SpotWardrobeIcon id={it.id} coat={state!.baseCoat} petName={petName} />}
               title={itemName(it.id)}
               desc={
                 sweaterLocked
@@ -513,10 +514,11 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                 {state.treats.map((tr) => {
                   const copy = TREAT_COPY[tr.id] ?? { th: tr.id, en: tr.id, descTh: "", descEn: "", dot: "#a78bfa" };
                   const owned = state.pouch[tr.id] ?? 0;
+                  const mystery = owned === 0 && state.points < tr.cost;
                   return (
                     <Tile
                       key={tr.id}
-                      icon={<SpotTreatIcon id={tr.id} />}
+                      icon={mystery ? <SpotMysteryIcon /> : <SpotTreatIcon id={tr.id} />}
                       title={isTh ? copy.th : copy.en}
                       desc={isTh ? copy.descTh : copy.descEn}
                       badge={owned > 0 ? `×${owned}` : `${tr.cost} ${pts}`}
@@ -546,6 +548,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                 const cooldownLocked = !unlockedColor && state.progress.colorActiveDays < state.progress.colorDaysNeeded;
                 const selected = state.baseCoat === opt.id;
                 const cost = price(itemId);
+                const mystery = !unlockedColor && state.points < cost;
                 return (
                   <button
                     key={opt.id}
@@ -564,7 +567,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                       opacity: !unlockedColor && (cooldownLocked || state.points < cost) ? 0.62 : 1,
                     }}
                   >
-                    <SpotColorIcon coat={opt.id} />
+                    {mystery ? <SpotMysteryIcon /> : <SpotColorIcon coat={opt.id} />}
                     <span className="font-semibold">{isTh ? opt.labelTh : opt.labelEn}</span>
                     <span className="font-mono text-[11px] font-bold" style={{ color: unlockedColor ? "var(--accent-text)" : "var(--text-secondary)" }}>
                       {selected ? (isTh ? "ใช้อยู่" : "In use") : unlockedColor ? (isTh ? "ใช้สีนี้" : "Use") : cooldownLocked ? `🔒 ${cost} ${pts}` : `${cost} ${pts}`}
@@ -612,6 +615,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                 const built = state.doghouseLevel >= h.level;
                 const next = state.doghouseLevel + 1 === h.level;
                 const cost = h.level === 1 ? 0 : price(itemId);
+                const mystery = !built && (state.points < cost || !next);
                 return (
                   <div
                     key={h.level}
@@ -624,7 +628,7 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                     }}
                   >
                     <div className="shrink-0">
-                      <SpotHouseIcon level={h.level} />
+                      {mystery ? <SpotMysteryIcon size="house" /> : <SpotHouseIcon level={h.level} />}
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="font-semibold leading-snug">

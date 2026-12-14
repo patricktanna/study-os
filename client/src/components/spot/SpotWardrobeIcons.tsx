@@ -36,3 +36,41 @@ export function SpotColorIcon({ coat }: { coat: SpotCoat }) {
 export function SpotHouseIcon({ level }: { level: number }) {
   return <SpotDoghouseArt level={level} preview />;
 }
+
+/** Mystery "?" + padlock graphic shown for rewards the user cannot afford or unlock yet. */
+export function SpotMysteryIcon({ size = "tile" }: { size?: "tile" | "house" }) {
+  const cls = size === "house" ? "w-16 h-12 shrink-0" : "w-11 h-11 shrink-0";
+  return (
+    <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+      <rect
+        x="4"
+        y="4"
+        width="40"
+        height="40"
+        rx="12"
+        fill="rgba(99, 102, 241, 0.1)"
+        stroke="rgba(129, 140, 248, 0.45)"
+        strokeWidth="1.6"
+        strokeDasharray="3.5 2.5"
+      />
+      <circle cx="11" cy="11" r="1.2" fill="#a5b4fc" opacity=".7" />
+      <circle cx="36" cy="13" r="1" fill="#fde047" opacity=".75" />
+      <text
+        x="23"
+        y="30"
+        textAnchor="middle"
+        fontSize="21"
+        fontWeight="800"
+        fontFamily="ui-rounded, system-ui, sans-serif"
+        fill="#818cf8"
+      >
+        ?
+      </text>
+      <g transform="translate(30, 30)">
+        <rect x="0" y="0" width="14" height="14" rx="5" fill="#1e1b4b" stroke="rgba(129, 140, 248, 0.55)" strokeWidth="1" />
+        <path d="M4.5,6 V4.5 A2.5,2.5 0 0 1 9.5,4.5 V6" fill="none" stroke="#fbbf24" strokeWidth="1.4" strokeLinecap="round" />
+        <rect x="3.5" y="6" width="7" height="5" rx="1.4" fill="#fbbf24" />
+      </g>
+    </svg>
+  );
+}

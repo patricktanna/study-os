@@ -369,7 +369,7 @@ describe("Spot (Robodog) companion economy & API", () => {
       res = await buy("color_coral");
       let s = ((await res.json()) as { state: S }).state;
       expect(s.baseCoat).toBe("coral");
-      expect(s.points).toBe(9000 - 150);
+      expect(s.points).toBe(9000 - 200);
       expect((await buy("color_lemon")).status).toBe(409);
       addEvents([1, 2, 3]);
       expect((await buy("color_lemon")).status).toBe(200);

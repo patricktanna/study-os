@@ -18,17 +18,17 @@ export type SpotShopItem = {
   level?: number;
 };
 
-export const SPOT_FREE_COATS = ["silver", "sky", "mint", "peach", "rose", "midnight"] as const;
-export const SPOT_PREMIUM_COATS = ["coral", "lemon", "teal", "grape", "cocoa", "snow"] as const;
+export const SPOT_FREE_COATS = ["silver", "midnight", "sky", "peach", "mint", "rose"] as const;
+export const SPOT_PREMIUM_COATS = ["snow", "cocoa", "coral", "teal", "lemon", "grape"] as const;
 
 export const SPOT_SHOP_ITEMS: readonly SpotShopItem[] = [
-  // Colors (premium coats; the 6 starter coats stay free)
-  { id: "color_coral", kind: "color", cost: 150 },
-  { id: "color_lemon", kind: "color", cost: 150 },
+  // Colors (premium coats: standard/classic tones first -> vibrant exotic later)
+  { id: "color_snow", kind: "color", cost: 150 },
+  { id: "color_cocoa", kind: "color", cost: 150 },
+  { id: "color_coral", kind: "color", cost: 200 },
   { id: "color_teal", kind: "color", cost: 200 },
-  { id: "color_grape", kind: "color", cost: 200 },
-  { id: "color_cocoa", kind: "color", cost: 250 },
-  { id: "color_snow", kind: "color", cost: 250 },
+  { id: "color_lemon", kind: "color", cost: 250 },
+  { id: "color_grape", kind: "color", cost: 250 },
   // Hats
   { id: "hat_bow", kind: "hat", cost: 200 },
   { id: "hat_cap", kind: "hat", cost: 230 },

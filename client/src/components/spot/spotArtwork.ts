@@ -14,17 +14,17 @@ export type SpotCoat = SpotBaseCoat | "gold" | "aurora";
 /** `premium` colors must be bought in the shop (item id `color_<id>`); the first six are free starter coats. */
 export const SPOT_BASE_COAT_OPTIONS: ReadonlyArray<{ id: SpotBaseCoat; swatch: string; labelEn: string; labelTh: string; premium?: boolean }> = [
   { id: "silver", swatch: "#a5a0f0", labelEn: "Lavender", labelTh: "ลาเวนเดอร์" },
-  { id: "sky", swatch: "#60a5fa", labelEn: "Sky Blue", labelTh: "ฟ้าสกาย" },
-  { id: "mint", swatch: "#34d399", labelEn: "Mint", labelTh: "มิ้นต์" },
-  { id: "peach", swatch: "#fb923c", labelEn: "Peach", labelTh: "พีช" },
-  { id: "rose", swatch: "#f472b6", labelEn: "Rose", labelTh: "ชมพูโรส" },
   { id: "midnight", swatch: "#64748b", labelEn: "Slate", labelTh: "เทาเข้ม" },
-  { id: "coral", swatch: "#f87171", labelEn: "Coral", labelTh: "คอรัล", premium: true },
-  { id: "lemon", swatch: "#facc15", labelEn: "Lemon", labelTh: "เลมอน", premium: true },
-  { id: "teal", swatch: "#14b8a6", labelEn: "Teal", labelTh: "เขียวทีล", premium: true },
-  { id: "grape", swatch: "#a855f7", labelEn: "Grape", labelTh: "ม่วงองุ่น", premium: true },
-  { id: "cocoa", swatch: "#a0693f", labelEn: "Cocoa", labelTh: "โกโก้", premium: true },
+  { id: "sky", swatch: "#60a5fa", labelEn: "Sky Blue", labelTh: "ฟ้าสกาย" },
+  { id: "peach", swatch: "#fb923c", labelEn: "Peach", labelTh: "พีช" },
+  { id: "mint", swatch: "#34d399", labelEn: "Mint", labelTh: "มิ้นต์" },
+  { id: "rose", swatch: "#f472b6", labelEn: "Rose", labelTh: "ชมพูโรส" },
   { id: "snow", swatch: "#e2e8f0", labelEn: "Snow", labelTh: "ขาวสโนว์", premium: true },
+  { id: "cocoa", swatch: "#a0693f", labelEn: "Cocoa", labelTh: "โกโก้", premium: true },
+  { id: "coral", swatch: "#f87171", labelEn: "Coral", labelTh: "คอรัล", premium: true },
+  { id: "teal", swatch: "#14b8a6", labelEn: "Teal", labelTh: "เขียวทีล", premium: true },
+  { id: "lemon", swatch: "#facc15", labelEn: "Lemon", labelTh: "เลมอน", premium: true },
+  { id: "grape", swatch: "#a855f7", labelEn: "Grape", labelTh: "ม่วงองุ่น", premium: true },
 ];
 export type SpotMessKind = "nut_bolt" | "spring" | "gold_gear" | "coolant" | "chayen_coolant";
 
