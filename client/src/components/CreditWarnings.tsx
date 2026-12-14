@@ -1,11 +1,42 @@
 import { useT } from '../i18n.tsx';
 import { choiceQuotaWarnings, type ChoiceQuotaGroup, type CreditAllocation } from '../choiceQuotas.ts';
 import { CourseChip } from './CourseTitle.tsx';
+import { curriculumCategory } from './CurriculumControls.tsx';
 import { InfoTip } from './ui.tsx';
 
 type NamedCourse = { code: string; name_th: string; name_en: string | null };
 type UnallocatedCourseMeta = Record<string, { name_th: string; name_en: string | null; credits: number }>;
 const warningStyle = { borderColor: 'color-mix(in srgb, var(--amber-text) 45%, transparent)', backgroundColor: 'color-mix(in srgb, var(--amber-text) 7%, var(--bg-surface))', color: 'var(--text-primary)' };
+
+const EXCESS_GROUP_LABELS: Record<string, [string, string]> = {
+  GE_THAI: ['ภาษาไทย', 'Thai language'],
+  GE_ENGLISH: ['ภาษาอังกฤษ', 'English language'],
+  GE_FOREIGN: ['ภาษาต่างประเทศ', 'Foreign language'],
+  GE_TECH: ['เทคโนโลยีดิจิทัล', 'Digital & information literacy'],
+  GE_ADAPT: ['การพัฒนาบุคลิกภาพ', 'Adaptation & personality'],
+  GE_THINK: ['การคิดและเหตุผล', 'Thinking & reasoning'],
+  GE_ENTRE: ['ผู้ประกอบการ', 'Entrepreneurship'],
+  GE_CITIZEN_REQ: ['คุณธรรมคู่ความรู้', 'Morality & knowledge'],
+  GE_CITIZEN: ['พลเมืองและการพัฒนาที่ยั่งยืน', 'Citizenship & sustainability'],
+  GE_ARTS: ['ศิลปะและวัฒนธรรม', 'Arts & culture'],
+  MAJOR_ELEC: ['วิชาเอกเลือก', 'Major electives'],
+};
+
+function excessReasonLabel(
+  row: CreditAllocation['excess'][number],
+  lang: 'th' | 'en',
+  t: (key: string, params?: Record<string, string | number>) => string,
+) {
+  if (row.reason === 'GROUP_QUOTA') {
+    const groupLabel = row.group ? EXCESS_GROUP_LABELS[row.group]?.[lang === 'en' ? 1 : 0] : undefined;
+    return groupLabel
+      ? t('trail.creditExcessGroupQuotaNamed', { group: groupLabel })
+      : t('trail.creditExcessGroupQuota');
+  }
+  return row.category
+    ? t('trail.creditExcessCategoryQuota', { category: curriculumCategory(row.category, lang) })
+    : t('trail.creditExcessCategoryQuotaGeneric');
+}
 
 export function ChoiceQuotaWarnings({ groups, selected, courses, contained }: { groups: ChoiceQuotaGroup[]; selected: ReadonlySet<string>; courses: NamedCourse[]; contained?: boolean }) {
   const { t, lang } = useT();
@@ -90,6 +121,7 @@ export function CreditAllocationNotice({
           {row.code && <CourseChip code={row.code} />}
           {row.code && names.get(row.code) && <span>{names.get(row.code)}</span>}
           <span>{t('trail.creditExcessAmount', { n: row.credits })}</span>
+          <span style={{ color: 'var(--text-secondary)' }}>{excessReasonLabel(row, lang, t)}</span>
         </li>)}
       </ul>
     </details>}

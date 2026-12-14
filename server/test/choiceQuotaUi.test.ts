@@ -132,4 +132,32 @@ describe('degree choice quota warnings do not prevent actual registration',()=>{
     expect(html).toContain(lang==='th'?'การบริหารงานบุคคลภาครัฐ':'Public Personnel Administration');
     expect(html).toContain('M6 9l6 6 6-6');
   });
+  it.each(['th','en'])('shows clear GROUP_QUOTA and CATEGORY_QUOTA reasons on excess rows in CreditAllocationNotice (%s)',async lang=>{
+    const {readFileSync}=await import('node:fs');
+    const i18n=readFileSync(new URL('../../client/src/i18n.tsx',import.meta.url),'utf8');
+    for (const key of ['trail.creditExcessGroupQuota','trail.creditExcessGroupQuotaNamed','trail.creditExcessCategoryQuota','trail.creditExcessCategoryQuotaGeneric']) {
+      const matches=[...i18n.matchAll(new RegExp(`"${key.replace('.','\\.')}":\\s*"([^"]+)"`,'g'))];
+      expect(matches,key).toHaveLength(2);
+      for (const [,text] of matches) expect(text).not.toContain('Termtrail');
+    }
+    const {createElement}=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
+    const {LanguageProvider}=await import(new URL('../../client/src/i18n.tsx',import.meta.url).href);
+    const {CreditAllocationNotice}=await import(new URL('../../client/src/components/CreditWarnings.tsx',import.meta.url).href);
+    vi.stubGlobal('localStorage',{getItem:()=>lang});
+    const allocation={
+      passed:{registered:33,applied:27,excess:6},
+      current:{registered:6,applied:3,excess:3},
+      excess:[
+        {code:'RAM1203',credits:3,phase:'passed' as const,category:'GE',group:'GE_THINK',reason:'GROUP_QUOTA' as const},
+        {code:'RAM1102',credits:3,phase:'passed' as const,category:'GE',group:'CUSTOM_GRP',reason:'GROUP_QUOTA' as const},
+        {code:'MGT3101',credits:3,phase:'current' as const,category:'FREE',group:null,reason:'CATEGORY_QUOTA' as const},
+      ],
+    };
+    const extraCourses=[...courses,{code:'RAM1203',name_th:'ศาสตร์การคิดเปลี่ยนโลก',name_en:'Thinking Science'},{code:'MGT3101',name_th:'การจัดการ',name_en:'Management'}];
+    const passedHtml=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{allocation,phase:'passed',courses:extraCourses})));
+    expect(passedHtml).toContain(lang==='th'?'(กลุ่มเลือกย่อยครบแล้ว · การคิดและเหตุผล)':'(choice group full · Thinking &amp; reasoning)');
+    expect(passedHtml).toContain(lang==='th'?'(กลุ่มเลือกย่อยครบแล้ว)':'(choice group full)');
+    const currentHtml=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{allocation,phase:'current',courses:extraCourses})));
+    expect(currentHtml).toContain(lang==='th'?'(หมวดวิชาเลือกเสรีครบแล้ว)':'(Free electives quota full)');
+  });
 });
