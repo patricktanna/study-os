@@ -90,7 +90,7 @@ export function useTheme() {
  * (`label`) and choose what comes next (`next`): the front page, whose city follows the theme,
  * says so, and makes the first press from "system" change the city (Login.tsx).
  */
-export function ThemeToggle({ label, next: nextOf }: { label?: (theme: Theme) => string; next?: (theme: Theme) => Theme } = {}) {
+export function ThemeToggle({ label, next: nextOf, compact = false }: { label?: (theme: Theme) => string; next?: (theme: Theme) => Theme; compact?: boolean } = {}) {
   const { theme, setTheme } = useTheme();
   const next: Theme = nextOf ? nextOf(theme) : theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
   const iconName = theme === "light" ? "sun" : theme === "dark" ? "moon" : "monitor";
@@ -99,7 +99,7 @@ export function ThemeToggle({ label, next: nextOf }: { label?: (theme: Theme) =>
   return (
     <button
       onClick={() => setTheme(next)}
-      className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-hover)] transition-colors"
+      className={`${compact ? "w-8 h-8 rounded-full" : "w-11 h-11 rounded-lg"} flex items-center justify-center hover:bg-[var(--bg-surface-hover)] transition-colors`}
       title={name}
       aria-label={label ? name : undefined}
       style={{ color: "var(--text-secondary)" }}

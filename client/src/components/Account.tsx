@@ -34,7 +34,7 @@ export function AccountLetter({ account, size = 28 }: { account: Account | null;
  * of the side menu): opens a small menu with her email, Settings, the privacy policy (in a sheet:
  * owner 2026-12-02, decision 4(h)), the support page and Sign out (owner 2026-11-16).
  */
-export function AccountMenu({ onSettings, up = false, size = 28, showStats = false }: { onSettings: () => void; /** open upwards (at the foot of the side menu) */ up?: boolean; size?: number; showStats?: boolean }) {
+export function AccountMenu({ onSettings, up = false, size = 28, showStats = false, compact = false }: { onSettings: () => void; /** open upwards (at the foot of the side menu) */ up?: boolean; size?: number; showStats?: boolean; compact?: boolean }) {
   const { t, lang } = useT();
   const account = useAccount();
   const [open, setOpen] = useState(false);
@@ -60,7 +60,7 @@ export function AccountMenu({ onSettings, up = false, size = 28, showStats = fal
         aria-expanded={open}
         aria-label={t("account.menu", { who })}
         title={who}
-        className="w-11 h-11 flex items-center justify-center rounded-full"
+        className={`${compact ? "w-8 h-8" : "w-11 h-11"} flex items-center justify-center rounded-full`}
       >
         <AccountLetter account={account} size={size} />
       </button>

@@ -31,7 +31,7 @@ export function SpotHeaderPill() {
       type="button"
       onClick={() => setPouchOpen(true)}
       aria-label={aria}
-      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 h-8 text-xs font-semibold transition-transform hover:scale-[1.03] active:scale-95 mr-1 shrink-0"
+      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 h-8 text-xs font-semibold transition-transform hover:scale-[1.03] active:scale-95 mr-1.5 shrink-0"
       style={{
         backgroundColor: "var(--bg-base)",
         borderColor,

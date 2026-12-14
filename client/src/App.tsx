@@ -376,17 +376,17 @@ function Shell() {
       aria-label={lang === "en" ? "Screen guide with Termie" : "คู่มือใช้งานหน้านี้กับน้องเทอม"}
       title={lang === "en" ? "How to use this screen" : "แนะนำวิธีใช้งานหน้านี้"}
       aria-pressed={tourMode !== null}
-      className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full transition-colors"
+      className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
       style={{
         color: tourMode ? "var(--accent-text)" : "var(--text-secondary)",
         backgroundColor: tourMode ? "var(--accent-light)" : "transparent",
       }}
     >
-      <Icon name="helpCircle" size={20} />
+      <Icon name="helpCircle" size={19} />
     </button>
   );
   // Who is signed in, and signing out: the first letter of her email, at the far right (Account.tsx).
-  const accountMenu = (up = false) => <AccountMenu onSettings={() => open("settings")} up={up} showStats={canViewStats} />;
+  const accountMenu = (up = false) => <AccountMenu onSettings={() => open("settings")} up={up} showStats={canViewStats} compact size={26} />;
 
   return (
     <div data-layout={layout} className="min-h-dvh flex flex-col" style={{ backgroundColor: "var(--bg-base)" }}>
@@ -482,10 +482,10 @@ function Shell() {
                 <Logo size={24} accent="var(--accent-2, var(--accent-text))" style={{ color: "var(--accent-text)" }} />
                 <span className="font-bold" style={{ color: "var(--accent-text)" }}>{t("app.name")}</span>
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center gap-0.5">
                 <SpotHeaderPill />
                 {helpTourBtn}
-                <ThemeToggle />
+                <ThemeToggle compact />
                 {accountMenu()}
               </div>
             </div>
@@ -500,12 +500,12 @@ function Shell() {
             style={{ backgroundColor: "color-mix(in srgb, var(--bg-surface) 85%, transparent)", borderColor: "var(--border-light)", paddingTop: "env(safe-area-inset-top)" }}
           >
             <div
-              className={`flex justify-end items-center ${layout === "sidebar" ? "px-6 py-1" : "px-3 py-0.5"}`}
+              className={`flex justify-end items-center gap-0.5 ${layout === "sidebar" ? "px-6 py-1.5" : "px-3 py-1"}`}
               style={{ paddingRight: layout === "sidebar" ? "max(1.5rem, env(safe-area-inset-right))" : "max(0.75rem, env(safe-area-inset-right))" }}
             >
               <SpotHeaderPill />
               {helpTourBtn}
-              <ThemeToggle />
+              <ThemeToggle compact />
               {accountMenu()}
             </div>
           </header>
