@@ -386,6 +386,19 @@ function Shell() {
   );
   // Who is signed in, and signing out: the first letter of her email, at the far right (Account.tsx).
   const accountMenu = (up = false) => <AccountMenu onSettings={() => open("settings")} up={up} showStats={canViewStats} compact size={26} />;
+  const brandLockup = (
+    <div className="flex items-center gap-2">
+      <Logo size={24} accent="var(--accent-2, var(--accent-text))" style={{ color: "var(--accent-text)" }} />
+      <span className="font-bold" style={{ color: "var(--accent-text)" }}>{t("app.name")}</span>
+    </div>
+  );
+  const headerActions = (
+    <div className="flex items-center gap-0.5">
+      <SpotHeaderPill />
+      {helpTourBtn}
+      {accountMenu()}
+    </div>
+  );
 
   return (
     <div data-layout={layout} className="min-h-dvh flex flex-col" style={{ backgroundColor: "var(--bg-base)" }}>
@@ -477,33 +490,25 @@ function Shell() {
           >
             <div style={{ height: 4, background: "var(--brand-bar, transparent)" }} />
             <div className="max-w-3xl mx-auto flex justify-between items-center pl-5 pr-3 py-1.5">
-              <div className="flex items-center gap-2">
-                <Logo size={24} accent="var(--accent-2, var(--accent-text))" style={{ color: "var(--accent-text)" }} />
-                <span className="font-bold" style={{ color: "var(--accent-text)" }}>{t("app.name")}</span>
-              </div>
-              <div className="flex items-center gap-0.5">
-                <SpotHeaderPill />
-                {helpTourBtn}
-                {accountMenu()}
-              </div>
+              {brandLockup}
+              {headerActions}
             </div>
           </header>
         )}
 
-        {/* Sidebar and rail: a slim top bar like the phone's, with language, theme and her account button
-            (the account menu) at the far right. */}
+        {/* Sidebar and rail: a slim top bar with Spot points, Tour, and account menu on the right,
+            plus the Termtrail wordmark on the left when in rail mode (since the slim icon rail omits it). */}
         {layout !== "phone" && (
           <header
             className="sticky top-0 z-10 backdrop-blur-md border-b"
             style={{ backgroundColor: "color-mix(in srgb, var(--bg-surface) 85%, transparent)", borderColor: "var(--border-light)", paddingTop: "env(safe-area-inset-top)" }}
           >
             <div
-              className={`flex justify-end items-center gap-0.5 ${layout === "sidebar" ? "px-6 py-1.5" : "px-3 py-1"}`}
+              className={`flex ${layout === "rail" ? "justify-between" : "justify-end"} items-center gap-0.5 ${layout === "sidebar" ? "px-6 py-1.5" : "px-4 py-1"}`}
               style={{ paddingRight: layout === "sidebar" ? "max(1.5rem, env(safe-area-inset-right))" : "max(0.75rem, env(safe-area-inset-right))" }}
             >
-              <SpotHeaderPill />
-              {helpTourBtn}
-              {accountMenu()}
+              {layout === "rail" && brandLockup}
+              {headerActions}
             </div>
           </header>
         )}
