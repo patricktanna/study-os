@@ -103,7 +103,7 @@ export function resolvePetName(petName: string | null | undefined, lang: string)
 }
 
 export type SpotCommand =
-  | { kind: "treat"; reaction: string; messX?: number; messKind?: SpotMessKind }
+  | { kind: "treat"; treatId: string; reaction: string; messX?: number; messKind?: SpotMessKind }
   | { kind: "nap" }
   | { kind: "catch" }
   | { kind: "pet" }
@@ -356,6 +356,7 @@ export function SpotProvider({ children }: { children: ReactNode }) {
         const messX = res.spawnedMess ? (res.spawnedMess.xPct / 100) * window.innerWidth : undefined;
         triggerCommand({
           kind: "treat",
+          treatId,
           reaction: res.reaction,
           messX,
           messKind: res.spawnedMess?.kind,

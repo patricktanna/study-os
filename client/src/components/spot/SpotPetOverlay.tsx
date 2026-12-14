@@ -5,10 +5,11 @@
  * hitbox and recyclable nut/bolt/coolant drops) so Spot NEVER teleports, NEVER clips behind
  * cards, and NEVER interferes with student taps.
  */
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import type { Layout } from "../ui.tsx";
 import { useT } from "../../i18n.tsx";
 import { resolvePetName, useSpot, type SpotCommand } from "./SpotContext.tsx";
+import type { FeedStagePhase } from "./SpotFeedStage.tsx";
 import {
   buildMessMarkup,
   buildScreenLickSvg,
@@ -19,12 +20,15 @@ import {
   type SpotPose,
 } from "./spotArtwork.ts";
 import {
-  buildTreatReactionSteps,
   hopSteps,
   planProceduralEpisode,
   type PerchRect,
   type PetStep,
 } from "./spotBehaviors.ts";
+
+const SpotFeedStage = lazy(() =>
+  import("./SpotFeedStage.tsx").then((m) => ({ default: m.SpotFeedStage })),
+);
 
 function discoverPerches(minX: number, vw: number, floorY: number): PerchRect[] {
   if (typeof document === "undefined") return [];
@@ -56,6 +60,16 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
   const nodeRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [screenLickCoat, setScreenLickCoat] = useState<SpotCoat | null>(null);
+  const [feedSession, setFeedSession] = useState<{
+    treatId: string;
+    reaction: string;
+    messX?: number;
+    messKind?: string;
+    phase: FeedStagePhase;
+  } | null>(null);
+  const feedSessionRef = useRef(feedSession);
+  feedSessionRef.current = feedSession;
+  const feedTimerRef = useRef<number | null>(null);
   const [ballPos, setBallPos] = useState<{ x: number; y: number } | null>(null);
   const [doghouseAnim, setDoghouseAnim] = useState<"letOut" | "goInside" | null>(null);
   const doghouseTimer = useRef<number | null>(null);
@@ -194,13 +208,26 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       }
 
       if (cmd.kind === "treat") {
-        p.queue = buildTreatReactionSteps(cmd.reaction, {
-          minX,
-          viewportW: vw,
-          floorY,
-          perch: perches[0],
+        if (feedTimerRef.current != null) {
+          window.clearTimeout(feedTimerRef.current);
+          feedTimerRef.current = null;
+        }
+        const safeLeft = minX + 56;
+        const safeRight = Math.max(safeLeft, vw - 56);
+        const startX = Math.max(safeLeft, Math.min(safeRight, p.x));
+        p.x = startX;
+        p.y = floorY;
+        p.dir = startX <= (minX + vw) / 2 ? 1 : -1;
+        p.queue = [
+          { type: "wait", pose: "bow", dur: 700, fx: "alert" },
+          { type: "wait", pose: "sitTilt", dur: 2500, fx: "hearts" },
+        ];
+        setFeedSession({
+          treatId: cmd.treatId,
+          reaction: cmd.reaction,
           messX: cmd.messX,
           messKind: cmd.messKind,
+          phase: "calling",
         });
       } else if (cmd.kind === "nap") {
         const target = perches[0];
@@ -317,7 +344,111 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
     });
   }, [subscribeCommands]);
 
-  const shouldRunOverlay = Boolean(state?.available && ((state?.enabled && !isSuppressed) || doghouseAnim === "goInside"));
+  const finishFeedToNap = useCallback((skipped = false) => {
+    if (feedTimerRef.current != null) {
+      window.clearTimeout(feedTimerRef.current);
+      feedTimerRef.current = null;
+    }
+    const cur = feedSessionRef.current;
+    setFeedSession(null);
+    if (!cur) return;
+
+    const p = petRef.current;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const minX = layoutRef.current === "sidebar" ? 248 : layoutRef.current === "rail" ? 76 : 12;
+    const floorY = layoutRef.current === "phone" ? vh - 74 : vh - 14;
+    const perches = discoverPerches(minX, vw, floorY);
+    const safeLeft = minX + 56;
+    const safeRight = Math.max(safeLeft, vw - 56);
+    const centerX = Math.max(safeLeft, Math.min(safeRight, (minX + vw) / 2));
+
+    p.current = null;
+    p.scale = 1;
+    p.opacity = 1;
+    p.hidden = false;
+    p.phase = "quiet";
+    p.quietCyclesLeft = 5;
+
+    if (skipped) {
+      p.x = Math.max(safeLeft, Math.min(safeRight, p.x));
+      p.y = floorY;
+      p.queue = [{ type: "wait", pose: "sit", dur: 900, fx: "hearts" }];
+      wakeRef.current();
+      return;
+    }
+
+    p.x = centerX;
+    p.y = floorY;
+    const perch = perches[0];
+    const restX = Math.max(safeLeft, Math.min(safeRight, perch ? perch.right - 26 : vw * 0.72));
+    const restY = perch ? perch.topY : floorY;
+    const napPose: SpotPose = stateRef.current?.activeBuff === "matcha" ? "zenNap" : "nap";
+    const steps: PetStep[] = [
+      ...hopSteps(restX, restY, 44, 520, "hearts"),
+      { type: "wait", pose: "sit", dur: 480, fx: "hearts" },
+      { type: "wait", pose: napPose, dur: 5400, fx: "zzz" },
+    ];
+    if (cur.messX != null) {
+      const dropX = Math.max(safeLeft, Math.min(safeRight, cur.messX));
+      const isCoolant = cur.messKind === "coolant" || cur.messKind === "chayen_coolant";
+      steps.push(
+        ...hopSteps(dropX, floorY, 42, 480),
+        { type: "wait", pose: isCoolant ? "legLift" : "sheepishDrop", dur: 1500, fx: "blush" },
+        { type: "walk", tx: Math.max(safeLeft, Math.min(safeRight, dropX + 64)), ty: floorY, speed: 120, pose: "trot" },
+      );
+    }
+    steps.push({ type: "wait", pose: "sitTilt", dur: 650, fx: "hearts" });
+    p.queue = steps;
+    wakeRef.current();
+  }, []);
+
+  const handleCallSpotForTreat = useCallback(() => {
+    const cur = feedSessionRef.current;
+    if (!cur || cur.phase !== "calling") return;
+    if (feedTimerRef.current != null) {
+      window.clearTimeout(feedTimerRef.current);
+      feedTimerRef.current = null;
+    }
+    setFeedSession({ ...cur, phase: "excited" });
+
+    const p = petRef.current;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const minX = layoutRef.current === "sidebar" ? 248 : layoutRef.current === "rail" ? 76 : 12;
+    const floorY = layoutRef.current === "phone" ? vh - 74 : vh - 14;
+    const safeLeft = minX + 56;
+    const safeRight = Math.max(safeLeft, vw - 56);
+    const centerX = Math.max(safeLeft, Math.min(safeRight, (minX + vw) / 2));
+
+    p.current = null;
+    p.hidden = false;
+    p.scale = 1;
+    p.opacity = 1;
+    p.queue = [
+      { type: "wait", pose: "bow", dur: 240, fx: "alert" },
+      { type: "wait", pose: "tailSpin", dur: 460, fx: "sparks" },
+      ...hopSteps(Math.max(safeLeft, centerX - 68), floorY - 8, 44, 260, "sparks"),
+      { type: "walk", tx: centerX, ty: floorY, speed: 200, pose: "dash", fx: "sparks", fromScale: 1, toScale: 2.35 },
+    ];
+    wakeRef.current();
+
+    feedTimerRef.current = window.setTimeout(() => {
+      feedTimerRef.current = null;
+      setFeedSession((prev) => (prev ? { ...prev, phase: "closeup" } : null));
+      wakeRef.current();
+    }, 1350);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (feedTimerRef.current != null) window.clearTimeout(feedTimerRef.current);
+    };
+  }, []);
+
+  const shouldRunOverlay = Boolean(
+    state?.available && ((state?.enabled && !isSuppressed) || doghouseAnim === "goInside" || feedSession !== null),
+  );
 
   // Main smooth rAF animation loop with Quiet Mode sleep (sleeps rAF during static poses & hidden tabs for ~0% idle CPU)
   useEffect(() => {
@@ -457,14 +588,21 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
         }
       };
 
+      const activeFeed = feedSessionRef.current;
       if (
         !s?.available ||
-        (!isEnteringHouse && (!s?.enabled || suppressedRef.current)) ||
+        (!isEnteringHouse && !activeFeed && (!s?.enabled || suppressedRef.current)) ||
         document.visibilityState === "hidden" ||
         curTab === "trail" ||
-        (curTab === "settings" && !doghouseAnimRef.current)
+        (curTab === "settings" && !doghouseAnimRef.current && !activeFeed)
       ) {
         hideNode();
+        return;
+      }
+
+      if (activeFeed?.phase === "closeup") {
+        hideNode();
+        scheduleNext(350);
         return;
       }
 
@@ -501,6 +639,14 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
       if (!p.current) {
         if (p.queue.length === 0) {
+          if (activeFeed?.phase === "calling") {
+            p.queue = [{ type: "wait", pose: "sitTilt", dur: 1200, fx: "hearts" }];
+          } else if (activeFeed?.phase === "excited") {
+            p.queue = [{ type: "wait", pose: "dash", dur: 450, fx: "sparks" }];
+          } else if (!s?.enabled && !doghouseAnimRef.current) {
+            hideNode();
+            return;
+          } else {
           const perches = discoverPerches(minX, vw, floorY);
           const planned = planProceduralEpisode({
             tab: curTab,
@@ -535,6 +681,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
               p.phase = "entrance";
             }
           }
+          }
         }
         const next = p.queue.shift()!;
         p.stepStart = now;
@@ -545,7 +692,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           if (Math.abs(next.tx - p.x) > 2) p.dir = next.tx >= p.x ? 1 : -1;
           p.pose = next.pose;
           p.fx = next.fx ?? null;
-          p.scale = 1;
+          p.scale = next.fromScale ?? 1;
           p.opacity = 1;
           p.hidden = false;
         } else if (next.type === "hop") {
@@ -603,6 +750,11 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       if (step.type === "walk") {
         p.x = step.sx + (step.tx - step.sx) * t;
         p.y = step.sy + (step.ty - step.sy) * t;
+        if (step.fromScale != null || step.toScale != null) {
+          const fromS = step.fromScale ?? 1;
+          const toS = step.toScale ?? 1;
+          p.scale = fromS + (toS - fromS) * t;
+        }
       } else if (step.type === "hop") {
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         p.x = step.sx + (step.tx - step.sx) * ease;
@@ -972,6 +1124,24 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       >
         <svg ref={svgRef} viewBox="-34 -46 72 52" className="w-full h-full overflow-visible" />
       </div>
+
+      {/* Interactive Close-Up Treat Feeding Stage */}
+      {feedSession && state && (
+        <Suspense fallback={null}>
+          <SpotFeedStage
+            phase={feedSession.phase}
+            treatId={feedSession.treatId}
+            coat={state.activeCoat}
+            hat={state.wornHat}
+            costume={state.wornCostume}
+            petName={petLabel}
+            isTh={isTh}
+            onCall={handleCallSpotForTreat}
+            onCloseUpDone={() => finishFeedToNap(false)}
+            onSkip={() => finishFeedToNap(true)}
+          />
+        </Suspense>
+      )}
 
       {/* Surprise Close-Up Screen Lick (~70% of viewport, right up in your face leaving glistening saliva!) */}
       {screenLickCoat && (

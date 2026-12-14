@@ -11,7 +11,7 @@
 import type { SpotCoat, SpotFx, SpotPose } from "./spotArtwork.ts";
 
 export type PetStep =
-  | { type: "walk"; tx: number; ty: number; speed: number; pose: SpotPose; fx?: SpotFx }
+  | { type: "walk"; tx: number; ty: number; speed: number; pose: SpotPose; fx?: SpotFx; fromScale?: number; toScale?: number }
   | { type: "hop"; tx: number; ty: number; dur: number; arc: number; fx?: SpotFx }
   | { type: "wait"; pose: SpotPose; dur: number; fx?: SpotFx }
   | { type: "doorway"; mode: "in" | "out"; tx: number; ty: number; dur: number; pose: SpotPose; fx?: SpotFx; onDone?: () => void }

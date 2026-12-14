@@ -114,6 +114,14 @@ export const SPOT_CSS = `
 @keyframes sp-glass-tongue{0%,14%{transform:translateY(38px) scaleY(.25);opacity:0}26%{transform:translateY(20px) scaleY(.95);opacity:1}56%{transform:translateY(-44px) scaleY(1.25);opacity:1}72%{transform:translateY(14px) scaleY(.4);opacity:0}100%{opacity:0}}
 @keyframes sp-drool-fade{0%,22%{opacity:0;transform:scaleY(.3)}38%{opacity:.85;transform:scaleY(1)}75%{opacity:.65;transform:translateY(8px)}100%{opacity:0;transform:translateY(22px)}}
 @keyframes sp-drop-slide{0%,32%{opacity:0;transform:translateY(0)}44%{opacity:.9;transform:translateY(6px)}100%{opacity:0;transform:translateY(52px)}}
+@keyframes sp-treat-bob{0%,100%{transform:translateY(0) scale(1) rotate(-2deg)}50%{transform:translateY(-8px) scale(1.04) rotate(2deg)}}
+@keyframes sp-treat-shake{0%,100%{transform:rotate(0deg) scale(1.08)}20%{transform:rotate(-11deg) scale(1.14)}40%{transform:rotate(11deg) scale(1.16)}60%{transform:rotate(-8deg) scale(1.12)}80%{transform:rotate(8deg) scale(1.14)}}
+@keyframes sp-treat-bite{0%{transform:translateY(0) scale(1) rotate(0deg);opacity:1}16%{transform:translateY(-6px) scale(.92) rotate(-8deg);opacity:1}30%{transform:translateY(4px) scale(.76) rotate(6deg);opacity:1}48%{transform:translateY(-5px) scale(.62) rotate(-7deg);opacity:1}64%{transform:translateY(4px) scale(.42) rotate(8deg);opacity:.96}82%{transform:translateY(-2px) scale(.22) rotate(-5deg);opacity:.7}100%{transform:translateY(6px) scale(0) rotate(10deg);opacity:0}}
+@keyframes sp-feed-walk-up{0%{transform:translateY(115%) scale(.68);opacity:0}22%{transform:translateY(62%) scale(.82) rotate(-4deg);opacity:1}46%{transform:translateY(34%) scale(.91) rotate(3.5deg);opacity:1}72%{transform:translateY(14%) scale(.98) rotate(-2.5deg);opacity:1}100%{transform:translateY(4%) scale(1.03) rotate(0deg);opacity:1}}
+@keyframes sp-feed-munch-head{0%,100%{transform:translateY(4%) scale(1.03) rotate(0deg)}25%{transform:translateY(1.5%) scale(1.04) rotate(-2deg)}50%{transform:translateY(5%) scale(1.025) rotate(1.5deg)}75%{transform:translateY(2%) scale(1.04) rotate(-1.5deg)}}
+@keyframes sp-feed-jaw{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(11px) scaleY(1.18)}}
+@keyframes sp-feed-exit{0%{transform:translateY(4%) scale(1.03);opacity:1}100%{transform:translateY(120%) scale(.82);opacity:0}}
+@keyframes sp-crumb-pop{0%{transform:translate(0,0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx,16px),var(--dy,-38px)) scale(1.15);opacity:0}}
 @keyframes dh-settle-in{0%{transform:translateY(-8px) scale(.86);opacity:0}58%{transform:translateY(2px) scale(1.04,.94);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
 .dh-settle-in{transform-box:fill-box;transform-origin:50% 95%;animation:dh-settle-in .38s cubic-bezier(.22,1,.36,1) both}
 @keyframes dh-balcony-peek{0%,6%{transform:translateY(14px);opacity:0}12%,36%{transform:translateY(0);opacity:1}42%,100%{transform:translateY(14px);opacity:0}}
@@ -228,6 +236,14 @@ export const SPOT_CSS = `
 .sp-glass-tongue{transform-box:fill-box;transform-origin:50% 100%;animation:sp-glass-tongue 3.6s ease-in-out forwards}
 .sp-drool-fade{transform-box:fill-box;transform-origin:50% 100%;animation:sp-drool-fade 4.4s ease-out forwards}
 .sp-drop-slide{animation:sp-drop-slide 4.2s ease-in forwards}
+.sp-treat-bob{animation:sp-treat-bob 2s ease-in-out infinite}
+.sp-treat-shake{animation:sp-treat-shake .42s ease-in-out infinite}
+.sp-treat-bite{animation:sp-treat-bite 2.35s ease-in-out forwards}
+.sp-feed-walk-up{transform-box:fill-box;transform-origin:50% 80%;animation:sp-feed-walk-up .95s cubic-bezier(.22,1,.36,1) forwards}
+.sp-feed-munch-head{transform-box:fill-box;transform-origin:50% 80%;animation:sp-feed-munch-head .52s ease-in-out infinite}
+.sp-feed-jaw{transform-box:fill-box;transform-origin:50% 0%;animation:sp-feed-jaw .34s ease-in-out infinite}
+.sp-feed-exit{transform-box:fill-box;transform-origin:50% 80%;animation:sp-feed-exit .55s ease-in forwards}
+.sp-crumb-pop{animation:sp-crumb-pop .95s ease-out infinite}
 
 @media (prefers-reduced-motion: reduce){
   [class*="sp-"],[class*="dh-"]{animation:none !important;transition:none !important}
@@ -707,6 +723,78 @@ export function buildScreenLickSvg(coat: SpotCoat): string {
       <!-- Giant glossy coral tongue dragging way up across the screen! -->
       <path class="sp-glass-tongue" d="M118,202 Q110,122 146,98 Q182,122 174,202 Q146,222 118,202 Z" fill="${c.coral}" stroke="#f472b6" stroke-width="3"/>
       <path class="sp-glass-tongue" d="M146,118 L146,184" stroke="#fda4af" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+    </g>
+  `;
+}
+
+/** Giant close-up Spot walking right up to the viewer, grabbing & happily munching a treat. */
+export function buildScreenFeedSvg(
+  coat: SpotCoat,
+  opts: { phase: "approach" | "munch" | "exit"; hat?: string | null; costume?: string | null },
+): string {
+  const c = coatPalette(coat);
+  const effectiveHat = opts.hat || (opts.costume === "costume_gown" ? "hat_grad" : null);
+  const hatHtml = effectiveHat
+    ? `<g transform="translate(146, 86) scale(9.2) translate(-14.7, 28.6)">${hatMarkup(effectiveHat)}</g>`
+    : "";
+  const helmetHtml =
+    opts.costume === "costume_astronaut"
+      ? `<g><ellipse cx="146" cy="158" rx="116" ry="104" fill="rgba(186,230,253,0.16)" stroke="#cbd5e1" stroke-width="5"/><path d="M68,108 Q98,74 136,68" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".72"/></g>`
+      : "";
+  const stageClass =
+    opts.phase === "approach"
+      ? "sp-feed-walk-up"
+      : opts.phase === "munch"
+        ? "sp-feed-munch-head"
+        : "sp-feed-exit";
+  const eyesMarkup =
+    opts.phase === "approach"
+      ? `<circle cx="118" cy="146" r="15" fill="${c.eye}"/><circle cx="123" cy="140" r="5" fill="#fffbeb"/><circle cx="174" cy="146" r="15" fill="${c.eye}"/><circle cx="179" cy="140" r="5" fill="#fffbeb"/>`
+      : `<path d="M100,152 Q119,124 138,152 M154,152 Q173,124 192,152" fill="none" stroke="${c.eye}" stroke-width="8" stroke-linecap="round"/>`;
+  const mouthMarkup =
+    opts.phase === "munch"
+      ? `
+        <path d="M116,196 Q146,184 176,196 L170,224 Q146,238 122,224 Z" fill="#4c1d95" opacity=".75"/>
+        <ellipse cx="146" cy="214" rx="20" ry="12" fill="${c.coral}"/>
+        <g class="sp-feed-jaw">
+          <path d="M114,205 Q146,238 178,205 Q172,240 146,244 Q120,240 114,205 Z" fill="${c.lav}" stroke="${c.peri}" stroke-width="3"/>
+          <path d="M134,206 Q146,216 158,206" fill="none" stroke="${c.shade}" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      `
+      : opts.phase === "exit"
+        ? `<path d="M126,204 Q146,222 166,204" fill="none" stroke="${c.shade}" stroke-width="5.5" stroke-linecap="round"/><path d="M140,213 Q146,236 156,213 Z" fill="${c.coral}"/>`
+        : `<ellipse cx="146" cy="208" rx="16" ry="11" fill="#4c1d95" opacity=".68"/><ellipse cx="146" cy="214" rx="11" ry="7" fill="${c.coral}" class="sp-tongue"/>`;
+
+  return `
+    <g class="${stageClass} ${c.cls}">
+      <!-- Front paws reaching up playfully toward the glass / treat -->
+      <g transform="translate(76, 232) rotate(-10)">
+        <ellipse cx="0" cy="0" rx="26" ry="16" fill="${c.lav}" stroke="${c.peri}" stroke-width="3"/>
+        <line x1="-8" y1="-2" x2="-8" y2="10" stroke="${c.shade}" stroke-width="3" stroke-linecap="round"/>
+        <line x1="8" y1="-2" x2="8" y2="10" stroke="${c.shade}" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(216, 232) rotate(10)">
+        <ellipse cx="0" cy="0" rx="26" ry="16" fill="${c.lav}" stroke="${c.peri}" stroke-width="3"/>
+        <line x1="-8" y1="-2" x2="-8" y2="10" stroke="${c.shade}" stroke-width="3" stroke-linecap="round"/>
+        <line x1="8" y1="-2" x2="8" y2="10" stroke="${c.shade}" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <!-- Big floppy ears -->
+      <ellipse cx="52" cy="148" rx="30" ry="54" fill="${c.shade}" transform="rotate(-20 52 148)"/>
+      <ellipse cx="240" cy="144" rx="28" ry="50" fill="${c.peri}" transform="rotate(18 240 144)"/>
+      <!-- Giant round puppy head -->
+      <rect x="56" y="84" width="180" height="162" rx="72" fill="${c.lav}" stroke="${c.peri}" stroke-width="3.5"/>
+      <!-- Amber collar & tag -->
+      <path d="M78,232 Q146,258 214,232" fill="none" stroke="${c.amb}" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="146" cy="250" r="11" fill="${c.amb}"/>
+      <!-- Dark visor & expressive eyes -->
+      <rect x="82" y="110" width="128" height="72" rx="32" fill="${c.ink}"/>
+      ${eyesMarkup}
+      <!-- Rosy happy cheeks -->
+      <circle cx="94" cy="196" r="10.5" fill="#fb7185" opacity=".55"/>
+      <circle cx="198" cy="196" r="10.5" fill="#fb7185" opacity=".55"/>
+      ${mouthMarkup}
+      ${hatHtml}
+      ${helmetHtml}
     </g>
   `;
 }

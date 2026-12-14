@@ -3,6 +3,21 @@
  * Imported only inside lazy-loaded SpotPouchDrawer so initial bundle stays lean.
  */
 
+import { useId } from "react";
+
+export const SPOT_TREAT_NAMES: Record<string, { th: string; en: string }> = {
+  bolt_kibble: { th: "คิบเบิ้ลน็อตกรอบ", en: "Bolt-Kibble" },
+  pandan_biscuit: { th: "บิสกิตใบเตยไบต์", en: "Pandan Byte-Biscuit" },
+  electro_treat: { th: "อิเล็กโทรทรีต", en: "Electro-Treat" },
+  mooping_skewer: { th: "หมูปิ้งเซอร์โว", en: "Moo-Ping Skewer" },
+  somtum_spark: { th: "ส้มตำสปาร์ก", en: "Somtum Spark" },
+  chayen_cell: { th: "ชาเย็นเอนเนอร์จี", en: "Cha-Yen Cell" },
+  matcha_zen: { th: "มัทฉะเซน", en: "Matcha Zen Bowl" },
+  boba_plasma: { th: "ไข่มุกพลาสมา", en: "Boba Plasma" },
+  mango_sticky_byte: { th: "ข้าวเหนียวมะม่วงไบต์", en: "Mango Sticky-Byte" },
+  galaxy_durian: { th: "ทุเรียนกาแล็กซี", en: "Galaxy Durian" },
+};
+
 export function SpotSweaterIcon({ petName }: { petName: string }) {
   const label = (petName.trim() || "Spot").slice(0, 7);
   const fontSize = label.length > 5 ? 6.2 : 7.6;
@@ -29,11 +44,12 @@ export function SpotSweaterIcon({ petName }: { petName: string }) {
   );
 }
 
-export function SpotTreatIcon({ id }: { id: string }) {
+export function SpotTreatIcon({ id, className = "w-10 h-10 shrink-0" }: { id: string; className?: string }) {
+  const uid = useId().replace(/:/g, "");
   switch (id) {
     case "bolt_kibble":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Cute ceramic bowl heaped with crunchy golden hex-nut kibble */}
           <ellipse cx="20" cy="33" rx="14" ry="3" fill="#0f172a" opacity=".16" />
           <polygon points="15,18 18,16 21,18 21,21 18,23 15,21" fill="#fbbf24" stroke="#b45309" strokeWidth="1" />
@@ -48,7 +64,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "pandan_biscuit":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Fragrant green pandan bone-biscuit with cream swirl & pandan leaf */}
           <path d="M9,14 Q16,6 24,10 Q18,16 9,14 Z" fill="#16a34a" />
           <g transform="rotate(-18 20 22)">
@@ -65,7 +81,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "electro_treat":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Glowing electric cyan energy bone + bright golden lightning bolt */}
           <circle cx="20" cy="20" r="16" fill="#38bdf8" opacity=".18" />
           <g transform="rotate(-15 20 21)">
@@ -81,7 +97,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "mooping_skewer":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Thai street-food glazed Moo-Ping skewer on bamboo stick with steam curls */}
           <line x1="7" y1="33" x2="32" y2="8" stroke="#d97706" strokeWidth="2.6" strokeLinecap="round" />
           <g transform="rotate(-45 21 19)">
@@ -96,7 +112,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "somtum_spark":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Clay Thai mortar (ครก) with papaya strands & fiery red chili! */}
           <ellipse cx="20" cy="34" rx="11" ry="2.6" fill="#0f172a" opacity=".16" />
           <line x1="23" y1="18" x2="31" y2="7" stroke="#b45309" strokeWidth="4" strokeLinecap="round" />
@@ -115,7 +131,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "chayen_cell":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Iconic Thai Iced Milk Tea (Cha-Yen) cup with straw, milk swirl & lightning charge */}
           <line x1="23" y1="12" x2="27" y2="4" stroke="#f43f5e" strokeWidth="2.8" strokeLinecap="round" />
           <path d="M11,13 L29,13 L26.5,34 Q20,36 13.5,34 Z" fill="#fb923c" stroke="#c2410c" strokeWidth="1.5" strokeLinejoin="round" />
@@ -133,7 +149,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "matcha_zen":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Glowing zen aura & frothy emerald matcha ceramic bowl */}
           <circle cx="20" cy="21" r="15.5" fill="none" stroke="#4ade80" strokeWidth="1.4" strokeDasharray="3 3" opacity=".65" />
           <ellipse cx="20" cy="20" rx="11.5" ry="4" fill="#22c55e" />
@@ -145,7 +161,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "boba_plasma":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Glowing purple taro/plasma milk tea cup with glossy boba pearls & wide straw */}
           <line x1="22" y1="12" x2="25" y2="4" stroke="#c084fc" strokeWidth="3.6" strokeLinecap="round" />
           <path d="M11,13 L29,13 L26.5,34 Q20,36 13.5,34 Z" fill="#d8b4fe" stroke="#9333ea" strokeWidth="1.5" strokeLinejoin="round" />
@@ -166,7 +182,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "mango_sticky_byte":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           {/* Golden Mango Sticky Rice (ข้าวเหนียวมะม่วง) on green banana-leaf plate! */}
           <ellipse cx="20" cy="28" rx="16.5" ry="7.5" fill="#16a34a" stroke="#15803d" strokeWidth="1.4" />
           {/* Creamy coconut sticky rice mound */}
@@ -185,9 +201,9 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     case "galaxy_durian":
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           <defs>
-            <linearGradient id="sp-gd-grad" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`sp-gd-${uid}`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#c084fc" />
               <stop offset="50%" stopColor="#38bdf8" />
               <stop offset="100%" stopColor="#facc15" />
@@ -197,7 +213,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
           <circle cx="20" cy="21" r="16" fill="#a855f7" opacity=".2" />
           <polygon
             points="20,7 23.5,11 29,10 28.5,15.5 33,19.5 28.5,23.5 29.5,29 24,29 20,34 16,29 10.5,29 11.5,23.5 7,19.5 11.5,15.5 11,10 16.5,11"
-            fill="url(#sp-gd-grad)"
+            fill={`url(#sp-gd-${uid})`}
             stroke="#fef08a"
             strokeWidth="1.3"
             strokeLinejoin="round"
@@ -214,7 +230,7 @@ export function SpotTreatIcon({ id }: { id: string }) {
 
     default:
       return (
-        <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
           <circle cx="20" cy="20" r="12" fill="#a78bfa" />
         </svg>
       );
