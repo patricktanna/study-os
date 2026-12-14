@@ -623,40 +623,46 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
                       opacity: !built && !next ? 0.6 : 1,
                     }}
                   >
-                    <SpotHouseIcon level={h.level} />
-                    <div className="min-w-0 flex-1">
-                      <div className="font-semibold">{isTh ? `ระดับ ${h.level}: ${h.th}` : `Level ${h.level}: ${h.en}`}</div>
-                      <div className="leading-snug" style={{ color: "var(--text-secondary)" }}>{isTh ? h.descTh : h.descEn}</div>
+                    <div className="shrink-0">
+                      <SpotHouseIcon level={h.level} />
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="font-semibold leading-snug">
+                        {isTh ? `ระดับ ${h.level}: ${h.th}` : `Level ${h.level}: ${h.en}`}
+                      </div>
+                      <div>
+                        {built ? (
+                          <span className="inline-block font-mono font-bold text-[11px]" style={{ color: "var(--accent-text)" }}>
+                            {current ? (isTh ? "บ้านตอนนี้" : "Current") : (isTh ? "มีแล้ว" : "Built")}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busyId !== null}
+                            onClick={() =>
+                              void handleBuy(itemId, `อัปเกรดบ้านของ ${petName} เป็น${h.th}แล้ว!`, `${petName}’s house is now a ${h.en}!`)
+                            }
+                            className="inline-flex items-center rounded-lg px-2.5 py-1 font-semibold"
+                            style={{
+                              backgroundColor: next && gateMet && state.points >= cost ? "var(--accent)" : "var(--bg-surface)",
+                              color: next && gateMet && state.points >= cost ? "#fff" : "var(--text-secondary)",
+                              border: next && gateMet && state.points >= cost ? "none" : "1px solid var(--border)",
+                              opacity: next && gateMet ? 1 : 0.72,
+                            }}
+                          >
+                            {next && gateMet ? `${cost} ${pts}` : `🔒 ${cost} ${pts}`}
+                          </button>
+                        )}
+                      </div>
+                      <div className="leading-snug" style={{ color: "var(--text-secondary)" }}>
+                        {isTh ? h.descTh : h.descEn}
+                      </div>
                       {gate && !built && (
-                        <div className="leading-snug mt-0.5" style={{ color: gate.met ? "var(--accent-text)" : "var(--text-tertiary)" }}>
+                        <div className="leading-snug" style={{ color: gate.met ? "var(--accent-text)" : "var(--text-tertiary)" }}>
                           {isTh
                             ? `ต้องถึง ${gate.pct}% ใน ${gate.requiredFeatures} ฟีเจอร์ (ตอนนี้ ${gate.qualifying}/${gate.requiredFeatures})`
                             : `Needs ${gate.pct}% in ${gate.requiredFeatures} features (now ${gate.qualifying}/${gate.requiredFeatures})`}
                         </div>
-                      )}
-                    </div>
-                    <div className="shrink-0">
-                      {built ? (
-                        <span className="font-mono font-bold text-[11px]" style={{ color: "var(--accent-text)" }}>
-                          {current ? (isTh ? "บ้านตอนนี้" : "Current") : (isTh ? "มีแล้ว" : "Built")}
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={busyId !== null}
-                          onClick={() =>
-                            void handleBuy(itemId, `อัปเกรดบ้านของ ${petName} เป็น${h.th}แล้ว!`, `${petName}’s house is now a ${h.en}!`)
-                          }
-                          className="rounded-lg px-2.5 py-1.5 font-semibold"
-                          style={{
-                            backgroundColor: next && gateMet && state.points >= cost ? "var(--accent)" : "var(--bg-surface)",
-                            color: next && gateMet && state.points >= cost ? "#fff" : "var(--text-secondary)",
-                            border: next && gateMet && state.points >= cost ? "none" : "1px solid var(--border)",
-                            opacity: next && gateMet ? 1 : 0.72,
-                          }}
-                        >
-                          {next && gateMet ? `${cost} ${pts}` : `🔒 ${cost} ${pts}`}
-                        </button>
                       )}
                     </div>
                   </div>
