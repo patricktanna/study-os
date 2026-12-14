@@ -402,6 +402,11 @@ export function SpotPouchDrawer({ tab }: { tab: string }) {
               {isTh ? `ปิดน้อง ${petName}` : "Turn off"}
             </button>
           </div>
+          <p className="text-[11px] leading-snug" style={{ color: "var(--text-secondary)" }}>
+            {isTh
+              ? `เคล็ดลับ: แตะหรือคลิกค้างแล้วลากเพื่ออุ้มน้อง ${petName} ย้ายไปวางตรงไหนก็ได้บนหน้าจอ`
+              : `Tip: Tap or click and hold to drag — pick ${petName} up and move him anywhere on screen.`}
+          </p>
           <p className="text-[11px] leading-snug" style={{ color: "var(--text-tertiary)" }}>
             {isTh
               ? `อยากพักหน้าจอเงียบๆ? ปล่อยน้อง ${petName} ออกมาเล่นใหม่ได้เสมอที่บ้านน้องใน “ตั้งค่า”`
