@@ -5,7 +5,7 @@ import { setDraftOwner } from "./noteDraft.ts";
 import { setBusyOwner } from "./busyTimes.ts";
 import { forgetOfflineCopy, setOfflineOwner } from "./offlineCopy.ts";
 import { withBase } from "./base.ts";
-import { ConfirmDialog, LayoutContext, Loading, ThemeProvider, ThemeToggle, useOnline, type Layout } from "./components/ui.tsx";
+import { ConfirmDialog, LayoutContext, Loading, ThemeProvider, useOnline, type Layout } from "./components/ui.tsx";
 import { unsavedReason } from "./unsaved.ts";
 import { syncPush } from "./push.ts";
 import { addSharedToDraft, offerUpload, requestNoteForm, sortShared, takeShared, takeSharedFiles } from "./shareIntake.ts";
@@ -484,7 +484,6 @@ function Shell() {
               <div className="flex items-center gap-0.5">
                 <SpotHeaderPill />
                 {helpTourBtn}
-                <ThemeToggle compact />
                 {accountMenu()}
               </div>
             </div>
@@ -504,7 +503,6 @@ function Shell() {
             >
               <SpotHeaderPill />
               {helpTourBtn}
-              <ThemeToggle compact />
               {accountMenu()}
             </div>
           </header>
