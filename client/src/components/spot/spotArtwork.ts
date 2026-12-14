@@ -7,15 +7,24 @@
  * overlapping ear-flop & tail lag, and 18+ expressive poses.
  */
 
-export type SpotBaseCoat = "silver" | "sky" | "mint" | "peach" | "rose" | "midnight";
+export type SpotBaseCoat =
+  | "silver" | "sky" | "mint" | "peach" | "rose" | "midnight"
+  | "coral" | "lemon" | "teal" | "grape" | "cocoa" | "snow";
 export type SpotCoat = SpotBaseCoat | "gold" | "aurora";
-export const SPOT_BASE_COAT_OPTIONS: ReadonlyArray<{ id: SpotBaseCoat; swatch: string; labelEn: string; labelTh: string }> = [
+/** `premium` colors must be bought in the shop (item id `color_<id>`); the first six are free starter coats. */
+export const SPOT_BASE_COAT_OPTIONS: ReadonlyArray<{ id: SpotBaseCoat; swatch: string; labelEn: string; labelTh: string; premium?: boolean }> = [
   { id: "silver", swatch: "#a5a0f0", labelEn: "Lavender", labelTh: "ลาเวนเดอร์" },
   { id: "sky", swatch: "#60a5fa", labelEn: "Sky Blue", labelTh: "ฟ้าสกาย" },
   { id: "mint", swatch: "#34d399", labelEn: "Mint", labelTh: "มิ้นต์" },
   { id: "peach", swatch: "#fb923c", labelEn: "Peach", labelTh: "พีช" },
   { id: "rose", swatch: "#f472b6", labelEn: "Rose", labelTh: "ชมพูโรส" },
   { id: "midnight", swatch: "#64748b", labelEn: "Slate", labelTh: "เทาเข้ม" },
+  { id: "coral", swatch: "#f87171", labelEn: "Coral", labelTh: "คอรัล", premium: true },
+  { id: "lemon", swatch: "#facc15", labelEn: "Lemon", labelTh: "เลมอน", premium: true },
+  { id: "teal", swatch: "#14b8a6", labelEn: "Teal", labelTh: "เขียวทีล", premium: true },
+  { id: "grape", swatch: "#a855f7", labelEn: "Grape", labelTh: "ม่วงองุ่น", premium: true },
+  { id: "cocoa", swatch: "#a0693f", labelEn: "Cocoa", labelTh: "โกโก้", premium: true },
+  { id: "snow", swatch: "#e2e8f0", labelEn: "Snow", labelTh: "ขาวสโนว์", premium: true },
 ];
 export type SpotMessKind = "nut_bolt" | "spring" | "gold_gear" | "coolant" | "chayen_coolant";
 
@@ -107,6 +116,14 @@ export const SPOT_CSS = `
 @keyframes sp-drop-slide{0%,32%{opacity:0;transform:translateY(0)}44%{opacity:.9;transform:translateY(6px)}100%{opacity:0;transform:translateY(52px)}}
 @keyframes dh-settle-in{0%{transform:translateY(-8px) scale(.86);opacity:0}58%{transform:translateY(2px) scale(1.04,.94);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
 .dh-settle-in{transform-box:fill-box;transform-origin:50% 95%;animation:dh-settle-in .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes dh-balcony-peek{0%,6%{transform:translateY(14px);opacity:0}12%,36%{transform:translateY(0);opacity:1}42%,100%{transform:translateY(14px);opacity:0}}
+@keyframes dh-mansion-slide{0%,41%{transform:translate(334px,-14px) rotate(6deg) scale(.82);opacity:0}44%{transform:translate(336px,-18px) rotate(8deg) scale(.92);opacity:1}51%{transform:translate(359px,-1px) rotate(56deg) scale(.94);opacity:1}58%{transform:translate(376px,38px) rotate(71deg) scale(.95);opacity:1}65%{transform:translate(390px,85px) rotate(74deg) scale(.95);opacity:1}71%{transform:translate(404px,130px) rotate(68deg) scale(.95);opacity:1}76%{transform:translate(420px,160px) rotate(36deg) scale(.92);opacity:1}80%{transform:translate(425px,166px) rotate(12deg) scale(.85);opacity:0}100%{transform:translate(425px,166px);opacity:0}}
+@keyframes dh-pool-splash{0%,73%{transform:scale(.25);opacity:0}78%{transform:scale(1.12) translateY(-6px);opacity:1}88%{transform:scale(1.38) translateY(-10px);opacity:.72}96%,100%{transform:scale(1.55) translateY(-12px);opacity:0}}
+@keyframes dh-water-ripple{0%,74%{transform:scale(.5);opacity:0}80%{transform:scale(1.0);opacity:.85}94%,100%{transform:scale(1.7);opacity:0}}
+.dh-balcony-peek{animation:dh-balcony-peek 6.8s ease-in-out infinite}
+.dh-mansion-slide{animation:dh-mansion-slide 6.8s linear infinite}
+.dh-pool-splash{transform-box:fill-box;transform-origin:50% 80%;animation:dh-pool-splash 6.8s ease-out infinite}
+.dh-water-ripple{transform-box:fill-box;transform-origin:50% 50%;animation:dh-water-ripple 6.8s ease-out infinite}
 
 .sp-leg-a,.sp-leg-b,.sp-hind-lift{transform-box:fill-box;transform-origin:50% 10%}
 .sp-tail{transform-box:fill-box;transform-origin:95% 85%;animation:sp-tail-gentle 1.8s ease-in-out infinite}
@@ -213,7 +230,7 @@ export const SPOT_CSS = `
 .sp-drop-slide{animation:sp-drop-slide 4.2s ease-in forwards}
 
 @media (prefers-reduced-motion: reduce){
-  [class*="sp-"]{animation:none !important;transition:none !important}
+  [class*="sp-"],[class*="dh-"]{animation:none !important;transition:none !important}
 }
 `;
 
@@ -315,6 +332,15 @@ export function coatPalette(coat: SpotCoat) {
       dot: "#f472b6",
     };
   }
+  const extra: Record<string, { lav: string; peri: string; shade: string; cream: string; amb: string; coral: string; ink: string; eye: string }> = {
+    coral: { lav: "#fca5a5", peri: "#f87171", shade: "#b91c1c", cream: "#fee2e2", amb: "#fde047", coral: "#fb7185", ink: "#1c1b33", eye: "#fde047" },
+    lemon: { lav: "#fde68a", peri: "#facc15", shade: "#a16207", cream: "#fef9c3", amb: "#fb923c", coral: "#fb7185", ink: "#1c1b33", eye: "#38bdf8" },
+    teal: { lav: "#5eead4", peri: "#14b8a6", shade: "#0f766e", cream: "#ccfbf1", amb: "#fbbf24", coral: "#f472b6", ink: "#0f2a2e", eye: "#fde047" },
+    grape: { lav: "#d8b4fe", peri: "#a855f7", shade: "#6b21a8", cream: "#f3e8ff", amb: "#fde047", coral: "#f9a8d4", ink: "#1c1b33", eye: "#fde047" },
+    cocoa: { lav: "#c08a5b", peri: "#a0693f", shade: "#6b4423", cream: "#f5e6d3", amb: "#38bdf8", coral: "#fb7185", ink: "#26170c", eye: "#fde68a" },
+    snow: { lav: "#f8fafc", peri: "#cbd5e1", shade: "#94a3b8", cream: "#ffffff", amb: "#60a5fa", coral: "#f9a8d4", ink: "#1e293b", eye: "#fbbf24" },
+  };
+  if (extra[coat]) return { ...extra[coat], cls: "", dot: extra[coat].peri };
   if (coat === "midnight") {
     return {
       lav: "#94a3b8",
@@ -372,15 +398,91 @@ function uprightText(
   return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fontSize}" font-weight="800" fill="${fill}"${flip}>${safe}</text>`;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Wardrobe artwork (shop ids come from server/src/spotCatalog.ts). Hats are drawn in head-local
+// coordinates: head centre x = 14.7, crown of the head y = -29. Costumes are drawn relative to the
+// torso box so they follow every pose.
+// ---------------------------------------------------------------------------------------------
+export const SPOT_HAT_IDS = ["hat_bow", "hat_cap", "hat_beanie", "hat_party", "hat_sun", "hat_chef", "hat_tophat", "hat_grad", "hat_wizard", "hat_crown"] as const;
+export const SPOT_COSTUME_IDS = ["costume_scarf", "costume_sweater", "costume_bumblebee", "costume_hotdog", "costume_raincoat", "costume_cape", "costume_gown", "costume_astronaut"] as const;
+
+export function hatMarkup(id: string | null | undefined): string {
+  switch (id) {
+    case "hat_bow":
+      return `<g transform="translate(10.6,-30.4) rotate(-14)"><path d="M0,0L-6.2,-3.9L-6.2,3.9Z" fill="#fb7185" stroke="#e11d48" stroke-width=".5"/><path d="M0,0L6.2,-3.9L6.2,3.9Z" fill="#fb7185" stroke="#e11d48" stroke-width=".5"/><circle r="1.9" fill="#e11d48"/><circle cx="-.5" cy="-.6" r=".6" fill="#fecdd3"/></g>`;
+    case "hat_cap":
+      return `<path d="M6.8,-28.2Q6.8,-37.4 14.8,-37.4Q22,-37.4 21.8,-28.2Z" fill="#ef4444" stroke="#b91c1c" stroke-width=".55"/><path d="M14.8,-37.4Q18.2,-34 18,-28.4" fill="none" stroke="#fecaca" stroke-width=".75" opacity=".8"/><circle cx="14.6" cy="-38" r="1.1" fill="#fde047"/><path d="M13,-28.8Q21,-29.2 26.8,-27.4Q24.8,-25.6 15.6,-26.8Z" fill="#1e3a8a" stroke="#172554" stroke-width=".5" stroke-linejoin="round"/>`;
+    case "hat_beanie":
+      return `<path d="M7.2,-28.2Q6.6,-38.6 14.7,-38.6Q22.8,-38.6 22.2,-28.2Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width=".5"/><path d="M10.4,-36.6V-28.6M14.7,-38.4V-28.6M19,-36.6V-28.6" stroke="#2563eb" stroke-width=".7" fill="none"/><rect x="6.4" y="-30.4" width="16.6" height="3.8" rx="1.9" fill="#1d4ed8"/><circle cx="14.7" cy="-39.6" r="2.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width=".5"/>`;
+    case "hat_party":
+      return `<path d="M10,-28.6L19.4,-28.6L14.7,-44.4Z" fill="#f472b6" stroke="#db2777" stroke-width=".6" stroke-linejoin="round"/><path d="M11.7,-33.6L17.7,-33.6M12.9,-38.6L16.5,-38.6" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/><rect x="9.6" y="-29.8" width="10.2" height="1.8" rx=".9" fill="#fde047"/><circle cx="14.7" cy="-44.8" r="2.1" fill="#fde047" stroke="#f59e0b" stroke-width=".4"/>`;
+    case "hat_sun":
+      return `<ellipse cx="14.7" cy="-28.4" rx="13.6" ry="3" fill="#fcd34d" stroke="#f59e0b" stroke-width=".6"/><path d="M8.7,-28.6Q8.4,-37.4 14.7,-37.4Q21,-37.4 20.7,-28.6Z" fill="#fde68a" stroke="#f59e0b" stroke-width=".5"/><rect x="8.6" y="-31.8" width="12.2" height="2.6" fill="#ef4444"/><circle cx="19.4" cy="-30.6" r="1.7" fill="#fff"/><circle cx="19.4" cy="-30.6" r=".7" fill="#fbbf24"/>`;
+    case "hat_chef":
+      return `<circle cx="10.6" cy="-35.2" r="3.9" fill="#fff" stroke="#94a3b8" stroke-width=".6"/><circle cx="14.7" cy="-38" r="4.5" fill="#fff" stroke="#94a3b8" stroke-width=".6"/><circle cx="18.9" cy="-35.2" r="3.9" fill="#fff" stroke="#94a3b8" stroke-width=".6"/><rect x="9.4" y="-34.2" width="10.6" height="6" rx="1.2" fill="#fff" stroke="#94a3b8" stroke-width=".6"/><path d="M9.6,-30.4H19.8" stroke="#cbd5e1" stroke-width=".7"/>`;
+    case "hat_tophat":
+      return `<ellipse cx="14.7" cy="-28.6" rx="9.8" ry="2.1" fill="#1e293b" stroke="#0f172a" stroke-width=".55"/><rect x="9.4" y="-42.2" width="10.6" height="13.6" rx="1.4" fill="#1e293b" stroke="#0f172a" stroke-width=".55"/><rect x="9.4" y="-32.2" width="10.6" height="2.6" fill="#dc2626"/><rect x="13.8" y="-32" width="1.8" height="2.2" rx=".4" fill="none" stroke="#fde047" stroke-width=".65"/><path d="M11.2,-40.4V-33.4" stroke="#64748b" stroke-width=".8" stroke-linecap="round" opacity=".55"/>`;
+    case "hat_grad":
+      return `<path d="M9.4,-32.6V-28.6Q14.7,-26.4 20,-28.6V-32.6Z" fill="#374151"/><polygon points="4.6,-33.8 14.7,-37.8 24.8,-33.8 14.7,-29.8" fill="#1f2937" stroke="#111827" stroke-width=".5"/><circle cx="14.7" cy="-33.8" r="1.1" fill="#fbbf24"/><path d="M14.7,-33.8L23.2,-33.4L23.8,-27.6" fill="none" stroke="#fbbf24" stroke-width=".9" stroke-linecap="round"/><circle cx="23.8" cy="-26.9" r="1.3" fill="#fbbf24"/>`;
+    case "hat_wizard":
+      return `<ellipse cx="14.7" cy="-28.4" rx="12" ry="2.5" fill="#5b21b6" stroke="#4c1d95" stroke-width=".5"/><path d="M9.4,-28.6Q11,-38.2 16.2,-47.2Q17.4,-39 20,-28.6Z" fill="#7c3aed" stroke="#5b21b6" stroke-width=".5"/><path d="M9.8,-31.4Q14.7,-29.8 19.4,-31.4L19.8,-29.2Q14.7,-27.6 9.4,-29.2Z" fill="#fbbf24"/><text x="12.4" y="-35" font-size="4.2" fill="#fde047">★</text><text x="15.2" y="-40.2" font-size="3" fill="#fef9c3">✦</text>`;
+    case "hat_crown":
+      return `<path d="M8.2,-28.6L8.8,-36.4L11.8,-33L14.7,-38.4L17.6,-33L20.6,-36.4L21.2,-28.6Z" fill="#fbbf24" stroke="#b45309" stroke-width=".7" stroke-linejoin="round"/><rect x="8.2" y="-30.4" width="13" height="2" fill="#f59e0b"/><circle cx="14.7" cy="-32.8" r="1.2" fill="#ef4444"/><circle cx="10.9" cy="-29.4" r=".8" fill="#38bdf8"/><circle cx="18.5" cy="-29.4" r=".8" fill="#34d399"/><circle cx="8.8" cy="-36.8" r=".9" fill="#fef3c7"/><circle cx="14.7" cy="-38.8" r=".9" fill="#fef3c7"/><circle cx="20.6" cy="-36.8" r=".9" fill="#fef3c7"/>`;
+    default:
+      return "";
+  }
+}
+
+export type TorsoBox = { x: number; y: number; w: number; h: number };
+
+/** Costumes other than the name sweater (that one is drawn inline because it stitches the pet's name). */
+export function costumeMarkup(id: string | null | undefined, b: TorsoBox): string {
+  const r = (n: number) => Number(n.toFixed(2));
+  const nx = b.x + b.w - 6.5;
+  switch (id) {
+    case "costume_scarf":
+      return `<rect x="${r(nx - 2.5)}" y="${r(b.y - 0.8)}" width="5.2" height="${r(b.h + 1.6)}" rx="2.3" fill="#ef4444"/><path d="M${r(nx - 2.5)},${r(b.y + 3)}h5.2M${r(nx - 2.5)},${r(b.y + 7)}h5.2" stroke="#fecaca" stroke-width=".9"/><path d="M${r(nx - 1.6)},${r(b.y + b.h - 1)}l-2,6.4 3.6,.4 1.5,-5.6z" fill="#dc2626"/><path d="M${r(nx - 2.2)},${r(b.y + b.h + 5)}l.6,1.6M${r(nx)},${r(b.y + b.h + 5.4)}l.1,1.6" stroke="#fecaca" stroke-width=".6"/>`;
+    case "costume_bumblebee": {
+      const wx = b.x + b.w * 0.38;
+      return `<ellipse cx="${r(wx - 2)}" cy="${r(b.y - 4.2)}" rx="4.2" ry="6.2" transform="rotate(-24 ${r(wx - 2)} ${r(b.y - 4.2)})" fill="#e0f2fe" fill-opacity=".86" stroke="#38bdf8" stroke-width=".6"/><ellipse cx="${r(wx + 2.8)}" cy="${r(b.y - 3.6)}" rx="3.5" ry="5.2" transform="rotate(14 ${r(wx + 2.8)} ${r(b.y - 3.6)})" fill="#f0f9ff" fill-opacity=".86" stroke="#7dd3fc" stroke-width=".6"/><path d="M${r(b.x + 1.2)},${r(b.y + b.h / 2 - 1.4)}L${r(b.x - 3.2)},${r(b.y + b.h / 2)}L${r(b.x + 1.2)},${r(b.y + b.h / 2 + 1.4)}Z" fill="#1c1b33"/><rect x="${r(b.x + 0.6)}" y="${r(b.y - 0.5)}" width="${r(b.w - 6.6)}" height="${r(b.h + 1)}" rx="4.5" fill="#facc15" stroke="#ca8a04" stroke-width=".5"/><rect x="${r(b.x + 3.6)}" y="${r(b.y - 0.5)}" width="2.4" height="${r(b.h + 1)}" rx=".6" fill="#1c1b33"/><rect x="${r(b.x + 8.6)}" y="${r(b.y - 0.5)}" width="2.4" height="${r(b.h + 1)}" rx=".6" fill="#1c1b33"/><rect x="${r(b.x + 13.6)}" y="${r(b.y - 0.5)}" width="2.2" height="${r(b.h + 1)}" rx=".6" fill="#1c1b33"/>`;
+    }
+    case "costume_hotdog": {
+      const bw = b.w - 4.5;
+      return `<rect x="${r(b.x - 1)}" y="${r(b.y - 2.3)}" width="${r(bw)}" height="5.2" rx="2.6" fill="#f59e0b" stroke="#b45309" stroke-width=".6"/><rect x="${r(b.x - 1)}" y="${r(b.y + b.h - 2.9)}" width="${r(bw)}" height="5.2" rx="2.6" fill="#f59e0b" stroke="#b45309" stroke-width=".6"/><rect x="${r(b.x)}" y="${r(b.y + 0.8)}" width="${r(bw - 1.5)}" height="${r(b.h - 1.6)}" rx="4.2" fill="#dc2626" stroke="#991b1b" stroke-width=".5"/><path d="M${r(b.x + 2.2)},${r(b.y + b.h / 2)}q2.2,-3.2 4.4,0t4.4,0t4.4,0" fill="none" stroke="#fde047" stroke-width="1.35" stroke-linecap="round"/>`;
+    }
+    case "costume_raincoat":
+      return `<rect x="${r(b.x + 1.5)}" y="${r(b.y - 0.6)}" width="${r(b.w - 8.5)}" height="${r(b.h + 1.2)}" rx="3.2" fill="#fde047" stroke="#ca8a04" stroke-width=".6"/><path d="M${r(b.x + b.w - 8.4)},${r(b.y - 0.6)}v${r(b.h + 1.2)}" stroke="#ca8a04" stroke-width=".7"/><circle cx="${r(b.x + b.w - 10.6)}" cy="${r(b.y + 3)}" r=".8" fill="#ca8a04"/><circle cx="${r(b.x + b.w - 10.6)}" cy="${r(b.y + 7.4)}" r=".8" fill="#ca8a04"/><rect x="${r(b.x + b.w - 12.6)}" y="${r(b.y - 1.6)}" width="5.6" height="2.8" rx="1.4" fill="#facc15" stroke="#ca8a04" stroke-width=".5"/><path d="M${r(b.x + 5)},${r(b.y + 3)}q.8,1.2 0,2.2q-.8,-1 0,-2.2M${r(b.x + 9)},${r(b.y + 7)}q.8,1.2 0,2.2q-.8,-1 0,-2.2" fill="#38bdf8"/>`;
+    case "costume_cape": {
+      const sx = b.x + b.w - 7.5;
+      const sy = b.y + 0.6;
+      return `<path d="M${r(sx)},${r(sy)}Q${r(b.x + 4)},${r(b.y - 3.4)} ${r(b.x - 6.4)},${r(b.y + b.h + 4.6)}L${r(b.x - 1.4)},${r(b.y + b.h + 3.4)}L${r(b.x + 3)},${r(b.y + b.h + 4.8)}Q${r(b.x + 10)},${r(b.y + 4)} ${r(sx)},${r(sy + 4.4)}Z" fill="#dc2626" stroke="#991b1b" stroke-width=".5" stroke-linejoin="round"/><circle cx="${r(sx)}" cy="${r(sy + 1.4)}" r="1.5" fill="#fbbf24" stroke="#b45309" stroke-width=".4"/>`;
+    }
+    case "costume_gown":
+      return `<rect x="${r(b.x + 1.2)}" y="${r(b.y - 0.6)}" width="${r(b.w - 8)}" height="${r(b.h + 1.4)}" rx="2.6" fill="#1e293b" stroke="#0f172a" stroke-width=".5"/><rect x="${r(b.x + b.w - 13.4)}" y="${r(b.y - 0.6)}" width="2.4" height="${r(b.h + 1.4)}" fill="#fbbf24"/><rect x="${r(b.x + b.w - 18)}" y="${r(b.y - 0.6)}" width="2.4" height="${r(b.h + 1.4)}" fill="#fbbf24"/><path d="M${r(b.x + 3)},${r(b.y + b.h - 2.4)}h6" stroke="#475569" stroke-width=".8" stroke-linecap="round"/>`;
+    case "costume_astronaut":
+      return `<rect x="${r(b.x + 0.8)}" y="${r(b.y - 0.7)}" width="${r(b.w - 6.4)}" height="${r(b.h + 1.4)}" rx="3.6" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".6"/><rect x="${r(b.x + 3.4)}" y="${r(b.y + b.h - 4.4)}" width="${r(b.w - 11.6)}" height="1.7" rx=".85" fill="#fb923c"/><rect x="${r(b.x + b.w - 14.2)}" y="${r(b.y + 2)}" width="5.4" height="3.8" rx="1" fill="#0ea5e9" stroke="#0369a1" stroke-width=".4"/><circle cx="${r(b.x + b.w - 12.8)}" cy="${r(b.y + 3.9)}" r=".7" fill="#fde047"/><circle cx="${r(b.x + b.w - 10.6)}" cy="${r(b.y + 3.9)}" r=".7" fill="#34d399"/><rect x="${r(b.x + 3)}" y="${r(b.y + 2.4)}" width="4.2" height="3" rx=".5" fill="#ef4444"/><ellipse cx="${r(nx)}" cy="${r(b.y + b.h / 2)}" rx="2.2" ry="${r(b.h / 2 + 0.9)}" fill="#e2e8f0" stroke="#94a3b8" stroke-width=".6"/>`;
+    default:
+      return "";
+  }
+}
+
+function astronautHelmetMarkup(): string {
+  // Translucent glass helmet enclosing Spot's head while keeping his visor/eyes unobstructed.
+  return `<ellipse cx="14.7" cy="-22.6" rx="11.2" ry="10.8" fill="rgba(186,230,253,0.16)" stroke="#cbd5e1" stroke-width="1.25"/><path d="M7.2,-27.4Q9.4,-30.8 13,-31.4" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity=".78"/><ellipse cx="14.7" cy="-12.8" rx="6.8" ry="1.6" fill="#e2e8f0" stroke="#64748b" stroke-width=".55"/>`;
+}
+
 export function buildSpotMarkup(
   pose: SpotPose,
   coat: SpotCoat,
   fx: SpotFx,
-  opts?: { petName?: string; sweaterOn?: boolean; dir?: 1 | -1 },
+  opts?: { petName?: string; sweaterOn?: boolean; dir?: 1 | -1; hat?: string | null; costume?: string | null },
 ): string {
   const c = coatPalette(coat);
   const petName = (opts?.petName ?? "Spot").trim() || "Spot";
-  const sweaterOn = Boolean(opts?.sweaterOn);
+  const sweaterOn = Boolean(opts?.sweaterOn) || opts?.costume === "costume_sweater";
+  const costume = opts?.costume ?? null;
+  const hatHtml = hatMarkup(opts?.hat) || (costume === "costume_gown" ? hatMarkup("hat_grad") : "");
+  const helmetHtml = costume === "costume_astronaut" ? astronautHelmetMarkup() : "";
   const dir: 1 | -1 = opts?.dir ?? 1;
   const labelShort = petName.length > 9 ? petName.slice(0, 9) : petName;
   const bowlFont = labelShort.length > 7 ? 3.1 : labelShort.length > 5 ? 3.6 : 4.2;
@@ -414,7 +516,7 @@ export function buildSpotMarkup(
       : "";
 
   const crown =
-    coat === "aurora"
+    coat === "aurora" && !hatHtml && !helmetHtml
       ? `<polygon points="10,-33 12.5,-38 15,-34.5 17.5,-38 20,-33" fill="#fde047" stroke="#f59e0b" stroke-width=".7"/>`
       : "";
 
@@ -467,6 +569,7 @@ export function buildSpotMarkup(
             ? `<rect x="-11.4" y="-14.5" width="17.8" height="12.6" rx="3.4" fill="#be185d" stroke="#fbcfe8" stroke-width=".6"/><rect x="-11.4" y="-14.5" width="2.2" height="12.6" rx="1" fill="#fef3c7"/><rect x="4.2" y="-14.5" width="2.2" height="12.6" rx="1" fill="#fef3c7"/>${uprightText(-2.5, -6.9, labelShort, dir, sweaterFont, "#fef9c3")}`
             : ""
         }
+        ${costumeMarkup(costume, { x: -14.4, y: -14.2, w: 25.6, h: 12.2 })}
         <g transform="translate(0,9.6) rotate(8 14 -21)">
           <path d="M10.4,-26.6Q9.2,-34.8 14.6,-34.4Q18.4,-33.8 17.6,-26.6Z" fill="${c.peri}"/>
           <rect x="6.4" y="-29.2" width="16.6" height="14.8" rx="7.3" fill="${c.lav}"/>
@@ -474,7 +577,7 @@ export function buildSpotMarkup(
           <rect x="11.4" y="-26.4" width="10.6" height="8" rx="3.8" fill="${c.ink}"/>
           <path d="M13.5,-22.2 Q14.9,-20.6 16.3,-22.2 M17.7,-22.2 Q19.1,-20.6 20.5,-22.2" fill="none" stroke="${c.amb}" stroke-width="1.4" stroke-linecap="round"/>
           <path d="M9,-28Q5.2,-28.4 4.6,-23.2Q4.2,-19 6.6,-17.4Q9.8,-19.4 10.8,-24.2Q11.4,-27.2 9,-28Z" fill="${c.shade}"/>
-          ${crown}
+          ${crown}${hatHtml}${helmetHtml}
         </g>
       </g>
     `;
@@ -492,6 +595,7 @@ export function buildSpotMarkup(
               ? `<rect x="-10.2" y="-17.8" width="16.4" height="12.6" rx="3.2" fill="#be185d" stroke="#fbcfe8" stroke-width=".6"/><rect x="-10.2" y="-17.8" width="2" height="12.6" rx=".9" fill="#fef3c7"/><rect x="4.2" y="-17.8" width="2" height="12.6" rx=".9" fill="#fef3c7"/>${uprightText(-2, -10.2, labelShort, dir, sweaterFont, "#fef9c3")}`
               : ""
           }
+          ${costumeMarkup(costume, { x: -13.6, y: -17.5, w: 23.5, h: 12.2 })}
         </g>
         <path d="${rr(5.4, -11.5, 3.8, 11, 1.6)}${rr(3.6, -2.6, 6.2, 2.6, 1.2)}" fill="${c.peri}"/>
         ${
@@ -499,7 +603,7 @@ export function buildSpotMarkup(
             ? `<g class="sp-hind-scratch"><path d="${rr(-6.2, -13, 4.2, 9.2, 1.8)}${rr(-7.4, -5.4, 6.4, 2.8, 1.3)}" fill="${c.shade}"/></g>`
             : `<path d="${rr(-11.2, -7.6, 7.5, 7.4, 3.2)}${rr(-11.8, -2.8, 8.5, 2.8, 1.3)}" fill="${c.shade}"/>`
         }
-        <g transform="${pose === "scratch" ? "translate(1,-2) rotate(-10 14 -22)" : "translate(1,-2)"}"><g class="sp-head">
+        <g transform="${pose === "scratch" ? "translate(-1.8,0.8) rotate(-10 14 -22)" : "translate(-1.8,0.8)"}"><g class="sp-head">
           <path d="M10.4,-26.6Q9.2,-34.8 14.6,-34.4Q18.4,-33.8 17.6,-26.6Z" fill="${c.peri}"/>
           <rect x="6.4" y="-29.2" width="16.6" height="14.8" rx="7.3" fill="${c.lav}"/>
           <path d="M4.6,-21.4Q5,-14.4 11,-12.2L12,-14.3Q7.2,-16 7,-21.6Z${circ(8, -11.2, 1.9)}" fill="${c.amb}"/>
@@ -508,7 +612,7 @@ export function buildSpotMarkup(
           ${blush}
           ${showTongue ? `<path d="M17.6,-15.4q.2,3.3 1.9,3.2q1.7,-.2 1.2,-3.6Z" fill="${c.coral}" class="sp-tongue"/>` : ""}
           <path class="sp-ear" d="M9,-28Q5.2,-28.4 4.6,-23.2Q4.2,-19 6.6,-17.4Q9.8,-19.4 10.8,-24.2Q11.4,-27.2 9,-28Z" fill="${c.shade}"/>
-          ${crown}
+          ${crown}${hatHtml}${helmetHtml}
         </g></g>
         ${
           pose === "lowBatt"
@@ -535,6 +639,7 @@ export function buildSpotMarkup(
             ? `<rect x="-11.2" y="-19.1" width="17.8" height="12.6" rx="3.4" fill="#be185d" stroke="#fbcfe8" stroke-width=".6"/><rect x="-11.2" y="-19.1" width="2.2" height="12.6" rx="1" fill="#fef3c7"/><rect x="4.4" y="-19.1" width="2.2" height="12.6" rx="1" fill="#fef3c7"/>${uprightText(-2.3, -11.5, labelShort, dir, sweaterFont, "#fef9c3")}`
             : ""
         }
+        ${costumeMarkup(costume, { x: -14.2, y: -18.8, w: 25.4, h: 12.2 })}
         <g class="sp-head">
           <path d="M10.4,-26.6Q9.2,-34.8 14.6,-34.4Q18.4,-33.8 17.6,-26.6Z" fill="${c.peri}"/>
           <rect x="6.4" y="-29.2" width="16.6" height="14.8" rx="7.3" fill="${c.lav}"/>
@@ -544,7 +649,7 @@ export function buildSpotMarkup(
           ${blush}
           ${!isSpicy ? `<path d="M17.6,-15.4q.2,3.3 1.9,3.2q1.7,-.2 1.2,-3.6Z" fill="${c.coral}" class="sp-tongue"/>` : ""}
           <path class="sp-ear" d="M9,-28Q5.2,-28.4 4.6,-23.2Q4.2,-19 6.6,-17.4Q9.8,-19.4 10.8,-24.2Q11.4,-27.2 9,-28Z" fill="${c.shade}"/>
-          ${crown}
+          ${crown}${hatHtml}${helmetHtml}
         </g>
       </g>
     `;

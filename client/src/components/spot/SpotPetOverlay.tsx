@@ -398,11 +398,12 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
       const coat: SpotCoat = stateRef.current?.activeCoat ?? "silver";
       const petName = resolvePetName(stateRef.current?.petName, langRef.current);
-      const sweaterOn = Boolean(stateRef.current?.sweaterOn);
-      const key = `${p.pose}|${p.fx}|${coat}|${p.dir}|${petName}|${sweaterOn ? 1 : 0}`;
+      const hat = stateRef.current?.wornHat ?? null;
+      const costume = stateRef.current?.wornCostume ?? null;
+      const key = `${p.pose}|${p.fx}|${coat}|${p.dir}|${petName}|${hat}|${costume}`;
       if (key !== p.lastKey) {
         p.lastKey = key;
-        svg.innerHTML = `<g class="sp-pose-${p.pose}" transform="scale(${p.dir}, 1)">${buildSpotMarkup(p.pose, coat, p.fx, { petName, sweaterOn, dir: p.dir })}</g>`;
+        svg.innerHTML = `<g class="sp-pose-${p.pose}" transform="scale(${p.dir}, 1)">${buildSpotMarkup(p.pose, coat, p.fx, { petName, hat, costume, dir: p.dir })}</g>`;
       }
     };
     renderNowRef.current = renderDogDom;

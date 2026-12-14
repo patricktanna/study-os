@@ -19,6 +19,19 @@ export type SpotTreatInfo = {
   reaction: string;
 };
 
+export type SpotShopKind = "color" | "hat" | "costume" | "house";
+export type SpotShopItem = { id: string; kind: SpotShopKind; cost: number; level?: number };
+
+export type SpotFeatureId = "lectures" | "quizzes" | "tasks" | "mocks";
+export type SpotProgress = {
+  features: Array<{ id: SpotFeatureId; done: number; total: number }>;
+  quizPasses: number;
+  quizPassesNeeded: number;
+  colorActiveDays: number;
+  colorDaysNeeded: number;
+  houseGates: Array<{ level: number; pct: number; requiredFeatures: number; qualifying: number; met: boolean }>;
+};
+
 export type SpotMessItem = {
   id: string;
   kind: SpotMessKind;
@@ -34,6 +47,13 @@ export type SpotState = {
   sweaterOwned: boolean;
   sweaterOn: boolean;
   sweaterCost: number;
+  ownedItems: string[];
+  wornHat: string | null;
+  wornCostume: string | null;
+  /** 1 = starter doghouse … 5 = doggie mansion */
+  doghouseLevel: number;
+  hintsUnlocked: number;
+  progress: SpotProgress;
   points: number;
   lifetimePoints: number;
   energy: number;
@@ -67,6 +87,7 @@ export type SpotState = {
   };
   recentAwards: Array<{ kind: string; points: number; createdAt: string }>;
   treats: SpotTreatInfo[];
+  shop: SpotShopItem[];
 };
 
 export const DEFAULT_PET_NAME_EN = "Spot";
@@ -106,6 +127,8 @@ type SpotCtxValue = {
   renamePet: (name: string) => Promise<{ ok: boolean; code?: string; errorEn?: string; errorTh?: string }>;
   updateSweater: (action: "buy" | "toggle", wear?: boolean) => Promise<{ ok: boolean; code?: string }>;
   buyTreat: (treatId: string) => Promise<boolean>;
+  buyShopItem: (itemId: string) => Promise<{ ok: boolean; code?: string }>;
+  wearItem: (slot: "hat" | "costume", itemId: string | null) => Promise<{ ok: boolean; code?: string }>;
   feedTreat: (treatId: string, screen: string, buyIfNeeded?: boolean) => Promise<{ ok: boolean; code?: string; error?: string }>;
   takeNap: (screen: string) => Promise<{ ok: boolean; code?: string }>;
   playCatch: (courseCode: string) => Promise<{ ok: boolean; awarded: number }>;
@@ -298,6 +321,29 @@ export function SpotProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const buyShopItem = useCallback(async (itemId: string) => {
+    try {
+      const res = await postJSON<{ state: SpotState }>("/api/spot/shop/buy", { itemId });
+      setState(res.state);
+      return { ok: true };
+    } catch (err: unknown) {
+      const e = err as { code?: string; state?: SpotState };
+      if (e?.state) setState(e.state);
+      return { ok: false, code: e?.code };
+    }
+  }, []);
+
+  const wearItem = useCallback(async (slot: "hat" | "costume", itemId: string | null) => {
+    try {
+      const res = await postJSON<{ state: SpotState }>("/api/spot/wear", { slot, itemId });
+      setState(res.state);
+      return { ok: true };
+    } catch (err: unknown) {
+      const e = err as { code?: string };
+      return { ok: false, code: e?.code };
+    }
+  }, []);
+
   const feedTreat = useCallback(
     async (treatId: string, screen: string, buyIfNeeded = true) => {
       try {
@@ -386,6 +432,8 @@ export function SpotProvider({ children }: { children: ReactNode }) {
         renamePet,
         updateSweater,
         buyTreat,
+        buyShopItem,
+        wearItem,
         feedTreat,
         takeNap,
         playCatch,
