@@ -90,17 +90,18 @@ export default function Planner() {
           {t("grades.infoBody")}
         </InfoTip>
       </div>
-      <div className="span-all flex gap-1 rounded-lg p-1" style={{ backgroundColor: "var(--bg-surface-hover)" }}>
+      <div role="tablist" className="span-all flex gap-1 rounded-xl p-1" style={{ backgroundColor: "var(--bg-surface)" }}>
         {tabs.map((tb) => (
           <button
             key={tb.id}
+            role="tab"
+            aria-selected={tab === tb.id}
             data-tour={tb.id === "plan" ? "planner-grades-tab" : tb.id === "whatif" ? "planner-whatif-tab" : undefined}
             onClick={() => setTab(tb.id)}
-            className="flex-1 text-sm rounded-md py-1.5 font-medium transition-colors min-h-11"
+            className="flex-1 text-sm rounded-lg py-1.5 font-medium transition-colors min-h-11"
             style={{
-              backgroundColor: tab === tb.id ? "var(--bg-surface)" : "transparent",
-              color: tab === tb.id ? "var(--accent-text)" : "var(--text-tertiary)",
-              boxShadow: tab === tb.id ? "var(--shadow-sm)" : "none",
+              backgroundColor: tab === tb.id ? "var(--accent)" : "transparent",
+              color: tab === tb.id ? "#fff" : "var(--text-secondary)",
             }}
           >
             {tb.label}

@@ -81,16 +81,17 @@ export default function Mock() {
         <InfoTip label={t("mock.infoAria")} align="left">{t("mock.infoBody")}</InfoTip>
       </div>
 
-      {!readingPaper && <div className="flex gap-1 rounded-lg p-1" style={{ backgroundColor: "var(--bg-surface-hover)" }}>
+      {!readingPaper && <div role="tablist" className="flex gap-1 rounded-xl p-1" style={{ backgroundColor: "var(--bg-surface)" }}>
         {(["exam", "history", "settings"] as Tab[]).map((tb) => (
           <button
             key={tb}
+            role="tab"
+            aria-selected={tab === tb}
             onClick={() => setTab(tb)}
-            className="flex-1 text-sm py-1.5 rounded-md font-medium transition-colors min-h-11"
+            className="flex-1 text-sm py-1.5 rounded-lg font-medium transition-colors min-h-11"
             style={{
-              backgroundColor: tab === tb ? "var(--bg-surface)" : "transparent",
-              color: tab === tb ? "var(--accent-text)" : "var(--text-tertiary)",
-              boxShadow: tab === tb ? "var(--shadow-sm)" : "none",
+              backgroundColor: tab === tb ? "var(--accent)" : "transparent",
+              color: tab === tb ? "#fff" : "var(--text-secondary)",
             }}
           >
             {t(`mock.tab.${tb}`)}
