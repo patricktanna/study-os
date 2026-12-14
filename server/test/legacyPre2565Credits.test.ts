@@ -69,12 +69,17 @@ describe("automatic pre-2565 GE and legacy BBA major-elective recognition", () =
     expect(res.categories.find((c) => c.category === "MAJOR_ELEC")!.passed).toBe(3);
   });
 
-  it("does not apply pre-2565 GE mapping to 2565+ cohorts", () => {
-    const userId = makeStudent("ib69@example.test", "bus-ib", "2569", ["RAM1000"]);
+  it("does not apply pre-2565 GE mapping to 2565+ cohorts and enforces 05_69.pdf FREE exclusions", () => {
+    const userId = makeStudent("ib69@example.test", "bus-ib", "2569", ["RAM1000", "POL2101"]);
     const res = trailPayload(db, userId);
     expect(res.available).toBe(true);
     if (!res.available) return;
     expect(res.categories.find((c) => c.category === "GE")!.passed).toBe(0);
     expect(res.categories.find((c) => c.category === "FREE")!.passed).toBe(3);
+    if ("creditAllocation" in res.trail) {
+      expect(res.trail.creditAllocation.excess).toEqual([
+        { code: "RAM1000", credits: 3, phase: "passed", category: "FREE", group: null, reason: "FREE_EXCLUDED" },
+      ]);
+    }
   });
 });

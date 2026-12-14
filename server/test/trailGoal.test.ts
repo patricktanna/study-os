@@ -18,6 +18,7 @@ import { findOrCreateUser } from "../src/auth.js";
 import { setPassedList } from "../src/results.js";
 import { createTrailRouter, loadTrailInput, suggestedCourses, trailGoal } from "../src/trailRoutes.js";
 import { buildTrail, CREDIT_LIMITS, nextTerm, parseTerm, targetTerms, termIndex } from "../src/trail.js";
+import { legacyBbaFreeExcludedCodes } from "../src/legacyBbaFreeExclusions.js";
 import { offering } from "../src/termSchedule.js";
 
 let db: DB;
@@ -198,11 +199,13 @@ const PERSONAS: Persona[] = [
     const u = student("done@test");
     const plan = planOf(u);
     setPassedList(db, u, plan.slice(0, -1).flat());
+    const excluded = new Set(legacyBbaFreeExcludedCodes("bus-mkt", 69));
     const outside = (db.prepare(
       `SELECT o.course_code AS code FROM term_offerings o JOIN courses c ON c.code = o.course_code
-       WHERE o.term_id = ? AND c.credits = 3 AND o.course_code NOT IN (SELECT course_code FROM program_courses WHERE program_id = 'bus-mkt')
-       ORDER BY o.course_code LIMIT 2`,
-    ).all(NOW) as { code: string }[]).map((r) => r.code);
+       WHERE o.term_id = ? AND c.credits = 3 AND c.catalogue_only = 0
+         AND o.course_code NOT IN (SELECT course_code FROM program_courses WHERE program_id = 'bus-mkt')
+       ORDER BY o.course_code`,
+    ).all(NOW) as { code: string }[]).map((r) => r.code).filter((c) => !excluded.has(c)).slice(0, 2);
     register(u, [...planOf(u).flat(), ...outside]);
     return u;
   } },
