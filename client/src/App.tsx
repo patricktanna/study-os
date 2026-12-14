@@ -399,6 +399,39 @@ function Shell() {
       {accountMenu()}
     </div>
   );
+  const showSectionTabs = Boolean(section && section.pages.length > 1 && (layout !== "sidebar" || section.id === "study"));
+  const sectionTabs = showSectionTabs && section ? (
+    <div className="border-t" style={{ borderColor: "var(--border-light)" }}>
+      <div
+        role="tablist"
+        aria-label={t(section.label)}
+        className={`section-tabs flex gap-1 overflow-x-auto mx-auto ${
+          layout === "sidebar"
+            ? (tab !== "settings" && destination(tab).narrow ? "max-w-5xl" : "max-w-7xl") + " px-7"
+            : layout === "rail"
+              ? "max-w-3xl px-5"
+              : "max-w-3xl px-4"
+        }`}
+      >
+        {section.pages.map((id) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => open(id)}
+            className="shrink-0 px-3 min-h-11 text-sm whitespace-nowrap transition-colors"
+            style={{
+              color: tab === id ? "var(--accent-text)" : "var(--text-tertiary)",
+              fontWeight: tab === id ? 600 : 500,
+              boxShadow: tab === id ? "inset 0 -3px 0 var(--accent-2, var(--accent))" : "none",
+            }}
+          >
+            {t(destination(id).label)}
+          </button>
+        ))}
+      </div>
+    </div>
+  ) : null;
 
   return (
     <div data-layout={layout} className="min-h-dvh flex flex-col" style={{ backgroundColor: "var(--bg-base)" }}>
@@ -493,6 +526,7 @@ function Shell() {
               {brandLockup}
               {headerActions}
             </div>
+            {sectionTabs}
           </header>
         )}
 
@@ -510,6 +544,7 @@ function Shell() {
               {layout === "rail" && brandLockup}
               {headerActions}
             </div>
+            {sectionTabs}
           </header>
         )}
 
@@ -546,33 +581,6 @@ function Shell() {
           style={{ paddingRight: layout === "sidebar" ? "max(2rem, env(safe-area-inset-right))" : layout === "rail" ? "max(1.5rem, env(safe-area-inset-right))" : "max(1.25rem, env(safe-area-inset-right))" }}
         >
           <LayoutContext.Provider value={layout}>
-            {section && section.pages.length > 1 && (layout !== "sidebar" || section.id === "study") && (
-              <div
-                role="tablist"
-                aria-label={t(section.label)}
-                className={`section-tabs flex gap-1 overflow-x-auto border-b ${
-                  layout === "sidebar" ? "-mx-8 px-7 mb-6" : layout === "rail" ? "-mx-6 px-5 mb-5" : "-mx-5 px-4 mb-4"
-                }`}
-                style={{ borderColor: "var(--border-light)", marginTop: layout === "sidebar" ? "-1rem" : "-0.75rem" }}
-              >
-                {section.pages.map((id) => (
-                  <button
-                    key={id}
-                    role="tab"
-                    aria-selected={tab === id}
-                    onClick={() => open(id)}
-                    className="shrink-0 px-3 min-h-11 text-sm whitespace-nowrap transition-colors"
-                    style={{
-                      color: tab === id ? "var(--accent-text)" : "var(--text-tertiary)",
-                      fontWeight: tab === id ? 600 : 500,
-                      boxShadow: tab === id ? "inset 0 -3px 0 var(--accent-2, var(--accent))" : "none",
-                    }}
-                  >
-                    {t(destination(id).label)}
-                  </button>
-                ))}
-              </div>
-            )}
             <div className="animate-fade-in">
               <Suspense fallback={<Loading>{t("status.loading")}</Loading>}>
                 <Screen key={`${tab}:${reloads}`} />
