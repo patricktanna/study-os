@@ -1029,6 +1029,78 @@ export function createApiRouter(db: DB): Router {
 
   // ── Custom events CRUD ──
   // ── Fee structure + cost calculator ──
+  type CostCampus = "central" | "regional";
+  const COST_RATES: Record<
+    CostCampus,
+    Record<
+      "regular" | "predegree",
+      {
+        creditFee: number;
+        termMaintenance: number;
+        itFee: number;
+        examFeePerCourse: number;
+        etestingFeePerCourse: number;
+        retakeMaintenance: number;
+        retakeCreditFee: number;
+        retakeExamFeePerCourse: number;
+        enrollmentFees: number;
+      }
+    >
+  > = {
+    central: {
+      regular: {
+        creditFee: 25,
+        termMaintenance: 800,
+        itFee: 100,
+        examFeePerCourse: 0,
+        etestingFeePerCourse: 200,
+        retakeMaintenance: 200,
+        retakeCreditFee: 25,
+        retakeExamFeePerCourse: 0,
+        enrollmentFees: 2300,
+      },
+      predegree: {
+        // Official RU 2/2569 Central Pre-degree announcement (regis.ru.ac.th/document/20260924_center.pdf p.7):
+        // 50 THB/cr, 500 THB regular maintenance (300 summer), 100 THB IT, 800+500+100=1,400 THB enrollment; retake 200 + 50/cr.
+        creditFee: 50,
+        termMaintenance: 500,
+        itFee: 100,
+        examFeePerCourse: 0,
+        etestingFeePerCourse: 200,
+        retakeMaintenance: 200,
+        retakeCreditFee: 50,
+        retakeExamFeePerCourse: 0,
+        enrollmentFees: 1400,
+      },
+    },
+    regional: {
+      regular: {
+        creditFee: 50,
+        termMaintenance: 600,
+        itFee: 100,
+        examFeePerCourse: 60,
+        etestingFeePerCourse: 300,
+        retakeMaintenance: 0,
+        retakeCreditFee: 25,
+        retakeExamFeePerCourse: 60,
+        enrollmentFees: 1700,
+      },
+      predegree: {
+        // Official RU Regional Pre-degree schedule (S68PV manual p.20 & ru.ac.th):
+        // 50 THB/cr, 300 THB regular maintenance (200 summer), 100 THB IT, 60/course exam, 800+400+100=1,300 THB enrollment.
+        creditFee: 50,
+        termMaintenance: 300,
+        itFee: 100,
+        examFeePerCourse: 60,
+        etestingFeePerCourse: 300,
+        retakeMaintenance: 0,
+        retakeCreditFee: 25,
+        retakeExamFeePerCourse: 60,
+        enrollmentFees: 1300,
+      },
+    },
+  };
+
   router.get("/fees", (_req, res) => {
     const fees = db.prepare("SELECT * FROM fee_structure ORDER BY category, campus").all();
     res.json(fees);
@@ -1037,6 +1109,10 @@ export function createApiRouter(db: DB): Router {
   router.get("/cost-estimate", (req, res) => {
     const userId = req.user!.id;
     const campus = (req.query.campus as string) ?? campusOf(db, userId);
+    const isPredegree = req.query.predegree === "1" || req.query.predegree === "true";
+    const resolvedCampus: CostCampus = campus === "regional" ? "regional" : "central";
+    const rates = COST_RATES[resolvedCampus][isPredegree ? "predegree" : "regular"];
+
     const numCourses = Number(req.query.courses ?? 7);
     const numEtesting = Number(req.query.etesting ?? 0);
     const creditsPerCourse = Number(req.query.credits_per_course ?? 3);
@@ -1046,17 +1122,14 @@ export function createApiRouter(db: DB): Router {
     const retakeCredits = !explicitRetake && pendingRetakes.count > 0 ? pendingRetakes.credits : numRetake * creditsPerCourse;
 
     const totalCredits = numCourses * creditsPerCourse;
-    const creditFee = campus === "regional" ? 50 : 25;
-    const termMaintenance = campus === "regional" ? 600 : 800;
-    const itFee = 100;
-    const examFee = campus === "regional" ? 60 * numCourses : 0;
-    const etestingFee = numEtesting * (campus === "regional" ? 300 : 200);
-    // Official RU retake fees: Central = ฿200 flat maintenance + ฿25/credit; Regional = ฿25/credit + ฿60/course exam fee (2/2569 PV manual p.18).
+    const examFee = rates.examFeePerCourse * numCourses;
+    const etestingFee = numEtesting * rates.etestingFeePerCourse;
+    // Official RU retake fees: Central Regular = ฿200 + ฿25/cr (Pre-degree ฿200 + ฿50/cr); Regional = ฿25/cr + ฿60/course (S68PV manual p.18).
     const retakeFee = numRetake > 0
-      ? (campus === "regional" ? retakeCredits * 25 + numRetake * 60 : 200 + retakeCredits * 25)
+      ? rates.retakeMaintenance + retakeCredits * rates.retakeCreditFee + numRetake * rates.retakeExamFeePerCourse
       : 0;
 
-    const semesterCost = totalCredits * creditFee + termMaintenance + itFee + examFee + etestingFee + retakeFee;
+    const semesterCost = totalCredits * rates.creditFee + rates.termMaintenance + rates.itFee + examFee + etestingFee + retakeFee;
 
     const profileRow = db.prepare("SELECT program_id FROM user_profiles WHERE user_id = ?").get(userId) as
       { program_id: string | null } | undefined;
@@ -1082,19 +1155,27 @@ export function createApiRouter(db: DB): Router {
       { target_years: number | null } | undefined;
     const targetYears = targetYearsRow?.target_years ?? 4;
     const totalTerms = targetYears * 2;
-    const enrollmentFees = campus === "regional" ? 1700 : 2300;
-    const totalProjection = enrollmentFees + totalTerms * (termMaintenance + itFee);
+    const totalProjection = rates.enrollmentFees + totalTerms * (rates.termMaintenance + rates.itFee);
     const projectionUnavailable = (curriculum && !curriculum.cohortSupported) || pendingProgramme;
 
     res.json({
       campus,
+      predegree: isPredegree,
+      rates: {
+        credit_fee: rates.creditFee,
+        exam_fee: rates.examFeePerCourse,
+        etesting_fee: rates.etestingFeePerCourse,
+        retake_maintenance: rates.retakeMaintenance,
+        retake_credit_fee: rates.retakeCreditFee,
+        retake_exam_fee: rates.retakeExamFeePerCourse,
+      },
       pending_retakes: pendingRetakes.count,
       semester: {
         courses: numCourses,
         credits: totalCredits,
-        credit_fee: totalCredits * creditFee,
-        maintenance: termMaintenance,
-        it_fee: itFee,
+        credit_fee: totalCredits * rates.creditFee,
+        maintenance: rates.termMaintenance,
+        it_fee: rates.itFee,
         exam_fee: examFee,
         etesting_fee: etestingFee,
         retake_courses: numRetake,
@@ -1107,8 +1188,8 @@ export function createApiRouter(db: DB): Router {
         required_credits: requiredCredits,
         target_years: targetYears,
         total_terms: totalTerms,
-        enrollment_fees: enrollmentFees,
-        term_fees_total: totalTerms * (termMaintenance + itFee),
+        enrollment_fees: rates.enrollmentFees,
+        term_fees_total: totalTerms * (rates.termMaintenance + rates.itFee),
         total_estimate: totalProjection,
       },
     });

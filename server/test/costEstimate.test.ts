@@ -51,3 +51,47 @@ it("withholds only the graduation projection for an unverified entry cohort, pre
   expect(historical.projection_unavailable_reason).toBe("UNSUPPORTED_COHORT");
   expect(historical.semester).toEqual(verified.semester);
 });
+it("calculates official RU Pre-degree rates for both Central and Regional campuses",async()=>{
+  db.prepare("UPDATE user_profiles SET university_id='ru',program_id='central-education-measurement',entry_year='69',curriculum_track='standard',curriculum_selections='{}',target_years=4 WHERE user_id=?").run(user);
+  const centralPd=await estimate("?campus=central&predegree=1&courses=7&credits_per_course=3&retake=1");
+  expect(centralPd).toMatchObject({
+    campus:"central",
+    predegree:true,
+    rates:{credit_fee:50,exam_fee:0,etesting_fee:200,retake_maintenance:200,retake_credit_fee:50,retake_exam_fee:0},
+    semester:{courses:7,credits:21,credit_fee:1050,maintenance:500,it_fee:100,exam_fee:0,retake_fee:350,total:2000},
+    projection:{enrollment_fees:1400,term_fees_total:4800,total_estimate:6200},
+  });
+  const regionalPd=await estimate("?campus=regional&predegree=1&courses=7&credits_per_course=3&retake=1");
+  expect(regionalPd).toMatchObject({
+    campus:"regional",
+    predegree:true,
+    rates:{credit_fee:50,exam_fee:60,etesting_fee:300,retake_maintenance:0,retake_credit_fee:25,retake_exam_fee:60},
+    semester:{courses:7,credits:21,credit_fee:1050,maintenance:300,it_fee:100,exam_fee:420,retake_fee:135,total:2005},
+    projection:{enrollment_fees:1300,term_fees_total:3200,total_estimate:4500},
+  });
+});
+it("renders the Pre-degree toggle, InfoTip, and 50 THB/credit breakdown labels in Thai and English",async()=>{
+  const [{ createElement }, { renderToStaticMarkup }, { LanguageScope }, costsMod] = await Promise.all([
+    import("react"),
+    import("react-dom/server"),
+    import(new URL("../../client/src/i18n.tsx", import.meta.url).href),
+    import(new URL("../../client/src/screens/Costs.tsx", import.meta.url).href),
+  ]);
+  const sample = await estimate("?campus=central&predegree=1&courses=5&credits_per_course=3&retake=1");
+  const render = (lang: "th" | "en") => renderToStaticMarkup(createElement(
+    LanguageScope,
+    { initialLang: lang },
+    createElement(costsMod.StudentTypeToggle, { predegree: true, onChange: () => {} }),
+    createElement(costsMod.CostBreakdownCard, { data: sample, courses: 5, etesting: 0, retake: 1, creditsPerCourse: 3 }),
+  ));
+  const thHtml = render("th");
+  expect(thHtml).toContain("พรีดีกรี (Pre-degree)");
+  expect(thHtml).toContain("คำแนะนำอัตราค่าธรรมเนียมพรีดีกรี");
+  expect(thHtml).toContain("15 หน่วยกิต × ฿50");
+  expect(thHtml).toContain("฿200 + 3 หน่วยกิต × ฿50");
+  const enHtml = render("en");
+  expect(enHtml).toContain("Pre-degree");
+  expect(enHtml).toContain("Pre-degree tuition and fee rates");
+  expect(enHtml).toContain("15 credits × ฿50");
+  expect(enHtml).toContain("฿200 + 3 credits × ฿50");
+});
