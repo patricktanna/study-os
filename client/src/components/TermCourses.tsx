@@ -21,6 +21,7 @@ import { courseMatchesQuery, reconcileCourseDraft, isBackdropClick } from "../co
 import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { entryTermRelation, normalizeEntryYear, shouldOfferPastCourses } from "../entryHistoryFlow.ts";
 import type { HistorySummary } from "./PastCoursesCard.tsx";
+import { minorExtraInfoKeys } from "./CurriculumControls.tsx";
 
 const TERM_COURSES_PAGE_SIZE = 80;
 /** Open the trail planner. (The event the app shell listens for; destinations.tsx imports this file, so its helper cannot be imported here.) */
@@ -904,6 +905,7 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
             )}
           {visibleGroups.map((g) => {
             const groupTotal = (g as PickerGroup & { totalCount?: number }).totalCount ?? g.items.length;
+            const minorExtra = minorExtraInfoKeys(g.id);
             return (
             <section key={g.id} className="mb-2">
               {g.category === "TRAIL" ? (
@@ -925,9 +927,16 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
                   </button>
                 </div>
               ) : (
-                <h3 className="sticky top-0 px-2 py-1.5 text-xs font-semibold" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-tertiary)" }}>
-                  {g.name_th ? lang === "en" && g.name_en ? g.name_en : (g.name_th || g.name_en) : g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {groupTotal}
-                </h3>
+                <>
+                  <h3 className="sticky top-0 px-2 py-1.5 text-xs font-semibold" style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-tertiary)" }}>
+                    {g.name_th ? lang === "en" && g.name_en ? g.name_en : (g.name_th || g.name_en) : g.category === "OTHER" ? t("tc.other") : t(`cat.${g.category}`)} · {groupTotal}
+                  </h3>
+                  {minorExtra && (
+                    <p className="px-2 pb-1 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                      {t(minorExtra.hint)}
+                    </p>
+                  )}
+                </>
               )}
               <ul className="pick-list">
                 {g.items.map((o) => {

@@ -81,6 +81,20 @@ export function curriculumCategory(category: string, lang: string) {
   };
   return labels[category]?.[lang === "th" ? 0 : 1] ?? category;
 }
+/** I18n keys explaining synthetic minor `/top-up` and `/replacement` pool groups. */
+export function minorExtraInfoKeys(groupId: string): {
+  aria: "trail.minorTopUpAria" | "trail.minorReplacementAria";
+  body: "trail.minorTopUpBody" | "trail.minorReplacementBody";
+  hint: "trail.minorTopUpHint" | "trail.minorReplacementHint";
+} | null {
+  if (groupId.endsWith("/top-up")) {
+    return { aria: "trail.minorTopUpAria", body: "trail.minorTopUpBody", hint: "trail.minorTopUpHint" };
+  }
+  if (groupId.endsWith("/replacement")) {
+    return { aria: "trail.minorReplacementAria", body: "trail.minorReplacementBody", hint: "trail.minorReplacementHint" };
+  }
+  return null;
+}
 export function programmeTracksSummary(p: CatalogProgramme, lang: string): string {
   const tracks = p.tracks ?? [];
   if (tracks.length <= 1) return "";
@@ -453,6 +467,7 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits, onOpe
             : [...new Set([...group.codes, ...group.missingCodes, ...group.allowed.filter((c) => !satisfiedTargets.has(c) || passedSet.has(c))])].sort();
           const requiredCount = group.kind === "required" ? allCodes.length : null;
           const passedCount = allCodes.filter((c) => passedSet.has(c)).length;
+          const minorExtra = minorExtraInfoKeys(group.id);
           return (
             <div key={group.id} className="space-y-1">
               <div className="flex items-center justify-between gap-2 font-semibold" style={{ color: "var(--text-primary)" }}>
@@ -469,6 +484,11 @@ export function CurriculumOutline({ groups, courseMeta = {}, totalCredits, onOpe
                   {(group.exemptCredits ?? 0) > 0 && ` ${t("trail.categoryExemptNote", { n: group.exemptCredits! })}`}
                 </span>
               </div>
+              {minorExtra && (
+                <p style={{ color: "var(--text-tertiary)" }}>
+                  {t(minorExtra.hint)}
+                </p>
+              )}
               {isOpenFree && (
                 <p style={{ color: "var(--text-tertiary)" }}>
                   {lang === "th"
@@ -521,9 +541,14 @@ export function CurriculumProgress({ view, onOpenPassedCourses, onOpenCreditTran
   const { lang, t } = useT();
   const unallocatedCredits = view.unallocatedPassed.reduce((sum, code) => sum + (view.courseMeta?.[code]?.credits ?? 0), 0);
   return <div className="space-y-3">
-    {view.groups.map(group => <div key={group.id}>
+    {view.groups.map(group => {
+      const minorExtra = minorExtraInfoKeys(group.id);
+      return <div key={group.id}>
       <div className="flex justify-between gap-3 text-sm" style={{ color: "var(--text-secondary)" }}>
-        <span>{lang === "en" ? group.name_en : group.name_th}</span>
+        <span className="inline-flex items-center gap-1.5 flex-wrap min-w-0">
+          <span>{lang === "en" ? group.name_en : group.name_th}</span>
+          {minorExtra && <InfoTip label={t(minorExtra.aria)} align="left">{t(minorExtra.body)}</InfoTip>}
+        </span>
         <span className="shrink-0">
           {group.required === 0 ? (group.complete ? (lang === "th" ? "ผ่านแล้ว" : "Complete") : (lang === "th" ? "ยังไม่ครบ" : "Required")) : `${group.earned}/${group.required}`}
           {(group.exemptCredits ?? 0) > 0 && <span className="ml-1 text-xs" style={{ color: "var(--success)" }}>{t("trail.categoryExemptNote", { n: group.exemptCredits! })}</span>}
@@ -534,7 +559,8 @@ export function CurriculumProgress({ view, onOpenPassedCourses, onOpenCreditTran
         <summary className="cursor-pointer py-1">{lang === "th" ? `ยังต้องผ่าน ${group.missingCodes.length} วิชา` : `${group.missingCodes.length} required courses remaining`}</summary>
         <p className="break-words mt-1">{group.missingCodes.join(", ")}</p>
       </details>}
-    </div>)}
+    </div>;
+    })}
     <CurriculumOutline
       groups={view.groups}
       courseMeta={view.courseMeta}

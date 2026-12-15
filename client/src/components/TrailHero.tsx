@@ -524,9 +524,9 @@ export default function TrailHero({
   const showSummerQuickAction = !complete && !summersOn && !!otherSummersEarliest && otherSummersEarliest !== earliestTerm;
 
   return (
-    <Card className="p-0 overflow-hidden">
+    <Card className="p-0">
       {/* Scenic Mountain Book-Cairn Canvas */}
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden rounded-t-2xl">
         <svg viewBox="0 0 880 270" className="w-full h-auto block select-none" aria-label={t("trail.progressTitle")}>
           <defs>
             <linearGradient id={skyGradId} x1="0" y1="0" x2="0" y2="1">
