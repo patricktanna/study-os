@@ -32725,6 +32725,61 @@
                   ]
                 },
                 {
+                  "id": "english",
+                  "name_th": "ภาษาอังกฤษ (ENG2001–2002 + ENG 2 วิชา)",
+                  "name_en": "English (ENG2001–2002 + 2 ENG courses)",
+                  "requirements": [
+                    {
+                      "id": "language-english-required",
+                      "name_th": "วิชาบังคับ (ENG2001–ENG2002)",
+                      "name_en": "Required courses (ENG2001–ENG2002)",
+                      "category": "MAJOR_REQ",
+                      "credits": 6,
+                      "kind": "required",
+                      "codes": [
+                        "ENG2001",
+                        "ENG2002"
+                      ],
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/09_69.pdf",
+                        "pages": [
+                          9
+                        ],
+                        "note": "Faculty of Political Science staff Q&A (2026-12-15) & 2569 IR Plan B 12-credit foreign-language requirement: ENG2001 & ENG2002 required (6 cr) plus 2 ENG* electives (6 cr); ENG1001–1002 are legacy 60–64 only."
+                      }
+                    },
+                    {
+                      "id": "language-english-elective",
+                      "name_th": "วิชาเลือกภาษาอังกฤษ (ENG 2 วิชา ไม่รวม ENL/ENS)",
+                      "name_en": "English electives (2 ENG courses, excl. ENL/ENS)",
+                      "category": "MAJOR_REQ",
+                      "credits": 6,
+                      "kind": "pool",
+                      "filter": {
+                        "prefixes": [
+                          "ENG"
+                        ],
+                        "campus": "central",
+                        "minLevel": 2000,
+                        "maxLevel": 4999,
+                        "exclude": [
+                          "ENG2001",
+                          "ENG2002"
+                        ]
+                      },
+                      "minCourses": 2,
+                      "maxCourses": 2,
+                      "source": {
+                        "url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+                        "pages": [
+                          23
+                        ],
+                        "note": "Eligible 2565–2569 ENG2xxx–4xxx courses from Department of English & Linguistics (06_69.pdf p. 23); ENG1001–1002 are legacy 60–64 only, and ENL*/ENS* count only as Free Electives."
+                      }
+                    }
+                  ]
+                },
+                {
                   "id": "french",
                   "name_th": "ภาษาฝรั่งเศส",
                   "name_en": "French",
@@ -35544,6 +35599,72 @@
                               40
                             ],
                             "note": "Official2569 source SHA256 f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "english",
+                      "name_th": "ภาษาอังกฤษ (ENG2001–2002 + ENG 2 วิชา)",
+                      "name_en": "English (ENG2001–2002 + 2 ENG courses)",
+                      "requirements": [
+                        {
+                          "id": "language-english-required",
+                          "name_th": "วิชาบังคับ (ENG2001–ENG2002)",
+                          "name_en": "Required courses (ENG2001–ENG2002)",
+                          "category": "MAJOR_REQ",
+                          "credits": 6,
+                          "kind": "required",
+                          "codes": [
+                            "ENG2001",
+                            "ENG2002"
+                          ],
+                          "source": {
+                            "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2565/09_65.pdf",
+                            "pages": [
+                              2,
+                              3,
+                              4,
+                              5,
+                              6,
+                              7,
+                              8,
+                              9,
+                              10,
+                              11,
+                              12,
+                              13
+                            ],
+                            "note": "Faculty of Political Science staff Q&A (2026-12-15) & 2565–2566 IR Plan B 12-credit foreign-language requirement: ENG2001 & ENG2002 required (6 cr) plus 2 ENG* electives (6 cr); ENG1001–1002 are legacy 60–64 only."
+                          }
+                        },
+                        {
+                          "id": "language-english-elective",
+                          "name_th": "วิชาเลือกภาษาอังกฤษ (ENG 2 วิชา ไม่รวม ENL/ENS)",
+                          "name_en": "English electives (2 ENG courses, excl. ENL/ENS)",
+                          "category": "MAJOR_REQ",
+                          "credits": 6,
+                          "kind": "pool",
+                          "filter": {
+                            "prefixes": [
+                              "ENG"
+                            ],
+                            "campus": "central",
+                            "minLevel": 2000,
+                            "maxLevel": 4999,
+                            "exclude": [
+                              "ENG2001",
+                              "ENG2002"
+                            ]
+                          },
+                          "minCourses": 2,
+                          "maxCourses": 2,
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+                            "pages": [
+                              23
+                            ],
+                            "note": "Eligible 2565–2569 ENG2xxx–4xxx courses from Department of English & Linguistics (06_69.pdf p. 23); ENG1001–1002 are legacy 60–64 only, and ENL*/ENS* count only as Free Electives."
                           }
                         }
                       ]
@@ -38947,6 +39068,72 @@
                               40
                             ],
                             "note": "Official2569 source SHA256 f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "english",
+                      "name_th": "ภาษาอังกฤษ (ENG2001–2002 + ENG 2 วิชา)",
+                      "name_en": "English (ENG2001–2002 + 2 ENG courses)",
+                      "requirements": [
+                        {
+                          "id": "language-english-required",
+                          "name_th": "วิชาบังคับ (ENG2001–ENG2002)",
+                          "name_en": "Required courses (ENG2001–ENG2002)",
+                          "category": "MAJOR_REQ",
+                          "credits": 6,
+                          "kind": "required",
+                          "codes": [
+                            "ENG2001",
+                            "ENG2002"
+                          ],
+                          "source": {
+                            "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2567/09.pdf",
+                            "pages": [
+                              2,
+                              3,
+                              4,
+                              5,
+                              6,
+                              7,
+                              8,
+                              9,
+                              10,
+                              11,
+                              12,
+                              13
+                            ],
+                            "note": "Faculty of Political Science staff Q&A (2026-12-15) & 2567 IR Plan B 12-credit foreign-language requirement: ENG2001 & ENG2002 required (6 cr) plus 2 ENG* electives (6 cr); ENG1001–1002 are legacy 60–64 only."
+                          }
+                        },
+                        {
+                          "id": "language-english-elective",
+                          "name_th": "วิชาเลือกภาษาอังกฤษ (ENG 2 วิชา ไม่รวม ENL/ENS)",
+                          "name_en": "English electives (2 ENG courses, excl. ENL/ENS)",
+                          "category": "MAJOR_REQ",
+                          "credits": 6,
+                          "kind": "pool",
+                          "filter": {
+                            "prefixes": [
+                              "ENG"
+                            ],
+                            "campus": "central",
+                            "minLevel": 2000,
+                            "maxLevel": 4999,
+                            "exclude": [
+                              "ENG2001",
+                              "ENG2002"
+                            ]
+                          },
+                          "minCourses": 2,
+                          "maxCourses": 2,
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+                            "pages": [
+                              23
+                            ],
+                            "note": "Eligible 2565–2569 ENG2xxx–4xxx courses from Department of English & Linguistics (06_69.pdf p. 23); ENG1001–1002 are legacy 60–64 only, and ENL*/ENS* count only as Free Electives."
                           }
                         }
                       ]
@@ -42367,6 +42554,72 @@
                               40
                             ],
                             "note": "Official2569 source SHA256 f2aefcb8fbaefbabadcdcf8a80b4785e7fec28df889d133546a40ea746281ae9"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "english",
+                      "name_th": "ภาษาอังกฤษ (ENG2001–2002 + ENG 2 วิชา)",
+                      "name_en": "English (ENG2001–2002 + 2 ENG courses)",
+                      "requirements": [
+                        {
+                          "id": "language-english-required",
+                          "name_th": "วิชาบังคับ (ENG2001–ENG2002)",
+                          "name_en": "Required courses (ENG2001–ENG2002)",
+                          "category": "MAJOR_REQ",
+                          "credits": 6,
+                          "kind": "required",
+                          "codes": [
+                            "ENG2001",
+                            "ENG2002"
+                          ],
+                          "source": {
+                            "url": "https://ram.ru.ac.th/media/studyplans/pdfs/2026/studyplans/pdfs/2568/1744099876_09_68_v2.pdf",
+                            "pages": [
+                              2,
+                              3,
+                              4,
+                              5,
+                              6,
+                              7,
+                              8,
+                              9,
+                              10,
+                              11,
+                              12,
+                              13
+                            ],
+                            "note": "Faculty of Political Science staff Q&A (2026-12-15) & 2568 IR Plan B 12-credit foreign-language requirement: ENG2001 & ENG2002 required (6 cr) plus 2 ENG* electives (6 cr); ENG1001–1002 are legacy 60–64 only."
+                          }
+                        },
+                        {
+                          "id": "language-english-elective",
+                          "name_th": "วิชาเลือกภาษาอังกฤษ (ENG 2 วิชา ไม่รวม ENL/ENS)",
+                          "name_en": "English electives (2 ENG courses, excl. ENL/ENS)",
+                          "category": "MAJOR_REQ",
+                          "credits": 6,
+                          "kind": "pool",
+                          "filter": {
+                            "prefixes": [
+                              "ENG"
+                            ],
+                            "campus": "central",
+                            "minLevel": 2000,
+                            "maxLevel": 4999,
+                            "exclude": [
+                              "ENG2001",
+                              "ENG2002"
+                            ]
+                          },
+                          "minCourses": 2,
+                          "maxCourses": 2,
+                          "source": {
+                            "url": "https://www.ru.ac.th/th/Center_study_plan/21/06_69.pdf",
+                            "pages": [
+                              23
+                            ],
+                            "note": "Eligible 2565–2569 ENG2xxx–4xxx courses from Department of English & Linguistics (06_69.pdf p. 23); ENG1001–1002 are legacy 60–64 only, and ENL*/ENS* count only as Free Electives."
                           }
                         }
                       ]
