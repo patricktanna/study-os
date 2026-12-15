@@ -4,7 +4,7 @@ import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import {
   getJSON, postJSON, putJSON,
-  type PlanSettings, type PlanScope, type PlanCourse, type StudyPlanData, type StudyTask, type CourseStatus,
+  type PlanSettings, type PlanScope, type CoursePacing, type PlanCourse, type StudyPlanData, type StudyTask, type CourseStatus,
 } from "../api.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { ServerFileLink } from "../components/ServerFile.tsx";
@@ -802,6 +802,205 @@ export function PlanScopeSwitcher({
   );
 }
 
+const COURSE_PACING_OPTIONS: ReadonlyArray<{ value: CoursePacing; labelKey: string }> = [
+  { value: "mix", labelKey: "sp.pacingMix" },
+  { value: "block", labelKey: "sp.pacingBlock" },
+  { value: "sequential", labelKey: "sp.pacingSequential" },
+];
+
+export function sortCoursesByPriority<T extends { course_code: string }>(
+  courses: readonly T[],
+  courseOrder: readonly string[] = [],
+): T[] {
+  if (courseOrder.length === 0) return [...courses];
+  const rank = new Map(courseOrder.map((code, idx) => [code, idx]));
+  return [...courses].sort((a, b) => {
+    const ra = rank.get(a.course_code);
+    const rb = rank.get(b.course_code);
+    if (ra != null && rb != null) return ra - rb;
+    if (ra != null) return -1;
+    if (rb != null) return 1;
+    return 0;
+  });
+}
+
+export function CoursePacingPicker({
+  pacing,
+  blockDays,
+  courseOrder,
+  courses,
+  disabled = false,
+  onChangePacing,
+  onChangeBlockDays,
+  onChangeOrder,
+}: {
+  pacing: CoursePacing;
+  blockDays: number;
+  courseOrder: readonly string[];
+  courses: ReadonlyArray<Pick<PlanCourse, "course_code" | "name_th" | "name_en">>;
+  disabled?: boolean;
+  onChangePacing: (next: CoursePacing) => void;
+  onChangeBlockDays: (days: number) => void;
+  onChangeOrder: (codes: string[]) => void;
+}) {
+  const { t, lang } = useT();
+  const ordered = sortCoursesByPriority(courses, courseOrder);
+  const moveCourse = (idx: number, delta: -1 | 1) => {
+    const target = idx + delta;
+    if (target < 0 || target >= ordered.length) return;
+    const codes = ordered.map((c) => c.course_code);
+    [codes[idx], codes[target]] = [codes[target], codes[idx]];
+    onChangeOrder(codes);
+  };
+
+  return (
+    <div className="space-y-2.5" data-course-pacing-picker>
+      <div className="flex items-center gap-1.5">
+        <span className="text-sm" style={{ color: "var(--text-tertiary)" }}>{t("sp.coursePacingLabel")}</span>
+        <InfoTip label={t("sp.coursePacingInfoAria")} align="left">{t("sp.coursePacingInfoBody")}</InfoTip>
+      </div>
+      <div
+        role="radiogroup"
+        aria-label={t("sp.coursePacingLabel")}
+        className="grid grid-cols-3 rounded-xl border p-0.5 gap-0.5"
+        style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-base)" }}
+      >
+        {COURSE_PACING_OPTIONS.map((opt) => {
+          const active = pacing === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={disabled}
+              onClick={() => onChangePacing(opt.value)}
+              className="rounded-lg px-2 min-h-10 text-xs font-medium transition-colors disabled:opacity-50"
+              style={
+                active
+                  ? { backgroundColor: "var(--accent)", color: "#fff" }
+                  : { color: "var(--text-secondary)" }
+              }
+            >
+              {t(opt.labelKey)}
+            </button>
+          );
+        })}
+      </div>
+
+      {pacing === "block" && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <span className="text-xs" style={{ color: "var(--text-secondary)" }}>{t("sp.blockDaysLabel")}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[2, 3, 5].map((preset) => {
+              const active = blockDays === preset;
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={disabled}
+                  onClick={() => onChangeBlockDays(preset)}
+                  className="rounded-lg border px-2.5 min-h-10 text-xs font-medium transition-colors disabled:opacity-50"
+                  style={
+                    active
+                      ? { backgroundColor: "var(--accent)", borderColor: "var(--accent)", color: "#fff" }
+                      : { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-secondary)" }
+                  }
+                >
+                  {t("sp.blockDaysPreset", { n: preset })}
+                </button>
+              );
+            })}
+            <StepperInput
+              ariaLabel={t("sp.blockDaysLabel")}
+              value={String(blockDays)}
+              min={1}
+              max={14}
+              step={1}
+              onChange={(raw) => {
+                const n = Number(raw);
+                if (Number.isInteger(n) && n >= 1 && n <= 14) onChangeBlockDays(n);
+              }}
+              onStep={(next) => onChangeBlockDays(Math.min(14, Math.max(1, Math.round(next))))}
+              className="w-20"
+            />
+          </div>
+        </div>
+      )}
+
+      {pacing !== "mix" && ordered.length > 1 && (
+        <div
+          className="rounded-xl border px-3 py-2.5 space-y-2"
+          style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)" }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-medium" style={{ color: "var(--text-primary)" }}>{t("sp.courseOrderLabel")}</p>
+              <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>{t("sp.courseOrderHint")}</p>
+            </div>
+            {courseOrder.length > 0 && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onChangeOrder([])}
+                className="text-[11px] font-medium underline py-1 disabled:opacity-50"
+                style={{ color: "var(--accent-text)" }}
+              >
+                {t("sp.courseOrderReset")}
+              </button>
+            )}
+          </div>
+          <ol className="space-y-1">
+            {ordered.map((c, idx) => {
+              const title = lang === "en" && c.name_en ? c.name_en : c.name_th;
+              return (
+                <li
+                  key={c.course_code}
+                  className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
+                  style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-surface)" }}
+                >
+                  <div className="min-w-0 flex items-center gap-1.5">
+                    <span className="font-semibold tabular-nums shrink-0" style={{ color: "var(--accent-text)" }}>
+                      {idx + 1}.
+                    </span>
+                    <span className="font-medium shrink-0" style={{ color: "var(--text-primary)" }}>{c.course_code}</span>
+                    {title && (
+                      <span className="truncate" style={{ color: "var(--text-tertiary)" }}>— {title}</span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={disabled || idx === 0}
+                      aria-label={t("sp.moveCourseUp", { code: c.course_code })}
+                      onClick={() => moveCourse(idx, -1)}
+                      className="rounded border min-h-8 min-w-8 flex items-center justify-center disabled:opacity-35"
+                      style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
+                    >
+                      <Icon name="chevronUp" size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={disabled || idx === ordered.length - 1}
+                      aria-label={t("sp.moveCourseDown", { code: c.course_code })}
+                      onClick={() => moveCourse(idx, 1)}
+                      className="rounded border min-h-8 min-w-8 flex items-center justify-center disabled:opacity-35"
+                      style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
+                    >
+                      <Icon name="chevronDown" size={14} />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => void; hasPlan: boolean }) {
   const { t, lang } = useT();
   const workdayId = useId();
@@ -989,6 +1188,9 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
         weekend_hours: weHours,
         study_days: studyDays,
         plan_scope: planScope,
+        course_pacing: settings.course_pacing ?? "mix",
+        block_days: settings.block_days ?? 3,
+        course_order: settings.course_order ?? [],
       });
       for (const c of courses) {
         const raw = lectureDrafts[c.course_code];
@@ -1284,6 +1486,17 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
               <p className="text-xs mt-1.5" style={{ color: "var(--danger)" }}>{t("sp.studyDaysEmpty")}</p>
             )}
           </div>
+
+          <CoursePacingPicker
+            pacing={settings.course_pacing ?? "mix"}
+            blockDays={settings.block_days ?? 3}
+            courseOrder={settings.course_order ?? []}
+            courses={scopedCourses}
+            disabled={saving || generating}
+            onChangePacing={(next) => saveField("course_pacing", next)}
+            onChangeBlockDays={(days) => saveField("block_days", days)}
+            onChangeOrder={(codes) => saveField("course_order", codes)}
+          />
 
           {courses.length > 0 && studyDays.length > 0 && (
             <div

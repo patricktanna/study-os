@@ -699,6 +699,7 @@ export type WeaknessData = {
 
 // ---------- Phase 3: study planner ----------
 export type PlanScope = "all" | "retake" | "regular";
+export type CoursePacing = "mix" | "block" | "sequential";
 
 export type PlanSettings = {
   weekday_hours: number;
@@ -719,6 +720,12 @@ export type PlanSettings = {
   study_days?: number[];
   /** Which upcoming exams to include: all, retake only, or current-term regular only. */
   plan_scope?: PlanScope;
+  /** How courses are paced across days: daily round-robin ('mix'), N-day blocks ('block'), or one at a time ('sequential'). */
+  course_pacing?: CoursePacing;
+  /** Study days per course block when course_pacing === 'block' (default 3). */
+  block_days?: number;
+  /** Preferred course priority order (course codes) for block/sequential focus. */
+  course_order?: string[];
   /** True when the user explicitly saved different weekday vs weekend hours. */
   has_custom_split?: boolean;
 };

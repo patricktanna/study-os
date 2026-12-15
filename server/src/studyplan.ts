@@ -16,6 +16,7 @@ import { lookupOnDemand, previousOnDemandTerm } from "./onDemand.js";
 // ---- types ----
 
 export type PlanScope = "all" | "retake" | "regular";
+export type CoursePacing = "mix" | "block" | "sequential";
 
 type PlanSettings = {
   weekday_hours: number;
@@ -36,6 +37,12 @@ type PlanSettings = {
   study_days?: number[];
   /** Which upcoming exams to schedule: all, retake only, or current-term regular only. */
   plan_scope?: PlanScope;
+  /** How courses are paced across days: daily round-robin ('mix'), N-day blocks ('block'), or one at a time ('sequential'). */
+  course_pacing?: CoursePacing;
+  /** Number of study days per course block when course_pacing === 'block' (default 3). */
+  block_days?: number;
+  /** Optional preferred course order (course codes) for block/sequential focus. */
+  course_order?: string[];
   /** True when the user explicitly saved different weekday vs weekend hours (not untouched defaults). */
   has_custom_split?: boolean;
 };
@@ -86,6 +93,30 @@ const ALL_STUDY_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 function parsePlanScope(raw: unknown): PlanScope | null {
   return raw === "all" || raw === "retake" || raw === "regular" ? raw : null;
+}
+
+function parseCoursePacing(raw: unknown): CoursePacing | null {
+  return raw === "mix" || raw === "block" || raw === "sequential" ? raw : null;
+}
+
+function parseBlockDays(raw: unknown): number | null {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 14 ? n : null;
+}
+
+function parseCourseOrder(raw: unknown): string[] | null {
+  if (!Array.isArray(raw)) return null;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const code = item.trim().toUpperCase();
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    out.push(code);
+    if (out.length >= 50) break;
+  }
+  return out;
 }
 
 function planScopeFromSettingsJson(settingsJson: string | null): PlanScope {
@@ -148,6 +179,12 @@ function getSettings(db: DB, userId: string): PlanSettings {
   const isUntouchedLegacyDefault = weekdayHours === 2 && weekendHours === 5;
   const hasCustomSplit = hasSavedHours && weekdayHours !== weekendHours && !isUntouchedLegacyDefault && weekdayHours > 0 && weekendHours > 0;
 
+  let courseOrder: string[] = [];
+  try {
+    const parsedOrder = parseCourseOrder(JSON.parse(getSetting(db, "sp_course_order", "[]", userId)));
+    if (parsedOrder) courseOrder = parsedOrder;
+  } catch { /* ignore malformed course_order */ }
+
   return {
     weekday_hours: weekdayHours,
     weekend_hours: weekendHours,
@@ -160,6 +197,9 @@ function getSettings(db: DB, userId: string): PlanSettings {
     max_lectures_per_day: Number.isInteger(maxLecturesRaw) && maxLecturesRaw >= 0 && maxLecturesRaw <= 10 ? maxLecturesRaw : 0,
     study_days: studyDays,
     plan_scope: parsePlanScope(getSetting(db, "sp_plan_scope", "all", userId)) ?? "all",
+    course_pacing: parseCoursePacing(getSetting(db, "sp_course_pacing", "mix", userId)) ?? "mix",
+    block_days: parseBlockDays(getSetting(db, "sp_block_days", "3", userId)) ?? 3,
+    course_order: courseOrder,
     has_custom_split: hasCustomSplit,
   };
 }
@@ -190,6 +230,9 @@ function saveSettings(db: DB, s: Partial<PlanSettings>, userId: string): void {
   if (s.max_lectures_per_day != null) setSetting(db, "sp_max_lectures_per_day", String(s.max_lectures_per_day), userId);
   if (s.study_days != null) setSetting(db, "sp_study_days", JSON.stringify(s.study_days), userId);
   if (s.plan_scope != null) setSetting(db, "sp_plan_scope", s.plan_scope, userId);
+  if (s.course_pacing != null) setSetting(db, "sp_course_pacing", s.course_pacing, userId);
+  if (s.block_days != null) setSetting(db, "sp_block_days", String(s.block_days), userId);
+  if (s.course_order != null) setSetting(db, "sp_course_order", JSON.stringify(s.course_order), userId);
 }
 
 /** ISO weekday for YYYY-MM-DD (1 = Mon .. 7 = Sun). */
@@ -537,11 +580,34 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = [], todayTask
     }
   }
 
-  // Reading, round-robin across courses, day by day, each up to its own deadline (8 days before
-  // its exam), in what is left of each day.
+  // Reading & recorded lectures: 'mix' (daily round-robin), 'block' (N study days per course),
+  // or 'sequential' (finish one course before starting the next), each up to its own deadline
+  // (8 days before its exam), in what is left of each day.
   const workByCourse: Record<string, WorkItem[]> = {};
   for (const w of allWork) (workByCourse[w.course_code] ??= []).push(w);
-  const courseKeys = Object.keys(workByCourse);
+  const coursePacing: CoursePacing = settings.course_pacing ?? "mix";
+  const blockDays = settings.block_days ?? 3;
+  const courseOrder = settings.course_order ?? [];
+
+  let courseKeys = Object.keys(workByCourse);
+  if (coursePacing !== "mix" || courseOrder.length > 0) {
+    // Base priority: exam-date order when focusing in block/sequential mode, or weight order in mix mode;
+    // any explicitly ordered courses come first in the student's chosen order.
+    const baseOrder = coursePacing !== "mix"
+      ? courses.map((c) => c.course_code).filter((code) => code in workByCourse)
+      : courseKeys;
+    const orderRank = new Map(courseOrder.map((code, idx) => [code, idx]));
+    const baseRank = new Map(baseOrder.map((code, idx) => [code, idx]));
+    courseKeys = [...baseOrder].sort((a, b) => {
+      const ra = orderRank.get(a);
+      const rb = orderRank.get(b);
+      if (ra != null && rb != null) return ra - rb;
+      if (ra != null) return -1;
+      if (rb != null) return 1;
+      return (baseRank.get(a) ?? 0) - (baseRank.get(b) ?? 0);
+    });
+  }
+
   const courseQueues: Record<string, WorkItem[]> = {};
   for (const ck of courseKeys) {
     // Keep lecture sequence first, then chapter order: read before quiz.
@@ -564,25 +630,149 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = [], todayTask
     }
   }
   const datesList = Object.keys(dayMinutes).sort();
-  for (let dayIdx = 0; dayIdx < datesList.length; dayIdx++) {
-    const date = datesList[dayIdx];
-    let remaining = dayMinutes[date];
-    let lecturesToday = carriedLecturesByDate[date] ?? 0;
-    let placedAny = courseKeys.length > 0;
-    while (placedAny && remaining >= 15 && (date !== today || todayPlaced < todayTaskCap)) {
-      placedAny = false;
-      for (let offset = 0; offset < courseKeys.length && remaining >= 15 && (date !== today || todayPlaced < todayTaskCap); offset++) {
-        const ck = courseKeys[(dayIdx + offset) % courseKeys.length];
-        const deadline = courseDeadlines[ck];
-        if (!deadline || date > deadline) continue;
-        const queue = courseQueues[ck];
-        const idx = queue.findIndex((item) => {
-          if (item.minutes > remaining) return false;
-          if (item.lecture_no != null && settings.max_lectures_per_day > 0 && lecturesToday >= settings.max_lectures_per_day) return false;
-          return true;
-        });
-        if (idx < 0) continue;
-        const [item] = queue.splice(idx, 1);
+  const findFittingIndex = (ck: string, rem: number, lecToday: number): number =>
+    courseQueues[ck].findIndex((item) => {
+      if (item.minutes > rem) return false;
+      if (item.lecture_no != null && settings.max_lectures_per_day > 0 && lecToday >= settings.max_lectures_per_day) return false;
+      return true;
+    });
+
+  if (coursePacing === "mix") {
+    for (let dayIdx = 0; dayIdx < datesList.length; dayIdx++) {
+      const date = datesList[dayIdx];
+      let remaining = dayMinutes[date];
+      let lecturesToday = carriedLecturesByDate[date] ?? 0;
+      let placedAny = courseKeys.length > 0;
+      while (placedAny && remaining >= 15 && (date !== today || todayPlaced < todayTaskCap)) {
+        placedAny = false;
+        for (let offset = 0; offset < courseKeys.length && remaining >= 15 && (date !== today || todayPlaced < todayTaskCap); offset++) {
+          const ck = courseKeys[(dayIdx + offset) % courseKeys.length];
+          const deadline = courseDeadlines[ck];
+          if (!deadline || date > deadline) continue;
+          const idx = findFittingIndex(ck, remaining, lecturesToday);
+          if (idx < 0) continue;
+          const [item] = courseQueues[ck].splice(idx, 1);
+          tasks.push({
+            course_code: item.course_code, date, task_type: item.task_type, chapter_id: item.chapter_id,
+            lecture_no: item.lecture_no,
+            description: item.description, page_start: item.page_start, page_end: item.page_end,
+            minutes: item.minutes, sort_order: sortCounter++,
+          });
+          remaining -= item.minutes;
+          if (item.lecture_no != null) lecturesToday++;
+          if (date === today) todayPlaced++;
+          placedAny = true;
+        }
+      }
+      dayMinutes[date] = remaining;
+    }
+  } else {
+    // 'block' or 'sequential' mode with EDF deadline protection so earlier-exam courses aren't starved.
+    const findUrgentDeadline = (dateIdx: number): string | null => {
+      const curDate = datesList[dateIdx];
+      const active = courseKeys.filter((ck) => courseQueues[ck].length > 0 && curDate <= courseDeadlines[ck]);
+      if (active.length === 0) return null;
+      const deadlines = [...new Set(active.map((ck) => courseDeadlines[ck]))].sort();
+      for (const D of deadlines) {
+        const group = active.filter((ck) => courseDeadlines[ck] <= D);
+        let neededMins = 0;
+        let neededLecs = 0;
+        for (const ck of group) {
+          for (const item of courseQueues[ck]) {
+            neededMins += item.minutes;
+            if (item.lecture_no != null) neededLecs++;
+          }
+        }
+        let futureCapMins = 0;
+        let futureLecSlots = 0;
+        for (let j = dateIdx + 1; j < datesList.length; j++) {
+          const fd = datesList[j];
+          if (fd > D) break;
+          const cap = dayMinutes[fd] ?? 0;
+          futureCapMins += cap;
+          if (settings.max_lectures_per_day > 0 && cap >= settings.lecture_minutes) {
+            futureLecSlots += Math.max(0, settings.max_lectures_per_day - (carriedLecturesByDate[fd] ?? 0));
+          }
+        }
+        if (neededMins > futureCapMins || (settings.max_lectures_per_day > 0 && neededLecs > futureLecSlots)) {
+          return D;
+        }
+      }
+      return null;
+    };
+
+    let focusIdx = 0;
+    let blockDaysUsed = 0;
+    const advanceFocus = (curDate: string): boolean => {
+      if (courseKeys.length === 0) return false;
+      const start = focusIdx;
+      do {
+        const ck = courseKeys[focusIdx];
+        if (courseQueues[ck].length > 0 && curDate <= courseDeadlines[ck]) return true;
+        focusIdx = (focusIdx + 1) % courseKeys.length;
+        blockDaysUsed = 0;
+      } while (focusIdx !== start);
+      return false;
+    };
+
+    for (let dayIdx = 0; dayIdx < datesList.length; dayIdx++) {
+      const date = datesList[dayIdx];
+      let remaining = dayMinutes[date];
+      let lecturesToday = carriedLecturesByDate[date] ?? 0;
+      let focusCoursePlacedToday = false;
+      let focusAtStart = courseKeys[focusIdx] ?? "";
+
+      while (remaining >= 15 && (date !== today || todayPlaced < todayTaskCap)) {
+        if (!advanceFocus(date)) break;
+        if (courseKeys[focusIdx] !== focusAtStart) {
+          focusAtStart = courseKeys[focusIdx];
+          focusCoursePlacedToday = false;
+        }
+        const focusCk = courseKeys[focusIdx];
+        const urgentD = findUrgentDeadline(dayIdx);
+
+        let chosenCk: string | null = null;
+        let chosenIdx = -1;
+
+        if (urgentD) {
+          const urgentCandidates = courseKeys
+            .filter((ck) => courseQueues[ck].length > 0 && date <= courseDeadlines[ck] && courseDeadlines[ck] <= urgentD)
+            .sort((a, b) => {
+              if (a === focusCk) return -1;
+              if (b === focusCk) return 1;
+              return courseDeadlines[a].localeCompare(courseDeadlines[b]);
+            });
+          for (const ck of urgentCandidates) {
+            const idx = findFittingIndex(ck, remaining, lecturesToday);
+            if (idx >= 0) {
+              chosenCk = ck;
+              chosenIdx = idx;
+              break;
+            }
+          }
+        }
+
+        if (chosenCk === null) {
+          const idx = findFittingIndex(focusCk, remaining, lecturesToday);
+          if (idx >= 0) {
+            chosenCk = focusCk;
+            chosenIdx = idx;
+          } else if (urgentD) {
+            for (const ck of courseKeys) {
+              if (courseQueues[ck].length === 0 || date > courseDeadlines[ck]) continue;
+              const altIdx = findFittingIndex(ck, remaining, lecturesToday);
+              if (altIdx >= 0) {
+                chosenCk = ck;
+                chosenIdx = altIdx;
+                break;
+              }
+            }
+          }
+        }
+
+        if (chosenCk === null || chosenIdx < 0) break;
+
+        const [item] = courseQueues[chosenCk].splice(chosenIdx, 1);
         tasks.push({
           course_code: item.course_code, date, task_type: item.task_type, chapter_id: item.chapter_id,
           lecture_no: item.lecture_no,
@@ -592,10 +782,18 @@ function generatePlan(db: DB, userId: string, carried: Carried[] = [], todayTask
         remaining -= item.minutes;
         if (item.lecture_no != null) lecturesToday++;
         if (date === today) todayPlaced++;
-        placedAny = true;
+        if (chosenCk === focusCk) focusCoursePlacedToday = true;
       }
+
+      if (coursePacing === "block" && focusCoursePlacedToday && courseKeys[focusIdx] && courseQueues[courseKeys[focusIdx]].length > 0) {
+        blockDaysUsed++;
+        if (blockDaysUsed >= blockDays) {
+          focusIdx = (focusIdx + 1) % courseKeys.length;
+          blockDaysUsed = 0;
+        }
+      }
+      dayMinutes[date] = remaining;
     }
-    dayMinutes[date] = remaining;
   }
   for (const ck of courseKeys) if (courseQueues[ck].length > 0) unplaced.push(...courseQueues[ck]);
   if (squeezedDays.size > 0) {
@@ -778,8 +976,14 @@ function planFingerprint(db: DB, userId: string, from: string): string {
   const scope = settings.plan_scope ?? "all";
   const courses = getCoursesForPlanning(db, from, userId, scope);
   const last = courses.map((c) => c.exam_date).sort().pop() ?? from;
+  // Omit default course-pacing fields so pre-existing default plans aren't flagged stale on deploy.
+  const { course_pacing, block_days, course_order, ...baseSettings } = settings;
+  const fpSettings: Record<string, unknown> = { ...baseSettings };
+  if (course_pacing && course_pacing !== "mix") fpSettings.course_pacing = course_pacing;
+  if (course_pacing === "block" && block_days != null) fpSettings.block_days = block_days;
+  if (course_order && course_order.length > 0) fpSettings.course_order = course_order;
   return JSON.stringify({
-    settings,
+    settings: fpSettings,
     courses: courses.map((c) => [c.course_code, c.exam_date, c.exam_kind, c.lecture_count, c.chapters.map((ch) => [ch.id, ch.page_count])]),
     capacity: dayCapacity(db, userId, settings, addDaysISO(from, 1), addDaysISO(last, -1)),
   });
@@ -817,7 +1021,11 @@ export function createStudyPlanRouter(db: DB): Router {
   // Update planner settings
   router.put("/studyplan/settings", (req, res) => {
     const userId = req.user!.id;
-    const { weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours, weekday_start, weekend_start, lecture_minutes, max_lectures_per_day, study_days, plan_scope } = req.body;
+    const {
+      weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours,
+      weekday_start, weekend_start, lecture_minutes, max_lectures_per_day, study_days,
+      plan_scope, course_pacing, block_days, course_order,
+    } = req.body;
     const update: Partial<PlanSettings> = {};
     if (weekday_hours != null && Number.isFinite(Number(weekday_hours)) && Number(weekday_hours) >= 0 && Number(weekday_hours) <= 12) {
       update.weekday_hours = Number(weekday_hours);
@@ -843,6 +1051,18 @@ export function createStudyPlanRouter(db: DB): Router {
     const parsedScope = parsePlanScope(plan_scope);
     if (parsedScope !== null) {
       update.plan_scope = parsedScope;
+    }
+    const parsedPacing = parseCoursePacing(course_pacing);
+    if (parsedPacing !== null) {
+      update.course_pacing = parsedPacing;
+    }
+    if (block_days != null) {
+      const parsedBlockDays = parseBlockDays(block_days);
+      if (parsedBlockDays !== null) update.block_days = parsedBlockDays;
+    }
+    const parsedCourseOrder = parseCourseOrder(course_order);
+    if (parsedCourseOrder !== null) {
+      update.course_order = parsedCourseOrder;
     }
     saveSettings(db, update, userId);
     res.json({ ok: true, ...getSettings(db, userId) });
