@@ -38,6 +38,8 @@ describe("private Spot guide route (/api/spot-guide)", () => {
     expect(r1.status).toBe(401);
     const r2 = await fetch(`${baseUrl}/api/spot-guide/media/clip_1_doghouse_run_out.mp4`);
     expect(r2.status).toBe(401);
+    const r3 = await fetch(`${baseUrl}/api/spot-guide/media/mobile_clip_1_doghouse_run_out.mp4`);
+    expect(r3.status).toBe(401);
   });
 
   it("blocks non-allowlisted signed-in users (including students and other admins) with 403", async () => {
@@ -48,6 +50,10 @@ describe("private Spot guide route (/api/spot-guide)", () => {
         headers: { "x-test-email": other },
       });
       expect(r2.status).toBe(403);
+      const r3 = await fetch(`${baseUrl}/api/spot-guide/media/mobile_shot_01_pouch_overview.png`, {
+        headers: { "x-test-email": other },
+      });
+      expect(r3.status).toBe(403);
     }
   });
 
@@ -76,6 +82,20 @@ describe("private Spot guide route (/api/spot-guide)", () => {
     expect(mp4Range.headers.get("content-type")).toContain("video/mp4");
     const buf = await mp4Range.arrayBuffer();
     expect(buf.byteLength).toBe(1024);
+
+    const mobilePngRes = await fetch(`${baseUrl}/api/spot-guide/media/mobile_shot_01_pouch_overview.png`, {
+      headers: { "x-test-email": "amsima809@gmail.com" },
+    });
+    expect(mobilePngRes.status).toBe(200);
+    expect(mobilePngRes.headers.get("content-type")).toContain("image/png");
+
+    const mobileMp4Range = await fetch(`${baseUrl}/api/spot-guide/media/mobile_clip_1_doghouse_run_out.mp4`, {
+      headers: { "x-test-email": "amsima809@gmail.com", Range: "bytes=0-1023" },
+    });
+    expect(mobileMp4Range.status).toBe(206);
+    expect(mobileMp4Range.headers.get("content-type")).toContain("video/mp4");
+    const mobileBuf = await mobileMp4Range.arrayBuffer();
+    expect(mobileBuf.byteLength).toBe(1024);
   });
 
   it("rejects unknown or traversal filenames with 404 even when authenticated", async () => {

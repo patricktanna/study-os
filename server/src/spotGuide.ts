@@ -30,6 +30,17 @@ const MEDIA_MIME = new Map<string, string>([
   ["shot_05_doghouse_levels.png", "image/png"],
   ["shot_06_settings_mansion.png", "image/png"],
   ["shot_07_treasure_holoball.png", "image/png"],
+  ["mobile_clip_1_doghouse_run_out.mp4", "video/mp4"],
+  ["mobile_clip_2_schedule_todo_jump.mp4", "video/mp4"],
+  ["mobile_clip_3_library_sleep_annotate.mp4", "video/mp4"],
+  ["mobile_clip_4_treasure_holoball.mp4", "video/mp4"],
+  ["mobile_clip_5_quiz_and_points.mp4", "video/mp4"],
+  ["mobile_clip_6_feed_treat_ceremony.mp4", "video/mp4"],
+  ["mobile_shot_01_pouch_overview.png", "image/png"],
+  ["mobile_shot_02_locked_mystery.png", "image/png"],
+  ["mobile_shot_03_doghouse_levels.png", "image/png"],
+  ["mobile_shot_04_settings_mansion.png", "image/png"],
+  ["mobile_shot_05_treasure_holoball.png", "image/png"],
 ]);
 
 function allowedSet(raw?: string): Set<string> {
@@ -64,21 +75,25 @@ const GUIDE_CONTENT = {
       clips: [
         {
           file: "clip_1_doghouse_run_out.mp4",
+          mobileFile: "mobile_clip_1_doghouse_run_out.mp4",
           title: "วิ่งพุ่งออกจากคฤหาสน์มาทักทาย",
           caption: "แตะบ้านหมาในหน้า ตั้งค่า แล้วน็อตจะโผล่หน้าจากชั้นบนก่อนพุ่งทะยานออกจากประตูหน้ามาวิ่งเล่นทั่วจอ",
         },
         {
           file: "clip_2_schedule_todo_jump.mp4",
+          mobileFile: "mobile_clip_2_schedule_todo_jump.mp4",
           title: "กระโดดวิ่งเล่นข้างๆ ตอนเช็กตารางเรียน & สิ่งที่ต้องทำ",
           caption: "เปิดดู วิชาของฉัน เช็กห้องเรียนกับเวลา และสลับมาตรวจเช็ก สิ่งที่ต้องทำ น็อตจะเดินสำรวจและกระโดดเกาะบนการ์ดเป็นเพื่อนตลอดเวลา",
         },
         {
           file: "clip_3_library_sleep_annotate.mp4",
+          mobileFile: "mobile_clip_3_library_sleep_annotate.mp4",
           title: "ขดตัวนอนหลับปุ๋ยระหว่างอ่านและแก้ไขโน้ต",
           caption: "เวลาเปิด โน้ตเลกเชอร์ / โน้ตของฉัน เพื่อทบทวนหรือเพิ่มหมายเหตุ น็อตจะขดตัวนอนหลับ (zzz) เงียบๆ ข้างโต๊ะอ่านหนังสือ",
         },
         {
           file: "clip_4_treasure_holoball.mp4",
+          mobileFile: "mobile_clip_4_treasure_holoball.mp4",
           title: "ตามล่าลูกบอลโฮโลแกรมลับ & เก็บของตกบนจอ",
           caption: "เจอลูกบอลโฮโลแกรมซ่อนอยู่ในสรุปคำบรรยาย พร้อมน็อต/คราบน้ำหล่อเย็นบนพื้น แตะเก็บแล้วโยนให้น็อตกระโดดรับโบนัสแต้มทันที",
         },
@@ -102,6 +117,7 @@ const GUIDE_CONTENT = {
       clips: [
         {
           file: "clip_5_quiz_and_points.mp4",
+          mobileFile: "mobile_clip_5_quiz_and_points.mp4",
           title: "ทำควิซคำบรรยายผ่านแล้วรับแต้มทันที",
           caption: "ตัวอย่างการฝึกทำควิซคำบรรยาย ACC1101 พอตอบถูกครบและกดส่ง แต้มมุมขวาบนจะเด้งเพิ่มขึ้นทันที",
         },
@@ -109,11 +125,13 @@ const GUIDE_CONTENT = {
       shots: [
         {
           file: "shot_01_pouch_overview.png",
+          mobileFile: "mobile_shot_01_pouch_overview.png",
           title: "ภาพรวมกระเป๋าขนม: แต้ม พลังงาน คำใบ้ และสตรีค",
           caption: "เปิดดูแต้มสะสม เปอร์เซ็นต์พลังงาน คำแนะนำรายวันจากน้องเทอม สตรีครายสัปดาห์ และโบนัสล่วงหน้าได้ในที่เดียว",
         },
         {
           file: "shot_02_locked_mystery.png",
+          mobileFile: "mobile_shot_02_locked_mystery.png",
           title: "ของรางวัลที่ยังไม่ถึงเกณฑ์จะซ่อนเป็นปริศนา (?)",
           caption: "ไอเทมที่แต้มหรือเงื่อนไขยังไม่พอจะขึ้นเครื่องหมายคำถามและแม่กุญแจ ให้ลุ้นสะสมแต้มมาเปิดดู",
         },
@@ -124,11 +142,13 @@ const GUIDE_CONTENT = {
         },
         {
           file: "shot_05_doghouse_levels.png",
+          mobileFile: "mobile_shot_03_doghouse_levels.png",
           title: "ความคืบหน้าการสร้างบ้านหมา 5 ระดับ",
           caption: "บ้านระดับ 3–5 ไม่ได้ใช้แค่แต้ม แต่ต้องใช้งานฟีเจอร์หลักให้ถึง 40% / 60% / 80% ควบคู่กันด้วย",
         },
         {
           file: "shot_06_settings_mansion.png",
+          mobileFile: "mobile_shot_04_settings_mansion.png",
           title: "ระดับสูงสุด: คฤหาสน์น้องหมา 3 ชั้น พร้อมสไลเดอร์ลงสระ",
           caption: "ขยายจากบ้านไม้หลังเล็ก → กระท่อม → วิลล่าสวน → คฤหาสน์ 2 ชั้น → คฤหาสน์ 3 ชั้นที่มีสไลเดอร์ใหญ่ลงสระว่ายน้ำในหน้าตั้งค่า",
         },
@@ -147,6 +167,7 @@ const GUIDE_CONTENT = {
       clips: [
         {
           file: "clip_6_feed_treat_ceremony.mp4",
+          mobileFile: "mobile_clip_6_feed_treat_ceremony.mp4",
           title: "ป้อนข้าวเหนียวมะม่วงไบต์แบบใกล้ชิด & แปลงร่างสีทอง",
           caption: "เลือกขนมแล้วจานขนมจานใหญ่จะเด้งขึ้นมาพร้อมฟองคำพูด แตะเรียกน็อตมากิน น็อตจะตกใจตื่นเต้น วิ่งเข้ามาใกล้จอ เคี้ยวกรุบๆ ในร่างสีทอง แล้วงีบพักอย่างมีความสุข",
         },
@@ -172,6 +193,7 @@ const GUIDE_CONTENT = {
       shots: [
         {
           file: "shot_07_treasure_holoball.png",
+          mobileFile: "mobile_shot_05_treasure_holoball.png",
           title: "ลูกบอลโฮโลแกรมประจำสัปดาห์และของตกบนหน้าสรุปคำบรรยาย",
           caption: "ทุกสัปดาห์จะมีลูกบอลโฮโลแกรมซ่อนอยู่ในวิชาบรรยายหนึ่ง ชวนให้เปิดเข้ามาอ่านทบทวนแล้วโยนให้น็อต!",
         },

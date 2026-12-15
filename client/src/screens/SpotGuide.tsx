@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { BASE, withBase } from "../base.ts";
 import { appName } from "../brand.ts";
 
-type MediaClip = { file: string; title: string; caption: string };
-type MediaShot = { file: string; title: string; caption: string };
+type MediaClip = { file: string; mobileFile?: string; title: string; caption: string };
+type MediaShot = { file: string; mobileFile?: string; title: string; caption: string };
+type DeviceView = "mobile" | "desktop";
 type PointsRow = { activity: string; reward: string };
 type GuideSection = {
   id: string;
@@ -32,6 +33,7 @@ export default function SpotGuide() {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [deviceView, setDeviceView] = useState<DeviceView>("mobile");
 
   useEffect(() => {
     document.title = `${appName("th")} — คู่มือส่วนตัว`;
@@ -129,7 +131,7 @@ export default function SpotGuide() {
         className="sticky top-0 z-20 border-b backdrop-blur-md"
         style={{ backgroundColor: "color-mix(in srgb, var(--bg-surface) 92%, transparent)", borderColor: "var(--border)" }}
       >
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div className="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold shrink-0"
@@ -141,13 +143,48 @@ export default function SpotGuide() {
               {viewerEmail}
             </span>
           </div>
-          <a
-            href={withBase("/")}
-            className="text-xs font-semibold rounded-xl border px-3 py-1.5 shrink-0"
-            style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
-          >
-            กลับเข้าแอป →
-          </a>
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <div
+              role="group"
+              aria-label="สลับมุมมองภาพและคลิป"
+              className="inline-flex items-center rounded-xl border p-0.5 text-xs font-semibold"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
+            >
+              <button
+                type="button"
+                aria-pressed={deviceView === "mobile"}
+                onClick={() => setDeviceView("mobile")}
+                className="rounded-lg px-2.5 py-1 transition-colors"
+                style={
+                  deviceView === "mobile"
+                    ? { backgroundColor: "var(--accent)", color: "#fff" }
+                    : { color: "var(--text-secondary)" }
+                }
+              >
+                📱 มือถือ
+              </button>
+              <button
+                type="button"
+                aria-pressed={deviceView === "desktop"}
+                onClick={() => setDeviceView("desktop")}
+                className="rounded-lg px-2.5 py-1 transition-colors"
+                style={
+                  deviceView === "desktop"
+                    ? { backgroundColor: "var(--accent)", color: "#fff" }
+                    : { color: "var(--text-secondary)" }
+                }
+              >
+                💻 คอมพิวเตอร์
+              </button>
+            </div>
+            <a
+              href={withBase("/")}
+              className="text-xs font-semibold rounded-xl border px-3 py-1.5 shrink-0"
+              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
+            >
+              กลับเข้าแอป →
+            </a>
+          </div>
         </div>
       </header>
 
@@ -227,54 +264,82 @@ export default function SpotGuide() {
 
             {sec.clips && sec.clips.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                {sec.clips.map((clip) => (
-                  <div
-                    key={clip.file}
-                    className="rounded-2xl border p-3.5 space-y-2.5 flex flex-col"
-                    style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
-                  >
-                    <video
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="w-full rounded-xl border bg-black/5"
-                      style={{ borderColor: "var(--border)" }}
-                      src={withBase(`/api/spot-guide/media/${clip.file}`)}
-                    />
-                    <div className="space-y-1">
-                      <h3 className="text-sm font-bold">{clip.title}</h3>
-                      <p className="text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                        {clip.caption}
-                      </p>
+                {sec.clips.map((clip) => {
+                  const chosenFile = deviceView === "mobile" && clip.mobileFile ? clip.mobileFile : clip.file;
+                  const isMobileAsset = deviceView === "mobile" && Boolean(clip.mobileFile);
+                  return (
+                    <div
+                      key={clip.file}
+                      className="rounded-2xl border p-3.5 space-y-3 flex flex-col"
+                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
+                    >
+                      <div className={isMobileAsset ? "w-full max-w-[270px] sm:max-w-[290px] mx-auto" : "w-full"}>
+                        <video
+                          key={chosenFile}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className={
+                            isMobileAsset
+                              ? "w-full rounded-[22px] border shadow-sm bg-black/5"
+                              : "w-full rounded-xl border bg-black/5"
+                          }
+                          style={{ borderColor: "var(--border)" }}
+                          src={withBase(`/api/spot-guide/media/${chosenFile}`)}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-sm font-bold">{clip.title}</h3>
+                        <p className="text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                          {clip.caption}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
             {sec.shots && sec.shots.length > 0 && (
-              <div className="grid grid-cols-1 gap-5 pt-1">
-                {sec.shots.map((shot) => (
-                  <figure
-                    key={shot.file}
-                    className="rounded-2xl border p-3.5 space-y-2.5"
-                    style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
-                  >
-                    <img
-                      loading="lazy"
-                      src={withBase(`/api/spot-guide/media/${shot.file}`)}
-                      alt={shot.title}
-                      className="w-full rounded-xl border"
-                      style={{ borderColor: "var(--border)" }}
-                    />
-                    <figcaption className="space-y-1">
-                      <div className="text-sm font-bold">{shot.title}</div>
-                      <p className="text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                        {shot.caption}
-                      </p>
-                    </figcaption>
-                  </figure>
-                ))}
+              <div className={deviceView === "mobile" ? "grid grid-cols-1 md:grid-cols-2 gap-4 pt-1" : "grid grid-cols-1 gap-5 pt-1"}>
+                {sec.shots.map((shot) => {
+                  const chosenFile = deviceView === "mobile" && shot.mobileFile ? shot.mobileFile : shot.file;
+                  const isMobileAsset = deviceView === "mobile" && Boolean(shot.mobileFile);
+                  const spanWide = deviceView === "mobile" && !isMobileAsset;
+                  return (
+                    <figure
+                      key={shot.file}
+                      className={`rounded-2xl border p-3.5 space-y-3 ${spanWide ? "md:col-span-2" : ""}`}
+                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
+                    >
+                      <div className={isMobileAsset ? "w-full max-w-[270px] sm:max-w-[290px] mx-auto" : "w-full"}>
+                        <img
+                          loading="lazy"
+                          src={withBase(`/api/spot-guide/media/${chosenFile}`)}
+                          alt={shot.title}
+                          className={isMobileAsset ? "w-full rounded-[22px] border shadow-sm" : "w-full rounded-xl border"}
+                          style={{ borderColor: "var(--border)" }}
+                        />
+                      </div>
+                      <figcaption className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold">{shot.title}</span>
+                          {spanWide && (
+                            <span
+                              className="text-[11px] rounded-full px-2 py-0.5 shrink-0"
+                              style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-tertiary)" }}
+                            >
+                              ตัวอย่างบนจอคอมฯ
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                          {shot.caption}
+                        </p>
+                      </figcaption>
+                    </figure>
+                  );
+                })}
               </div>
             )}
           </section>
