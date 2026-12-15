@@ -24,6 +24,7 @@ import {
   quizModelCall,
   gradeAnswer,
   gradeModelCall,
+  hasLeakedCjk,
   aiText,
 } from "./ai.js";
 import { z } from "zod";
@@ -129,6 +130,7 @@ export function createQuizRouter(db: DB): Router {
       const generated = await generateQuestions(
         quizModelCall({ db, userId }, { sourceText, count: QUESTION_COUNT, type: questionType }),
         questionType,
+        !hasLeakedCjk(sourceText),
       );
 
       const insert = db.prepare(
@@ -246,7 +248,9 @@ ${exampleRows}
         aiText({ db, userId }, "quiz_gen_material",
           `${instruction}\n\nเนื้อหา:\n${sourceText.slice(0, 30000)}${extra ? `\n\n${extra}` : ""}`, 6000);
 
-      const generated = await generateValidated(call, EnhancedQuestionsSchema);
+      const generated = await generateValidated(call, EnhancedQuestionsSchema, {
+        rejectCjk: !hasLeakedCjk(sourceText),
+      });
 
       const insert = db.prepare(
         `INSERT INTO questions (user_id, note_id, course_code, topic, question, model_answer, type, choices_json, source, difficulty, explanation_th, chapter_id, source_ref)
@@ -318,6 +322,7 @@ ${exampleRows}
             myAnswer,
             topic: q.topic ?? undefined,
           }),
+          !hasLeakedCjk(`${q.question}\n${q.model_answer ?? ""}\n${myAnswer}`),
         );
         score = g.score;
         feedback = g.feedback;

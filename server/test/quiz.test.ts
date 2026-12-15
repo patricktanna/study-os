@@ -72,6 +72,32 @@ describe("Phase 4 — generate/grade retry", () => {
     const call: ModelCall = async () => ({ text: "nope", usage });
     await expect(gradeAnswer(call)).rejects.toBeInstanceOf(AiError);
   });
+
+  it("retries when leaked CJK characters appear in Thai quiz output and accepts clean Thai on retry", async () => {
+    const dirty = JSON.stringify({
+      questions: [
+        { topic: "กฎหมาย", question: "ข้อใดถูก", type: "mcq", choices: ["ก", "ข", "ค", "ง"], model_answer: "ก", explanation: "ไม่มีการส่งมอบเป็น步骤แยกต่างหากค่ะ" },
+      ],
+    });
+    const clean = JSON.stringify({
+      questions: [
+        { topic: "กฎหมาย", question: "ข้อใดถูก", type: "mcq", choices: ["ก", "ข", "ค", "ง"], model_answer: "ก", explanation: "ไม่มีการส่งมอบเป็นขั้นตอนแยกต่างหากค่ะ" },
+      ],
+    });
+    const hints: Array<string | undefined> = [];
+    let attempt = 0;
+    const call: ModelCall = async (extra) => {
+      hints.push(extra);
+      return { text: attempt++ === 0 ? dirty : clean, usage };
+    };
+    const out = await generateQuestions(call, "mcq", true);
+    expect(out.questions[0].explanation).toBe("ไม่มีการส่งมอบเป็นขั้นตอนแยกต่างหากค่ะ");
+    expect(hints[1]).toContain("ห้ามมีตัวอักษรจีนหรือญี่ปุ่น");
+
+    const alwaysDirty: ModelCall = async () => ({ text: dirty, usage });
+    await expect(generateQuestions(alwaysDirty, "mcq", true)).rejects.toBeInstanceOf(AiError);
+    await expect(generateQuestions(alwaysDirty, "mcq", false)).resolves.toHaveProperty("questions");
+  });
 });
 
 describe("Phase 4 — MCQ grading (deterministic)", () => {

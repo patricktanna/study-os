@@ -19,6 +19,7 @@ import {
   noteModelCall,
   generateCourseSummary,
   courseSummaryModelCall,
+  hasLeakedCjk,
   isAiConfigured,
   AiNotConfiguredError,
   AiConsentRequired,
@@ -361,7 +362,10 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
         return res.status(400).json({ error: "โน้ตนี้ไม่มีข้อความหรือรูปให้ AI สรุป" });
       }
 
-      const learning = await generateNoteLearning(noteModelCall({ db, userId }, { text: rawText, images }));
+      const learning = await generateNoteLearning(
+        noteModelCall({ db, userId }, { text: rawText, images }),
+        images.length === 0 && !hasLeakedCjk(rawText),
+      );
       db.prepare(
         `UPDATE notes SET
           ai_summary_md = CASE WHEN ai_summary_original_md IS NULL THEN ? ELSE ai_summary_md END,
@@ -419,7 +423,10 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       }
       const combined = parts.join("\n\n");
 
-      const result = await generateCourseSummary(courseSummaryModelCall({ db, userId }, combined));
+      const result = await generateCourseSummary(
+        courseSummaryModelCall({ db, userId }, combined),
+        !hasLeakedCjk(combined),
+      );
       res.json(result);
     } catch (err) {
       sendAiError(res, err, "[StudyOS] note AI failed:");
@@ -553,6 +560,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
         try {
           learning = await generateNoteLearning(
             noteModelCall({ db, userId }, { text: rawText, images: aiImages }),
+            aiImages.length === 0 && !hasLeakedCjk(rawText),
           );
         } catch (err) {
           // AI failed but note still saves. She may have said no while it was being saved: then

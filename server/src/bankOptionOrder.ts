@@ -1,5 +1,11 @@
 import { randomInt } from "node:crypto";
 
+export const CJK_KANA_RE = /[\u4e00-\u9fff\u3040-\u30ff]/;
+
+export function hasLeakedCjk(text: string): boolean {
+  return CJK_KANA_RE.test(text);
+}
+
 export type BankQuestion = { options: string[]; correct_index: number; stem?: string; explanation?: string };
 type RandomBelow = (max: number) => number;
 const positional = /(?:ทั้ง\s*(?:ข้อ\s*)?[กขคงจA-E1-5๑-๕]\s*(?:และ|กับ|หรือ)\s*(?:ข้อ\s*)?[กขคงจA-E1-5๑-๕])|(?<![\p{L}\p{N}])(?:ข้อ|ตัวเลือก|คำตอบ)\s*[กขคงจA-E1-5๑-๕]\s*(?:[.)、,]|และ|กับ|หรือ|$)|\b(?:both\s+[a-e1-5]\s+and\s+[a-e1-5]|(?:option|choice|answer)\s+[a-e1-5](?:\b|[.)])|(?:first|second|third|fourth|fifth)\s+(?:option|choice|answer))\b/iu;

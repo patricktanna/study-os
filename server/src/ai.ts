@@ -22,14 +22,23 @@ import type { Response as ExpressResponse } from "express";
 import { env } from "./env.js";
 import type { DB } from "./db.js";
 import { AiConsentRequired, AI_CONSENT_REQUIRED, hasAiConsent, requireAiConsent } from "./aiConsent.js";
+import { CJK_KANA_RE, hasLeakedCjk } from "./bankOptionOrder.js";
 import { hasHiddenDetails, imageFormat, type ImageFormat } from "./storedImages.js";
 
-export { AiConsentRequired, AI_CONSENT_REQUIRED };
+export { AiConsentRequired, AI_CONSENT_REQUIRED, CJK_KANA_RE, hasLeakedCjk };
+
+function containsCjkKana(value: unknown): boolean {
+  if (typeof value === "string") return CJK_KANA_RE.test(value);
+  if (Array.isArray(value)) return value.some(containsCjkKana);
+  if (value && typeof value === "object") return Object.values(value).some(containsCjkKana);
+  return false;
+}
 
 /** The strict coaching rules sent with every AI request. */
 export const SYSTEM_PROMPT = [
   "You are a study coach for a Thai university Marketing (B.B.A.) student at Ramkhamhaeng University.",
   "Use simple Thai.",
+  "Never mix Chinese or Japanese characters into Thai text unless quoting a Chinese or Japanese language course.",
   "When addressing the learner, use a consistent polite Thai voice with ค่ะ, not ครับ. Do not change quoted source text, technical terms or answer choices to add politeness.",
   "Use ONLY the provided note content.",
   "If you add anything not in the note, label it [นอกโน้ต — ตรวจกับตำราก่อน].",
@@ -344,16 +353,25 @@ function extractJson(raw: string): unknown {
 export async function generateValidated<T>(
   call: ModelCall,
   schema: z.ZodType<T>,
+  opts: { rejectCjk?: boolean } = {},
 ): Promise<T> {
+  const parse = (raw: string): T => {
+    const parsed = schema.parse(extractJson(raw));
+    if (opts.rejectCjk && containsCjkKana(parsed)) {
+      throw new Error("leaked_cjk");
+    }
+    return parsed;
+  };
   const first = await call();
   try {
-    return schema.parse(extractJson(first.text));
-  } catch {
-    const second = await call(
-      "โปรดตอบกลับเป็น JSON ที่ถูกต้องเท่านั้น ตาม schema ที่กำหนด ห้ามมีข้อความอื่นนอก JSON",
-    );
+    return parse(first.text);
+  } catch (err) {
+    const retryHint = err instanceof Error && err.message === "leaked_cjk"
+      ? "ห้ามมีตัวอักษรจีนหรือญี่ปุ่นปนในคำตอบ ใช้ภาษาไทยให้ถูกต้องครบถ้วน และตอบเป็น JSON ตาม schema ที่กำหนดเท่านั้น"
+      : "โปรดตอบกลับเป็น JSON ที่ถูกต้องเท่านั้น ตาม schema ที่กำหนด ห้ามมีข้อความอื่นนอก JSON";
+    const second = await call(retryHint);
     try {
-      return schema.parse(extractJson(second.text));
+      return parse(second.text);
     } catch {
       throw new AiError();
     }
@@ -376,8 +394,8 @@ export function parseNoteLearning(raw: string): NoteLearning {
   return NoteLearningSchema.parse(extractJson(raw));
 }
 
-export function generateNoteLearning(call: ModelCall): Promise<NoteLearning> {
-  return generateValidated(call, NoteLearningSchema);
+export function generateNoteLearning(call: ModelCall, rejectCjk = false): Promise<NoteLearning> {
+  return generateValidated(call, NoteLearningSchema, { rejectCjk });
 }
 
 const NOTE_JSON_INSTRUCTION = `จากเนื้อหาโน้ตด้านล่าง ให้สร้างสื่อช่วยเรียนภาษาไทยแบบง่าย (อธิบายเหมือนอายุ 12 ปี)
@@ -420,8 +438,8 @@ export const CourseSummarySchema = z.object({
 });
 export type CourseSummary = z.infer<typeof CourseSummarySchema>;
 
-export function generateCourseSummary(call: ModelCall): Promise<CourseSummary> {
-  return generateValidated(call, CourseSummarySchema);
+export function generateCourseSummary(call: ModelCall, rejectCjk = false): Promise<CourseSummary> {
+  return generateValidated(call, CourseSummarySchema, { rejectCjk });
 }
 
 const COURSE_SUMMARY_INSTRUCTION = `จากโน้ตทั้งหมดของวิชานี้ ให้สรุปเนื้อหารวมเป็นภาพรวมภาษาไทยง่าย ๆ (อธิบายเหมือนอายุ 12 ปี)
@@ -527,8 +545,8 @@ export function parseQuestions(raw: string) {
   return QuestionsSchema.parse(extractJson(raw));
 }
 
-export function generateQuestions(call: ModelCall, format: QuizFormat = "mixed") {
-  return generateValidated(call, questionsSchemaForFormat(format));
+export function generateQuestions(call: ModelCall, format: QuizFormat = "mixed", rejectCjk = false) {
+  return generateValidated(call, questionsSchemaForFormat(format), { rejectCjk });
 }
 
 export function quizModelCall(
@@ -570,8 +588,8 @@ export function parseGrade(raw: string): Grade {
   return GradeSchema.parse(extractJson(raw));
 }
 
-export function gradeAnswer(call: ModelCall): Promise<Grade> {
-  return generateValidated(call, GradeSchema);
+export function gradeAnswer(call: ModelCall, rejectCjk = false): Promise<Grade> {
+  return generateValidated(call, GradeSchema, { rejectCjk });
 }
 
 export function gradeModelCall(

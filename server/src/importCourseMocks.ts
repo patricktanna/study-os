@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import type { DB } from "./db.js";
-import { assertBankBalance } from "./bankOptionOrder.js";
+import { assertBankBalance, hasLeakedCjk } from "./bankOptionOrder.js";
 
 const counts = { ACC1101: 80, MGT3204: 100, RAM1103: 120, RAM1132: 120, CDM1101: 100, CDM2103: 100, POL1101: 100, POL2106: 100 } as const;
 type Code = keyof typeof counts;
@@ -102,6 +102,10 @@ function validatePaper(db: DB, raw: unknown) {
     if (!source || source.source_url !== q.source_url || source.hash !== q.source_hash
       || !source.cues.some((c) => c.startMs === q.evidence_ms && c.text.includes(q.evidence_quote))) {
       throw new Error(where + ": recording, fingerprint or transcript citation does not match");
+    }
+    const allowCjk = source.cues.some((c) => hasLeakedCjk(c.text));
+    if (!allowCjk && [q.stem, q.explanation, q.concept, ...q.options, ...(q.stimulus ? [q.stimulus.title, q.stimulus.text, ...q.stimulus.columns, ...q.stimulus.rows.flat()] : [])].some(hasLeakedCjk)) {
+      throw new Error(where + ": unexpected Chinese or Japanese characters in Thai assessment");
     }
     used.add(source.id);
     if (q.stimulus) {

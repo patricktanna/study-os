@@ -225,6 +225,9 @@ def question_from_raw(form, src, raw, slot):
     options_ok(options, n)
     if not re.search("[ก-๙]", st) or not re.search("[ก-๙]", exp):
         raise ValueError("expected Thai assessment")
+    source_has_cjk = any(re.search(r"[\u4e00-\u9fff\u3040-\u30ff]", c["text"]) for c in src["cues"])
+    if not source_has_cjk and any(re.search(r"[\u4e00-\u9fff\u3040-\u30ff]", t) for t in (st, exp, concept, *options)):
+        raise ValueError("unexpected Chinese or Japanese characters in Thai assessment")
     ms, quote = cue_reference(src, raw)
     rand = random.Random(form + bank.name(src) + str(slot) + st)
     ordering = list(range(n))
@@ -261,7 +264,13 @@ def draft_stimulus(src, form, kind, block_size, changes=None):
         try:
             if len(result) != 1 or not isinstance(result[0], dict):
                 raise ValueError("return a single stimulus")
-            return clean_stimulus(result[0], kind, form + "-" + name), receipt
+            cleaned = clean_stimulus(result[0], kind, form + "-" + name)
+            source_has_cjk = any(re.search(r"[\u4e00-\u9fff\u3040-\u30ff]", c["text"]) for c in src["cues"])
+            if not source_has_cjk:
+                texts = [cleaned["title"], cleaned["text"], *cleaned["columns"], *(cell for row in cleaned["rows"] for cell in row)]
+                if any(re.search(r"[\u4e00-\u9fff\u3040-\u30ff]", t) for t in texts):
+                    raise ValueError("unexpected Chinese or Japanese characters in Thai stimulus")
+            return cleaned, receipt
         except ValueError as exc:
             brief["correction"] = str(exc)
     raise ValueError("unable to build " + kind + " for " + name)

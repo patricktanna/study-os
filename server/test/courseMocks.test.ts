@@ -444,4 +444,11 @@ describe("private transcript course mock exams", () => {
     expect(started.form_key).toBe("A-regional");
     expect(started.questions[0].stem).toBe("Regional-only test question?");
   });
+
+  it("rejects leaked CJK characters in mock exam questions when the source transcript is Thai", () => {
+    const papers = fixtures();
+    papers[0].questions[0].explanation = "ไม่มีการส่งมอบเป็น步骤แยกต่างหาก";
+    papers[0].version = edition(papers[0].questions);
+    expect(() => importCourseMocks(db, papers)).toThrow(/Chinese or Japanese/);
+  });
 });

@@ -28,6 +28,7 @@ import {
   assertAiAllowed,
   aiText,
   generateNoteLearning,
+  hasLeakedCjk,
   noteModelCall,
   sendAiError,
   AiConsentRequired,
@@ -635,6 +636,7 @@ ${fullText.slice(0, 15000)}`,
         try {
           learning = await generateNoteLearning(
             noteModelCall({ db, userId }, { text: rawText.slice(0, MAX_NOTE_AI_INPUT_CHARS), images: [] }),
+            !hasLeakedCjk(rawText),
           );
         } catch (err) {
           if (err instanceof AiConsentRequired) aiOff = true;
