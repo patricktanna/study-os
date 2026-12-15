@@ -91,9 +91,9 @@ export type SpotState = {
 };
 
 export const DEFAULT_PET_NAME_EN = "Spot";
-export const DEFAULT_PET_NAME_TH = "น็อต";
+export const DEFAULT_PET_NAME_TH = "พีนัท";
 
-/** Localized default name: when the student hasn't set a custom name ("Spot"), show "น็อต" in Thai. */
+/** Localized default name: when the student hasn't set a custom name ("Spot"), show "พีนัท" in Thai. */
 export function resolvePetName(petName: string | null | undefined, lang: string): string {
   const clean = (petName ?? "").trim();
   if (!clean || clean === DEFAULT_PET_NAME_EN) {
