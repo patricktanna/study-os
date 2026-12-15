@@ -125,6 +125,35 @@ export function partitionCurrentTermCourses<T extends { code: string; on: boolea
   return { visible, hiddenSuggested };
 }
 
+/**
+ * Format the current-term header credit readout so registered credits are clearly labeled
+ * as selected (and include the active graduating or custom term cap when set).
+ */
+export function formatCurrentTermCreditReadout(
+  opts: {
+    ticking: boolean;
+    anyOn: boolean;
+    nowCredits: number;
+    suggestedCredits: number;
+    currentGraduating: boolean;
+    currentTermCap: number | undefined;
+    currentMaxCap: number;
+  },
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string {
+  if (opts.ticking) return t("trail.replanning");
+  if (!opts.anyOn) return t("trail.nowPlanCredits", { n: opts.suggestedCredits });
+  const cap = opts.currentGraduating
+    ? opts.currentMaxCap
+    : opts.currentTermCap !== undefined && opts.currentTermCap > 0
+      ? opts.currentTermCap
+      : null;
+  if (cap !== null) {
+    return t("trail.nowSelectedOfCap", { n: opts.nowCredits, max: cap });
+  }
+  return t("trail.nowSelectedCredits", { n: opts.nowCredits });
+}
+
 export default function Trail() {
   const { t, lang } = useT();
   const [data, setData] = useState<TrailData | null>(null);
@@ -798,7 +827,18 @@ export default function Trail() {
             </h2>
           </div>
           <span className="text-sm whitespace-nowrap mt-4" style={{ color: "var(--text-tertiary)" }} aria-live="polite">
-            {ticking ? t("trail.replanning") : anyOn ? t("trail.credits", { n: nowCredits }) : t("trail.nowPlanCredits", { n: suggestedCredits })}
+            {formatCurrentTermCreditReadout(
+              {
+                ticking: !!ticking,
+                anyOn,
+                nowCredits,
+                suggestedCredits,
+                currentGraduating,
+                currentTermCap,
+                currentMaxCap,
+              },
+              t,
+            )}
           </span>
         </div>
         <p className="text-xs mt-1 mb-3" style={{ color: "var(--text-tertiary)" }}>

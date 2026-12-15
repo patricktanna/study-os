@@ -137,4 +137,82 @@ describe("Trail current-term Edit courses discoverability", () => {
     expect(whileUnticking.visible.map((c: { code: string }) => c.code)).toEqual(["PSY2001", "PSY2002"]);
     expect(whileUnticking.hiddenSuggested.map((c: { code: string }) => c.code)).toEqual(["MGT3411", "THA1002"]);
   });
+
+  it("clarifies selected credits vs graduating or custom cap in the current-term header (TH & EN)", async () => {
+    const i18nSrc = read("client/src/i18n.tsx");
+    for (const key of ["trail.nowSelectedCredits", "trail.nowSelectedOfCap"]) {
+      const matches = [...i18nSrc.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"`, "g"))];
+      expect(matches, key).toHaveLength(2);
+    }
+
+    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider, useT } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { formatCurrentTermCreditReadout } = await import(
+      new URL("../../client/src/screens/Trail.tsx", import.meta.url).href
+    );
+
+    const Probe = ({ opts }: { opts: Parameters<typeof formatCurrentTermCreditReadout>[0] }) => {
+      const { t } = useT();
+      return createElement("span", null, formatCurrentTermCreditReadout(opts, t));
+    };
+
+    const renderWithLang = (lang: "th" | "en", opts: Parameters<typeof formatCurrentTermCreditReadout>[0]) => {
+      vi.stubGlobal("localStorage", { getItem: () => lang });
+      return renderToStaticMarkup(createElement(LanguageProvider, null, createElement(Probe, { opts })));
+    };
+
+    // Graduating term with 18 credits selected out of 30-credit quota
+    const gradOpts = {
+      ticking: false,
+      anyOn: true,
+      nowCredits: 18,
+      suggestedCredits: 18,
+      currentGraduating: true,
+      currentTermCap: 30,
+      currentMaxCap: 30,
+    };
+    expect(renderWithLang("th", gradOpts)).toContain("เลือกแล้ว 18 / 30 หน่วยกิต");
+    expect(renderWithLang("en", gradOpts)).toContain("18 / 30 credits selected");
+
+    // Normal term with registered courses and no custom cap
+    const normalOpts = {
+      ticking: false,
+      anyOn: true,
+      nowCredits: 18,
+      suggestedCredits: 15,
+      currentGraduating: false,
+      currentTermCap: undefined,
+      currentMaxCap: 22,
+    };
+    expect(renderWithLang("th", normalOpts)).toContain("เลือกแล้ว 18 หน่วยกิต");
+    expect(renderWithLang("en", normalOpts)).toContain("18 credits selected");
+
+    // Non-graduating term with a custom per-term cap
+    const customOpts = {
+      ticking: false,
+      anyOn: true,
+      nowCredits: 12,
+      suggestedCredits: 12,
+      currentGraduating: false,
+      currentTermCap: 15,
+      currentMaxCap: 22,
+    };
+    expect(renderWithLang("th", customOpts)).toContain("เลือกแล้ว 12 / 15 หน่วยกิต");
+    expect(renderWithLang("en", customOpts)).toContain("12 / 15 credits selected");
+
+    // Skipped summer (cap 0) with manually selected course avoids "/ 0"
+    expect(
+      renderWithLang("th", { ...customOpts, nowCredits: 3, currentTermCap: 0, currentMaxCap: 9 }),
+    ).toContain("เลือกแล้ว 3 หน่วยกิต");
+
+    // Before any courses are registered, keeps trail suggestion readout
+    expect(
+      renderWithLang("th", { ...gradOpts, anyOn: false, nowCredits: 0 }),
+    ).toContain("เส้นทางแนะนำ 18 หน่วยกิต");
+
+    // While replanning, shows replanning status
+    expect(renderWithLang("en", { ...gradOpts, ticking: true })).toContain("Re-planning…");
+  });
 });
