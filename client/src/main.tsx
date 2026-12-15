@@ -16,12 +16,14 @@ import "./index.css";
 
 const SiteStats = lazy(() => import("./screens/SiteStats.tsx"));
 const DeveloperDocs = lazy(() => import("./screens/DeveloperDocs.tsx"));
+const SpotGuide = lazy(() => import("./screens/SpotGuide.tsx"));
 
 installCrashReporting();
 
 const normalizedPath = window.location.pathname.replace(/\/$/, "");
 const isStatsRoute = normalizedPath === `${BASE}/stats`;
 const isDocsRoute = normalizedPath === `${BASE}/docs`;
+const isSpotGuideRoute = normalizedPath === `${BASE}/spot-guide`;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -33,6 +35,10 @@ createRoot(document.getElementById("root")!).render(
       ) : isStatsRoute ? (
         <Suspense fallback={<div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />}>
           <SiteStats />
+        </Suspense>
+      ) : isSpotGuideRoute ? (
+        <Suspense fallback={<div className="min-h-dvh" style={{ backgroundColor: "var(--bg-base)" }} />}>
+          <SpotGuide />
         </Suspense>
       ) : (
         <App />

@@ -24,6 +24,7 @@ import { AI_IS_FREE } from "./ai.js";
 import { createAiConsentRouter } from "./aiConsent.js";
 import { createAndroidBetaRouter } from "./androidBeta.js";
 import { createSpotCompanionRouter } from "./spotCompanion.js";
+import { createSpotGuideRouter } from "./spotGuide.js";
 import { createStorePublicRouter } from "./storePublic.js";
 import { createAiReportsRouter } from "./aiReports.js";
 import { createApiRouter } from "./api.js";
@@ -185,6 +186,7 @@ app.use(systemHealth.middleware());
 app.use("/api", createPrivacyNoticeRouter(db));
 app.use(statsMiddleware(db, env.sessionSecret));
 app.use("/api", createSiteStatsRouter(db, process.env.STATS_OWNER_EMAILS, systemHealth));
+app.use("/api", createSpotGuideRouter());
 app.use("/api/owner-line", createOwnerLineRouter(db));
 app.use("/api", createSiteSignalsRouter(db, env.sessionSecret));
 if (isProd) { pruneSiteStats(db); setInterval(() => pruneSiteStats(db), 3600000).unref(); }
