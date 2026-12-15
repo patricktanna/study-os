@@ -14,3 +14,22 @@ export function reconcileCourseDraft(picked: ReadonlySet<string>, available: Rea
 
 /** React portal events bubble to the parent editor even from a separate dialog. */
 export const isBackdropClick = (event: { target: unknown; currentTarget: unknown }) => event.target === event.currentTarget;
+
+/**
+ * Hide already-passed courses by default so the picker stays focused on remaining courses,
+ * while keeping currently picked courses, pending retakes, explicit searches, and toggled-on views visible.
+ */
+export function isTermOptionVisible(
+  option: { code: string; already_passed?: boolean },
+  state: {
+    query: string;
+    showPassed: boolean;
+    picked: ReadonlySet<string>;
+    pendingRetakes: ReadonlySet<string>;
+  },
+): boolean {
+  if (!option.already_passed) return true;
+  if (state.query.trim().length > 0) return true;
+  if (state.showPassed) return true;
+  return state.picked.has(option.code) || state.pendingRetakes.has(option.code);
+}

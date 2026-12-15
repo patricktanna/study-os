@@ -17,7 +17,7 @@ import PassedPicker from "./PassedPicker.tsx";
 import { openTrackSelection } from "../trackSelection.ts";
 import { ChoiceQuotaWarnings } from "./CreditWarnings.tsx";
 import type { ChoiceQuotaGroup } from "../choiceQuotas.ts";
-import { courseMatchesQuery, reconcileCourseDraft, isBackdropClick } from "../coursePickerDraft.ts";
+import { courseMatchesQuery, isBackdropClick, isTermOptionVisible, reconcileCourseDraft } from "../coursePickerDraft.ts";
 import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { entryTermRelation, normalizeEntryYear, shouldOfferPastCourses } from "../entryHistoryFlow.ts";
 import type { HistorySummary } from "./PastCoursesCard.tsx";
@@ -45,6 +45,7 @@ type Option = {
   has_practice?: boolean;
   has_ondemand?: boolean;
   popular_open?: boolean;
+  already_passed?: boolean;
 };
 
 type ReadinessFilter = "ALL" | "POPULAR_OPEN" | "SUMMARY" | "PRACTICE" | "ONDEMAND" | "ETESTING";
@@ -410,6 +411,7 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
   const [sections, setSections] = useState<Record<string, string>>({});
   const [query, setQuery] = useState("");
   const [onlyPicked, setOnlyPicked] = useState(false);
+  const [showPassed, setShowPassed] = useState(false);
   const [readinessFilter, setReadinessFilter] = useState<ReadinessFilter>("ALL");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -437,12 +439,17 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
   const [baseTermLimits, setBaseTermLimits] = useState<TermLimits>({});
   const initialGraduating = useRef(false);
   const [visibleLimit, setVisibleLimit] = useState(TERM_COURSES_PAGE_SIZE);
-  useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked, readinessFilter]);
+  useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked, readinessFilter, showPassed]);
   const pickedCourses = useMemo(
     () => (data?.options ?? []).filter((o) => picked.has(o.code)).map((o) => ({ ...o, section: sections[o.code] ?? null })),
     [data, picked, sections],
   );
   const pendingRetakeByCode = useMemo(() => new Map(retakes.filter((r) => r.status === "PENDING").map((r) => [r.course_code, r])), [retakes]);
+  const pendingRetakeCodes = useMemo(() => new Set(pendingRetakeByCode.keys()), [pendingRetakeByCode]);
+  const hiddenPassedCount = useMemo(
+    () => (data?.options ?? []).filter((o) => o.already_passed && !picked.has(o.code) && !pendingRetakeByCode.has(o.code)).length,
+    [data, picked, pendingRetakeByCode],
+  );
 
   const load = useCallback((preservePicks = false) => {
     const version = ++loadVersion.current;
@@ -474,7 +481,12 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
       }
       hasLoaded.current = true;
       loadedTrack.current = trackKey;
-      return { d, offered, applySuggested: resetPicks && d.chosen.length === 0 };
+      return {
+        d,
+        offered,
+        alreadyPassed: new Set(d.options.filter((o) => o.already_passed).map((o) => o.code)),
+        applySuggested: resetPicks && d.chosen.length === 0,
+      };
     });
     termStateReq.catch((err) => {
       if (version !== loadVersion.current) return;
@@ -489,7 +501,7 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
         const mine = s.codes.filter((c) => state.offered.has(c));
         setSuggested(mine);
         if (state.applySuggested && !picksEdited.current) {
-          setPicked(new Set(mine.filter((c) => !pendingRetakesRef.current.has(c))));
+          setPicked(new Set(mine.filter((c) => !pendingRetakesRef.current.has(c) && !state.alreadyPassed.has(c))));
         }
       });
 
@@ -570,9 +582,10 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
       if (readinessFilter === "PRACTICE" && !o.has_practice) return false;
       if (readinessFilter === "ONDEMAND" && !o.has_ondemand) return false;
       if (readinessFilter === "ETESTING" && !o.etesting) return false;
+      if (!isTermOptionVisible(o, { query: q, showPassed, picked, pendingRetakes: pendingRetakeCodes })) return false;
       return true;
     });
-  }, [data, query, readinessFilter]);
+  }, [data, query, readinessFilter, showPassed, picked, pendingRetakeCodes]);
 
   const groups = useMemo<PickerGroup[]>(() => {
     const list = onlyPicked
@@ -865,6 +878,32 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
           </div>
         )}
 
+        {data && data.planningState !== "CHOOSE_TRACK" && !onlyPicked && !query.trim() && hiddenPassedCount > 0 && (
+          <div className="shrink-0 px-5 pb-2 flex items-center">
+            <button
+              type="button"
+              data-passed-courses-toggle
+              aria-pressed={showPassed}
+              onClick={() => setShowPassed((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+              style={{
+                borderColor: showPassed ? "var(--accent-text)" : "var(--border-light)",
+                backgroundColor: showPassed ? "var(--accent-light)" : "var(--bg-base)",
+                color: showPassed ? "var(--accent-text)" : "var(--text-secondary)",
+              }}
+            >
+              <span>
+                {showPassed ? t("tc.hidePassed") : t("tc.showPassed", { n: hiddenPassedCount })}
+              </span>
+              <Icon
+                name="chevronDown"
+                size={13}
+                className={showPassed ? "rotate-180 transition-transform" : "transition-transform"}
+              />
+            </button>
+          </div>
+        )}
+
         <div className={inline ? "px-3 pb-3" : "flex-1 min-h-36 overflow-y-auto px-3 pb-2"}>
           {!data && !error && <p className="text-sm text-center py-8" style={{ color: "var(--text-tertiary)" }}>{t("status.connecting")}</p>}
           {!data && error && (
@@ -899,6 +938,16 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
                     style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
                   >
                     {t("tc.searchAll")}
+                  </button>
+                )}
+                {!onlyPicked && !query.trim() && !showPassed && hiddenPassedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPassed(true)}
+                    className="inline-flex items-center justify-center rounded-xl border px-3.5 min-h-10 text-sm font-medium"
+                    style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
+                  >
+                    {t("tc.showPassed", { n: hiddenPassedCount })}
                   </button>
                 )}
               </div>
@@ -973,6 +1022,15 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
                             {o.equivalent_to && (
                               <span className="ml-1.5 text-xs font-normal" style={{ color: "var(--text-tertiary)" }}>
                                 ({lang === "th" ? "เทียบเท่า" : "eq."} {o.equivalent_to})
+                              </span>
+                            )}
+                            {o.already_passed && (
+                              <span
+                                data-passed-badge
+                                className="ml-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium align-middle"
+                                style={{ backgroundColor: "var(--success-bg)", color: "var(--success)" }}
+                              >
+                                {t("tc.alreadyPassedBadge")}
                               </span>
                             )}
                             {data?.groups && suggested.includes(o.code) && <span className="block text-xs mt-1" style={{ color: "var(--accent-text)" }}>{t("tc.fromTrail")}</span>}

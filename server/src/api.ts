@@ -18,7 +18,8 @@ import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, parseTerm
 import { readTermLimits } from "./termLimits.js";
 import { offeringWarnings } from "./offeringWarnings.js";
 import { classifyPre2565LegacyCourse, shouldDrop2565Course } from "./legacyPre2565.js";
-import { conflictCodesFor } from "./courseEquivalencies.js";
+import { conflictCodesFor, hasEquivalentInSet } from "./courseEquivalencies.js";
+import { passedCourses } from "./results.js";
 import { entryYearOf } from "./trailRoutes.js";
 import { buildCoursePrepMap } from "./coursePrep.js";
 import { courseReadinessFlags, getCourseReadinessIndex } from "./courseReadiness.js";
@@ -394,6 +395,17 @@ function dueFlashcardCount(db: DB, today: string, userId: string): number {
 }
 
 // ---------- routes ----------
+export function alreadyPassedCourseSet(db: DB, userId: string): Set<string> {
+  const passed = new Set(passedCourses(db, userId));
+  if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='retake_exams'").get()) {
+    const retakePassed = db
+      .prepare("SELECT course_code FROM retake_exams WHERE user_id = ? AND status = 'PASSED'")
+      .all(userId) as { course_code: string }[];
+    for (const row of retakePassed) passed.add(row.course_code);
+  }
+  return passed;
+}
+
 export function createApiRouter(db: DB): Router {
   const router = Router();
 
@@ -499,6 +511,7 @@ export function createApiRouter(db: DB): Router {
         planningState: 'CHOOSE_TRACK', programmeId: state.programme.id, trackId: null,
         windows: termExamWindows(db,term,campus) });
     }
+    const passedSet = alreadyPassedCourseSet(db, userId);
     const pendingProgramme = !state && isPendingVerificationProgramme(db, registrationProfile?.program_id);
     if (state || pendingProgramme || campus === "regional") {
       // Published teaching/exams are usable even when this student's degree rules are unverified.
@@ -568,7 +581,11 @@ export function createApiRouter(db: DB): Router {
           offering_status: offered_code || facultyCourse ? "listed" : "not_listed",
           class_status: separateSchedule ? "unknown" : campus === "regional" && status !== "verified" ? "unverified" : classes ? "known" : sessions.includes("ไม่มีบรรยาย") ? "none" : "unknown",
         };
-        return { ...row, ...courseReadinessFlags(readiness, o.code, row.category) };
+        return {
+          ...row,
+          ...courseReadinessFlags(readiness, o.code, row.category),
+          ...(hasEquivalentInSet(o.code, passedSet) ? { already_passed: true } : {}),
+        };
       }), windows: termExamWindows(db, term, campus) });
     }
     const programId = registrationProfile?.program_id ?? null;
@@ -652,6 +669,7 @@ export function createApiRouter(db: DB): Router {
         class_status: classes ? 'known' : offering_sessions?.includes('ไม่มีบรรยาย') ? 'none' : 'unknown',
         registration_warnings: warnings((o as { note?: string | null }).note),
         ...courseReadinessFlags(readiness, o.code, category),
+        ...(hasEquivalentInSet(o.code, passedSet) ? { already_passed: true } : {}),
       };
     }), windows: termExamWindows(db, term, campus) });
   });
