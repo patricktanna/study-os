@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Load the client's pure helpers without expanding the server TypeScript project.
@@ -90,5 +91,19 @@ describe("past academic terms", () => {
     expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101"]).map(term => term.id)).toContain("1/61");
     expect(history.termsForHistoryEdit(terms, "2/69", original, ["PHY1103"]).map(term => term.id)).not.toContain("1/61");
     expect(history.termsForHistoryEdit(terms, "2/69", original, ["LAW1101", "PHY1103"]).map(term => term.id)).not.toContain("1/61");
+  });
+
+  it("surfaces RAM/GE courses when searching by prefix and guides students in PassedPicker", () => {
+    const withRam: Course[] = [
+      ...courses,
+      { code: "RAM1101", name_th: "ภาษาไทยเพื่อการสื่อสาร", name_en: "Thai for Communication", credits: 3, recommended: false },
+      { code: "RAM1111", name_th: "ภาษาอังกฤษในชีวิตประจำวัน", name_en: "English in Everyday Life", credits: 3, recommended: true },
+    ];
+    expect(history.findHistoryCourses(withRam, "ram", new Set()).map(course => course.code)).toEqual(["RAM1101", "RAM1111"]);
+
+    const pickerSrc = readFileSync(new URL("../../client/src/components/PassedPicker.tsx", import.meta.url), "utf8");
+    expect(pickerSrc).toContain("RAM 1101, LAW 1101");
+    expect(pickerSrc).toContain("พิมพ์รหัสนำหน้า เช่น RAM");
+    expect(pickerSrc).toContain("type a prefix like RAM");
   });
 });

@@ -294,9 +294,9 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
                       const exact = found.find(course => course.code === normalizeCourseCode(query));
                       if (exact) { event.preventDefault(); add(exact); }
                     }
-                  }} placeholder={lang === "th" ? "เช่น LAW 1101 หรือชื่อวิชา" : "e.g. LAW 1101 or a course name"} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="done" />
+                  }} placeholder={lang === "th" ? "เช่น RAM 1101, LAW 1101 หรือชื่อวิชา" : "e.g. RAM 1101, LAW 1101, or course name"} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="done" />
                 </div>
-                <p className="passed-hint">{lang === "th" ? "ค้นหาได้ทุกวิชา โดยแสดงวิชาในหลักสูตรของคุณก่อน" : "Search all courses. Your programme's courses appear first."}</p>
+                <p className="passed-hint">{lang === "th" ? "ค้นหาได้ทุกวิชา รวมวิชาศึกษาทั่วไป (พิมพ์รหัสนำหน้า เช่น RAM เพื่อดูทั้งหมด · รายการเริ่มต้นเรียงวิชาในหลักสูตรก่อน)" : "Search all courses including General Education (type a prefix like RAM to list them all · programme courses appear first)."}</p>
               </div>
               <ul className="passed-results pick-list" aria-label={lang === "th" ? "ผลการค้นหาวิชา" : "Course search results"}>
                 {found.slice(0, limit).map(course => {
