@@ -365,7 +365,8 @@ describe("Spot (Robodog) companion economy & API", () => {
       expect(res.status).toBe(409);
       expect(((await res.json()) as { code: string }).code).toBe("COLOR_COOLDOWN");
       db.prepare("UPDATE spot_companion_state SET hint_started_at = ? WHERE user_id = ?").run(new Date(Date.now() - 20 * 86400_000).toISOString(), userId);
-      addEvents([-3, -2, -1]);
+      // Space 3 active days 7 days apart so they never hit the same ISO week's 3-day weekly_streak bonus (+30 pts) on Thu–Sun.
+      addEvents([-15, -8, -1]);
       res = await buy("color_coral");
       let s = ((await res.json()) as { state: S }).state;
       expect(s.baseCoat).toBe("coral");
