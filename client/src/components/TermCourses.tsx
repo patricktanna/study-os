@@ -796,7 +796,7 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
             <p className="text-sm mt-0.5" style={{ color: "var(--text-secondary)" }}>{t("tc.hint", { term: data?.term ?? "" })}</p>
             {/* Termtrail plans; the university registers. Say so, and point to how. */}
             <p className="text-xs mt-0.5 flex flex-wrap items-center gap-x-2" style={{ color: "var(--text-tertiary)" }}>
-              {data?.facultyManaged ? t(data.separateSchedule && data.facultyId === "fac-pol" ? "tc.facultyManagedPolSpecial" : data.facultyId === "fac-nurs" ? "tc.facultyManagedNurs" : data.facultyId === "fac-iis" ? "tc.facultyManagedIis" : "tc.facultyManagedEng") : <>{t("tc.notRegistering")} <RuLink href={RU_LINKS.REGISTER_GUIDE}>{t("link.registerCourses")}</RuLink></>}
+              {data?.facultyManaged ? t(data.separateSchedule && data.facultyId === "fac-pol" ? "tc.facultyManagedPolSpecial" : data.separateSchedule && data.facultyId === "fac-law" ? "tc.facultyManagedLawSpecial" : data.facultyId === "fac-nurs" ? "tc.facultyManagedNurs" : data.facultyId === "fac-iis" ? "tc.facultyManagedIis" : "tc.facultyManagedEng") : <>{t("tc.notRegistering")} <RuLink href={RU_LINKS.REGISTER_GUIDE}>{t("link.registerCourses")}</RuLink></>}
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-2">
