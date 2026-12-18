@@ -76,12 +76,12 @@ export function createAnalyticsRouter(db: DB): Router {
     const quizStmt = db.prepare(
       `SELECT AVG(a.ai_score) AS avg, COUNT(*) AS n
        FROM attempts a JOIN questions q ON q.id = a.question_id
-       WHERE q.course_code = ? AND a.user_id = ?`,
+       WHERE q.course_code = ? AND a.user_id = ? AND a.ai_score IS NOT NULL`,
     );
     const topicStmt = db.prepare(
       `SELECT q.topic AS topic, AVG(a.ai_score) AS avg, COUNT(*) AS n
        FROM attempts a JOIN questions q ON q.id = a.question_id
-       WHERE q.course_code = ? AND a.user_id = ? AND q.topic IS NOT NULL
+       WHERE q.course_code = ? AND a.user_id = ? AND q.topic IS NOT NULL AND a.ai_score IS NOT NULL
        GROUP BY q.topic`,
     );
     const nextExam = new Map(myExams(db, userId, term, today).filter((e) => e.next).map((e) => [e.course_code, e.next!.date]));

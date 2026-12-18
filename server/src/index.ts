@@ -34,6 +34,7 @@ import { createSketchRouter } from "./sketchRoutes.js";
 import { createUploadsRouter } from "./uploads.js";
 import { createNotesRouter } from "./notes.js";
 import { createQuizRouter } from "./quiz.js";
+import { createLawCaseRouter } from "./lawCase.js";
 import { createCourseMockRouter, expireCourseMocks } from "./courseMocks.js";
 import { createLectureQuizRouter, privateTranscriptBankWarning } from "./lectureQuizzes.js";
 import { createFlashcardsRouter } from "./flashcards.js";
@@ -210,6 +211,7 @@ app.use("/api", createNotesRouter(db, combinedNotes.changed, sketches.startLectu
 app.use("/api", createLectureNotesRouter(db, undefined, combinedNotes));
 app.use("/api", sketches);
 app.use("/api", createQuizRouter(db));
+app.use("/api", createLawCaseRouter(db));
 app.use("/api/lecture-quizzes", createLectureQuizRouter(db));
 app.use("/api/course-mocks", createCourseMockRouter(db));
 setInterval(() => {

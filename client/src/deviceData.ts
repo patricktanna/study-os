@@ -33,6 +33,7 @@ function clearLocal(userId: string): void {
   };
   drop(localStorage, (k) =>
     k === `studyos.quiz:${userId}` ||                          // a quiz in progress (screens/Quiz.tsx)
+    k === `studyos.lawCase:${userId}` ||                       // a law case essay draft in progress (components/LawCasePractice.tsx)
     k === `studyos.reminderDraft:${userId}` ||                 // a new reminder being written (components/Reminders.tsx)
     k.startsWith(`studyos.lectureQuiz.answers:${userId}:`) ||  // answers in a lecture quiz (components/LectureQuizzes.tsx)
     k === `studyos.trailMilestones:${userId}` ||               // celebrated trail milestones (trailMilestones.ts)

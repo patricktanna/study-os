@@ -56,6 +56,7 @@ const { createAutomaticLectureNotes, createLectureNotesRouter } = await import("
 const { createSketchRouter } = await import("../src/sketchRoutes.js");
 const { createNotesRouter } = await import("../src/notes.js");
 const { createQuizRouter } = await import("../src/quiz.js");
+const { createLawCaseRouter } = await import("../src/lawCase.js");
 const { createMaterialsRouter } = await import("../src/materials.js");
 const { createAnnotationReader, createLectureAnnotationsRouter } = await import("../src/lectureAnnotations.js");
 const { createLecturesRouter } = await import("../src/lectures.js");
@@ -84,6 +85,7 @@ beforeAll(async () => {
   app.use("/api", createLectureNotesRouter(db, undefined, auto));
   app.use("/api", sketches);
   app.use("/api", createQuizRouter(db));
+  app.use("/api", createLawCaseRouter(db));
   app.use("/api", createMaterialsRouter(db));
   app.use("/api", createLecturesRouter(db, reader, auto.changed, sketches.lectureReading));
   app.use("/api", createLectureAnnotationsRouter(db, undefined, reader, auto.changed));
@@ -239,9 +241,9 @@ function file(content: Buffer, ext: string): string {
   writeFileSync(join(uploadDir, name), content);
   return `/api/uploads/${name}`;
 }
-function note(user: string, o: { text?: string; images?: string[]; lecture?: boolean } = {}): number {
-  return Number(db.prepare("INSERT INTO notes (user_id, course_code, lecture_id, created_at, title, raw_text, image_paths) VALUES (?, 'ACC1101', ?, datetime('now'), 't', ?, ?)")
-    .run(user, o.lecture ? LECTURE() : null, o.text ?? null, JSON.stringify(o.images ?? [])).lastInsertRowid);
+function note(user: string, o: { text?: string; images?: string[]; lecture?: boolean; course?: string } = {}): number {
+  return Number(db.prepare("INSERT INTO notes (user_id, course_code, lecture_id, created_at, title, raw_text, image_paths) VALUES (?, ?, ?, datetime('now'), 't', ?, ?)")
+    .run(user, o.course ?? "ACC1101", o.lecture ? LECTURE() : null, o.text ?? null, JSON.stringify(o.images ?? [])).lastInsertRowid);
 }
 function material(user: string, o: { type: "image" | "pdf"; path: string; text?: string; status?: string }): number {
   const id = Number(db.prepare("INSERT INTO materials (user_id, course_code, filename, file_type, file_path, material_kind, upload_status, created_at) VALUES (?, 'ACC1101', 'doc', ?, ?, 'past_exam', ?, datetime('now'))")
@@ -293,6 +295,17 @@ const CASES: Case[] = [
   { name: "a quiz from her documents", kind: "explicit", run: (u) => { material(u, { type: "pdf", path: file(blankPdf, "pdf"), text: "document text", status: "done" }); return call(u, "POST", "/quiz/generate-from-material", { course_code: "ACC1101" }); } },
   { name: "marking a written answer", kind: "explicit", run: (u) => call(u, "POST", "/quiz/answer", { question_id: question(u, "short"), my_answer: "my answer" }) },
   { name: "marking a multiple-choice answer (no AI)", kind: "none", run: (u) => call(u, "POST", "/quiz/answer", { question_id: question(u, "mcq"), my_answer: "A" }) },
+  // lawCase.ts
+  {
+    name: "a law case-application scenario", kind: "explicit", run: (u) => {
+      db.prepare("INSERT INTO lecture_transcripts (user_id, course_code, session_no, source, cues, cue_count, duration_ms) VALUES (?, 'LAW2116', 1, 'ru-vod-subtitle', ?, 1, 9000)")
+        .run(u, JSON.stringify([{ startMs: 0, endMs: 9000, text: `${PRIVATE_MARKER} private law transcript` }]));
+      note(u, { course: "LAW2116", text: "นิติกรรมและสัญญาซื้อขาย" });
+      return call(u, "POST", "/quiz/law-case/generate", { course_code: "LAW2116" });
+    },
+  },
+  { name: "marking a law case-application answer", kind: "explicit", run: (u) => call(u, "POST", "/quiz/law-case/grade", { question_id: question(u, "short"), answer: "1. ประเด็น..." }) },
+  { name: "revealing a law case model answer (no AI)", kind: "none", run: (u) => call(u, "POST", "/quiz/law-case/reveal", { question_id: question(u, "short"), answer: "คำตอบที่เขียนเอง" }) },
   // materials.ts and pdf.ts
   { name: "chapters suggested from a document", kind: "explicit", run: (u) => call(u, "POST", "/chapters/suggest", { material_id: material(u, { type: "pdf", path: file(blankPdf, "pdf"), text: "contents", status: "done" }) }) },
   { name: "a past exam read into questions", kind: "explicit", run: (u) => call(u, "POST", `/materials/${material(u, { type: "pdf", path: file(blankPdf, "pdf"), text: "1. question", status: "done" })}/parse-exam`, {}) },
@@ -457,6 +470,7 @@ describe("coverage", () => {
     expect(users).toEqual([
       "createdLectureNotes.ts", // combined notes: GET, retry, created-notes, summary edits
       "index.ts", // AI_IS_FREE only
+      "lawCase.ts", // generate, grade, reveal (no AI)
       "lectureAnnotations.ts", // ink: POST, PUT, GET, retry, read, personal notes
       "materials.ts", // process (picture, scanned PDF), chapters/suggest, parse-exam
       "notes.ts", // summarize, summarize-course, POST /notes

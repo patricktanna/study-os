@@ -5,7 +5,7 @@
 export type CourseFocus = {
   dest: "library" | "notes" | "quiz";
   code: string;
-  action?: "new-note" | "lecture-quiz" | "personal-quiz";
+  action?: "new-note" | "lecture-quiz" | "personal-quiz" | "law-case";
 };
 
 const NAVIGATE_EVENT = "studyos:navigate";

@@ -18,6 +18,7 @@ import Icon from "../components/Icon.tsx";
 import { useSubscription, handleSubscriptionError } from "../components/SubscriptionGate.tsx";
 import { useAiConsent } from "../components/AiConsent.tsx";
 import LectureQuizzes from "../components/LectureQuizzes.tsx";
+import LawCasePractice from "../components/LawCasePractice.tsx";
 import { QuizAnswerReaction, QuizExplanationMascot, QuizResultMascot } from "../components/QuizMascot.tsx";
 import ReportAiButton from "../components/ReportAiButton.tsx";
 import { CourseSelect } from "../components/CourseSelect.tsx";
@@ -54,12 +55,21 @@ export default function Quiz() {
   const [resumed] = useState(loadProgress);
   const [courseFocus] = useState(() => consumeCourseFocus("quiz"));
   const [phase, setPhase] = useState<Phase>(resumed ? "quiz" : "setup");
-  const [source, setSource] = useState<"auto" | "transcripts" | "personal">(
-    resumed ? "personal" : courseFocus?.action === "personal-quiz" ? "personal" : courseFocus?.action === "lecture-quiz" ? "transcripts" : "auto",
+  const [source, setSource] = useState<"auto" | "transcripts" | "lawCase" | "personal">(
+    resumed
+      ? "personal"
+      : courseFocus?.action === "personal-quiz"
+        ? "personal"
+        : courseFocus?.action === "law-case"
+          ? "lawCase"
+          : courseFocus?.action === "lecture-quiz"
+            ? "transcripts"
+            : "auto",
   );
   const selectedSource = source === "auto" ? "transcripts" : source;
   const onEmptyCatalog = useCallback(() => setSource(s => s === "auto" ? "personal" : s), []);
   const [takingLectureQuiz, setTakingLectureQuiz] = useState(false);
+  const [takingLawCase, setTakingLawCase] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>(resumed?.questions ?? []);
   const [results, setResults] = useState<AnswerResult[]>([]);
 
@@ -80,19 +90,22 @@ export default function Quiz() {
     <div data-tour="quiz-root" className="space-y-4">
       <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{t("quiz.title")}</h1>
 
-      {phase === "setup" && !takingLectureQuiz && (
+      {phase === "setup" && !takingLectureQuiz && !takingLawCase && (
         <div className="flex gap-1 rounded-xl p-1" role="tablist" aria-label={t("quiz.pickSource")}
           style={{ backgroundColor: "var(--bg-surface)" }}>
-          {(["transcripts", "personal"] as const).map(id => (
-            <button type="button" key={id} role="tab" data-tour={id === "transcripts" ? "quiz-lecture-tab" : "quiz-notes-tab"} aria-selected={selectedSource === id} onClick={() => setSource(id)}
+          {(["transcripts", "lawCase", "personal"] as const).map(id => (
+            <button type="button" key={id} role="tab"
+              data-tour={id === "transcripts" ? "quiz-lecture-tab" : id === "lawCase" ? "quiz-law-case-tab" : "quiz-notes-tab"}
+              aria-selected={selectedSource === id} onClick={() => setSource(id)}
               className="min-h-11 flex-1 rounded-lg px-2 text-sm font-medium transition-colors"
               style={{ backgroundColor: selectedSource === id ? "var(--accent)" : "transparent", color: selectedSource === id ? "#fff" : "var(--text-secondary)" }}>
-              {t(id === "transcripts" ? "quiz.transcripts" : "quiz.personal")}
+              {t(id === "transcripts" ? "quiz.transcripts" : id === "lawCase" ? "quiz.lawCase" : "quiz.personal")}
             </button>
           ))}
         </div>
       )}
       {phase === "setup" && selectedSource === "transcripts" && <LectureQuizzes initialCourseCode={courseFocus?.code} onTaking={setTakingLectureQuiz} onEmpty={onEmptyCatalog}/>}
+      {phase === "setup" && selectedSource === "lawCase" && <LawCasePractice initialCourseCode={courseFocus?.code} onTaking={setTakingLawCase} />}
       {source === "personal" && (phase === "setup" || phase === "loading") && (
         // Stay mounted while loading so the error message and picked source survive a failed request.
         <div hidden={phase === "loading"}>

@@ -90,6 +90,23 @@ describe("a report holds the AI's output, never her own words", () => {
     expect(button).toContain("result.feedback");
     expect(button).not.toMatch(/\$\{answer\}|\banswer\b\s*[+,}]/);
   });
+
+  it("law case practice: her written answer goes in by reference only, never its words", () => {
+    const src = withoutComments(read("client/src/components/LawCasePractice.tsx"));
+    const markAt = src.indexOf('kind="quiz_marking"');
+    expect(markAt).toBeGreaterThan(-1);
+    const markBtn = src.slice(markAt, src.indexOf("/>", markAt));
+    expect(markBtn).toContain("question:${questionId}");
+    expect(markBtn).toContain("grade.overall_feedback");
+    expect(markBtn).not.toMatch(/submittedAnswer|freeAnswer|sections/);
+
+    const qAt = src.indexOf('kind="quiz_question"');
+    expect(qAt).toBeGreaterThan(-1);
+    const qBtn = src.slice(qAt, src.indexOf("/>", qAt));
+    expect(qBtn).toContain("scenario");
+    expect(qBtn).toContain("result.model_answer");
+    expect(qBtn).not.toMatch(/submittedAnswer|freeAnswer|sections/);
+  });
 });
 
 describe("an output she has changed is not reported as the AI's", () => {
