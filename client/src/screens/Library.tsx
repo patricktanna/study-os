@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { lectureLabel, lectureLabelContext, partitionLectures, type LectureLabelContext } from "../lectureLabel";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
@@ -459,29 +459,50 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
           {message.text}
         </p>
       )}
-      {!inApp && showHelp && (
-        <div className="mt-2 rounded-xl p-3 text-sm space-y-2" style={{ backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
-          <p>{t("lib.help.intro")}</p>
-          <ol className="list-decimal pl-5 space-y-1">
-            <li>
-              {t("lib.help.step1")}{" "}
-              <a
-                ref={bookmarkRef}
-                onClick={(e) => e.preventDefault()}
-                className="inline-block rounded-lg px-2 py-1 font-medium cursor-grab"
-                style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
-              >
-                {t("app.name")}: {t("lib.help.bookmark")}
-              </a>
-            </li>
-            <li>{t("lib.help.step2")}</li>
-            <li>{t("lib.help.step3")}</li>
-            <li>{t("lib.help.step4")}</li>
-          </ol>
-          <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("lib.help.privacy")}</p>
-        </div>
-      )}
+      {!inApp && showHelp && <TranscriptImportHelp bookmarkRef={bookmarkRef} />}
     </Card>
+  );
+}
+
+/** Step-by-step desktop bookmarklet guide for importing sub-demo.ru.ac.th subtitles. */
+export function TranscriptImportHelp({
+  bookmarkRef,
+}: {
+  bookmarkRef?: RefObject<HTMLAnchorElement | null>;
+}) {
+  const { t } = useT();
+  const [clickedBookmark, setClickedBookmark] = useState(false);
+
+  return (
+    <div className="mt-2 rounded-xl p-3 text-sm space-y-2" style={{ backgroundColor: "var(--bg-base)", color: "var(--text-secondary)" }}>
+      <p>{t("lib.help.intro")}</p>
+      <ol className="list-decimal pl-5 space-y-1.5">
+        <li>
+          {t("lib.help.step1")}{" "}
+          <a
+            ref={bookmarkRef}
+            onClick={(e) => {
+              e.preventDefault();
+              setClickedBookmark(true);
+            }}
+            title={t("lib.help.dragTitle")}
+            className="inline-block rounded-lg px-2 py-1 font-medium cursor-grab"
+            style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+          >
+            {t("app.name")}: {t("lib.help.bookmark")}
+          </a>
+          {clickedBookmark && (
+            <span role="status" className="block text-xs mt-1 font-medium" style={{ color: "var(--accent-text)" }}>
+              {t("lib.help.clickNotice")}
+            </span>
+          )}
+        </li>
+        <li>{t("lib.help.step2")}</li>
+        <li>{t("lib.help.step3")}</li>
+        <li>{t("lib.help.step4")}</li>
+      </ol>
+      <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("lib.help.privacy")}</p>
+    </div>
   );
 }
 
