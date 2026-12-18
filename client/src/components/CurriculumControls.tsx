@@ -260,6 +260,7 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
   }
   const sources = [...new Map(current.programme.sources.map(s => [s.url, s])).values()];
   const selectedCredits = current.groups.reduce((sum, group) => sum + group.required, 0);
+  const gePreferenceGroups = current.groups.filter(group => group.category === "GE" && group.required === 3 && group.allowed.length > 1 && !group.complete);
   return <Card>
     <div className="space-y-3" aria-busy={busy}>
       <div>
@@ -370,13 +371,30 @@ export default function CurriculumControls({ view, onChanged, disabled = false, 
           {choice.options.map(option => <option key={option.id} value={option.id}>{name(option)}</option>)}
         </select>
       </label>)}
-      {current.groups.filter(group => group.category === "GE" && group.required === 3 && group.allowed.length > 1 && !group.complete).map(group => <label key={group.id} className="block text-sm">
-        <span className="block font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "en" ? group.name_en : group.name_th}</span>
-        <select aria-label={lang === "en" ? group.name_en : group.name_th} value={current.preferences.find(code => group.allowed.includes(code)) ?? ""} disabled={busy || disabled} onChange={e => save({ preferences: [...current.preferences.filter(code => !group.allowed.includes(code)), ...(e.target.value ? [e.target.value] : [])] })} className={fieldClass} style={fieldStyle}>
-          <option value="">{lang === "th" ? "ยังไม่เลือก — ดูวิชาที่แผนแนะนำ" : "Not chosen — see plan suggestions"}</option>
-          {group.allowed.map(code => <option key={code} value={code}>{code}{courseNames[code] ? ` · ${name(courseNames[code])}` : ""}</option>)}
-        </select>
-      </label>)}
+      {gePreferenceGroups.length > 0 && (
+        <div className="space-y-2.5 pt-1">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+                {t("curriculum.gePrefsTitle")}
+              </h3>
+              <InfoTip label={t("curriculum.gePrefsInfoAria")} align="left">
+                {t("curriculum.gePrefsInfoBody")}
+              </InfoTip>
+            </div>
+            <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+              {t("curriculum.gePrefsHint")}
+            </p>
+          </div>
+          {gePreferenceGroups.map(group => <label key={group.id} className="block text-sm">
+            <span className="block font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "en" ? group.name_en : group.name_th}</span>
+            <select aria-label={lang === "en" ? group.name_en : group.name_th} value={current.preferences.find(code => group.allowed.includes(code)) ?? ""} disabled={busy || disabled} onChange={e => save({ preferences: [...current.preferences.filter(code => !group.allowed.includes(code)), ...(e.target.value ? [e.target.value] : [])] })} className={fieldClass} style={fieldStyle}>
+              <option value="">{lang === "th" ? "ยังไม่เลือก — ดูวิชาที่แผนแนะนำ" : "Not chosen — see plan suggestions"}</option>
+              {group.allowed.map(code => <option key={code} value={code}>{code}{courseNames[code] ? ` · ${name(courseNames[code])}` : ""}</option>)}
+            </select>
+          </label>)}
+        </div>
+      )}
       {current.approvalOptions.length > 0 && <fieldset className="space-y-2">
         <legend className="text-sm font-medium mb-1" style={{ color: "var(--text-secondary)" }}>{lang === "th" ? "เงื่อนไขจากคณะ" : "Faculty conditions"}</legend>
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{lang === "th" ? "ยืนยันเฉพาะเงื่อนไขที่คุณผ่านหรือได้รับอนุมัติแล้ว" : "Confirm only conditions you have met or approvals you have received."}</p>
