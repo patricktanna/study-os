@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { lectureLabel, lectureLabelContext, partitionLectures, type LectureLabelContext } from "../lectureLabel";
+import { lectureLabel, lectureLabelContext, partitionLectures } from "../lectureLabel";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
 import {
@@ -258,120 +258,17 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
   const grouped = mine.length > 0 || visibleUnrecorded.length > 0;
   const others = grouped ? courses.filter((c) => !c.mine) : courses;
   const othersOpen = !grouped || showOthers;
-  const renderLectureRow = (code: string, l: LectureCourse["lectures"][number], labelCtx: LectureLabelContext) => (
-    <li key={l.no} className="flex flex-wrap items-center gap-2">
-      <span className="basis-full sm:basis-auto sm:flex-1 min-w-0 text-sm" style={{ color: "var(--text-primary)" }}>
-        {lectureLabel(t, l.no, labelCtx)}
-        {l.transcript && (
-          <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-            {" · "}{t("lib.minutes", { n: l.transcript.minutes })}
-          </span>
-        )}
-      </span>
-      <LectureShortcuts code={code} lecture={l} onOpen={onRead}/>
-      {l.transcript && (
-        <button
-          onClick={() => onRead({ code, lecture: l, tab: "transcript" })}
-          aria-label={t("lec.transcript")} title={t("lec.transcript")}
-          className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
-          style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
-        >
-          <Icon name="transcript" size={18}/>
-          {/* Icon alone on a phone; icon and label from iPad width up (owner 2026-11-16). */}
-          <span className="hidden sm:inline" aria-hidden>{t("lec.transcript")}</span>
-        </button>
-      )}
-      <a
-        href={l.url}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={t("lib.watchExternal")} title={t("lib.watchExternal")}
-        className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
-        style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
-      >
-        <Icon name="watch" size={18}/>
-        <span className="hidden sm:inline" aria-hidden>{t("lib.watch")} ↗</span>
-      </a>
-    </li>
+  const courseItem = (c: LectureCourse) => (
+    <LectureCourseItem
+      key={c.code}
+      course={c}
+      isOpen={open === c.code}
+      onToggle={() => setOpen(open === c.code ? null : c.code)}
+      onRead={onRead}
+      showOnDemand={showOnDemand}
+      loadFailed={loadFailed}
+    />
   );
-
-  const courseItem = (c: LectureCourse) => {
-    const isOpen = open === c.code;
-    const saved = c.lectures.filter((l) => l.transcript).length;
-    const summaries = c.lectures.filter((l) => l.has_summary).length;
-    const labelCtx = lectureLabelContext(c.lectures.map((l) => l.no));
-    const { currentTerm, previousTerm } = partitionLectures(c.lectures);
-    const hasCurrentOnDemand = c.onDemand?.status === "current";
-    return (
-      <li key={c.code} className="rounded-xl border" style={{ borderColor: "var(--border-light)" }}>
-        <button
-          onClick={() => setOpen(isOpen ? null : c.code)}
-          aria-expanded={isOpen}
-          className="w-full flex items-center gap-2 px-3 py-3 text-left min-h-11"
-        >
-          <span className="flex-1 min-w-0">
-            <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-              <CourseChip code={c.code} className="mr-1.5" />
-              {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
-            </span>
-            <span className="block text-xs" style={{ color: "var(--text-tertiary)" }}>
-              {t("lib.lectureCount", { n: c.lectures.length })}
-              {summaries > 0 && ` · ${t("lib.summaryCount", { n: summaries })}`}
-              {saved > 0 && ` · ${t("lib.transcriptCount", { n: saved })}`}
-            </span>
-          </span>
-          <span aria-hidden style={{ color: "var(--text-tertiary)" }}>{isOpen ? "▾" : "▸"}</span>
-        </button>
-        {isOpen && (
-          <div className="px-3 pb-3 space-y-2.5">
-            {currentTerm.length > 0 ? (
-              <>
-                <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-                    {t("lib.currentTermLectures")}
-                  </p>
-                  <InfoTip label={t("lib.termLecturesInfoAria")} align="left">
-                    {t("lib.termLecturesInfoBody")}
-                  </InfoTip>
-                </div>
-                <ul className="space-y-1.5">
-                  {currentTerm.map((l) => renderLectureRow(c.code, l, labelCtx))}
-                </ul>
-                {previousTerm.length > 0 && (
-                  <>
-                    <p className="text-xs font-medium pt-1" style={{ color: "var(--text-tertiary)" }}>
-                      {t("lib.previousTermLectures")}
-                    </p>
-                    <ul className="space-y-1.5">
-                      {previousTerm.map((l) => renderLectureRow(c.code, l, labelCtx))}
-                    </ul>
-                  </>
-                )}
-              </>
-            ) : previousTerm.length > 0 && hasCurrentOnDemand ? (
-              <>
-                <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>
-                    {t("lib.previousTermLectures")}
-                  </p>
-                  <InfoTip label={t("lib.termLecturesInfoAria")} align="left">
-                    {t("lib.termLecturesInfoBody")}
-                  </InfoTip>
-                </div>
-                <ul className="space-y-1.5">
-                  {previousTerm.map((l) => renderLectureRow(c.code, l, labelCtx))}
-                </ul>
-              </>
-            ) : (
-              <ul className="space-y-1.5">
-                {c.lectures.map((l) => renderLectureRow(c.code, l, labelCtx))}
-              </ul>
-            )}
-          </div>
-        )}
-      </li>
-    );
-  };
 
   return (
     <Card>
@@ -461,6 +358,142 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
       )}
       {!inApp && showHelp && <TranscriptImportHelp bookmarkRef={bookmarkRef} />}
     </Card>
+  );
+}
+
+/** Expandable recorded-lecture course card, including retake RU On Demand links when applicable. */
+export function LectureCourseItem({
+  course,
+  isOpen,
+  onToggle,
+  onRead,
+  showOnDemand = true,
+  loadFailed = false,
+}: {
+  course: LectureCourse;
+  isOpen: boolean;
+  onToggle: () => void;
+  onRead: (t: OpenLecture) => void;
+  showOnDemand?: boolean;
+  loadFailed?: boolean;
+}) {
+  const { t, lang } = useT();
+  const saved = course.lectures.filter((l) => l.transcript).length;
+  const summaries = course.lectures.filter((l) => l.has_summary).length;
+  const labelCtx = lectureLabelContext(course.lectures.map((l) => l.no));
+  const { currentTerm, previousTerm } = partitionLectures(course.lectures);
+  const hasCurrentOnDemand = course.onDemand?.status === "current";
+
+  const renderLectureRow = (l: LectureCourse["lectures"][number]) => (
+    <li key={l.no} className="flex flex-wrap items-center gap-2">
+      <span className="basis-full sm:basis-auto sm:flex-1 min-w-0 text-sm" style={{ color: "var(--text-primary)" }}>
+        {lectureLabel(t, l.no, labelCtx)}
+        {l.transcript && (
+          <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+            {" · "}{t("lib.minutes", { n: l.transcript.minutes })}
+          </span>
+        )}
+      </span>
+      <LectureShortcuts code={course.code} lecture={l} onOpen={onRead}/>
+      {l.transcript && (
+        <button
+          onClick={() => onRead({ code: course.code, lecture: l, tab: "transcript" })}
+          aria-label={t("lec.transcript")} title={t("lec.transcript")}
+          className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
+          style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+        >
+          <Icon name="transcript" size={18}/>
+          {/* Icon alone on a phone; icon and label from iPad width up (owner 2026-11-16). */}
+          <span className="hidden sm:inline" aria-hidden>{t("lec.transcript")}</span>
+        </button>
+      )}
+      <a
+        href={l.url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t("lib.watchExternal")} title={t("lib.watchExternal")}
+        className="inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 min-w-11 justify-center text-sm font-medium"
+        style={{ backgroundColor: "var(--accent-light)", color: "var(--accent-text)" }}
+      >
+        <Icon name="watch" size={18}/>
+        <span className="hidden sm:inline" aria-hidden>{t("lib.watch")} ↗</span>
+      </a>
+    </li>
+  );
+
+  return (
+    <li className="rounded-xl border" style={{ borderColor: "var(--border-light)" }}>
+      <button
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        className="w-full flex items-center gap-2 px-3 py-3 text-left min-h-11"
+      >
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+            <CourseChip code={course.code} className="mr-1.5" />
+            {lang === "en" && course.name_en ? course.name_en : (course.name_th || course.name_en)}
+          </span>
+          <span className="block text-xs" style={{ color: "var(--text-tertiary)" }}>
+            {t("lib.lectureCount", { n: course.lectures.length })}
+            {summaries > 0 && ` · ${t("lib.summaryCount", { n: summaries })}`}
+            {saved > 0 && ` · ${t("lib.transcriptCount", { n: saved })}`}
+          </span>
+        </span>
+        <span aria-hidden style={{ color: "var(--text-tertiary)" }}>{isOpen ? "▾" : "▸"}</span>
+      </button>
+      {isOpen && (
+        <div className="px-3 pb-3 space-y-2.5">
+          {currentTerm.length > 0 ? (
+            <>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
+                  {t("lib.currentTermLectures")}
+                </p>
+                <InfoTip label={t("lib.termLecturesInfoAria")} align="left">
+                  {t("lib.termLecturesInfoBody")}
+                </InfoTip>
+              </div>
+              <ul className="space-y-1.5">
+                {currentTerm.map(renderLectureRow)}
+              </ul>
+              {previousTerm.length > 0 && (
+                <>
+                  <p className="text-xs font-medium pt-1" style={{ color: "var(--text-tertiary)" }}>
+                    {t("lib.previousTermLectures")}
+                  </p>
+                  <ul className="space-y-1.5">
+                    {previousTerm.map(renderLectureRow)}
+                  </ul>
+                </>
+              )}
+            </>
+          ) : previousTerm.length > 0 && hasCurrentOnDemand ? (
+            <>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs font-medium" style={{ color: "var(--text-tertiary)" }}>
+                  {t("lib.previousTermLectures")}
+                </p>
+                <InfoTip label={t("lib.termLecturesInfoAria")} align="left">
+                  {t("lib.termLecturesInfoBody")}
+                </InfoTip>
+              </div>
+              <ul className="space-y-1.5">
+                {previousTerm.map(renderLectureRow)}
+              </ul>
+            </>
+          ) : (
+            <ul className="space-y-1.5">
+              {course.lectures.map(renderLectureRow)}
+            </ul>
+          )}
+          {showOnDemand && course.onDemand?.retakeTerm && (
+            <div className="pt-2 border-t" style={{ borderColor: "var(--border-light)" }}>
+              <OnDemandLinks code={course.code} data={course.onDemand} refreshFailed={loadFailed} />
+            </div>
+          )}
+        </div>
+      )}
+    </li>
   );
 }
 

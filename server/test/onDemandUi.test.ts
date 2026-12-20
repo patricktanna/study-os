@@ -167,4 +167,76 @@ describe('RU On Demand availability messages', () => {
     expect(html).toContain('เทอม 1/69 · เทอมก่อนหน้า · สำหรับสอบซ่อม');
     expect(html.indexOf('ดูวิดีโอ (15 ครั้ง)')).toBeLessThan(html.indexOf('ดูวิดีโอ (4 ครั้ง)'));
   });
+  it('renders retake RU On Demand links inside recorded LectureCourseItem only for pending retakes when showOnDemand is enabled', async () => {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { LectureCourseItem } = await import(new URL('../../client/src/screens/Library.tsx', import.meta.url).href);
+
+    const onDemandRetake = {
+      ...base,
+      code: 'LAW3110',
+      campus: 'central',
+      retakeTerm: '1/69',
+      status: 'current',
+      links: [
+        { ...link, offeringId: 'law3110-169', url: 'https://ondemand.ru.ac.th/course-offerings/law3110-169/', term: '1/69', campus: 'central', briefing: false, lectureCount: 15, label: 'LAW3110' },
+        { ...link, offeringId: 'law3110-269', url: 'https://ondemand.ru.ac.th/course-offerings/law3110-269/', term: '2/69', campus: 'central', briefing: false, lectureCount: 5, label: 'LAW3110' },
+      ],
+    };
+    const course = {
+      code: 'LAW3110',
+      name_th: 'กฎหมายวิธีพิจารณาความแพ่ง 1',
+      name_en: 'Civil Procedure Law I',
+      mine: true,
+      lectures: [
+        { no: 101, url: 'https://ondemand.ru.ac.th/lessons/101/', has_summary: true, transcript: { cues: 10, minutes: 90 } },
+        { no: 102, url: 'https://ondemand.ru.ac.th/lessons/102/', has_summary: true, transcript: { cues: 12, minutes: 85 } },
+      ],
+      onDemand: onDemandRetake,
+    };
+
+    vi.stubGlobal('localStorage', { getItem: () => 'th' });
+    const htmlTh = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, { course, isOpen: true, onToggle: () => {}, onRead: () => {}, showOnDemand: true }),
+    ));
+    expect(htmlTh).toContain('ภาคเรียนนี้ ครั้งที่ 1');
+    expect(htmlTh).toContain('data-ondemand-course="LAW3110"');
+    expect(htmlTh).toContain('ดูวิดีโอ (15 ครั้ง)');
+    expect(htmlTh).toContain('เทอม 1/69 · เทอมก่อนหน้า · สำหรับสอบซ่อม');
+    expect(htmlTh.indexOf('ภาคเรียนนี้ ครั้งที่ 1')).toBeLessThan(htmlTh.indexOf('data-ondemand-course="LAW3110"'));
+
+    vi.stubGlobal('localStorage', { getItem: () => 'en' });
+    const htmlEn = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, { course, isOpen: true, onToggle: () => {}, onRead: () => {}, showOnDemand: true }),
+    ));
+    expect(htmlEn).toContain('This term, No. 1');
+    expect(htmlEn).toContain('Watch videos (15 lectures)');
+    expect(htmlEn).toContain('Term 1/69 · Previous term · For retake');
+
+    const { retakeTerm: _omit, ...onDemandRegular } = onDemandRetake;
+    const htmlRegular = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, {
+        course: { ...course, onDemand: onDemandRegular },
+        isOpen: true,
+        onToggle: () => {},
+        onRead: () => {},
+        showOnDemand: true,
+      }),
+    ));
+    expect(htmlRegular).not.toContain('data-ondemand-course="LAW3110"');
+
+    const htmlHiddenInNotes = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, { course, isOpen: true, onToggle: () => {}, onRead: () => {}, showOnDemand: false }),
+    ));
+    expect(htmlHiddenInNotes).not.toContain('data-ondemand-course="LAW3110"');
+  });
 });
