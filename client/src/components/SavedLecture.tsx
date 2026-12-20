@@ -255,8 +255,9 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
           {v === "notes" ? t("lec.notes") : <><Icon name="transcript" size={18}/><span className="hidden sm:inline" aria-hidden>{t("lec.transcript")}</span></>}
         </button>)}
       <a href={lecture.url} target="_blank" rel="noreferrer" aria-label={t("lib.watchExternal")} title={t("lib.watchExternal")}
-        className="min-h-11 min-w-11 justify-center inline-flex items-center gap-1.5 px-2 text-sm" style={{ color: "var(--accent-text)" }}>
-        <Icon name="watch" size={18}/><span className="hidden sm:inline" aria-hidden>{t("lib.watch")} ↗</span></a>
+        className="min-h-11 min-w-11 justify-center inline-flex items-center gap-1.5 rounded-lg border px-3 text-sm font-medium"
+        style={{ background: "var(--bg-surface)", borderColor: "var(--border-light)", color: "var(--accent-text)" }}>
+        <Icon name="watch" size={18}/><span aria-hidden>{t("lib.watch")} ↗</span></a>
     </div>
     {error && <ErrorBox>{error}</ErrorBox>}
     {tab === "notes" && !lecture.has_summary && (
