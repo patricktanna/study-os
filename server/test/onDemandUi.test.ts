@@ -238,5 +238,108 @@ describe('RU On Demand availability messages', () => {
       createElement(LectureCourseItem, { course, isOpen: true, onToggle: () => {}, onRead: () => {}, showOnDemand: false }),
     ));
     expect(htmlHiddenInNotes).not.toContain('data-ondemand-course="LAW3110"');
+    expect(htmlHiddenInNotes).not.toContain('ดูกลุ่มอื่น / เปิดใน RU On Demand');
+  });
+
+  it('surfaces other RU On Demand sections and search link via a compact disclosure with InfoTip on recorded courses', async () => {
+    const dictionary = readFileSync(new URL('../../client/src/i18n.tsx', import.meta.url), 'utf8');
+    for (const key of ['lib.otherSectionsOnDemand', 'lib.otherSectionsInfoAria', 'lib.otherSectionsInfoBody']) {
+      const values = [...dictionary.matchAll(new RegExp(`"${key.replace(/\./g, '\\.')}":\\s*"([^"]+)"`, 'g'))].map(m => m[1]);
+      expect(values, key).toHaveLength(2);
+      for (const value of values) expect(value).not.toContain('Termtrail');
+    }
+
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { LanguageProvider } = await import(new URL('../../client/src/i18n.tsx', import.meta.url).href);
+    const { LectureCourseItem } = await import(new URL('../../client/src/screens/Library.tsx', import.meta.url).href);
+
+    const law3108 = {
+      code: 'LAW3108',
+      name_th: 'กฎหมายวิธีพิจารณาความอาญา 2',
+      name_en: 'Criminal Procedure Code 2',
+      mine: true,
+      lectures: [
+        { no: 101, url: 'https://ondemand.ru.ac.th/lessons/101/', has_summary: true, transcript: { cues: 10, minutes: 90 } },
+        { no: 102, url: 'https://ondemand.ru.ac.th/lessons/102/', has_summary: true, transcript: { cues: 12, minutes: 85 } },
+      ],
+      onDemand: {
+        ...base,
+        code: 'LAW3108',
+        campus: 'central',
+        status: 'current',
+        searchUrl: 'https://ondemand.ru.ac.th/courses/?q=LAW3108',
+        links: [
+          { ...link, offeringId: 's1', url: 'https://ondemand.ru.ac.th/course-offerings/s1/', term: '2/69', campus: 'central', briefing: false, lectureCount: 6, label: 'LAW3108_S1' },
+          { ...link, offeringId: 's2', url: 'https://ondemand.ru.ac.th/course-offerings/s2/', term: '2/69', campus: 'central', briefing: false, lectureCount: 5, label: 'LAW3108_S2' },
+        ],
+      },
+    };
+
+    vi.stubGlobal('localStorage', { getItem: () => 'th' });
+    const collapsedTh = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, { course: law3108, isOpen: true, onToggle: () => {}, onRead: () => {}, showOnDemand: true }),
+    ));
+    expect(collapsedTh).toContain('ดูกลุ่มอื่น / เปิดใน RU On Demand');
+    expect(collapsedTh).toContain('คำอธิบายการดูวิดีโอกลุ่มอื่นใน RU On Demand');
+    expect(collapsedTh).not.toContain('data-ondemand-course="LAW3108"');
+
+    const expandedTh = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, {
+        course: law3108,
+        isOpen: true,
+        onToggle: () => {},
+        onRead: () => {},
+        showOnDemand: true,
+        defaultOtherSectionsOpen: true,
+      }),
+    ));
+    expect(expandedTh).toContain('data-ondemand-course="LAW3108"');
+    expect(expandedTh).toContain('LAW3108_S1');
+    expect(expandedTh).toContain('LAW3108_S2');
+    expect(expandedTh).toContain('ดูวิดีโอ (6 ครั้ง)');
+    expect(expandedTh).toContain('ดูวิดีโอ (5 ครั้ง)');
+    expect(expandedTh).toContain('ค้นหาวิชาใน RU On Demand');
+    expect(expandedTh).toContain('https://ondemand.ru.ac.th/courses/?q=LAW3108');
+
+    vi.stubGlobal('localStorage', { getItem: () => 'en' });
+    const expandedEn = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, {
+        course: law3108,
+        isOpen: true,
+        onToggle: () => {},
+        onRead: () => {},
+        showOnDemand: true,
+        defaultOtherSectionsOpen: true,
+      }),
+    ));
+    expect(expandedEn).toContain('Other sections / RU On Demand');
+    expect(expandedEn).toContain('About watching other sections on RU On Demand');
+    expect(expandedEn).toContain('Search this course on RU On Demand');
+
+    const previousOnlyWithCurrentOnDemand = {
+      ...law3108,
+      lectures: [{ no: 1, url: 'https://ondemand.ru.ac.th/lessons/1/', has_summary: true, transcript: null }],
+    };
+    const prevDirectHtml = renderToStaticMarkup(createElement(
+      LanguageProvider,
+      null,
+      createElement(LectureCourseItem, {
+        course: previousOnlyWithCurrentOnDemand,
+        isOpen: true,
+        onToggle: () => {},
+        onRead: () => {},
+        showOnDemand: true,
+      }),
+    ));
+    expect(prevDirectHtml).toContain('Previous term (for extra review)');
+    expect(prevDirectHtml).toContain('data-ondemand-course="LAW3108"');
+    expect(prevDirectHtml).not.toContain('Other sections / RU On Demand');
   });
 });

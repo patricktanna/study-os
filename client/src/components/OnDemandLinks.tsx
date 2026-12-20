@@ -6,7 +6,11 @@ import Icon from "./Icon.tsx";
 import { InfoTip } from "./ui.tsx";
 
 /** Direct university links only: opening one never imports a recording or transcript. */
-export function OnDemandLinks({ code, data, refreshFailed = false }: { code: string; data?: OnDemandCourse | null; refreshFailed?: boolean }) {
+export function OnDemandLinks({
+  code, data, refreshFailed = false, showSearch = false,
+}: {
+  code: string; data?: OnDemandCourse | null; refreshFailed?: boolean; showSearch?: boolean;
+}) {
   const { t, lang } = useT();
   const [loaded, setLoaded] = useState<{ code: string; value: OnDemandCourse } | null>(null);
   const [requestState, setRequestState] = useState<"loading" | "ready" | "failed">("loading");
@@ -85,7 +89,7 @@ export function OnDemandLinks({ code, data, refreshFailed = false }: { code: str
         {renderList(otherLinks)}
       </div>
     )}
-    {(notice || links.length === 0) && <a href={current?.searchUrl ?? "https://ondemand.ru.ac.th/courses/"} target="_blank" rel="noreferrer"
+    {(showSearch || notice || links.length === 0) && <a href={current?.searchUrl ?? "https://ondemand.ru.ac.th/courses/"} target="_blank" rel="noreferrer"
       title={t("onDemand.external")} className="inline-flex items-center min-h-11 text-xs font-medium"
       style={{ color: "var(--accent-text)" }}>{t("onDemand.search")} <span className="ml-1" aria-hidden>↗</span></a>}
     {updated && <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>{t("onDemand.updated", { date: updated })}</p>}

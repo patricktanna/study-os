@@ -361,7 +361,7 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
   );
 }
 
-/** Expandable recorded-lecture course card, including retake RU On Demand links when applicable. */
+/** Expandable recorded-lecture course card, including RU On Demand links for retakes or other sections. */
 export function LectureCourseItem({
   course,
   isOpen,
@@ -369,6 +369,7 @@ export function LectureCourseItem({
   onRead,
   showOnDemand = true,
   loadFailed = false,
+  defaultOtherSectionsOpen = false,
 }: {
   course: LectureCourse;
   isOpen: boolean;
@@ -376,13 +377,16 @@ export function LectureCourseItem({
   onRead: (t: OpenLecture) => void;
   showOnDemand?: boolean;
   loadFailed?: boolean;
+  defaultOtherSectionsOpen?: boolean;
 }) {
   const { t, lang } = useT();
+  const [showOtherSections, setShowOtherSections] = useState(defaultOtherSectionsOpen);
   const saved = course.lectures.filter((l) => l.transcript).length;
   const summaries = course.lectures.filter((l) => l.has_summary).length;
   const labelCtx = lectureLabelContext(course.lectures.map((l) => l.no));
   const { currentTerm, previousTerm } = partitionLectures(course.lectures);
   const hasCurrentOnDemand = course.onDemand?.status === "current";
+  const directOnDemand = Boolean(course.onDemand?.retakeTerm) || (currentTerm.length === 0 && hasCurrentOnDemand);
 
   const renderLectureRow = (l: LectureCourse["lectures"][number]) => (
     <li key={l.no} className="flex flex-wrap items-center gap-2">
@@ -486,10 +490,33 @@ export function LectureCourseItem({
               {course.lectures.map(renderLectureRow)}
             </ul>
           )}
-          {showOnDemand && course.onDemand?.retakeTerm && (
-            <div className="pt-2 border-t" style={{ borderColor: "var(--border-light)" }}>
-              <OnDemandLinks code={course.code} data={course.onDemand} refreshFailed={loadFailed} />
-            </div>
+          {showOnDemand && course.onDemand && (
+            directOnDemand ? (
+              <div className="pt-2 border-t" style={{ borderColor: "var(--border-light)" }}>
+                <OnDemandLinks code={course.code} data={course.onDemand} refreshFailed={loadFailed} />
+              </div>
+            ) : (
+              <div className="pt-2 border-t space-y-2" style={{ borderColor: "var(--border-light)" }}>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowOtherSections((v) => !v)}
+                    aria-expanded={showOtherSections}
+                    className="inline-flex items-center gap-1.5 text-left text-xs font-medium min-h-11"
+                    style={{ color: "var(--accent-text)" }}
+                  >
+                    <span>{t("lib.otherSectionsOnDemand")}</span>
+                    <span aria-hidden>{showOtherSections ? "▾" : "▸"}</span>
+                  </button>
+                  <InfoTip label={t("lib.otherSectionsInfoAria")} align="left">
+                    {t("lib.otherSectionsInfoBody")}
+                  </InfoTip>
+                </div>
+                {showOtherSections && (
+                  <OnDemandLinks code={course.code} data={course.onDemand} refreshFailed={loadFailed} showSearch />
+                )}
+              </div>
+            )
           )}
         </div>
       )}
