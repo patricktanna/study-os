@@ -277,4 +277,54 @@ describe("on-demand lecture import", () => {
     const listed4001 = list.courses.filter((c) => c.code === "LAW4001" || c.code === "LAW4101").map((c) => c.code);
     expect(listed4001).toEqual(["LAW4101"]);
   });
+
+  it("re-homes existing current-term sessions to 101+ and stores previous-term (1/69) sessions at 1..N without losing student edits", () => {
+    const multi = "MGT3412";
+    const makeTermSession = (term: "1" | "2", offering: string, n: number) => {
+      const dir = join(root, multi, `2569/${term}/central/${offering}/session-0${n}`);
+      const u = `https://ondemand.ru.ac.th/lessons/${multi.toLowerCase()}-t${term}-s${n}/?course_offering_id=${offering}`;
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "source.json"), JSON.stringify({
+        course: multi, session: n, status: "downloaded", campus: "central", year: 2569, term, source_url: u, offering_id: offering,
+      }));
+      const t = join(dir, "transcript-reviewed.txt");
+      writeFileSync(t, `[00:00] เทอม ${term} ครั้งที่ ${n}\n\n[00:20] เนื้อหา ${term}-${n}\n`);
+      writeFileSync(join(dir, "summary-draft.md"), `สรุป ${term}/${n} [00:20]`);
+      writeFileSync(join(dir, "approval.json"), JSON.stringify({ transcript_sha256: sha(t), unresolved_items: 0, boundaries_reviewed: true, technical_terms_reviewed: true }));
+      writeFileSync(join(dir, "summary-manifest.json"), JSON.stringify({ source_url: u, session: n, model: "qwen4-worker" }));
+      writeFileSync(join(dir, "summary-review.json"), JSON.stringify({
+        status: "summary_reviewed_ready_to_publish_not_published",
+        transcript_sha256: sha(t), reviewed_sha256: sha(join(dir, "summary-draft.md")), reviewed_at: "2026-12-21T12:00:00+07:00",
+      }));
+    };
+
+    // Initially only 2/69 sessions 1..2 exist (plain numbered 1, 2).
+    makeTermSession("2", "off-2-69", 1);
+    makeTermSession("2", "off-2-69", 2);
+    const first = readyCourse(root, multi);
+    expect(importOnDemandCourse(db, first.lectures)).toEqual({ course: multi, campus: "central", recordings: 2, numbering: "plain" });
+    const origT2S1 = db.prepare("SELECT id, shared_transcript_id FROM course_lectures WHERE course_code=? AND session_no=1 AND source='ru-ondemand'").get(multi) as { id: number; shared_transcript_id: number };
+    db.prepare("INSERT INTO student_lecture_summaries (user_id, lecture_id, summary_md) VALUES (?, ?, ?)").run(trial, origT2S1.id, "โน้ตของฉันเทอม 2/69");
+
+    // Now add 1/69 sessions 1..3 alongside 2/69 sessions 1..2.
+    makeTermSession("1", "off-1-69", 1);
+    makeTermSession("1", "off-1-69", 2);
+    makeTermSession("1", "off-1-69", 3);
+    const both = readyCourse(root, multi);
+    expect(importOnDemandCourse(db, both.lectures)).toEqual({ course: multi, campus: "central", recordings: 5, numbering: "term" });
+
+    const rows = db.prepare("SELECT id, session_no, url, shared_transcript_id FROM course_lectures WHERE course_code=? AND source='ru-ondemand' ORDER BY session_no").all(multi) as Array<{ id: number; session_no: number; url: string; shared_transcript_id: number }>;
+    expect(rows.map((r) => r.session_no)).toEqual([1, 2, 3, 101, 102]);
+    // 2/69 session 1 moved cleanly to 101 keeping the exact same id & student edit!
+    const moved = rows.find((r) => r.session_no === 101)!;
+    expect(moved.id).toBe(origT2S1.id);
+    expect(moved.shared_transcript_id).toBe(origT2S1.shared_transcript_id);
+    expect(moved.url).toContain("t2-s1");
+    const edit = db.prepare("SELECT summary_md FROM student_lecture_summaries WHERE user_id=? AND lecture_id=?").get(trial, moved.id) as { summary_md: string } | undefined;
+    expect(edit?.summary_md).toBe("โน้ตของฉันเทอม 2/69");
+    // 1/69 session 1 occupies 1 with its own transcript.
+    expect(rows.find((r) => r.session_no === 1)!.url).toContain("t1-s1");
+    // Re-importing is idempotent.
+    expect(importOnDemandCourse(db, both.lectures)).toEqual({ course: multi, campus: "central", recordings: 5, numbering: "term" });
+  });
 });
