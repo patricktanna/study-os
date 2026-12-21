@@ -693,7 +693,16 @@ export default function Trail() {
       {/* The plan counts this term's courses as done: ask for them if they are not chosen. */}
       <ChooseCoursesCard onChanged={() => load()} onTrail />
 
-      {trail.planningPolicy && <p data-planning-policy className="text-xs leading-relaxed" style={{ color: "var(--text-tertiary)" }}>{trail.planningPolicy.note[lang]}</p>}
+      {trail.planningPolicy && (
+        <div className="space-y-1 text-xs leading-relaxed">
+          <p data-planning-policy style={{ color: "var(--text-tertiary)" }}>{trail.planningPolicy.note[lang]}</p>
+          {!trail.achievable && !complete && (
+            <p data-planning-policy-accelerated style={{ color: "var(--text-secondary)" }}>
+              {t("trail.planningPolicyAcceleratedHint")}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="space-y-4 transition-opacity" style={{ opacity: saving ? 0.55 : 1 }} aria-busy={saving}>
 
