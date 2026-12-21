@@ -154,6 +154,20 @@ export function formatCurrentTermCreditReadout(
   return t("trail.nowSelectedCredits", { n: opts.nowCredits });
 }
 
+/**
+ * Determine the status text and tone shown under the Goal card controls.
+ */
+export function goalStatusText(
+  opts: { saving: boolean; goalFailed: boolean; goalSaved: boolean; isDefault: boolean },
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): { text: string; tone: "danger" | "success" | "muted" } {
+  if (opts.saving) return { text: t("trail.replanning"), tone: "muted" };
+  if (opts.goalFailed) return { text: t("trail.goalFailed"), tone: "danger" };
+  if (opts.goalSaved) return { text: t("trail.goalSaved"), tone: "success" };
+  if (opts.isDefault) return { text: t("trail.startingGoal"), tone: "muted" };
+  return { text: "", tone: "muted" };
+}
+
 export default function Trail() {
   const { t, lang } = useT();
   const [data, setData] = useState<TrailData | null>(null);
@@ -164,6 +178,7 @@ export default function Trail() {
   // is worked out again; a save that fails is said in the goal card and the old goal comes back.
   const [pendingGoal, setPendingGoal] = useState<Partial<{ target: string; summers: boolean; maxPerTerm: number }> | null>(null);
   const [goalFailed, setGoalFailed] = useState(false);
+  const [goalSaved, setGoalSaved] = useState(false);
   // The term preview: this term's week and finals (TermPreview.tsx).
   const [previewing, setPreviewing] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -220,6 +235,11 @@ export default function Trail() {
   const settled = async () => { let p; do { p = inflight.current; await p; } while (p !== inflight.current); };
   useEffect(() => { load(); }, [load]);
   usePlanningChanged(change => { if (change.external) void load(true); });
+  useEffect(() => {
+    if (!goalSaved) return;
+    const timer = setTimeout(() => setGoalSaved(false), 4500);
+    return () => clearTimeout(timer);
+  }, [goalSaved]);
 
   /** "2/72" -> "Term 2/2572"; "S/71" -> "Summer 2571". */
   const termName = useCallback(
@@ -362,13 +382,20 @@ export default function Trail() {
     const wanted = { target: data.goal.isDefault && !next.target ? null : goal.target, summers: goal.summers, maxPerTerm: goal.maxPerTerm, ...next };
     setPendingGoal(next);
     setGoalFailed(false);
+    setGoalSaved(false);
     setSaving(true);
     try {
       // The answer IS the new plan: shown straight from it, not from a second request.
       const fresh = await putJSON<TrailData & { ok: true }>("/api/trail/goal", wanted);
       // Shown unless another request for the plan started meanwhile: then ask again, after both.
-      if (fresh && fresh.available && n === latest.current) setData(fresh);
-      else if (!(await load(true))) setGoalFailed(true);
+      if (fresh && fresh.available && n === latest.current) {
+        setData(fresh);
+        setGoalSaved(true);
+      } else if (await load(true)) {
+        setGoalSaved(true);
+      } else {
+        setGoalFailed(true);
+      }
     } catch {
       setGoalFailed(true);
       // It may have been saved before the answer was lost, and an earlier request's answer was
@@ -522,6 +549,8 @@ export default function Trail() {
     </li>
   );
 
+  const goalStatus = goalStatusText({ saving, goalFailed, goalSaved, isDefault: data.goal.isDefault }, t);
+
   const setupSection = (
     <div id="trail-setup-panel" data-tour="trail-setup-panel" className="space-y-4 scroll-mt-20">
       <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
@@ -590,10 +619,36 @@ export default function Trail() {
             </button>
           </div>
         </div>
-        {/* Said while the plan is worked out again, and if the change could not be saved. */}
-        <p className="text-sm mt-2 min-h-5" aria-live="polite" style={{ color: goalFailed ? "var(--danger)" : "var(--text-tertiary)" }}>
-          {saving ? t("trail.replanning") : goalFailed ? t("trail.goalFailed") : data.goal.isDefault ? t("trail.startingGoal") : ""}
+        {/* Said while the plan is worked out again, briefly after saving, and if the change could not be saved. */}
+        <p
+          data-goal-status
+          className="text-sm mt-2 min-h-5"
+          aria-live="polite"
+          style={{
+            color:
+              goalStatus.tone === "danger"
+                ? "var(--danger)"
+                : goalStatus.tone === "success"
+                  ? "var(--success)"
+                  : "var(--text-tertiary)",
+          }}
+        >
+          {goalStatus.text}
         </p>
+        {!saving && !goalFailed && !trail.achievable && !complete && (
+          <p data-goal-off-target className="text-xs mt-1 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+            {t("trail.goalOffTargetHint", { max: data.limits.regular })}{" "}
+            <button
+              type="button"
+              data-goal-scroll-summary
+              onClick={() => document.getElementById("trail-hero")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="font-medium underline underline-offset-2"
+              style={{ color: "var(--accent-text)" }}
+            >
+              {t("trail.goalSeeSummaryAbove")}
+            </button>
+          </p>
+        )}
         <div className="border-t pt-3 mt-2" style={{ borderColor: "var(--border-light)" }}>
           <button data-tour="trail-term-limits-btn" disabled={busy} onClick={() => setLoadEditor("")} aria-haspopup="dialog" className="min-h-11 px-3 rounded-xl border text-sm font-medium disabled:opacity-50" style={fieldStyle}>{t("trail.termLoadTitle")}</button>
           <p className="text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>{t(customizedTerms.length ? "trail.termLoadSummary" : "trail.termLoadStart", { n: customizedTerms.length })}</p>
@@ -707,7 +762,7 @@ export default function Trail() {
       <div className="space-y-4 transition-opacity" style={{ opacity: saving ? 0.55 : 1 }} aria-busy={saving}>
 
       {/* Mountain Climb Hero: visual journey, hiking Nong Termie & robot buddies, celebrations, off-trail coach, and crisp progress bar */}
-      <div data-tour="trail-hero">
+      <div id="trail-hero" data-tour="trail-hero" className="scroll-mt-20">
       <TrailHero
         credits={trail.credits}
         currentTerm={data.currentTerm}
