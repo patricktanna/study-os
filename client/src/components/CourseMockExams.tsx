@@ -1,7 +1,8 @@
 import { StimulusView, type Stimulus } from "./QuestionStimulus.tsx";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getJSON, postJSON, putJSON } from "../api.ts";
 import { withBase } from "../base.ts";
+import { filterCourseOptions } from "../courseSelect.ts";
 import { useT } from "../i18n.tsx";
 import { Card, ErrorBox, Loading } from "./ui.tsx";
 import { CourseTitle } from "./CourseTitle.tsx";
@@ -41,6 +42,7 @@ export function CourseMockExams({ history, legacy, onReading }: {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [pendingCourses, setPendingCourses] = useState<PendingCourse[]>([]);
   const [clickedPending, setClickedPending] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,6 +71,10 @@ export function CourseMockExams({ history, legacy, onReading }: {
   }, [load]);
   const reading = attempt !== null;
   useEffect(() => { onReading(reading); return () => onReading(false); }, [reading, onReading]);
+  const courseGroups = useMemo(
+    () => (catalog ? groupCourseMockPapers(catalog.courses) : []),
+    [catalog],
+  );
 
   async function open(course: Course | null, id: number | null) {
     if (busy) return;
@@ -135,12 +141,6 @@ export function CourseMockExams({ history, legacy, onReading }: {
   </div>;
 
   if (history && catalog.history.length === 0) return <>{legacy}</>;
-  const byCourse = new Map<string, Course[]>();
-  for (const form of catalog.courses) {
-    const group = byCourse.get(form.code);
-    if (group) group.push(form);
-    else byCourse.set(form.code, [form]);
-  }
   return <div className="space-y-4">
     <h2 className="text-lg font-semibold">{t(history ? "paper.courseHistory" : "paper.fullLength")}</h2>
     {error && <ErrorBox onRetry={reload} />}
@@ -153,35 +153,141 @@ export function CourseMockExams({ history, legacy, onReading }: {
       </div></Card>;
     })}</div> : <>
       <p className={quiet}>{t("paper.sitting")}</p>
-      <div className="grid gap-3 sm:grid-cols-2">{Array.from(byCourse.values(), forms => {
-        const course = forms[0];
-        return <Card key={course.code} className="flex flex-col gap-2">
-          <h3 className="font-semibold"><CourseTitle kind="exam" code={course.code} {...names(course)} /></h3>
-          <p className={quiet}>{t("paper.format", {n: course.question_count, minutes: course.duration_min})}</p>
-          {formatKey(course.code) && <p className={quiet}>{t("paper." + formatKey(course.code))}</p>}
-          <ul className="mt-auto divide-y divide-[var(--border-light)]">
-            {forms.map(form => {
-              const title = t("paper.form", {form: displayFormKey(form.form_key)});
-              const action = t(form.active_attempt_id ? "mock.resume" : form.latest_completed_id ? "paper.samePaper" : "mock.startExam");
-              return <li key={form.form_key} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span className="text-sm font-semibold">{title}</span>
-                <div className="flex flex-wrap gap-2">
-                  <button className={primary} disabled={busy} aria-label={action + " · " + title + " · " + course.code}
-                    onClick={() => void open(form, form.active_attempt_id)}>{action}</button>
-                  {form.latest_completed_id !== null && <button className={secondary} disabled={busy}
-                    aria-label={t("paper.review") + " · " + title + " · " + course.code}
-                    onClick={() => void open(null, form.latest_completed_id)}>{t("paper.review")}</button>}
-                </div>
-              </li>;
-            })}
-          </ul>
-        </Card>;
-      })}</div>
+      {courseGroups.length > 0 && (
+        <CourseMockCourseList
+          groups={courseGroups}
+          query={query}
+          onQueryChange={setQuery}
+          busy={busy}
+          onOpen={(form, id) => void open(form, id)}
+        />
+      )}
       <p className="text-xs text-[var(--text-secondary)]">{t("quiz.disclaimer")}</p>
       {pendingList}
     </>}
     <details className="border-t border-[var(--border)] pt-2"><summary className="min-h-11 cursor-pointer py-3 font-medium">{t(history ? "paper.customHistory" : "paper.custom")}</summary>{legacy}</details>
   </div>;
+}
+
+export type MockCourseGroup = {
+  code: string;
+  name_th: string;
+  name_en: string | null;
+  forms: Course[];
+};
+
+/** Group available mock exam papers by course code while preserving each course's bilingual titles. */
+export function groupCourseMockPapers(courses: readonly Course[]): MockCourseGroup[] {
+  const byCourse = new Map<string, Course[]>();
+  for (const form of courses) {
+    const group = byCourse.get(form.code);
+    if (group) group.push(form);
+    else byCourse.set(form.code, [form]);
+  }
+  return Array.from(byCourse.values(), (forms) => ({
+    code: forms[0].code,
+    name_th: forms[0].name_th,
+    name_en: forms[0].name_en,
+    forms,
+  }));
+}
+
+export function CourseMockCourseList({
+  groups,
+  query,
+  onQueryChange,
+  busy,
+  onOpen,
+}: {
+  groups: readonly MockCourseGroup[];
+  query: string;
+  onQueryChange: (value: string) => void;
+  busy: boolean;
+  onOpen: (course: Course | null, id: number | null) => void;
+}) {
+  const { t } = useT();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const trimmedQuery = query.trim();
+  const filteredGroups = useMemo(() => filterCourseOptions(groups, query), [groups, query]);
+
+  return (
+    <>
+      <div className="space-y-1.5">
+        <div className="relative flex items-center rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] transition-colors focus-within:border-[var(--accent)]">
+          <span className="pl-3 pr-2 flex items-center shrink-0 pointer-events-none text-[var(--text-tertiary)]">
+            <Icon name="search" size={16} />
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            inputMode="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && query) {
+                e.preventDefault();
+                onQueryChange("");
+              }
+            }}
+            placeholder={t("paper.search")}
+            aria-label={t("paper.search")}
+            className="flex-1 min-w-0 min-h-11 bg-transparent py-2 pr-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus-visible:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                onQueryChange("");
+                inputRef.current?.focus();
+              }}
+              aria-label={t("paper.searchClear")}
+              className="w-11 h-11 flex items-center justify-center shrink-0 rounded-r-lg text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
+            >
+              <Icon name="x" size={16} />
+            </button>
+          )}
+        </div>
+        {trimmedQuery && filteredGroups.length > 0 && (
+          <p role="status" className="text-xs text-[var(--text-tertiary)]">
+            {t("paper.searchCount", { n: filteredGroups.length })}
+          </p>
+        )}
+      </div>
+      {filteredGroups.length === 0 ? (
+        <Card>
+          <p role="status" className={quiet}>{t("paper.searchEmpty", { q: trimmedQuery })}</p>
+        </Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">{filteredGroups.map(({ forms }) => {
+          const course = forms[0];
+          return <Card key={course.code} className="flex flex-col gap-2">
+            <h3 className="font-semibold"><CourseTitle kind="exam" code={course.code} {...names(course)} /></h3>
+            <p className={quiet}>{t("paper.format", {n: course.question_count, minutes: course.duration_min})}</p>
+            {formatKey(course.code) && <p className={quiet}>{t("paper." + formatKey(course.code))}</p>}
+            <ul className="mt-auto divide-y divide-[var(--border-light)]">
+              {forms.map(form => {
+                const title = t("paper.form", {form: displayFormKey(form.form_key)});
+                const action = t(form.active_attempt_id ? "mock.resume" : form.latest_completed_id ? "paper.samePaper" : "mock.startExam");
+                return <li key={form.form_key} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="text-sm font-semibold">{title}</span>
+                  <div className="flex flex-wrap gap-2">
+                    <button className={primary} disabled={busy} aria-label={action + " · " + title + " · " + course.code}
+                      onClick={() => onOpen(form, form.active_attempt_id)}>{action}</button>
+                    {form.latest_completed_id !== null && <button className={secondary} disabled={busy}
+                      aria-label={t("paper.review") + " · " + title + " · " + course.code}
+                      onClick={() => onOpen(null, form.latest_completed_id)}>{t("paper.review")}</button>}
+                  </div>
+                </li>;
+              })}
+            </ul>
+          </Card>;
+        })}</div>
+      )}
+    </>
+  );
 }
 
 function displayFormKey(formKey: string) {
