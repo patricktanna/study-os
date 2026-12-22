@@ -85,6 +85,8 @@ export type MinorDefinition = {
   /** Explicit faculty rule replacing minor courses already compulsory in the home major. */
   overlapSubstitution?: { codes?: string[]; filter?: CourseFilter };
   homeMajorOverrides?: { allCompulsoryCodes: string[]; requirements: Requirement[] }[];
+  /** Course metadata enabled only when this minor is selected (never widens unrelated degrees). */
+  courseOverrides?: CourseDefinition[];
   source: Source;
 };
 export type CurriculumBundle = { programmes: CurriculumProgram[]; courses: CourseDefinition[]; minors?: MinorDefinition[]; globalRules?: CourseRule[] };

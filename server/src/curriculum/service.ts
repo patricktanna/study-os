@@ -1,5 +1,5 @@
 import type { DB } from '../db.js';
-import type { Campus, CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, RuleExpression } from './types.js';
+import type { Campus, CourseDefinition, CourseRule, CurriculumProgram, CurriculumTrack, MinorDefinition, Requirement, RuleExpression } from './types.js';
 import { buildCurriculumTrail, checkEligibility, type CurriculumInput, type RuleContext } from './engine.js';
 import { allocate, resolveRequirements, allowedCodes, ruleAppliesToRequirements } from './requirements.js';
 import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
@@ -246,12 +246,71 @@ const supportsCohort = ({cohort}: Pick<CurriculumProgram,'cohort'>, year: number
   && year >= cohort.entryFrom && (cohort.entryTo === undefined || year <= cohort.entryTo)
   && (year !== cohort.entryFrom || termOrder(term) >= termOrder(cohort.entryFromTerm))
   && (year !== cohort.entryTo || termOrder(term) <= termOrder(cohort.entryToTerm ?? 'S'));
+function programmeMinors(db: DB, programme: CurriculumProgram, entryYear: number | null, cache: CatalogueCache | null): MinorDefinition[] {
+  const cohortKey = `${programme.id}:${programme.cohort.entryFrom}:${programme.cohort.entryTo ?? ''}`;
+  const minorsKey = `${cohortKey}:${entryYear ?? ''}`;
+  let minors = cache?.programmeMinors.get(minorsKey);
+  if (!minors) {
+    const minorRegistry = cache?.minors ?? (() => {
+      const rows = (db.prepare('SELECT definition_json FROM curriculum_minors ORDER BY id').all() as { definition_json: string }[]).map(r => JSON.parse(r.definition_json) as MinorDefinition);
+      if (cache) cache.minors = rows;
+      return rows;
+    })();
+    const versionedMinors = minorRegistry.map(minor => minor.cohortVariants?.find(variant => supportsCohort(variant, entryYear))?.definition ?? minor);
+    minors = [...new Map([...versionedMinors, ...(programme.minorOverrides ?? [])].map(minor => [minor.id, minor])).values()];
+    cache?.programmeMinors.set(minorsKey, minors);
+  }
+  return minors;
+}
+function selectedMinorsFor(programme: CurriculumProgram, track: CurriculumTrack | null, selections: Record<string, string>, minors: MinorDefinition[]): MinorDefinition[] {
+  if (!track) return [];
+  const chosen: MinorDefinition[] = [];
+  const byId = new Map(minors.map(m => [m.id, m]));
+  const visit = (r: Requirement): void => {
+    if (r.kind === 'all') {
+      for (const child of r.children ?? []) visit(child);
+      return;
+    }
+    if (r.kind === 'select') {
+      const selected = r.options?.find(o => o.id === selections[r.id]);
+      if (selected) selected.requirements.forEach(visit);
+      return;
+    }
+    if (r.kind === 'minor') {
+      const id = selections[r.id];
+      const m = id ? byId.get(id) : undefined;
+      if (
+        m
+        && m.campuses.includes(programme.campus)
+        && (!r.allowedMinorIds || r.allowedMinorIds.includes(m.id))
+        && !r.excludedMinorIds?.includes(m.id)
+        && !m.excludedProgramIds?.includes(programme.id)
+        && (!m.allowedFacultyIds || m.allowedFacultyIds.includes(programme.facultyId))
+        && !m.excludedFacultyIds?.includes(programme.facultyId)
+      ) {
+        chosen.push(m);
+      }
+    }
+  };
+  track.requirements.forEach(visit);
+  return chosen;
+}
 export function courseOverridesForUser(db:DB,userId:string):Map<string,CourseDefinition> {
   if(!hasSchema(db))return new Map();
-  const profile=db.prepare('SELECT university_id,program_id,entry_year,entry_term FROM user_profiles WHERE user_id=?').get(userId) as CurriculumProfile|undefined;
+  const profile=db.prepare('SELECT university_id,program_id,entry_year,entry_term,curriculum_track,curriculum_selections FROM user_profiles WHERE user_id=?').get(userId) as (CurriculumProfile & {curriculum_track:string|null;curriculum_selections:string})|undefined;
   if(!profile?.program_id||(profile.university_id&&profile.university_id!=='ru'))return new Map();
   const year=profileEntryYear(profile),programme=programmeDefinition(db,profile.program_id,year,profile.entry_term);
-  return new Map(programme&&supportsCohort(programme,year,profile.entry_term)?programme.courseOverrides?.map(course=>[course.code,course])??[]:[]);
+  if(!programme||!supportsCohort(programme,year,profile.entry_term))return new Map();
+  const overrides=new Map(programme.courseOverrides?.map(course=>[course.code,course])??[]);
+  const track=programme.tracks.find(t=>t.id===profile.curriculum_track)??(programme.tracks.length===1?programme.tracks[0]:null);
+  if(track){
+    const selections=JSON.parse(profile.curriculum_selections||'{}') as Record<string,string>;
+    const minors=programmeMinors(db,programme,year,catalogueCacheFor(db));
+    for(const minor of selectedMinorsFor(programme,track,selections,minors)){
+      for(const course of minor.courseOverrides??[])overrides.set(course.code,course);
+    }
+  }
+  return overrides;
 }
 export function curriculumSupport(db: DB, profile: CurriculumProfile) {
   const entryYear = profileEntryYear(profile);
@@ -278,25 +337,24 @@ export function curriculumState(db:DB,userId:string,previewProgrammeId?:string) 
   const tracks=programme.tracks;
   const track=tracks.find(t=>t.id===profile.curriculum_track)??(tracks.length===1?tracks[0]:null);
   const cache = catalogueCacheFor(db);
-  const minorRegistry = cache?.minors ?? (() => {
-    const rows = (db.prepare('SELECT definition_json FROM curriculum_minors ORDER BY id').all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as MinorDefinition);
-    if (cache) cache.minors = rows;
-    return rows;
-  })();
   const entryYear=profileEntryYear(profile);
   const cohortSupported=supportsCohort(programme,entryYear,profile.entry_term);
   const cohortKey=`${programme.id}:${programme.cohort.entryFrom}:${programme.cohort.entryTo??''}`;
-  const minorsKey=`${cohortKey}:${entryYear??''}`;
-  let minors=cache?.programmeMinors.get(minorsKey);
-  if(!minors){
-    const versionedMinors=minorRegistry.map(minor=>minor.cohortVariants?.find(variant=>supportsCohort(variant,entryYear))?.definition??minor);
-    minors=[...new Map([...versionedMinors,...(programme.minorOverrides??[])].map(minor=>[minor.id,minor])).values()];
-    cache?.programmeMinors.set(minorsKey,minors);
-  }
-  const coursesKey=`${cohortKey}:${cohortSupported?1:0}`;
+  const minors=programmeMinors(db,programme,entryYear,cache);
+  const selections=JSON.parse(profile.curriculum_selections||'{}') as Record<string,string>;
+  const approvals=JSON.parse(profile.curriculum_approvals||'[]') as string[];
+  const preferences=JSON.parse(profile.curriculum_preferences||'[]') as string[];
+  const selectedMinorOverrides = cohortSupported
+    ? selectedMinorsFor(programme, track, selections, minors).filter(m => m.courseOverrides?.length)
+    : [];
+  const minorOverrideKey = selectedMinorOverrides.map(m => m.id).sort().join(',');
+  const coursesKey=`${cohortKey}:${cohortSupported?1:0}:${minorOverrideKey}`;
   let cachedCourses=cache?.programmeCourses.get(coursesKey);
   if(!cachedCourses){
     const courseOverrides=new Map(cohortSupported?programme.courseOverrides?.map(course=>[course.code,course]):[]);
+    for (const minor of selectedMinorOverrides) {
+      for (const course of minor.courseOverrides ?? []) courseOverrides.set(course.code, course);
+    }
     const baseCourses = cache?.baseCourses ?? (() => {
       const rows = db.prepare('SELECT code,name_th,name_en,credits,catalogue_only FROM courses').all() as (CourseDefinition & {catalogue_only:number})[];
       if (cache) cache.baseCourses = rows;
@@ -309,9 +367,6 @@ export function curriculumState(db:DB,userId:string,previewProgrammeId?:string) 
     cache?.programmeCourses.set(coursesKey,cachedCourses);
   }
   const {courseRows,courses}=cachedCourses;
-  const selections=JSON.parse(profile.curriculum_selections||'{}') as Record<string,string>;
-  const approvals=JSON.parse(profile.curriculum_approvals||'[]') as string[];
-  const preferences=JSON.parse(profile.curriculum_preferences||'[]') as string[];
   let withGlobal: CurriculumTrack | null = null;
   if(track){
     const trackKey=`${cohortKey}:${track.id}`;

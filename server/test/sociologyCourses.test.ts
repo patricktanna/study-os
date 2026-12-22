@@ -4,8 +4,9 @@ import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
 import { courseHistory, saveCourseHistory } from "../src/courseHistory.js";
 import { curriculumCatalogue } from "../src/curriculum/catalogue.js";
+import { buildCurriculumTrail } from "../src/curriculum/engine.js";
 import { allocate } from "../src/curriculum/requirements.js";
-import { curriculumState } from "../src/curriculum/service.js";
+import { courseOverridesForUser, curriculumInput, curriculumState, curriculumView } from "../src/curriculum/service.js";
 
 let db: DB;
 let serial = 0;
@@ -101,5 +102,72 @@ describe("Sociology & Anthropology (hum-sociology-anthropology) department cours
     ).run(user);
     const catalogue = curriculumCatalogue(db, user)!;
     expect(catalogue.courses.some((c) => c.code === "SOC2001" || c.code === "ANT4068")).toBe(false);
+    expect(courseOverridesForUser(db, user).has("SOC3066")).toBe(false);
+  });
+
+  it("counts SOC1003, SOC3066, and ANT/SOC department courses in hum-minor-sociology without suggesting SOC1003 or widening FREE", () => {
+    const user = findOrCreateUser(db, { email: `hum-minor-soc-${++serial}@test.invalid` });
+    db.prepare(
+      "UPDATE user_profiles SET university_id='ru',faculty_id='fac-hum',program_id='hum-thai',entry_year='68',entry_term='1',curriculum_track='standard',curriculum_selections=?,onboarded=1 WHERE user_id=?",
+    ).run(JSON.stringify({ minor: "hum-minor-sociology" }), user);
+
+    // Selected minor enables active ANT/SOC department courses via courseOverrides, while SOC1003 stays catalogueOnly.
+    const overrides = courseOverridesForUser(db, user);
+    expect(overrides.get("SOC3066")?.catalogueOnly).toBe(false);
+    expect(overrides.has("SOC1003")).toBe(false);
+
+    const historyBefore = courseHistory(db, user);
+    expect(historyBefore.courses.find((c) => c.code === "SOC3066")).toMatchObject({
+      code: "SOC3066",
+      name_th: "สังคมสงเคราะห์แนวพุทธ",
+      category: "MINOR",
+      inProgramme: true,
+    });
+    expect(historyBefore.courses.find((c) => c.code === "SOC1003")?.inProgramme).toBe(false);
+
+    const catalogue = curriculumCatalogue(db, user)!;
+    const minorAllowed = new Set(catalogue.courses.filter((c) => c.category === "MINOR").map((c) => c.code));
+    for (const code of ["SOC3066", "SOC2001", "ANT4068", "SOC3068"]) {
+      expect(minorAllowed.has(code), code).toBe(true);
+    }
+    expect(catalogue.courses.some((c) => c.code === "SOC1003")).toBe(false);
+
+    // Before passing SOC1003, Trail never suggests legacy SOC1003.
+    const trailBefore = buildCurriculumTrail(curriculumInput(db, user)!);
+    expect(trailBefore.terms.flatMap((t) => t.items).some((i) => i.code === "SOC1003")).toBe(false);
+
+    // Student passed SOC1003 (1/68), SOC3066 (2/68), 4 other ANT/SOC courses, and already filled FREE (6/6).
+    saveCourseHistory(db, user, {
+      entries: [
+        { code: "SOC1003", term_id: "1/68" },
+        { code: "SOC3066", term_id: "2/68" },
+        { code: "ANT1013", term_id: "1/68" },
+        { code: "SOC1013", term_id: "1/68" },
+        { code: "SOC2043", term_id: "2/68" },
+        { code: "SOC2065", term_id: "2/68" },
+        { code: "PSY1001", term_id: "1/68" },
+        { code: "POL1100", term_id: "2/68" },
+      ],
+      revision: historyBefore.revision,
+    });
+
+    const view = curriculumView(db, user)!;
+    const minorGroup = view.groups.find((g) => g.category === "MINOR");
+    const freeGroup = view.groups.find((g) => g.category === "FREE");
+    expect(minorGroup).toMatchObject({ required: 18, earned: 18, complete: true });
+    expect(minorGroup?.codes.sort()).toEqual(["ANT1013", "SOC1003", "SOC1013", "SOC2043", "SOC2065", "SOC3066"]);
+    expect(freeGroup).toMatchObject({ required: 6, earned: 6, complete: true });
+    expect(view.unallocatedPassed).toEqual([]);
+    expect((view.courseMeta as Record<string, { name_th: string }>).SOC1003?.name_th).toBe("สังคมวิทยาและมานุษยวิทยาเบื้องต้น");
+    expect((view.courseMeta as Record<string, { name_th: string }>).SOC3066?.name_th).toBe("สังคมสงเคราะห์แนวพุทธ");
+
+    const trailAfter = buildCurriculumTrail(curriculumInput(db, user)!);
+    expect(trailAfter.terms.flatMap((t) => t.items).some((i) => i.category === "MINOR" || i.category === "FREE")).toBe(false);
+
+    // Switching to another minor removes hum-minor-sociology courseOverrides and keeps FREE / other minors clean.
+    db.prepare("UPDATE user_profiles SET curriculum_selections=? WHERE user_id=?").run(JSON.stringify({ minor: "hum-minor-history" }), user);
+    expect(courseOverridesForUser(db, user).has("SOC3066")).toBe(false);
+    const otherCatalogue = curriculumCatalogue(db, user)!;
+    expect(otherCatalogue.courses.some((c) => c.code === "SOC3066" || c.code === "SOC2001" || c.code === "SOC1003")).toBe(false);
   });
 });
