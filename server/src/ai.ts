@@ -362,17 +362,29 @@ export async function generateValidated<T>(
     }
     return parsed;
   };
+  const describeValidationErr = (err: unknown): string => {
+    if (err instanceof Error && err.message === "leaked_cjk") return "leaked_cjk";
+    if (err instanceof z.ZodError) {
+      return `ZodError(${err.issues.slice(0, 4).map((i) => `${i.path.join(".") || "root"}:${i.code}`).join(",")})`;
+    }
+    if (err instanceof SyntaxError) return "SyntaxError(invalid_json)";
+    return err instanceof Error ? err.name : "unknown";
+  };
   const first = await call();
   try {
     return parse(first.text);
   } catch (err) {
+    const firstReason = describeValidationErr(err);
     const retryHint = err instanceof Error && err.message === "leaked_cjk"
       ? "ห้ามมีตัวอักษรจีนหรือญี่ปุ่นปนในคำตอบ ใช้ภาษาไทยให้ถูกต้องครบถ้วน และตอบเป็น JSON ตาม schema ที่กำหนดเท่านั้น"
-      : "โปรดตอบกลับเป็น JSON ที่ถูกต้องเท่านั้น ตาม schema ที่กำหนด ห้ามมีข้อความอื่นนอก JSON";
+      : err instanceof z.ZodError
+        ? `โปรดตอบกลับเป็น JSON ที่ถูกต้องตาม schema เท่านั้น (แก้ฟิลด์ที่ไม่ผ่านเกณฑ์: ${err.issues.slice(0, 3).map((i) => i.path.join(".") || "root").join(", ")}) ห้ามมีข้อความอื่นนอก JSON`
+        : "โปรดตอบกลับเป็น JSON ที่ถูกต้องเท่านั้น ตาม schema ที่กำหนด ห้ามมีข้อความอื่นนอก JSON";
     const second = await call(retryHint);
     try {
       return parse(second.text);
-    } catch {
+    } catch (err2) {
+      console.error(`[StudyOS][AI_VALIDATION] failed twice: first=${firstReason}, second=${describeValidationErr(err2)}`);
       throw new AiError();
     }
   }

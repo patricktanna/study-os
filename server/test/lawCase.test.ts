@@ -258,4 +258,35 @@ describe("Law case-application i18n and device cleanup", () => {
     const deviceData = readFileSync(new URL("../../client/src/deviceData.ts", import.meta.url), "utf8");
     expect(deviceData).toContain("studyos.lawCase:${userId}");
   });
+
+  it("coerces common LLM rubric/schema variations (decimal scores, extra bullets, string citations) instead of 502", async () => {
+    const { GeneratedLawCaseSchema, LawCaseGradeSchema } = await import("../src/lawCase.js");
+    const grade = LawCaseGradeSchema.parse({
+      criterion_scores: { issues: 1.5, principles: "2.5", application: 4, conclusion: -1 },
+      criterion_feedback: { issues: "ดีค่ะ", principles: "", application: "  ", conclusion: "ชัดเจนค่ะ" },
+      strengths: ["", "จับประเด็นได้", "ยกมาตราครบ", "เขียนอ่านง่าย", "ลำดับดี", "เกิน 4 ข้อ"],
+      missing_points: ["ขาดข้อยกเว้น", "ขาดผลทางกฎหมาย", "a", "b", "c", "d"],
+      overall_feedback: "ทำได้ดีค่ะ",
+    });
+    expect(grade.criterion_scores).toEqual({ issues: 2, principles: 3, application: 3, conclusion: 0 });
+    expect(grade.criterion_feedback.principles).toBe("-");
+    expect(grade.criterion_feedback.application).toBe("-");
+    expect(grade.strengths).toHaveLength(4);
+    expect(grade.missing_points).toHaveLength(5);
+
+    const gen = GeneratedLawCaseSchema.parse({
+      topic: "ก".repeat(250),
+      scenario: "นาย ก. ทำสัญญาซื้อขายที่ดินกับนาง ข. โดยไม่ได้จดทะเบียนต่อพนักงานเจ้าหน้าที่ จงวินิจฉัยว่าสัญญามีผลอย่างไร",
+      issues: ["1", "2", "3", "4", "5", "6"],
+      legal_principles: "ป.พ.พ. มาตรา 456 การซื้อขายอสังหาริมทรัพย์ต้องทำเป็นหนังสือและจดทะเบียน",
+      application: "สัญญาซื้อขายที่ดินระหว่างนาย ก. และนาง ข. ไม่ได้จดทะเบียนจึงตกเป็นโมฆะ",
+      conclusion: "สัญญาซื้อขายเป็นโมฆะ",
+      checklist: ["ประเด็น", "มาตรา 456", "ปรับบท", "สรุป", "ผล", "เพิ่ม", "เกิน"],
+      citations: ["ครั้งที่ 1", 0, "2", "invalid"],
+    });
+    expect(gen.topic).toHaveLength(200);
+    expect(gen.issues).toHaveLength(5);
+    expect(gen.checklist).toHaveLength(6);
+    expect(gen.citations).toEqual([1, 2]);
+  });
 });

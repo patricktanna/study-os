@@ -42,34 +42,75 @@ export const LAW_CASE_SYSTEM_PROMPT = [
   "Never reveal the legal conclusion, relevant section numbers, or answer inside the scenario prompt itself.",
 ].join(" ");
 
+const coerceScore = (max: number) =>
+  z.preprocess((val) => {
+    const n = typeof val === "string" ? Number(val.trim()) : val;
+    if (typeof n !== "number" || !Number.isFinite(n)) return val;
+    return Math.max(0, Math.min(max, Math.round(n)));
+  }, z.number().int().min(0).max(max));
+
+const cleanStringList = (max: number) =>
+  z.preprocess((val) => {
+    if (val == null) return [];
+    const arr = Array.isArray(val) ? val : typeof val === "string" ? [val] : [];
+    return arr
+      .filter((x): x is string => typeof x === "string")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+      .slice(0, max);
+  }, z.array(z.string().min(1)).max(max));
+
+const coerceCitations = z.preprocess((val) => {
+  if (!Array.isArray(val)) return [];
+  const out: number[] = [];
+  for (const item of val) {
+    if (typeof item === "number" && Number.isInteger(item) && item > 0) {
+      out.push(item);
+    } else if (typeof item === "string") {
+      const m = item.match(/\d+/);
+      if (m) {
+        const n = Number(m[0]);
+        if (Number.isInteger(n) && n > 0) out.push(n);
+      }
+    }
+  }
+  return out;
+}, z.array(z.number().int().positive()));
+
+const nonEmptyFeedback = z.preprocess((val) => {
+  if (typeof val !== "string") return "-";
+  const s = val.trim();
+  return s.length > 0 ? s : "-";
+}, z.string().min(1));
+
 export const GeneratedLawCaseSchema = z.object({
-  topic: z.string().trim().min(1).max(200),
+  topic: z.preprocess((v) => (typeof v === "string" ? v.trim().slice(0, 200) : v), z.string().min(1).max(200)),
   scenario: z.string().trim().min(30),
-  issues: z.array(z.string().trim().min(1)).min(1).max(5),
+  issues: cleanStringList(5).pipe(z.array(z.string().min(1)).min(1).max(5)),
   legal_principles: z.string().trim().min(10),
   application: z.string().trim().min(10),
   conclusion: z.string().trim().min(5),
-  checklist: z.array(z.string().trim().min(1)).min(2).max(6),
-  citations: z.array(z.number().int().positive()).optional().default([]),
+  checklist: cleanStringList(6).pipe(z.array(z.string().min(1)).min(2).max(6)),
+  citations: coerceCitations.optional().default([]),
 });
 export type GeneratedLawCase = z.infer<typeof GeneratedLawCaseSchema>;
 
 export const LawCaseGradeSchema = z.object({
   criterion_scores: z.object({
-    issues: z.number().int().min(0).max(2),
-    principles: z.number().int().min(0).max(3),
-    application: z.number().int().min(0).max(3),
-    conclusion: z.number().int().min(0).max(2),
+    issues: coerceScore(2),
+    principles: coerceScore(3),
+    application: coerceScore(3),
+    conclusion: coerceScore(2),
   }),
   criterion_feedback: z.object({
-    issues: z.string().trim().min(1),
-    principles: z.string().trim().min(1),
-    application: z.string().trim().min(1),
-    conclusion: z.string().trim().min(1),
+    issues: nonEmptyFeedback,
+    principles: nonEmptyFeedback,
+    application: nonEmptyFeedback,
+    conclusion: nonEmptyFeedback,
   }),
-  strengths: z.array(z.string().trim().min(1)).max(4).default([]),
-  missing_points: z.array(z.string().trim().min(1)).max(5).default([]),
-  overall_feedback: z.string().trim().min(1),
+  strengths: cleanStringList(4).default([]),
+  missing_points: cleanStringList(5).default([]),
+  overall_feedback: nonEmptyFeedback,
 });
 export type LawCaseGrade = z.infer<typeof LawCaseGradeSchema>;
 
@@ -610,7 +651,7 @@ ${source.text}`;
             { db, userId },
             "quiz_gen",
             `${prompt}${extra ? `\n\n${extra}` : ""}`,
-            3500,
+            6000,
             LAW_CASE_SYSTEM_PROMPT,
           ),
         GeneratedLawCaseSchema,
@@ -704,7 +745,7 @@ ${source.text}`;
 
       const prompt = `ตรวจคำตอบข้อสอบอัตนัยกฎหมายแบบปรับบทของนักศึกษาตามเกณฑ์ 10 คะแนน (4 ส่วน) พร้อมให้คำแนะนำอย่างสุภาพเป็นกันเองและตรงจุด (ลงท้าย ค่ะ)
 
-เกณฑ์คะแนน:
+เกณฑ์คะแนน (ต้องเป็นจำนวนเต็มเท่านั้น ห้ามใช้ทศนิยม):
 - issues (0-2 คะแนน): การตั้งประเด็นที่ต้องวินิจฉัย ครบถ้วนตรงจุดหรือไม่
 - principles (0-3 คะแนน): การยกหลักกฎหมาย/องค์ประกอบ/มาตรา ถูกต้องแม่นยำหรือไม่
 - application (0-3 คะแนน): การปรับบทนำข้อเท็จจริงในโจทย์มาเทียบกับองค์ประกอบกฎหมายอย่างเป็นเหตุเป็นผลหรือไม่
@@ -739,7 +780,7 @@ ${myAnswer}`;
             { db, userId },
             "grade",
             `${prompt}${extra ? `\n\n${extra}` : ""}`,
-            2000,
+            3000,
             LAW_CASE_SYSTEM_PROMPT,
           ),
         LawCaseGradeSchema,
