@@ -97,3 +97,51 @@ export function termsForHistoryEdit(terms: HistoryTerm[], currentTerm: string, o
     return codes.length > 0 && codes.every(code => original.some(record => record.code === code && record.term === term.id));
   });
 }
+
+export type LockedPassesSummary = {
+  records: HistoryRecord[];
+  credits: number;
+  unknown: number;
+  allCurrent: boolean;
+  groupTitle: string;
+  groupSubtitle: string;
+  footerHint: string;
+};
+
+/** Summarize current/future-term passes managed under Degree -> Grades -> Results so they stay visible in PassedPicker. */
+export function summarizeLockedPasses(
+  entries: readonly { code: string; term_id: string }[],
+  currentTerm: string,
+  courses: ReadonlyMap<string, HistoryCourse>,
+  lang: "th" | "en",
+): LockedPassesSummary | null {
+  if (entries.length === 0) return null;
+  const records: HistoryRecord[] = [...entries]
+    .map(entry => ({ code: entry.code, term: entry.term_id }))
+    .sort((a, b) => historyTermOrder(b.term) - historyTermOrder(a.term) || a.code.localeCompare(b.code));
+  const { credits, unknown } = historyCredits(records, courses);
+  const allCurrent = records.every(record => record.term === currentTerm);
+  const count = records.length;
+  const showCredits = credits > 0 || unknown === 0;
+  const creditSuffix = showCredits
+    ? (lang === "th" ? ` (${credits} หน่วยกิต)` : ` (${credits} ${credits === 1 ? "credit" : "credits"})`)
+    : "";
+  const countLabel = lang === "th"
+    ? `${count} วิชา${showCredits ? ` · ${credits} หน่วยกิต` : ""}`
+    : `${count} ${count === 1 ? "course" : "courses"}${showCredits ? ` · ${credits} ${credits === 1 ? "credit" : "credits"}` : ""}`;
+  return {
+    records,
+    credits,
+    unknown,
+    allCurrent,
+    groupTitle: allCurrent
+      ? (lang === "th" ? `ผ่านในเทอมนี้ (${currentTerm})` : `Passed this term (${currentTerm})`)
+      : (lang === "th" ? "ผ่านในเทอมนี้หรือเทอมถัดไป" : "Current or later term passes"),
+    groupSubtitle: lang === "th"
+      ? `${countLabel} · นับเป็นวิชาที่ผ่านแล้ว · แก้ไขได้ที่ ปริญญา → เกรด → ผลการเรียน`
+      : `${countLabel} · Counted as passed · Edit under Degree → Grades → Results`,
+    footerHint: lang === "th"
+      ? `และอีก ${count} วิชา${creditSuffix} ที่ทำเครื่องหมายผ่านใน${allCurrent ? `เทอมนี้ (${currentTerm})` : "เทอมนี้หรือเทอมถัดไป"} (แก้ไขได้ที่ ปริญญา → เกรด → ผลการเรียน)`
+      : `Plus ${count} ${count === 1 ? "course" : "courses"}${creditSuffix} marked passed in ${allCurrent ? `this term (${currentTerm})` : "the current or a later term"} (edit under Degree → Grades → Results).`,
+  };
+}

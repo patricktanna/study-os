@@ -3,6 +3,7 @@ import { courseExams, etestingBefore, termExamWindows } from "../termExams.js";
 import { formatClassSessions, lectureStatus, type Offering } from "../termSchedule.js";
 import { termCourseSections } from "../api.js";
 import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, nextTerm, parseTerm, targetTerms, termIndex } from "../trail.js";
+import { lockedPassedCourseCodes } from "../courseHistory.js";
 import { allocate } from "./requirements.js";
 import { buildCurriculumTrailCached, curriculumInput, curriculumState, curriculumView, offeringTable, pendingCurriculumView } from "./service.js";
 import type { Campus } from "./types.js";
@@ -130,6 +131,7 @@ export function curriculumPayload(db: DB, userId: string) {
       exemptByCategory[g.category] = (exemptByCategory[g.category] ?? 0) + g.exemptCredits!;
     }
   }
+  const lockedPassedCodes = lockedPassedCourseCodes(db, userId);
   return {
     available: true as const, curriculum, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
     otherSummers: { summers: opposite, achievable: other.achievable, earliestTerm: otherFastest.finishTerm },
@@ -137,6 +139,7 @@ export function curriculumPayload(db: DB, userId: string) {
     etestingBefore: etestingBefore(db, trail.terms.filter(t => t.term !== input.currentTerm).flatMap(t => t.items.flatMap(i => i.code ? [i.code] : [])), input.currentTerm),
     history: [...new Set(Object.values(input.history).flat())].sort((a, b) => termIndex(a) - termIndex(b)),
     chosenThisTerm: registered.size, passedCount: input.passed.length, thisTerm, categories: [...categories.values()],
+    ...(lockedPassedCodes.length > 0 ? { lockedPassedCodes } : {}),
     ...(exemptionCredits > 0 ? {
       exemptionSummary: {
         credits: exemptionCredits,

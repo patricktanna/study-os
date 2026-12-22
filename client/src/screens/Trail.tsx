@@ -73,6 +73,7 @@ type TrailData =
       history: string[];
       chosenThisTerm: number;
       passedCount: number;
+      lockedPassedCodes?: string[];
       /** This term: what she registered for, and what the trail would have her take. */
       thisTerm: { term: string; courses: NowCourse[] };
       /** This term's finals fortnight and e-Testing window; later-term courses on an earlier e-Testing list. */
@@ -553,7 +554,7 @@ export default function Trail() {
 
   const setupSection = (
     <div id="trail-setup-panel" data-tour="trail-setup-panel" className="space-y-4 scroll-mt-20">
-      <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} />
+      <PastCoursesCard onOpen={() => setPicking(true)} revision={historyRevision} disabled={busy} lockedCount={data.lockedPassedCodes?.length ?? 0} />
       <CreditTransfersCard id="trail-credit-transfers" openSignal={transferOpenSignal} onChanged={() => { setHistoryRevision(n => n + 1); load(); }} disabled={busy} />
       {data.curriculum && <CurriculumControls view={data.curriculum} onChanged={() => load()} disabled={saving || !!ticking} onBusyChange={setCurriculumSaving} />}
       {choiceFailed && <p role="alert" className="text-sm" style={{ color: "var(--danger)" }}>{lang === "th" ? "เปลี่ยนวิชาที่ต้องการไม่สำเร็จ ลองอีกครั้ง" : "Could not update your preferred course. Please try again."}</p>}
@@ -798,6 +799,7 @@ export default function Trail() {
           courses={data.names}
           unallocatedPassed={data.curriculum?.unallocatedPassed}
           courseMeta={data.curriculum?.courseMeta}
+          lockedPassedCodes={data.lockedPassedCodes}
         />
         {/* Passed credits in each part of the curriculum */}
         <div className="space-y-2 pt-2 border-t" style={{ borderColor: "var(--border-light)" }}>

@@ -7,10 +7,10 @@ import express from "express";
 import { openDb, type DB } from "../src/db.js";
 import { seedDatabase } from "../src/seed.js";
 import { findOrCreateUser } from "../src/auth.js";
-import { createTrailRouter } from "../src/trailRoutes.js";
+import { createTrailRouter, trailPayload } from "../src/trailRoutes.js";
 import { createPlannerRouter, gradesFor } from "../src/planner.js";
 import { clearResults, courseResults, passedCourses, resultRecords, setPassedList, setResult } from "../src/results.js";
-import { courseHistory, type HistoryEntry } from "../src/courseHistory.js";
+import { courseHistory, lockedPassedCourseCodes, type HistoryEntry } from "../src/courseHistory.js";
 import { setSetting } from "../src/api.js";
 import { createProfileCatalogRouter } from "../src/profileCatalog.js";
 import type { CurriculumProgram } from "../src/curriculum/types.js";
@@ -257,6 +257,22 @@ describe("historical passed courses", () => {
     setResult(db,id,"ACC1103","PASSED",undefined,"S/65");
     expect(resultRecords(db,id).passed_courses[0]).toMatchObject({term_id:"S/65",grade:"A"});
     expect(gradesFor(db,id).gpa).toMatchObject({gpa:3,totalCredits:3,courseCount:1});
+  });
+
+  it("exposes lockedPassedCodes in trailPayload when a current/later-term pass exists and omits it otherwise", () => {
+    const id = student();
+    const emptyTrail = trailPayload(db, id);
+    expect(emptyTrail.available).toBe(true);
+    expect("lockedPassedCodes" in emptyTrail).toBe(false);
+    expect(lockedPassedCourseCodes(db, id)).toEqual([]);
+
+    attempt(id, "RAM1111", NOW, "PASSED", "A");
+    expect(lockedPassedCourseCodes(db, id)).toEqual(["RAM1111"]);
+    const withLocked = trailPayload(db, id);
+    expect(withLocked.available).toBe(true);
+    if (withLocked.available) {
+      expect(withLocked.lockedPassedCodes).toEqual(["RAM1111"]);
+    }
   });
 });
 

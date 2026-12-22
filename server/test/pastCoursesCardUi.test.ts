@@ -24,4 +24,7 @@ it('keeps Thai and English i18n parity for passed.gradeHint and wires it in Past
   const pickerSrc = readFileSync(new URL('../../client/src/components/PassedPicker.tsx', import.meta.url), 'utf8');
   expect(cardSrc).toContain('t("passed.gradeHint")');
   expect(pickerSrc).toContain('t("passed.gradeHint")');
+  expect(cardSrc).toContain('data-past-card-locked-note');
+  expect(cardSrc).toContain('ปริญญา → เกรด → ผลการเรียน');
+  expect(cardSrc).toContain('Degree → Grades → Results');
 });

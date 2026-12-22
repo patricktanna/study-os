@@ -15,7 +15,7 @@ import { buildCurriculumTrailCached, campusOf, curriculumInput, curriculumState,
 import { courseReadinessFlags, getCourseReadinessIndex } from "./courseReadiness.js";
 import { buildCurriculumTrail, checkEligibility, type RuleContext } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
-import { createCourseHistoryRouter } from "./courseHistory.js";
+import { createCourseHistoryRouter, lockedPassedCourseCodes } from "./courseHistory.js";
 import { readTermLimits, TERM_ID, TERM_LIMIT_HORIZON, validTermLimitsMap } from "./termLimits.js";
 import { COURSE_CODE, MAX_COURSES_PER_TERM_PLAN, readTermPlans } from "./termPlans.js";
 import { classifyPre2565LegacyCourse, LEGACY_BBA_PRE2565_SUBSTITUTIONS, PRE_2565_RU_GE_CODES, shouldDrop2565Course } from "./legacyPre2565.js";
@@ -481,6 +481,7 @@ export function trailPayload(db: DB, userId: string) {
   const summerCodes = [...new Set(trail.terms.filter((t) => t.kind === "S").flatMap((t) => t.items.map((i) => i.code)).filter((c): c is string => !!c))];
   const exemptionEntries = (Object.entries(input.appliedExemptions ?? {}) as [Category, number][]).filter(([, cr]) => cr > 0);
   const exemptionCredits = exemptionEntries.reduce((sum, [, cr]) => sum + cr, 0);
+  const lockedPassedCodes = lockedPassedCourseCodes(db, userId);
   return {
     available: true as const, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
     otherSummers: otherSummers(input), lastSummer: lastSummer(db, summerCodes, input.currentTerm),
@@ -490,6 +491,7 @@ export function trailPayload(db: DB, userId: string) {
     etestingBefore: etestingBefore(db, trail.terms.filter((t) => t.term !== input.currentTerm).flatMap((t) => t.items.map((i) => i.code)).filter((c): c is string => !!c), input.currentTerm),
     history: [...input.historyTerms].sort((a, b) => termIndex(a) - termIndex(b)),
     chosenThisTerm: input.current.length, passedCount: input.passed.length, thisTerm,
+    ...(lockedPassedCodes.length > 0 ? { lockedPassedCodes } : {}),
     // Credits passed in each part of the curriculum (the bars the degree planner used to show).
     categories: (() => {
       return (["GE", "CORE", "MAJOR_REQ", "MAJOR_ELEC", "FREE"] as Category[]).filter((c) => input.required[c] > 0).map((c) => ({ category: c, required: input.required[c], passed: trail.creditAllocation.byCategory[c].passed }));

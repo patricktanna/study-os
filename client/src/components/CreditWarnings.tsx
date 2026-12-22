@@ -59,20 +59,26 @@ export function ChoiceQuotaWarnings({ groups, selected, courses, contained }: { 
   </div>;
 }
 
+const formatLockedPassedCourses = (codes: string[]) =>
+  codes.length <= 5 ? codes.join(', ') : `${codes.slice(0, 5).join(', ')} (+${codes.length - 5})`;
+
 export function CreditAllocationNotice({
   allocation,
   phase,
   courses,
   unallocatedPassed,
   courseMeta,
+  lockedPassedCodes,
 }: {
   allocation?: CreditAllocation;
   phase: 'passed' | 'current';
   courses: NamedCourse[];
   unallocatedPassed?: string[];
   courseMeta?: UnallocatedCourseMeta;
+  lockedPassedCodes?: string[];
 }) {
   const { t, lang } = useT();
+  const hasLockedPassed = phase === 'passed' && !!lockedPassedCodes && lockedPassedCodes.length > 0;
   if (!allocation || allocation[phase].excess <= 0) {
     if (phase === 'passed' && unallocatedPassed && unallocatedPassed.length > 0) {
       const unallocatedCredits = unallocatedPassed.reduce((sum, code) => sum + (courseMeta?.[code]?.credits ?? 0), 0);
@@ -88,6 +94,11 @@ export function CreditAllocationNotice({
             {t('trail.unallocatedPassedInfoBody')}
           </InfoTip>
         </div>
+        {hasLockedPassed && (
+          <p data-locked-passed-excess-note style={{ color: 'var(--text-secondary)' }}>
+            {t('trail.unallocatedLockedPassedNote', { courses: formatLockedPassedCourses(lockedPassedCodes) })}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -117,6 +128,11 @@ export function CreditAllocationNotice({
       </InfoTip>
     </div>
     <p className="text-xs">{t(phase === 'current' ? 'trail.currentCreditExcessHint' : 'trail.passedCreditExcessHint')}</p>
+    {hasLockedPassed && (
+      <p data-locked-passed-excess-note className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+        {t('trail.creditExcessLockedPassedNote', { courses: formatLockedPassedCourses(lockedPassedCodes) })}
+      </p>
+    )}
     {excess.length > 0 && <details className="text-xs">
       <summary className="cursor-pointer min-h-8 py-1 font-medium">{t('trail.creditExcessDetails')}</summary>
       <ul className="mt-1 space-y-1.5">

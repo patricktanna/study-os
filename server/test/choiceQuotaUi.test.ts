@@ -162,4 +162,36 @@ describe('degree choice quota warnings do not prevent actual registration',()=>{
     expect(currentHtml).toContain(lang==='th'?'(หมวดวิชาเลือกเสรีครบแล้ว)':'(Free electives quota full)');
     expect(currentHtml).toContain(lang==='th'?'(หลักสูตรไม่ให้นับเป็นวิชาเลือกเสรี)':'(not eligible as Free elective in this curriculum)');
   });
+
+  it.each(['th','en'])('surfaces locked current-term PASSED course hint in CreditAllocationNotice when excess or unallocated credits occur (%s)',async lang=>{
+    const {readFileSync}=await import('node:fs');
+    const i18n=readFileSync(new URL('../../client/src/i18n.tsx',import.meta.url),'utf8');
+    for (const key of ['trail.creditExcessLockedPassedNote','trail.unallocatedLockedPassedNote']) {
+      const matches=[...i18n.matchAll(new RegExp(`"${key.replace('.','\\.')}":\\s*"([^"]+)"`,'g'))];
+      expect(matches,key).toHaveLength(2);
+      for (const [,text] of matches) expect(text).not.toContain('Termtrail');
+    }
+    const {createElement}=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
+    const {LanguageProvider}=await import(new URL('../../client/src/i18n.tsx',import.meta.url).href);
+    const {CreditAllocationNotice}=await import(new URL('../../client/src/components/CreditWarnings.tsx',import.meta.url).href);
+    vi.stubGlobal('localStorage',{getItem:()=>lang});
+
+    const excessAlloc={
+      passed:{registered:72,applied:69,excess:3},
+      current:{registered:0,applied:0,excess:0},
+      excess:[{code:'RAM1132',credits:3,phase:'passed' as const,category:'GE',group:'GE_ENTRE',reason:'GROUP_QUOTA' as const}],
+    };
+    const extraCourses=[...courses,{code:'RAM1132',name_th:'ผู้ประกอบการ',name_en:'Entrepreneurship'}];
+    const excessHtml=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{allocation:excessAlloc,phase:'passed',courses:extraCourses,lockedPassedCodes:['RAM1131']})));
+    expect(excessHtml).toContain('data-locked-passed-excess-note');
+    expect(excessHtml).toContain('RAM1131');
+    expect(excessHtml).toContain(lang==='th'?'ปริญญา → เกรด → ผลการเรียน':'Degree → Grades → Results');
+
+    const unallocatedHtml=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{phase:'passed',courses:extraCourses,unallocatedPassed:['RAM1132'],courseMeta:{RAM1132:{name_th:'ผู้ประกอบการ',name_en:'Entrepreneurship',credits:3}},lockedPassedCodes:['RAM1131']})));
+    expect(unallocatedHtml).toContain('data-locked-passed-excess-note');
+    expect(unallocatedHtml).toContain('RAM1131');
+
+    const currentHtml=renderToStaticMarkup(createElement(LanguageProvider,null,createElement(CreditAllocationNotice,{allocation:{...excessAlloc,current:{registered:6,applied:3,excess:3},excess:[{code:'RAM1102',credits:3,phase:'current' as const,category:'GE',group:'GE_HUM',reason:'GROUP_QUOTA' as const}]},phase:'current',courses:extraCourses,lockedPassedCodes:['RAM1131']})));
+    expect(currentHtml).not.toContain('data-locked-passed-excess-note');
+  });
 });

@@ -14,6 +14,20 @@ const history = await import(path) as {
   groupHistory: (records: RecordEntry[]) => { term: string | null; records: RecordEntry[] }[];
   historyTermLabel: (term: string | null, lang: string) => string;
   termsForHistoryEdit: (terms: Term[], currentTerm: string, original: RecordEntry[], codes?: string[]) => Term[];
+  summarizeLockedPasses: (
+    entries: readonly { code: string; term_id: string }[],
+    currentTerm: string,
+    courses: ReadonlyMap<string, Course>,
+    lang: "th" | "en",
+  ) => {
+    records: RecordEntry[];
+    credits: number;
+    unknown: number;
+    allCurrent: boolean;
+    groupTitle: string;
+    groupSubtitle: string;
+    footerHint: string;
+  } | null;
 };
 
 const courses: Course[] = [
@@ -105,5 +119,44 @@ describe("past academic terms", () => {
     expect(pickerSrc).toContain("RAM 1101, LAW 1101");
     expect(pickerSrc).toContain("พิมพ์รหัสนำหน้า เช่น RAM");
     expect(pickerSrc).toContain("type a prefix like RAM");
+  });
+
+  it("summarizes locked current/later-term passes for PassedPicker review list and footer hint (TH & EN)", () => {
+    const extraCourses = new Map(byCode);
+    extraCourses.set("RAM1131", { code: "RAM1131", name_th: "ทักษะการเข้าใจดิจิทัล", name_en: "Digital Literacy", credits: 3 });
+
+    expect(history.summarizeLockedPasses([], "2/69", extraCourses, "th")).toBeNull();
+
+    const currentOnlyTh = history.summarizeLockedPasses([{ code: "RAM1131", term_id: "2/69" }], "2/69", extraCourses, "th");
+    expect(currentOnlyTh).not.toBeNull();
+    expect(currentOnlyTh!.allCurrent).toBe(true);
+    expect(currentOnlyTh!.credits).toBe(3);
+    expect(currentOnlyTh!.groupTitle).toBe("ผ่านในเทอมนี้ (2/69)");
+    expect(currentOnlyTh!.groupSubtitle).toContain("1 วิชา · 3 หน่วยกิต");
+    expect(currentOnlyTh!.groupSubtitle).toContain("ปริญญา → เกรด → ผลการเรียน");
+    expect(currentOnlyTh!.footerHint).toContain("และอีก 1 วิชา (3 หน่วยกิต) ที่ทำเครื่องหมายผ่านในเทอมนี้ (2/69)");
+    expect(currentOnlyTh!.footerHint).toContain("ปริญญา → เกรด → ผลการเรียน");
+
+    const currentOnlyEn = history.summarizeLockedPasses([{ code: "RAM1131", term_id: "2/69" }], "2/69", extraCourses, "en");
+    expect(currentOnlyEn!.groupTitle).toBe("Passed this term (2/69)");
+    expect(currentOnlyEn!.footerHint).toContain("Plus 1 course (3 credits) marked passed in this term (2/69)");
+    expect(currentOnlyEn!.footerHint).toContain("Degree → Grades → Results");
+
+    const mixed = history.summarizeLockedPasses(
+      [{ code: "ACC1101", term_id: "2/69" }, { code: "LAW1101", term_id: "1/70" }],
+      "2/69",
+      extraCourses,
+      "th",
+    );
+    expect(mixed!.allCurrent).toBe(false);
+    expect(mixed!.records.map(r => r.code)).toEqual(["LAW1101", "ACC1101"]);
+    expect(mixed!.credits).toBe(6);
+    expect(mixed!.groupTitle).toBe("ผ่านในเทอมนี้หรือเทอมถัดไป");
+    expect(mixed!.footerHint).toContain("และอีก 2 วิชา (6 หน่วยกิต)");
+
+    const pickerSrc = readFileSync(new URL("../../client/src/components/PassedPicker.tsx", import.meta.url), "utf8");
+    expect(pickerSrc).toContain("summarizeLockedPasses(");
+    expect(pickerSrc).toContain("data-locked-passes");
+    expect(pickerSrc).toContain("data-passed-locked-hint");
   });
 });

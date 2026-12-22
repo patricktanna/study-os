@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { useT } from "../i18n.tsx";
 import { getJSON, putJSON } from "../api.ts";
-import { addHistoryCourse, findHistoryCourses, groupHistory, historyCredits, historySignature, historyTermLabel, normalizeCourseCode, termsForHistoryEdit, type HistoryCourse, type HistoryRecord, type HistoryTerm } from "../passedHistory.ts";
+import { addHistoryCourse, findHistoryCourses, groupHistory, historyCredits, historySignature, historyTermLabel, normalizeCourseCode, summarizeLockedPasses, termsForHistoryEdit, type HistoryCourse, type HistoryRecord, type HistoryTerm } from "../passedHistory.ts";
 import { CourseTitle } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
 import { InfoTip } from "./ui.tsx";
@@ -174,6 +174,10 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
   const groups = useMemo(() => groupHistory(records), [records]);
   const totals = useMemo(() => historyCredits(records, courseMap), [records, courseMap]);
   const transferredTotals = useMemo(() => historyCredits(transferredRecords, courseMap), [transferredRecords, courseMap]);
+  const lockedSummary = useMemo(
+    () => (data ? summarizeLockedPasses(data.lockedEntries, data.currentTerm, courseMap, lang) : null),
+    [data, courseMap, lang],
+  );
   // Older existing records can be retained, but not used to date a different course.
   const addTerms = useMemo(() => data ? termsForHistoryEdit(data.terms, data.currentTerm, []) : [], [data]);
   const moveTerms = useMemo(() => data && moving ? termsForHistoryEdit(data.terms, data.currentTerm, asRecords(data), moving.codes) : addTerms, [moving, data, addTerms]);
@@ -232,7 +236,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
   const errorText = error === "conflict"
     ? (lang === "th" ? "ประวัตินี้มีการแก้ไขจากที่อื่น โหลดรายการที่บันทึกไว้ใหม่ก่อนบันทึกอีกครั้ง" : "This history changed elsewhere. Reload the saved list before saving again.")
     : error === "protected"
-      ? (lang === "th" ? "วิชาบางวิชามีผลการเรียนในภาคปัจจุบัน โปรดแก้ไขผลนั้นในหน้าเกรด แล้วโหลดประวัติใหม่" : "A course has a current-term result. Manage that result on the Grades page, then reload this history.")
+      ? (lang === "th" ? "วิชาบางวิชามีผลการเรียนในภาคปัจจุบัน โปรดแก้ไขผลนั้นที่ ปริญญา → เกรด → ผลการเรียน แล้วโหลดประวัติใหม่" : "A course has a current-term result. Manage that result under Degree → Grades → Results, then reload this history.")
       : error === "term"
         ? (lang === "th" ? "ภาคเรียนที่เลือกไม่อยู่ในช่วงที่บันทึกประวัติได้ โปรดเลือกภาคเรียนที่ผ่านมาในรายการ" : "A selected term is outside the history range. Choose one of the available past terms.")
     : error === "invalid"
@@ -269,7 +273,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
           </header>
           {data && !loading && !moving && <div className="passed-nav" aria-label={lang === "th" ? "จัดการประวัติการเรียน" : "Manage course history"}>
             <button aria-pressed={view === "add"} disabled={busy} onClick={() => setView("add")}>{lang === "th" ? "เพิ่มวิชา" : "Add courses"}</button>
-            <button aria-pressed={view === "review"} disabled={busy} onClick={() => setView("review")}>{lang === "th" ? "ตรวจรายการ" : "Review"}<span>{records.length + transferredRecords.length}</span></button>
+            <button aria-pressed={view === "review"} disabled={busy} onClick={() => setView("review")}>{lang === "th" ? "ตรวจรายการ" : "Review"}<span>{records.length + transferredRecords.length + (lockedSummary?.records.length ?? 0)}</span></button>
           </div>}
           <div className="passed-body">
             {loading ? <p className="passed-empty" role="status">{lang === "th" ? "กำลังโหลดประวัติ…" : "Loading your history…"}</p> : !data ? <div className="passed-empty">
@@ -318,7 +322,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
               {found.length === 0 && <p className="passed-empty" role="status">{lang === "th" ? "ไม่พบวิชาที่ตรงกัน ลองใช้รหัสวิชาหรือคำค้นอื่น" : "No matching courses. Try a course code or another spelling."}</p>}
               {found.length > limit && <button className="passed-more passed-secondary" disabled={busy} onClick={() => setLimit(value => value + 40)}>{lang === "th" ? `ดูเพิ่ม (${found.length - limit} วิชา)` : `Show more (${found.length - limit} courses)`}</button>}
             </> : <div className="passed-review">
-              {groups.length === 0 && transferredRecords.length === 0 ? <div className="passed-empty">
+              {groups.length === 0 && transferredRecords.length === 0 && !lockedSummary ? <div className="passed-empty">
                 <Icon name="graduationCap" size={32} />
                 <p>{lang === "th" ? "ยังไม่มีวิชาในประวัติ เพิ่มวิชาที่คุณผ่านแล้วได้เลย" : "Your past-course list is empty. Add the courses you've already passed."}</p>
                 <button className="passed-secondary" onClick={() => setView("add")}>{lang === "th" ? "เพิ่มวิชา" : "Add courses"}</button>
@@ -336,6 +340,23 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
                     <div className="passed-course-copy">
                       <CourseTitle code={record.code} name_th={course?.name_th} name_en={course?.name_en} className="passed-course-title" />
                       <span className="passed-course-meta">{creditLabel(course?.credits)} · <span className="passed-added">{lang === "th" ? "เทียบโอน" : "Transferred"}</span></span>
+                    </div>
+                  </li>;
+                })}</ul>
+              </section>}
+              {lockedSummary && <section className="passed-group" data-locked-passes>
+                <div className="passed-group-heading">
+                  <div>
+                    <h3>{lockedSummary.groupTitle}</h3>
+                    <p>{lockedSummary.groupSubtitle}</p>
+                  </div>
+                </div>
+                <ul>{lockedSummary.records.map(record => {
+                  const course = courseMap.get(record.code);
+                  return <li key={`${record.code}-${record.term ?? ""}`} className="passed-review-row">
+                    <div className="passed-course-copy">
+                      <CourseTitle code={record.code} name_th={course?.name_th} name_en={course?.name_en} className="passed-course-title" />
+                      <span className="passed-course-meta">{creditLabel(course?.credits)} · <span className="passed-added">{termLabel(record.term)}</span></span>
                     </div>
                   </li>;
                 })}</ul>
@@ -360,7 +381,6 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
                 </section>;
               })}
               </>}
-              {data.lockedEntries.length > 0 && <p className="passed-hint passed-current-note">{lang === "th" ? `ผลการเรียนในภาคปัจจุบันหรือภาคถัดไป ${data.lockedEntries.length} วิชา จัดการได้ในหน้าเกรด` : `${data.lockedEntries.length} ${data.lockedEntries.length === 1 ? "result from the current or a later term is" : "results from the current or later terms are"} managed on the Grades page.`}</p>}
             </div>}
           </div>
           <footer className="passed-footer">
@@ -372,7 +392,7 @@ export default function PassedPicker({ onClose, onSaved }: { onClose: () => void
               }}>{lang === "th" ? "เลิกทำ" : "Undo"}</button>}
             </div>
             {data && error && <div className="passed-error" role="alert"><p>{errorText}</p>{(error === "conflict" || error === "invalid" || error === "protected" || error === "term") && <button disabled={busy} className="passed-text-button" onClick={() => dirty ? setConfirm("reload") : setLoadAttempt(attempt => attempt + 1)}>{lang === "th" ? "โหลดประวัติที่บันทึกไว้ใหม่" : "Reload saved history"}</button>}</div>}
-            {data && !loading && <div className="passed-summary"><strong>{countLabel(records.length + transferredRecords.length, totals.credits + transferredTotals.credits)}</strong><span>{dirty ? (lang === "th" ? "ยังไม่ได้บันทึก" : "Unsaved changes") : (lang === "th" ? "บันทึกแล้ว" : "Saved")}</span>{totals.unknown > 0 && <small>{lang === "th" ? `${totals.unknown} วิชายังไม่ระบุหน่วยกิต` : `${totals.unknown} ${totals.unknown === 1 ? "course has" : "courses have"} no recorded credits`}</small>}<small>{t("passed.gradeHint")}</small></div>}
+            {data && !loading && <div className="passed-summary"><strong>{countLabel(records.length + transferredRecords.length, totals.credits + transferredTotals.credits)}</strong><span>{dirty ? (lang === "th" ? "ยังไม่ได้บันทึก" : "Unsaved changes") : (lang === "th" ? "บันทึกแล้ว" : "Saved")}</span>{lockedSummary && <small data-passed-locked-hint style={{ color: "var(--accent-text)" }}>{lockedSummary.footerHint}</small>}{totals.unknown > 0 && <small>{lang === "th" ? `${totals.unknown} วิชายังไม่ระบุหน่วยกิต` : `${totals.unknown} ${totals.unknown === 1 ? "course has" : "courses have"} no recorded credits`}</small>}<small>{t("passed.gradeHint")}</small></div>}
             <div className="passed-footer-actions">
               <button className="passed-secondary" disabled={busy} onClick={close}>{moving ? (lang === "th" ? "ยกเลิกการเปลี่ยน" : "Cancel move") : (lang === "th" ? "ยกเลิก" : "Cancel")}</button>
               {moving ? <button className="passed-primary" disabled={busy || moveTerm === undefined} onClick={applyMove}>{lang === "th" ? "ใช้ภาคเรียนนี้" : "Apply term"}</button> : <button className="passed-primary" disabled={busy || loading || !data || error === "conflict"} onClick={save}>{busy ? (lang === "th" ? "กำลังบันทึก…" : "Saving…") : dirty ? (lang === "th" ? "บันทึกประวัติ" : "Save history") : (lang === "th" ? "เสร็จสิ้น" : "Done")}</button>}

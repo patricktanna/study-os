@@ -56,6 +56,10 @@ export function courseHistorySummary(db: DB, userId: string) {
     entryTerm: history.profile?.entry_term ?? '1', currentTerm: history.currentTerm };
 }
 
+export function lockedPassedCourseCodes(db: DB, userId: string): string[] {
+  return [...state(db, userId).locked].sort();
+}
+
 function entryYear(raw: string | null | undefined): number | null {
   const s = String(raw ?? "").trim().replace(/[๐-๙]/g, d => String(d.charCodeAt(0) - 0x0e50));
   if (/^\d{2}$/.test(s)) return 2500 + Number(s);
