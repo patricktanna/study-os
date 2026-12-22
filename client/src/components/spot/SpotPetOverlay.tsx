@@ -11,6 +11,7 @@ import { useT } from "../../i18n.tsx";
 import { resolvePetName, useSpot, type SpotCommand } from "./SpotContext.tsx";
 import type { FeedStagePhase } from "./SpotFeedStage.tsx";
 import {
+  buildButterflyMarkup,
   buildMessMarkup,
   buildScreenLickSvg,
   buildSpotMarkup,
@@ -21,10 +22,13 @@ import {
 } from "./spotArtwork.ts";
 import {
   hopSteps,
+  planButterflyEpisode,
   planProceduralEpisode,
   type PerchRect,
   type PetStep,
 } from "./spotBehaviors.ts";
+
+const BUTTERFLY_DEBUT_KEY = "termtrail.spot.butterflyDebutSeen.v1";
 
 const SpotFeedStage = lazy(() =>
   import("./SpotFeedStage.tsx").then((m) => ({ default: m.SpotFeedStage })),
@@ -59,6 +63,9 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
   const nodeRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const butterflyRef = useRef<HTMLDivElement>(null);
+  const butterflySvgRef = useRef<SVGSVGElement>(null);
+  const butterflyStateRef = useRef({ baseY: 160, homeX: 200, lastMode: "" as "" | "fly" | "rest" });
   const [screenLickCoat, setScreenLickCoat] = useState<SpotCoat | null>(null);
   const [feedSession, setFeedSession] = useState<{
     treatId: string;
@@ -580,7 +587,14 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
       const s = stateRef.current;
       const curTab = tabRef.current;
       const isEnteringHouse = doghouseAnimRef.current === "goInside";
+      const hideButterfly = () => {
+        if (butterflyRef.current && butterflyRef.current.style.opacity !== "0") {
+          butterflyRef.current.style.opacity = "0";
+        }
+      };
+
       const hideNode = () => {
+        hideButterfly();
         if (nodeRef.current && lastTransformKey !== "hidden") {
           lastTransformKey = "hidden";
           nodeRef.current.style.opacity = "0";
@@ -618,6 +632,7 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
       // While user is hovering to pet (desktop), holding to pet, or dragging Spot, pause AI steps and render live interaction
       if (hoverPetRef.current || (dragRef.current.active && (dragRef.current.mode === "petting" || dragRef.current.mode === "dragging"))) {
+        hideButterfly();
         renderDogDom();
         return;
       }
@@ -647,40 +662,62 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
             hideNode();
             return;
           } else {
-          const perches = discoverPerches(minX, vw, floorY);
-          const planned = planProceduralEpisode({
-            tab: curTab,
-            hour: new Date().getHours(),
-            energy: s.energy,
-            mood: s.mood,
-            points: s.points,
-            activeCoat: s.activeCoat,
-            activeBuff: s.activeBuff,
-            hasUnfoundBallHere: Boolean(!s.weeklyBall.found && s.weeklyBall.courseCode && (curTab === "notes" || curTab === "library")),
-            viewportW: vw,
-            viewportH: vh,
-            minX,
-            floorY,
-            perches,
-            currentX: p.x,
-            currentY: p.y,
-            recentIds: p.recentIds,
-            canScreenLick: now - p.lastScreenLickAt > 240_000,
-            phase: p.phase,
-          });
-          p.recentIds.push(planned.id);
-          if (p.recentIds.length > 4) p.recentIds.shift();
-          p.queue = planned.steps;
-          if (p.phase === "entrance") {
-            p.phase = "quiet";
-            // Stay calmly parked in quiet study-buddy mode for 6–10 cycles (~2–3 min) so he never distracts while studying
-            p.quietCyclesLeft = 6 + Math.floor(Math.random() * 5);
-          } else {
-            p.quietCyclesLeft -= 1;
-            if (p.quietCyclesLeft <= 0) {
-              p.phase = "entrance";
+            let debutButterfly = false;
+            try {
+              if (localStorage.getItem(BUTTERFLY_DEBUT_KEY) !== "1" && !doghouseAnimRef.current && curTab !== "settings") {
+                debutButterfly = true;
+              }
+            } catch {
+              /* ignore storage errors */
             }
-          }
+            if (debutButterfly) {
+              const safeL = minX + 76;
+              const safeR = Math.max(safeL, vw - 76);
+              p.x = Math.max(safeL, Math.min(safeR, minX + (vw - minX) * 0.56));
+              p.y = floorY;
+              p.dir = -1;
+              const planned = planButterflyEpisode();
+              p.recentIds.push(planned.id);
+              if (p.recentIds.length > 4) p.recentIds.shift();
+              p.queue = planned.steps;
+              p.phase = "quiet";
+              p.quietCyclesLeft = 6 + Math.floor(Math.random() * 5);
+            } else {
+              const perches = discoverPerches(minX, vw, floorY);
+              const planned = planProceduralEpisode({
+                tab: curTab,
+                hour: new Date().getHours(),
+                energy: s.energy,
+                mood: s.mood,
+                points: s.points,
+                activeCoat: s.activeCoat,
+                activeBuff: s.activeBuff,
+                hasUnfoundBallHere: Boolean(!s.weeklyBall.found && s.weeklyBall.courseCode && (curTab === "notes" || curTab === "library")),
+                viewportW: vw,
+                viewportH: vh,
+                minX,
+                floorY,
+                perches,
+                currentX: p.x,
+                currentY: p.y,
+                recentIds: p.recentIds,
+                canScreenLick: now - p.lastScreenLickAt > 240_000,
+                phase: p.phase,
+              });
+              p.recentIds.push(planned.id);
+              if (p.recentIds.length > 4) p.recentIds.shift();
+              p.queue = planned.steps;
+              if (p.phase === "entrance") {
+                p.phase = "quiet";
+                // Stay calmly parked in quiet study-buddy mode for 6–10 cycles (~2–3 min) so he never distracts while studying
+                p.quietCyclesLeft = 6 + Math.floor(Math.random() * 5);
+              } else {
+                p.quietCyclesLeft -= 1;
+                if (p.quietCyclesLeft <= 0) {
+                  p.phase = "entrance";
+                }
+              }
+            }
           }
         }
         const next = p.queue.shift()!;
@@ -732,6 +769,20 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
             caughtCooldownUntil: 0,
             lastFrameAt: now,
           };
+        } else if (next.type === "butterfly") {
+          computedDur = next.dur;
+          const safeL = minX + 76;
+          const safeR = Math.max(safeL, vw - 76);
+          if (p.x < safeL || p.x > safeR) {
+            p.x = Math.max(safeL, Math.min(safeR, minX + (vw - minX) * 0.56));
+          }
+          p.y = Math.min(floorY, Math.max(120, p.y));
+          p.pose = "nap";
+          p.fx = "zzz";
+          p.scale = 1;
+          p.opacity = 1;
+          p.hidden = false;
+          butterflyStateRef.current = { baseY: p.y, homeX: p.x, lastMode: "" };
         } else if (next.type === "screenLick") {
           computedDur = next.dur;
           p.lastScreenLickAt = now;
@@ -747,7 +798,169 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
 
       const step = p.current;
       const t = Math.min(1, (now - p.stepStart) / Math.max(1, step.computedDur));
-      if (step.type === "walk") {
+      if (step.type !== "butterfly") {
+        hideButterfly();
+      }
+      if (step.type === "butterfly") {
+        const bf = butterflyStateRef.current;
+        const elapsed = now - p.stepStart;
+        const safeL = minX + 64;
+        const safeR = Math.max(safeL + 40, vw - 64);
+        const span = Math.max(60, safeR - safeL);
+        const midX = (safeL + safeR) / 2;
+        const leftTarget = safeL + span * 0.16;
+        const rightTarget = safeR - span * 0.16;
+        const nodeW = nodeRef.current?.offsetWidth || (vw >= 640 ? 192 : 160);
+        const nodeH = nodeRef.current?.offsetHeight || (vw >= 640 ? 138 : 116);
+        const noseAt = (px: number, py: number, dir: 1 | -1) => ({
+          x: px - nodeW / 2 + ((24.8 * dir + 34) / 72) * nodeW,
+          y: py - nodeH + ((-10.2 + 46) / 52) * nodeH,
+        });
+
+        let bx = p.x;
+        let by = bf.baseY - 70;
+        let bRot = 0;
+        let bOpacity = 1;
+        let bMode: "fly" | "rest" = "fly";
+
+        if (elapsed < 2800) {
+          // Beat 1: Peanut sleeps while butterfly flutters gracefully down onto his nose
+          p.pose = "nap";
+          p.fx = "zzz";
+          p.y = bf.baseY;
+          const nose = noseAt(p.x, bf.baseY, p.dir);
+          const u = Math.min(1, elapsed / 2550);
+          const ease = 1 - Math.pow(1 - u, 3);
+          const startX = nose.x + p.dir * 115;
+          const startY = nose.y - 110;
+          const wobbleX = Math.sin(u * Math.PI * 3.5) * (1 - u) * 34;
+          const wobbleY = Math.cos(u * Math.PI * 3) * (1 - u) * 20;
+          bx = startX + (nose.x - startX) * ease + wobbleX;
+          by = startY + (nose.y - startY) * ease + wobbleY;
+          bRot = Math.sin(elapsed / 120) * (1 - u) * 18;
+          bOpacity = Math.min(1, elapsed / 380);
+          bMode = u >= 0.96 ? "rest" : "fly";
+        } else if (elapsed < 4700) {
+          // Beat 2: Peanut opens his eyes cross-eyed staring at the butterfly perched on his nose!
+          try {
+            if (localStorage.getItem(BUTTERFLY_DEBUT_KEY) !== "1") {
+              localStorage.setItem(BUTTERFLY_DEBUT_KEY, "1");
+            }
+          } catch {
+            /* ignore storage errors */
+          }
+          p.pose = "napCrossEyed";
+          p.fx = null;
+          p.y = bf.baseY;
+          const nose = noseAt(p.x, bf.baseY, p.dir);
+          bx = nose.x;
+          by = nose.y;
+          bRot = Math.sin(elapsed / 420) * 4;
+          bMode = "rest";
+        } else if (elapsed < 5250) {
+          // Takeoff! Butterfly darts up off his nose & Peanut springs to alert!
+          const u = (elapsed - 4700) / 550;
+          const nose = noseAt(p.x, bf.baseY, p.dir);
+          p.pose = "bow";
+          p.fx = "alert";
+          p.y = bf.baseY;
+          bx = nose.x + p.dir * (38 * u) + Math.sin(u * Math.PI * 2) * 14;
+          by = nose.y - 72 * (1 - Math.pow(1 - u, 2));
+          bRot = p.dir * -18;
+          bMode = "fly";
+        } else if (elapsed < 7450) {
+          // Beat 3a: Butterfly darts to far side; Peanut dashes after it and jumps trying to catch it!
+          const u = (elapsed - 5250) / 2200;
+          const chaseTo = bf.homeX >= midX ? leftTarget : rightTarget;
+          const dogU = Math.min(1, u / 0.85);
+          const prevX = p.x;
+          p.x = bf.homeX + (chaseTo - bf.homeX) * (1 - Math.pow(1 - dogU, 2));
+          if (Math.abs(p.x - prevX) > 0.3) p.dir = p.x >= prevX ? 1 : -1;
+          const jumpU = u > 0.42 && u < 0.88 ? (u - 0.42) / 0.46 : 0;
+          const jumpArc = jumpU > 0 ? Math.sin(Math.PI * jumpU) * 56 : 0;
+          p.y = bf.baseY - jumpArc;
+          p.pose = jumpArc > 8 ? "hop" : "dash";
+          p.fx = null;
+          bx = Math.max(safeL, Math.min(safeR, p.x + p.dir * 38 + Math.sin(u * Math.PI * 4) * 20));
+          by = bf.baseY - 94 - Math.sin(u * Math.PI * 3) * 24;
+          bRot = Math.cos(elapsed / 95) * 16;
+          bMode = "fly";
+        } else if (elapsed < 9150) {
+          // Beat 3b: Butterfly loops in tight circles overhead; Peanut spins in circles trying to catch it!
+          const u = (elapsed - 7450) / 1700;
+          p.y = bf.baseY;
+          p.pose = "tailSpin";
+          p.fx = null;
+          const angle = u * Math.PI * 4;
+          bx = Math.max(safeL, Math.min(safeR, p.x + Math.cos(angle) * 44));
+          by = bf.baseY - 88 + Math.sin(angle) * 20;
+          bRot = Math.cos(angle) * 20;
+          bMode = "fly";
+        } else if (elapsed < 11450) {
+          // Beat 3c: Butterfly swoops back the other way; Peanut dashes & leaps again!
+          const u = (elapsed - 9150) / 2300;
+          const startX = bf.homeX >= midX ? leftTarget : rightTarget;
+          const targetX = bf.homeX >= midX ? rightTarget : leftTarget;
+          const prevX = p.x;
+          p.x = startX + (targetX - startX) * (1 - Math.pow(1 - Math.min(1, u / 0.88), 2));
+          if (Math.abs(p.x - prevX) > 0.3) p.dir = p.x >= prevX ? 1 : -1;
+          const jumpU = u > 0.36 && u < 0.84 ? (u - 0.36) / 0.48 : 0;
+          const jumpArc = jumpU > 0 ? Math.sin(Math.PI * jumpU) * 62 : 0;
+          p.y = bf.baseY - jumpArc;
+          p.pose = jumpArc > 8 ? "hop" : "dash";
+          p.fx = null;
+          bx = Math.max(safeL, Math.min(safeR, p.x + p.dir * 34 + Math.cos(u * Math.PI * 4) * 22));
+          by = bf.baseY - 102 - Math.sin(u * Math.PI * 2.5) * 22;
+          bRot = Math.sin(elapsed / 90) * 18;
+          bMode = "fly";
+        } else if (elapsed < 13200) {
+          // Beat 3d: One last dizzy circle spin -> gives up & sits down tired
+          const u = (elapsed - 11450) / 1750;
+          p.y = bf.baseY;
+          p.pose = u < 0.56 ? "tailSpin" : "sitTilt";
+          p.fx = null;
+          const angle = u * Math.PI * 3;
+          bx = Math.max(safeL, Math.min(safeR, p.x + Math.cos(angle) * 48));
+          by = bf.baseY - 106 - u * 14 + Math.sin(angle) * 14;
+          bRot = Math.sin(elapsed / 110) * 14;
+          bMode = "fly";
+        } else if (elapsed < 15400) {
+          // Beat 4a: Peanut curls back up to sleep; butterfly drifts softly down back onto his nose
+          const u = (elapsed - 13200) / 2200;
+          p.y = bf.baseY;
+          p.pose = "nap";
+          p.fx = "zzz";
+          const nose = noseAt(p.x, bf.baseY, p.dir);
+          const ease = 1 - Math.pow(1 - u, 3);
+          const startX = nose.x + p.dir * 52;
+          const startY = nose.y - 104;
+          bx = startX + (nose.x - startX) * ease + Math.sin(u * Math.PI * 3) * (1 - u) * 22;
+          by = startY + (nose.y - startY) * ease + Math.cos(u * Math.PI * 2.5) * (1 - u) * 12;
+          bRot = Math.sin(elapsed / 120) * (1 - u) * 14;
+          bMode = u >= 0.94 ? "rest" : "fly";
+        } else {
+          // Beat 4b: Butterfly rests calmly on Peanut's nose — this time Peanut stays peacefully asleep!
+          const u = Math.min(1, (elapsed - 15400) / 2200);
+          p.y = bf.baseY;
+          p.pose = "nap";
+          p.fx = "zzz";
+          const nose = noseAt(p.x, bf.baseY, p.dir);
+          bx = nose.x;
+          by = nose.y;
+          bRot = Math.sin(elapsed / 480) * 3;
+          bOpacity = u > 0.84 ? Math.max(0, 1 - (u - 0.84) / 0.16) : 1;
+          bMode = "rest";
+        }
+
+        if (butterflyRef.current && butterflySvgRef.current) {
+          butterflyRef.current.style.opacity = bOpacity.toFixed(3);
+          butterflyRef.current.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) translate(-50%, -68%) rotate(${bRot.toFixed(1)}deg)`;
+          if (bf.lastMode !== bMode) {
+            bf.lastMode = bMode;
+            butterflySvgRef.current.innerHTML = `<g class="sp-bf-${bMode}">${buildButterflyMarkup()}</g>`;
+          }
+        }
+      } else if (step.type === "walk") {
         p.x = step.sx + (step.tx - step.sx) * t;
         p.y = step.sy + (step.ty - step.sy) * t;
         if (step.fromScale != null || step.toScale != null) {
@@ -870,6 +1083,8 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           }
         } else if (step.type === "screenLick") {
           p.hidden = false;
+        } else if (step.type === "butterfly") {
+          hideButterfly();
         }
         p.current = null;
       }
@@ -1099,6 +1314,16 @@ export function SpotPetOverlay({ tab, layout, suppressed = false }: { tab: strin
           </svg>
         </div>
       )}
+
+      {/* Animated fluttering butterfly for Peanut's nose-landing & chase vignette */}
+      <div
+        ref={butterflyRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-30 w-8 h-8"
+        style={{ opacity: 0, willChange: "transform" }}
+      >
+        <svg ref={butterflySvgRef} viewBox="0 0 28 28" className="w-full h-full overflow-visible drop-shadow-sm" />
+      </div>
 
       {/* Persistent free-roaming Desktop-Pet Spot (50% larger, matched 1:1 to TourPup scale; tap=pouch, hold=pet, drag=pick up!) */}
       <div

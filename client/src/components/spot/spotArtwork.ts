@@ -47,6 +47,7 @@ export type SpotPose =
   | "bow"
   | "tailSpin"
   | "nap"
+  | "napCrossEyed"
   | "zenNap"
   | "eat"
   | "spicy"
@@ -94,6 +95,10 @@ export const SPOT_CSS = `
 @keyframes sp-spin{0%{transform:translateY(0) rotate(0deg)}45%{transform:translateY(-12px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
 @keyframes sp-hop-eat{0%,100%{transform:translateY(0) scale(1)}38%{transform:translateY(-9px) scale(1.04,.96)}72%{transform:translateY(0) scale(1.05,.94)}}
 @keyframes sp-nap{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(1.06) scaleX(1.02)}}
+@keyframes sp-bf-wing-l{0%,100%{transform:scaleX(1) rotate(-6deg)}50%{transform:scaleX(.28) rotate(8deg)}}
+@keyframes sp-bf-wing-r{0%,100%{transform:scaleX(1) rotate(6deg)}50%{transform:scaleX(.28) rotate(-8deg)}}
+@keyframes sp-bf-rest-l{0%,100%{transform:scaleX(.88) rotate(-4deg)}50%{transform:scaleX(.58) rotate(3deg)}}
+@keyframes sp-bf-rest-r{0%,100%{transform:scaleX(.88) rotate(4deg)}50%{transform:scaleX(.58) rotate(-3deg)}}
 @keyframes sp-zen{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes sp-spicy{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.6px) rotate(-4deg)}75%{transform:translateX(2.6px) rotate(4deg)}}
 @keyframes sp-zzz{0%{transform:translate(0,0) scale(.75);opacity:0}25%{opacity:1}100%{transform:translate(11px,-22px) scale(1.12);opacity:0}}
@@ -200,7 +205,12 @@ export const SPOT_CSS = `
 .sp-pose-tailSpin .sp-tail{animation:sp-tail-turbo .14s ease-in-out infinite}
 
 .sp-pose-nap .sp-nap-body{transform-box:fill-box;transform-origin:50% 80%;animation:sp-nap 3.2s ease-in-out infinite}
+.sp-pose-napCrossEyed .sp-nap-body{transform-box:fill-box;transform-origin:50% 80%}
 .sp-pose-zenNap .sp-nap-body{transform-box:fill-box;transform-origin:50% 80%;animation:sp-zen 2.8s ease-in-out infinite}
+.sp-bf-fly .sp-bf-l{transform-origin:14px 14px;animation:sp-bf-wing-l .2s ease-in-out infinite}
+.sp-bf-fly .sp-bf-r{transform-origin:14px 14px;animation:sp-bf-wing-r .2s ease-in-out infinite}
+.sp-bf-rest .sp-bf-l{transform-origin:14px 14px;animation:sp-bf-rest-l 1.7s ease-in-out infinite}
+.sp-bf-rest .sp-bf-r{transform-origin:14px 14px;animation:sp-bf-rest-r 1.7s ease-in-out infinite}
 
 .sp-pose-eat .sp-body,.sp-pose-boba .sp-body{animation:sp-hop-eat .56s ease-in-out infinite}
 .sp-pose-eat .sp-tail,.sp-pose-boba .sp-tail{animation:sp-tail-turbo .16s ease-in-out infinite}
@@ -504,7 +514,8 @@ export function buildSpotMarkup(
   const bowlFont = labelShort.length > 7 ? 3.1 : labelShort.length > 5 ? 3.6 : 4.2;
   const sweaterFont = labelShort.length > 7 ? 3.2 : labelShort.length > 5 ? 3.8 : 4.4;
   const isSit = pose === "sit" || pose === "sitTilt" || pose === "scratch" || pose === "lickChops" || pose === "lowBatt";
-  const isNap = pose === "nap" || pose === "zenNap";
+  const isNap = pose === "nap" || pose === "napCrossEyed" || pose === "zenNap";
+  const isCrossEyed = pose === "napCrossEyed";
   const isSpicy = pose === "spicy";
   const isHappy =
     pose === "eat" ||
@@ -550,7 +561,7 @@ export function buildSpotMarkup(
   }
 
   let fxHtml = "";
-  if (isNap || fx === "zzz") {
+  if ((isNap && !isCrossEyed) || fx === "zzz") {
     fxHtml += `<text x="18" y="-22" font-size="11" font-weight="700" fill="#fde68a" class="sp-zzz-1">z</text><text x="26" y="-30" font-size="13" font-weight="700" fill="#c4b5fd" class="sp-zzz-2">Z</text>`;
   }
   if (fx === "alert") {
@@ -591,7 +602,11 @@ export function buildSpotMarkup(
           <rect x="6.4" y="-29.2" width="16.6" height="14.8" rx="7.3" fill="${c.lav}"/>
           <path d="M4.6,-21.4Q5,-14.4 11,-12.2L12,-14.3Q7.2,-16 7,-21.6Z${circ(8, -11.2, 1.9)}" fill="${c.amb}"/>
           <rect x="11.4" y="-26.4" width="10.6" height="8" rx="3.8" fill="${c.ink}"/>
-          <path d="M13.5,-22.2 Q14.9,-20.6 16.3,-22.2 M17.7,-22.2 Q19.1,-20.6 20.5,-22.2" fill="none" stroke="${c.amb}" stroke-width="1.4" stroke-linecap="round"/>
+          ${
+            isCrossEyed
+              ? `<ellipse cx="14.7" cy="-22.3" rx="2.1" ry="2.2" fill="#fff"/><ellipse cx="19.1" cy="-22.3" rx="2.1" ry="2.2" fill="#fff"/><circle cx="15.8" cy="-22.0" r="1.15" fill="${c.ink}"/><circle cx="18.0" cy="-22.0" r="1.15" fill="${c.ink}"/><circle cx="16.1" cy="-22.4" r=".42" fill="#fde047"/><circle cx="18.3" cy="-22.4" r=".42" fill="#fde047"/><circle cx="13.2" cy="-19.5" r="1.2" fill="#fb7185" opacity=".75"/><circle cx="20.4" cy="-19.5" r="1.2" fill="#fb7185" opacity=".75"/>`
+              : `<path d="M13.5,-22.2 Q14.9,-20.6 16.3,-22.2 M17.7,-22.2 Q19.1,-20.6 20.5,-22.2" fill="none" stroke="${c.amb}" stroke-width="1.4" stroke-linecap="round"/>`
+          }
           <path d="M9,-28Q5.2,-28.4 4.6,-23.2Q4.2,-19 6.6,-17.4Q9.8,-19.4 10.8,-24.2Q11.4,-27.2 9,-28Z" fill="${c.shade}"/>
           ${crown}${hatHtml}${helmetHtml}
         </g>
@@ -795,6 +810,29 @@ export function buildScreenFeedSvg(
       ${mouthMarkup}
       ${hatHtml}
       ${helmetHtml}
+    </g>
+  `;
+}
+
+/** Cute monarch-violet butterfly SVG (28×28 viewBox) for Peanut's nose-landing & chase vignette. */
+export function buildButterflyMarkup(): string {
+  return `
+    <g>
+      <g class="sp-bf-l">
+        <path d="M13.6,13.5 C8.5,5.5 1.8,6.8 3.2,13.2 C4.1,16.5 9.2,16.2 13.6,15 Z" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+        <path d="M13.6,15.2 C8.8,15.8 5.2,20.8 8.2,22.8 C10.6,24.2 13.4,20.2 13.6,16.6 Z" fill="#facc15" stroke="#9a3412" stroke-width="0.85"/>
+        <circle cx="7.4" cy="11.2" r="1.4" fill="#fef9c3" opacity=".92"/>
+        <circle cx="9.6" cy="19.3" r="1.0" fill="#fff" opacity=".85"/>
+      </g>
+      <g class="sp-bf-r">
+        <path d="M14.4,13.5 C19.5,5.5 26.2,6.8 24.8,13.2 C23.9,16.5 18.8,16.2 14.4,15 Z" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+        <path d="M14.4,15.2 C19.2,15.8 22.8,20.8 19.8,22.8 C17.4,24.2 14.6,20.2 14.4,16.6 Z" fill="#facc15" stroke="#9a3412" stroke-width="0.85"/>
+        <circle cx="20.6" cy="11.2" r="1.4" fill="#fef9c3" opacity=".92"/>
+        <circle cx="18.4" cy="19.3" r="1.0" fill="#fff" opacity=".85"/>
+      </g>
+      <ellipse cx="14" cy="15.2" rx="1.25" ry="4.6" fill="#312e81"/>
+      <circle cx="14" cy="10.4" r="1.5" fill="#1e1b4b"/>
+      <path d="M13.2,9.2 Q11.4,6.2 10.2,6.6 M14.8,9.2 Q16.6,6.2 17.8,6.6" fill="none" stroke="#312e81" stroke-width="0.8" stroke-linecap="round"/>
     </g>
   `;
 }

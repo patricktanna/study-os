@@ -16,6 +16,7 @@ export type PetStep =
   | { type: "wait"; pose: SpotPose; dur: number; fx?: SpotFx }
   | { type: "doorway"; mode: "in" | "out"; tx: number; ty: number; dur: number; pose: SpotPose; fx?: SpotFx; onDone?: () => void }
   | { type: "chase"; dur: number }
+  | { type: "butterfly"; dur: number }
   | { type: "screenLick"; dur: number }
   | { type: "offscreen"; dur: number };
 
@@ -96,6 +97,15 @@ export function hopSteps(tx: number, ty: number, arc = 52, dur = 680, fx?: SpotF
   ];
 }
 
+/** Debut & rotation vignette: butterfly lands on sleeping Peanut's nose -> cross-eyed wakeup -> chase & circles -> back to sleep & butterfly returns peacefully. */
+export function planButterflyEpisode(): PlannedEpisode {
+  return {
+    id: "butterfly_nose_chase",
+    steps: [{ type: "butterfly", dur: 17600 }],
+    nextPhase: "quiet",
+  };
+}
+
 export function planProceduralEpisode(ctx: DirectorContext): PlannedEpisode {
   const isLateNight = ctx.hour >= 22 || ctx.hour < 6;
   const isMorning = ctx.hour >= 6 && ctx.hour < 12;
@@ -169,6 +179,12 @@ export function planProceduralEpisode(ctx: DirectorContext): PlannedEpisode {
         id: "quiet_low_batt",
         weight: ctx.energy <= 32 ? 4.5 : 0,
         build: () => [{ type: "wait", pose: "lowBatt", dur: 16000 + Math.random() * 6000 }],
+      },
+      // 6. Occasional butterfly-on-nose & playful chase vignette
+      {
+        id: "butterfly_nose_chase",
+        weight: ctx.energy > 32 && !isStudyScreen ? 1.15 : 0,
+        build: () => planButterflyEpisode().steps,
       },
     ];
     const chosen = pickWeighted(
@@ -289,6 +305,12 @@ export function planProceduralEpisode(ctx: DirectorContext): PlannedEpisode {
         { type: "chase", dur: 9000 },
         ...hopSteps(perchRightX, p1.topY, 44, 480, "hearts"),
       ],
+    },
+    // 10. Butterfly-on-nose wakeup, chase in circles, and peaceful return to sleep
+    {
+      id: "butterfly_nose_chase",
+      weight: !isSleepy && !isStudyScreen ? 1.55 : 0.4,
+      build: () => planButterflyEpisode().steps,
     },
   ];
   const candidates = entranceCandidates.filter((c) => c.weight > 0);
