@@ -1756,6 +1756,76 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   );
 }
 
+/**
+ * Derive live course status metrics from the local `tasks` list so toggling tasks
+ * updates CourseStatusCard counts, progress bar, overdue count, and pace status
+ * immediately without waiting for a full `/api/studyplan` refresh.
+ * Matches `getCourseStatuses` in `server/src/studyplan.ts`.
+ */
+export function deriveCourseStatuses(
+  statuses: readonly CourseStatus[],
+  tasks: readonly StudyTask[],
+  today: string,
+): CourseStatus[] {
+  const byCourse = new Map<string, StudyTask[]>();
+  for (const task of tasks) {
+    let list = byCourse.get(task.course_code);
+    if (!list) {
+      list = [];
+      byCourse.set(task.course_code, list);
+    }
+    list.push(task);
+  }
+
+  return statuses.map((s) => {
+    const courseTasks = byCourse.get(s.course_code);
+    if (!courseTasks || courseTasks.length === 0) return s;
+
+    let doneTasks = 0;
+    let totalMinutes = 0;
+    let doneMinutes = 0;
+    let overdueTasks = 0;
+    for (const task of courseTasks) {
+      if (task.done) {
+        doneTasks += 1;
+        doneMinutes += task.minutes;
+      } else if (today && task.date < today) {
+        overdueTasks += 1;
+      }
+      totalMinutes += task.minutes;
+    }
+
+    const totalTasks = courseTasks.length;
+    const daysLeft = s.days_left;
+    const remainingMinutes = totalMinutes - doneMinutes;
+    const minutesPerDay = daysLeft > 0 ? remainingMinutes / daysLeft : remainingMinutes;
+    const expectedProgress = totalTasks > 0 ? doneTasks / totalTasks : 1;
+
+    let status: CourseStatus["status"] = "on_track";
+    let extraHours = 0;
+
+    if (overdueTasks > 3) {
+      status = "behind";
+      extraHours = Math.max(0, (minutesPerDay - 120) / 60);
+    }
+    if (overdueTasks > 7 || (daysLeft < 14 && expectedProgress < 0.3)) {
+      status = "critical";
+      extraHours = Math.max(0, (minutesPerDay - 120) / 60);
+    }
+
+    return {
+      ...s,
+      total_tasks: totalTasks,
+      done_tasks: doneTasks,
+      total_minutes: totalMinutes,
+      done_minutes: doneMinutes,
+      overdue_tasks: overdueTasks,
+      status,
+      extra_hours_needed: Math.round(extraHours * 10) / 10,
+    };
+  });
+}
+
 export function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: () => void }) {
   const { t } = useT();
   const [tasks, setTasks] = useState(data.tasks ?? []);
@@ -1829,7 +1899,7 @@ export function PlanView({ data, onRefresh }: { data: StudyPlanData; onRefresh: 
   // Courses whose exam is over (or that she dropped) have nothing left to catch up for.
   const expired = new Set(data.expired ?? []);
   const overdueTasks = tasks.filter((t) => !t.done && t.date < data.today && !expired.has(t.course_code));
-  const statuses = data.statuses ?? [];
+  const statuses = deriveCourseStatuses(data.statuses ?? [], tasks, data.today);
   const retakeStatuses = statuses.filter((s) => s.exam_kind === "retake");
   const regularStatuses = statuses.filter((s) => s.exam_kind !== "retake");
   const showStatusGroups = retakeStatuses.length > 0 && regularStatuses.length > 0;
