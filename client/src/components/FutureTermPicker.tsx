@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n.tsx";
 import { getJSON, putJSON, type ApiError } from "../api.ts";
-import { CourseChip } from "./CourseTitle.tsx";
+import { CourseChip, RetakeTag } from "./CourseTitle.tsx";
 import Icon from "./Icon.tsx";
 import { isTopDialog, InfoTip, Loading } from "./ui.tsx";
 import { courseMatchesQuery } from "../coursePickerDraft.ts";
@@ -57,12 +57,14 @@ export default function FutureTermPicker({
   onClose,
   onSaved,
   onAdjustLimit,
+  pendingRetakes,
 }: {
   term: string;
   termName: (id: string) => string;
   onClose: () => void;
   onSaved: (updated: unknown) => void;
   onAdjustLimit?: () => void;
+  pendingRetakes?: ReadonlySet<string>;
 }) {
   const { t, lang } = useT();
   const [data, setData] = useState<FutureTermData | null>(null);
@@ -221,6 +223,7 @@ export default function FutureTermPicker({
             <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs mt-1" style={{ color: "var(--text-tertiary)" }}>
               <span>{t("trail.credits", { n: opt.credits })}</span>
               <span>· {categoryLabel(opt.category)}</span>
+              {pendingRetakes?.has(opt.code) && <RetakeTag />}
               {pinnedIn && (
                 <span className="rounded-full px-2 py-0.5 font-medium" style={{ backgroundColor: "var(--warning-bg, var(--bg-surface-hover))", color: "var(--amber-text, var(--text-secondary))" }}>
                   {t("trail.futurePinnedElsewhere", { term: termName(pinnedIn) })}

@@ -32,6 +32,20 @@ export function CourseChip({ code, className = "", kind, noIcon = false }: { cod
   );
 }
 
+/** Awaiting-retake pill badge shared across current-term, future-term, and picker rows. */
+export function RetakeTag({ className = "" }: { className?: string }) {
+  const { t } = useT();
+  return (
+    <span
+      data-retake-tag
+      className={`rounded-full px-2 py-0.5 font-semibold ${className}`.trim()}
+      style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--amber-text)" }}
+    >
+      {t("trail.retakeTag")}
+    </span>
+  );
+}
+
 /**
  * Bilingual course label: a code chip, then the primary name, with the other
  * language shown small and faint underneath. Primary follows the UI language.

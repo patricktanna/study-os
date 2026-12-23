@@ -9,7 +9,7 @@ import { useT } from "../i18n.tsx";
 import { getJSON, putJSON, type RetakeExam } from "../api.ts";
 import { formatDate, timeRange, weekdayName } from "../format.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
-import { CourseChip } from "../components/CourseTitle.tsx";
+import { CourseChip, RetakeTag } from "../components/CourseTitle.tsx";
 import TermCoursesPicker, { ChooseCoursesCard, EditCoursesButton } from "../components/TermCourses.tsx";
 import Icon from "../components/Icon.tsx";
 import PassedPicker from "../components/PassedPicker.tsx";
@@ -466,6 +466,9 @@ export default function Trail() {
   const planNow = trail.terms.find((x) => x.term === data.currentTerm);
   const placesNow = planNow ? planNow.items.filter((i) => !i.code) : [];
   const laterTerms = trail.terms.filter((x) => x.term !== data.currentTerm);
+  const laterHasPendingRetake = laterTerms.some((term) =>
+    term.items.some((item) => !!item.code && pendingRetakes.has(item.code)),
+  );
   /** The later term the plan now puts a course in, if any. */
   const plannedFor = (code: string) => laterTerms.find((x) => x.items.some((i) => i.code === code))?.term ?? null;
 
@@ -537,11 +540,7 @@ export default function Trail() {
                 {plannedFor(c.code) ? t("trail.notRegisteredFor", { term: termName(plannedFor(c.code)!) }) : t("trail.notRegistered")}
               </span>
             )}
-            {pendingRetakes.has(c.code) && (
-              <span className="rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--amber-text)" }}>
-                {t("trail.retakeTag")}
-              </span>
-            )}
+            {pendingRetakes.has(c.code) && <RetakeTag />}
             <span>{t("trail.credits", { n: c.credits })}</span>
             {c.category && <span>· {categoryName(c.category)}</span>}
           </span>
@@ -1025,29 +1024,43 @@ export default function Trail() {
                   : `${termName(laterTerms[0].term)} – ${termName(laterTerms[laterTerms.length - 1].term)}`}
               </p>
             </div>
-            <button
-              type="button"
-              data-upcoming-terms-toggle
-              aria-expanded={showUpcomingTerms}
-              onClick={() => setShowUpcomingTerms((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 min-h-11 text-xs font-semibold shrink-0 transition-colors"
-              style={{
-                backgroundColor: showUpcomingTerms ? "var(--accent-light)" : "var(--bg-base)",
-                borderColor: showUpcomingTerms ? "var(--accent-text)" : "var(--border)",
-                color: showUpcomingTerms ? "var(--accent-text)" : "var(--text-primary)",
-              }}
-            >
-              <span>
-                {showUpcomingTerms
-                  ? (lang === "th" ? "ซ่อนแผนเทอมถัดไป" : "Hide upcoming terms")
-                  : (lang === "th" ? "ดูแผนเทอมถัดไป" : "Show upcoming terms")}
-              </span>
-              <Icon name="chevronDown" size={14} className={showUpcomingTerms ? "rotate-180 transition-transform" : "transition-transform"} />
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <InfoTip label={t("trail.upcomingInfoAria")} align="right">
+                {t("trail.upcomingInfoBody")}
+              </InfoTip>
+              <button
+                type="button"
+                data-upcoming-terms-toggle
+                aria-expanded={showUpcomingTerms}
+                onClick={() => setShowUpcomingTerms((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 min-h-11 text-xs font-semibold shrink-0 transition-colors"
+                style={{
+                  backgroundColor: showUpcomingTerms ? "var(--accent-light)" : "var(--bg-base)",
+                  borderColor: showUpcomingTerms ? "var(--accent-text)" : "var(--border)",
+                  color: showUpcomingTerms ? "var(--accent-text)" : "var(--text-primary)",
+                }}
+              >
+                <span>
+                  {showUpcomingTerms
+                    ? (lang === "th" ? "ซ่อนแผนเทอมถัดไป" : "Hide upcoming terms")
+                    : (lang === "th" ? "ดูแผนเทอมถัดไป" : "Show upcoming terms")}
+                </span>
+                <Icon name="chevronDown" size={14} className={showUpcomingTerms ? "rotate-180 transition-transform" : "transition-transform"} />
+              </button>
+            </div>
           </div>
 
           {showUpcomingTerms && (
             <>
+              {laterHasPendingRetake && (
+                <p
+                  data-upcoming-retake-note
+                  className="text-xs leading-relaxed px-1"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  {t("trail.upcomingRetakeNote")}
+                </p>
+              )}
               {/* Prompt right where students look for summer terms when summer is currently switched off. */}
               {!complete && !goal.summers && (
                 <div
@@ -1138,20 +1151,23 @@ export default function Trail() {
                 </div>
                 {/* Kept short: the category, whether it is hers to choose, and a warning only
                     when the course has NOT run in every recorded term of this kind. */}
-                <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
-                  {categoryName(item.category)}
-                  {data.curriculum && ` · ${t("trail.credits", { n: item.credits })}`}
-                  {item.extra && ` · ${lang === "th" ? "วิชาเพิ่มเติมตามบุพวิชา" : "Additional prerequisite course"}`}
-                  {item.type === "choice" && ` · ${data.curriculum ? (lang === "th" ? "วิชาที่แนะนำ เปลี่ยนได้" : "Suggested choice, changeable") : t("trail.yourChoice")}`}
-                  {item.type === "free" && ` · ${t("trail.anyCourse")}`}
-                  {/* A later term's e-Testing list is announced each term: say only what was offered before. */}
-                  {item.code && data.etestingBefore?.[item.code] && ` · ${t("trail.etBefore", { term: termName(data.etestingBefore[item.code]) })}`}
-                  {item.code && (item.offered === null || item.offered < item.of) && (
-                    <span style={{ color: "var(--warning, var(--danger))" }}>
-                      {" · "}
-                      {item.offered === null ? t("trail.noRecord") : t("trail.offered", { k: item.offered, n: item.of, kind: kindName(term.kind) })}
-                    </span>
-                  )}
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                  {item.code && pendingRetakes.has(item.code) && <RetakeTag />}
+                  <span>
+                    {categoryName(item.category)}
+                    {data.curriculum && ` · ${t("trail.credits", { n: item.credits })}`}
+                    {item.extra && ` · ${lang === "th" ? "วิชาเพิ่มเติมตามบุพวิชา" : "Additional prerequisite course"}`}
+                    {item.type === "choice" && ` · ${data.curriculum ? (lang === "th" ? "วิชาที่แนะนำ เปลี่ยนได้" : "Suggested choice, changeable") : t("trail.yourChoice")}`}
+                    {item.type === "free" && ` · ${t("trail.anyCourse")}`}
+                    {/* A later term's e-Testing list is announced each term: say only what was offered before. */}
+                    {item.code && data.etestingBefore?.[item.code] && ` · ${t("trail.etBefore", { term: termName(data.etestingBefore[item.code]) })}`}
+                    {item.code && (item.offered === null || item.offered < item.of) && (
+                      <span style={{ color: "var(--warning, var(--danger))" }}>
+                        {" · "}
+                        {item.offered === null ? t("trail.noRecord") : t("trail.offered", { k: item.offered, n: item.of, kind: kindName(term.kind) })}
+                      </span>
+                    )}
+                  </span>
                 </div>
                 {!!item.conditions?.length && <p className="text-xs mt-1" style={{ color: "var(--warning, var(--text-secondary))" }}>{item.conditions.join(" · ")}</p>}
                 {!!item.warnings?.length && <p className="text-xs mt-1" style={{ color: "var(--amber-text, var(--warning, var(--danger)))" }}>{item.warnings.join(" · ")}</p>}
@@ -1251,6 +1267,7 @@ export default function Trail() {
         <FutureTermPicker
           term={futureEditing}
           termName={termName}
+          pendingRetakes={pendingRetakes}
           onClose={() => setFutureEditing(null)}
           onAdjustLimit={() => {
             const target = futureEditing;
