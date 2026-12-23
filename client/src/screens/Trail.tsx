@@ -1096,7 +1096,12 @@ export default function Trail() {
           {/* A summer, as the university's regulation sets it (server/src/trail.ts, CREDIT_LIMITS). */}
           {term.kind === "S" && term.max === 0 && <p className="text-xs mb-2.5" style={{ color: "var(--text-secondary)" }}>{t("trail.termLoadSkipped")}</p>}
           {term.kind === "S" && term.max > 0 && (
-            <p className="text-xs -mt-1 mb-2.5" style={{ color: "var(--text-tertiary)" }}>{t("trail.summerFacts", { n: data.limits.summer })}</p>
+            <div className="flex items-start gap-1.5 -mt-1 mb-2.5">
+              <p className="text-xs flex-1 min-w-0" style={{ color: "var(--text-tertiary)" }}>{t("trail.summerFacts", { n: data.limits.summer })}</p>
+              <InfoTip label={t("trail.summerScheduleInfoAria")}>
+                {t("trail.summerScheduleInfoBody", { term: termName(term.term) })}
+              </InfoTip>
+            </div>
           )}
           {((term.kind !== "S" && term.max > data.limits.regular) || (term.kind === "S" && term.max > data.limits.summer)) && (
             <div className="text-xs mb-2.5 rounded-lg px-2.5 py-2 space-y-0.5" style={{ color: "var(--amber-text)", backgroundColor: "var(--warning-bg, var(--bg-base))" }}>
@@ -1153,13 +1158,20 @@ export default function Trail() {
                 {/* In a summer: how it ran last summer, for a guide to days and times (that summer's own list is not out yet). */}
                 {term.kind === "S" && item.code && data.lastSummer[item.code] && (() => {
                   const run = data.lastSummer[item.code];
+                  const examPart = run.exam_date
+                    ? t("trail.lastSummerExam", { date: formatDate(run.exam_date, lang), slot: run.exam_slot ?? "" })
+                    : run.exam_note
+                      ? (run.exam_note === "คณะจัดสอบเอง" ? t("exams.facultyTitle") : run.exam_note)
+                      : "";
+                  const details = [...run.classes.map(classLine), examPart].filter(Boolean).join(" · ");
                   return (
-                    <div className="text-xs mt-1 rounded-lg px-2.5 py-1.5" style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}>
-                      <span className="font-medium">{t("trail.lastSummer", { term: termName(run.term) })}</span>{" "}
-                      {run.classes.map(classLine).join(" · ")}
-                      {run.exam_date
-                        ? ` · ${t("trail.lastSummerExam", { date: formatDate(run.exam_date, lang), slot: run.exam_slot ?? "" })}`
-                        : run.exam_note ? ` · ${run.exam_note === "คณะจัดสอบเอง" ? t("exams.facultyTitle") : run.exam_note}` : ""}
+                    <div
+                      data-last-summer-ref
+                      className="text-xs mt-1 rounded-lg px-2.5 py-1.5"
+                      style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}
+                    >
+                      <span className="font-medium">{t("trail.lastSummer", { term: termName(run.term) })}</span>
+                      {details ? ` ${details}` : ""}
                     </div>
                   );
                 })()}
