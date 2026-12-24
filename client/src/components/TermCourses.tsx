@@ -17,7 +17,15 @@ import PassedPicker from "./PassedPicker.tsx";
 import { openTrackSelection } from "../trackSelection.ts";
 import { ChoiceQuotaWarnings } from "./CreditWarnings.tsx";
 import type { ChoiceQuotaGroup } from "../choiceQuotas.ts";
-import { courseMatchesQuery, isBackdropClick, isTermOptionVisible, reconcileCourseDraft } from "../coursePickerDraft.ts";
+import {
+  courseMatchesQuery,
+  hasActiveExamDateFilter,
+  isBackdropClick,
+  isExamDateWithinFilter,
+  isTermOptionVisible,
+  optionMatchesExamDateFilter,
+  reconcileCourseDraft,
+} from "../coursePickerDraft.ts";
 import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { entryTermRelation, normalizeEntryYear, shouldOfferPastCourses } from "../entryHistoryFlow.ts";
 import type { HistorySummary } from "./PastCoursesCard.tsx";
@@ -27,11 +35,10 @@ const TERM_COURSES_PAGE_SIZE = 80;
 /** Open the trail planner. (The event the app shell listens for; destinations.tsx imports this file, so its helper cannot be imported here.) */
 const openTrail = () => window.dispatchEvent(new CustomEvent("studyos:navigate", { detail: "trail" }));
 type TermCheck = { term: string; due: boolean; courses: { term_id: string; code: string; name_th: string; name_en: string | null }[] };
-import { timeRange } from "../format.ts";
+import { formatDate, formatShortDate, timeRange } from "../format.ts";
 import TermPreview, { FitSummary, RuLink, type ExamWindows } from "./TermPreview.tsx";
 import { meetings, sectionsOf } from "../termFit.ts";
 import { RU_LINKS } from "../ruLinks.ts";
-import { formatDate } from "../format.ts";
 
 type Option = {
   code: string; name_th: string; name_en: string | null; category: string | null; credits?: number; group_id?: string | null; classes: string | null; note?: string | null; offering_status?: "listed" | "not_listed";
@@ -438,8 +445,11 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
   const [graduatingDraft, setGraduatingDraft] = useState(false);
   const [baseTermLimits, setBaseTermLimits] = useState<TermLimits>({});
   const initialGraduating = useRef(false);
+  const [examFrom, setExamFrom] = useState("");
+  const [excludedExamDates, setExcludedExamDates] = useState<Set<string>>(() => new Set());
+  const [showExamFilter, setShowExamFilter] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(TERM_COURSES_PAGE_SIZE);
-  useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked, readinessFilter, showPassed]);
+  useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked, readinessFilter, showPassed, examFrom, excludedExamDates]);
   const pickedCourses = useMemo(
     () => (data?.options ?? []).filter((o) => picked.has(o.code)).map((o) => ({ ...o, section: sections[o.code] ?? null })),
     [data, picked, sections],
@@ -450,6 +460,34 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
     () => (data?.options ?? []).filter((o) => o.already_passed && !picked.has(o.code) && !pendingRetakeByCode.has(o.code)).length,
     [data, picked, pendingRetakeByCode],
   );
+  const availableExamDates = useMemo(() => {
+    const dates = new Set<string>();
+    for (const o of data?.options ?? []) {
+      if (o.exam_date) dates.add(o.exam_date);
+    }
+    return [...dates].sort();
+  }, [data]);
+  const examDateFilter = useMemo(
+    () => ({ examFrom, excludedDates: excludedExamDates }),
+    [examFrom, excludedExamDates],
+  );
+  const examDateFilterActive = hasActiveExamDateFilter(examDateFilter);
+  const chipExamDates = useMemo(
+    () => availableExamDates.filter((d) => !examFrom || d >= examFrom || excludedExamDates.has(d)),
+    [availableExamDates, examFrom, excludedExamDates],
+  );
+  const resetExamDateFilter = useCallback(() => {
+    setExamFrom("");
+    setExcludedExamDates(new Set());
+  }, []);
+  const toggleExcludedExamDate = useCallback((iso: string) => {
+    setExcludedExamDates((prev) => {
+      const next = new Set(prev);
+      if (next.has(iso)) next.delete(iso);
+      else next.add(iso);
+      return next;
+    });
+  }, []);
 
   const load = useCallback((preservePicks = false) => {
     const version = ++loadVersion.current;
@@ -572,20 +610,27 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
     return items.length > 0 ? [{ id: "ALL" as const, label: t("tc.readinessFilterAll") }, ...items] : [];
   }, [data, t]);
 
-  const searchMatches = useMemo(() => {
+  const { searchMatches, examFilteredOutCount } = useMemo(() => {
     const options = data?.options ?? [];
     const q = query.trim();
-    return options.filter((o) => {
-      if (q && !courseMatchesQuery(o, q)) return false;
-      if (readinessFilter === "POPULAR_OPEN" && !o.popular_open) return false;
-      if (readinessFilter === "SUMMARY" && !o.has_summary) return false;
-      if (readinessFilter === "PRACTICE" && !o.has_practice) return false;
-      if (readinessFilter === "ONDEMAND" && !o.has_ondemand) return false;
-      if (readinessFilter === "ETESTING" && !o.etesting) return false;
-      if (!isTermOptionVisible(o, { query: q, showPassed, picked, pendingRetakes: pendingRetakeCodes })) return false;
-      return true;
-    });
-  }, [data, query, readinessFilter, showPassed, picked, pendingRetakeCodes]);
+    const matched: Option[] = [];
+    let hiddenByExam = 0;
+    for (const o of options) {
+      if (q && !courseMatchesQuery(o, q)) continue;
+      if (readinessFilter === "POPULAR_OPEN" && !o.popular_open) continue;
+      if (readinessFilter === "SUMMARY" && !o.has_summary) continue;
+      if (readinessFilter === "PRACTICE" && !o.has_practice) continue;
+      if (readinessFilter === "ONDEMAND" && !o.has_ondemand) continue;
+      if (readinessFilter === "ETESTING" && !o.etesting) continue;
+      if (!isTermOptionVisible(o, { query: q, showPassed, picked, pendingRetakes: pendingRetakeCodes })) continue;
+      if (!optionMatchesExamDateFilter(o, examDateFilter, { picked, pendingRetakes: pendingRetakeCodes })) {
+        hiddenByExam++;
+        continue;
+      }
+      matched.push(o);
+    }
+    return { searchMatches: matched, examFilteredOutCount: hiddenByExam };
+  }, [data, query, readinessFilter, showPassed, picked, pendingRetakeCodes, examDateFilter]);
 
   const groups = useMemo<PickerGroup[]>(() => {
     const list = onlyPicked
@@ -878,29 +923,143 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
           </div>
         )}
 
-        {data && data.planningState !== "CHOOSE_TRACK" && !onlyPicked && !query.trim() && hiddenPassedCount > 0 && (
-          <div className="shrink-0 px-5 pb-2 flex items-center">
-            <button
-              type="button"
-              data-passed-courses-toggle
-              aria-pressed={showPassed}
-              onClick={() => setShowPassed((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
-              style={{
-                borderColor: showPassed ? "var(--accent-text)" : "var(--border-light)",
-                backgroundColor: showPassed ? "var(--accent-light)" : "var(--bg-base)",
-                color: showPassed ? "var(--accent-text)" : "var(--text-secondary)",
-              }}
-            >
-              <span>
-                {showPassed ? t("tc.hidePassed") : t("tc.showPassed", { n: hiddenPassedCount })}
-              </span>
-              <Icon
-                name="chevronDown"
-                size={13}
-                className={showPassed ? "rotate-180 transition-transform" : "transition-transform"}
-              />
-            </button>
+        {data && data.planningState !== "CHOOSE_TRACK" && ((!onlyPicked && !query.trim() && hiddenPassedCount > 0) || availableExamDates.length > 0 || examDateFilterActive) && (
+          <div className="shrink-0 px-5 pb-2 space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {!onlyPicked && !query.trim() && hiddenPassedCount > 0 && (
+                <button
+                  type="button"
+                  data-passed-courses-toggle
+                  aria-pressed={showPassed}
+                  onClick={() => setShowPassed((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                  style={{
+                    borderColor: showPassed ? "var(--accent-text)" : "var(--border-light)",
+                    backgroundColor: showPassed ? "var(--accent-light)" : "var(--bg-base)",
+                    color: showPassed ? "var(--accent-text)" : "var(--text-secondary)",
+                  }}
+                >
+                  <span>
+                    {showPassed ? t("tc.hidePassed") : t("tc.showPassed", { n: hiddenPassedCount })}
+                  </span>
+                  <Icon
+                    name="chevronDown"
+                    size={13}
+                    className={showPassed ? "rotate-180 transition-transform" : "transition-transform"}
+                  />
+                </button>
+              )}
+              {(availableExamDates.length > 0 || examDateFilterActive) && (
+                <button
+                  type="button"
+                  data-exam-date-filter-toggle
+                  aria-expanded={showExamFilter}
+                  aria-pressed={examDateFilterActive}
+                  onClick={() => setShowExamFilter((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                  style={{
+                    borderColor: examDateFilterActive || showExamFilter ? "var(--accent-text)" : "var(--border-light)",
+                    backgroundColor: examDateFilterActive ? "var(--accent-light)" : "var(--bg-base)",
+                    color: examDateFilterActive ? "var(--accent-text)" : "var(--text-secondary)",
+                  }}
+                >
+                  <Icon name="calendar" size={13} />
+                  <span>
+                    {examDateFilterActive
+                      ? [
+                          examFrom ? t("tc.examDateFromChip", { date: formatDate(examFrom, lang) }) : "",
+                          excludedExamDates.size > 0 ? t("tc.examDateExcludedChip", { n: excludedExamDates.size }) : "",
+                        ].filter(Boolean).join(" · ")
+                      : t("tc.examDateFilter")}
+                  </span>
+                  <Icon
+                    name="chevronDown"
+                    size={13}
+                    className={showExamFilter ? "rotate-180 transition-transform" : "transition-transform"}
+                  />
+                </button>
+              )}
+              {examDateFilterActive && (
+                <button
+                  type="button"
+                  data-exam-date-filter-reset
+                  onClick={resetExamDateFilter}
+                  className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium"
+                  style={{ borderColor: "var(--border-light)", color: "var(--text-secondary)" }}
+                >
+                  <Icon name="x" size={12} />
+                  <span>{t("tc.examDateResetShort")}</span>
+                </button>
+              )}
+            </div>
+
+            {showExamFilter && availableExamDates.length > 0 && (
+              <div
+                data-exam-date-filter-panel
+                className="rounded-xl border p-2.5 space-y-2"
+                style={{ backgroundColor: "var(--bg-base)", borderColor: "var(--border-light)" }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="flex items-center gap-1.5 text-xs font-medium" style={{ color: "var(--text-primary)" }}>
+                    <span>{t("tc.examDateFromLabel")}</span>
+                    <InfoTip label={t("tc.examDateInfoAria")} align="left">
+                      {t("tc.examDateInfoBody")}
+                    </InfoTip>
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      aria-label={t("tc.examDateFromLabel")}
+                      data-exam-date-from-select
+                      value={examFrom}
+                      onChange={(e) => setExamFrom(e.target.value)}
+                      className="rounded-lg border px-2.5 py-1 text-xs min-h-8"
+                      style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                    >
+                      <option value="">{t("tc.examDateAny")}</option>
+                      {availableExamDates.map((d) => (
+                        <option key={d} value={d}>{formatDate(d, lang)}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {chipExamDates.length > 0 && (
+                  <div className="space-y-1">
+                    <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                      {t("tc.examDateExcludeLabel")}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                      {chipExamDates.map((d) => {
+                        const excluded = excludedExamDates.has(d);
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            data-exam-date-chip={d}
+                            aria-pressed={excluded}
+                            onClick={() => toggleExcludedExamDate(d)}
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${excluded ? "line-through" : ""}`}
+                            style={{
+                              borderColor: excluded ? "var(--danger)" : "var(--border-light)",
+                              backgroundColor: excluded ? "var(--warning-bg, var(--bg-surface))" : "var(--bg-surface)",
+                              color: excluded ? "var(--danger)" : "var(--text-secondary)",
+                            }}
+                          >
+                            {formatShortDate(d, lang)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {examDateFilterActive && examFilteredOutCount > 0 && (
+                  <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                    {t("tc.examDateHiddenHint", { n: examFilteredOutCount })}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -948,6 +1107,16 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
                     style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
                   >
                     {t("tc.showPassed", { n: hiddenPassedCount })}
+                  </button>
+                )}
+                {examDateFilterActive && (
+                  <button
+                    type="button"
+                    onClick={resetExamDateFilter}
+                    className="inline-flex items-center justify-center rounded-xl border px-3.5 min-h-10 text-sm font-medium"
+                    style={{ borderColor: "var(--accent-text)", color: "var(--accent-text)" }}
+                  >
+                    {t("tc.examDateReset")}
                   </button>
                 )}
               </div>
@@ -1042,6 +1211,15 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
                             {o.exam_date && o.exam_slot ? t("tc.final", { date: formatDate(o.exam_date, lang), slot: o.exam_slot }) : o.exam_note ? t("tc.finalFaculty") : ""}
                             {o.etesting && (
                               <span className="ml-1.5 inline-block rounded-full border px-1.5 leading-4 align-middle" style={{ borderColor: "rgba(245,158,11,0.55)", color: "var(--amber-text)" }}>e-Testing</span>
+                            )}
+                            {examDateFilterActive && !isExamDateWithinFilter(o.exam_date, examDateFilter) && (
+                              <span
+                                data-exam-outside-badge
+                                className="ml-1.5 inline-block rounded-full px-1.5 leading-4 align-middle font-medium"
+                                style={{ backgroundColor: "var(--warning-bg, var(--bg-base))", color: "var(--amber-text)" }}
+                              >
+                                {t("tc.examDateOutsideBadge")}
+                              </span>
                             )}
                           </span>
                           {(o.has_summary || o.has_practice || o.has_ondemand || o.popular_open) && (

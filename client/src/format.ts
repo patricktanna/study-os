@@ -17,6 +17,18 @@ export function formatDate(dateISO: string, lang: Lang): string {
   }).format(d);
 }
 
+/** Format a "YYYY-MM-DD" date without the year for compact chips. th -> "16 มี.ค.", en -> "16 Mar". */
+export function formatShortDate(dateISO: string, lang: Lang): string {
+  const d = new Date(`${dateISO}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateISO;
+  const locale = lang === "th" ? "th-TH-u-ca-buddhist" : "en-GB";
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(d);
+}
+
 const WEEKDAYS: Record<Lang, string[]> = {
   // index 1..7 = Mon..Sun (index 0 unused)
   th: ["", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"],

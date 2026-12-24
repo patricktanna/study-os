@@ -33,3 +33,40 @@ export function isTermOptionVisible(
   if (state.showPassed) return true;
   return state.picked.has(option.code) || state.pendingRetakes.has(option.code);
 }
+
+export type ExamDateFilter = {
+  /** Keep only courses whose final exam is on or after this ISO date ("YYYY-MM-DD"). */
+  examFrom: string;
+  /** Exclude courses whose final exam falls on any of these ISO dates ("YYYY-MM-DD"). */
+  excludedDates: ReadonlySet<string>;
+};
+
+export function hasActiveExamDateFilter(filter: ExamDateFilter): boolean {
+  return filter.examFrom.trim().length > 0 || filter.excludedDates.size > 0;
+}
+
+/**
+ * Filter current-term options by earliest exam date and/or excluded exam dates,
+ * while keeping already-picked and pending-retake courses visible so students can still untick or manage them.
+ */
+export function optionMatchesExamDateFilter(
+  option: { code: string; exam_date?: string | null },
+  filter: ExamDateFilter,
+  state: {
+    picked: ReadonlySet<string>;
+    pendingRetakes: ReadonlySet<string>;
+  },
+): boolean {
+  if (!hasActiveExamDateFilter(filter)) return true;
+  if (state.picked.has(option.code) || state.pendingRetakes.has(option.code)) return true;
+  return isExamDateWithinFilter(option.exam_date, filter);
+}
+
+/** True when a course's own exam_date satisfies the active exam-date filter (ignoring picked/retake bypass). */
+export function isExamDateWithinFilter(examDate: string | null | undefined, filter: ExamDateFilter): boolean {
+  if (!hasActiveExamDateFilter(filter)) return true;
+  const from = filter.examFrom.trim();
+  if (from && (!examDate || examDate < from)) return false;
+  if (examDate && filter.excludedDates.has(examDate)) return false;
+  return true;
+}
