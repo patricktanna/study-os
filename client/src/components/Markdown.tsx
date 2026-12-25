@@ -1,30 +1,41 @@
 /**
  * Minimal, safe Markdown renderer (no HTML injection, no external library).
  * Supports: # / ## headings, - bullets (nested by 2-space indent), **bold**,
- * and plain paragraphs. Enough for AI summaries and bullet mind maps.
+ * ==highlight==, <u>underline</u>, and plain paragraphs. Enough for AI summaries and bullet mind maps.
  */
 import type { ReactNode } from "react";
+import { emphasizeCueRuns, parseInlineRuns, renderInlineRun } from "../inlineMarkdown.tsx";
 import { LectureSentences } from "./LectureSentences.tsx";
 
-function renderInline(text: string, keyPrefix: string, renderText: (part: string) => ReactNode): ReactNode[] {
-  // Split on **bold** and render the odd segments as <strong>.
-  return text.split(/\*\*(.+?)\*\*/g).map((seg, i) =>
-    i % 2 === 1 ? (
-      <strong key={`${keyPrefix}-b${i}`} className="font-semibold" style={{ color: "var(--text-primary)" }}>
-        {renderText(seg)}
-      </strong>
-    ) : (
-      <span key={`${keyPrefix}-t${i}`}>{renderText(seg)}</span>
-    ),
+function renderInline(
+  text: string,
+  keyPrefix: string,
+  renderText: (part: string) => ReactNode,
+  options: { highlightKeyPoints?: boolean; isHeading?: boolean } = {},
+): ReactNode[] {
+  const parsed = parseInlineRuns(text);
+  const runs = options.highlightKeyPoints && !options.isHeading ? emphasizeCueRuns(parsed) : parsed;
+  return runs.map((run, i) =>
+    renderInlineRun(run, run.text, `${keyPrefix}-r${i}`, renderText, options),
   );
 }
 
-export function Markdown({ source, renderText = (part) => part, annotationKey }: { source: string; renderText?: (part: string) => ReactNode; annotationKey?: string }) {
+export function Markdown({
+  source,
+  renderText = (part) => part,
+  annotationKey,
+  highlightKeyPoints = false,
+}: {
+  source: string;
+  renderText?: (part: string) => ReactNode;
+  annotationKey?: string;
+  highlightKeyPoints?: boolean;
+}) {
   const lines = source.replace(/\r/g, "").split("\n");
   const out: ReactNode[] = [];
-  const inline = (text: string, key: string) => annotationKey
-    ? <LectureSentences text={text} blockKey={`${annotationKey}:${key}`} bold renderText={renderText}/>
-    : renderInline(text, key, renderText);
+  const inline = (text: string, key: string, isHeading = false) => annotationKey
+    ? <LectureSentences text={text} blockKey={`${annotationKey}:${key}`} bold highlightKeyPoints={highlightKeyPoints && !isHeading} isHeading={isHeading} renderText={renderText}/>
+    : renderInline(text, key, renderText, { highlightKeyPoints, isHeading });
 
   lines.forEach((raw, idx) => {
     const line = raw.trimEnd();
@@ -33,7 +44,7 @@ export function Markdown({ source, renderText = (part) => part, annotationKey }:
     if (line.startsWith("## ")) {
       out.push(
         <h4 key={idx} className="font-semibold mt-2" style={{ color: "var(--text-primary)" }}>
-          {inline(line.slice(3), `h${idx}`)}
+          {inline(line.slice(3), `h${idx}`, true)}
         </h4>,
       );
       return;
@@ -41,7 +52,7 @@ export function Markdown({ source, renderText = (part) => part, annotationKey }:
     if (line.startsWith("# ")) {
       out.push(
         <h3 key={idx} className="font-bold mt-2" style={{ color: "var(--text-primary)" }}>
-          {inline(line.slice(2), `h${idx}`)}
+          {inline(line.slice(2), `h${idx}`, true)}
         </h3>,
       );
       return;

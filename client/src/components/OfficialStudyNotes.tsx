@@ -5,6 +5,7 @@ import { useT } from "../i18n.tsx";
 import { Card, ErrorBox, Loading } from "./ui.tsx";
 import { Markdown } from "./Markdown.tsx";
 import ReportAiButton from "./ReportAiButton.tsx";
+import { HighlightKeyPointsToggle, useHighlightKeyPoints } from "../highlightKeyPoints.tsx";
 
 type Note = { course_code: string; source_title: string; source_url: string; edition_note: string; page_count: number; section_count: number };
 type Section = { title: string; page_from: number; page_to: number; summary_md: string; limitations: string[]; document?: { url: string; title: string } };
@@ -14,6 +15,7 @@ type Detail = Note & { sections: Section[] };
 export function OfficialStudyNotes() {
   const { lang } = useT();
   const th = lang === "th";
+  const [highlightKeyPoints, toggleHighlightKeyPoints] = useHighlightKeyPoints();
   const [notes, setNotes] = useState<Note[]>([]);
   const [query, setQuery] = useState("");
   const [code, setCode] = useState("");
@@ -64,10 +66,13 @@ export function OfficialStudyNotes() {
           {th ? "เปิดเอกสารต้นฉบับ RU" : "Open original RU document"} ↗
         </a>
         <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{th ? "เลขหน้าอ้างอิงนับจากหน้าแรกของไฟล์ PDF ซึ่งอาจต่างจากเลขที่พิมพ์ในหนังสือ" : "Page references count from the first PDF page and may differ from printed page numbers."}</p>
+        <div>
+          <HighlightKeyPointsToggle enabled={highlightKeyPoints} onToggle={toggleHighlightKeyPoints} />
+        </div>
         {detail.sections.map((section, i) => <details key={`${detail.course_code}:${i}`} className="border-t py-2" style={{ borderColor: "var(--border)" }}>
           <summary className="cursor-pointer min-h-11 text-sm font-medium py-2">{section.title} · {th ? "หน้า PDF" : "PDF pages"} {section.page_from}–{section.page_to}</summary>
           {section.document && <a className="inline-flex min-h-11 items-center text-sm" style={{ color: "var(--accent-text)" }} href={section.document.url} target="_blank" rel="noreferrer">{section.document.title} ↗</a>}
-          <Markdown source={section.summary_md} />
+          <Markdown source={section.summary_md} highlightKeyPoints={highlightKeyPoints} />
           {section.limitations.length > 0 && <div className="text-sm mt-3" style={{ color: "var(--text-secondary)" }}>
             <p className="font-medium">{th ? "ข้อจำกัดของการสรุปช่วงหน้านี้" : "Limitations of this section’s summary"}</p>
             {section.limitations.map((limit, n) => <p key={n}>{limit}</p>)}

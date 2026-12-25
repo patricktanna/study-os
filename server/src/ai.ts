@@ -413,7 +413,7 @@ export function generateNoteLearning(call: ModelCall, rejectCjk = false): Promis
 const NOTE_JSON_INSTRUCTION = `จากเนื้อหาโน้ตด้านล่าง ให้สร้างสื่อช่วยเรียนภาษาไทยแบบง่าย (อธิบายเหมือนอายุ 12 ปี)
 ตอบกลับเป็น JSON เท่านั้น ตาม schema นี้:
 {
-  "summary_md": "สรุปเป็นภาษาไทยง่าย ๆ ไม่เกิน 300 คำ (markdown ได้)",
+  "summary_md": "สรุปเป็นภาษาไทยง่าย ๆ ไม่เกิน 300 คำ (markdown ได้ ใช้ **คำสำคัญ** หรือ ==จุดสำคัญ== เน้นประเด็นหลักและนิยามสำคัญ)",
   "key_terms": [{"term": "คำศัพท์", "definition": "นิยามสั้น 1 บรรทัด"}],
   "mindmap_md": "mind map แบบ bullet ของ markdown",
   "topics": ["แท็กหัวข้อ"]
@@ -457,7 +457,7 @@ export function generateCourseSummary(call: ModelCall, rejectCjk = false): Promi
 const COURSE_SUMMARY_INSTRUCTION = `จากโน้ตทั้งหมดของวิชานี้ ให้สรุปเนื้อหารวมเป็นภาพรวมภาษาไทยง่าย ๆ (อธิบายเหมือนอายุ 12 ปี)
 ตอบกลับเป็น JSON เท่านั้น ตาม schema นี้:
 {
-  "summary_md": "สรุปรวมเนื้อหาทั้งหมดของวิชา (markdown ได้ ไม่เกิน 600 คำ) แบ่งหัวข้อชัดเจน",
+  "summary_md": "สรุปรวมเนื้อหาทั้งหมดของวิชา (markdown ได้ ไม่เกิน 600 คำ) แบ่งหัวข้อชัดเจน ใช้ **คำสำคัญ** หรือ ==จุดสำคัญ== เน้นหลักการและนิยามสำคัญ",
   "key_terms": [{"term": "คำศัพท์สำคัญ", "definition": "นิยามสั้น"}],
   "topics_covered": ["หัวข้อที่ครอบคลุม"]
 }

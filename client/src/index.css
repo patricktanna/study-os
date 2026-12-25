@@ -332,6 +332,34 @@ html.keyboard-open [role="alertdialog"] {
   color: #302710;
 }
 
+/* Built-in summary key-point emphasis (warm amber-gold underline + soft tint),
+   kept visually distinct from purple personal pen-note underlines (--accent). */
+.summary-key-highlight {
+  background-color: color-mix(in srgb, var(--accent-2) 16%, transparent);
+  color: inherit;
+  border-radius: 0.2rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.summary-key-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent-2);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-style: solid;
+}
+.summary-key-emphasis {
+  background-color: color-mix(in srgb, var(--accent-2) 16%, transparent);
+  border-radius: 0.2rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent-2);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-style: solid;
+}
+
 /* A row you tick in a list of courses (choosing this term's courses, marking passed ones).
    Rows sit apart with a thin outline each, and a ticked row is outlined in the accent colour.
    Before, a ticked row was only a filled block: several in a row ran together into one. */

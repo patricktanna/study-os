@@ -17,6 +17,7 @@ import { nearestCue, stampPattern, summaryCitations, type Cue } from "../lecture
 import type { OnDemandCourse } from "../onDemand.ts";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
 import { emitSpotStudyEvent, resolvePetName, useSpotOptional } from "./spot/SpotContext.tsx";
+import { HighlightKeyPointsToggle, useHighlightKeyPoints } from "../highlightKeyPoints.tsx";
 
 export type Lecture = { no: number; url: string; has_summary: boolean; transcript: { cues: number; minutes: number } | null };
 export type LectureCourse = { code: string; name_th: string; name_en: string | null; mine?: boolean; lectures: Lecture[]; onDemand?: OnDemandCourse };
@@ -68,6 +69,7 @@ export function SavedLecture({ which, onDeleted }: { which: OpenLecture; onDelet
 
 function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: () => void }) {
   const { t, lang } = useT();
+  const [highlightKeyPoints, toggleHighlightKeyPoints] = useHighlightKeyPoints();
   const spot = useSpotOptional();
   const [catchingBall, setCatchingBall] = useState(false);
   const { code, lecture } = which;
@@ -161,7 +163,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
         `/api/lectures/${encodeURIComponent(code)}/${lecture.no}/annotations?source=summary`);
       // Compare as the reader shows it: no markdown marks, timestamps as plain times, spaces ignored.
       const plain = (v: string) => v.replace(/\[(\d{1,2}:\d{2}(?::\d{2})?)\]/g, "$1").replace(/^\s*(?:#{1,6}|[-*]|\d+\.)\s+/gm, "")
-        .replace(/[*_`>]/g, "").replace(/\s+/g, "");
+        .replace(/<\/?u>|==|[*_`>]/g, "").replace(/\s+/g, "");
       const shown = plain(text);
       return annotations.filter(a => !shown.includes(plain(a.quote))).length;
     } catch { return 0; } // the server still keeps every note; the warning is only a courtesy
@@ -283,6 +285,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
         {summary.edited && <span>{t("lec.edited")}</span>}
         {draft === null ? <>
           <button className="min-h-11" style={ { color: "var(--accent-text)" } } onClick={() => setDraft(summary.summary_md)}>{t("lec.edit")}</button>
+          <HighlightKeyPointsToggle enabled={highlightKeyPoints} onToggle={toggleHighlightKeyPoints} />
           {isTouchDevice && <span style={{ color: "var(--text-secondary)" }}>{t("lec.markToAnnotate")}</span>}
           {summary.edited && <button className="min-h-11" onClick={() => setConfirm("restore")}>{t("lec.restore")}</button>}
         </> : <>
@@ -298,7 +301,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
           onChanged={() => setNotesRevision(n => n + 1)}><div className="space-y-2">
           {summary.summary_md.split("\n").map((line, i) => line.trim() && (
             <div key={i} tabIndex={-1} data-lecture-target={`summary-${i}`} style={mark("summary", i)}>
-              <Markdown source={line} annotationKey={`s:${i}`} renderText={(part) => renderSummaryPart(part, i)}/>
+              <Markdown source={line} annotationKey={`s:${i}`} highlightKeyPoints={highlightKeyPoints} renderText={(part) => renderSummaryPart(part, i)}/>
               {focus?.tab === "summary" && focus.idx === i && backButton}
             </div>
           ))}
@@ -307,7 +310,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
     {tab === "transcript" && (transcript ? <>
       {summary && <section className="rounded-xl border px-4 py-3 space-y-1" style={{ background: "var(--bg-surface)", borderColor: "var(--border-light)" }}>
         {summaryHeading(summary.summary_md.trim().split(/\n\s*\n/, 1)[0])}
-        <div className="line-clamp-3"><Markdown source={summary.summary_md.trim().split(/\n\s*\n/, 1)[0]} /></div>
+        <div className="line-clamp-3"><Markdown source={summary.summary_md.trim().split(/\n\s*\n/, 1)[0]} highlightKeyPoints={highlightKeyPoints} /></div>
         <button type="button" className="min-h-11 font-semibold text-sm" style={{ color: "var(--accent-text)" }}
           onClick={() => switchTab("notes")}>{t("lec.readSummary")} →</button>
       </section>}

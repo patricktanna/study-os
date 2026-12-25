@@ -44,6 +44,7 @@ import ReportAiButton from "../components/ReportAiButton.tsx";
 
 import { LectureLinks } from "./Library.tsx";
 import { SavedLecture, LecturePicker, LectureShortcuts, useLectureCourses, type OpenLecture } from "../components/SavedLecture.tsx";
+import { HighlightKeyPointsToggle, useHighlightKeyPoints } from "../highlightKeyPoints.tsx";
 
 type CourseGroup = {
   code: string | null;
@@ -362,6 +363,7 @@ function CourseNotes({
   onOpenLecture: (l: OpenLecture) => void;
 }) {
   const { t, lang } = useT();
+  const [highlightKeyPoints, toggleHighlightKeyPoints] = useHighlightKeyPoints();
   const { showPaywall } = useSubscription();
   const ai = useAiConsent();
   const lectureCourse = useLectureCourses().find((c) => c.code === group.code);
@@ -409,7 +411,10 @@ function CourseNotes({
         />
 
         <Card>
-          <Markdown source={summary.summary_md} />
+          <div className="mb-2 flex justify-end">
+            <HighlightKeyPointsToggle enabled={highlightKeyPoints} onToggle={toggleHighlightKeyPoints} />
+          </div>
+          <Markdown source={summary.summary_md} highlightKeyPoints={highlightKeyPoints} />
         </Card>
 
         {summary.key_terms.length > 0 && (
@@ -1264,6 +1269,7 @@ function AddNote({
 
 function ResultView({ result, onDone }: { result: NoteLearning; onDone: () => void }) {
   const { t } = useT();
+  const [highlightKeyPoints, toggleHighlightKeyPoints] = useHighlightKeyPoints();
 
   if (result.ai_skipped) {
     return (
@@ -1301,8 +1307,11 @@ function ResultView({ result, onDone }: { result: NoteLearning; onDone: () => vo
 
       {result.summary_md && (
         <Card>
-          <h2 className="font-semibold mb-2" style={{ color: "var(--text-primary)" }}>{t("notes.result.summary")}</h2>
-          <Markdown source={result.summary_md} />
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 className="font-semibold" style={{ color: "var(--text-primary)" }}>{t("notes.result.summary")}</h2>
+            <HighlightKeyPointsToggle enabled={highlightKeyPoints} onToggle={toggleHighlightKeyPoints} />
+          </div>
+          <Markdown source={result.summary_md} highlightKeyPoints={highlightKeyPoints} />
         </Card>
       )}
 

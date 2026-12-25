@@ -3,9 +3,11 @@ import { putJSON, type ApiError, type NoteDetail } from "../api.ts";
 import { useT } from "../i18n.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { ConfirmDialog, ErrorBox } from "./ui.tsx";
+import { HighlightKeyPointsToggle, useHighlightKeyPoints } from "../highlightKeyPoints.tsx";
 
 export function PrivateNoteSummary({ note, onSaved }: { note: NoteDetail; onSaved: (note: NoteDetail) => void }) {
   const { t, lang } = useT();
+  const [highlightKeyPoints, toggleHighlightKeyPoints] = useHighlightKeyPoints();
   const [draft, setDraft] = useState<{ text: string; previous: string } | null>(null);
   const [restore, setRestore] = useState(false);
   const [error, setError] = useState("");
@@ -46,10 +48,11 @@ export function PrivateNoteSummary({ note, onSaved }: { note: NoteDetail; onSave
         <button className={action} disabled={busy} onClick={() => { setDraft(null); setError(""); }}>{t("nav.cancel")}</button>
       </div>
     </> : <>
-      <Markdown source={summary}/>
-      <div className="no-print flex gap-2" style={{ color: "var(--accent-text)" }}>
+      <Markdown source={summary} highlightKeyPoints={highlightKeyPoints} />
+      <div className="no-print flex flex-wrap items-center gap-2" style={{ color: "var(--accent-text)" }}>
         <button className={action} disabled={busy}
           onClick={() => { setError(""); setDraft({ text: summary, previous: summary }); }}>{t("lec.edit")}</button>
+        <HighlightKeyPointsToggle enabled={highlightKeyPoints} onToggle={toggleHighlightKeyPoints} />
         {note.summary_edited && <button className={action} disabled={busy} onClick={() => setRestore(true)}>{t("lec.restore")}</button>}
       </div>
     </>}
