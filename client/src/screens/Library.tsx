@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { filterCourseOptions } from "../courseSelect.ts";
 import { lectureLabel, lectureLabelContext, partitionLectures } from "../lectureLabel";
 import { useT } from "../i18n.tsx";
 import Icon from "../components/Icon.tsx";
@@ -184,10 +185,11 @@ function LibraryContents() {
  *   saves a .json file, which is imported here. See docs/LECTURE_TRANSCRIPTS_PLAN.md.
  */
 export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { onRead: (t: OpenLecture) => void; initialCourse?: string; showOnDemand?: boolean }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const [courses, setCourses] = useState<LectureCourse[]>([]);
   const [unrecorded, setUnrecorded] = useState<UnrecordedCourse[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [courseQuery, setCourseQuery] = useState("");
   const [open, setOpen] = useState<string | null>(initialCourse ?? null);
   const [showOthers, setShowOthers] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -251,24 +253,9 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
   }
 
   if (courses.length === 0 && (!showOnDemand || unrecorded.length === 0) && !loadFailed) return null;
-  // Her own courses for the term first; the rest (trial access shows every recorded subject) fold
-  // away under "Other subjects". With no courses chosen yet, the list stays as one.
   const mine = courses.filter((c) => c.mine);
   const visibleUnrecorded = showOnDemand ? unrecorded : [];
   const grouped = mine.length > 0 || visibleUnrecorded.length > 0;
-  const others = grouped ? courses.filter((c) => !c.mine) : courses;
-  const othersOpen = !grouped || showOthers;
-  const courseItem = (c: LectureCourse) => (
-    <LectureCourseItem
-      key={c.code}
-      course={c}
-      isOpen={open === c.code}
-      onToggle={() => setOpen(open === c.code ? null : c.code)}
-      onRead={onRead}
-      showOnDemand={showOnDemand}
-      loadFailed={loadFailed}
-    />
-  );
 
   return (
     <Card>
@@ -291,39 +278,21 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
         }
       }}/>
 
-      {grouped && <ul className="space-y-1.5">
-        {[...mine, ...visibleUnrecorded].sort((x, y) => x.code.localeCompare(y.code)).map((c) => "lectures" in c ? courseItem(c as LectureCourse) : (
-          <li key={c.code} className="rounded-xl border px-3 py-3" style={{ borderColor: "var(--border-light)" }}>
-            <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-              <CourseChip code={c.code} className="mr-1.5" />
-              {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
-            </span>
-            <span className="block text-xs mt-1 mb-2" style={{ color: "var(--text-tertiary)" }}>
-              {t("lec.summaryPendingNotice")}{" "}
-              <a href={SUPPORT_LINKS.friend} target="_blank" rel="noreferrer" className="underline font-medium" style={{ color: "var(--accent-text)" }}>
-                {t("lec.contactLineSupport")} ↗
-              </a>
-            </span>
-            <OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/>
-          </li>
-        ))}
-      </ul>}
-
-      {grouped && others.length > 0 && (
-        <button onClick={() => {
-          // Folding the group also closes a course left open inside it, so it stays folded.
-          if (othersOpen && open !== null && others.some((c) => c.code === open)) setOpen(null);
-          setShowOthers(!othersOpen);
-        }} aria-expanded={othersOpen}
-          className="mt-3 w-full flex items-center gap-2 text-left text-sm font-medium min-h-11"
-          style={{ color: "var(--text-secondary)" }}>
-          <span className="flex-1">{t("lib.otherSubjects", { n: others.length })}</span>
-          <span aria-hidden style={{ color: "var(--text-tertiary)" }}>{othersOpen ? "▾" : "▸"}</span>
-        </button>
+      {(courses.length > 0 || visibleUnrecorded.length > 0) && (
+        <LectureCourseList
+          courses={courses}
+          unrecorded={visibleUnrecorded}
+          query={courseQuery}
+          onQueryChange={setCourseQuery}
+          open={open}
+          onOpenChange={setOpen}
+          showOthers={showOthers}
+          onShowOthersChange={setShowOthers}
+          onRead={onRead}
+          showOnDemand={showOnDemand}
+          loadFailed={loadFailed}
+        />
       )}
-      {othersOpen && others.length > 0 && <ul className="space-y-1.5">
-        {others.map(courseItem)}
-      </ul>}
 
       {/* Import a transcript file made by the collector (the website only) */}
       {!inApp && <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -358,6 +327,176 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
       )}
       {!inApp && showHelp && <TranscriptImportHelp bookmarkRef={bookmarkRef} />}
     </Card>
+  );
+}
+
+/**
+ * Filterable course list for LectureLinks.
+ * Current-term courses sit first; the rest fold under "Other subjects" when browsing,
+ * and auto-expand with matching results while searching by course code or title.
+ */
+export function LectureCourseList({
+  courses,
+  unrecorded,
+  query,
+  onQueryChange,
+  open,
+  onOpenChange,
+  showOthers,
+  onShowOthersChange,
+  onRead,
+  showOnDemand = true,
+  loadFailed = false,
+}: {
+  courses: readonly LectureCourse[];
+  unrecorded: readonly UnrecordedCourse[];
+  query: string;
+  onQueryChange: (value: string) => void;
+  open: string | null;
+  onOpenChange: (code: string | null) => void;
+  showOthers: boolean;
+  onShowOthersChange: (value: boolean) => void;
+  onRead: (t: OpenLecture) => void;
+  showOnDemand?: boolean;
+  loadFailed?: boolean;
+}) {
+  const { t, lang } = useT();
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const mine = useMemo(() => courses.filter((c) => c.mine), [courses]);
+  const visibleUnrecorded = useMemo(() => (showOnDemand ? unrecorded : []), [showOnDemand, unrecorded]);
+  const grouped = mine.length > 0 || visibleUnrecorded.length > 0;
+  const allMine = useMemo(
+    () => [...mine, ...visibleUnrecorded].sort((x, y) => x.code.localeCompare(y.code)),
+    [mine, visibleUnrecorded],
+  );
+  const allOthers = useMemo(
+    () => (grouped ? courses.filter((c) => !c.mine) : courses),
+    [courses, grouped],
+  );
+  const trimmedQuery = query.trim();
+  const isSearching = trimmedQuery.length > 0;
+  const filteredMine = useMemo(
+    () => (isSearching ? filterCourseOptions(allMine, query) : allMine),
+    [allMine, isSearching, query],
+  );
+  const filteredOthers = useMemo(
+    () => (isSearching ? filterCourseOptions(allOthers, query) : allOthers),
+    [allOthers, isSearching, query],
+  );
+  const totalMatches = filteredMine.length + filteredOthers.length;
+  const othersOpen = !grouped || isSearching || showOthers;
+
+  const courseItem = (c: LectureCourse) => (
+    <LectureCourseItem
+      key={c.code}
+      course={c}
+      isOpen={open === c.code}
+      onToggle={() => onOpenChange(open === c.code ? null : c.code)}
+      onRead={onRead}
+      showOnDemand={showOnDemand}
+      loadFailed={loadFailed}
+    />
+  );
+
+  return (
+    <div className="space-y-2">
+      <div className="space-y-1.5">
+        <div className="relative flex items-center rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] transition-colors focus-within:border-[var(--accent)]">
+          <span className="pl-3 pr-2 flex items-center shrink-0 pointer-events-none text-[var(--text-tertiary)]">
+            <Icon name="search" size={16} />
+          </span>
+          <input
+            ref={searchInputRef}
+            type="text"
+            inputMode="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && query) {
+                e.preventDefault();
+                onQueryChange("");
+              }
+            }}
+            placeholder={t("lib.courseSearch")}
+            aria-label={t("lib.courseSearch")}
+            className="flex-1 min-w-0 min-h-11 bg-transparent py-2 pr-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus-visible:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                onQueryChange("");
+                searchInputRef.current?.focus();
+              }}
+              aria-label={t("lib.courseSearchClear")}
+              className="w-11 h-11 flex items-center justify-center shrink-0 rounded-r-lg text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
+            >
+              <Icon name="x" size={16} />
+            </button>
+          )}
+        </div>
+        {isSearching && totalMatches > 0 && (
+          <p role="status" className="text-xs text-[var(--text-tertiary)]">
+            {t("lib.courseSearchCount", { n: totalMatches })}
+          </p>
+        )}
+      </div>
+
+      {isSearching && totalMatches === 0 ? (
+        <p role="status" className="text-sm py-2" style={{ color: "var(--text-tertiary)" }}>
+          {t("lib.courseSearchEmpty", { q: trimmedQuery })}
+        </p>
+      ) : (
+        <>
+          {grouped && filteredMine.length > 0 && (
+            <ul className="space-y-1.5">
+              {filteredMine.map((c) => "lectures" in c ? courseItem(c as LectureCourse) : (
+                <li key={c.code} className="rounded-xl border px-3 py-3" style={{ borderColor: "var(--border-light)" }}>
+                  <span className="block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+                    <CourseChip code={c.code} className="mr-1.5" />
+                    {lang === "en" && c.name_en ? c.name_en : (c.name_th || c.name_en)}
+                  </span>
+                  <span className="block text-xs mt-1 mb-2" style={{ color: "var(--text-tertiary)" }}>
+                    {t("lec.summaryPendingNotice")}{" "}
+                    <a href={SUPPORT_LINKS.friend} target="_blank" rel="noreferrer" className="underline font-medium" style={{ color: "var(--accent-text)" }}>
+                      {t("lec.contactLineSupport")} ↗
+                    </a>
+                  </span>
+                  <OnDemandLinks code={c.code} data={c.onDemand ?? null} refreshFailed={loadFailed}/>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {grouped && filteredOthers.length > 0 && (
+            isSearching ? (
+              <p className="pt-1 text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+                {t("lib.otherSubjects", { n: filteredOthers.length })}
+              </p>
+            ) : (
+              <button onClick={() => {
+                // Folding the group also closes a course left open inside it, so it stays folded.
+                if (othersOpen && open !== null && allOthers.some((c) => c.code === open)) onOpenChange(null);
+                onShowOthersChange(!othersOpen);
+              }} aria-expanded={othersOpen}
+                className="mt-3 w-full flex items-center gap-2 text-left text-sm font-medium min-h-11"
+                style={{ color: "var(--text-secondary)" }}>
+                <span className="flex-1">{t("lib.otherSubjects", { n: filteredOthers.length })}</span>
+                <span aria-hidden style={{ color: "var(--text-tertiary)" }}>{othersOpen ? "▾" : "▸"}</span>
+              </button>
+            )
+          )}
+          {othersOpen && filteredOthers.length > 0 && (
+            <ul className="space-y-1.5">
+              {filteredOthers.map(courseItem)}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
