@@ -35,6 +35,10 @@ type PlanSettings = {
   max_lectures_per_day: number;
   /** ISO weekdays the student studies (1 = Mon .. 7 = Sun). Optional for backwards-compatible callers. */
   study_days?: number[];
+  /** Optional per-ISO-weekday ("1".."7") study hours (0..16), overriding weekday_hours/weekend_hours. */
+  day_hours?: Record<string, number>;
+  /** Optional per-ISO-weekday ("1".."7") preferred start time (HH:MM) for .ics export. */
+  day_starts?: Record<string, string>;
   /** Which upcoming exams to schedule: all, retake only, or current-term regular only. */
   plan_scope?: PlanScope;
   /** How courses are paced across days: daily round-robin ('mix'), N-day blocks ('block'), or one at a time ('sequential'). */
@@ -139,6 +143,39 @@ function parseStudyDays(raw: unknown): number[] | null {
   return [...set].sort((a, b) => a - b);
 }
 
+function parseDayHours(raw: unknown): Record<string, number> | null {
+  if (raw === null) return {};
+  if (typeof raw !== "object" || Array.isArray(raw)) return null;
+  const entries = Object.entries(raw as Record<string, unknown>);
+  if (entries.length === 0) return {};
+  const out: Record<string, number> = {};
+  for (let d = 1; d <= 7; d++) {
+    const key = String(d);
+    if (!Object.prototype.hasOwnProperty.call(raw, key)) continue;
+    const n = Number((raw as Record<string, unknown>)[key]);
+    if (Number.isFinite(n) && n >= 0 && n <= 16) {
+      out[key] = Math.round(n * 100) / 100;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function parseDayStarts(raw: unknown): Record<string, string> | null {
+  if (raw === null) return {};
+  if (typeof raw !== "object" || Array.isArray(raw)) return null;
+  const entries = Object.entries(raw as Record<string, unknown>);
+  if (entries.length === 0) return {};
+  const out: Record<string, string> = {};
+  for (let d = 1; d <= 7; d++) {
+    const key = String(d);
+    const val = (raw as Record<string, unknown>)[key];
+    if (typeof val === "string" && TIME_RE.test(val)) {
+      out[key] = val;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
 function getSettings(db: DB, userId: string): PlanSettings {
   const weekdayStart = getSetting(db, "sp_weekday_start", "19:00", userId);
   const weekendStart = getSetting(db, "sp_weekend_start", "09:00", userId);
@@ -185,6 +222,24 @@ function getSettings(db: DB, userId: string): PlanSettings {
     if (parsedOrder) courseOrder = parsedOrder;
   } catch { /* ignore malformed course_order */ }
 
+  let dayHours: Record<string, number> | undefined;
+  const rawDayHours = getSetting(db, "sp_day_hours", "", userId);
+  if (rawDayHours) {
+    try {
+      const parsed = parseDayHours(JSON.parse(rawDayHours));
+      if (parsed && Object.keys(parsed).length > 0) dayHours = parsed;
+    } catch { /* ignore malformed day_hours */ }
+  }
+
+  let dayStarts: Record<string, string> | undefined;
+  const rawDayStarts = getSetting(db, "sp_day_starts", "", userId);
+  if (rawDayStarts) {
+    try {
+      const parsed = parseDayStarts(JSON.parse(rawDayStarts));
+      if (parsed && Object.keys(parsed).length > 0) dayStarts = parsed;
+    } catch { /* ignore malformed day_starts */ }
+  }
+
   return {
     weekday_hours: weekdayHours,
     weekend_hours: weekendHours,
@@ -196,6 +251,8 @@ function getSettings(db: DB, userId: string): PlanSettings {
     lecture_minutes: Number.isFinite(lectureMinutesRaw) && lectureMinutesRaw >= 15 && lectureMinutesRaw <= 240 ? Math.round(lectureMinutesRaw) : 60,
     max_lectures_per_day: Number.isInteger(maxLecturesRaw) && maxLecturesRaw >= 0 && maxLecturesRaw <= 10 ? maxLecturesRaw : 0,
     study_days: studyDays,
+    ...(dayHours ? { day_hours: dayHours } : {}),
+    ...(dayStarts ? { day_starts: dayStarts } : {}),
     plan_scope: parsePlanScope(getSetting(db, "sp_plan_scope", "all", userId)) ?? "all",
     course_pacing: parseCoursePacing(getSetting(db, "sp_course_pacing", "mix", userId)) ?? "mix",
     block_days: parseBlockDays(getSetting(db, "sp_block_days", "3", userId)) ?? 3,
@@ -229,6 +286,8 @@ function saveSettings(db: DB, s: Partial<PlanSettings>, userId: string): void {
   if (s.lecture_minutes != null) setSetting(db, "sp_lecture_minutes", String(s.lecture_minutes), userId);
   if (s.max_lectures_per_day != null) setSetting(db, "sp_max_lectures_per_day", String(s.max_lectures_per_day), userId);
   if (s.study_days != null) setSetting(db, "sp_study_days", JSON.stringify(s.study_days), userId);
+  if (s.day_hours !== undefined) setSetting(db, "sp_day_hours", Object.keys(s.day_hours).length > 0 ? JSON.stringify(s.day_hours) : "", userId);
+  if (s.day_starts !== undefined) setSetting(db, "sp_day_starts", Object.keys(s.day_starts).length > 0 ? JSON.stringify(s.day_starts) : "", userId);
   if (s.plan_scope != null) setSetting(db, "sp_plan_scope", s.plan_scope, userId);
   if (s.course_pacing != null) setSetting(db, "sp_course_pacing", s.course_pacing, userId);
   if (s.block_days != null) setSetting(db, "sp_block_days", String(s.block_days), userId);
@@ -241,16 +300,22 @@ function isoWeekday(dateStr: string): number {
   return d === 0 ? 7 : d;
 }
 
-/** Is the date a weekend (Sat=6, Sun=7)? */
-function isWeekend(dateStr: string): boolean {
-  const day = isoWeekday(dateStr);
-  return day === 6 || day === 7;
+/** Resolve planned study hours for an ISO weekday (1 = Mon .. 7 = Sun), preferring per-weekday overrides. */
+function baseHoursForWeekday(
+  settings: Pick<PlanSettings, "weekday_hours" | "weekend_hours" | "day_hours">,
+  wd: number,
+): number {
+  const custom = settings.day_hours?.[String(wd)];
+  if (typeof custom === "number" && Number.isFinite(custom) && custom >= 0 && custom <= 16) {
+    return custom;
+  }
+  return wd >= 6 ? settings.weekend_hours : settings.weekday_hours;
 }
 
 /**
- * Minutes she can study on each day from `from` to `to` (after a 20% buffer): her weekday or
- * weekend hours; on a day off, none; on a long day (her own timed events, such as a work shift,
- * add up to LONG_DAY_HOURS or more), her hours for a long day.
+ * Minutes she can study on each day from `from` to `to` (after a 20% buffer): her per-weekday,
+ * weekday, or weekend hours; on a day off, none; on a long day (her own timed events, such as a
+ * work shift, add up to LONG_DAY_HOURS or more), her hours for a long day.
  */
 export function dayCapacity(db: DB, userId: string, settings: PlanSettings, from: string, to: string): Record<string, number> {
   const out: Record<string, number> = {};
@@ -270,10 +335,12 @@ export function dayCapacity(db: DB, userId: string, settings: PlanSettings, from
   }
   const allowedDays = Array.isArray(settings.study_days) ? new Set(settings.study_days) : null;
   for (let d = from; d <= to; d = addDaysISO(d, 1)) {
-    const offWeekday = allowedDays !== null && !allowedDays.has(isoWeekday(d));
+    const wd = isoWeekday(d);
+    const offWeekday = allowedDays !== null && !allowedDays.has(wd);
+    const baseHours = baseHoursForWeekday(settings, wd);
     const hours = offWeekday || settings.blocked_dates.includes(d) ? 0
-      : (busy[d] ?? 0) >= LONG_DAY_HOURS * 60 ? Math.min(settings.workday_hours, isWeekend(d) ? settings.weekend_hours : settings.weekday_hours)
-      : isWeekend(d) ? settings.weekend_hours : settings.weekday_hours;
+      : (busy[d] ?? 0) >= LONG_DAY_HOURS * 60 ? Math.min(settings.workday_hours, baseHours)
+      : baseHours;
     out[d] = Math.floor(hours * 60 * 0.8);
   }
   return out;
@@ -845,9 +912,9 @@ function formatIcsTime(totalMinutes: number): string {
   return `${h}${m}00`;
 }
 
-function tasksToICS(
+export function tasksToICS(
   tasks: Array<{ date: string; description: string; minutes: number; course_code: string; task_type: string; lecture_no?: number | null }>,
-  settings: Pick<PlanSettings, "weekday_start" | "weekend_start">,
+  settings: Pick<PlanSettings, "weekday_start" | "weekend_start" | "day_starts">,
 ): string {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
@@ -864,7 +931,10 @@ function tasksToICS(
 
   for (let idx = 0; idx < tasks.length; idx++) {
     const t = tasks[idx];
-    const baseStart = isWeekend(t.date) ? weekendStart : weekdayStart;
+    const wd = isoWeekday(t.date);
+    const fallbackStart = wd >= 6 ? weekendStart : weekdayStart;
+    const customStart = settings.day_starts?.[String(wd)];
+    const baseStart = customStart && TIME_RE.test(customStart) ? toMinutes(customStart, fallbackStart) : fallbackStart;
     const rawStart = nextMinuteByDate.get(t.date) ?? baseStart;
     const startMin = Math.min(23 * 60 + 58, rawStart);
     const endMin = Math.min(23 * 60 + 59, startMin + Math.max(1, t.minutes));
@@ -976,9 +1046,11 @@ function planFingerprint(db: DB, userId: string, from: string): string {
   const scope = settings.plan_scope ?? "all";
   const courses = getCoursesForPlanning(db, from, userId, scope);
   const last = courses.map((c) => c.exam_date).sort().pop() ?? from;
-  // Omit default course-pacing fields so pre-existing default plans aren't flagged stale on deploy.
-  const { course_pacing, block_days, course_order, ...baseSettings } = settings;
+  // Omit default course-pacing & unset per-day fields so pre-existing plans aren't flagged stale on deploy.
+  const { course_pacing, block_days, course_order, day_hours, day_starts, ...baseSettings } = settings;
   const fpSettings: Record<string, unknown> = { ...baseSettings };
+  if (day_hours && Object.keys(day_hours).length > 0) fpSettings.day_hours = day_hours;
+  if (day_starts && Object.keys(day_starts).length > 0) fpSettings.day_starts = day_starts;
   if (course_pacing && course_pacing !== "mix") fpSettings.course_pacing = course_pacing;
   if (course_pacing === "block" && block_days != null) fpSettings.block_days = block_days;
   if (course_order && course_order.length > 0) fpSettings.course_order = course_order;
@@ -1024,7 +1096,7 @@ export function createStudyPlanRouter(db: DB): Router {
     const {
       weekday_hours, weekend_hours, reading_speed, blocked_dates, workday_hours,
       weekday_start, weekend_start, lecture_minutes, max_lectures_per_day, study_days,
-      plan_scope, course_pacing, block_days, course_order,
+      day_hours, day_starts, plan_scope, course_pacing, block_days, course_order,
     } = req.body;
     const update: Partial<PlanSettings> = {};
     if (weekday_hours != null && Number.isFinite(Number(weekday_hours)) && Number(weekday_hours) >= 0 && Number(weekday_hours) <= 12) {
@@ -1047,6 +1119,14 @@ export function createStudyPlanRouter(db: DB): Router {
     const parsedDays = parseStudyDays(study_days);
     if (parsedDays !== null) {
       update.study_days = parsedDays;
+    }
+    if (day_hours !== undefined) {
+      const parsedDayHours = parseDayHours(day_hours);
+      if (parsedDayHours !== null) update.day_hours = parsedDayHours;
+    }
+    if (day_starts !== undefined) {
+      const parsedDayStarts = parseDayStarts(day_starts);
+      if (parsedDayStarts !== null) update.day_starts = parsedDayStarts;
     }
     const parsedScope = parsePlanScope(plan_scope);
     if (parsedScope !== null) {

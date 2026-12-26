@@ -718,6 +718,10 @@ export type PlanSettings = {
   max_lectures_per_day?: number;
   /** ISO weekdays the student studies (1 = Mon .. 7 = Sun). */
   study_days?: number[];
+  /** Optional per-ISO-weekday ("1".."7") study hours (0..16). Null clears on save. */
+  day_hours?: Record<string, number> | null;
+  /** Optional per-ISO-weekday ("1".."7") preferred start time (HH:MM) for .ics export. Null clears on save. */
+  day_starts?: Record<string, string> | null;
   /** Which upcoming exams to include: all, retake only, or current-term regular only. */
   plan_scope?: PlanScope;
   /** How courses are paced across days: daily round-robin ('mix'), N-day blocks ('block'), or one at a time ('sequential'). */

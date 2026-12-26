@@ -168,6 +168,134 @@ function monthHeading(month: string, lang: "th" | "en"): string {
 }
 
 const WEEKDAY_KEYS = ["cal.mon", "cal.tue", "cal.wed", "cal.thu", "cal.fri", "cal.sat", "cal.sun"] as const;
+const DAY_FULL_KEYS = ["sp.dayFull1", "sp.dayFull2", "sp.dayFull3", "sp.dayFull4", "sp.dayFull5", "sp.dayFull6", "sp.dayFull7"] as const;
+
+export type HoursMode = "uniform" | "split" | "per_day";
+
+const HOURS_MODE_OPTIONS: ReadonlyArray<{ value: HoursMode; labelKey: string }> = [
+  { value: "uniform", labelKey: "sp.hoursModeUniform" },
+  { value: "split", labelKey: "sp.hoursModeSplit" },
+  { value: "per_day", labelKey: "sp.hoursModePerDay" },
+];
+
+const START_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Build a full Mon–Sun ("1".."7") start-time map seeded from weekday_start and weekend_start. */
+export function normalizeDayStarts(
+  dayStarts: Readonly<Record<string, string>> | null | undefined,
+  weekdayStart = "19:00",
+  weekendStart = "09:00",
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let d = 1; d <= 7; d++) {
+    const key = String(d);
+    const custom = dayStarts?.[key];
+    out[key] = custom && START_TIME_RE.test(custom) ? custom : (d >= 6 ? weekendStart : weekdayStart);
+  }
+  return out;
+}
+
+/** Shared Mon–Fri / Sat–Sun or per-weekday (Mon–Sun) start-time selector used in Setup and ICS export. */
+export function StartTimesPicker({
+  weekdayStart,
+  weekendStart,
+  dayStarts,
+  labelSize = "sm",
+  className = "",
+  onChangeDefault,
+  onChangeDayStarts,
+}: {
+  weekdayStart: string;
+  weekendStart: string;
+  dayStarts?: Readonly<Record<string, string>> | null;
+  labelSize?: "xs" | "sm";
+  className?: string;
+  onChangeDefault: (field: "weekday_start" | "weekend_start", val: string) => void;
+  onChangeDayStarts: (next: Record<string, string> | null) => void;
+}) {
+  const { t } = useT();
+  const perDayActive = Boolean(dayStarts && Object.keys(dayStarts).length > 0);
+  const inputStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
+  const labelClass = labelSize === "xs" ? "text-xs min-w-0" : "text-sm min-w-0";
+
+  return (
+    <div className={`space-y-3 ${className}`.trim()}>
+      <label className={`flex items-center gap-2.5 cursor-pointer ${labelSize === "xs" ? "text-xs" : "text-sm"}`} style={{ color: "var(--text-secondary)" }}>
+        <input
+          type="checkbox"
+          data-per-day-starts-toggle
+          checked={perDayActive}
+          onChange={(e) => {
+            if (e.target.checked) {
+              onChangeDayStarts(normalizeDayStarts(dayStarts, weekdayStart, weekendStart));
+            } else {
+              onChangeDayStarts(null);
+            }
+          }}
+          className="w-4 h-4 rounded"
+        />
+        <span>{t("sp.perDayStartToggle")}</span>
+      </label>
+
+      {perDayActive ? (
+        <div data-per-day-starts-grid className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {DAY_FULL_KEYS.map((dayKey, idx) => {
+            const isoDay = idx + 1;
+            const key = String(isoDay);
+            const fallback = isoDay >= 6 ? weekendStart : weekdayStart;
+            const val = dayStarts?.[key] && START_TIME_RE.test(dayStarts[key]) ? dayStarts[key] : fallback;
+            return (
+              <div
+                key={key}
+                className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5"
+                style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)" }}
+              >
+                <span className="text-xs font-medium shrink-0" style={{ color: "var(--text-secondary)" }}>
+                  {t(dayKey)}
+                </span>
+                <input
+                  type="time"
+                  aria-label={`${t(dayKey)} (${t("sp.perDayStartToggle")})`}
+                  value={val}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    if (!START_TIME_RE.test(nextVal)) return;
+                    onChangeDayStarts({ ...normalizeDayStarts(dayStarts, weekdayStart, weekendStart), [key]: nextVal });
+                  }}
+                  className="rounded-lg border px-2.5 py-1 text-sm min-h-10"
+                  style={inputStyle}
+                />
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <label className={labelClass} style={{ color: "var(--text-tertiary)" }}>
+            {t("sp.weekdayStart")}
+            <input
+              type="time"
+              value={weekdayStart}
+              onChange={(e) => onChangeDefault("weekday_start", e.target.value)}
+              className="mt-1 w-full min-w-0 rounded-lg border px-3 py-2 text-sm min-h-11"
+              style={inputStyle}
+            />
+          </label>
+          <label className={labelClass} style={{ color: "var(--text-tertiary)" }}>
+            {t("sp.weekendStart")}
+            <input
+              type="time"
+              value={weekendStart}
+              onChange={(e) => onChangeDefault("weekend_start", e.target.value)}
+              className="mt-1 w-full min-w-0 rounded-lg border px-3 py-2 text-sm min-h-11"
+              style={inputStyle}
+            />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function DaysOffPicker({
   blockedDates,
@@ -594,6 +722,7 @@ export function estimateStudyPace(
     weekdayHours: number;
     weekendHours: number;
     splitWeekend: boolean;
+    dayHours?: Readonly<Record<string, number>> | null;
     blockedDates?: readonly string[];
     readingSpeed: number;
     lectureMinutes: number;
@@ -680,7 +809,10 @@ export function estimateStudyPace(
       const utcDay = d.getUTCDay();
       const isoDay = utcDay === 0 ? 7 : utcDay;
       if (!daySet.has(isoDay)) continue;
-      const hrs = isoDay >= 6 ? weH : wdH;
+      const custom = opts.dayHours?.[String(isoDay)];
+      const hrs = typeof custom === "number" && Number.isFinite(custom) && custom >= 0
+        ? Math.min(16, custom)
+        : (isoDay >= 6 ? weH : wdH);
       const budgetMins = Math.floor(hrs * 60 * 0.8);
       if (budgetMins <= 0) continue;
       slots.push({ ms, budgetMins });
@@ -1035,7 +1167,8 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   const [result, setResult] = useState<{ taskCount: number; feasibility: string; warnings: string[] } | null>(null);
   const [hintDismissed, setHintDismissed] = useState(false);
   const [chaptersHintDismissed, setChaptersHintDismissed] = useState(false);
-  const [splitWeekend, setSplitWeekend] = useState(false);
+  const [hoursMode, setHoursMode] = useState<HoursMode>("uniform");
+  const [dayHoursDrafts, setDayHoursDrafts] = useState<Record<string, string>>({});
   const [showMoreOptions, setShowMoreOptions] = useState(false);
   usePlanningChanged(change => { if (affectsCurrentCourses(change)) void loadCourses().catch(() => {}); });
 
@@ -1047,12 +1180,14 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
     ]).then(([s, c]) => {
       setSettings(s);
       setCourses(c.courses ?? []);
-      // Keep separate Mon–Fri / Sat–Sun inputs visible if the user already has a customized or active split plan
-      const shouldSplit = Boolean(
+      setDayHoursDrafts({});
+      // Keep per-day or Mon–Fri / Sat–Sun inputs visible if the user already has a customized or active split plan
+      const hasPerDayHours = Boolean(s.day_hours && Object.keys(s.day_hours).length > 0);
+      const shouldSplit = !hasPerDayHours && Boolean(
         s.has_custom_split ||
         (hasPlan && s.weekday_hours !== s.weekend_hours && s.weekday_hours > 0 && s.weekend_hours > 0),
       );
-      setSplitWeekend(shouldSplit);
+      setHoursMode(hasPerDayHours ? "per_day" : shouldSplit ? "split" : "uniform");
     }).catch(() => {
       setLoadFailed(true);
     });
@@ -1129,7 +1264,35 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   };
 
   const studyDays: number[] = Array.isArray(settings.study_days) ? settings.study_days : [1, 2, 3, 4, 5, 6, 7];
-  const dailyHours = settings.weekday_hours > 0 ? settings.weekday_hours : settings.weekend_hours > 0 ? settings.weekend_hours : 2;
+  const splitWeekend = hoursMode === "split";
+  const firstPositivePerDay = (() => {
+    if (!settings.day_hours) return null;
+    for (let d = 1; d <= 7; d++) {
+      const h = settings.day_hours[String(d)];
+      if (typeof h === "number" && h > 0) return h;
+    }
+    return null;
+  })();
+  const dailyHours = hoursMode === "per_day"
+    ? (firstPositivePerDay ?? (settings.weekday_hours > 0 ? settings.weekday_hours : 2))
+    : (settings.weekday_hours > 0 ? settings.weekday_hours : settings.weekend_hours > 0 ? settings.weekend_hours : 2);
+  const effectiveHoursForWeekday = (isoDay: number): number => {
+    if (hoursMode === "per_day") {
+      if (!studyDays.includes(isoDay)) return 0;
+      const custom = settings.day_hours?.[String(isoDay)];
+      if (typeof custom === "number" && Number.isFinite(custom) && custom >= 0) return custom;
+      return isoDay >= 6 ? settings.weekend_hours : settings.weekday_hours;
+    }
+    if (hoursMode === "split") return isoDay >= 6 ? settings.weekend_hours : settings.weekday_hours;
+    return dailyHours;
+  };
+  const buildNormalizedDayHours = (): Record<string, number> => {
+    const out: Record<string, number> = {};
+    for (let d = 1; d <= 7; d++) {
+      out[String(d)] = effectiveHoursForWeekday(d);
+    }
+    return out;
+  };
   const blockedDates = Array.isArray(settings.blocked_dates) ? settings.blocked_dates : [];
   const planScope: PlanScope = settings.plan_scope ?? "all";
   const retakeCourses = courses.filter((c) => c.exam_kind === "retake");
@@ -1142,6 +1305,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
     weekdayHours: splitWeekend ? settings.weekday_hours : dailyHours,
     weekendHours: splitWeekend ? settings.weekend_hours : dailyHours,
     splitWeekend,
+    dayHours: hoursMode === "per_day" ? buildNormalizedDayHours() : undefined,
     blockedDates,
     readingSpeed: settings.reading_speed,
     lectureMinutes: settings.lecture_minutes ?? 60,
@@ -1150,29 +1314,84 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
   });
   const setUniformHours = (val: number) => {
     const clamped = Number.isFinite(val) ? Math.min(12, Math.max(0.5, val)) : 2;
-    saveFields({ weekday_hours: clamped, weekend_hours: clamped });
+    saveFields({ weekday_hours: clamped, weekend_hours: clamped, day_hours: null });
+  };
+  const switchHoursMode = (next: HoursMode) => {
+    if (next === hoursMode) return;
+    setDayHoursDrafts({});
+    if (next === "per_day") {
+      const initial: Record<string, number> = {};
+      for (let d = 1; d <= 7; d++) {
+        initial[String(d)] = studyDays.includes(d) ? effectiveHoursForWeekday(d) : 0;
+      }
+      setHoursMode("per_day");
+      saveFields({ day_hours: initial });
+      return;
+    }
+    if (next === "split") {
+      let wd = settings.weekday_hours > 0 ? settings.weekday_hours : 2;
+      let we = settings.weekend_hours > 0 ? settings.weekend_hours : 5;
+      if (hoursMode === "per_day") {
+        for (let d = 1; d <= 5; d++) {
+          const h = effectiveHoursForWeekday(d);
+          if (h > 0) { wd = h; break; }
+        }
+        for (let d = 6; d <= 7; d++) {
+          const h = effectiveHoursForWeekday(d);
+          if (h > 0) { we = h; break; }
+        }
+      }
+      setHoursMode("split");
+      saveFields({ weekday_hours: wd, weekend_hours: we, day_hours: null });
+      return;
+    }
+    setHoursMode("uniform");
+    setUniformHours(dailyHours);
+  };
+  const setPerDayHour = (isoDay: number, rawHours: number) => {
+    const clamped = Number.isFinite(rawHours) ? Math.round(Math.min(16, Math.max(0, rawHours)) * 100) / 100 : 0;
+    const nextDayHours = { ...buildNormalizedDayHours(), [String(isoDay)]: clamped };
+    const nextStudyDays = clamped === 0
+      ? studyDays.filter((d) => d !== isoDay)
+      : (studyDays.includes(isoDay) ? studyDays : [...studyDays, isoDay].sort((a, b) => a - b));
+    saveFields({ day_hours: nextDayHours, study_days: nextStudyDays });
   };
   const toggleStudyDay = (isoDay: number) => {
     const next = studyDays.includes(isoDay)
       ? studyDays.filter((d) => d !== isoDay)
       : [...studyDays, isoDay].sort((a, b) => a - b);
     const patch: Partial<PlanSettings> = { study_days: next };
-    // If re-enabling a weekday or weekend that previously had 0h, restore dailyHours so that day actually gets scheduled.
-    if (isoDay <= 5 && next.includes(isoDay) && settings.weekday_hours === 0) patch.weekday_hours = dailyHours;
-    if (isoDay >= 6 && next.includes(isoDay) && settings.weekend_hours === 0) patch.weekend_hours = dailyHours;
+    if (hoursMode === "per_day") {
+      const nextMap = buildNormalizedDayHours();
+      if (!next.includes(isoDay)) {
+        nextMap[String(isoDay)] = 0;
+      } else if ((nextMap[String(isoDay)] ?? 0) === 0) {
+        nextMap[String(isoDay)] = dailyHours;
+      }
+      patch.day_hours = nextMap;
+      setDayHoursDrafts((prev) => {
+        const copy = { ...prev };
+        delete copy[String(isoDay)];
+        return copy;
+      });
+    } else {
+      // If re-enabling a weekday or weekend that previously had 0h, restore dailyHours so that day actually gets scheduled.
+      if (isoDay <= 5 && next.includes(isoDay) && settings.weekday_hours === 0) patch.weekday_hours = dailyHours;
+      if (isoDay >= 6 && next.includes(isoDay) && settings.weekend_hours === 0) patch.weekend_hours = dailyHours;
+    }
     saveFields(patch);
   };
   const weeklyHoursEstimate = (() => {
     let total = 0;
     for (const d of studyDays) {
-      if (splitWeekend) total += d >= 6 ? settings.weekend_hours : settings.weekday_hours;
-      else total += dailyHours;
+      total += effectiveHoursForWeekday(d);
     }
     return Math.round(total * 10) / 10;
   })();
+  const hasPerDayStarts = Boolean(settings.day_starts && Object.keys(settings.day_starts).length > 0);
   const advancedCustomizedCount =
     (settings.blocked_dates.length > 0 ? 1 : 0) +
-    ((settings.weekday_start ?? "19:00") !== "19:00" || (settings.weekend_start ?? "09:00") !== "09:00" ? 1 : 0) +
+    ((settings.weekday_start ?? "19:00") !== "19:00" || (settings.weekend_start ?? "09:00") !== "09:00" || hasPerDayStarts ? 1 : 0) +
     (settings.reading_speed !== 10 ? 1 : 0) +
     ((settings.lecture_minutes ?? 60) !== 60 || (settings.max_lectures_per_day ?? 0) !== 0 ? 1 : 0);
 
@@ -1202,6 +1421,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
         weekday_hours: wdHours,
         weekend_hours: weHours,
         study_days: studyDays,
+        day_hours: hoursMode === "per_day" ? buildNormalizedDayHours() : null,
         plan_scope: planScope,
         course_pacing: settings.course_pacing ?? "mix",
         block_days: settings.block_days ?? 3,
@@ -1399,12 +1619,27 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
 
         {/* Core simplified controls: 1) Hours per study day, 2) Which days of the week */}
         <div className="space-y-4">
-          {!splitWeekend ? (
-            <div>
-              <label className="block text-sm" style={{ color: "var(--text-tertiary)" }}>
-                {t("sp.hoursPerDay")}
-              </label>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+                {hoursMode === "per_day" ? t("sp.perDayHoursTitle") : t("sp.hoursPerDay")}
+              </span>
+              <button
+                type="button"
+                data-per-day-hours-toggle
+                onClick={() => switchHoursMode(hoursMode === "per_day" ? "uniform" : "per_day")}
+                className="text-xs font-medium min-h-8 px-2 rounded-lg transition-colors"
+                style={{
+                  color: "var(--accent-text)",
+                  backgroundColor: hoursMode === "per_day" ? "var(--accent-light)" : "transparent",
+                }}
+              >
+                {hoursMode === "per_day" ? t("sp.hoursModeUniform") : t("sp.hoursModePerDay")}
+              </button>
+            </div>
+
+            {hoursMode === "uniform" && (
+              <div className="flex flex-wrap items-center gap-2">
                 <StepperInput
                   ariaLabel={t("sp.hoursPerDay")}
                   value={String(dailyHours)}
@@ -1440,31 +1675,102 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                   })}
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3">
-              <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
-                {t("sp.weekdayHours")}
-                <input
-                  type="number" step="0.5" min="0" max="12"
-                  value={settings.weekday_hours}
-                  onChange={(e) => saveField("weekday_hours", Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
-                  style={inputStyle}
-                />
-              </label>
-              <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
-                {t("sp.weekendHours")}
-                <input
-                  type="number" step="0.5" min="0" max="16"
-                  value={settings.weekend_hours}
-                  onChange={(e) => saveField("weekend_hours", Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
-                  style={inputStyle}
-                />
-              </label>
-            </div>
-          )}
+            )}
+
+            {hoursMode === "split" && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+                  {t("sp.weekdayHours")}
+                  <input
+                    type="number" step="0.5" min="0" max="12"
+                    value={settings.weekday_hours}
+                    onChange={(e) => saveField("weekday_hours", Number(e.target.value))}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                    style={inputStyle}
+                  />
+                </label>
+                <label className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+                  {t("sp.weekendHours")}
+                  <input
+                    type="number" step="0.5" min="0" max="16"
+                    value={settings.weekend_hours}
+                    onChange={(e) => saveField("weekend_hours", Number(e.target.value))}
+                    className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
+                    style={inputStyle}
+                  />
+                </label>
+              </div>
+            )}
+
+            {hoursMode === "per_day" && (
+              <div data-per-day-hours-grid className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {DAY_FULL_KEYS.map((dayKey, idx) => {
+                  const isoDay = idx + 1;
+                  const key = String(isoDay);
+                  const currentHours = effectiveHoursForWeekday(isoDay);
+                  const draft = dayHoursDrafts[key];
+                  const activeDay = studyDays.includes(isoDay) && currentHours > 0;
+                  return (
+                    <div
+                      key={key}
+                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 transition-opacity ${activeDay ? "" : "opacity-65"}`}
+                      style={{ borderColor: "var(--border-light)", backgroundColor: "var(--bg-base)" }}
+                    >
+                      <span className="text-sm font-medium shrink-0" style={{ color: "var(--text-secondary)" }}>
+                        {t(dayKey)}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <StepperInput
+                          ariaLabel={`${t(dayKey)} (${t("sp.hrsUnit")})`}
+                          value={draft ?? String(currentHours)}
+                          min={0}
+                          max={16}
+                          step={0.5}
+                          onChange={(raw) => {
+                            setDayHoursDrafts((prev) => ({ ...prev, [key]: raw }));
+                            if (raw.trim() === "") return;
+                            const n = Number(raw);
+                            if (Number.isFinite(n) && n >= 0 && n <= 16) {
+                              setDayHoursDrafts((prev) => {
+                                const copy = { ...prev };
+                                delete copy[key];
+                                return copy;
+                              });
+                              setPerDayHour(isoDay, n);
+                            }
+                          }}
+                          onStep={(next) => {
+                            setDayHoursDrafts((prev) => {
+                              const copy = { ...prev };
+                              delete copy[key];
+                              return copy;
+                            });
+                            setPerDayHour(isoDay, next);
+                          }}
+                          onBlur={() => {
+                            const raw = dayHoursDrafts[key];
+                            if (raw === undefined) return;
+                            setDayHoursDrafts((prev) => {
+                              const copy = { ...prev };
+                              delete copy[key];
+                              return copy;
+                            });
+                            if (raw.trim() === "") return;
+                            const n = Number(raw);
+                            if (Number.isFinite(n)) setPerDayHour(isoDay, n);
+                          }}
+                          className="w-24"
+                        />
+                        <span className="text-xs w-7" style={{ color: "var(--text-tertiary)" }}>
+                          {t("sp.hrsUnit")}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1592,41 +1898,46 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
 
           {showMoreOptions && (
             <div className="mt-3 space-y-4">
-              <label className="flex items-center gap-2.5 text-sm cursor-pointer" style={{ color: "var(--text-secondary)" }}>
-                <input
-                  type="checkbox"
-                  checked={splitWeekend}
-                  onChange={(e) => {
-                    const next = e.target.checked;
-                    setSplitWeekend(next);
-                    if (!next) setUniformHours(dailyHours);
-                  }}
-                  className="w-4 h-4 rounded"
-                />
-                <span>{t("sp.splitWeekend")}</span>
-              </label>
+              <div className="space-y-1.5">
+                <span className="text-sm block" style={{ color: "var(--text-tertiary)" }}>{t("sp.hoursModeLabel")}</span>
+                <div
+                  role="radiogroup"
+                  aria-label={t("sp.hoursModeLabel")}
+                  className="grid grid-cols-3 rounded-xl border p-0.5 gap-0.5"
+                  style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-base)" }}
+                >
+                  {HOURS_MODE_OPTIONS.map((opt) => {
+                    const active = hoursMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => switchHoursMode(opt.value)}
+                        className="rounded-lg px-2 min-h-10 text-xs font-medium transition-colors"
+                        style={
+                          active
+                            ? { backgroundColor: "var(--accent)", color: "#fff" }
+                            : { color: "var(--text-secondary)" }
+                        }
+                      >
+                        {t(opt.labelKey)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <label className="text-sm min-w-0" style={{ color: "var(--text-tertiary)" }}>
-                  {t("sp.weekdayStart")}
-                  <input
-                    type="time"
-                    value={settings.weekday_start ?? "19:00"}
-                    onChange={(e) => saveField("weekday_start", e.target.value)}
-                    className="mt-1 w-full min-w-0 rounded-lg border px-3 py-2 text-sm min-h-11"
-                    style={inputStyle}
-                  />
-                </label>
-                <label className="text-sm min-w-0" style={{ color: "var(--text-tertiary)" }}>
-                  {t("sp.weekendStart")}
-                  <input
-                    type="time"
-                    value={settings.weekend_start ?? "09:00"}
-                    onChange={(e) => saveField("weekend_start", e.target.value)}
-                    className="mt-1 w-full min-w-0 rounded-lg border px-3 py-2 text-sm min-h-11"
-                    style={inputStyle}
-                  />
-                </label>
+                <StartTimesPicker
+                  className="col-span-2"
+                  weekdayStart={settings.weekday_start ?? "19:00"}
+                  weekendStart={settings.weekend_start ?? "09:00"}
+                  dayStarts={settings.day_starts}
+                  onChangeDefault={(field, val) => saveField(field, val)}
+                  onChangeDayStarts={(next) => saveField("day_starts", next)}
+                />
                 <StudyStartTimesHint />
                 <label className="text-sm col-span-2" style={{ color: "var(--text-tertiary)" }}>
                   {t("sp.readingSpeed")}
@@ -2062,6 +2373,7 @@ function IcsExportSection() {
   const [open, setOpen] = useState(false);
   const [weekdayStart, setWeekdayStart] = useState("19:00");
   const [weekendStart, setWeekendStart] = useState("09:00");
+  const [dayStarts, setDayStarts] = useState<Record<string, string> | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
@@ -2069,6 +2381,7 @@ function IcsExportSection() {
       .then((s) => {
         if (s.weekday_start) setWeekdayStart(s.weekday_start);
         if (s.weekend_start) setWeekendStart(s.weekend_start);
+        if (s.day_starts && Object.keys(s.day_starts).length > 0) setDayStarts(s.day_starts);
       })
       .catch(() => {});
   }, []);
@@ -2076,12 +2389,19 @@ function IcsExportSection() {
   const updateTime = (field: "weekday_start" | "weekend_start", val: string) => {
     if (field === "weekday_start") setWeekdayStart(val);
     else setWeekendStart(val);
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(val)) return;
+    if (!START_TIME_RE.test(val)) return;
     setSaveFailed(false);
     putJSON("/api/studyplan/settings", { [field]: val }).catch(() => setSaveFailed(true));
   };
 
-  const fieldStyle = { borderColor: "var(--border)", backgroundColor: "var(--bg-surface)", color: "var(--text-primary)" };
+  const updateDayStarts = (next: Record<string, string> | null) => {
+    setDayStarts(next);
+    setSaveFailed(false);
+    putJSON("/api/studyplan/settings", { day_starts: next }).catch(() => setSaveFailed(true));
+  };
+
+  const hasPerDayStarts = Boolean(dayStarts && Object.keys(dayStarts).length > 0);
+  const summary = hasPerDayStarts ? t("sp.icsTimePerDaySummary") : `${weekdayStart} / ${weekendStart}`;
 
   return (
     <div className="space-y-2">
@@ -2093,34 +2413,20 @@ function IcsExportSection() {
           className="text-xs font-medium tap-area text-left"
           style={{ color: "var(--accent-text)" }}
         >
-          {t("sp.icsTimeToggle")} ({weekdayStart} / {weekendStart}) {open ? "▴" : "▾"}
+          {t("sp.icsTimeToggle")} ({summary}) {open ? "▴" : "▾"}
         </button>
         <InfoTip label={t("sp.icsTimeInfoAria")}>{t("sp.icsTimeInfoBody")}</InfoTip>
       </div>
       {open && (
         <Card>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-              {t("sp.weekdayStart")}
-              <input
-                type="time"
-                value={weekdayStart}
-                onChange={(e) => updateTime("weekday_start", e.target.value)}
-                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
-                style={fieldStyle}
-              />
-            </label>
-            <label className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-              {t("sp.weekendStart")}
-              <input
-                type="time"
-                value={weekendStart}
-                onChange={(e) => updateTime("weekend_start", e.target.value)}
-                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm min-h-11"
-                style={fieldStyle}
-              />
-            </label>
-          </div>
+          <StartTimesPicker
+            labelSize="xs"
+            weekdayStart={weekdayStart}
+            weekendStart={weekendStart}
+            dayStarts={dayStarts}
+            onChangeDefault={updateTime}
+            onChangeDayStarts={updateDayStarts}
+          />
           {saveFailed && <p role="alert" className="text-xs mt-2" style={{ color: "var(--danger)" }}>{t("exams.saveFailed")}</p>}
         </Card>
       )}
