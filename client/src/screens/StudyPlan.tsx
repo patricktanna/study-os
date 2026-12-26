@@ -423,6 +423,21 @@ export function WorkdayHoursLabel({ htmlFor }: { htmlFor?: string }) {
   );
 }
 
+/** Concise caption + InfoTip clarifying that weekday/weekend start times apply to .ics export only. */
+export function StudyStartTimesHint() {
+  const { t } = useT();
+  return (
+    <div className="col-span-2 flex items-center justify-between gap-2 -mt-1">
+      <span className="text-xs leading-snug" style={{ color: "var(--text-tertiary)" }}>
+        {t("sp.startTimeHint")}
+      </span>
+      <InfoTip label={t("sp.startTimeInfoAria")}>
+        {t("sp.startTimeInfoBody")}
+      </InfoTip>
+    </div>
+  );
+}
+
 export function LectureTapesLabel({ htmlFor, showInfoTip = false }: { htmlFor?: string; showInfoTip?: boolean }) {
   const { t } = useT();
   return (
@@ -1612,6 +1627,7 @@ export function StudyPlanSetup({ onGenerated, hasPlan }: { onGenerated: () => vo
                     style={inputStyle}
                   />
                 </label>
+                <StudyStartTimesHint />
                 <label className="text-sm col-span-2" style={{ color: "var(--text-tertiary)" }}>
                   {t("sp.readingSpeed")}
                   <input
