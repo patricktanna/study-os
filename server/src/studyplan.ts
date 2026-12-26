@@ -1079,6 +1079,100 @@ function planIsStale(db: DB, userId: string, plan: { generated_at: string; setti
   }
 }
 
+type RescheduleTaskRow = {
+  id: number;
+  course_code: string;
+  date: string;
+  task_type: "read" | "quiz" | "review" | "mock";
+  chapter_id: number | null;
+  lecture_no: number | null;
+  page_start: number | null;
+  minutes: number;
+  sort_order: number;
+  done: number;
+  ch_sort_order: number | null;
+};
+
+function isPreExamReviewTask(t: Pick<RescheduleTaskRow, "chapter_id" | "lecture_no" | "task_type">): boolean {
+  return t.chapter_id == null && t.lecture_no == null &&
+    (t.task_type === "review" || t.task_type === "quiz" || t.task_type === "mock");
+}
+
+function compareRescheduleContentTasks(a: RescheduleTaskRow, b: RescheduleTaskRow): number {
+  const aIsLec = a.lecture_no != null;
+  const bIsLec = b.lecture_no != null;
+  if (aIsLec !== bIsLec) return aIsLec ? -1 : 1;
+  if (aIsLec && bIsLec) return a.lecture_no! - b.lecture_no!;
+  const aIsCh = a.chapter_id != null;
+  const bIsCh = b.chapter_id != null;
+  if (aIsCh !== bIsCh) return aIsCh ? -1 : 1;
+  if (aIsCh && bIsCh) {
+    const chDiff = (a.ch_sort_order ?? 0) - (b.ch_sort_order ?? 0);
+    if (chDiff !== 0) return chDiff;
+    if (a.task_type !== b.task_type) return a.task_type === "read" ? -1 : 1;
+    const pageDiff = (a.page_start ?? 0) - (b.page_start ?? 0);
+    if (pageDiff !== 0) return pageDiff;
+  }
+  if (a.date !== b.date) return a.date.localeCompare(b.date);
+  if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+  return a.id - b.id;
+}
+
+function tryPackCourseContent(
+  items: RescheduleTaskRow[],
+  examDate: string,
+  capacity: Record<string, number>,
+  baseUsed: Record<string, number>,
+  baseLectures: Record<string, number>,
+  maxLecturesPerDay: number,
+  today: string,
+): {
+  placed: Array<{ task: RescheduleTaskRow; date: string }>;
+  unplacedOverdue: RescheduleTaskRow[];
+  failedFuture: boolean;
+  used: Record<string, number>;
+  lectures: Record<string, number>;
+} {
+  const used: Record<string, number> = { ...baseUsed };
+  const lectures: Record<string, number> = { ...baseLectures };
+  const placed: Array<{ task: RescheduleTaskRow; date: string }> = [];
+  const unplacedOverdue: RescheduleTaskRow[] = [];
+
+  // Keep recorded lectures monotonic independently of chapter reading/quiz tasks so
+  // max_lectures_per_day can share days with reading while preserving sequential order in both tracks.
+  const lecturesTrack = items.filter((t) => t.lecture_no != null);
+  const chaptersTrack = items.filter((t) => t.lecture_no == null);
+
+  for (const track of [lecturesTrack, chaptersTrack]) {
+    let minDate = today;
+    for (const t of track) {
+      const startDate = t.date >= today && t.date > minDate ? t.date : minDate;
+      let chosenDate: string | null = null;
+      for (let d = startDate; d < examDate; d = addDaysISO(d, 1)) {
+        const cap = capacity[d] ?? 0;
+        const u = used[d] ?? 0;
+        if (cap - u < t.minutes) continue;
+        if (t.lecture_no != null && maxLecturesPerDay > 0 && (lectures[d] ?? 0) >= maxLecturesPerDay) continue;
+        chosenDate = d;
+        break;
+      }
+      if (!chosenDate) {
+        if (t.date < today) {
+          unplacedOverdue.push(t);
+          continue;
+        }
+        return { placed, unplacedOverdue, failedFuture: true, used, lectures };
+      }
+      placed.push({ task: t, date: chosenDate });
+      used[chosenDate] = (used[chosenDate] ?? 0) + t.minutes;
+      if (t.lecture_no != null) lectures[chosenDate] = (lectures[chosenDate] ?? 0) + 1;
+      minDate = chosenDate;
+    }
+  }
+
+  return { placed, unplacedOverdue, failedFuture: false, used, lectures };
+}
+
 // ---- router ----
 
 export function createStudyPlanRouter(db: DB): Router {
@@ -1342,7 +1436,8 @@ export function createStudyPlanRouter(db: DB): Router {
     res.json({ id, done: newDone });
   });
 
-  // Reschedule: move overdue undone tasks to future dates
+  // Reschedule: move overdue undone tasks to future dates while keeping each course's lectures
+  // and chapter reading/quiz tasks in canonical sequential order across days >= today.
   router.post("/studyplan/reschedule", (req, res) => {
     const userId = req.user!.id;
     const plan = db.prepare("SELECT id, settings_json FROM study_plans WHERE status = 'active' AND user_id = ? ORDER BY id DESC LIMIT 1").get(userId) as { id: number; settings_json: string | null } | undefined;
@@ -1351,44 +1446,128 @@ export function createStudyPlanRouter(db: DB): Router {
     const today = bangkokToday();
     const settings = getSettings(db, userId);
 
-    // Get overdue undone tasks
-    const overdue = db.prepare(
-      `SELECT * FROM study_tasks WHERE plan_id = ? AND done = 0 AND date < ? ORDER BY date ASC, sort_order ASC`,
-    ).all(plan.id, today) as Array<{ id: number; course_code: string; date: string; minutes: number; sort_order: number }>;
+    const allPlanTasks = db.prepare(
+      `SELECT st.id, st.course_code, st.date, st.task_type, st.chapter_id, st.lecture_no,
+              st.page_start, st.minutes, st.sort_order, st.done, ch.sort_order AS ch_sort_order
+       FROM study_tasks st
+       LEFT JOIN chapters ch ON ch.id = st.chapter_id
+       WHERE st.plan_id = ?
+       ORDER BY st.date ASC, st.sort_order ASC, st.id ASC`,
+    ).all(plan.id) as RescheduleTaskRow[];
 
+    const overdue = allPlanTasks.filter((t) => t.done === 0 && t.date < today);
     if (overdue.length === 0) return res.json({ rescheduled: 0, noTime: [], expired: [] });
 
     // A task moves to a day with room, before its course's exam: never to the exam day or after it.
     const examOf = new Map(getCoursesForPlanning(db, addDaysISO(today, -1), userId, planScopeFromSettingsJson(plan.settings_json)).map((c) => [c.course_code, c.exam_date]));
+    const noTime = new Set<string>(), expired = new Set<string>();
+    for (const t of overdue) {
+      if (!examOf.has(t.course_code)) expired.add(t.course_code);
+    }
+
+    const activeOverdue = overdue.filter((t) => examOf.has(t.course_code));
+    if (activeOverdue.length === 0) {
+      return res.json({ rescheduled: 0, noTime: [], expired: [...expired].sort() });
+    }
+
     const last = [...examOf.values()].sort().pop() ?? today;
     const capacity = dayCapacity(db, userId, settings, today, addDaysISO(last, -1));
-    const usedByDate: Record<string, number> = {};
-    for (const ft of db.prepare(
-      `SELECT date, SUM(minutes) AS used FROM study_tasks WHERE plan_id = ? AND date >= ? AND done = 0 GROUP BY date`,
-    ).all(plan.id, today) as Array<{ date: string; used: number }>) usedByDate[ft.date] = ft.used;
 
-    let maxSort = (db.prepare("SELECT MAX(sort_order) AS m FROM study_tasks WHERE plan_id = ?").get(plan.id) as { m: number }).m || 0;
+    let usedByDate: Record<string, number> = {};
+    let lecturesByDate: Record<string, number> = {};
+    for (const t of allPlanTasks) {
+      if (t.date < today) continue;
+      usedByDate[t.date] = (usedByDate[t.date] ?? 0) + t.minutes;
+      if (t.lecture_no != null) lecturesByDate[t.date] = (lecturesByDate[t.date] ?? 0) + 1;
+    }
+
+    const coursesWithOverdueContent = [...new Set(
+      activeOverdue.filter((t) => !isPreExamReviewTask(t)).map((t) => t.course_code),
+    )].sort((a, b) => (examOf.get(a)!.localeCompare(examOf.get(b)!) || a.localeCompare(b)));
+
+    let maxSort = allPlanTasks.reduce((m, t) => Math.max(m, t.sort_order), 0);
     let rescheduled = 0;
-    const noTime = new Set<string>(), expired = new Set<string>();
-    const update = db.prepare("UPDATE study_tasks SET date = ?, sort_order = ? WHERE id = ?");
-    for (const task of overdue) {
-      const exam = examOf.get(task.course_code);
-      // Its exam has gone, or the course is no longer hers: nothing to move it to.
-      if (!exam) { expired.add(task.course_code); continue; }
+    const pendingUpdates: Array<{ id: number; date: string; sort_order: number }> = [];
+
+    for (const courseCode of coursesWithOverdueContent) {
+      const examDate = examOf.get(courseCode)!;
+      const courseContent = allPlanTasks
+        .filter((t) => t.course_code === courseCode && t.done === 0 && !isPreExamReviewTask(t))
+        .sort(compareRescheduleContentTasks);
+
+      const usedWithoutCourse: Record<string, number> = { ...usedByDate };
+      const lecturesWithoutCourse: Record<string, number> = { ...lecturesByDate };
+      for (const t of courseContent) {
+        if (t.date < today) continue;
+        usedWithoutCourse[t.date] = Math.max(0, (usedWithoutCourse[t.date] ?? 0) - t.minutes);
+        if (t.lecture_no != null) {
+          lecturesWithoutCourse[t.date] = Math.max(0, (lecturesWithoutCourse[t.date] ?? 0) - 1);
+        }
+      }
+
+      const candidate = [...courseContent];
+      const droppedOverdue: RescheduleTaskRow[] = [];
+      let pack = tryPackCourseContent(
+        candidate, examDate, capacity, usedWithoutCourse, lecturesWithoutCourse, settings.max_lectures_per_day, today,
+      );
+      while (pack.failedFuture) {
+        let removeIdx = -1;
+        for (let i = candidate.length - 1; i >= 0; i--) {
+          if (candidate[i].date < today) {
+            removeIdx = i;
+            break;
+          }
+        }
+        if (removeIdx < 0) break;
+        const [removed] = candidate.splice(removeIdx, 1);
+        droppedOverdue.push(removed);
+        pack = tryPackCourseContent(
+          candidate, examDate, capacity, usedWithoutCourse, lecturesWithoutCourse, settings.max_lectures_per_day, today,
+        );
+      }
+
+      if (pack.failedFuture) {
+        // Existing future tasks could not fit under current capacity settings; leave untouched.
+        noTime.add(courseCode);
+        continue;
+      }
+
+      usedByDate = pack.used;
+      lecturesByDate = pack.lectures;
+      if (pack.unplacedOverdue.length > 0 || droppedOverdue.length > 0) {
+        noTime.add(courseCode);
+      }
+
+      if (pack.placed.some((p) => p.date !== p.task.date)) {
+        for (const { task, date } of pack.placed) {
+          if (task.date < today) rescheduled++;
+          pendingUpdates.push({ id: task.id, date, sort_order: ++maxSort });
+        }
+      }
+    }
+
+    // Overdue 7-day pre-exam review/quiz/mock tasks stay independent of content tracks.
+    for (const task of activeOverdue.filter((t) => isPreExamReviewTask(t))) {
+      const exam = examOf.get(task.course_code)!;
       let placed = false;
       for (let d = today; d < exam; d = addDaysISO(d, 1)) {
         const used = usedByDate[d] || 0;
         if ((capacity[d] ?? 0) - used >= task.minutes) {
-          update.run(d, ++maxSort, task.id);
+          pendingUpdates.push({ id: task.id, date: d, sort_order: ++maxSort });
           usedByDate[d] = used + task.minutes;
           rescheduled++;
           placed = true;
           break;
         }
       }
-      // No room before the exam: it stays where it is (overdue), and the screen says so, rather
-      // than piling everything onto today.
       if (!placed) noTime.add(task.course_code);
+    }
+
+    if (pendingUpdates.length > 0) {
+      const update = db.prepare("UPDATE study_tasks SET date = ?, sort_order = ? WHERE id = ?");
+      db.transaction(() => {
+        for (const u of pendingUpdates) update.run(u.date, u.sort_order, u.id);
+      })();
     }
 
     res.json({ rescheduled, noTime: [...noTime].sort(), expired: [...expired].sort() });

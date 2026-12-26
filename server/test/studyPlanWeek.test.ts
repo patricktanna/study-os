@@ -629,3 +629,168 @@ describe("review fixes (Phase 73)", () => {
     expect((await settingsOf(u)).plan_scope).toBe("regular");
   });
 });
+
+describe("rescheduling keeps lecture tapes and chapters in sequential order", () => {
+  it("keeps overdue lecture tapes 3 & 4 ahead of today's tape 5 (and respects 1-slot today capacity)", async () => {
+    const u = student("resched-tapes-seq@example.com", "bus-mkt", ["MKT2101", "RAM1111"]);
+    const today = bangkokToday();
+    const yesterday = addDaysISO(today, -1);
+    const twoDaysAgo = addDaysISO(today, -2);
+    const tomorrow = addDaysISO(today, 1);
+    const exam = addDaysISO(today, 25);
+    db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, ?, 'MKT2101', 'central', ?, 2), (?, ?, 'RAM1111', 'central', ?, 2)").run(u, TERM, exam, u, TERM, exam);
+
+    // 2.5h -> 120m usable/day (2 x 60m lectures/day)
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 2.5, weekend_hours: 2.5, lecture_minutes: 60, max_lectures_per_day: 2 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "MKT2101", lecture_count: 6 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "RAM1111", lecture_count: 1 });
+    await call(u, "POST", "/studyplan/generate");
+
+    const planId = (db.prepare("SELECT id FROM study_plans WHERE user_id = ? AND status = 'active'").get(u) as { id: number }).id;
+    db.prepare("DELETE FROM study_tasks WHERE plan_id = ? AND lecture_no IS NOT NULL").run(planId);
+
+    const ins = db.prepare(
+      "INSERT INTO study_tasks (plan_id, course_code, date, task_type, lecture_no, description, minutes, sort_order, done) VALUES (?, ?, ?, 'read', ?, ?, 60, ?, ?)",
+    );
+    // MKT2101: tapes 1 & 2 done; tapes 3 & 4 overdue; tape 5 on today alongside RAM1111 tape 1; tape 6 on tomorrow.
+    ins.run(planId, "MKT2101", twoDaysAgo, 1, "ฟังเทป MKT2101 ครั้งที่ 1/6", 1, 1);
+    ins.run(planId, "MKT2101", twoDaysAgo, 2, "ฟังเทป MKT2101 ครั้งที่ 2/6", 2, 1);
+    ins.run(planId, "MKT2101", yesterday, 3, "ฟังเทป MKT2101 ครั้งที่ 3/6", 3, 0);
+    ins.run(planId, "MKT2101", yesterday, 4, "ฟังเทป MKT2101 ครั้งที่ 4/6", 4, 0);
+    ins.run(planId, "MKT2101", today, 5, "ฟังเทป MKT2101 ครั้งที่ 5/6", 5, 0);
+    ins.run(planId, "RAM1111", today, 1, "ฟังเทป RAM1111 ครั้งที่ 1/1", 6, 0);
+    ins.run(planId, "MKT2101", tomorrow, 6, "ฟังเทป MKT2101 ครั้งที่ 6/6", 7, 0);
+
+    const res = await call(u, "POST", "/studyplan/reschedule");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ rescheduled: 2, noTime: [], expired: [] });
+
+    const plan = await tasksOf(u);
+    const mktUndone = (plan.tasks as Array<{ course_code: string; date: string; lecture_no: number | null; done: number; sort_order: number }>)
+      .filter((t) => t.course_code === "MKT2101" && !t.done && t.lecture_no != null);
+
+    // Today already holds RAM1111 tape 1 (60m), so today gets MKT2101 tape 3, tomorrow gets 4 & 5, day+2 gets 6.
+    expect(mktUndone.map((t) => ({ date: t.date, lecture_no: t.lecture_no }))).toEqual([
+      { date: today, lecture_no: 3 },
+      { date: tomorrow, lecture_no: 4 },
+      { date: tomorrow, lecture_no: 5 },
+      { date: addDaysISO(today, 2), lecture_no: 6 },
+    ]);
+    // Also monotonic lecture_no across the returned order (date ASC, sort_order ASC).
+    expect(mktUndone.map((t) => t.lecture_no)).toEqual([3, 4, 5, 6]);
+  });
+
+  it("places overdue tapes 3 & 4 onto today and shifts tape 5 to tomorrow when today has 2 free slots", async () => {
+    const u = student("resched-tapes-two-today@example.com", "bus-mkt", ["MKT2101"]);
+    const today = bangkokToday();
+    const yesterday = addDaysISO(today, -1);
+    const tomorrow = addDaysISO(today, 1);
+    const exam = addDaysISO(today, 25);
+    db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, ?, 'MKT2101', 'central', ?, 2)").run(u, TERM, exam);
+
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 2.5, weekend_hours: 2.5, lecture_minutes: 60, max_lectures_per_day: 2 });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "MKT2101", lecture_count: 5 });
+    await call(u, "POST", "/studyplan/generate");
+
+    const planId = (db.prepare("SELECT id FROM study_plans WHERE user_id = ? AND status = 'active'").get(u) as { id: number }).id;
+    db.prepare("DELETE FROM study_tasks WHERE plan_id = ? AND lecture_no IS NOT NULL").run(planId);
+
+    const ins = db.prepare(
+      "INSERT INTO study_tasks (plan_id, course_code, date, task_type, lecture_no, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'read', ?, ?, 60, ?, 0)",
+    );
+    ins.run(planId, yesterday, 3, "ฟังเทป MKT2101 ครั้งที่ 3/5", 1);
+    ins.run(planId, yesterday, 4, "ฟังเทป MKT2101 ครั้งที่ 4/5", 2);
+    ins.run(planId, today, 5, "ฟังเทป MKT2101 ครั้งที่ 5/5", 3);
+
+    const res = await call(u, "POST", "/studyplan/reschedule");
+    expect(res.body).toEqual({ rescheduled: 2, noTime: [], expired: [] });
+
+    const plan = await tasksOf(u);
+    const mkt = (plan.tasks as Array<{ date: string; lecture_no: number | null }>).filter((t) => t.lecture_no != null);
+    expect(mkt.map((t) => ({ date: t.date, lecture_no: t.lecture_no }))).toEqual([
+      { date: today, lecture_no: 3 },
+      { date: today, lecture_no: 4 },
+      { date: tomorrow, lecture_no: 5 },
+    ]);
+  });
+
+  it("respects max_lectures_per_day (including already-done today lectures), blocked_dates, workday_hours, and chapter read-before-quiz order", async () => {
+    const u = student("resched-constraints@example.com", "bus-mkt", ["MKT2101"]);
+    chapters(u, "MKT2101", 1, 20);
+    const today = bangkokToday();
+    const yesterday = addDaysISO(today, -1);
+    const tomorrow = addDaysISO(today, 1);
+    const day2 = addDaysISO(today, 2);
+    const day3 = addDaysISO(today, 3);
+    const exam = addDaysISO(today, 25);
+    db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, ?, 'MKT2101', 'central', ?, 2)").run(u, TERM, exam);
+
+    // Block tomorrow; make day2 a long shift day (workday_hours=1 -> 48m usable, fits 45m read/20m quiz but NOT 60m lecture).
+    db.prepare("INSERT INTO reminders (user_id, kind, title, date, time, end_time) VALUES (?, 'event', 'Long Shift', ?, '09:00', '17:00')").run(u, day2);
+    await call(u, "PUT", "/studyplan/settings", {
+      weekday_hours: 3, weekend_hours: 3, workday_hours: 1,
+      blocked_dates: [tomorrow], lecture_minutes: 60, max_lectures_per_day: 1,
+    });
+    await call(u, "PUT", "/studyplan/lectures", { course_code: "MKT2101", lecture_count: 3 });
+    await call(u, "POST", "/studyplan/generate");
+
+    const planId = (db.prepare("SELECT id FROM study_plans WHERE user_id = ? AND status = 'active'").get(u) as { id: number }).id;
+    const chId = (db.prepare("SELECT id FROM chapters WHERE user_id = ? AND course_code = 'MKT2101' LIMIT 1").get(u) as { id: number }).id;
+    db.prepare("DELETE FROM study_tasks WHERE plan_id = ?").run(planId);
+
+    // Today already has lecture 1 DONE (uses 60m & 1 lecture slot -> no more lectures today, 84m left for reading).
+    // Overdue: lecture 2 (60m) and chapter 1 reading (100m -> won't fit today's 84m, moves to day3; today's quiz 20m must stay AFTER reading!).
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, lecture_no, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'read', 1, 'ฟังเทป 1', 60, 1, 1)").run(planId, today);
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, lecture_no, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'read', 2, 'ฟังเทป 2', 60, 2, 0)").run(planId, yesterday);
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, lecture_no, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'read', 3, 'ฟังเทป 3', 60, 3, 0)").run(planId, day3);
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, chapter_id, page_start, page_end, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'read', ?, 1, 20, 'อ่าน Ch 1', 100, 4, 0)").run(planId, yesterday, chId);
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, chapter_id, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'quiz', ?, 'ทำควิซ Ch 1', 20, 5, 0)").run(planId, today, chId);
+
+    const res = await call(u, "POST", "/studyplan/reschedule");
+    expect(res.body).toEqual({ rescheduled: 2, noTime: [], expired: [] });
+
+    const tasks = (await tasksOf(u)).tasks as Array<{ date: string; task_type: string; lecture_no: number | null; chapter_id: number | null; done: number }>;
+    // Blocked tomorrow gets 0 tasks; long-shift day2 gets no 60m lecture or 100m reading.
+    expect(tasks.filter((t) => t.date === tomorrow)).toHaveLength(0);
+    // Today still only has the done lecture 1 (max_lectures_per_day=1 respected), and quiz did NOT stay on today ahead of reading!
+    expect(tasks.filter((t) => t.date === today)).toHaveLength(1);
+    const lec2 = tasks.find((t) => t.lecture_no === 2)!;
+    const lec3 = tasks.find((t) => t.lecture_no === 3)!;
+    const chRead = tasks.find((t) => t.chapter_id === chId && t.task_type === "read")!;
+    const chQuiz = tasks.find((t) => t.chapter_id === chId && t.task_type === "quiz")!;
+    expect(lec2.date).toBe(day3);
+    expect(lec3.date > day3).toBe(true);
+    expect(chRead.date >= day3).toBe(true);
+    expect(chQuiz.date >= chRead.date).toBe(true);
+  });
+
+  it("never evicts future tasks or violates 7-day review capacity when pre-exam days are tight", async () => {
+    const u = student("resched-notime-preserve@example.com", "bus-mkt", ["MKT2101"]);
+    const today = bangkokToday();
+    const yesterday = addDaysISO(today, -1);
+    const exam = addDaysISO(today, 3); // only today, today+1, today+2 exist before exam (all inside 7-day review window)
+    db.prepare("INSERT INTO etesting_bookings (user_id, term_id, course_code, centre, date, period) VALUES (?, ?, 'MKT2101', 'central', ?, 2)").run(u, TERM, exam);
+
+    await call(u, "PUT", "/studyplan/settings", { weekday_hours: 1.5, weekend_hours: 1.5, lecture_minutes: 60, max_lectures_per_day: 2 });
+    await call(u, "POST", "/studyplan/generate");
+
+    const planId = (db.prepare("SELECT id FROM study_plans WHERE user_id = ? AND status = 'active'").get(u) as { id: number }).id;
+    // Put a 70m review task on today (2m free out of 72m), leave today+1 with 72m free (1 slot),
+    // and trim today+2's mock to 12m (60m free for future tape 3). Total: 2 slots for 2 overdue + 1 future task.
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'review', 'ทบทวนการ์ด MKT2101', 70, 1, 0)").run(planId, today);
+    db.prepare("DELETE FROM study_tasks WHERE plan_id = ? AND date = ?").run(planId, addDaysISO(today, 1));
+    db.prepare("UPDATE study_tasks SET minutes = 12 WHERE plan_id = ? AND date = ? AND task_type = 'mock'").run(planId, addDaysISO(today, 2));
+    db.prepare("INSERT INTO study_tasks (plan_id, course_code, date, task_type, lecture_no, description, minutes, sort_order, done) VALUES (?, 'MKT2101', ?, 'read', 1, 'ฟังเทป 1', 60, 90, 0), (?, 'MKT2101', ?, 'read', 2, 'ฟังเทป 2', 60, 91, 0), (?, 'MKT2101', ?, 'read', 3, 'ฟังเทป 3', 60, 92, 0)")
+      .run(planId, yesterday, planId, yesterday, planId, addDaysISO(today, 2));
+
+    const res = await call(u, "POST", "/studyplan/reschedule");
+    expect(res.body).toEqual({ rescheduled: 1, noTime: ["MKT2101"], expired: [] });
+
+    const tasks = (await tasksOf(u)).tasks as Array<{ date: string; task_type: string; lecture_no: number | null }>;
+    // Tape 1 moves to today+1, Tape 2 stays overdue (noTime), Tape 3 stays on today+2 (never evicted), and today's review stays untouched.
+    expect(tasks.find((t) => t.lecture_no === 1)?.date).toBe(addDaysISO(today, 1));
+    expect(tasks.find((t) => t.lecture_no === 2)?.date).toBe(yesterday);
+    expect(tasks.find((t) => t.lecture_no === 3)?.date).toBe(addDaysISO(today, 2));
+    expect(tasks.some((t) => t.date === today && t.task_type === "review")).toBe(true);
+  });
+});
