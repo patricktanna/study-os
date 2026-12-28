@@ -10,14 +10,15 @@ import { Router } from "express";
 import { z } from "zod";
 import type { DB } from "./db.js";
 import type { LectureChanged } from "./createdLectureNotes.js";
-import { currentTermId, hasCatalog, programFilter, termCourses } from "./api.js";
+import { currentTermId, hasCatalog, programFilter } from "./api.js";
 import { sketchSources } from "./sketchRoutes.js";
 import { createAnnotationReader, visibleAnnotations } from "./lectureAnnotations.js";
 import { campusOf } from "./curriculum/service.js";
 import { getOnDemandIndexMeta, lookupOnDemand } from "./onDemand.js";
 import { pendingRetakeTermsByCourse } from "./retakeExams.js";
 
-import { canReadSharedLectures, getLecture, getLectureSummary, lectureFilter, ownCoursesOnly, type LectureNoteMode } from "./savedLectures.js";
+import { canReadSharedLectures, getLecture, getLectureSummary, lectureFilter, ownCoursesOnly, userChosenLectureCourses, type LectureNoteMode } from "./savedLectures.js";
+import { searchLectures } from "./lectureSearch.js";
 
 const Cue = z.object({
   startMs: z.number().int().min(0),
@@ -136,16 +137,7 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
       mine: boolean;
       lectures: { no: number; url: string; has_summary: boolean; note_mode: LectureNoteMode; image_count: number; transcript: { cues: number; minutes: number } | null }[];
     };
-    const term = termCourses(db, userId, currentTermId(db));
-    const retakeTerms = pendingRetakeTermsByCourse(db, userId);
-    const retakes = [...retakeTerms.keys()].sort();
-    const active = [...new Set([...term, ...retakes])].sort();
-    // A recording listed under another code of the same course (ACC1101/ACC1103) is still hers.
-    const chosen = new Set([...active, ...(active.length === 0 ? [] : (db.prepare(
-      `SELECT DISTINCT alias.course_code FROM course_lectures picked
-       JOIN course_lectures alias ON alias.shared_transcript_id = picked.shared_transcript_id
-       WHERE picked.course_code IN (${active.map(() => "?").join(",")})`,
-    ).all(...active) as { course_code: string }[]).map((r) => r.course_code))]);
+    const { active, chosen, retakeTerms } = userChosenLectureCourses(db, userId);
     const byCourse = new Map<string, Course>();
     for (const r of rows) {
       if (!byCourse.has(r.course_code)) {
@@ -169,6 +161,17 @@ export function createLecturesRouter(db: DB, schedule = createAnnotationReader(d
     const currentTerm = currentTermId(db), campus = campusOf(db, userId);
     const withOnDemand = <T extends { code: string }>(course: T) => ({ ...course, onDemand: lookupOnDemand(db, course.code, campus, currentTerm, { retakeTerm: retakeTerms.get(course.code) }) });
     res.json({ courses: [...listed.filter((c) => c.mine), ...others].map(withOnDemand), unrecorded: unrecorded.map(withOnDemand), onDemandIndex: getOnDemandIndexMeta(db, currentTerm) });
+  });
+
+  // Search across lecture summaries and transcripts visible to the student.
+  router.get("/lectures/search", (req, res) => {
+    const q = typeof req.query.q === "string" ? req.query.q.slice(0, 200) : "";
+    const rawCourse = typeof req.query.course === "string" ? req.query.course.trim().toUpperCase() : "";
+    if (rawCourse && !/^[A-Z]{3}\d{4}$/.test(rawCourse)) {
+      return res.status(400).json({ code: "BAD_COURSE", error: "รหัสวิชาไม่ถูกต้อง" });
+    }
+    const hits = searchLectures(db, req.user!.id, q, rawCourse ? { course: rawCourse } : undefined);
+    res.json({ hits });
   });
 
   // Import a bundle made by the collector script.

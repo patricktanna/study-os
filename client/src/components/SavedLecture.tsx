@@ -22,6 +22,31 @@ import { HighlightKeyPointsToggle, useHighlightKeyPoints } from "../highlightKey
 export type Lecture = { no: number; url: string; has_summary: boolean; transcript: { cues: number; minutes: number } | null };
 export type LectureCourse = { code: string; name_th: string; name_en: string | null; mine?: boolean; lectures: Lecture[]; onDemand?: OnDemandCourse };
 export type UnrecordedCourse = { code: string; name_th: string; name_en: string | null; onDemand?: OnDemandCourse };
+export type LectureSearchHit = {
+  course_code: string;
+  course_name_th: string;
+  course_name_en: string | null;
+  mine: boolean;
+  session_no: number;
+  url: string;
+  has_summary: boolean;
+  transcript: { cues: number; minutes: number } | null;
+  source: "summary" | "transcript";
+  snippet: string;
+  heading?: string;
+  line?: number;
+  startMs?: number;
+  time_label?: string;
+  cue_index?: number;
+};
+
+/** Build a case-insensitive regex highlighting every query word (longest first). */
+export function buildWordHighlightRegex(query: string): RegExp | null {
+  const words = [...new Set(query.normalize("NFC").trim().split(/\s+/).filter(Boolean))].slice(0, 6);
+  if (words.length === 0) return null;
+  words.sort((a, b) => b.length - a.length);
+  return new RegExp("(" + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "iu");
+}
 
 /** Current courses first (`mine`), then the rest; public video links are independent of saved notes. */
 export async function loadLectureList(): Promise<{ courses: LectureCourse[]; unrecorded: UnrecordedCourse[] }> {
@@ -33,7 +58,16 @@ export async function loadLectureCourses(): Promise<LectureCourse[]> {
   return (await loadLectureList()).courses;
 }
 type Tab = "notes" | "transcript";
-export type OpenLecture = { code: string; lecture: Lecture; tab: Tab; annotationId?: number; atMs?: number };
+export type OpenLecture = {
+  code: string;
+  lecture: Lecture;
+  tab: Tab;
+  annotationId?: number;
+  atMs?: number;
+  cueIndex?: number;
+  summaryLine?: number;
+  searchQuery?: string;
+};
 type Summary = { summary_md: string; edited: boolean };
 type Transcript = { cues: Cue[]; source_url: string | null; shared: boolean };
 type Target = { tab: "summary" | "transcript"; idx: number };
@@ -83,6 +117,9 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   const [summary, setSummary] = useState<Summary | null>(null);
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const initialTime = useRef(which.atMs);
+  const initialCue = useRef(which.cueIndex);
+  const initialSummaryLine = useRef(which.summaryLine);
+  const [highlightQuery, setHighlightQuery] = useState(which.searchQuery?.trim() ?? "");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,11 +149,12 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
     setFocus(null);
     setBack(null);
     setAnnotationTarget(null);
+    setHighlightQuery("");
     setTab(lecture.has_summary || !lecture.transcript ? "notes" : "transcript");
     setEditor({ note });
   }
   function switchTab(v: Tab) {
-    setTab(v); setFocus(null); setBack(null); setError(""); setAnnotationTarget(null);
+    setTab(v); setFocus(null); setBack(null); setError(""); setAnnotationTarget(null); setHighlightQuery("");
   }
 
   useEffect(() => {
@@ -131,11 +169,35 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   }, [trPath, summaryPath, lecture.has_summary, lecture.transcript, t]);
 
   useEffect(() => {
+    const targetLine = initialSummaryLine.current;
+    if (!summary || targetLine === undefined) return;
+    initialSummaryLine.current = undefined;
+    const lines = summary.summary_md.split("\n");
+    let idx = targetLine >= 0 && targetLine < lines.length && lines[targetLine].trim() ? targetLine : -1;
+    if (idx < 0 && highlightQuery) {
+      const words = highlightQuery.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
+      idx = lines.findIndex((line) => {
+        const lower = line.normalize("NFC").toLowerCase();
+        return line.trim() !== "" && words.every((w) => lower.includes(w));
+      });
+    }
+    if (idx >= 0) setFocus({ tab: "summary", idx });
+  }, [summary, highlightQuery]);
+
+  useEffect(() => {
     const at = initialTime.current;
-    if (!transcript || at === undefined) return;
+    const cueIdx = initialCue.current;
+    if (!transcript || (at === undefined && cueIdx === undefined)) return;
     initialTime.current = undefined;
-    const exact = transcript.cues.findIndex(c => c.startMs === at);
-    const idx = exact >= 0 ? exact : nearestCue(transcript.cues, clock(at));
+    initialCue.current = undefined;
+    let idx = -1;
+    if (cueIdx !== undefined && cueIdx >= 0 && cueIdx < transcript.cues.length) {
+      if (at === undefined || transcript.cues[cueIdx].startMs === at) idx = cueIdx;
+    }
+    if (idx < 0 && at !== undefined) {
+      const exact = transcript.cues.findIndex(c => c.startMs === at);
+      idx = exact >= 0 ? exact : nearestCue(transcript.cues, clock(at));
+    }
     if (idx >= 0) setFocus({ tab: "transcript", idx });
   }, [transcript]);
 
@@ -153,6 +215,7 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   }, [focus, tab, readingSummary, transcript, summary]);
   function go(target: Target, from: Target | null) {
     setAnnotationTarget(null);
+    setHighlightQuery("");
     if (target.tab === "summary") setDraft(null);
     setTab(target.tab === "summary" ? "notes" : "transcript"); setBack(from); setFocus(target); setQuery("");
   }
@@ -184,9 +247,16 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
   }
   const mark = (pane: Target["tab"], idx: number) => focus?.tab === pane && focus.idx === idx ? { background: "var(--accent-light)" } : undefined;
   const backButton = back && <button className={chip} style={chipStyle} onClick={() => go(back, null)}>← {t("lec.back")}</button>;
+  const highlightSearch = useMemo(() => buildWordHighlightRegex(highlightQuery), [highlightQuery]);
   function renderSummaryPart(part: string, line: number) {
+    const renderPlain = (text: string, keyPrefix: string) => {
+      if (focus?.tab !== "summary" || focus.idx !== line || !highlightSearch) return text;
+      return text.split(highlightSearch).map((chunk, j) =>
+        j % 2 ? <mark key={`${keyPrefix}-${j}`} className="lecture-highlight">{chunk}</mark> : chunk,
+      );
+    };
     return part.split(stampPattern).map((s, i) => {
-      if (i % 2 === 0) return s;
+      if (i % 2 === 0) return renderPlain(s, `p${i}`);
       const cue = nearestCue(transcript?.cues ?? [], s);
       if (cue < 0) return `[${s}]`;
       return <button key={i} className={chip} style={chipStyle}
@@ -319,12 +389,16 @@ function LectureReader({ which, onDeleted }: { which: OpenLecture; onDeleted: ()
       <p className="text-xs">{q ? t("lib.matches", { n: shown.length }) : t("lib.transcriptNote")}</p>
       <Card><AnnotatedSummary key={`transcript/${suffix}`} courseCode={code} sessionNo={lecture.no} source="transcript" filtered={!!q} readOnly={!!editor}
         focusId={annotationTarget?.source === "transcript" ? annotationTarget.id : undefined} onChanged={() => setNotesRevision(n => n + 1)}>
-        <ul className="space-y-3">{shown.map(({ c, idx }) => (
-        <li key={idx} tabIndex={-1} data-lecture-target={`transcript-${idx}`} className="flex gap-3">
+        <ul className="space-y-3">{shown.map(({ c, idx }) => {
+          const isFocused = focus?.tab === "transcript" && focus.idx === idx;
+          const activeSearch = search ?? (isFocused ? highlightSearch : null);
+          return (
+        <li key={idx} tabIndex={-1} data-lecture-target={`transcript-${idx}`} style={mark("transcript", idx)} className="flex gap-3 rounded-lg px-1.5 py-0.5">
           <span className="shrink-0 w-14 text-xs pt-1 tabular-nums">{clock(c.startMs)}</span>
-          <div><LectureSentences text={c.text} blockKey={`t:${c.startMs}:${idx}`} renderText={part => transcriptText(part, search, focus?.tab === "transcript" && focus.idx === idx)}/> {(refs.get(idx) ?? []).map((ref) => <button key={ref.line} className={chip} style={chipStyle}
-            onClick={() => go({ tab: "summary", idx: ref.line }, { tab: "transcript", idx })}>{ref.label}</button>)} {focus?.tab === "transcript" && focus.idx === idx && backButton}</div>
-        </li>))}
+          <div><LectureSentences text={c.text} blockKey={`t:${c.startMs}:${idx}`} renderText={part => transcriptText(part, activeSearch, isFocused && !highlightSearch)}/> {(refs.get(idx) ?? []).map((ref) => <button key={ref.line} className={chip} style={chipStyle}
+            onClick={() => go({ tab: "summary", idx: ref.line }, { tab: "transcript", idx })}>{ref.label}</button>)} {isFocused && backButton}</div>
+        </li>);
+        })}
         {!shown.length && <li>{t("lib.noMatches")}</li>}
       </ul></AnnotatedSummary></Card>
       {!transcript.shared && <button className="min-h-11" style={{ color: "var(--danger)" }} onClick={() => setConfirm("delete")}>{t("lib.deleteTranscript")}</button>}

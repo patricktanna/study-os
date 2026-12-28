@@ -69,7 +69,7 @@ describe("LectureLinks course search filter UI and i18n parity", () => {
     expect(browsingTh).toContain("วิชาอื่น (2)");
     expect(browsingTh).not.toContain(">RAM1111<");
     expect(browsingTh).not.toContain(">RAM1211<");
-    expect(browsingTh).toContain("ค้นหารหัสวิชา หรือชื่อวิชา เช่น RAM1111");
+    expect(browsingTh).toContain("ค้นหาวิชา หรือหัวข้อที่อาจารย์สอน เช่น RAM1111, นิติกรรม");
     expect(browsingTh).toContain("min-h-11");
     expect(browsingTh).not.toContain("ล้างคำค้นหา");
 
@@ -107,19 +107,77 @@ describe("LectureLinks course search filter UI and i18n parity", () => {
     expect(ungroupedSearch).not.toContain(">LAW1101<");
 
     const noMatchTh = renderList("th", "XYZ9999");
-    expect(noMatchTh).toContain("ไม่พบวิชาที่ตรงกับ “XYZ9999”");
+    expect(noMatchTh).toContain("ไม่พบวิชาหรือหัวข้อที่ตรงกับ “XYZ9999”");
     expect(noMatchTh).not.toContain(">LAW1101<");
     expect(noMatchTh).not.toContain(">RAM1111<");
     expect(noMatchTh).toContain("ล้างคำค้นหา");
 
     const noMatchEn = renderList("en", "XYZ9999");
-    expect(noMatchEn).toContain("No courses match “XYZ9999”");
+    expect(noMatchEn).toContain("No courses or topics match “XYZ9999”");
     expect(noMatchEn).toContain("Clear search");
   });
 
-  it("keeps Thai and English i18n parity for course search keys without literal brand name", () => {
+  it("renders cross-lecture topic search hits and i18n parity for topic search keys", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LanguageProvider } = await import(new URL("../../client/src/i18n.tsx", import.meta.url).href);
+    const { LectureCourseList } = await import(new URL("../../client/src/screens/Library.tsx", import.meta.url).href);
+
+    vi.stubGlobal("localStorage", { getItem: () => "th" });
+    const withTopics = renderToStaticMarkup(
+      createElement(
+        LanguageProvider,
+        null,
+        createElement(LectureCourseList, {
+          courses: sampleCourses,
+          unrecorded: sampleUnrecorded,
+          query: "นิติกรรม",
+          onQueryChange: () => {},
+          open: "LAW1101",
+          onOpenChange: () => {},
+          showOthers: false,
+          onShowOthersChange: () => {},
+          onRead: () => {},
+          topicResolvedQuery: "นิติกรรม",
+          topicHits: [
+            {
+              course_code: "LAW1101",
+              course_name_th: "หลักกฎหมายมหาชน",
+              course_name_en: "Principles of Public Law",
+              mine: true,
+              session_no: 1,
+              url: "https://ondemand.ru.ac.th/law1101",
+              has_summary: true,
+              transcript: { cues: 40, minutes: 50 },
+              source: "transcript",
+              snippet: "หลักเรื่องนิติกรรมทางปกครอง",
+              startMs: 754000,
+              time_label: "12:34",
+              cue_index: 12,
+            },
+          ],
+        }),
+      ),
+    );
+    expect(withTopics).toContain("พบหัวข้อและช่วงคำบรรยาย 1 รายการ");
+    expect(withTopics).toContain("คำบรรยาย 12:34");
+    expect(withTopics).toContain('<mark class="lecture-highlight">นิติกรรม</mark>');
+    expect(withTopics).not.toContain("ไม่พบวิชาหรือหัวข้อที่ตรงกับ");
+
     const i18nSrc = readFileSync(new URL("../../client/src/i18n.tsx", import.meta.url), "utf8");
-    for (const key of ["lib.courseSearch", "lib.courseSearchClear", "lib.courseSearchCount", "lib.courseSearchEmpty"]) {
+    for (const key of [
+      "lib.courseSearch",
+      "lib.courseSearchClear",
+      "lib.courseSearchCount",
+      "lib.courseSearchEmpty",
+      "lib.topicSearchCount",
+      "lib.topicSearchLoading",
+      "lib.topicSearchFailed",
+      "lib.topicSourceSummary",
+      "lib.topicSourceTranscript",
+      "lib.courseTopicSearch",
+      "lib.courseTopicSearchEmpty",
+    ]) {
       const matches = [...i18nSrc.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"([^"]+)"`, "g"))];
       expect(matches, key).toHaveLength(2);
       for (const [, value] of matches) {

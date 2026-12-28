@@ -1,6 +1,7 @@
 import type { DB } from "./db.js";
-import { hasCatalog, programFilter } from "./api.js";
+import { currentTermId, hasCatalog, programFilter, termCourses } from "./api.js";
 import { campusOf } from "./curriculum/service.js";
+import { pendingRetakeTermsByCourse } from "./retakeExams.js";
 import { isReviewAccountId } from "./storeConfig.js";
 
 export type LectureNoteMode = "separate" | "combined";
@@ -81,4 +82,27 @@ export function getLectureSummary(db: DB, userId: string, code: string, no: numb
   ).get(userId, lecture.id, lecture.shared_transcript_id) as { original_md: string; edited_md: string | null } | undefined;
   if (!row) return undefined;
   return { lecture_id: lecture.id, summary_md: row.edited_md ?? row.original_md, original_md: row.original_md, edited: row.edited_md !== null };
+}
+
+/** Current-term and pending-retake courses for this student, including shared-recording aliases. */
+export function userChosenLectureCourses(db: DB, userId: string): { active: string[]; chosen: Set<string>; retakeTerms: Map<string, string> } {
+  const term = termCourses(db, userId, currentTermId(db));
+  const retakeTerms = pendingRetakeTermsByCourse(db, userId);
+  const retakes = [...retakeTerms.keys()].sort();
+  const active = [...new Set([...term, ...retakes])].sort();
+  const chosen = new Set([
+    ...active,
+    ...(active.length === 0
+      ? []
+      : (
+          db
+            .prepare(
+              `SELECT DISTINCT alias.course_code FROM course_lectures picked
+               JOIN course_lectures alias ON alias.shared_transcript_id = picked.shared_transcript_id
+               WHERE picked.course_code IN (${active.map(() => "?").join(",")})`,
+            )
+            .all(...active) as { course_code: string }[]
+        ).map((r) => r.course_code)),
+  ]);
+  return { active, chosen, retakeTerms };
 }

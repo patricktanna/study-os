@@ -32,7 +32,17 @@ import { OfficialStudyNotes } from "../components/OfficialStudyNotes.tsx";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
-import { SavedLecture, LectureShortcuts, loadLectureCourses, loadLectureList, type OpenLecture, type LectureCourse, type UnrecordedCourse } from "../components/SavedLecture.tsx";
+import {
+  SavedLecture,
+  LectureShortcuts,
+  buildWordHighlightRegex,
+  loadLectureCourses,
+  loadLectureList,
+  type OpenLecture,
+  type LectureCourse,
+  type UnrecordedCourse,
+  type LectureSearchHit,
+} from "../components/SavedLecture.tsx";
 
 type View = "list" | "detail" | "pages" | "transcript";
 
@@ -190,6 +200,10 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
   const [unrecorded, setUnrecorded] = useState<UnrecordedCourse[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [courseQuery, setCourseQuery] = useState("");
+  const [topicHits, setTopicHits] = useState<LectureSearchHit[]>([]);
+  const [topicLoading, setTopicLoading] = useState(false);
+  const [topicError, setTopicError] = useState(false);
+  const [topicResolvedQuery, setTopicResolvedQuery] = useState("");
   const [open, setOpen] = useState<string | null>(initialCourse ?? null);
   const [showOthers, setShowOthers] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -221,6 +235,42 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
   useEffect(() => {
     if (open !== null && courses.some((c) => c.code === open && !c.mine)) setShowOthers(true);
   }, [open, courses]);
+
+  useEffect(() => {
+    const trimmed = courseQuery.trim();
+    const looksLikeCourseCode = /^[A-Za-z]{2,4}[\s-]?\d{1,4}$/.test(trimmed);
+    const hasCourseMatch = looksLikeCourseCode && filterCourseOptions([...courses, ...unrecorded], trimmed).length > 0;
+    if (trimmed.length < 2 || hasCourseMatch) {
+      setTopicHits([]);
+      setTopicLoading(false);
+      setTopicError(false);
+      setTopicResolvedQuery(trimmed);
+      return;
+    }
+    let alive = true;
+    setTopicLoading(true);
+    setTopicError(false);
+    const timer = setTimeout(() => {
+      getJSON<{ hits: LectureSearchHit[] }>(`/api/lectures/search?q=${encodeURIComponent(trimmed)}`)
+        .then((res) => {
+          if (!alive) return;
+          setTopicHits(res.hits);
+          setTopicResolvedQuery(trimmed);
+          setTopicLoading(false);
+          setTopicError(false);
+        })
+        .catch(() => {
+          if (!alive) return;
+          setTopicHits([]);
+          setTopicLoading(false);
+          setTopicError(true);
+        });
+    }, 220);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [courseQuery, courses, unrecorded]);
 
   // Inside the apps there is no bookmark bar and no RU page to run it on: no transcript import,
   // no collector bookmark (STORE_FIX_SPEC D20). The website keeps both.
@@ -291,6 +341,10 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
           onRead={onRead}
           showOnDemand={showOnDemand}
           loadFailed={loadFailed}
+          topicHits={topicHits}
+          topicLoading={topicLoading}
+          topicError={topicError}
+          topicResolvedQuery={topicResolvedQuery}
         />
       )}
 
@@ -330,10 +384,96 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
   );
 }
 
+function highlightSnippetText(text: string, regex: RegExp | null) {
+  if (!regex) return text;
+  return text.split(regex).map((part, i) =>
+    i % 2 ? <mark key={i} className="lecture-highlight">{part}</mark> : part,
+  );
+}
+
+function LectureTopicHitList({
+  hits,
+  query,
+  courses = [],
+  showCourseChip = true,
+  onRead,
+}: {
+  hits: readonly LectureSearchHit[];
+  query: string;
+  courses?: readonly LectureCourse[];
+  showCourseChip?: boolean;
+  onRead: (t: OpenLecture) => void;
+}) {
+  const { t } = useT();
+  const regex = useMemo(() => buildWordHighlightRegex(query), [query]);
+  const courseMap = useMemo(() => new Map(courses.map((c) => [c.code, c])), [courses]);
+
+  return (
+    <ul className="space-y-1.5">
+      {hits.map((hit, idx) => {
+        const matchedCourse = courseMap.get(hit.course_code);
+        const labelCtx = matchedCourse ? lectureLabelContext(matchedCourse.lectures.map((l) => l.no)) : undefined;
+        const lecture = matchedCourse?.lectures.find((l) => l.no === hit.session_no) ?? {
+          no: hit.session_no,
+          url: hit.url,
+          has_summary: hit.has_summary,
+          transcript: hit.transcript,
+        };
+        const sourceBadge =
+          hit.source === "summary"
+            ? t("lib.topicSourceSummary")
+            : t("lib.topicSourceTranscript", { time: hit.time_label ?? "" });
+
+        return (
+          <li key={`${hit.course_code}-${hit.session_no}-${hit.source}-${hit.cue_index ?? hit.line ?? idx}`}>
+            <button
+              type="button"
+              onClick={() =>
+                onRead({
+                  code: hit.course_code,
+                  lecture,
+                  tab: hit.source === "summary" ? "notes" : "transcript",
+                  summaryLine: hit.line,
+                  atMs: hit.startMs,
+                  cueIndex: hit.cue_index,
+                  searchQuery: query.trim(),
+                })
+              }
+              className="w-full text-left rounded-xl border px-3 py-2.5 min-h-11 transition-colors hover:bg-[var(--bg-surface-hover)]"
+              style={{ borderColor: "var(--border-light)", background: "var(--bg-surface)" }}
+            >
+              <span className="flex flex-wrap items-center gap-1.5 text-xs">
+                {showCourseChip && <CourseChip code={hit.course_code} />}
+                <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+                  {lectureLabel(t, hit.session_no, labelCtx)}
+                </span>
+                <span
+                  className="rounded-md px-1.5 py-0.5 font-medium tabular-nums"
+                  style={{ background: "var(--accent-light)", color: "var(--accent-text)" }}
+                >
+                  {sourceBadge}
+                </span>
+              </span>
+              {hit.heading && (
+                <span className="block text-xs font-medium mt-1" style={{ color: "var(--text-primary)" }}>
+                  {highlightSnippetText(hit.heading, regex)}
+                </span>
+              )}
+              <span className="block text-xs mt-0.5 line-clamp-2" style={{ color: "var(--text-secondary)" }}>
+                {highlightSnippetText(hit.snippet, regex)}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
- * Filterable course list for LectureLinks.
+ * Filterable course & topic search list for LectureLinks.
  * Current-term courses sit first; the rest fold under "Other subjects" when browsing,
- * and auto-expand with matching results while searching by course code or title.
+ * and auto-expand with matching results while searching by course code, title, or lecture topic.
  */
 export function LectureCourseList({
   courses,
@@ -347,6 +487,10 @@ export function LectureCourseList({
   onRead,
   showOnDemand = true,
   loadFailed = false,
+  topicHits = [],
+  topicLoading = false,
+  topicError = false,
+  topicResolvedQuery = "",
 }: {
   courses: readonly LectureCourse[];
   unrecorded: readonly UnrecordedCourse[];
@@ -359,6 +503,10 @@ export function LectureCourseList({
   onRead: (t: OpenLecture) => void;
   showOnDemand?: boolean;
   loadFailed?: boolean;
+  topicHits?: readonly LectureSearchHit[];
+  topicLoading?: boolean;
+  topicError?: boolean;
+  topicResolvedQuery?: string;
 }) {
   const { t, lang } = useT();
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -384,6 +532,10 @@ export function LectureCourseList({
     [allOthers, isSearching, query],
   );
   const totalMatches = filteredMine.length + filteredOthers.length;
+  const hasTopicHits = isSearching && topicHits.length > 0;
+  const waitingTopics = isSearching && topicLoading && trimmedQuery.length >= 2;
+  const showTopicSection = isSearching && (hasTopicHits || waitingTopics || topicError);
+  const nothingFound = isSearching && totalMatches === 0 && !hasTopicHits && !waitingTopics && !topicError;
   const othersOpen = !grouped || isSearching || showOthers;
 
   const courseItem = (c: LectureCourse) => (
@@ -445,7 +597,7 @@ export function LectureCourseList({
         )}
       </div>
 
-      {isSearching && totalMatches === 0 ? (
+      {nothingFound ? (
         <p role="status" className="text-sm py-2" style={{ color: "var(--text-tertiary)" }}>
           {t("lib.courseSearchEmpty", { q: trimmedQuery })}
         </p>
@@ -494,6 +646,33 @@ export function LectureCourseList({
               {filteredOthers.map(courseItem)}
             </ul>
           )}
+
+          {showTopicSection && (
+            <div className="pt-1 space-y-1.5" data-lecture-topic-hits="">
+              {waitingTopics ? (
+                <p role="status" className="text-xs text-[var(--text-tertiary)]">
+                  {t("lib.topicSearchLoading")}
+                </p>
+              ) : topicError && totalMatches === 0 ? (
+                <p role="alert" className="text-xs" style={{ color: "var(--danger)" }}>
+                  {t("lib.topicSearchFailed")}
+                </p>
+              ) : hasTopicHits ? (
+                <>
+                  <p role="status" className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+                    {t("lib.topicSearchCount", { n: topicHits.length })}
+                  </p>
+                  <LectureTopicHitList
+                    hits={topicHits}
+                    query={topicResolvedQuery || trimmedQuery}
+                    courses={courses}
+                    showCourseChip
+                    onRead={onRead}
+                  />
+                </>
+              ) : null}
+            </div>
+          )}
         </>
       )}
     </div>
@@ -520,6 +699,51 @@ export function LectureCourseItem({
 }) {
   const { t, lang } = useT();
   const [showOtherSections, setShowOtherSections] = useState(defaultOtherSectionsOpen);
+  const [inCourseQuery, setInCourseQuery] = useState("");
+  const [courseTopicHits, setCourseTopicHits] = useState<LectureSearchHit[]>([]);
+  const [courseTopicLoading, setCourseTopicLoading] = useState(false);
+  const [courseTopicError, setCourseTopicError] = useState(false);
+  const [courseTopicResolved, setCourseTopicResolved] = useState("");
+  const inCourseInputRef = useRef<HTMLInputElement>(null);
+  const canSearchCourseTopics =
+    course.lectures.length >= 2 && course.lectures.some((l) => l.has_summary || l.transcript);
+
+  useEffect(() => {
+    const trimmed = inCourseQuery.trim();
+    if (!isOpen || !canSearchCourseTopics || trimmed.length < 2) {
+      setCourseTopicHits([]);
+      setCourseTopicLoading(false);
+      setCourseTopicError(false);
+      setCourseTopicResolved(trimmed);
+      return;
+    }
+    let alive = true;
+    setCourseTopicLoading(true);
+    setCourseTopicError(false);
+    const timer = setTimeout(() => {
+      getJSON<{ hits: LectureSearchHit[] }>(
+        `/api/lectures/search?q=${encodeURIComponent(trimmed)}&course=${encodeURIComponent(course.code)}`,
+      )
+        .then((res) => {
+          if (!alive) return;
+          setCourseTopicHits(res.hits);
+          setCourseTopicResolved(trimmed);
+          setCourseTopicLoading(false);
+          setCourseTopicError(false);
+        })
+        .catch(() => {
+          if (!alive) return;
+          setCourseTopicHits([]);
+          setCourseTopicLoading(false);
+          setCourseTopicError(true);
+        });
+    }, 220);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, canSearchCourseTopics, inCourseQuery, course.code]);
+
   const saved = course.lectures.filter((l) => l.transcript).length;
   const summaries = course.lectures.filter((l) => l.has_summary).length;
   const labelCtx = lectureLabelContext(course.lectures.map((l) => l.no));
@@ -586,7 +810,73 @@ export function LectureCourseItem({
       </button>
       {isOpen && (
         <div className="px-3 pb-3 space-y-2.5">
-          {currentTerm.length > 0 ? (
+          {canSearchCourseTopics && (
+            <div className="relative flex items-center rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] transition-colors focus-within:border-[var(--accent)]">
+              <span className="pl-2.5 pr-1.5 flex items-center shrink-0 pointer-events-none text-[var(--text-tertiary)]">
+                <Icon name="search" size={14} />
+              </span>
+              <input
+                ref={inCourseInputRef}
+                type="text"
+                inputMode="search"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                value={inCourseQuery}
+                onChange={(e) => setInCourseQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && inCourseQuery) {
+                    e.preventDefault();
+                    setInCourseQuery("");
+                  }
+                }}
+                placeholder={t("lib.courseTopicSearch")}
+                aria-label={t("lib.courseTopicSearch")}
+                className="flex-1 min-w-0 min-h-11 bg-transparent py-1.5 pr-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus-visible:outline-none"
+              />
+              {inCourseQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInCourseQuery("");
+                    inCourseInputRef.current?.focus();
+                  }}
+                  aria-label={t("lib.courseSearchClear")}
+                  className="w-11 h-11 flex items-center justify-center shrink-0 rounded-r-lg text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
+                >
+                  <Icon name="x" size={14} />
+                </button>
+              )}
+            </div>
+          )}
+          {inCourseQuery.trim().length >= 2 ? (
+            courseTopicLoading ? (
+              <p role="status" className="text-xs text-[var(--text-tertiary)]">
+                {t("lib.topicSearchLoading")}
+              </p>
+            ) : courseTopicError ? (
+              <p role="alert" className="text-xs" style={{ color: "var(--danger)" }}>
+                {t("lib.topicSearchFailed")}
+              </p>
+            ) : courseTopicHits.length > 0 ? (
+              <div className="space-y-1.5" data-course-topic-hits={course.code}>
+                <p role="status" className="text-xs text-[var(--text-tertiary)]">
+                  {t("lib.topicSearchCount", { n: courseTopicHits.length })}
+                </p>
+                <LectureTopicHitList
+                  hits={courseTopicHits}
+                  query={courseTopicResolved || inCourseQuery.trim()}
+                  courses={[course]}
+                  showCourseChip={false}
+                  onRead={onRead}
+                />
+              </div>
+            ) : (
+              <p role="status" className="text-xs py-1" style={{ color: "var(--text-tertiary)" }}>
+                {t("lib.courseTopicSearchEmpty", { q: inCourseQuery.trim() })}
+              </p>
+            )
+          ) : currentTerm.length > 0 ? (
             <>
               <div className="flex items-center gap-1.5">
                 <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
