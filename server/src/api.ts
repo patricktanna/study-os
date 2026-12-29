@@ -532,7 +532,7 @@ export function createApiRouter(db: DB): Router {
         ?? (registrationProfile?.program_id
           ? (db.prepare("SELECT faculty_id FROM programs WHERE id = ?").get(registrationProfile.program_id) as { faculty_id: string } | undefined)?.faculty_id ?? null
           : null);
-      const facultyManaged = ((state?.programme.facultyId === "fac-eng" || state?.programme.facultyId === "fac-nurs" || state?.programme.facultyId === "fac-iis") && !!catalogue) || separateSchedule;
+      const facultyManaged = ((state?.programme.facultyId === "fac-eng" || state?.programme.facultyId === "fac-nurs" || state?.programme.facultyId === "fac-iis" || state?.programme.facultyId === "fac-finearts" || state?.programme.facultyId === "fac-opto") && !!catalogue) || separateSchedule;
       const sepPrefixCodes = separateSchedule && sepStructure?.coursePrefix
         ? (db.prepare("SELECT code FROM courses WHERE code LIKE ? AND catalogue_only = 0").all(`${sepStructure.coursePrefix}%`) as { code: string }[]).map(r => r.code)
         : [];

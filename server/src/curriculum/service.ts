@@ -47,7 +47,7 @@ export function usesSeparateSchedule(db: DB, userId: string): boolean {
   if (!profile?.program_id || (profile.university_id && profile.university_id !== 'ru')) return false;
   return Boolean(programStructure(db, profile.program_id)?.separateSchedule);
 }
-const CLOSED_REGISTRATION_FACULTIES = new Set(['fac-eng', 'fac-nurs', 'fac-iis']);
+const CLOSED_REGISTRATION_FACULTIES = new Set(['fac-eng', 'fac-nurs', 'fac-iis', 'fac-finearts', 'fac-opto']);
 /** True when a Ramkhamhaeng student follows the open-admission registrar calendar (central/regional ม.ร.30), rather than closed-faculty registration. */
 export function usesOpenRegistrarCalendar(db: DB, userId: string): boolean {
   const profile = db.prepare(
@@ -426,7 +426,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
         cache?.published.set(pubKey, value);
         return value;
       })();
-  const facultyManagedCodes = (programme.facultyId === 'fac-eng' || programme.facultyId === 'fac-nurs' || programme.facultyId === 'fac-iis') && state.resolved
+  const facultyManagedCodes = CLOSED_REGISTRATION_FACULTIES.has(programme.facultyId) && state.resolved
     ? state.resolved.leaves.filter(l => l.category !== 'FREE').flatMap(l => l.codes ?? [])
     : [];
   const published = basePublished && facultyManagedCodes.length
