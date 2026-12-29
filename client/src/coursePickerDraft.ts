@@ -70,3 +70,34 @@ export function isExamDateWithinFilter(examDate: string | null | undefined, filt
   if (examDate && filter.excludedDates.has(examDate)) return false;
   return true;
 }
+
+/**
+ * Return currently picked courses whose exam_date falls outside the active exam-date filter.
+ * Pending retakes live separately from regular `picked` selections and are never modified here.
+ */
+export function pickedCoursesOutsideExamDateFilter<T extends { code: string; exam_date?: string | null }>(
+  options: readonly T[],
+  filter: ExamDateFilter,
+  picked: ReadonlySet<string>,
+): T[] {
+  if (!hasActiveExamDateFilter(filter) || picked.size === 0) return [];
+  return options.filter((o) => picked.has(o.code) && !isExamDateWithinFilter(o.exam_date, filter));
+}
+
+/** Return a new picked set with all courses outside the active exam-date filter unticked. */
+export function untickPickedOutsideExamDateFilter<T extends { code: string; exam_date?: string | null }>(
+  picked: ReadonlySet<string>,
+  options: readonly T[],
+  filter: ExamDateFilter,
+): Set<string> {
+  if (!hasActiveExamDateFilter(filter) || picked.size === 0) return new Set(picked);
+  const outsideCodes = new Set(
+    pickedCoursesOutsideExamDateFilter(options, filter, picked).map((o) => o.code),
+  );
+  if (outsideCodes.size === 0) return new Set(picked);
+  const next = new Set<string>();
+  for (const code of picked) {
+    if (!outsideCodes.has(code)) next.add(code);
+  }
+  return next;
+}

@@ -24,7 +24,9 @@ import {
   isExamDateWithinFilter,
   isTermOptionVisible,
   optionMatchesExamDateFilter,
+  pickedCoursesOutsideExamDateFilter,
   reconcileCourseDraft,
+  untickPickedOutsideExamDateFilter,
 } from "../coursePickerDraft.ts";
 import { useCourseSearchMiss } from "../courseSearchMiss.ts";
 import { entryTermRelation, normalizeEntryYear, shouldOfferPastCourses } from "../entryHistoryFlow.ts";
@@ -448,8 +450,10 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
   const [examFrom, setExamFrom] = useState("");
   const [excludedExamDates, setExcludedExamDates] = useState<Set<string>>(() => new Set());
   const [showExamFilter, setShowExamFilter] = useState(false);
+  const [untickedOutsideCount, setUntickedOutsideCount] = useState(0);
   const [visibleLimit, setVisibleLimit] = useState(TERM_COURSES_PAGE_SIZE);
   useEffect(() => { setVisibleLimit(TERM_COURSES_PAGE_SIZE); }, [query, onlyPicked, readinessFilter, showPassed, examFrom, excludedExamDates]);
+  useEffect(() => { setUntickedOutsideCount(0); }, [examFrom, excludedExamDates]);
   const pickedCourses = useMemo(
     () => (data?.options ?? []).filter((o) => picked.has(o.code)).map((o) => ({ ...o, section: sections[o.code] ?? null })),
     [data, picked, sections],
@@ -488,6 +492,17 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
       return next;
     });
   }, []);
+  const pickedOutsideExamFilter = useMemo(
+    () => pickedCoursesOutsideExamDateFilter(data?.options ?? [], examDateFilter, picked),
+    [data, examDateFilter, picked],
+  );
+  const untickPickedOutsideExamFilter = useCallback(() => {
+    if (pickedOutsideExamFilter.length === 0) return;
+    picksEdited.current = true;
+    setHintDismissed(true);
+    setPicked((prev) => untickPickedOutsideExamDateFilter(prev, data?.options ?? [], examDateFilter));
+    setUntickedOutsideCount(pickedOutsideExamFilter.length);
+  }, [pickedOutsideExamFilter.length, data, examDateFilter]);
 
   const load = useCallback((preservePicks = false) => {
     const version = ++loadVersion.current;
@@ -514,6 +529,7 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
         setGraduatingDraft(isGrad);
         initialGraduating.current = isGrad;
         picksEdited.current = false;
+        setUntickedOutsideCount(0);
       } else {
         setPicked((previous) => reconcileCourseDraft(previous, offered));
       }
@@ -711,6 +727,7 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
   function toggle(code: string) {
     picksEdited.current = true;
     setHintDismissed(true);
+    setUntickedOutsideCount(0);
     setPicked((p) => {
       const next = new Set(p);
       if (next.has(code)) next.delete(code);
@@ -1056,6 +1073,46 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
                 {examDateFilterActive && examFilteredOutCount > 0 && (
                   <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                     {t("tc.examDateHiddenHint", { n: examFilteredOutCount })}
+                  </p>
+                )}
+
+                {examDateFilterActive && pickedOutsideExamFilter.length > 0 && (
+                  <div
+                    data-exam-outside-picked-notice
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[11px]"
+                    style={{
+                      borderColor: "var(--amber-text)",
+                      backgroundColor: "var(--warning-bg, var(--bg-surface))",
+                      color: "var(--amber-text)",
+                    }}
+                  >
+                    <span className="min-w-0 flex-1">
+                      {t("tc.examDateOutsidePickedHint", { n: pickedOutsideExamFilter.length })}
+                    </span>
+                    <button
+                      type="button"
+                      data-exam-outside-untick-all
+                      onClick={untickPickedOutsideExamFilter}
+                      className="shrink-0 rounded-md border px-2.5 py-1 font-semibold transition-colors"
+                      style={{
+                        borderColor: "var(--amber-text)",
+                        backgroundColor: "var(--bg-surface)",
+                        color: "var(--amber-text)",
+                      }}
+                    >
+                      {t("tc.examDateOutsideUntickAll", { n: pickedOutsideExamFilter.length })}
+                    </button>
+                  </div>
+                )}
+
+                {examDateFilterActive && pickedOutsideExamFilter.length === 0 && untickedOutsideCount > 0 && (
+                  <p
+                    data-exam-outside-unticked-feedback
+                    role="status"
+                    className="text-[11px] font-medium"
+                    style={{ color: "var(--success, var(--accent-text))" }}
+                  >
+                    {t("tc.examDateOutsideUntickedDone", { n: untickedOutsideCount })}
                   </p>
                 )}
               </div>
@@ -1428,7 +1485,7 @@ export default function TermCoursesPicker({ onClose, returning, inline = false }
               {t("tc.save", { n: picked.size })}
             </button>
             {picked.size > 0 && (
-              <button onClick={() => { picksEdited.current = true; setPicked(new Set()); }} className="px-3 min-h-11 text-sm" style={{ color: "var(--text-secondary)" }}>
+              <button onClick={() => { picksEdited.current = true; setUntickedOutsideCount(0); setPicked(new Set()); }} className="px-3 min-h-11 text-sm" style={{ color: "var(--text-secondary)" }}>
                 {t("tc.clear")}
               </button>
             )}

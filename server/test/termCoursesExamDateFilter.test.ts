@@ -64,6 +64,38 @@ describe("TermCourses exam-date filter", () => {
     expect(isExamDateWithinFilter(onMar16.exam_date, combined)).toBe(true);
   });
 
+  it("identifies and unticks picked courses outside the active exam-date filter without altering pending retakes", async () => {
+    const {
+      pickedCoursesOutsideExamDateFilter,
+      untickPickedOutsideExamDateFilter,
+    } = await import(new URL("../../client/src/coursePickerDraft.ts", import.meta.url).href);
+
+    const options = [
+      { code: "RAM1111", exam_date: "2027-03-10" },
+      { code: "LAW1102", exam_date: "2027-03-16" },
+      { code: "LAW1103", exam_date: "2027-03-18" },
+      { code: "LAW4000", exam_date: null },
+    ];
+    const empty = { examFrom: "", excludedDates: new Set<string>() };
+    const picked = new Set(["RAM1111", "LAW1102", "LAW4000"]);
+
+    expect(pickedCoursesOutsideExamDateFilter(options, empty, picked)).toEqual([]);
+    expect([...untickPickedOutsideExamDateFilter(picked, options, empty)]).toEqual([
+      "RAM1111",
+      "LAW1102",
+      "LAW4000",
+    ]);
+
+    const filter = { examFrom: "2027-03-16", excludedDates: new Set(["2027-03-18"]) };
+    const outside = pickedCoursesOutsideExamDateFilter(options, filter, picked) as { code: string }[];
+    expect(outside.map((o) => o.code)).toEqual(["RAM1111", "LAW4000"]);
+
+    // LAW1103 is a pending retake (not in picked) and stays unaffected; LAW1102 stays ticked.
+    const nextPicked = untickPickedOutsideExamDateFilter(picked, options, filter);
+    expect([...nextPicked]).toEqual(["LAW1102"]);
+    expect(pickedCoursesOutsideExamDateFilter(options, filter, nextPicked)).toEqual([]);
+  });
+
   it("formats compact chip dates in Thai Buddhist and English calendars", async () => {
     const { formatShortDate } = await import(new URL("../../client/src/format.ts", import.meta.url).href);
     expect(formatShortDate("2027-03-16", "th")).toBe("16 มี.ค.");
@@ -85,6 +117,9 @@ describe("TermCourses exam-date filter", () => {
       "tc.examDateInfoBody",
       "tc.examDateOutsideBadge",
       "tc.examDateHiddenHint",
+      "tc.examDateOutsidePickedHint",
+      "tc.examDateOutsideUntickAll",
+      "tc.examDateOutsideUntickedDone",
     ];
     for (const key of keys) {
       const matches = [...i18n.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"([^"]+)"`, "g"))];
@@ -97,12 +132,17 @@ describe("TermCourses exam-date filter", () => {
     const src = read("client/src/components/TermCourses.tsx");
     expect(src).toContain("optionMatchesExamDateFilter");
     expect(src).toContain("isExamDateWithinFilter");
+    expect(src).toContain("pickedCoursesOutsideExamDateFilter");
+    expect(src).toContain("untickPickedOutsideExamDateFilter");
     expect(src).toContain("data-exam-date-filter-toggle");
     expect(src).toContain("data-exam-date-filter-reset");
     expect(src).toContain("data-exam-date-filter-panel");
     expect(src).toContain("data-exam-date-from-select");
     expect(src).toContain("data-exam-date-chip=");
     expect(src).toContain("data-exam-outside-badge");
+    expect(src).toContain("data-exam-outside-picked-notice");
+    expect(src).toContain("data-exam-outside-untick-all");
+    expect(src).toContain("data-exam-outside-unticked-feedback");
     expect(src).toContain("[query, onlyPicked, readinessFilter, showPassed, examFrom, excludedExamDates]");
   });
 });
