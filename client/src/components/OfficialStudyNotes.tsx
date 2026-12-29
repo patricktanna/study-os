@@ -62,15 +62,19 @@ export function OfficialStudyNotes() {
       {detail && <div className="space-y-3">
         <h3 className="font-semibold">{detail.course_code} · {detail.source_title}</h3>
         <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{detail.edition_note}</p>
-        <a className="inline-flex min-h-11 items-center text-sm" style={{ color: "var(--accent-text)" }} href={detail.source_url} target="_blank" rel="noreferrer">
-          {th ? "เปิดเอกสารต้นฉบับ RU" : "Open original RU document"} ↗
-        </a>
-        <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{th ? "เลขหน้าอ้างอิงนับจากหน้าแรกของไฟล์ PDF ซึ่งอาจต่างจากเลขที่พิมพ์ในหนังสือ" : "Page references count from the first PDF page and may differ from printed page numbers."}</p>
+        {detail.source_url && <>
+          <a className="inline-flex min-h-11 items-center text-sm" style={{ color: "var(--accent-text)" }} href={detail.source_url} target="_blank" rel="noreferrer">
+            {th ? "เปิดเอกสารต้นฉบับ RU" : "Open original RU document"} ↗
+          </a>
+          <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{th ? "เลขหน้าอ้างอิงนับจากหน้าแรกของไฟล์ PDF ซึ่งอาจต่างจากเลขที่พิมพ์ในหนังสือ" : "Page references count from the first PDF page and may differ from printed page numbers."}</p>
+        </>}
         <div>
           <HighlightKeyPointsToggle enabled={highlightKeyPoints} onToggle={toggleHighlightKeyPoints} />
         </div>
         {detail.sections.map((section, i) => <details key={`${detail.course_code}:${i}`} className="border-t py-2" style={{ borderColor: "var(--border)" }}>
-          <summary className="cursor-pointer min-h-11 text-sm font-medium py-2">{section.title} · {th ? "หน้า PDF" : "PDF pages"} {section.page_from}–{section.page_to}</summary>
+          <summary className="cursor-pointer min-h-11 text-sm font-medium py-2">
+            {section.title}{detail.source_url ? ` · ${th ? "หน้า PDF" : "PDF pages"} ${section.page_from}–${section.page_to}` : ""}
+          </summary>
           {section.document && <a className="inline-flex min-h-11 items-center text-sm" style={{ color: "var(--accent-text)" }} href={section.document.url} target="_blank" rel="noreferrer">{section.document.title} ↗</a>}
           <Markdown source={section.summary_md} highlightKeyPoints={highlightKeyPoints} />
           {section.limitations.length > 0 && <div className="text-sm mt-3" style={{ color: "var(--text-secondary)" }}>
