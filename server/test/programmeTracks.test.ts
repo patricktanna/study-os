@@ -28,10 +28,10 @@ async function request(path:string,body?:unknown){const r=await fetch(base+path,
 const details=(p:CurriculumProgram)=>({university_id:'ru',faculty_id:p.facultyId,program_id:p.id,campus:p.campus,entry_year:'2569',finish_onboarding:true});
 
 describe('every published multi-track programme requires one coherent profile choice',()=>{
-  it('exposes the exact 16 published track lists without copying requirements into catalogue metadata',async()=>{
-    student();expect(multi).toHaveLength(16);
+  it('exposes the exact 18 published track lists without copying requirements into catalogue metadata',async()=>{
+    student();expect(multi).toHaveLength(18);
     const catalog=(await request('/catalog/programs')).body;
-    expect(catalog.filter((p:any)=>p.tracks.length>1)).toHaveLength(16);
+    expect(catalog.filter((p:any)=>p.tracks.length>1)).toHaveLength(18);
     for(const p of multi)expect(catalog.find((row:any)=>row.id===p.id).tracks).toEqual(p.tracks.map(({id,name_th,name_en})=>({id,name_th,name_en})));
   });
   it('rejects missing/foreign tracks atomically, then saves programme and track together for all 16',async()=>{

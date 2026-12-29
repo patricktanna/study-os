@@ -47,9 +47,12 @@ export function createStagePolicy(input:{entryYear?:number|null;track:Curriculum
   }
   const applicable=resolved.rules.filter(rule=>ruleAppliesToRequirements(rule,resolved));
   const seniorCodes=new Set(applicable.filter(rule=>[...approvalsIn(rule.prerequisite),...approvalsIn(rule.corequisite),...(rule.consent?[rule.consent]:[])].some(isSeniorApproval)).map(rule=>rule.code));
+  const maxPlanYear = Math.max(4, ...input.track.plan.map(entry => entry.year));
   const lateCourses=new Map<string,LateStageSignal[]>();
   for(const course of courses.values()){
-    const signals=lateStageSignals({...course,planYear:years.get(course.code),seniorStanding:seniorCodes.has(course.code)});
+    const planYear=years.get(course.code);
+    if(maxPlanYear>4&&planYear!==undefined&&planYear<maxPlanYear)continue;
+    const signals=lateStageSignals({...course,planYear,seniorStanding:seniorCodes.has(course.code)});
     if(signals.length)lateCourses.set(course.code,signals);
   }
   const approvals=new Set(input.approvals),confirmedOverrides=new Set<string>();

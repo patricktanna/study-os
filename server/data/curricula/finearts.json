@@ -1,0 +1,6399 @@
+{
+  "programmes": [
+    {
+      "id": "central-finearts-popular-music",
+      "facultyId": "fac-finearts",
+      "facultyName_th": "คณะศิลปกรรมศาสตร์",
+      "facultyName_en": "Faculty of Fine and Applied Arts",
+      "name_th": "สาขาวิชาดนตรีสากล",
+      "name_en": "Popular Music",
+      "degree": "B.F.A.",
+      "campus": "central",
+      "totalCredits": 120,
+      "cohort": {
+        "entryFrom": 2566,
+        "entryTo": 2569,
+        "note": "Verified against official RU Faculty of Fine and Applied Arts B.F.A. Popular Music 2566 revised curriculum (120 credits, cohorts 2566–2569)."
+      },
+      "sources": [
+        {
+          "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+          "pages": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        }
+      ],
+      "courseOverrides": [
+        {
+          "code": "FAR1002",
+          "name_th": "กฎหมายทรัพย์สินทางปัญญาด้านศิลปกรรมศาสตร์",
+          "name_en": "Intellectual Property Law for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1003",
+          "name_th": "ศิลปกรรมศาสตร์ปริทรรศน์",
+          "name_en": "Introduction to Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1004",
+          "name_th": "ความคิดสร้างสรรค์และนวัตกรรมศึกษา",
+          "name_en": "Creativity and Innovation Study",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1005",
+          "name_th": "เทคโนโลยีสารสนเทศเพื่องานทางศิลปกรรมศาสตร์",
+          "name_en": "Information Technology for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2002",
+          "name_th": "พลเมืองรู้เรื่องศิลป์",
+          "name_en": "Citizen and Fine Arts in Thai Democracy",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2003",
+          "name_th": "ร้องรำทำเพลง",
+          "name_en": "Basic Thai Dance and Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2004",
+          "name_th": "การบริหารจัดการการแสดง",
+          "name_en": "Performing Arts Administration",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2005",
+          "name_th": "ศิลปะวิถีกับสังคมและวัฒนธรรม",
+          "name_en": "Art Ways in Society and Culture",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3001",
+          "name_th": "ระเบียบวิธีวิจัยทางศิลปกรรมศาสตร์",
+          "name_en": "Research Methodology for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3002",
+          "name_th": "สุนทรียศาสตร์",
+          "name_en": "Aesthetics",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3003",
+          "name_th": "พื้นฐานภาษาอังกฤษด้านศิลปกรรมศาสตร์",
+          "name_en": "English for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3004",
+          "name_th": "การจัดการกิจกรรมทางศิลปกรรมศาสตร์",
+          "name_en": "Activity Management for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3005",
+          "name_th": "สตาร์ทอัพสำหรับศิลปกรรมศาสตร์",
+          "name_en": "Startup for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3006",
+          "name_th": "งานสร้างสรรค์ทางศิลปกรรมศาสตร์",
+          "name_en": "Creative Project on Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1141",
+          "name_th": "ปฏิบัติรวมวงดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Ensemble",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1159",
+          "name_th": "ทักษะเปียโนเบื้องต้น 1",
+          "name_en": "Basic Keyboard Skills I",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1160",
+          "name_th": "ทักษะเปียโนเบื้องต้น 2",
+          "name_en": "Basic Keyboard Skills II",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1161",
+          "name_th": "การอ่านและเขียนโน้ตฉับพลัน 1",
+          "name_en": "Sight Reading and Writing Music Notation I",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1162",
+          "name_th": "การอ่านและเขียนโน้ตฉับพลัน 2",
+          "name_en": "Sight Reading and Writing Music Notation II",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1163",
+          "name_th": "การฝึกโสต 1",
+          "name_en": "Ear Training I",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1164",
+          "name_th": "การฝึกโสต 2",
+          "name_en": "Ear Training II",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1165",
+          "name_th": "ปฏิบัติรวมวงดนตรีร็อก",
+          "name_en": "Rock Music Ensemble",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2159",
+          "name_th": "ปฏิบัติรวมวงดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Music Ensemble",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2160",
+          "name_th": "ปฏิบัติรวมวงดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Music Ensemble",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3141",
+          "name_th": "ปฏิบัติรวมวงดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Music Ensemble",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3142",
+          "name_th": "ปฏิบัติรวมวงดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Music Ensemble",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4106",
+          "name_th": "การแสดงผลสัมฤทธิ์ทางดนตรี",
+          "name_en": "Senior Recital",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2206",
+          "name_th": "ทฤษฎีดนตรี 1",
+          "name_en": "Music Theory I",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2207",
+          "name_th": "ทฤษฎีดนตรี 2",
+          "name_en": "Music Theory II",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3201",
+          "name_th": "ทฤษฎีดนตรีแจ๊ส",
+          "name_en": "Jazz Music Theory",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3204",
+          "name_th": "การเรียบเรียงเสียงประสานดนตรีสมัยนิยม 1",
+          "name_en": "Popular Music Arranging I",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2301",
+          "name_th": "การใช้คอมพิวเตอร์ช่วยงานดนตรี",
+          "name_en": "Computer Aided Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2302",
+          "name_th": "การผลิตงานดนตรีด้วยคอมพิวเตอร์",
+          "name_en": "Music Production with Computer",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3301",
+          "name_th": "การบันทึกเสียงเบื้องต้น",
+          "name_en": "Basic Sound Recording",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4402",
+          "name_th": "ประวัติดนตรีตะวันตก",
+          "name_en": "Western Music History",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4403",
+          "name_th": "ประวัติดนตรีสมัยนิยม",
+          "name_en": "Popular Music History",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4602",
+          "name_th": "การศึกษารายบุคคล",
+          "name_en": "Individual Studies",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1143",
+          "name_th": "ทักษะการขับร้องเพลงป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Vocal Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1166",
+          "name_th": "ทักษะการขับร้องเพลงร็อก",
+          "name_en": "Rock Vocal Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2161",
+          "name_th": "ทักษะการขับร้องเพลงบลูส์และคันทรี",
+          "name_en": "Blues and Country Vocal Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2162",
+          "name_th": "ทักษะการขับร้องเพลงอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Vocal Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3143",
+          "name_th": "ทักษะการขับร้องเพลงโซลและฟังกี้",
+          "name_en": "Soul and Funky Vocal Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3144",
+          "name_th": "ทักษะการขับร้องเพลงแจ๊สและละติน",
+          "name_en": "Jazz and Latin Vocal Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1145",
+          "name_th": "ทักษะคีย์บอร์ดดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Keyboard Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1167",
+          "name_th": "ทักษะคีย์บอร์ดดนตรีร็อก",
+          "name_en": "Rock Keyboard Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2163",
+          "name_th": "ทักษะคีย์บอร์ดดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Keyboard Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2164",
+          "name_th": "ทักษะคีย์บอร์ดดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Keyboard Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3145",
+          "name_th": "ทักษะคีย์บอร์ดดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Keyboard Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3146",
+          "name_th": "ทักษะคีย์บอร์ดดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Keyboard Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1147",
+          "name_th": "ทักษะกีตาร์ดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1168",
+          "name_th": "ทักษะกีตาร์ดนตรีร็อก",
+          "name_en": "Rock Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2165",
+          "name_th": "ทักษะกีตาร์ดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2166",
+          "name_th": "ทักษะกีตาร์ดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3147",
+          "name_th": "ทักษะกีตาร์ดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3148",
+          "name_th": "ทักษะกีตาร์ดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1149",
+          "name_th": "ทักษะกีตาร์เบสดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Bass Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1169",
+          "name_th": "ทักษะกีตาร์เบสดนตรีร็อก",
+          "name_en": "Rock Bass Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2167",
+          "name_th": "ทักษะกีตาร์เบสดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Bass Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2168",
+          "name_th": "ทักษะกีตาร์เบสดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Bass Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3149",
+          "name_th": "ทักษะกีตาร์เบสดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Bass Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3150",
+          "name_th": "ทักษะกีตาร์เบสดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Bass Guitar Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1170",
+          "name_th": "ทักษะกลองชุดดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Drum Set Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1171",
+          "name_th": "ทักษะกลองชุดดนตรีร็อก",
+          "name_en": "Rock Drum Set Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2169",
+          "name_th": "ทักษะกลองชุดดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Drum Set Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2170",
+          "name_th": "ทักษะกลองชุดดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Drum Set Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3161",
+          "name_th": "ทักษะกลองชุดดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Drum Set Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3162",
+          "name_th": "ทักษะกลองชุดดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Drum Set Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1153",
+          "name_th": "ทักษะเครื่องสายสากลดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Strings Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1172",
+          "name_th": "ทักษะเครื่องสายสากลดนตรีร็อก",
+          "name_en": "Rock Strings Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2171",
+          "name_th": "ทักษะเครื่องสายสากลดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Strings Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2172",
+          "name_th": "ทักษะเครื่องสายสากลดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Strings Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3153",
+          "name_th": "ทักษะเครื่องสายสากลดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Strings Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3154",
+          "name_th": "ทักษะเครื่องสายสากลดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Strings Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1155",
+          "name_th": "ทักษะเครื่องทองเหลืองดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Brass Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1173",
+          "name_th": "ทักษะเครื่องทองเหลืองดนตรีร็อก",
+          "name_en": "Rock Brass Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2173",
+          "name_th": "ทักษะเครื่องทองเหลืองดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Brass Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2174",
+          "name_th": "ทักษะเครื่องทองเหลืองดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Brass Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3155",
+          "name_th": "ทักษะเครื่องทองเหลืองดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Brass Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3156",
+          "name_th": "ทักษะเครื่องทองเหลืองดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Brass Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1157",
+          "name_th": "ทักษะเครื่องลมไม้ดนตรีป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Music Woodwind Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1174",
+          "name_th": "ทักษะเครื่องลมไม้ดนตรีร็อก",
+          "name_en": "Rock Woodwind Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2175",
+          "name_th": "ทักษะเครื่องลมไม้ดนตรีบลูส์และคันทรี",
+          "name_en": "Blues and Country Woodwind Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2176",
+          "name_th": "ทักษะเครื่องลมไม้ดนตรีอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Woodwind Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3157",
+          "name_th": "ทักษะเครื่องลมไม้ดนตรีโซลและฟังกี้",
+          "name_en": "Soul and Funky Woodwind Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3158",
+          "name_th": "ทักษะเครื่องลมไม้ดนตรีแจ๊สและละติน",
+          "name_en": "Jazz and Latin Woodwind Skills",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1205",
+          "name_th": "การแต่งเพลงป๊อปร่วมสมัย",
+          "name_en": "Contemporary Popular Songwriting",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1206",
+          "name_th": "การแต่งเพลงร็อก",
+          "name_en": "Rock Songwriting",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2208",
+          "name_th": "การแต่งเพลงบลูส์และคันทรี",
+          "name_en": "Blues and Country Songwriting",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2209",
+          "name_th": "การแต่งเพลงอาร์แอนด์บีและฮิปฮอป",
+          "name_en": "R&B and Hip-hop Songwriting",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3205",
+          "name_th": "การแต่งเพลงโซลและฟังกี้",
+          "name_en": "Soul and Funky Songwriting",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3206",
+          "name_th": "การแต่งเพลงแจ๊สและละติน",
+          "name_en": "Jazz and Latin Songwriting",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP1701",
+          "name_th": "ดนตรีอาสา 1 (ไม่นับหน่วยกิต)",
+          "name_en": "Music Volunteer I (Non-credit)",
+          "credits": 0,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2701",
+          "name_th": "ดนตรีอาสา 2 (ไม่นับหน่วยกิต)",
+          "name_en": "Music Volunteer II (Non-credit)",
+          "credits": 0,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3701",
+          "name_th": "ดนตรีอาสา 3 (ไม่นับหน่วยกิต)",
+          "name_en": "Music Volunteer III (Non-credit)",
+          "credits": 0,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2202",
+          "name_th": "การประพันธ์เพลงเบื้องต้น",
+          "name_en": "Basic Song Writing",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP2404",
+          "name_th": "ประวัติและวรรณกรรมเพลงไทยสมัยนิยม",
+          "name_en": "History and Literature of Thai Popular Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3135",
+          "name_th": "การอำนวยเพลงเบื้องต้น",
+          "name_en": "Introduction to Conducting",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3202",
+          "name_th": "การประพันธ์เพลงสมัยนิยม 1",
+          "name_en": "Popular Music Song Writing I",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3203",
+          "name_th": "การประพันธ์เพลงสมัยนิยม 2",
+          "name_en": "Popular Music Song Writing II",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3302",
+          "name_th": "เทคโนโลยีสารสนเทศสำหรับนักดนตรี",
+          "name_en": "Information Technology for Musicians",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3303",
+          "name_th": "การบันทึกเสียง",
+          "name_en": "Sound Recording",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3402",
+          "name_th": "ประวัติดนตรีแจ๊ส",
+          "name_en": "Jazz Music History",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3404",
+          "name_th": "ดนตรีไทยและการขับร้องเพลงพื้นบ้านไทย",
+          "name_en": "Thai Traditional Music and Thai Folk Music Vocal",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3501",
+          "name_th": "การใช้ภาษาอังกฤษสำหรับนักดนตรี",
+          "name_en": "English Usages for Musician",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3504",
+          "name_th": "ดนตรีชาติพันธุ์ภาคสนามเบื้องต้น",
+          "name_en": "Basic Ethnomusicology Fieldwork",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP3505",
+          "name_th": "การพัฒนาบุคลิกภาพนักร้อง",
+          "name_en": "Personality Development of Singer",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4201",
+          "name_th": "รูปแบบดนตรีและการวิเคราะห์",
+          "name_en": "Musical Form and Analysis",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4203",
+          "name_th": "การเรียบเรียงเสียงประสานดนตรีสมัยนิยม 2",
+          "name_en": "Popular Music Arranging II",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4204",
+          "name_th": "การประพันธ์ดนตรีประกอบสื่อ",
+          "name_en": "Music Composition for Visual Media",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4401",
+          "name_th": "ดนตรีโลก",
+          "name_en": "World Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4502",
+          "name_th": "ดนตรีสุนทราภรณ์",
+          "name_en": "Suntharaporn Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "MSP4505",
+          "name_th": "ดนตรีอาเซียน",
+          "name_en": "ASEAN Music",
+          "credits": 3,
+          "catalogueOnly": false
+        }
+      ],
+      "tracks": [
+        {
+          "id": "performance",
+          "name_th": "กลุ่มวิชาการแสดงดนตรี",
+          "name_en": "Music Performance",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "หมวดวิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 24,
+              "kind": "all",
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-eng",
+                  "name_th": "ภาษาอังกฤษ (บังคับ)",
+                  "name_en": "English (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย (เลือก 1 วิชา)",
+                  "name_en": "Thai Language (Choose 1)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-alt-lang",
+                  "name_th": "ภาษาทางเลือก (เลือก 1 วิชา)",
+                  "name_en": "Alternative Language (Choose 1)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-tech",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-think",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา",
+                  "name_en": "Citizenship and Volunteering",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "คุณค่าของวิทยาศาสตร์ ศิลปะ วัฒนธรรมและกฎหมาย",
+                  "name_en": "Science, Art, Culture and Law",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1213",
+                    "RAM1302",
+                    "RAM1303",
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-person",
+                  "name_th": "การปรับตัวและลักษณะเฉพาะบุคคล",
+                  "name_en": "Adaptability and Personality",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142",
+                    "RAM1211",
+                    "RAM1212"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msp-core",
+              "name_th": "วิชาแกนดนตรีสากล",
+              "name_en": "Popular Music Core",
+              "category": "MAJOR_REQ",
+              "credits": 51,
+              "kind": "required",
+              "codes": [
+                "MSP1141",
+                "MSP1159",
+                "MSP1160",
+                "MSP1161",
+                "MSP1162",
+                "MSP1163",
+                "MSP1164",
+                "MSP1165",
+                "MSP2159",
+                "MSP2160",
+                "MSP3141",
+                "MSP3142",
+                "MSP4106",
+                "MSP2206",
+                "MSP2207",
+                "MSP3201",
+                "MSP3204",
+                "MSP2301",
+                "MSP2302",
+                "MSP3301",
+                "MSP4402",
+                "MSP4403",
+                "MSP4602"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            },
+            {
+              "id": "msp-perf",
+              "name_th": "วิชาเฉพาะด้าน: การแสดงดนตรี (เลือกเครื่องเอก 1 ชนิด ครบ 6 วิชา)",
+              "name_en": "Music Performance (Choose 1 Major Instrument, 6 Sequential Courses)",
+              "category": "MAJOR_ELEC",
+              "credits": 12,
+              "kind": "choose",
+              "codes": [
+                "MSP1143",
+                "MSP1166",
+                "MSP2161",
+                "MSP2162",
+                "MSP3143",
+                "MSP3144",
+                "MSP1145",
+                "MSP1167",
+                "MSP2163",
+                "MSP2164",
+                "MSP3145",
+                "MSP3146",
+                "MSP1147",
+                "MSP1168",
+                "MSP2165",
+                "MSP2166",
+                "MSP3147",
+                "MSP3148",
+                "MSP1149",
+                "MSP1169",
+                "MSP2167",
+                "MSP2168",
+                "MSP3149",
+                "MSP3150",
+                "MSP1170",
+                "MSP1171",
+                "MSP2169",
+                "MSP2170",
+                "MSP3161",
+                "MSP3162",
+                "MSP1153",
+                "MSP1172",
+                "MSP2171",
+                "MSP2172",
+                "MSP3153",
+                "MSP3154",
+                "MSP1155",
+                "MSP1173",
+                "MSP2173",
+                "MSP2174",
+                "MSP3155",
+                "MSP3156",
+                "MSP1157",
+                "MSP1174",
+                "MSP2175",
+                "MSP2176",
+                "MSP3157",
+                "MSP3158"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            },
+            {
+              "id": "far-foundation",
+              "name_th": "วิชาพื้นฐานวิชาชีพ (เลือก 9 วิชา)",
+              "name_en": "Professional Foundation (Choose 9 of 14)",
+              "category": "CORE",
+              "credits": 27,
+              "kind": "choose",
+              "codes": [
+                "FAR1002",
+                "FAR1003",
+                "FAR1004",
+                "FAR1005",
+                "FAR2002",
+                "FAR2003",
+                "FAR2004",
+                "FAR2005",
+                "FAR3001",
+                "FAR3002",
+                "FAR3003",
+                "FAR3004",
+                "FAR3005",
+                "FAR3006"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "หมวดวิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "central"
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1159",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1161",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1163",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1141",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "msp-perf",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-alt-lang",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-tech",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1160",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1162",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1164",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1165",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "msp-perf",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-think",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MSP2159",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MSP2206",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MSP2301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "msp-perf",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-person",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MSP2160",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MSP2207",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MSP2302",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "msp-perf",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MSP3141",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MSP3204",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MSP3301",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "msp-perf",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MSP3142",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MSP3201",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "msp-perf",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MSP4106",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MSP4402",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MSP4403",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MSP4602",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "วิชาดนตรีอาสา 1–3 (MSP1701, MSP2701, MSP3701) เป็นวิชาบังคับลงทะเบียนเรียนแบบไม่นับหน่วยกิต (ระดับคะแนน S) ในชั้นปีที่ 1–3 ภาค 2",
+              "en": "Music Volunteer I–III (MSP1701, MSP2701, MSP3701) are mandatory non-credit courses (graded S) taken in Years 1–3 Term 2."
+            },
+            {
+              "th": "คณะศิลปกรรมศาสตร์จัดปฏิทิน ตารางบรรยาย และประกาศวันสอบแยกจาก ม.ร.30 ส่วนกลาง (ภาคฤดูร้อนในเล่มหลักสูตรใช้เฉพาะนักศึกษาที่เข้าเรียนภาค 2)",
+              "en": "Faculty of Fine and Applied Arts manages its own class and exam schedules separately from central MR30 (summer sessions in the curriculum book apply only to Term 2 entrants)."
+            },
+            {
+              "th": "กลุ่มวิชาการแสดงดนตรีต้องเลือกเครื่องเอก 1 ชนิดจาก 8 ชนิด (ขับร้อง, คีย์บอร์ด, กีตาร์, กีตาร์เบส, กลองชุด, เครื่องสายสากล, เครื่องทองเหลือง, เครื่องลมไม้) และเรียนต่อเนื่องให้ครบทั้ง 6 กระบวนวิชา (12 หน่วยกิต)",
+              "en": "Music Performance students select 1 of 8 major instruments (Vocal, Keyboard, Guitar, Bass Guitar, Drum Set, Strings, Brass, or Woodwind) and complete all 6 sequential courses (12 credits)."
+            }
+          ]
+        },
+        {
+          "id": "songwriting",
+          "name_th": "กลุ่มวิชาการแต่งเพลง",
+          "name_en": "Songwriting",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "หมวดวิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 24,
+              "kind": "all",
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-eng",
+                  "name_th": "ภาษาอังกฤษ (บังคับ)",
+                  "name_en": "English (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย (เลือก 1 วิชา)",
+                  "name_en": "Thai Language (Choose 1)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-alt-lang",
+                  "name_th": "ภาษาทางเลือก (เลือก 1 วิชา)",
+                  "name_en": "Alternative Language (Choose 1)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-tech",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-think",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา",
+                  "name_en": "Citizenship and Volunteering",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-culture",
+                  "name_th": "คุณค่าของวิทยาศาสตร์ ศิลปะ วัฒนธรรมและกฎหมาย",
+                  "name_en": "Science, Art, Culture and Law",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1213",
+                    "RAM1302",
+                    "RAM1303",
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-person",
+                  "name_th": "การปรับตัวและลักษณะเฉพาะบุคคล",
+                  "name_en": "Adaptability and Personality",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142",
+                    "RAM1211",
+                    "RAM1212"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                    "pages": [
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msp-core",
+              "name_th": "วิชาแกนดนตรีสากล",
+              "name_en": "Popular Music Core",
+              "category": "MAJOR_REQ",
+              "credits": 51,
+              "kind": "required",
+              "codes": [
+                "MSP1141",
+                "MSP1159",
+                "MSP1160",
+                "MSP1161",
+                "MSP1162",
+                "MSP1163",
+                "MSP1164",
+                "MSP1165",
+                "MSP2159",
+                "MSP2160",
+                "MSP3141",
+                "MSP3142",
+                "MSP4106",
+                "MSP2206",
+                "MSP2207",
+                "MSP3201",
+                "MSP3204",
+                "MSP2301",
+                "MSP2302",
+                "MSP3301",
+                "MSP4402",
+                "MSP4403",
+                "MSP4602"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            },
+            {
+              "id": "msp-song",
+              "name_th": "วิชาเฉพาะด้าน: การแต่งเพลง",
+              "name_en": "Songwriting Concentration",
+              "category": "MAJOR_ELEC",
+              "credits": 12,
+              "kind": "required",
+              "codes": [
+                "MSP1205",
+                "MSP1206",
+                "MSP2208",
+                "MSP2209",
+                "MSP3205",
+                "MSP3206"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            },
+            {
+              "id": "far-foundation",
+              "name_th": "วิชาพื้นฐานวิชาชีพ (เลือก 9 วิชา)",
+              "name_en": "Professional Foundation (Choose 9 of 14)",
+              "category": "CORE",
+              "credits": 27,
+              "kind": "choose",
+              "codes": [
+                "FAR1002",
+                "FAR1003",
+                "FAR1004",
+                "FAR1005",
+                "FAR2002",
+                "FAR2003",
+                "FAR2004",
+                "FAR2005",
+                "FAR3001",
+                "FAR3002",
+                "FAR3003",
+                "FAR3004",
+                "FAR3005",
+                "FAR3006"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "หมวดวิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "central"
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/popular-music-2566.pdf",
+                "pages": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1159",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1161",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1163",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1141",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "MSP1205",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-alt-lang",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-tech",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1160",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1162",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1164",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1165",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "MSP1206",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-think",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MSP2159",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MSP2206",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MSP2301",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "MSP2208",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-culture",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-person",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MSP2160",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MSP2207",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MSP2302",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "MSP2209",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MSP3141",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MSP3204",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MSP3301",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "MSP3205",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "far-foundation",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MSP3142",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MSP3201",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "MSP3206",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MSP4106",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "MSP4402",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MSP4403",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "MSP4602",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "วิชาดนตรีอาสา 1–3 (MSP1701, MSP2701, MSP3701) เป็นวิชาบังคับลงทะเบียนเรียนแบบไม่นับหน่วยกิต (ระดับคะแนน S) ในชั้นปีที่ 1–3 ภาค 2",
+              "en": "Music Volunteer I–III (MSP1701, MSP2701, MSP3701) are mandatory non-credit courses (graded S) taken in Years 1–3 Term 2."
+            },
+            {
+              "th": "คณะศิลปกรรมศาสตร์จัดปฏิทิน ตารางบรรยาย และประกาศวันสอบแยกจาก ม.ร.30 ส่วนกลาง (ภาคฤดูร้อนในเล่มหลักสูตรใช้เฉพาะนักศึกษาที่เข้าเรียนภาค 2)",
+              "en": "Faculty of Fine and Applied Arts manages its own class and exam schedules separately from central MR30 (summer sessions in the curriculum book apply only to Term 2 entrants)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-finearts-thai-music",
+      "facultyId": "fac-finearts",
+      "facultyName_th": "คณะศิลปกรรมศาสตร์",
+      "facultyName_en": "Faculty of Fine and Applied Arts",
+      "name_th": "สาขาวิชาดนตรีและนาฏกรรม (วิชาเอกดนตรีไทย)",
+      "name_en": "Music and Performing Arts (Thai Music)",
+      "degree": "B.F.A.",
+      "campus": "central",
+      "totalCredits": 126,
+      "cohort": {
+        "entryFrom": 2565,
+        "entryTo": 2569,
+        "note": "Verified against official RU Faculty of Fine and Applied Arts B.F.A. Music and Performing Arts 2565 revised curriculum — Thai Music Major (126 credits, cohorts 2565–2569)."
+      },
+      "sources": [
+        {
+          "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        }
+      ],
+      "courseOverrides": [
+        {
+          "code": "FAR1002",
+          "name_th": "กฎหมายทรัพย์สินทางปัญญาด้านศิลปกรรมศาสตร์",
+          "name_en": "Intellectual Property Law for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1003",
+          "name_th": "ศิลปกรรมศาสตร์ปริทรรศน์",
+          "name_en": "Introduction to Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1004",
+          "name_th": "ความคิดสร้างสรรค์และนวัตกรรมศึกษา",
+          "name_en": "Creativity and Innovation Study",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1005",
+          "name_th": "เทคโนโลยีสารสนเทศเพื่องานทางศิลปกรรมศาสตร์",
+          "name_en": "Information Technology for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2002",
+          "name_th": "พลเมืองรู้เรื่องศิลป์",
+          "name_en": "Citizen and Fine Arts in Thai Democracy",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2003",
+          "name_th": "ร้องรำทำเพลง",
+          "name_en": "Basic Thai Dance and Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2004",
+          "name_th": "การบริหารจัดการการแสดง",
+          "name_en": "Performing Arts Administration",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2005",
+          "name_th": "ศิลปะวิถีกับสังคมและวัฒนธรรม",
+          "name_en": "Art Ways in Society and Culture",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3001",
+          "name_th": "ระเบียบวิธีวิจัยทางศิลปกรรมศาสตร์",
+          "name_en": "Research Methodology for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3002",
+          "name_th": "สุนทรียศาสตร์",
+          "name_en": "Aesthetics",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3003",
+          "name_th": "พื้นฐานภาษาอังกฤษด้านศิลปกรรมศาสตร์",
+          "name_en": "English for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3004",
+          "name_th": "การจัดการกิจกรรมทางศิลปกรรมศาสตร์",
+          "name_en": "Activity Management for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3005",
+          "name_th": "สตาร์ทอัพสำหรับศิลปกรรมศาสตร์",
+          "name_en": "Startup for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3006",
+          "name_th": "งานสร้างสรรค์ทางศิลปกรรมศาสตร์",
+          "name_en": "Creative Project on Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1111",
+          "name_th": "ปฏิบัติพื้นฐานฆ้องวงใหญ่",
+          "name_en": "Fundamental Practice for Khong Wong Yai",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1112",
+          "name_th": "ปฏิบัติพื้นฐานกลองแขกและโทนรำมะนา",
+          "name_en": "Fundamental Practice for Klongkhaek and Thon Ramana",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1113",
+          "name_th": "ทฤษฎีดนตรีไทย",
+          "name_en": "Theory of Thai Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1114",
+          "name_th": "การบันทึกโน้ตเพลงไทย",
+          "name_en": "Thai Music Notation",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1115",
+          "name_th": "ปฏิบัติรวมวงเพลงพื้นฐาน",
+          "name_en": "Fundamental Practice for Thai Orchestra",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1121",
+          "name_th": "ปฏิบัติพื้นฐานตะโพนและกลองทัด",
+          "name_en": "Fundamental Practice for Taphon and Klong Thad",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1122",
+          "name_th": "การฝึกโสตประสาท",
+          "name_en": "Aural Skills and Ear Training",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1123",
+          "name_th": "ประวัติดนตรีไทย",
+          "name_en": "History of Thai Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1124",
+          "name_th": "ปฏิบัติรวมวงเพลงเถา",
+          "name_en": "Pleng Thao Practice for Thai Orchestra",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2111",
+          "name_th": "ปฏิบัติขับร้องไทยเบื้องต้น",
+          "name_en": "Elementary Practice for Thai Singing",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2112",
+          "name_th": "การซ่อมสร้างและดูแลรักษาเครื่องดนตรีไทย",
+          "name_en": "Making and Maintaining Thai Musical Instruments",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2113",
+          "name_th": "ทฤษฎีดนตรีตะวันตก",
+          "name_en": "Theory of Western Music",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2121",
+          "name_th": "ปฏิบัติคีย์บอร์ดเบื้องต้น",
+          "name_en": "Elementary Practice for Keyboard",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2122",
+          "name_th": "ดนตรีพื้นบ้านไทย",
+          "name_en": "Thai Folk Music",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2123",
+          "name_th": "ปฏิบัติรวมวงเพลงเสภา",
+          "name_en": "Pleng Sebha Practice for Thai Orchestra",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM3111",
+          "name_th": "การวิเคราะห์เพลงไทย",
+          "name_en": "Thai Music Analysis",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4111",
+          "name_th": "การประพันธ์เพลงไทย",
+          "name_en": "Thai Music Composition",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4112",
+          "name_th": "หลักและทฤษฎีมานุษยดุริยางควิทยา",
+          "name_en": "Principles and Theory of Ethnomusicology",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4113",
+          "name_th": "ปฏิบัติรวมวงเพลงประกอบการแสดง",
+          "name_en": "Theater Music Practice for Thai Orchestra",
+          "credits": 1,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4121",
+          "name_th": "การวิจัยและงานสร้างสรรค์ดนตรีไทย",
+          "name_en": "Research and Creative Works in Thai Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1211",
+          "name_th": "ปฏิบัติเพลงพื้นฐานสำหรับการขับร้อง",
+          "name_en": "Fundamental Practice for Singing",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1212",
+          "name_th": "ปฏิบัติเพลงพื้นฐานสำหรับเครื่องสาย",
+          "name_en": "Fundamental Practice for Khruangsai",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1213",
+          "name_th": "ปฏิบัติเพลงพื้นฐานสำหรับปี่พาทย์",
+          "name_en": "Fundamental Practice for Piphat",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1221",
+          "name_th": "ปฏิบัติเพลงเถาสำหรับการขับร้อง",
+          "name_en": "Phleng Thao Practice for Singing",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1222",
+          "name_th": "ปฏิบัติเพลงเถาสำหรับเครื่องสาย",
+          "name_en": "Phleng Thao Practice for Khruangsai",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM1223",
+          "name_th": "ปฏิบัติเพลงเถาสำหรับปี่พาทย์",
+          "name_en": "Phleng Thao Practice for Piphat",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2211",
+          "name_th": "ปฏิบัติพากย์และขับเสภา",
+          "name_en": "Phak and Khab Sebha Practice",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2212",
+          "name_th": "ปฏิบัติเพลงเรื่องสำหรับเครื่องสาย",
+          "name_en": "Phleng Ruang Practice for Khruangsai",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2213",
+          "name_th": "ปฏิบัติเพลงเรื่องสำหรับปี่พาทย์",
+          "name_en": "Phleng Ruang Practice for Piphat",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2221",
+          "name_th": "ปฏิบัติเพลงเสภาสำหรับการขับร้อง",
+          "name_en": "Phleng Sebha Practice for Singing",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2222",
+          "name_th": "ปฏิบัติเพลงเสภาสำหรับเครื่องสาย",
+          "name_en": "Phleng Sebha Practice for Khruangsai",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM2223",
+          "name_th": "ปฏิบัติเพลงเสภาสำหรับปี่พาทย์",
+          "name_en": "Phleng Sebha Practice for Piphat",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4211",
+          "name_th": "ปฏิบัติเพลงประกอบการแสดงสำหรับการขับร้อง",
+          "name_en": "Theater Music Practice for Singing",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4212",
+          "name_th": "ปฏิบัติเพลงประกอบการแสดงสำหรับเครื่องสาย",
+          "name_en": "Theater Music Practice for Khruangsai",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4213",
+          "name_th": "ปฏิบัติเพลงประกอบการแสดงสำหรับปี่พาทย์",
+          "name_en": "Theater Music Practice for Piphat",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4221",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับการขับร้อง",
+          "name_en": "Solo Practice for Singing Repertoire",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4222",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับจะเข้",
+          "name_en": "Solo Practice for Jakhay",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4223",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับซอด้วง",
+          "name_en": "Solo Practice for So Duang",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4224",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับซออู้",
+          "name_en": "Solo Practice for So U",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4225",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับซอสามสาย",
+          "name_en": "Solo Practice for So Samsai",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4226",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับขิม",
+          "name_en": "Solo Practice for Khim",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4227",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับฆ้องวงใหญ่",
+          "name_en": "Solo Practice for Khong Wong Yai",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4228",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับฆ้องวงเล็ก",
+          "name_en": "Solo Practice for Khong Wong Lek",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4229",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับระนาดเอก",
+          "name_en": "Solo Practice for Ranat Ek",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4230",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับระนาดทุ้ม",
+          "name_en": "Solo Practice for Ranat Thum",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4231",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับปี่ใน",
+          "name_en": "Solo Practice for Pi Nai",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4232",
+          "name_th": "ปฏิบัติเพลงเดี่ยวสำหรับขลุ่ยเพียงออ",
+          "name_en": "Solo Practice for Khlui Phiang-or",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4301",
+          "name_th": "ปฏิบัติดนตรีร่วมสมัย",
+          "name_en": "Contemporary Thai Music Practice",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4302",
+          "name_th": "ปฏิบัติดนตรีไทยเบื้องต้น",
+          "name_en": "Elementary Practice for Thai Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4303",
+          "name_th": "ปฏิบัติดนตรีพื้นบ้านไทยเบื้องต้น",
+          "name_en": "Elementary Practice for Thai Folk Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TCM4304",
+          "name_th": "ดนตรีไทยวิจักขณ์",
+          "name_en": "Thai Music Appreciation",
+          "credits": 3,
+          "catalogueOnly": false
+        }
+      ],
+      "tracks": [
+        {
+          "id": "standard",
+          "name_th": "วิชาเอกดนตรีไทย",
+          "name_en": "Thai Music Major",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "หมวดวิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย (เลือก 1 วิชา)",
+                  "name_en": "Thai Language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-eng",
+                  "name_th": "ภาษาอังกฤษ (บังคับ)",
+                  "name_en": "English (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-alt-lang",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ (เลือก 1 วิชา)",
+                  "name_en": "Foreign Language and Culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-tech",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adapt",
+                  "name_th": "ทักษะการปรับตัว",
+                  "name_en": "Adaptability Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-think",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrep",
+                  "name_th": "ทักษะการเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic-req",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา (บังคับ)",
+                  "name_en": "Citizenship (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic-elec",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา (เลือก 1 วิชา)",
+                  "name_en": "Citizenship (Elective)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-art-cult",
+                  "name_th": "การเห็นคุณค่าของศิลปะและวัฒนธรรม",
+                  "name_en": "Art and Culture Appreciation",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "far-foundation",
+              "name_th": "วิชาพื้นฐานคณะ",
+              "name_en": "Faculty Foundation",
+              "category": "CORE",
+              "credits": 42,
+              "kind": "required",
+              "codes": [
+                "FAR1002",
+                "FAR1003",
+                "FAR1004",
+                "FAR1005",
+                "FAR2002",
+                "FAR2003",
+                "FAR2004",
+                "FAR2005",
+                "FAR3001",
+                "FAR3002",
+                "FAR3003",
+                "FAR3004",
+                "FAR3005",
+                "FAR3006"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "tcm-req",
+              "name_th": "วิชาเอกบังคับดนตรีไทย",
+              "name_en": "Thai Music Major Required",
+              "category": "MAJOR_REQ",
+              "credits": 35,
+              "kind": "required",
+              "codes": [
+                "TCM1111",
+                "TCM1112",
+                "TCM1113",
+                "TCM1114",
+                "TCM1115",
+                "TCM1121",
+                "TCM1122",
+                "TCM1123",
+                "TCM1124",
+                "TCM2111",
+                "TCM2112",
+                "TCM2113",
+                "TCM2121",
+                "TCM2122",
+                "TCM2123",
+                "TCM3111",
+                "TCM4111",
+                "TCM4112",
+                "TCM4113",
+                "TCM4121"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "tcm-elec",
+              "name_th": "วิชาเอกเลือกดนตรีไทย (ตามเครื่องมือเอก 6 วิชา)",
+              "name_en": "Thai Music Major Electives (6 Courses by Major Instrument)",
+              "category": "MAJOR_ELEC",
+              "credits": 13,
+              "kind": "all",
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              },
+              "children": [
+                {
+                  "id": "tcm-elec-prac",
+                  "name_th": "ปฏิบัติเพลงตามเครื่องมือเอก (5 วิชา)",
+                  "name_en": "Major Instrument Practice (5 Courses)",
+                  "category": "MAJOR_ELEC",
+                  "credits": 10,
+                  "kind": "choose",
+                  "codes": [
+                    "TCM1211",
+                    "TCM1212",
+                    "TCM1213",
+                    "TCM1221",
+                    "TCM1222",
+                    "TCM1223",
+                    "TCM2211",
+                    "TCM2212",
+                    "TCM2213",
+                    "TCM2221",
+                    "TCM2222",
+                    "TCM2223",
+                    "TCM4211",
+                    "TCM4212",
+                    "TCM4213"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "tcm-elec-solo",
+                  "name_th": "ปฏิบัติเพลงเดี่ยวตามเครื่องมือเอก (1 วิชา)",
+                  "name_en": "Solo Repertoire Practice (1 Course)",
+                  "category": "MAJOR_ELEC",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "TCM4221",
+                    "TCM4222",
+                    "TCM4223",
+                    "TCM4224",
+                    "TCM4225",
+                    "TCM4226",
+                    "TCM4227",
+                    "TCM4228",
+                    "TCM4229",
+                    "TCM4230",
+                    "TCM4231",
+                    "TCM4232"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "free",
+              "name_th": "หมวดวิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "central"
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "code": "TCM3111",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "TCM1111"
+                  },
+                  {
+                    "course": "TCM1112"
+                  },
+                  {
+                    "course": "TCM1113"
+                  },
+                  {
+                    "course": "TCM1114"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "code": "TCM4111",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "TCM1111"
+                  },
+                  {
+                    "course": "TCM1112"
+                  },
+                  {
+                    "course": "TCM1113"
+                  },
+                  {
+                    "course": "TCM1114"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "code": "TCM4121",
+              "prerequisite": {
+                "all": [
+                  {
+                    "course": "FAR3001"
+                  },
+                  {
+                    "course": "TCM3111"
+                  },
+                  {
+                    "course": "TCM4111"
+                  }
+                ]
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            }
+          ],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-tech",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "FAR1003",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "FAR1004",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TCM1111",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TCM1112",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TCM1113",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TCM1114",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TCM1115",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "tcm-elec-prac",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-alt-lang",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "FAR1002",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "FAR1005",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TCM1121",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TCM1122",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TCM1123",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TCM1124",
+              "credits": 1
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "tcm-elec-prac",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-adapt",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-think",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "FAR2002",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "FAR2003",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TCM2111",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TCM2112",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TCM2113",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "tcm-elec-prac",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-art-cult",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-entrep",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-civic-elec",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "FAR2004",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "FAR2005",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "TCM2121",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "TCM2122",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "TCM2123",
+              "credits": 1
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "tcm-elec-prac",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "FAR3001",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "FAR3003",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "TCM3111",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3002",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3004",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3005",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3006",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TCM4111",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TCM4112",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TCM4113",
+              "credits": 1
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "tcm-elec-prac",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "TCM4121",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "tcm-elec-solo",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "คณะศิลปกรรมศาสตร์จัดปฏิทิน ตารางบรรยาย และประกาศวันสอบแยกจาก ม.ร.30 ส่วนกลาง",
+              "en": "Faculty of Fine and Applied Arts manages its own class and exam schedules separately from central MR30."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "central-finearts-thai-dance",
+      "facultyId": "fac-finearts",
+      "facultyName_th": "คณะศิลปกรรมศาสตร์",
+      "facultyName_en": "Faculty of Fine and Applied Arts",
+      "name_th": "สาขาวิชาดนตรีและนาฏกรรม (วิชาเอกนาฏกรรมไทย)",
+      "name_en": "Music and Performing Arts (Thai Performing Arts)",
+      "degree": "B.F.A.",
+      "campus": "central",
+      "totalCredits": 126,
+      "cohort": {
+        "entryFrom": 2565,
+        "entryTo": 2569,
+        "note": "Verified against official RU Faculty of Fine and Applied Arts B.F.A. Music and Performing Arts 2565 revised curriculum — Thai Performing Arts Major (126 credits, cohorts 2565–2569)."
+      },
+      "sources": [
+        {
+          "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+          "pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        }
+      ],
+      "courseOverrides": [
+        {
+          "code": "FAR1002",
+          "name_th": "กฎหมายทรัพย์สินทางปัญญาด้านศิลปกรรมศาสตร์",
+          "name_en": "Intellectual Property Law for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1003",
+          "name_th": "ศิลปกรรมศาสตร์ปริทรรศน์",
+          "name_en": "Introduction to Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1004",
+          "name_th": "ความคิดสร้างสรรค์และนวัตกรรมศึกษา",
+          "name_en": "Creativity and Innovation Study",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR1005",
+          "name_th": "เทคโนโลยีสารสนเทศเพื่องานทางศิลปกรรมศาสตร์",
+          "name_en": "Information Technology for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2002",
+          "name_th": "พลเมืองรู้เรื่องศิลป์",
+          "name_en": "Citizen and Fine Arts in Thai Democracy",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2003",
+          "name_th": "ร้องรำทำเพลง",
+          "name_en": "Basic Thai Dance and Music",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2004",
+          "name_th": "การบริหารจัดการการแสดง",
+          "name_en": "Performing Arts Administration",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR2005",
+          "name_th": "ศิลปะวิถีกับสังคมและวัฒนธรรม",
+          "name_en": "Art Ways in Society and Culture",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3001",
+          "name_th": "ระเบียบวิธีวิจัยทางศิลปกรรมศาสตร์",
+          "name_en": "Research Methodology for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3002",
+          "name_th": "สุนทรียศาสตร์",
+          "name_en": "Aesthetics",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3003",
+          "name_th": "พื้นฐานภาษาอังกฤษด้านศิลปกรรมศาสตร์",
+          "name_en": "English for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3004",
+          "name_th": "การจัดการกิจกรรมทางศิลปกรรมศาสตร์",
+          "name_en": "Activity Management for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3005",
+          "name_th": "สตาร์ทอัพสำหรับศิลปกรรมศาสตร์",
+          "name_en": "Startup for Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "FAR3006",
+          "name_th": "งานสร้างสรรค์ทางศิลปกรรมศาสตร์",
+          "name_en": "Creative Project on Fine and Applied Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1105",
+          "name_th": "ประวัติศาสตร์นาฏกรรมไทย",
+          "name_en": "History of Thai Performing Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1106",
+          "name_th": "ทฤษฎีนาฏกรรมและวัฒนธรรมการแสดงที่เกี่ยวข้อง",
+          "name_en": "Performing Arts Theory and Related Performance Culture",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1107",
+          "name_th": "นาฏวรรณกรรม",
+          "name_en": "Literature of Performing Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA2106",
+          "name_th": "การแต่งกายนาฏกรรมไทย",
+          "name_en": "Thai Performance Costume",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA2107",
+          "name_th": "การแต่งหน้าและทำผมเพื่องานนาฏกรรมไทย",
+          "name_en": "Make-up and Hair-do Techniques for Thai Performing Arts",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA2108",
+          "name_th": "หลักการจัดการแสดงนาฏกรรม",
+          "name_en": "Principles of Performance Management",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA2109",
+          "name_th": "นาฏกรรมไทยพื้นบ้าน",
+          "name_en": "Thai Folk Performing Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4105",
+          "name_th": "นาฏกรรมเอเชีย",
+          "name_en": "History of Asia Performing Arts",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4106",
+          "name_th": "นาฏกรรมไทยสร้างสรรค์",
+          "name_en": "Choreography for Thai Performing Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4107",
+          "name_th": "การแสดงบทบาทในนาฏกรรม",
+          "name_en": "Acting",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4108",
+          "name_th": "การสร้างสรรค์งานนาฏกรรม",
+          "name_en": "Creative Performing Arts",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4109",
+          "name_th": "นาฏกรรมนิพนธ์",
+          "name_en": "Performing Arts Thesis",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1201",
+          "name_th": "ทักษะพื้นฐานทางนาฏกรรมไทย ตัวพระ",
+          "name_en": "Thai Dance Fundamental Skills for Male Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1203",
+          "name_th": "ภาษาท่ารำและการตีบท ตัวพระ",
+          "name_en": "Dance Language and Script Interpretation for Male Character",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1209",
+          "name_th": "รำมาตรฐาน ตัวพระ",
+          "name_en": "Standard Dance for Male Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA2206",
+          "name_th": "รำหน้าพาทย์ ตัวพระ",
+          "name_en": "Naphat Dance for Male Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3211",
+          "name_th": "รำคู่และรำเดี่ยว สำหรับตัวพระ",
+          "name_en": "Duo Dance Skills and Solo Dance Skills for Male Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4202",
+          "name_th": "การละครไทย ตัวพระ",
+          "name_en": "Thai Drama for Male Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1202",
+          "name_th": "ทักษะพื้นฐานทางนาฏกรรมไทย ตัวนาง",
+          "name_en": "Thai Dance Fundamental Skills for Female Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1204",
+          "name_th": "ภาษาท่ารำและการตีบท ตัวนาง",
+          "name_en": "Dance Language and Script Interpretation for Female Character",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA1210",
+          "name_th": "รำมาตรฐาน ตัวนาง",
+          "name_en": "Standard Dance for Female Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA2207",
+          "name_th": "รำหน้าพาทย์ ตัวนาง",
+          "name_en": "Naphat Dance for Female Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3212",
+          "name_th": "รำคู่และรำเดี่ยว สำหรับตัวนาง",
+          "name_en": "Duo Dance Skills and Solo Dance Skills for Female Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4203",
+          "name_th": "การละครไทย ตัวนาง",
+          "name_en": "Thai Drama for Female Character",
+          "credits": 3,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3301",
+          "name_th": "ประวัติตัวละครและสถานที่ที่สำคัญในรามเกียรติ์",
+          "name_en": "History of Significant Characters and Places in Ramayana",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3302",
+          "name_th": "แต่งหน้าเพื่อการพัฒนาบุคลิกภาพ",
+          "name_en": "Make-up for Personality Development",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3303",
+          "name_th": "รำเบ็ดเตล็ด",
+          "name_en": "Miscellaneous Dance",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3304",
+          "name_th": "นาฏกรรมตะวันตก",
+          "name_en": "Western Dance",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3305",
+          "name_th": "การแสดงเพลงพื้นบ้านไทย",
+          "name_en": "Thai Folk Song Performance",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3306",
+          "name_th": "ระบำหน้าท้อง",
+          "name_en": "Belly Dance",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3307",
+          "name_th": "การประดิษฐ์เครื่องแต่งกาย",
+          "name_en": "Costume Design and Creation",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3308",
+          "name_th": "หุ่นกระบอกไทย",
+          "name_en": "Thai Puppetry",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3309",
+          "name_th": "นาฏกรรมโขน",
+          "name_en": "Khon Performance",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA3310",
+          "name_th": "ดนตรีสำหรับนาฏกรรม",
+          "name_en": "Music for Performing Arts",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4301",
+          "name_th": "ประวัติการละครตะวันออก",
+          "name_en": "History of Oriental Play",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4302",
+          "name_th": "ประวัติการละครตะวันตก",
+          "name_en": "History of Western Play",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4303",
+          "name_th": "ประวัตินาฏศิลป์เอเชีย",
+          "name_en": "History of Asia Performance Arts",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4305",
+          "name_th": "นาฏกรรมอินเดีย",
+          "name_en": "Indian Dance",
+          "credits": 2,
+          "catalogueOnly": false
+        },
+        {
+          "code": "TPA4306",
+          "name_th": "นาฏกรรมอินโดนีเซีย",
+          "name_en": "Indonesian Dance",
+          "credits": 2,
+          "catalogueOnly": false
+        }
+      ],
+      "tracks": [
+        {
+          "id": "male",
+          "name_th": "ตัวพระ",
+          "name_en": "Male Character (Tua Phra)",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "หมวดวิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย (เลือก 1 วิชา)",
+                  "name_en": "Thai Language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-eng",
+                  "name_th": "ภาษาอังกฤษ (บังคับ)",
+                  "name_en": "English (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-alt-lang",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ (เลือก 1 วิชา)",
+                  "name_en": "Foreign Language and Culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-tech",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adapt",
+                  "name_th": "ทักษะการปรับตัว",
+                  "name_en": "Adaptability Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-think",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrep",
+                  "name_th": "ทักษะการเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic-req",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา (บังคับ)",
+                  "name_en": "Citizenship (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic-elec",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา (เลือก 1 วิชา)",
+                  "name_en": "Citizenship (Elective)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-art-cult",
+                  "name_th": "การเห็นคุณค่าของศิลปะและวัฒนธรรม",
+                  "name_en": "Art and Culture Appreciation",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "far-foundation",
+              "name_th": "วิชาพื้นฐานคณะ",
+              "name_en": "Faculty Foundation",
+              "category": "CORE",
+              "credits": 42,
+              "kind": "required",
+              "codes": [
+                "FAR1002",
+                "FAR1003",
+                "FAR1004",
+                "FAR1005",
+                "FAR2002",
+                "FAR2003",
+                "FAR2004",
+                "FAR2005",
+                "FAR3001",
+                "FAR3002",
+                "FAR3003",
+                "FAR3004",
+                "FAR3005",
+                "FAR3006"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "tpa-req",
+              "name_th": "วิชาเอกบังคับนาฏกรรมไทย",
+              "name_en": "Thai Performing Arts Major Required",
+              "category": "MAJOR_REQ",
+              "credits": 31,
+              "kind": "required",
+              "codes": [
+                "TPA1105",
+                "TPA1106",
+                "TPA1107",
+                "TPA2106",
+                "TPA2107",
+                "TPA2108",
+                "TPA2109",
+                "TPA4105",
+                "TPA4106",
+                "TPA4107",
+                "TPA4108",
+                "TPA4109"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "tpa-elec-male",
+              "name_th": "วิชาเอกเลือกนาฏกรรมไทย (ตัวพระ)",
+              "name_en": "Thai Performing Arts Major Electives (Male Character)",
+              "category": "MAJOR_ELEC",
+              "credits": 17,
+              "kind": "required",
+              "codes": [
+                "TPA1201",
+                "TPA1203",
+                "TPA1209",
+                "TPA2206",
+                "TPA3211",
+                "TPA4202"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "หมวดวิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "central"
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-tech",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "FAR1003",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "FAR1004",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TPA1201",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TPA1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TPA1106",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-alt-lang",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "FAR1002",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "FAR1005",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TPA1209",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TPA1203",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TPA1107",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-adapt",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-think",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "FAR2002",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "FAR2003",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TPA2109",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TPA2106",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TPA2107",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-art-cult",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-entrep",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-civic-elec",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "FAR2004",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "FAR2005",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "TPA2206",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "TPA2108",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "FAR3001",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "FAR3003",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "TPA3211",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3002",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3004",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3005",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3006",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TPA4105",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TPA4106",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TPA4107",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "TPA4202",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "TPA4108",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "TPA4109",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "คณะศิลปกรรมศาสตร์จัดปฏิทิน ตารางบรรยาย และประกาศวันสอบแยกจาก ม.ร.30 ส่วนกลาง",
+              "en": "Faculty of Fine and Applied Arts manages its own class and exam schedules separately from central MR30."
+            }
+          ]
+        },
+        {
+          "id": "female",
+          "name_th": "ตัวนาง",
+          "name_en": "Female Character (Tua Nang)",
+          "requirements": [
+            {
+              "id": "ge",
+              "name_th": "หมวดวิชาศึกษาทั่วไป",
+              "name_en": "General education",
+              "category": "GE",
+              "credits": 30,
+              "kind": "all",
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              },
+              "children": [
+                {
+                  "id": "ge-thai",
+                  "name_th": "ภาษาไทย (เลือก 1 วิชา)",
+                  "name_en": "Thai Language",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1101",
+                    "RAM1102",
+                    "RAM1103"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-eng",
+                  "name_th": "ภาษาอังกฤษ (บังคับ)",
+                  "name_en": "English (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1111"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-alt-lang",
+                  "name_th": "ภาษาและวัฒนธรรมต่างประเทศ (เลือก 1 วิชา)",
+                  "name_en": "Foreign Language and Culture",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1112",
+                    "RAM1113",
+                    "RAM1114",
+                    "RAM1115",
+                    "RAM1116",
+                    "RAM1117",
+                    "RAM1118",
+                    "RAM1119",
+                    "RAM1121",
+                    "RAM1122",
+                    "RAM1123",
+                    "RAM1124",
+                    "RAM1125",
+                    "RAM1126",
+                    "RAM1127",
+                    "RAM1128"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-tech",
+                  "name_th": "ทักษะการใช้เทคโนโลยี",
+                  "name_en": "Technology Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1131",
+                    "RAM1132"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-adapt",
+                  "name_th": "ทักษะการปรับตัว",
+                  "name_en": "Adaptability Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1141",
+                    "RAM1142"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-think",
+                  "name_th": "ทักษะการคิด",
+                  "name_en": "Thinking Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1201",
+                    "RAM1202",
+                    "RAM1203",
+                    "RAM1204"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-entrep",
+                  "name_th": "ทักษะการเป็นผู้ประกอบการ",
+                  "name_en": "Entrepreneurship Skills",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1211",
+                    "RAM1212",
+                    "RAM1213",
+                    "RAM1214"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic-req",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา (บังคับ)",
+                  "name_en": "Citizenship (Required)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "required",
+                  "codes": [
+                    "RAM1301"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-civic-elec",
+                  "name_th": "การเป็นพลเมืองและการมีจิตอาสา (เลือก 1 วิชา)",
+                  "name_en": "Citizenship (Elective)",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1302",
+                    "RAM1303"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                },
+                {
+                  "id": "ge-art-cult",
+                  "name_th": "การเห็นคุณค่าของศิลปะและวัฒนธรรม",
+                  "name_en": "Art and Culture Appreciation",
+                  "category": "GE",
+                  "credits": 3,
+                  "kind": "choose",
+                  "codes": [
+                    "RAM1311",
+                    "RAM1312"
+                  ],
+                  "source": {
+                    "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                    "pages": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "far-foundation",
+              "name_th": "วิชาพื้นฐานคณะ",
+              "name_en": "Faculty Foundation",
+              "category": "CORE",
+              "credits": 42,
+              "kind": "required",
+              "codes": [
+                "FAR1002",
+                "FAR1003",
+                "FAR1004",
+                "FAR1005",
+                "FAR2002",
+                "FAR2003",
+                "FAR2004",
+                "FAR2005",
+                "FAR3001",
+                "FAR3002",
+                "FAR3003",
+                "FAR3004",
+                "FAR3005",
+                "FAR3006"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "tpa-req",
+              "name_th": "วิชาเอกบังคับนาฏกรรมไทย",
+              "name_en": "Thai Performing Arts Major Required",
+              "category": "MAJOR_REQ",
+              "credits": 31,
+              "kind": "required",
+              "codes": [
+                "TPA1105",
+                "TPA1106",
+                "TPA1107",
+                "TPA2106",
+                "TPA2107",
+                "TPA2108",
+                "TPA2109",
+                "TPA4105",
+                "TPA4106",
+                "TPA4107",
+                "TPA4108",
+                "TPA4109"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "tpa-elec-female",
+              "name_th": "วิชาเอกเลือกนาฏกรรมไทย (ตัวนาง)",
+              "name_en": "Thai Performing Arts Major Electives (Female Character)",
+              "category": "MAJOR_ELEC",
+              "credits": 17,
+              "kind": "required",
+              "codes": [
+                "TPA1202",
+                "TPA1204",
+                "TPA1210",
+                "TPA2207",
+                "TPA3212",
+                "TPA4203"
+              ],
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            },
+            {
+              "id": "free",
+              "name_th": "หมวดวิชาเลือกเสรี",
+              "name_en": "Free electives",
+              "category": "FREE",
+              "credits": 6,
+              "kind": "pool",
+              "filter": {
+                "campus": "central"
+              },
+              "source": {
+                "url": "https://finearts.ru.ac.th/curriculum/music-performing-arts-2565.pdf",
+                "pages": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "plan": [
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "RAM1111",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "requirementId": "ge-tech",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "FAR1003",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "FAR1004",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TPA1202",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TPA1105",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "1",
+              "code": "TPA1106",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "requirementId": "ge-alt-lang",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "RAM1301",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "FAR1002",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "FAR1005",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TPA1210",
+              "credits": 3
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TPA1204",
+              "credits": 2
+            },
+            {
+              "year": 1,
+              "semester": "2",
+              "code": "TPA1107",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-thai",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-adapt",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "requirementId": "ge-think",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "FAR2002",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "FAR2003",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TPA2109",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TPA2106",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "1",
+              "code": "TPA2107",
+              "credits": 2
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-art-cult",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-entrep",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "requirementId": "ge-civic-elec",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "FAR2004",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "FAR2005",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "TPA2207",
+              "credits": 3
+            },
+            {
+              "year": 2,
+              "semester": "2",
+              "code": "TPA2108",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "FAR3001",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "FAR3003",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "code": "TPA3212",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 2
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3002",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3004",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3005",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "code": "FAR3006",
+              "credits": 3
+            },
+            {
+              "year": 3,
+              "semester": "2",
+              "requirementId": "free",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TPA4105",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TPA4106",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "code": "TPA4107",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "1",
+              "requirementId": "free",
+              "credits": 2
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "TPA4203",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "TPA4108",
+              "credits": 3
+            },
+            {
+              "year": 4,
+              "semester": "2",
+              "code": "TPA4109",
+              "credits": 3
+            }
+          ],
+          "notes": [
+            {
+              "th": "คณะศิลปกรรมศาสตร์จัดปฏิทิน ตารางบรรยาย และประกาศวันสอบแยกจาก ม.ร.30 ส่วนกลาง",
+              "en": "Faculty of Fine and Applied Arts manages its own class and exam schedules separately from central MR30."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

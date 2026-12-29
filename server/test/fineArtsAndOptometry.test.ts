@@ -48,7 +48,7 @@ describe("Faculty of Fine and Applied Arts (fac-finearts) & Faculty of Optometry
     expect(programmeDefinition(db, "central-finearts-thai-dance", 2569)?.tracks.map((t) => t.id)).toEqual(["male", "female"]);
 
     for (const [programId, years] of [
-      ["central-optometry-od", ["2563", "2566", "2569"]],
+      ["central-optometry-od", ["2565", "2566", "2569"]],
       ["central-finearts-popular-music", ["2566", "2568", "2569"]],
       ["central-finearts-thai-music", ["2565", "2567", "2569"]],
       ["central-finearts-thai-dance", ["2565", "2567", "2569"]],

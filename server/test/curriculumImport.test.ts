@@ -54,19 +54,19 @@ describe("additive curriculum import",()=>{
       });
       expect(old.prepare("SELECT * FROM user_profiles WHERE user_id=?").get(user)).toMatchObject(beforeProfile);
       expect(old.pragma("foreign_key_check")).toEqual([]);
-      expect(count(old,"SELECT count(*) n FROM curriculum_programs")).toBe(60);
+      expect(count(old,"SELECT count(*) n FROM curriculum_programs")).toBe(64);
       expect(curriculumInput(old,user)).toBeNull();
     } finally {old.close();}
   });
-  it("loads exactly the approved 60 programmes, 91 tracks and 50 source-defined minors",()=>{
-    expect(programmes).toHaveLength(60);expect(programmes.flatMap(p=>p.tracks)).toHaveLength(91);
+  it("loads exactly the approved 64 programmes, 97 tracks and 50 source-defined minors",()=>{
+    expect(programmes).toHaveLength(64);expect(programmes.flatMap(p=>p.tracks)).toHaveLength(97);
     expect(bundles.flatMap(b=>b.minors??[])).toHaveLength(50);
     const stored=(fresh.prepare("SELECT definition_json FROM curriculum_programs ORDER BY program_id").all() as {definition_json:string}[]).map(r=>JSON.parse(r.definition_json) as CurriculumProgram);
     expect(stored).toEqual([...programmes].sort((a,b)=>a.id.localeCompare(b.id)));
-    expect(stored.filter(p=>p.campus==="central")).toHaveLength(56);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
+    expect(stored.filter(p=>p.campus==="central")).toHaveLength(60);expect(stored.filter(p=>p.campus==="regional")).toHaveLength(4);
     expect(count(fresh,"SELECT count(*) n FROM curriculum_minors")).toBe(50);
-    // 60 versioned curricula (incl. 7 Engineering, 1 Nursing B.N.S., and 3 IIS-RU programmes) + 10 legacy BBA + 4 structure-only pending (Thai Traditional Medicine, Pol Sci Government Special, Central & Regional Law Special).
-    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(74);
+    // 64 versioned curricula (incl. 7 Engineering, 1 Nursing B.N.S., 3 IIS-RU, 3 Fine & Applied Arts, and 1 Optometry O.D. programmes) + 10 legacy BBA + 4 structure-only pending (Thai Traditional Medicine, Pol Sci Government Special, Central & Regional Law Special).
+    expect(count(fresh,"SELECT count(*) n FROM programs")).toBe(78);
     for(const p of stored) {
       expect(p.sources.length,p.id).toBeGreaterThan(0);
       for(const source of p.sources){expect(source.url,p.id).toMatch(/^https?:\/\//);expect(source.pages.length,p.id).toBeGreaterThan(0);}
@@ -140,6 +140,6 @@ describe("all imported tracks through the real profile and curriculum service",(
       if(now)expect(validateRegistration(fresh,user,now.items.flatMap(i=>i.code?[i.code]:[])),`${programme.id}/${track.id} current registration`).toEqual([]);
       checked++;
     }
-    expect(problems).toEqual([]);expect(checked).toBe(91);
+    expect(problems).toEqual([]);expect(checked).toBe(97);
   },90_000);
 });
