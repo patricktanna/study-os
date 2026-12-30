@@ -98,6 +98,95 @@ describe("Phase 4 — generate/grade retry", () => {
     await expect(generateQuestions(alwaysDirty, "mcq", true)).rejects.toBeInstanceOf(AiError);
     await expect(generateQuestions(alwaysDirty, "mcq", false)).resolves.toHaveProperty("questions");
   });
+
+  it("retries when leaked Malay/Indonesian, Vietnamese, Cyrillic, Bengali, or meta-notes appear in Thai quiz output", async () => {
+    const clean = JSON.stringify({
+      questions: [
+        { topic: "กฎหมาย", question: "ข้อใดถูก", type: "mcq", choices: ["ก", "ข", "ค", "ง"], model_answer: "ก", explanation: "ไม่มีการส่งมอบเป็นขั้นตอนแยกต่างหากค่ะ" },
+      ],
+    });
+    for (const leakedSnippet of [
+      "เพื่อรักษาประโยชน์ของตน mengenai กองทรัพย์สิน",
+      "สัญญา tersebut ตกเป็นโมฆะ",
+      "เมื่อขนาดตัวอย่าง lớn (n >= 30)",
+      "คำว่า อนุচ্ছেท ในภาษาไทย",
+      "นิติกรรมเป็นโมฆะ невозможность ตั้งแต่ต้น",
+      "ตรวจทานก่อนแจกนักศึกษาอีกครั้ง",
+    ]) {
+      const dirty = JSON.stringify({
+        questions: [
+          { topic: "กฎหมาย", question: leakedSnippet, type: "mcq", choices: ["ก", "ข", "ค", "ง"], model_answer: "ก", explanation: "คำอธิบายค่ะ" },
+        ],
+      });
+      const hints: Array<string | undefined> = [];
+      let attempt = 0;
+      const call: ModelCall = async (extra) => {
+        hints.push(extra);
+        return { text: attempt++ === 0 ? dirty : clean, usage };
+      };
+      const out = await generateQuestions(call, "mcq", true, true);
+      expect(out.questions[0].question).toBe("ข้อใดถูก");
+      expect(hints[1]).toContain("ภาษาต่างประเทศ");
+
+      const alwaysDirty: ModelCall = async () => ({ text: dirty, usage });
+      await expect(generateQuestions(alwaysDirty, "mcq", true, true)).rejects.toBeInstanceOf(AiError);
+    }
+  });
+
+  it("allows legitimate Western loanwords, Greek math symbols, and foreign-language courses", async () => {
+    const { hasLeakedForeignText, isForeignLanguageCourse } = await import("../src/ai.js");
+    expect(hasLeakedForeignText("Niccolò Machiavelli และ Léon Duguit ในแนวคิด Coup d'état")).toBe(false);
+    expect(hasLeakedForeignText("ค่า t(α/2, df = n−1) และ GDP ของไทย (Yang อยู่ข้างต้น)")).toBe(false);
+    expect(hasLeakedForeignText("Signal words: because, therefore, thus")).toBe(false);
+    expect(hasLeakedForeignText("เพื่อรักษาประโยชน์ของตน mengenai กองทรัพย์สิน")).toBe(true);
+    expect(hasLeakedForeignText("ฝ่ายપassive ในสัญญา")).toBe(true);
+    expect(hasLeakedForeignText("เลยThereforeนิติกรรม")).toBe(true);
+    expect(isForeignLanguageCourse("RAM1116")).toBe(true);
+    expect(isForeignLanguageCourse("KOR1101")).toBe(true);
+    expect(isForeignLanguageCourse("LAW2102")).toBe(false);
+  });
+
+  it("cleans leaked foreign tokens via migration 142 without breaking JSON fields", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync(new URL("../migrations/142_clean_shared_foreign_tokens.sql", import.meta.url), "utf8");
+    const mdb = openDb(":memory:");
+    try {
+      const uid = "u-mig-142";
+      mdb.prepare("INSERT INTO users (id, email, created_at) VALUES (?, 'mig142@example.test', datetime('now'))").run(uid);
+      mdb.prepare(
+        "INSERT INTO questions (user_id, course_code, topic, question, model_answer, type, source, source_ref) VALUES (?, 'LAW2102', 'หนี้', ?, ?, 'short', 'ai_generated', ?)",
+      ).run(
+        uid,
+        "นายสมชายจะใช้มาตรการทางกฎหมายใดเพื่อรักษาประโยชน์ของตน mengenaiกองทรัพย์สินของนายสมศักดิ์",
+        "ประพฤติฝ่ายપassive และสัญญาปลดหนี้ occurringภายหลัง\n(หมายเหตุ: ผู้เขียนเฉลยควรตรวจถ้อยคำในช่อง scenario อีกครั้งก่อนแจกนักศึกษา เพื่อให้แน่ใจว่าไม่มีคำว่า mengenai หรือ occurring หลงเหลืออยู่ในข้อความภาษาไทยจริง)",
+        JSON.stringify({
+          kind: "law_case",
+          session_nos: [12],
+          issues: ["ประเด็น"],
+          legal_principles: "หลัก",
+          application: "ประพฤติฝ่ายપassive และสัญญาปลดหนี้ occurringภายหลัง\n(หมายเหตุ: ผู้เขียนเฉลยควรตรวจถ้อยคำในช่อง scenario อีกครั้งก่อนแจกนักศึกษา เพื่อให้แน่ใจว่าไม่มีคำว่า mengenai หรือ occurring หลงเหลืออยู่ในข้อความภาษาไทยจริง)",
+          conclusion: "สรุป",
+          checklist: ["ครบถ้วน แล้ว therefore ปรับบททีละข้อ"],
+        }),
+      );
+      mdb.exec(sql);
+      const row = mdb.prepare("SELECT question, model_answer, source_ref FROM questions WHERE user_id = ?").get(uid) as {
+        question: string;
+        model_answer: string;
+        source_ref: string;
+      };
+      expect(row.question).toContain("เกี่ยวกับกองทรัพย์สิน");
+      expect(row.question).not.toContain("mengenai");
+      expect(row.model_answer).not.toContain("પ");
+      expect(row.model_answer).not.toContain("occurring");
+      expect(row.model_answer).not.toContain("ก่อนแจกนักศึกษา");
+      const meta = JSON.parse(row.source_ref) as { application: string; checklist: string[] };
+      expect(meta.application).toContain("ฝ่ายนิ่งเฉย (passive)");
+      expect(meta.checklist[0]).toContain("แล้วจึงปรับบททีละข้อ");
+    } finally {
+      mdb.close();
+    }
+  });
 });
 
 describe("Phase 4 — MCQ grading (deterministic)", () => {

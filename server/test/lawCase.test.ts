@@ -289,4 +289,51 @@ describe("Law case-application i18n and device cleanup", () => {
     expect(gen.checklist).toHaveLength(6);
     expect(gen.citations).toEqual([1, 2]);
   });
+
+  it("retries law-case generation and grading when leaked Malay/foreign tokens appear and succeeds on clean retry", async () => {
+    const dirtyCase = {
+      ...generatedCasePayload,
+      scenario: "นายสมชายจะใช้มาตรการทางกฎหมายใดเพื่อรักษาประโยชน์ของตน mengenai กองทรัพย์สินของนายสมศักดิ์",
+    };
+    const dirtyGrade = {
+      ...gradePayload,
+      overall_feedback: "ยังขาดธงคำตอบ تمامส่วนค่ะ",
+    };
+
+    const origFetch = globalThis.fetch;
+    let aiCallIndex = 0;
+    const responses = [JSON.stringify(dirtyCase), JSON.stringify(generatedCasePayload), JSON.stringify(dirtyGrade), JSON.stringify(gradePayload)];
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (new URL(url).hostname === "127.0.0.1") return origFetch(input, init);
+      const bodyText = responses[aiCallIndex++] ?? JSON.stringify(gradePayload);
+      const sse = [
+        `event: message_start\ndata: ${JSON.stringify({ type: "message_start", message: { id: "m2", type: "message", role: "assistant", content: [], model: "deepseek-chat", stop_reason: null, stop_sequence: null, usage: { input_tokens: 100, output_tokens: 0 } } })}\n\n`,
+        `event: content_block_start\ndata: ${JSON.stringify({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } })}\n\n`,
+        `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: bodyText } })}\n\n`,
+        `event: content_block_stop\ndata: ${JSON.stringify({ type: "content_block_stop", index: 0 })}\n\n`,
+        `event: message_delta\ndata: ${JSON.stringify({ type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 120 } })}\n\n`,
+        `event: message_stop\ndata: ${JSON.stringify({ type: "message_stop" })}\n\n`,
+      ].join("");
+      return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+    });
+
+    try {
+      const genRes = await call(studentId, "POST", "/quiz/law-case/generate", { course_code: "LAW1103", session_no: 1 });
+      expect(genRes.status).toBe(201);
+      const genBody = await genRes.json() as { case: { id: number; scenario: string } };
+      expect(genBody.case.scenario).not.toContain("mengenai");
+
+      const gradeRes = await call(studentId, "POST", "/quiz/law-case/grade", {
+        question_id: genBody.case.id,
+        sections: { issues: "ก", principles: "ข", application: "ค", conclusion: "ง" },
+      });
+      expect(gradeRes.status).toBe(200);
+      const gradeBody = await gradeRes.json() as { grade: { overall_feedback: string } };
+      expect(gradeBody.grade.overall_feedback).not.toContain("تمام");
+      expect(aiCallIndex).toBe(4);
+    } finally {
+      vi.stubGlobal("fetch", origFetch);
+    }
+  });
 });

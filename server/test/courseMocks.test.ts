@@ -451,4 +451,17 @@ describe("private transcript course mock exams", () => {
     papers[0].version = edition(papers[0].questions);
     expect(() => importCourseMocks(db, papers)).toThrow(/Chinese or Japanese/);
   });
+
+  it("rejects leaked Malay, Vietnamese, and Bengali characters in mock exam questions when the source transcript is Thai", () => {
+    const papers = fixtures();
+    for (const bad of [
+      "ต้องพิจารณาข้อดังกล่าว tersebut ตามกฎหมาย",
+      "ต้นทุนคงที่ gồm ค่าเสื่อมราคา",
+      "การเขียนอนุচ্ছেทภาษาอังกฤษ",
+    ]) {
+      papers[0].questions[0].explanation = bad;
+      papers[0].version = edition(papers[0].questions);
+      expect(() => importCourseMocks(db, papers)).toThrow(/unexpected foreign characters or words/);
+    }
+  });
 });

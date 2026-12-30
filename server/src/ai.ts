@@ -22,10 +22,24 @@ import type { Response as ExpressResponse } from "express";
 import { env } from "./env.js";
 import type { DB } from "./db.js";
 import { AiConsentRequired, AI_CONSENT_REQUIRED, hasAiConsent, requireAiConsent } from "./aiConsent.js";
-import { CJK_KANA_RE, hasLeakedCjk } from "./bankOptionOrder.js";
+import {
+  CJK_KANA_RE,
+  hasLeakedCjk,
+  hasLeakedForeignText,
+  findLeakedForeignToken,
+  isForeignLanguageCourse,
+} from "./bankOptionOrder.js";
 import { hasHiddenDetails, imageFormat, type ImageFormat } from "./storedImages.js";
 
-export { AiConsentRequired, AI_CONSENT_REQUIRED, CJK_KANA_RE, hasLeakedCjk };
+export {
+  AiConsentRequired,
+  AI_CONSENT_REQUIRED,
+  CJK_KANA_RE,
+  hasLeakedCjk,
+  hasLeakedForeignText,
+  findLeakedForeignToken,
+  isForeignLanguageCourse,
+};
 
 function containsCjkKana(value: unknown): boolean {
   if (typeof value === "string") return CJK_KANA_RE.test(value);
@@ -34,11 +48,18 @@ function containsCjkKana(value: unknown): boolean {
   return false;
 }
 
+function containsLeakedForeign(value: unknown): boolean {
+  if (typeof value === "string") return hasLeakedForeignText(value);
+  if (Array.isArray(value)) return value.some(containsLeakedForeign);
+  if (value && typeof value === "object") return Object.values(value).some(containsLeakedForeign);
+  return false;
+}
+
 /** The strict coaching rules sent with every AI request. */
 export const SYSTEM_PROMPT = [
   "You are a study coach for a Thai university Marketing (B.B.A.) student at Ramkhamhaeng University.",
   "Use simple Thai.",
-  "Never mix Chinese or Japanese characters into Thai text unless quoting a Chinese or Japanese language course.",
+  "Write strictly in natural Thai (plus standard English technical terms only when appropriate). Never mix Chinese, Japanese, Korean, Cyrillic, Arabic/Persian, Indic, Burmese, Khmer, Vietnamese, Indonesian/Malay (such as mengenai, tersebut, adalah, sehingga), or other foreign words/characters into Thai prose unless quoting a foreign-language course. Never include editorial meta-notes or self-corrections in the output.",
   "When addressing the learner, use a consistent polite Thai voice with ค่ะ, not ครับ. Do not change quoted source text, technical terms or answer choices to add politeness.",
   "Use ONLY the provided note content.",
   "If you add anything not in the note, label it [นอกโน้ต — ตรวจกับตำราก่อน].",
@@ -353,17 +374,22 @@ function extractJson(raw: string): unknown {
 export async function generateValidated<T>(
   call: ModelCall,
   schema: z.ZodType<T>,
-  opts: { rejectCjk?: boolean } = {},
+  opts: { rejectCjk?: boolean; rejectForeign?: boolean } = {},
 ): Promise<T> {
   const parse = (raw: string): T => {
     const parsed = schema.parse(extractJson(raw));
     if (opts.rejectCjk && containsCjkKana(parsed)) {
       throw new Error("leaked_cjk");
     }
+    if (opts.rejectForeign && containsLeakedForeign(parsed)) {
+      throw new Error("leaked_foreign");
+    }
     return parsed;
   };
   const describeValidationErr = (err: unknown): string => {
-    if (err instanceof Error && err.message === "leaked_cjk") return "leaked_cjk";
+    if (err instanceof Error && (err.message === "leaked_cjk" || err.message === "leaked_foreign")) {
+      return err.message;
+    }
     if (err instanceof z.ZodError) {
       return `ZodError(${err.issues.slice(0, 4).map((i) => `${i.path.join(".") || "root"}:${i.code}`).join(",")})`;
     }
@@ -376,10 +402,12 @@ export async function generateValidated<T>(
   } catch (err) {
     const firstReason = describeValidationErr(err);
     const retryHint = err instanceof Error && err.message === "leaked_cjk"
-      ? "ห้ามมีตัวอักษรจีนหรือญี่ปุ่นปนในคำตอบ ใช้ภาษาไทยให้ถูกต้องครบถ้วน และตอบเป็น JSON ตาม schema ที่กำหนดเท่านั้น"
-      : err instanceof z.ZodError
-        ? `โปรดตอบกลับเป็น JSON ที่ถูกต้องตาม schema เท่านั้น (แก้ฟิลด์ที่ไม่ผ่านเกณฑ์: ${err.issues.slice(0, 3).map((i) => i.path.join(".") || "root").join(", ")}) ห้ามมีข้อความอื่นนอก JSON`
-        : "โปรดตอบกลับเป็น JSON ที่ถูกต้องเท่านั้น ตาม schema ที่กำหนด ห้ามมีข้อความอื่นนอก JSON";
+      ? "ห้ามมีตัวอักษรจีนหรือญี่ปุ่น หรือคำ/ตัวอักษรภาษาต่างประเทศอื่นปนในคำตอบ ใช้ภาษาไทยให้ถูกต้องครบถ้วน และตอบเป็น JSON ตาม schema ที่กำหนดเท่านั้น"
+      : err instanceof Error && err.message === "leaked_foreign"
+        ? "ห้ามมีคำหรือตัวอักษรภาษาต่างประเทศอื่น (เช่น อินโดนีเซีย มาเลย์ เวียดนาม เกาหลี รัสเซีย อาหรับ อินเดีย พม่า เขมร) หรือหมายเหตุแก้ไขข้อความปนในคำตอบภาษาไทย ใช้ภาษาไทยให้ถูกต้องครบถ้วน และตอบเป็น JSON ตาม schema ที่กำหนดเท่านั้น"
+        : err instanceof z.ZodError
+          ? `โปรดตอบกลับเป็น JSON ที่ถูกต้องตาม schema เท่านั้น (แก้ฟิลด์ที่ไม่ผ่านเกณฑ์: ${err.issues.slice(0, 3).map((i) => i.path.join(".") || "root").join(", ")}) ห้ามมีข้อความอื่นนอก JSON`
+          : "โปรดตอบกลับเป็น JSON ที่ถูกต้องเท่านั้น ตาม schema ที่กำหนด ห้ามมีข้อความอื่นนอก JSON";
     const second = await call(retryHint);
     try {
       return parse(second.text);
@@ -406,8 +434,12 @@ export function parseNoteLearning(raw: string): NoteLearning {
   return NoteLearningSchema.parse(extractJson(raw));
 }
 
-export function generateNoteLearning(call: ModelCall, rejectCjk = false): Promise<NoteLearning> {
-  return generateValidated(call, NoteLearningSchema, { rejectCjk });
+export function generateNoteLearning(
+  call: ModelCall,
+  rejectCjk = false,
+  rejectForeign = false,
+): Promise<NoteLearning> {
+  return generateValidated(call, NoteLearningSchema, { rejectCjk, rejectForeign });
 }
 
 const NOTE_JSON_INSTRUCTION = `จากเนื้อหาโน้ตด้านล่าง ให้สร้างสื่อช่วยเรียนภาษาไทยแบบง่าย (อธิบายเหมือนอายุ 12 ปี)
@@ -450,8 +482,12 @@ export const CourseSummarySchema = z.object({
 });
 export type CourseSummary = z.infer<typeof CourseSummarySchema>;
 
-export function generateCourseSummary(call: ModelCall, rejectCjk = false): Promise<CourseSummary> {
-  return generateValidated(call, CourseSummarySchema, { rejectCjk });
+export function generateCourseSummary(
+  call: ModelCall,
+  rejectCjk = false,
+  rejectForeign = false,
+): Promise<CourseSummary> {
+  return generateValidated(call, CourseSummarySchema, { rejectCjk, rejectForeign });
 }
 
 const COURSE_SUMMARY_INSTRUCTION = `จากโน้ตทั้งหมดของวิชานี้ ให้สรุปเนื้อหารวมเป็นภาพรวมภาษาไทยง่าย ๆ (อธิบายเหมือนอายุ 12 ปี)
@@ -557,8 +593,13 @@ export function parseQuestions(raw: string) {
   return QuestionsSchema.parse(extractJson(raw));
 }
 
-export function generateQuestions(call: ModelCall, format: QuizFormat = "mixed", rejectCjk = false) {
-  return generateValidated(call, questionsSchemaForFormat(format), { rejectCjk });
+export function generateQuestions(
+  call: ModelCall,
+  format: QuizFormat = "mixed",
+  rejectCjk = false,
+  rejectForeign = false,
+) {
+  return generateValidated(call, questionsSchemaForFormat(format), { rejectCjk, rejectForeign });
 }
 
 export function quizModelCall(
@@ -600,8 +641,12 @@ export function parseGrade(raw: string): Grade {
   return GradeSchema.parse(extractJson(raw));
 }
 
-export function gradeAnswer(call: ModelCall, rejectCjk = false): Promise<Grade> {
-  return generateValidated(call, GradeSchema, { rejectCjk });
+export function gradeAnswer(
+  call: ModelCall,
+  rejectCjk = false,
+  rejectForeign = false,
+): Promise<Grade> {
+  return generateValidated(call, GradeSchema, { rejectCjk, rejectForeign });
 }
 
 export function gradeModelCall(

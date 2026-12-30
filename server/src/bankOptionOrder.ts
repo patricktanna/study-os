@@ -6,6 +6,81 @@ export function hasLeakedCjk(text: string): boolean {
   return CJK_KANA_RE.test(text);
 }
 
+/** Unexpected non-Thai scripts leaked by multilingual LLMs into Thai prose. */
+export const UNEXPECTED_FOREIGN_SCRIPT_RE =
+  /[\u0400-\u04ff\u0500-\u05ff\u0600-\u06ff\u0700-\u07ff\u0900-\u0dff\u1000-\u109f\u1100-\u11ff\u1780-\u17ff\u3040-\u30ff\u3130-\u318f\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
+
+/** Vietnamese-specific diacritic letters absent from Thai, English, Pinyin, and standard Western European loanwords. */
+export const VIETNAMESE_DIACRITIC_RE =
+  /[ăđơưĂĐƠƯảạằắẳẵặầấẩẫậẻẽẹềếểễệỉĩịỏọồốổỗộờớởỡợủũụừứửữựỷỹỵẢẠẰẮẲẴẶẦẤẨẪẬẺẼẸỀẾỂỄỆỈĨỊỎỌỒỐỔỖỘỜỚỞỠỢỦŨỤỪỨỬỮỰỶỸỴ]/;
+
+const LEAKED_MALAY_WORDS = [
+  "mengenai", "tersebut", "adalah", "dengan", "untuk", "dalam", "sebagai", "karena", "tidak", "bisa",
+  "dari", "pada", "atau", "oleh", "sehingga", "namun", "tetapi", "berdasarkan", "peraturan", "undang",
+  "hukum", "pasal", "kewajiban", "pengadilan", "gugatan", "terdakwa", "penggugat", "perjanjian", "serta",
+  "terhadap", "bahwa", "apabila", "maka", "dapat", "harus", "wajib", "boleh", "dilarang", "merupakan",
+  "memiliki", "mempunyai", "melakukan", "memberikan", "menggunakan", "menjadi", "membuat", "mengambil",
+  "mendapatkan", "menunjukkan", "menyatakan", "menjelaskan", "mengatur", "menentukan", "memenuhi",
+  "melanggar", "bertanggung", "sanksi", "pidana", "perdata", "denda", "penjara", "keputusan", "putusan",
+  "banding", "kasasi", "yaitu", "yakni", "bagaimana", "mengapa", "kapan", "siapa", "dimana", "secara",
+  "tentang", "kepada", "hingga", "sampai", "kecuali", "tanpa", "melalui", "selain", "misalnya",
+  "contohnya", "artinya", "maksudnya", "sebelum", "sesudah", "setelah", "selama", "sejak", "ketika",
+  "terjadi", "disebut", "termasuk", "antara", "misalkan", "seharusnya", "sebaiknya", "sebenarnya",
+  "ternyata", "bahkan", "padahal", "meskipun", "walaupun", "sedangkan", "sebaliknya", "akibatnya",
+  "selanjutnya", "kemudian", "akhirnya", "awalnya", "pertama", "kedua", "ketiga", "keempat", "kelima",
+  "sesuai", "ketentuan", "syarat", "unsur", "kreditur", "debitur", "warisan", "wasiat", "piutang",
+  "harta", "kekayaan", "hanya", "juga", "sudah", "telah", "akan", "sedang", "masih", "belum", "lagi",
+  "sangat", "lebih", "paling", "semua", "setiap", "beberapa", "banyak", "sedikit", "seluruh", "sebagian",
+  "masing", "sendiri", "bersama", "berikut", "berbeda", "serupa", "lainnya", "demikian", "begitu",
+  "begini", "seperti", "bukan", "jangan", "supaya", "sebab", "akibat", "merasa", "mengetahui",
+  "memahami", "berlaku", "diatur", "diberikan", "dilakukan", "digunakan", "dianggap", "terdiri",
+].join("|");
+
+export const LEAKED_MALAY_RE = new RegExp(
+  `(?<![A-Za-z0-9_])(?:${LEAKED_MALAY_WORDS})(?![A-Za-z0-9_])`,
+  "i",
+);
+// Keep lowercase-only for words whose capitalized forms can legitimately appear as names (e.g. Yang, Lain).
+export const LEAKED_MALAY_LOWER_RE = /(?<![A-Za-z0-9_])(?:yang|lain)(?![A-Za-z0-9_])/;
+
+export const LEAKED_THAI_ARTIFACT_RE =
+  /(?:หมายเหตุ:\s*ผู้เขียนเฉลยควรตรวจ|ก่อนแจกนักศึกษา|ขอปรับเป็นข้อความไทย|(?<=[\u0e00-\u0e7f])(?:therefore|occurring)|(?:therefore|occurring)(?=[\u0e00-\u0e7f]))/iu;
+
+const FOREIGN_LANGUAGE_COURSE_PREFIXES = [
+  "CHN", "CHI", "JPN", "JAP", "KOR", "VIE", "MAL", "MLY", "IND", "INS",
+  "BUR", "KHM", "LAO", "RUS", "ARA", "ARB", "FRE", "GER", "SPA", "ITA",
+  "POR", "SAN", "PAL", "LIN",
+];
+const RAM_FOREIGN_LANGUAGE_CODES = new Set([
+  "RAM1113", "RAM1114", "RAM1115", "RAM1116", "RAM1118", "RAM1119",
+  "RAM1121", "RAM1122", "RAM1124", "RAM1125", "RAM1126", "RAM1127",
+]);
+
+export function isForeignLanguageCourse(courseCode?: string | null): boolean {
+  if (!courseCode) return false;
+  const code = courseCode.trim().toUpperCase();
+  if (RAM_FOREIGN_LANGUAGE_CODES.has(code)) return true;
+  return FOREIGN_LANGUAGE_COURSE_PREFIXES.some((prefix) => code.startsWith(prefix));
+}
+
+export function findLeakedForeignToken(text: string): string | null {
+  for (const re of [
+    UNEXPECTED_FOREIGN_SCRIPT_RE,
+    VIETNAMESE_DIACRITIC_RE,
+    LEAKED_MALAY_RE,
+    LEAKED_MALAY_LOWER_RE,
+    LEAKED_THAI_ARTIFACT_RE,
+  ]) {
+    const match = re.exec(text);
+    if (match) return match[0];
+  }
+  return null;
+}
+
+export function hasLeakedForeignText(text: string): boolean {
+  return findLeakedForeignToken(text) !== null;
+}
+
 export type BankQuestion = { options: string[]; correct_index: number; stem?: string; explanation?: string };
 type RandomBelow = (max: number) => number;
 const positional = /(?:ทั้ง\s*(?:ข้อ\s*)?[กขคงจA-E1-5๑-๕]\s*(?:และ|กับ|หรือ)\s*(?:ข้อ\s*)?[กขคงจA-E1-5๑-๕])|(?<![\p{L}\p{N}])(?:ข้อ|ตัวเลือก|คำตอบ)\s*[กขคงจA-E1-5๑-๕]\s*(?:[.)、,]|และ|กับ|หรือ|$)|\b(?:both\s+[a-e1-5]\s+and\s+[a-e1-5]|(?:option|choice|answer)\s+[a-e1-5](?:\b|[.)])|(?:first|second|third|fourth|fifth)\s+(?:option|choice|answer))\b/iu;

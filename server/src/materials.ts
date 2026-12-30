@@ -29,6 +29,8 @@ import {
   aiText,
   generateNoteLearning,
   hasLeakedCjk,
+  hasLeakedForeignText,
+  isForeignLanguageCourse,
   noteModelCall,
   sendAiError,
   AiConsentRequired,
@@ -637,6 +639,7 @@ ${fullText.slice(0, 15000)}`,
           learning = await generateNoteLearning(
             noteModelCall({ db, userId }, { text: rawText.slice(0, MAX_NOTE_AI_INPUT_CHARS), images: [] }),
             !hasLeakedCjk(rawText),
+            !isForeignLanguageCourse(mat.course_code) && !hasLeakedForeignText(rawText),
           );
         } catch (err) {
           if (err instanceof AiConsentRequired) aiOff = true;

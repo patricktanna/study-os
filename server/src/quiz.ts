@@ -25,6 +25,8 @@ import {
   gradeAnswer,
   gradeModelCall,
   hasLeakedCjk,
+  hasLeakedForeignText,
+  isForeignLanguageCourse,
   aiText,
 } from "./ai.js";
 import { z } from "zod";
@@ -131,6 +133,7 @@ export function createQuizRouter(db: DB): Router {
         quizModelCall({ db, userId }, { sourceText, count: QUESTION_COUNT, type: questionType }),
         questionType,
         !hasLeakedCjk(sourceText),
+        !isForeignLanguageCourse(courseCode) && !hasLeakedForeignText(sourceText),
       );
 
       const insert = db.prepare(
@@ -250,6 +253,7 @@ ${exampleRows}
 
       const generated = await generateValidated(call, EnhancedQuestionsSchema, {
         rejectCjk: !hasLeakedCjk(sourceText),
+        rejectForeign: !isForeignLanguageCourse(courseCode) && !hasLeakedForeignText(sourceText),
       });
 
       const insert = db.prepare(
@@ -297,9 +301,9 @@ ${exampleRows}
       const myAnswer = String(req.body.my_answer ?? "");
 
       const q = db
-        .prepare("SELECT id, question, model_answer, type, topic, explanation_th, source_ref FROM questions WHERE id = ? AND user_id = ?")
+        .prepare("SELECT id, course_code, question, model_answer, type, topic, explanation_th, source_ref FROM questions WHERE id = ? AND user_id = ?")
         .get(questionId, userId) as
-        | { id: number; question: string; model_answer: string; type: string; topic: string | null; explanation_th: string | null; source_ref: string | null }
+        | { id: number; course_code: string | null; question: string; model_answer: string; type: string; topic: string | null; explanation_th: string | null; source_ref: string | null }
         | undefined;
       if (!q) return res.status(404).json({ error: "ไม่พบคำถามนี้" });
 
@@ -315,6 +319,7 @@ ${exampleRows}
         // here on the server with no AI and needs none.) A refusal records no attempt.
         if (!isAiConfigured()) throw new AiNotConfiguredError();
         assertAiAllowed(db, userId);
+        const gradeSource = `${q.question}\n${q.model_answer ?? ""}\n${myAnswer}`;
         const g = await gradeAnswer(
           gradeModelCall({ db, userId }, {
             question: q.question,
@@ -322,7 +327,8 @@ ${exampleRows}
             myAnswer,
             topic: q.topic ?? undefined,
           }),
-          !hasLeakedCjk(`${q.question}\n${q.model_answer ?? ""}\n${myAnswer}`),
+          !hasLeakedCjk(gradeSource),
+          !isForeignLanguageCourse(q.course_code) && !hasLeakedForeignText(gradeSource),
         );
         score = g.score;
         feedback = g.feedback;

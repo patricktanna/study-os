@@ -20,6 +20,8 @@ import {
   generateCourseSummary,
   courseSummaryModelCall,
   hasLeakedCjk,
+  hasLeakedForeignText,
+  isForeignLanguageCourse,
   isAiConfigured,
   AiNotConfiguredError,
   AiConsentRequired,
@@ -365,6 +367,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       const learning = await generateNoteLearning(
         noteModelCall({ db, userId }, { text: rawText, images }),
         images.length === 0 && !hasLeakedCjk(rawText),
+        images.length === 0 && !isForeignLanguageCourse(note.course_code) && !hasLeakedForeignText(rawText),
       );
       db.prepare(
         `UPDATE notes SET
@@ -426,6 +429,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
       const result = await generateCourseSummary(
         courseSummaryModelCall({ db, userId }, combined),
         !hasLeakedCjk(combined),
+        !isForeignLanguageCourse(courseCode) && !hasLeakedForeignText(combined),
       );
       res.json(result);
     } catch (err) {
@@ -561,6 +565,7 @@ export function createNotesRouter(db: DB, onLectureChanged?: LectureChanged, sta
           learning = await generateNoteLearning(
             noteModelCall({ db, userId }, { text: rawText, images: aiImages }),
             aiImages.length === 0 && !hasLeakedCjk(rawText),
+            aiImages.length === 0 && !isForeignLanguageCourse(courseCode) && !hasLeakedForeignText(rawText),
           );
         } catch (err) {
           // AI failed but note still saves. She may have said no while it was being saved: then

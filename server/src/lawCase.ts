@@ -27,6 +27,7 @@ import {
   assertAiAllowed,
   generateValidated,
   hasLeakedCjk,
+  hasLeakedForeignText,
   isAiConfigured,
   sendAiError,
 } from "./ai.js";
@@ -37,7 +38,7 @@ const LAW_COURSE_RE = /^LAW\d{4}$/;
 export const LAW_CASE_SYSTEM_PROMPT = [
   "You are a Thai law tutor helping a Ramkhamhaeng University (ม.รามคำแหง) student practice written case-application (เขียนตอบข้อสอบกฎหมายแบบปรับบท / โจทย์ตุ๊กตา).",
   "Use clear, formal yet approachable Thai legal prose. When addressing the student, use polite Thai with ค่ะ, never ครับ.",
-  "Never mix Chinese or Japanese characters into Thai text.",
+  "Write strictly in Thai prose (plus standard Thai legal terms). Never mix Chinese, Japanese, Korean, Cyrillic, Arabic/Persian, Indic, Burmese, Khmer, Vietnamese, Indonesian/Malay (e.g. mengenai, tersebut, adalah, sehingga, ketika, termasuk, antara, bahwa), or stray foreign words or editorial meta-notes into Thai text.",
   "Ground legal principles and analysis in the provided course material. If you mention any statutory section or doctrine not explicitly stated in the provided text, mark it [นอกโน้ต — ตรวจกับตัวบท/ตำราเพิ่มเติม].",
   "Never reveal the legal conclusion, relevant section numbers, or answer inside the scenario prompt itself.",
 ].join(" ");
@@ -655,7 +656,10 @@ ${source.text}`;
             LAW_CASE_SYSTEM_PROMPT,
           ),
         GeneratedLawCaseSchema,
-        { rejectCjk: !hasLeakedCjk(source.text) },
+        {
+          rejectCjk: !hasLeakedCjk(source.text),
+          rejectForeign: !hasLeakedForeignText(source.text),
+        },
       );
 
       const allowedSessions = new Set(source.sessionNos);
@@ -774,6 +778,7 @@ ${q.model_answer ?? ""}${checklistText}
 คำตอบของนักศึกษา:
 ${myAnswer}`;
 
+      const gradeSource = `${q.question}\n${q.model_answer ?? ""}\n${myAnswer}`;
       const grade = await generateValidated(
         (extra) =>
           aiText(
@@ -784,7 +789,10 @@ ${myAnswer}`;
             LAW_CASE_SYSTEM_PROMPT,
           ),
         LawCaseGradeSchema,
-        { rejectCjk: !hasLeakedCjk(`${q.question}\n${q.model_answer ?? ""}\n${myAnswer}`) },
+        {
+          rejectCjk: !hasLeakedCjk(gradeSource),
+          rejectForeign: !hasLeakedForeignText(gradeSource),
+        },
       );
 
       const score10 = lawGradeTotal(grade);
