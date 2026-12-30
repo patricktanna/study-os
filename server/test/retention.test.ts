@@ -202,7 +202,7 @@ describe("the deletions journal (the scrambled account ids kept 15 days)", () =>
     put();
     expect((await runRetention(openDb(":memory:"), { now, dbPath, siteProbe: probe({ ok: true }) })).backups).toBe(1);
     expect(existsSync(ahead)).toBe(false);
-  });
+  }, 20_000); // Creates multiple fully migrated databases; allow for concurrent test workers.
 
   it("dates now the lines written while the clock was ahead, once it agrees with Cloudflare's, and never otherwise", async () => {
     const dir = mkdtempSync(join(tmpdir(), "retention-journal-ahead-"));
@@ -257,7 +257,7 @@ describe("the deletions journal (the scrambled account ids kept 15 days)", () =>
     const at = (ms: number) => new Date(now.getTime() + ms);
     expect((await runRetention(openDb(":memory:"), { now: at(JOURNAL_DAYS * DAY - 60_000), dbPath })).journalLines).toBe(4);
     expect((await runRetention(openDb(":memory:"), { now: at(JOURNAL_DAYS * DAY + 60_000), dbPath })).journalLines).toBe(1);
-  });
+  }, 20_000); // Creates multiple fully migrated databases; allow for concurrent test workers.
 
   it("is not trimmed, nor the database's time noted, while the clock is wrong, though the notice job did not check it (off, held, not live)", async () => {
     const dir = mkdtempSync(join(tmpdir(), "retention-journal-clock-"));
