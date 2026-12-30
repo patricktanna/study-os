@@ -6,6 +6,7 @@ import { nextTerm, parseTerm, termIndex, CREDIT_LIMITS } from '../trail.js';
 import { readTermLimits } from '../termLimits.js';
 import { readTermPlans } from '../termPlans.js';
 import { conflictCodesFor, findEquivalentInSet } from '../courseEquivalencies.js';
+import { loadPublishedTerms, type PublishedTermRecord } from '../termSchedule.js';
 
 type Profile = { university_id?: string|null; program_id: string; entry_year: string|null; entry_term?: string|null; curriculum_track: string|null; curriculum_selections: string; curriculum_approvals: string; curriculum_preferences: string; trail_target: string|null; trail_summers: number; trail_max: number|null; trail_term_limits: string; trail_term_plans?: string };
 const hasSchema = (db: DB) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='curriculum_programs'").get();
@@ -113,7 +114,8 @@ type CatalogueCache = {
   tracksWithGlobal: Map<string, CurriculumTrack>;
   resolved: Map<string, ReturnType<typeof resolveRequirements>>;
   history: Partial<Record<Campus, Record<string, string[]>>>;
-  published: Map<string, { term: string; offered: string[]; exams: Record<string, string> } | undefined>;
+  published: Map<string, PublishedTermRecord | undefined>;
+  publishedTerms: Map<string, Record<string, PublishedTermRecord>>;
   regionalOfferingCodes: string[] | null;
   regionalCodesByTrack: Map<string, string[]>;
   trails: Map<string, ReturnType<typeof buildCurriculumTrail>>;
@@ -135,6 +137,7 @@ function catalogueCacheFor(db: DB): CatalogueCache | null {
       resolved: new Map(),
       history: {},
       published: new Map(),
+      publishedTerms: new Map(),
       regionalOfferingCodes: null,
       regionalCodesByTrack: new Map(),
       trails: new Map(),
@@ -415,23 +418,31 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
   const registeredPlans=(db.prepare('SELECT course_code,term_id FROM plan_items WHERE user_id=? AND course_code IS NOT NULL').all(userId) as {course_code:string;term_id:string}[]).filter(r=>termIndex(r.term_id)<=termIndex(currentTerm)).map(r=>r.course_code);
   // A passed record is also evidence of registration, including imported history with no enrollment row.
   const registered=[...new Set([...passed,...registrationHistory,...registeredPlans])];
-  const table=offeringTable(programme.campus);
+  const table = offeringTable(programme.campus);
   const cache = catalogueCacheFor(db);
   const pubKey = `${programme.campus}:${currentTerm}`;
-  const basePublished = cache && cache.published.has(pubKey)
-    ? cache.published.get(pubKey)
+  const basePublishedTerms = cache && cache.publishedTerms.has(pubKey)
+    ? cache.publishedTerms.get(pubKey)!
     : (() => {
-        const listed=db.prepare(`SELECT course_code,exam_date,exam_slot FROM ${table} WHERE term_id=?`).all(currentTerm) as {course_code:string;exam_date:string|null;exam_slot:string|null}[];
-        const value = listed.length?{term:currentTerm,offered:listed.map(r=>r.course_code),exams:Object.fromEntries(listed.filter(r=>r.exam_date).map(r=>[r.course_code,`${r.exam_date} ${r.exam_slot}`]))}:undefined;
-        cache?.published.set(pubKey, value);
+        const value = loadPublishedTerms(db, currentTerm, programme.campus, termIndex);
+        cache?.publishedTerms.set(pubKey, value);
         return value;
       })();
   const facultyManagedCodes = CLOSED_REGISTRATION_FACULTIES.has(programme.facultyId) && state.resolved
     ? state.resolved.leaves.filter(l => l.category !== 'FREE').flatMap(l => l.codes ?? [])
     : [];
-  const published = basePublished && facultyManagedCodes.length
-    ? { ...basePublished, offered: [...new Set([...basePublished.offered, ...facultyManagedCodes])] }
-    : basePublished;
+  const allPublishedTerms = facultyManagedCodes.length
+    ? Object.fromEntries(
+        Object.entries(basePublishedTerms).map(([t, entry]) => [
+          t,
+          { ...entry, offered: [...new Set([...entry.offered, ...facultyManagedCodes])] },
+        ]),
+      )
+    : basePublishedTerms;
+  const published = allPublishedTerms[currentTerm];
+  const publishedTerms = Object.fromEntries(
+    Object.entries(allPublishedTerms).filter(([t]) => t !== currentTerm),
+  );
   const history = cache?.history[programme.campus] ?? (() => {
     const h:Record<string,string[]>={};
     const historySql=programme.campus==='central'
@@ -465,7 +476,7 @@ export function curriculumInput(db:DB,userId:string,ignoreChosen=false,precomput
   return {programme,track,courses:state.courseRows,minors:state.minors,selections:state.selections,approvals:state.approvals,preferences:state.preferences,
     entryYear:profileEntryYear(profile),
     ...(Object.keys(exemptions).length ? { exemptions } : {}),
-    passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),...(Object.keys(termPlans).length ? { termPlans } : {}),published,history,
+    passed,current,registered,currentTerm,firstTerm:current.length?nextTerm(currentTerm,!!profile.trail_summers):currentTerm,targetTerm:profile.trail_target??defaultTarget,summers:!!profile.trail_summers,maxPerTerm,termLimits:readTermLimits(profile.trail_term_limits,currentTerm),...(Object.keys(termPlans).length ? { termPlans } : {}),published,...(Object.keys(publishedTerms).length ? { publishedTerms } : {}),history,
     ...(regionalCodes ? { regionalCodes } : {})};
 }
 export function approvalOptions(state:NonNullable<ReturnType<typeof curriculumState>>) {

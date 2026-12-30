@@ -150,6 +150,7 @@ export type TrailInput = {
    * of what past terms suggest, and does not put two exams in the same period.
    */
   published?: { term: string; offered: string[]; exams: Record<string, string> };
+  publishedTerms?: Record<string, { term: string; offered: string[]; exams: Record<string, string> }>;
   targetTerm: string;
   summers: boolean;
   /** The student's own ceiling per regular term, if lower than the university's. */
@@ -438,6 +439,14 @@ export function buildTrail(input: TrailInput): Trail {
    * things strictly in the faculty's order. "tight" takes first, in each term, what can go in
    * the fewest kinds of term (so a summer is left for the courses that do run in summer).
    */
+  const publishedMap = new Map<string, { term: string; offered: string[]; exams: Record<string, string>; offeredSet: Set<string> }>();
+  if (input.publishedTerms) {
+    for (const [t, p] of Object.entries(input.publishedTerms)) {
+      if (t !== input.currentTerm) publishedMap.set(t, { ...p, offeredSet: new Set(p.offered) });
+    }
+  }
+  if (input.published) publishedMap.set(input.published.term, { ...input.published, offeredSet: new Set(input.published.offered) });
+  const publishedFor = (t: string) => publishedMap.get(t);
   const fill = (cap: number, strategy: "order" | "tight" = "order"): { terms: TrailTerm[]; unplaced: Unit[] } => {
     let remaining = strategy === "order" ? [...units] : [...units].sort((a, b) => freedom(a) - freedom(b) || a.rank - b.rank);
     const used = new Set<string>();
@@ -452,8 +461,8 @@ export function buildTrail(input: TrailInput): Trail {
       if (n > 0) term = nextTerm(term, input.summers);
       const kind = parseTerm(term).kind;
       // A term whose course list is out: what runs is known, and so is every exam period.
-      const list = input.published?.term === term ? input.published : null;
-      const onList = list ? new Set(list.offered) : null;
+      const list = publishedFor(term) ?? null;
+      const onList = list ? list.offeredSet : null;
       const examsTaken = new Set<string>(term === input.currentTerm ? input.current.flatMap(code => list?.exams[code] ? [list.exams[code]] : []) : []);
       const max = termCreditLimit(term, cap, input.termLimits);
       // Only work completed before this term establishes standing. Courses added

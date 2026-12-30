@@ -11,8 +11,15 @@ describe("Trail future summer prior-year reference disclaimer", () => {
     for (const key of [
       "trail.summerScheduleInfoAria",
       "trail.summerScheduleInfoBody",
+      "trail.summerOfficialInfoAria",
+      "trail.summerOfficialInfoBody",
       "trail.lastSummer",
       "trail.lastSummerExam",
+      "trail.officialSummer",
+      "trail.officialSummerExam",
+      "trail.futureFilterOffered",
+      "trail.futureNotOffered",
+      "trail.futureExamClash",
     ]) {
       const matches = [...src.matchAll(new RegExp(`"${key.replace(".", "\\.")}":\\s*"([^"]+)"`, "g"))];
       expect(matches, key).toHaveLength(2);
@@ -51,12 +58,17 @@ describe("Trail future summer prior-year reference disclaimer", () => {
     expect(enHtml).toContain("The official course schedule for Summer 2569 is not out yet.");
   });
 
-  it("renders the summer reference InfoTip and data-last-summer-ref pill in Trail.tsx", () => {
+  it("renders both official summer schedule and past-summer reference UI in Trail.tsx", () => {
     const trailSrc = read("client/src/screens/Trail.tsx");
     expect(trailSrc).toContain('t("trail.summerScheduleInfoAria")');
     expect(trailSrc).toContain('t("trail.summerScheduleInfoBody", { term: termName(term.term) })');
+    expect(trailSrc).toContain('t("trail.summerOfficialInfoAria")');
+    expect(trailSrc).toContain('t("trail.summerOfficialInfoBody", { term: termName(term.term) })');
     expect(trailSrc).toContain("data-last-summer-ref");
-    expect(trailSrc).toContain('t("trail.lastSummer", { term: termName(run.term) })');
-    expect(trailSrc).toContain('t("trail.lastSummerExam"');
+    expect(trailSrc).toContain("data-official-summer-schedule");
+    expect(trailSrc).toContain("trail.lastSummer");
+    expect(trailSrc).toContain("trail.officialSummer");
+    expect(trailSrc).toContain("trail.lastSummerExam");
+    expect(trailSrc).toContain("trail.officialSummerExam");
   });
 });

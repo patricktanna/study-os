@@ -12,6 +12,7 @@ import Icon from "./Icon.tsx";
 import { isTopDialog, InfoTip, Loading } from "./ui.tsx";
 import { courseMatchesQuery } from "../coursePickerDraft.ts";
 import { curriculumCategory } from "./CurriculumControls.tsx";
+import { formatDate, formatSummerClassLine, type SummerClassLineLike } from "../format.ts";
 
 type FutureOption = {
   code: string;
@@ -31,6 +32,11 @@ type FutureOption = {
   has_practice?: boolean;
   has_ondemand?: boolean;
   popular_open?: boolean;
+  offeredThisTerm?: boolean;
+  classes?: SummerClassLineLike[];
+  exam_date?: string | null;
+  exam_slot?: "A" | "B" | null;
+  exam_note?: string | null;
 };
 
 type ReadinessFilter = "ALL" | "POPULAR_OPEN" | "SUMMARY" | "PRACTICE" | "ONDEMAND";
@@ -42,6 +48,7 @@ type FutureTermData = {
   term: string;
   kind: "1" | "2" | "S";
   max: number;
+  published?: boolean;
   isManual: boolean;
   planned: string[];
   pinnedElsewhere: Record<string, string>;
@@ -72,6 +79,7 @@ export default function FutureTermPicker({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState<string>("ALL");
+  const [offeredOnly, setOfferedOnly] = useState(false);
   const [readinessFilter, setReadinessFilter] = useState<ReadinessFilter>("ALL");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -79,7 +87,8 @@ export default function FutureTermPicker({
   const [loadAttempt, setLoadAttempt] = useState(0);
   const sheet = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setLimit(FUTURE_PAGE_SIZE); }, [query, catFilter, readinessFilter, term]);
+  useEffect(() => { setLimit(FUTURE_PAGE_SIZE); }, [query, catFilter, offeredOnly, readinessFilter, term]);
+  useEffect(() => { setOfferedOnly(false); }, [term]);
 
   useEffect(() => {
     let active = true;
@@ -115,6 +124,21 @@ export default function FutureTermPicker({
     return sum;
   }, [selected, byCode]);
 
+  const selectedExamClashes = useMemo(() => {
+    const bySlot = new Map<string, string[]>();
+    for (const code of selected) {
+      const opt = byCode.get(code);
+      if (!opt?.exam_date || !opt?.exam_slot) continue;
+      const key = `${opt.exam_date}|${opt.exam_slot}`;
+      (bySlot.get(key) ?? bySlot.set(key, []).get(key)!).push(code);
+    }
+    const clashes = new Map<string, string[]>();
+    for (const codes of bySlot.values()) {
+      if (codes.length < 2) continue;
+      for (const code of codes) clashes.set(code, codes.filter((c) => c !== code));
+    }
+    return clashes;
+  }, [selected, byCode]);
   const categories = useMemo(() => {
     const present = new Set((data?.options ?? []).map((o) => o.category));
     return [...present].sort((a, b) => {
@@ -140,6 +164,7 @@ export default function FutureTermPicker({
     const list = opts.filter((o) => {
       if (catFilter === "SELECTED" && !selected.has(o.code)) return false;
       if (catFilter !== "ALL" && catFilter !== "SELECTED" && o.category !== catFilter) return false;
+      if (offeredOnly && o.offeredThisTerm === false) return false;
       if (readinessFilter === "POPULAR_OPEN" && !o.popular_open) return false;
       if (readinessFilter === "SUMMARY" && !o.has_summary) return false;
       if (readinessFilter === "PRACTICE" && !o.has_practice) return false;
@@ -151,7 +176,7 @@ export default function FutureTermPicker({
       return [...list].sort((a, b) => futureReadinessScore(b) - futureReadinessScore(a) || a.code.localeCompare(b.code));
     }
     return list;
-  }, [data, query, catFilter, readinessFilter, selected]);
+  }, [data, query, catFilter, offeredOnly, readinessFilter, selected]);
 
   const selectedList = useMemo(
     () => filtered.filter((o) => selected.has(o.code)),
@@ -234,12 +259,36 @@ export default function FutureTermPicker({
                   {t("trail.futureCurrentlyIn", { term: termName(opt.plannedTerm) })}
                 </span>
               )}
-              {data && opt.of > 0 && opt.offered !== null && opt.offered === 0 && (
+              {data && opt.offeredThisTerm === false && (
+                <span style={{ color: "var(--amber-text, var(--warning, var(--danger)))" }}>
+                  · {t("trail.futureNotOffered")}
+                </span>
+              )}
+              {data && opt.offeredThisTerm !== false && opt.of > 0 && opt.offered !== null && opt.offered === 0 && (
                 <span style={{ color: "var(--warning, var(--danger))" }}>
                   · {t("trail.offered", { k: opt.offered, n: opt.of, kind: kindName(data.kind) })}
                 </span>
               )}
             </span>
+              {data?.published && opt.offeredThisTerm !== false && (() => {
+                const classParts = (opt.classes ?? []).map((c) => formatSummerClassLine(c, lang));
+                const examPart = opt.exam_date
+                  ? t("trail.officialSummerExam", { date: formatDate(opt.exam_date, lang), slot: opt.exam_slot ?? "" })
+                  : opt.exam_note
+                    ? (opt.exam_note === "คณะจัดสอบเอง" ? t("exams.facultyTitle") : opt.exam_note)
+                    : "";
+                const detail = [...classParts, examPart].filter(Boolean).join(" · ");
+                return detail ? (
+                  <span className="block text-xs mt-1" style={{ color: "var(--text-secondary)" }}>
+                    {detail}
+                  </span>
+                ) : null;
+              })()}
+              {on && selectedExamClashes.has(opt.code) && (
+                <span className="block text-xs mt-1 font-medium" style={{ color: "var(--danger)" }}>
+                  {t("trail.futureExamClash", { codes: selectedExamClashes.get(opt.code)!.join(", ") })}
+                </span>
+              )}
               {opt.warnings.length > 0 && (
               <span className="block text-xs mt-1" style={{ color: "var(--amber-text, var(--warning, var(--danger)))" }}>
                 {opt.warnings.join(" · ")}
@@ -352,21 +401,36 @@ export default function FutureTermPicker({
                 ].map((chip) => {
                   const active = catFilter === chip.id;
                   return (
-                    <button
-                      key={chip.id}
-                      type="button"
-                      onClick={() => setCatFilter(chip.id)}
-                      className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors"
-                      style={{
-                        backgroundColor: active ? "var(--accent)" : "var(--bg-base)",
-                        borderColor: active ? "var(--accent)" : "var(--border-light)",
-                        color: active ? "#fff" : "var(--text-secondary)",
-                      }}
-                    >
-                      {chip.label}
-                    </button>
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setCatFilter(chip.id)}
+                    className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors"
+                    style={{
+                      backgroundColor: active ? "var(--accent)" : "var(--bg-base)",
+                      borderColor: active ? "var(--accent)" : "var(--border-light)",
+                      color: active ? "#fff" : "var(--text-secondary)",
+                    }}
+                  >
+                    {chip.label}
+                  </button>
                   );
                 })}
+                {data.published && (
+                  <button
+                    type="button"
+                    onClick={() => setOfferedOnly((v) => !v)}
+                    aria-pressed={offeredOnly}
+                    className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors"
+                    style={{
+                      backgroundColor: offeredOnly ? "var(--accent-light)" : "var(--bg-base)",
+                      borderColor: offeredOnly ? "var(--accent-text)" : "var(--border-light)",
+                      color: offeredOnly ? "var(--accent-text)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {t("trail.futureFilterOffered")}
+                  </button>
+                )}
               </div>
               {readinessChips.length > 0 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">

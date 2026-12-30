@@ -17,6 +17,7 @@ export type CurriculumInput = {
   termLimits?: Record<string, number>;
   termPlans?: Record<string, string[]>;
   published?: { term: string; offered: string[]; exams: Record<string, string> };
+  publishedTerms?: Record<string, { term: string; offered: string[]; exams: Record<string, string> }>;
   history: Record<string, string[]>;
   regionalCodes?: string[];
   exemptions?: Record<string, number>;
@@ -264,7 +265,14 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     if (r.offeredTerms?.includes('S')) summerRuleCodes.add(r.code);
     if (r.blockedReason) blockedCodes.add(r.code);
   }
-  const publishedOfferedSet = input.published ? new Set(input.published.offered) : null;
+  const publishedMap = new Map<string, { term: string; offered: string[]; exams: Record<string, string>; offeredSet: Set<string> }>();
+  if (input.publishedTerms) {
+    for (const [t, p] of Object.entries(input.publishedTerms)) {
+      if (t !== input.currentTerm) publishedMap.set(t, { ...p, offeredSet: new Set(p.offered) });
+    }
+  }
+  if (input.published) publishedMap.set(input.published.term, { ...input.published, offeredSet: new Set(input.published.offered) });
+  const publishedFor = (t: string) => publishedMap.get(t);
   const plan = input.track.plan;
   // Resolve parent plan slots through the student's active option, including scoped minor leaves.
   const descendants = new Map<string, Set<string>>();
@@ -402,8 +410,8 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     if (status.complete && termIndex(term) > maxManualIdx) break;
     placementBlockers.clear();
     const kind = parseTerm(term).kind, cap = termCreditLimit(term,max,input.termLimits);
-    const published = input.published?.term === term ? input.published : undefined;
-    const offered = published ? new Set(published.offered) : null;
+    const published = publishedFor(term);
+    const offered = published ? published.offeredSet : null;
     const existing = term === input.currentTerm ? current : new Set<string>();
     const chosen = new Set(existing), usedExams = new Set([...existing].flatMap(c => published?.exams[c] ? [published.exams[c]] : []));
     const initialLoad = creditsOf(existing,courses);
@@ -704,7 +712,8 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
     return g.earned >= before.earned && g.remainingCourses <= before.remainingCourses && (!before.complete || g.complete);
   });
   const offeringFits = (code: string, planned: typeof terms[number]): boolean => {
-    if (input.published?.term === planned.term) return publishedOfferedSet!.has(code);
+    const pub = publishedFor(planned.term);
+    if (pub) return pub.offeredSet.has(code);
     if (summerPlacement.has(code)) return planned.kind === 'S';
     if (planned.kind === 'S' && recorded.S === 0 && regional) return true;
     return planned.kind !== 'S' || recommendedSummer.has(code) || summerPoolCodes.has(code) ||
@@ -717,7 +726,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
       if (termIndex(planned.term) > termIndex(input.currentTerm)) for (const code of current) { completed.add(code); registrations.add(code); }
       const concurrent = new Set([...(planned.term === input.currentTerm ? current : []),...planned.items.flatMap(i=>i.code?[i.code]:[])]);
       if (creditsOf(concurrent,courses) > planned.max) return false;
-      const published = input.published?.term === planned.term ? input.published : undefined;
+      const published = publishedFor(planned.term);
       const exams = new Set<string>();
       for (const code of concurrent) {
         const exam = published?.exams[code];
@@ -751,7 +760,7 @@ function buildCurriculumTrailOnce(input: CurriculumInput) {
         const currentCredits=planned.term===input.currentTerm?creditsOf(current,courses):0;
         if (currentCredits+planned.items.reduce((n,i)=>n+i.credits,0)+course.credits>planned.max || !offeringFits(code,planned)) continue;
         const history=input.history[code]??[];
-        planned.items.push({type:'choice',code,credits:course.credits,category:group.category,label:group.name_th,requirementId:group.id,conditions:[],alternatives:[],offered:history.length?history.filter(t=>parseTerm(t).kind===planned.kind).length:null,of:recorded[planned.kind],confirmed:input.published?.term===planned.term});
+        planned.items.push({type:'choice',code,credits:course.credits,category:group.category,label:group.name_th,requirementId:group.id,conditions:[],alternatives:[],offered:history.length?history.filter(t=>parseTerm(t).kind===planned.kind).length:null,of:recorded[planned.kind],confirmed:!!publishedFor(planned.term)});
         if (place(index+1)) return true;
         planned.items.pop();
         if (replacementBudget<0) return false;

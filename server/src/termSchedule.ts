@@ -130,6 +130,106 @@ export function offering(db: DB, termId: string, code: string, campus: Campus = 
   return row && { ...row, sessions: JSON.parse(row.sessions) as Offering["sessions"] };
 }
 
+export type SummerClassLine = {
+  days: number[];
+  start: string | null;
+  end: string | null;
+  room: string;
+  kind: string;
+  text: string;
+};
+
+export type SummerRun = {
+  term: string;
+  classes: SummerClassLine[];
+  exam_date: string | null;
+  exam_slot: string | null;
+  exam_note: string | null;
+};
+
+/** Collapse per-day session rows (e.g. MWF -> days [1,3,5]) back into printed class lines. */
+export function groupOfferingSessions(sessions: Offering["sessions"]): SummerClassLine[] {
+  const lines = new Map<string, SummerClassLine>();
+  for (const s of sessions) {
+    const key = `${s.kind}|${s.text}|${s.room}`;
+    const line = lines.get(key) ?? { days: [], start: s.start, end: s.end, room: s.room, kind: s.kind, text: s.text };
+    if (s.weekday && !line.days.includes(s.weekday)) line.days.push(s.weekday);
+    lines.set(key, line);
+  }
+  return [...lines.values()];
+}
+
+export type PublishedTermRecord = { term: string; offered: string[]; exams: Record<string, string> };
+
+/** Load published offering lists & exam slots for `currentTerm` and any later terms present in `term_offerings` / `regional_term_offerings`. */
+export function loadPublishedTerms(
+  db: DB,
+  currentTerm: string,
+  campus: Campus,
+  termIndexFn: (termId: string) => number,
+): Record<string, PublishedTermRecord> {
+  const table = campus === "regional" ? "regional_term_offerings" : "term_offerings";
+  const nowIdx = termIndexFn(currentTerm);
+  const terms = (db.prepare(`SELECT DISTINCT term_id FROM ${table}`).all() as { term_id: string }[])
+    .map((r) => r.term_id)
+    .filter((t) => /^[12S]\/\d{2}$/.test(t) && (t === currentTerm || termIndexFn(t) > nowIdx));
+  if (terms.length === 0) return {};
+  const marks = terms.map(() => "?").join(",");
+  const rows = db.prepare(`SELECT term_id, course_code, exam_date, exam_slot FROM ${table} WHERE term_id IN (${marks})`)
+    .all(...terms) as { term_id: string; course_code: string; exam_date: string | null; exam_slot: string | null }[];
+  const out: Record<string, PublishedTermRecord> = {};
+  for (const r of rows) {
+    const entry = (out[r.term_id] ??= { term: r.term_id, offered: [], exams: {} });
+    entry.offered.push(r.course_code);
+    if (r.exam_date) entry.exams[r.course_code] = `${r.exam_date} ${r.exam_slot ?? ""}`.trim();
+  }
+  return out;
+}
+
+/** Future summer terms (> `now`) whose official schedule & exam dates already exist in `term_offerings`. */
+export function futureSummerSchedules(
+  db: DB,
+  codes: string[],
+  now: string,
+  campus: Campus,
+  termIndexFn: (termId: string) => number,
+): Record<string, Record<string, SummerRun>> {
+  if (codes.length === 0) return {};
+  const table = campus === "regional" ? "regional_term_offerings" : "term_offerings";
+  const nowIdx = termIndexFn(now);
+  const futureSummers = (db.prepare(`SELECT DISTINCT term_id FROM ${table} WHERE term_id LIKE 'S/%'`).all() as { term_id: string }[])
+    .map((r) => r.term_id)
+    .filter((t) => /^[12S]\/\d{2}$/.test(t) && termIndexFn(t) > nowIdx)
+    .filter((t) => campus === "central" || lectureStatus(db, t, campus) === "verified");
+  if (futureSummers.length === 0) return {};
+  const termMarks = futureSummers.map(() => "?").join(",");
+  const codeMarks = codes.map(() => "?").join(",");
+  const rows = db.prepare(
+    `SELECT term_id, course_code, sessions, exam_date, exam_slot, exam_note FROM ${table}
+     WHERE term_id IN (${termMarks}) AND course_code IN (${codeMarks})`,
+  ).all(...futureSummers, ...codes) as {
+    term_id: string;
+    course_code: string;
+    sessions: string;
+    exam_date: string | null;
+    exam_slot: string | null;
+    exam_note: string | null;
+  }[];
+  const out: Record<string, Record<string, SummerRun>> = {};
+  for (const r of rows) {
+    const byCode = (out[r.term_id] ??= {});
+    if (byCode[r.course_code]) continue;
+    byCode[r.course_code] = {
+      term: r.term_id,
+      classes: groupOfferingSessions(JSON.parse(r.sessions) as Offering["sessions"]),
+      exam_date: r.exam_date,
+      exam_slot: r.exam_slot,
+      exam_note: r.exam_note,
+    };
+  }
+  return out;
+}
+
 /** Only an explicit registrar statement means no lecture; missing data stays unknown. */
 export function noScheduledLectures(db: DB, userId: string, termId: string, campus: Campus = 'central') {
   const profile = db.prepare('SELECT university_id FROM user_profiles WHERE user_id=?').get(userId) as { university_id: string | null } | undefined;

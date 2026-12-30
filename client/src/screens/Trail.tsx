@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
 import { getJSON, putJSON, type RetakeExam } from "../api.ts";
-import { formatDate, timeRange, weekdayName } from "../format.ts";
+import { formatDate, formatSummerClassLine, timeRange, weekdayName } from "../format.ts";
 import { Card, ErrorBox, InfoTip, Loading } from "../components/ui.tsx";
 import { CourseChip, RetakeTag } from "../components/CourseTitle.tsx";
 import TermCoursesPicker, { ChooseCoursesCard, EditCoursesButton } from "../components/TermCourses.tsx";
@@ -86,6 +86,8 @@ type TrailData =
       otherSummers: { summers: boolean; achievable: boolean; earliestTerm: string | null };
       /** For courses in a summer term of the plan: how each ran in the latest past summer. */
       lastSummer: Record<string, LastRun>;
+      /** For future summer terms whose own ม.ร.30 is already published (e.g. S/69 Central). */
+      publishedSummer?: Record<string, Record<string, LastRun>>;
     };
 /** One of this term's courses on the trail screen: registered or suggested, with its classes and final. */
 type NowCourse = {
@@ -486,11 +488,7 @@ export default function Trail() {
       : t(other.summers ? "trail.withSummers" : "trail.withoutSummers", { term: termName(other.earliestTerm) });
   // Multiples of 3 from the university's minimum, and its limit itself (22).
   const maxChoices = [...new Set([...Array.from({ length: 8 }, (_, i) => data.limits.regularMin + i * 3).filter((n) => n < data.limits.regular), data.limits.regular])];
-  /** "Mon, Wed, Fri 08:30–10:20 · KTB 301" for a class as it ran in a past summer. */
-  const classLine = (c: LastRun["classes"][number]) =>
-    c.days.length > 0 && c.start && c.end
-      ? `${c.days.map((d) => weekdayName(d, lang).slice(0, lang === "en" ? 3 : undefined)).join(lang === "en" ? ", " : " ")} ${timeRange(c.start, c.end)}${c.kind ? ` (${c.kind.replace(/\.$/, "")})` : ""}${c.room ? ` · ${c.room}` : ""}`
-      : c.text;
+  const classLine = (c: LastRun["classes"][number]) => formatSummerClassLine(c, lang);
   const kindName = (k: "1" | "2" | "S") => t(k === "S" ? "trail.kindS" : k === "1" ? "trail.kind1" : "trail.kind2");
   const fieldStyle = { backgroundColor: "var(--bg-base)", borderColor: "var(--border)", color: "var(--text-primary)" };
   const programmeLabel = data.curriculum
@@ -1111,9 +1109,15 @@ export default function Trail() {
           {term.kind === "S" && term.max > 0 && (
             <div className="flex items-start gap-1.5 -mt-1 mb-2.5">
               <p className="text-xs flex-1 min-w-0" style={{ color: "var(--text-tertiary)" }}>{t("trail.summerFacts", { n: data.limits.summer })}</p>
-              <InfoTip label={t("trail.summerScheduleInfoAria")}>
-                {t("trail.summerScheduleInfoBody", { term: termName(term.term) })}
-              </InfoTip>
+              {data.publishedSummer?.[term.term] ? (
+                <InfoTip label={t("trail.summerOfficialInfoAria")}>
+                  {t("trail.summerOfficialInfoBody", { term: termName(term.term) })}
+                </InfoTip>
+              ) : (
+                <InfoTip label={t("trail.summerScheduleInfoAria")}>
+                  {t("trail.summerScheduleInfoBody", { term: termName(term.term) })}
+                </InfoTip>
+              )}
             </div>
           )}
           {((term.kind !== "S" && term.max > data.limits.regular) || (term.kind === "S" && term.max > data.limits.summer)) && (
@@ -1171,22 +1175,27 @@ export default function Trail() {
                 </div>
                 {!!item.conditions?.length && <p className="text-xs mt-1" style={{ color: "var(--warning, var(--text-secondary))" }}>{item.conditions.join(" · ")}</p>}
                 {!!item.warnings?.length && <p className="text-xs mt-1" style={{ color: "var(--amber-text, var(--warning, var(--danger)))" }}>{item.warnings.join(" · ")}</p>}
-                {/* In a summer: how it ran last summer, for a guide to days and times (that summer's own list is not out yet). */}
-                {term.kind === "S" && item.code && data.lastSummer[item.code] && (() => {
-                  const run = data.lastSummer[item.code];
+                {/* In a summer: official ม.ร.30 schedule when published (e.g. S/69 Central), otherwise past-summer reference. */}
+                {term.kind === "S" && item.code && (() => {
+                  const officialForTerm = data.publishedSummer?.[term.term];
+                  const run = officialForTerm ? officialForTerm[item.code] : data.lastSummer[item.code];
+                  if (!run) return null;
+                  const isOfficial = !!officialForTerm;
                   const examPart = run.exam_date
-                    ? t("trail.lastSummerExam", { date: formatDate(run.exam_date, lang), slot: run.exam_slot ?? "" })
+                    ? t(isOfficial ? "trail.officialSummerExam" : "trail.lastSummerExam", { date: formatDate(run.exam_date, lang), slot: run.exam_slot ?? "" })
                     : run.exam_note
                       ? (run.exam_note === "คณะจัดสอบเอง" ? t("exams.facultyTitle") : run.exam_note)
                       : "";
                   const details = [...run.classes.map(classLine), examPart].filter(Boolean).join(" · ");
                   return (
                     <div
-                      data-last-summer-ref
+                      {...(isOfficial ? { "data-official-summer-schedule": "" } : { "data-last-summer-ref": "" })}
                       className="text-xs mt-1 rounded-lg px-2.5 py-1.5"
                       style={{ backgroundColor: "var(--bg-surface-hover)", color: "var(--text-secondary)" }}
                     >
-                      <span className="font-medium">{t("trail.lastSummer", { term: termName(run.term) })}</span>
+                      <span className="font-medium">
+                        {t(isOfficial ? "trail.officialSummer" : "trail.lastSummer", { term: termName(run.term) })}
+                      </span>
                       {details ? ` ${details}` : ""}
                     </div>
                   );

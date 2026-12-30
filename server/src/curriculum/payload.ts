@@ -1,6 +1,6 @@
 import type { DB } from "../db.js";
 import { courseExams, etestingBefore, termExamWindows } from "../termExams.js";
-import { formatClassSessions, lectureStatus, type Offering } from "../termSchedule.js";
+import { formatClassSessions, futureSummerSchedules, groupOfferingSessions, lectureStatus, type Offering, type SummerRun } from "../termSchedule.js";
 import { termCourseSections } from "../api.js";
 import { CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, nextTerm, parseTerm, targetTerms, termIndex } from "../trail.js";
 import { lockedPassedCourseCodes } from "../courseHistory.js";
@@ -10,11 +10,6 @@ import type { Campus } from "./types.js";
 
 const regular = (term: string) => parseTerm(term).kind === "S" ? nextTerm(term, false) : term;
 const advance = (term: string, count: number) => { for (let i = 0; i < count; i++) term = nextTerm(term, false); return term; };
-type SummerRun = {
-  term: string;
-  classes: { days: number[]; start: string | null; end: string | null; room: string; kind: string; text: string }[];
-  exam_date: string | null; exam_slot: string | null; exam_note: string | null;
-};
 function summerRuns(db: DB, codes: string[], now: string, campus: Campus): Record<string, SummerRun> {
   if (!codes.length) return {};
   const rows = db.prepare(`SELECT term_id, course_code, sessions, exam_date, exam_slot, exam_note FROM ${offeringTable(campus)} WHERE term_id LIKE 'S/%' AND course_code IN (${codes.map(() => "?").join(",")})`)
@@ -38,15 +33,13 @@ function summerRuns(db: DB, codes: string[], now: string, campus: Campus): Recor
   }
   const result: Record<string, SummerRun> = {};
   for (const [code, record] of latestByCode) {
-    const sessions = JSON.parse(record.sessions) as Offering["sessions"];
-    const lines = new Map<string, SummerRun["classes"][number]>();
-    for (const s of sessions) {
-      const key = `${s.kind}|${s.text}|${s.room}`;
-      const line = lines.get(key) ?? { days: [], start: s.start, end: s.end, room: s.room, kind: s.kind, text: s.text };
-      if (s.weekday && !line.days.includes(s.weekday)) line.days.push(s.weekday);
-      lines.set(key, line);
-    }
-    result[code] = { term: record.term_id, classes: [...lines.values()], exam_date: record.exam_date, exam_slot: record.exam_slot, exam_note: record.exam_note };
+    result[code] = {
+      term: record.term_id,
+      classes: groupOfferingSessions(JSON.parse(record.sessions) as Offering["sessions"]),
+      exam_date: record.exam_date,
+      exam_slot: record.exam_slot,
+      exam_note: record.exam_note,
+    };
   }
   return result;
 }
@@ -132,10 +125,13 @@ export function curriculumPayload(db: DB, userId: string) {
     }
   }
   const lockedPassedCodes = lockedPassedCourseCodes(db, userId);
+  const publishedSummer = futureSummerSchedules(db, summerCodes, input.currentTerm, campus, termIndex);
   return {
     available: true as const, curriculum, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
     otherSummers: { summers: opposite, achievable: other.achievable, earliestTerm: otherFastest.finishTerm },
-    lastSummer: summerRuns(db, summerCodes, input.currentTerm, campus), examWindows: termExamWindows(db, input.currentTerm, campus),
+    lastSummer: summerRuns(db, summerCodes, input.currentTerm, campus),
+    ...(Object.keys(publishedSummer).length > 0 ? { publishedSummer } : {}),
+    examWindows: termExamWindows(db, input.currentTerm, campus),
     etestingBefore: etestingBefore(db, trail.terms.filter(t => t.term !== input.currentTerm).flatMap(t => t.items.flatMap(i => i.code ? [i.code] : [])), input.currentTerm),
     history: [...new Set(Object.values(input.history).flat())].sort((a, b) => termIndex(a) - termIndex(b)),
     chosenThisTerm: registered.size, passedCount: input.passed.length, thisTerm, categories: [...categories.values()],

@@ -10,8 +10,9 @@ import { getSetting, hasCatalog, termCourses, termCourseSections } from "./api.j
 import { buildTrail, nextTerm, parseTerm, targetTerms, termCreditLimit, termIndex, CREDIT_LIMITS, GRADUATING_REGULAR_MAX, GRADUATING_SUMMER_MAX, type Category, type TrailInput } from "./trail.js";
 import { courseResults, passedCourses, setPassedList, setResult } from "./results.js";
 import { courseExams, etestingBefore, termExamWindows, type CourseExam } from "./termExams.js";
+import { futureSummerSchedules, groupOfferingSessions, lectureStatus, loadPublishedTerms, type Offering, type SummerClassLine } from "./termSchedule.js";
 import { curriculumPayload } from "./curriculum/payload.js";
-import { buildCurriculumTrailCached, campusOf, curriculumInput, curriculumState, curriculumSuggested, programmeDefinition, courseOverridesForUser } from "./curriculum/service.js";
+import { buildCurriculumTrailCached, campusOf, curriculumInput, curriculumState, curriculumSuggested, offeringTable, programmeDefinition, courseOverridesForUser, usesOpenRegistrarCalendar } from "./curriculum/service.js";
 import { courseReadinessFlags, getCourseReadinessIndex } from "./courseReadiness.js";
 import { buildCurriculumTrail, checkEligibility, type RuleContext } from "./curriculum/engine.js";
 import { allowedCodes } from "./curriculum/requirements.js";
@@ -134,14 +135,21 @@ export function loadTrailInput(db: DB, userId: string, { ignoreChosen = false } 
   // Nothing chosen for this term yet: the plan starts with this term, and uses its published
   // course list (what really runs, and when each exam is) if there is one.
   const fromNow = current.length === 0;
-  const listed = fromNow
-    ? (db.prepare("SELECT course_code, exam_date, exam_slot FROM term_offerings WHERE term_id = ?").all(now) as { course_code: string; exam_date: string | null; exam_slot: string | null }[])
-    : [];
-  const published = listed.length > 0
-    ? { term: now, offered: listed.map((r) => r.course_code).filter((c) => inMajor.has(c)), exams: Object.fromEntries(listed.filter((r) => r.exam_date && inMajor.has(r.course_code)).map((r) => [r.course_code, `${r.exam_date} ${r.exam_slot}`])) }
-    : undefined;
+  const allPublished = loadPublishedTerms(db, now, "central", termIndex);
+  const filterPublished = (entry: { term: string; offered: string[]; exams: Record<string, string> }) => ({
+    term: entry.term,
+    offered: entry.offered.filter((c) => inMajor.has(c)),
+    exams: Object.fromEntries(Object.entries(entry.exams).filter(([c]) => inMajor.has(c))),
+  });
+  const published = fromNow && allPublished[now] ? filterPublished(allPublished[now]) : undefined;
+  const publishedTerms = Object.fromEntries(
+    Object.entries(allPublished)
+      .filter(([t]) => t !== now)
+      .map(([t, entry]) => [t, filterPublished(entry)]),
+  );
   const input: TrailInput = {
     firstTerm: fromNow ? now : nextTerm(now, goal.summers), published,
+    ...(Object.keys(publishedTerms).length > 0 ? { publishedTerms } : {}),
     required, courses, slots, groups, history, historyTerms,
     passed, current, otherCredits, otherCourses,
     currentTerm: now, entryYear,
@@ -482,9 +490,11 @@ export function trailPayload(db: DB, userId: string) {
   const exemptionEntries = (Object.entries(input.appliedExemptions ?? {}) as [Category, number][]).filter(([, cr]) => cr > 0);
   const exemptionCredits = exemptionEntries.reduce((sum, [, cr]) => sum + cr, 0);
   const lockedPassedCodes = lockedPassedCourseCodes(db, userId);
+  const publishedSummer = futureSummerSchedules(db, summerCodes, input.currentTerm, "central", termIndex);
   return {
     available: true as const, currentTerm: input.currentTerm, goal, targets, limits: { ...CREDIT_LIMITS, graduatingRegular: GRADUATING_REGULAR_MAX, graduatingSummer: GRADUATING_SUMMER_MAX }, trail, names,
     otherSummers: otherSummers(input), lastSummer: lastSummer(db, summerCodes, input.currentTerm),
+    ...(Object.keys(publishedSummer).length > 0 ? { publishedSummer } : {}),
     // This term's finals fortnight and e-Testing window; for later terms, which planned
     // courses were on an e-Testing list before (a term's own list is announced each term).
     examWindows: termExamWindows(db, input.currentTerm),
@@ -569,7 +579,42 @@ export function createTrailRouter(db: DB): Router {
       return res.status(400).json({ error: "เลือกภาคเรียนในอนาคต", code: "BAD_TERM" });
     }
     const kind = parseTerm(term).kind;
-    const readiness = getCourseReadinessIndex(db, userId, campusOf(db, userId), now);
+    const campus = campusOf(db, userId);
+    const readiness = getCourseReadinessIndex(db, userId, campus, now);
+    const openCalendar = usesOpenRegistrarCalendar(db, userId);
+    const lectureVerified = lectureStatus(db, term, campus) === "verified";
+    type TermOfferingDetail = {
+      classes: SummerClassLine[];
+      exam_date: string | null;
+      exam_slot: "A" | "B" | null;
+      exam_note: string | null;
+    };
+    const termOfferingByCode = new Map<string, TermOfferingDetail>();
+    for (const row of db.prepare(
+      `SELECT course_code, sessions, exam_date, exam_slot, exam_note FROM ${offeringTable(campus)} WHERE term_id = ?`,
+    ).all(term) as { course_code: string; sessions: string; exam_date: string | null; exam_slot: "A" | "B" | null; exam_note: string | null }[]) {
+      if (termOfferingByCode.has(row.course_code)) continue;
+      termOfferingByCode.set(row.course_code, {
+        classes: lectureVerified ? groupOfferingSessions(JSON.parse(row.sessions) as Offering["sessions"]) : [],
+        exam_date: row.exam_date,
+        exam_slot: row.exam_slot,
+        exam_note: row.exam_note,
+      });
+    }
+    const termPublished = termOfferingByCode.size > 0;
+    const offeringMeta = (code: string) => {
+      if (!termPublished) return {};
+      const detail = termOfferingByCode.get(code);
+      return {
+        offeredThisTerm: !!detail || !openCalendar,
+        ...(detail ? {
+          classes: detail.classes,
+          exam_date: detail.exam_date,
+          exam_slot: detail.exam_slot,
+          exam_note: detail.exam_note,
+        } : {}),
+      };
+    };
 
     type FutureOption = {
       code: string;
@@ -589,6 +634,11 @@ export function createTrailRouter(db: DB): Router {
       has_practice: boolean;
       has_ondemand: boolean;
       popular_open: boolean;
+      offeredThisTerm?: boolean;
+      classes?: SummerClassLine[];
+      exam_date?: string | null;
+      exam_slot?: "A" | "B" | null;
+      exam_note?: string | null;
     };
 
     const state = curriculumState(db, userId);
@@ -679,6 +729,7 @@ export function createTrailRouter(db: DB): Router {
           plannedTerm: plannedTermOf.get(code) ?? null,
           warnings: check.reasons,
           ...courseReadinessFlags(readiness, course.code, category),
+          ...offeringMeta(course.code),
         };
       };
       for (const leaf of leaves) {
@@ -698,6 +749,7 @@ export function createTrailRouter(db: DB): Router {
         term,
         kind,
         max,
+        published: termPublished,
         isManual,
         planned,
         pinnedElsewhere,
@@ -745,6 +797,7 @@ export function createTrailRouter(db: DB): Router {
         plannedTerm: plannedTermOf.get(c.code) ?? null,
         warnings: [],
         ...courseReadinessFlags(readiness, c.code, c.category),
+        ...offeringMeta(c.code),
       });
     }
     // Include university-wide open courses (catalogue_only = 0) under FREE electives, matching curriculum programmes.
@@ -784,6 +837,7 @@ export function createTrailRouter(db: DB): Router {
         plannedTerm: plannedTermOf.get(c.code) ?? null,
         warnings: [],
         ...courseReadinessFlags(readiness, c.code, "FREE"),
+        ...offeringMeta(c.code),
       });
     }
     const extraCodes = [...planned, ...Object.keys(pinnedElsewhere)].filter((c) => !rows.has(c) && !doneNow.has(c));
@@ -805,6 +859,7 @@ export function createTrailRouter(db: DB): Router {
           plannedTerm: plannedTermOf.get(c.code) ?? null,
           warnings: [],
           ...courseReadinessFlags(readiness, c.code, "FREE"),
+          ...offeringMeta(c.code),
         });
       }
     }
@@ -812,6 +867,7 @@ export function createTrailRouter(db: DB): Router {
       term,
       kind,
       max,
+      published: termPublished,
       isManual,
       planned,
       pinnedElsewhere,

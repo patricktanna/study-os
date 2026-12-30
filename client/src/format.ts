@@ -93,3 +93,19 @@ export function hourLabel(hour: number, as: Clock = clock): string {
   if (as === "24") return `${String(hour).padStart(2, "0")}:00`;
   return `${hour % 12 === 0 ? 12 : hour % 12} ${hour % 24 < 12 ? "AM" : "PM"}`;
 }
+
+export type SummerClassLineLike = {
+  days: number[];
+  start: string | null;
+  end: string | null;
+  room: string;
+  kind: string;
+  text: string;
+};
+
+/** "Mon, Wed, Fri 08:30–10:20 · KTB 301" for a summer MR30 class line. */
+export function formatSummerClassLine(c: SummerClassLineLike, lang: Lang): string {
+  return c.days.length > 0 && c.start && c.end
+    ? `${c.days.map((d) => weekdayName(d, lang).slice(0, lang === "en" ? 3 : undefined)).join(lang === "en" ? ", " : " ")} ${timeRange(c.start, c.end)}${c.kind ? ` (${c.kind.replace(/\.$/, "")})` : ""}${c.room ? ` · ${c.room}` : ""}`
+    : c.text;
+}
