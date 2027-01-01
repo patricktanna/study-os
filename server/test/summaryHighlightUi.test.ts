@@ -24,9 +24,61 @@ describe("Summary key-point highlight and underline rendering", () => {
     const unclosed = parseInlineRuns("ข้อความ **ไม่ปิด และ <u>ปกติ");
     expect(unclosed.map((r: { text: string }) => r.text).join("")).toBe("ข้อความ **ไม่ปิด และ <u>ปกติ");
 
+    const italicSample = "รากศัพท์มาจาก *philosophia* และ ***love of wisdom*** กับ **คำว่า *sophia* ที่สำคัญ**";
+    const italicRuns = parseInlineRuns(italicSample);
+    expect(italicRuns.map((r: { text: string }) => r.text).join("")).toBe(
+      "รากศัพท์มาจาก philosophia และ love of wisdom กับ คำว่า sophia ที่สำคัญ",
+    );
+    expect(italicRuns.some((r: { bold: boolean; italic: boolean; text: string }) => !r.bold && r.italic && r.text === "philosophia")).toBe(true);
+    expect(italicRuns.some((r: { bold: boolean; italic: boolean; text: string }) => r.bold && r.italic && r.text === "love of wisdom")).toBe(true);
+    expect(italicRuns.some((r: { bold: boolean; italic: boolean; text: string }) => r.bold && r.italic && r.text === "sophia")).toBe(true);
+
+    const literalStars = parseInlineRuns("2 * 3 * 4 และ *ไม่ปิด และ **ไม่ปิด และ *เอียง*");
+    expect(literalStars.map((r: { text: string }) => r.text).join("")).toBe(
+      "2 * 3 * 4 และ *ไม่ปิด และ **ไม่ปิด และ เอียง",
+    );
+    expect(literalStars.filter((r: { italic: boolean }) => r.italic).map((r: { text: string }) => r.text)).toEqual(["เอียง"]);
+
     const cueRuns = emphasizeCueRuns(parseInlineRuns("สรุป: ต้องระบุแหล่งอ้างอิงเสมอ"));
     expect(cueRuns[0]).toMatchObject({ text: "สรุป: ต้องระบุแหล่งอ้างอิงเสมอ", highlight: true, underline: true });
     expect(cueRuns.map((r: { text: string }) => r.text).join("")).toBe("สรุป: ต้องระบุแหล่งอ้างอิงเสมอ");
+  });
+
+  it("renders ### and #### headings and *italic* cleanly without literal markers", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { Markdown } = await import(new URL("../../client/src/components/Markdown.tsx", import.meta.url).href);
+
+    const md = [
+      "### 1. รากศัพท์และความหมาย",
+      "#### ข้อย่อย *philosophia*",
+      "- คำว่า *philosophia* มาจาก ***philos*** และ **sophia**",
+    ].join("\n");
+
+    const officialHtml = renderToStaticMarkup(createElement(Markdown, { source: md, highlightKeyPoints: true }));
+    expect(officialHtml).toContain("<h5");
+    expect(officialHtml).toContain("1. รากศัพท์และความหมาย</h5>");
+    expect(officialHtml).toContain("<h6");
+    expect(officialHtml).toContain('<em class="italic">philosophia</em>');
+    expect(officialHtml).toContain('<strong class="font-semibold italic summary-key-emphasis"');
+    expect(officialHtml).not.toContain("### ");
+    expect(officialHtml).not.toContain("#### ");
+    expect(officialHtml).not.toContain("*philosophia*");
+    expect(officialHtml).not.toContain("***philos***");
+
+    const annotatedPlain = renderToStaticMarkup(
+      createElement(Markdown, { source: md, annotationKey: "s:0", highlightKeyPoints: false }),
+    );
+    const annotatedHighlighted = renderToStaticMarkup(
+      createElement(Markdown, { source: md, annotationKey: "s:0", highlightKeyPoints: true }),
+    );
+    expect(annotatedPlain).toContain("data-annotation-block=");
+    expect(annotatedPlain).toContain('<em class="italic">philosophia</em>');
+    const textOnly = (html: string) => html.replace(/<[^>]+>/g, "");
+    expect(textOnly(annotatedPlain)).toBe(
+      "1. รากศัพท์และความหมายข้อย่อย philosophia•คำว่า philosophia มาจาก philos และ sophia",
+    );
+    expect(textOnly(annotatedHighlighted)).toBe(textOnly(annotatedPlain));
   });
 
   it("renders highlights/underlines in Markdown & LectureSentences while preserving annotation blocks and headings", async () => {

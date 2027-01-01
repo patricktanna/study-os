@@ -19,7 +19,7 @@ export function LectureSentences({
   isHeading?: boolean;
   renderText: (part: string) => ReactNode;
 }) {
-  const parsed = bold ? parseInlineRuns(text) : [{ text, bold: false, highlight: false, underline: false }];
+  const parsed = bold ? parseInlineRuns(text) : [{ text, bold: false, italic: false, highlight: false, underline: false }];
   const runs = bold && highlightKeyPoints && !isHeading ? emphasizeCueRuns(parsed) : parsed;
   const plain = runs.map((r) => r.text).join("");
   const sentences = segmenter ? Array.from(segmenter.segment(plain), part => part.segment)

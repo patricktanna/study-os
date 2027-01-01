@@ -1,7 +1,7 @@
 /**
  * Minimal, safe Markdown renderer (no HTML injection, no external library).
- * Supports: # / ## headings, - bullets (nested by 2-space indent), **bold**,
- * ==highlight==, <u>underline</u>, and plain paragraphs. Enough for AI summaries and bullet mind maps.
+ * Supports: # / ## / ### / #### headings, - bullets (nested by 2-space indent), **bold**,
+ * *italic*, ***bold italic***, ==highlight==, <u>underline</u>, and plain paragraphs. Enough for AI summaries and bullet mind maps.
  */
 import type { ReactNode } from "react";
 import { emphasizeCueRuns, parseInlineRuns, renderInlineRun } from "../inlineMarkdown.tsx";
@@ -41,20 +41,35 @@ export function Markdown({
     const line = raw.trimEnd();
     if (line.trim() === "") return;
 
-    if (line.startsWith("## ")) {
-      out.push(
-        <h4 key={idx} className="font-semibold mt-2" style={{ color: "var(--text-primary)" }}>
-          {inline(line.slice(3), `h${idx}`, true)}
-        </h4>,
-      );
-      return;
-    }
-    if (line.startsWith("# ")) {
-      out.push(
-        <h3 key={idx} className="font-bold mt-2" style={{ color: "var(--text-primary)" }}>
-          {inline(line.slice(2), `h${idx}`, true)}
-        </h3>,
-      );
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    if (heading) {
+      const level = heading[1].length;
+      const content = inline(heading[2], `h${idx}`, true);
+      if (level === 1) {
+        out.push(
+          <h3 key={idx} className="font-bold mt-2" style={{ color: "var(--text-primary)" }}>
+            {content}
+          </h3>,
+        );
+      } else if (level === 2) {
+        out.push(
+          <h4 key={idx} className="font-semibold mt-2" style={{ color: "var(--text-primary)" }}>
+            {content}
+          </h4>,
+        );
+      } else if (level === 3) {
+        out.push(
+          <h5 key={idx} className="font-semibold text-sm mt-1.5" style={{ color: "var(--text-primary)" }}>
+            {content}
+          </h5>,
+        );
+      } else {
+        out.push(
+          <h6 key={idx} className="font-medium text-sm mt-1" style={{ color: "var(--text-primary)" }}>
+            {content}
+          </h6>,
+        );
+      }
       return;
     }
 
