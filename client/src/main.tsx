@@ -22,8 +22,8 @@ const SpotGuide = lazy(() => import("./screens/SpotGuide.tsx"));
 installCrashReporting();
 
 const normalizedPath = window.location.pathname.replace(/\/$/, "");
-if ((normalizedPath === `${BASE}/android` || normalizedPath === `${BASE}/play`) && GOOGLE_PLAY_URL) {
-  window.location.replace(GOOGLE_PLAY_URL);
+if (normalizedPath === `${BASE}/android` || normalizedPath === `${BASE}/play`) {
+  window.location.replace(GOOGLE_PLAY_URL ?? "https://play.google.com/store/apps/details?id=com.patrick.termtrail");
 } else if (normalizedPath === `${BASE}/ios` && APP_STORE_URL) {
   window.location.replace(APP_STORE_URL);
 }

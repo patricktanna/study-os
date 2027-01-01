@@ -4,8 +4,8 @@
  */
 export const APP_STORE_URL: string | null = "https://apps.apple.com/th/app/termtrail/id6835044878";
 
-/** The verified public Google Play listing (Thailand). */
-export const GOOGLE_PLAY_URL: string | null = "https://play.google.com/store/apps/details?id=com.patrick.termtrail";
+/** The verified public Google Play listing, once Google finishes reviewing the Production release. */
+export const GOOGLE_PLAY_URL: string | null = null;
 
 /** The two apps in native/: the iPhone and iPad app, and the Android app. */
 export type NativePlatform = "ios" | "android";
