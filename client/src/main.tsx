@@ -3,6 +3,7 @@ import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { BASE } from "./base.ts";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "./native.ts";
 import { AppErrorBoundary, installCrashReporting } from "./crashReport.tsx";
 import { startAppUpdates } from "./serviceWorkerUpdates.ts";
 // The default font ships with the app, every weight it uses (owner 2026-12-02, decision 4(l): no
@@ -21,6 +22,11 @@ const SpotGuide = lazy(() => import("./screens/SpotGuide.tsx"));
 installCrashReporting();
 
 const normalizedPath = window.location.pathname.replace(/\/$/, "");
+if ((normalizedPath === `${BASE}/android` || normalizedPath === `${BASE}/play`) && GOOGLE_PLAY_URL) {
+  window.location.replace(GOOGLE_PLAY_URL);
+} else if (normalizedPath === `${BASE}/ios` && APP_STORE_URL) {
+  window.location.replace(APP_STORE_URL);
+}
 const isStatsRoute = normalizedPath === `${BASE}/stats`;
 const isDocsRoute = normalizedPath === `${BASE}/docs`;
 const isSpotGuideRoute = normalizedPath === `${BASE}/spot-guide`;
