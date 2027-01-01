@@ -22,7 +22,7 @@ import { markAccount } from "./accountHeader.js";
 import { scheduleDailyBackups } from "./backup.js";
 import { AI_IS_FREE } from "./ai.js";
 import { createAiConsentRouter } from "./aiConsent.js";
-import { createAndroidBetaRouter } from "./androidBeta.js";
+import { createAndroidBetaRouter, PLAY_STORE_URL } from "./androidBeta.js";
 import { createSpotCompanionRouter } from "./spotCompanion.js";
 import { createSpotGuideRouter } from "./spotGuide.js";
 import { createStorePublicRouter } from "./storePublic.js";
@@ -277,6 +277,25 @@ app.get("/api/ai/usage", (req, res) => {
 });
 
 app.use("/api", apiErrorHandler);
+
+// Branded short links for sharing the mobile apps without exposing raw store IDs.
+const APP_STORE_URL = "https://apps.apple.com/th/app/termtrail/id6835044878";
+app.get(["/android", "/play"], (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.redirect(302, PLAY_STORE_URL);
+});
+app.get("/ios", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.redirect(302, APP_STORE_URL);
+});
+app.get(["/download", "/app"], (req, res) => {
+  const ua = req.get("user-agent") ?? "";
+  res.set("Vary", "User-Agent");
+  res.set("Cache-Control", "no-store");
+  if (/android/i.test(ua)) return res.redirect(302, PLAY_STORE_URL);
+  if (/iphone|ipad|ipod/i.test(ua)) return res.redirect(302, APP_STORE_URL);
+  res.redirect(302, `${env.basePath}/`);
+});
 
 // --- production: serve the built client + SPA fallback ---
 if (isProd) {
