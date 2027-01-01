@@ -97,7 +97,7 @@ describe('Bangkok time series and dimensions',()=>{
  });
  it('does not invent prices for unknown models and purges old aggregates',()=>{
   expect(costRange('unknown',1000,1000)).toBeNull();expect(costRange('deepseek-v4-pro',1e6,1e6)).toEqual([2.002,5.28]);
-  pruneSiteStats(db,Date.parse('2027-04-01T00:00:00Z'));
+  pruneSiteStats(db,Date.now()+91*86400000);
   expect(db.prepare('SELECT COUNT(*) n FROM site_stat_buckets').get()).toEqual({n:0});
   expect(db.prepare('SELECT COUNT(*) n FROM site_stat_errors').get()).toEqual({n:0});
   expect(db.prepare('SELECT COUNT(*) n FROM site_stat_gaps').get()).toEqual({n:0});
