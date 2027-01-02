@@ -70,7 +70,7 @@ export function PolicyUpdateModal({
               </p>
               <p>
                 <strong style={{ color: "var(--text-primary)" }}>2. ความตั้งใจของ Termtrail</strong><br />
-                Termtrail เริ่มต้นจากความเชื่อว่านักศึกษาทุกคน ไม่ว่าจะมีต้นทุนชีวิตแบบไหน หรือต้องทำงานควบคู่ไปกับการเรียน ควรมีโอกาสเข้าถึงเครื่องมือช่วยเรียนที่ดีอย่างเท่าเทียมกัน เราจึงเปิดให้ใช้งานฟรีในขณะนี้ และความตั้งใจนี้ยังเหมือนเดิมค่ะ
+                Termtrail เริ่มต้นจากความเชื่อว่านักศึกษาทุกคน ไม่ว่าจะมีต้นทุนชีวิตแบบไหน หรือต้องทำงานควบคู่ไปกับการเรียน ควรมีโอกาสเข้าถึงเครื่องมือช่วยเรียนที่ดีอย่างเท่าเทียมกัน โดยเฉพาะนักศึกษาที่อาจไม่สามารถเข้าถึงบริการ AI ระดับสูงแบบเสียค่าใช้จ่ายได้ เราจึงเปิดให้ใช้งานฟรีในขณะนี้ และความตั้งใจนี้ยังเหมือนเดิมค่ะ
               </p>
               <p>
                 <strong style={{ color: "var(--text-primary)" }}>3. ความหวังต่ออนาคตการศึกษาไทย</strong><br />
@@ -106,7 +106,7 @@ export function PolicyUpdateModal({
               </p>
               <p>
                 <strong style={{ color: "var(--text-primary)" }}>2. Termtrail&apos;s Mission</strong><br />
-                Termtrail began from the belief that every student—regardless of background or whether they work while studying—deserves equal access to great study tools. That is why Termtrail is free right now, and that mission has not changed.
+                Termtrail began from the belief that every student—regardless of background or whether they work while studying—deserves equal access to great study tools, especially students who may not be able to afford paid top-tier AI services. That is why Termtrail is free right now, and that mission has not changed.
               </p>
               <p>
                 <strong style={{ color: "var(--text-primary)" }}>3. Hope for Thai Education</strong><br />
