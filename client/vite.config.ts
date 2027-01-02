@@ -174,8 +174,8 @@ export default defineConfig({
         // (and the font licences shipped with the app, /licenses/fonts/*.txt: src/fonts.ts)
         // (and the support pages, /support/ and /support/en/, for the same reasons as the legal pages:
         // the store listings link to them, and a reviewer or a signed-out visitor must see the page.)
-        // (and the branded mobile store redirect links: /android, /play, /ios, /download, /app must reach the server)
-        navigateFallbackDenylist: [/\/(?:robots\.txt|sitemap\.xml)$/, /\/api\//, /\/cal\//, /\/(privacy|delete-account)(\/|$)/, /\/support(\/|$)/, /\/(android|play|ios|download|app)(\/|$)/, /\/licenses\//, /\/\.well-known(\/|$)/, /\/apple-app-site-association(\/|$)/],
+        // (and the branded mobile store redirect links & public /notice announcement must reach the server)
+        navigateFallbackDenylist: [/\/(?:robots\.txt|sitemap\.xml)$/, /\/api\//, /\/cal\//, /\/(privacy|delete-account)(\/|$)/, /\/support(\/|$)/, /\/(android|play|ios|download|app|notice)(\/|$)/, /\/licenses\//, /\/\.well-known(\/|$)/, /\/apple-app-site-association(\/|$)/],
         // Her last Today and flashcards due, shown when the network fails OR takes more than 5 s.
         // Hers only: deleted at sign-out, Reset and Delete account, on a 401, and before her
         // screens load when another account signs in on the device; an answer marked for another

@@ -278,6 +278,62 @@ app.get("/api/ai/usage", (req, res) => {
 
 app.use("/api", apiErrorHandler);
 
+// Public standalone announcement page (Jan 2, 2027 RU On Demand policy transition) — shareable in LINE/social.
+const NOTICE_HTML = `<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ประกาศจากน้องเทอมและทีมงาน Termtrail</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.75; }
+    @media (prefers-color-scheme: dark) { body { background: #0b0b18; color: #f1f5f9; } .card { background: #151528 !important; border-color: #272744 !important; } .muted { color: #94a3b8 !important; } }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 56px; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 26px 22px; box-shadow: 0 8px 28px rgba(15,23,42,0.06); }
+    h1 { font-size: 1.35rem; margin: 0 0 14px; line-height: 1.4; }
+    h2 { font-size: 1.02rem; margin: 20px 0 6px; }
+    p { margin: 0 0 12px; font-size: 0.96rem; }
+    .muted { color: #64748b; font-size: 0.85rem; }
+    .cta { display: inline-block; margin-top: 14px; background: #4f46e5; color: #fff; text-decoration: none; padding: 11px 18px; border-radius: 12px; font-weight: 600; font-size: 0.92rem; }
+    hr { border: 0; border-top: 1px solid rgba(148,163,184,0.25); margin: 22px 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <article class="card">
+      <h1>ประกาศจากน้องเทอมและทีมงาน Termtrail 🌱</h1>
+      <p>สวัสดีค่ะพี่ๆ น้องๆ นักศึกษาทุกคน<br/>วันนี้น้องเทอมมีเรื่องสำคัญอยากแจ้งให้ทุกคนทราบนะคะ</p>
+
+      <h2>1. การปรับบริการใน Termtrail</h2>
+      <p>ทีมงานเคารพสิทธิ์และนโยบายของมหาวิทยาลัย เพื่อให้บริการสอดคล้องกับข้อกำหนดการใช้งานของเว็บไซต์ RU On Demand เราจึงขอปิดสรุปคำบรรยาย คำถอดความ แบบทดสอบ และข้อสอบจำลอง ตั้งแต่วันที่ 2 ม.ค. 2570 ค่ะ</p>
+      <p>ทุกคนยังใช้ตารางเรียน ตารางสอบ แผนอ่าน และโน้ตที่เขียนเองได้ตามปกติ ส่วนวิดีโอบรรยาย รับชมได้ที่เว็บไซต์ RU On Demand โดยตรง ทีมงานกำลังเตรียมเนื้อหาช่วยทบทวนชุดใหม่ โดยจะเลือกใช้แหล่งข้อมูลที่มีสิทธิ์ใช้งานอย่างถูกต้อง พร้อมเมื่อไรจะรีบแจ้งนะคะ</p>
+
+      <h2>2. ความตั้งใจของ Termtrail</h2>
+      <p>Termtrail เริ่มต้นจากความเชื่อว่านักศึกษาทุกคน ไม่ว่าจะมีต้นทุนชีวิตแบบไหน หรือต้องทำงานควบคู่ไปกับการเรียน ควรมีโอกาสเข้าถึงเครื่องมือช่วยเรียนที่ดีอย่างเท่าเทียมกัน โดยเฉพาะนักศึกษาที่อาจไม่สามารถเข้าถึงบริการ AI ระดับสูงแบบเสียค่าใช้จ่ายได้ เราจึงเปิดให้ใช้งานฟรีในขณะนี้ และความตั้งใจนี้ยังเหมือนเดิมค่ะ</p>
+
+      <h2>3. ความหวังต่ออนาคตการศึกษาไทย</h2>
+      <p>มหาวิทยาลัยรามคำแหงเปิดโอกาสทางการศึกษาให้คนจำนวนมาก รวมถึงคนที่ต้องทำงานไปด้วยเรียนไปด้วย น้องเทอมหวังว่าเราจะได้เป็นแรงเล็กๆ ที่ช่วยสนับสนุนนักศึกษาเหล่านี้ และหวังให้นักศึกษาไทยทุกคนได้ใช้เทคโนโลยีเพื่อการเรียนรู้อย่างทั่วถึง เหมาะสม และเคารพสิทธิ์ของเจ้าของผลงานค่ะ</p>
+
+      <h2>4. ก้าวต่อไป</h2>
+      <p>Termtrail จะพัฒนาต่อไปโดยเคารพกติกาของมหาวิทยาลัย หากมีโอกาส ทีมงานยินดีร่วมมือกับมหาวิทยาลัยโดยไม่คิดค่าใช้จ่าย เพื่อพัฒนาเครื่องมือการเรียนรู้ที่เป็นประโยชน์กับนักศึกษาค่ะ</p>
+
+      <p>ขออภัยที่การปรับครั้งนี้กระทบการเตรียมสอบของหลายคน และขอบคุณที่เดินทางร่วมกันเสมอมานะคะ น้องเทอมจะยังช่วยวางแผนและเป็นกำลังใจให้ทุกคนจนถึงวันรับปริญญาค่ะ</p>
+
+      <p>ด้วยความเคารพและห่วงใย<br/><strong>น้องเทอมและทีมงาน Termtrail 🌱</strong></p>
+      <p class="muted">Termtrail พัฒนาโดยทีมงานอิสระ ไม่ใช่แอปของมหาวิทยาลัย</p>
+
+      <a class="cta" href="/">กลับเข้าสู่ Termtrail →</a>
+    </article>
+  </main>
+</body>
+</html>`;
+
+app.get(["/notice", "/notice/"], (_req, res) => {
+  res.set("Cache-Control", "public, max-age=300");
+  res.type("html").send(NOTICE_HTML);
+});
+
 // Branded short links for sharing the mobile apps without exposing raw store IDs.
 const APP_STORE_URL = "https://apps.apple.com/th/app/termtrail/id6835044878";
 app.get(["/android", "/play"], (_req, res) => {
