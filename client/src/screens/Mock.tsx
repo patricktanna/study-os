@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../i18n.tsx";
+import { PolicyTransitionBanner } from "../components/PolicyUpdateModal.tsx";
 import {
   getJSON,
   postJSON,
@@ -99,6 +100,7 @@ export default function Mock() {
         ))}
       </div>}
 
+      {!readingPaper && tab === "exam" && <PolicyTransitionBanner scope="mocks" />}
       {tab !== "settings" && <CourseMockExams key={tab} history={tab === "history"} onReading={setReadingPaper}
         legacy={tab === "exam" ? <ExamTab /> : <HistoryTab />} />}
       {tab === "settings" && <SettingsTab />}

@@ -29,6 +29,7 @@ import { inNativeApp } from "../native.ts";
 import { affectsCurrentCourses, usePlanningChanged } from "../planningChanges.ts";
 import ReportAiButton from "../components/ReportAiButton.tsx";
 import { OfficialStudyNotes } from "../components/OfficialStudyNotes.tsx";
+import { PolicyTransitionBanner } from "../components/PolicyUpdateModal.tsx";
 import { SUPPORT_LINKS } from "../support/supportContact.ts";
 
 import { AnnotationSearch } from "../components/AnnotationSearch.tsx";
@@ -315,6 +316,7 @@ export function LectureLinks({ onRead, initialCourse, showOnDemand = true }: { o
       </div>
       {loadFailed && <ErrorBox onRetry={load}>{t("lib.loadFailed")}</ErrorBox>}
       <p className="text-xs mt-0.5 mb-2" style={{ color: "var(--text-tertiary)" }}>{t("lib.lecturesHint")}</p>
+      <div className="mb-2.5"><PolicyTransitionBanner scope="lectures" /></div>
       {!grouped && !loadFailed && (
         <p className="text-xs rounded-xl px-3 py-2 mb-2" style={{ backgroundColor: "var(--bg-accent)", color: "var(--text-secondary)" }}>
           {t("lib.lecturesPickHint")}

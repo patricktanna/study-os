@@ -2,6 +2,53 @@ import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 
 const DISMISS_KEY = "termtrail:ru-policy-notice-2027-01-v2:dismissed";
+const OPEN_NOTICE_EVENT = "termtrail:open-policy-notice";
+
+export function openPolicyNotice() {
+  window.dispatchEvent(new CustomEvent(OPEN_NOTICE_EVENT));
+}
+
+export function PolicyTransitionBanner({ scope }: { scope: "lectures" | "quizzes" | "mocks" }) {
+  const { lang } = useT();
+  const th = lang === "th";
+  const text = th
+    ? scope === "lectures"
+      ? "เพื่อสอดคล้องกับข้อกำหนดของ RU On Demand ทีมงานได้ปิดสรุปคำบรรยายและคำถอดความเดิมแล้ว สามารถกดลิงก์รับชมวิดีโอที่เว็บไซต์ RU On Demand โดยตรง หรืออ่านสรุปอ่านไวชุดใหม่ด้านล่างได้เลยค่ะ"
+      : scope === "quizzes"
+        ? "เพื่อสอดคล้องกับข้อกำหนดของ RU On Demand ทีมงานได้ปิดแบบทดสอบจากคำบรรยายเดิมแล้ว สามารถฝึกทำกรณีศึกษากฎหมายหรือสร้างแบบทดสอบจากโน้ตของตัวเองได้ตามปกติ ระหว่างที่ทีมงานเตรียมชุดคำถามใหม่จากแหล่งที่ถูกต้องค่ะ"
+        : "เพื่อสอดคล้องกับข้อกำหนดของ RU On Demand ทีมงานได้ปิดข้อสอบจำลองชุดเดิมที่เชื่อมโยงกับวิดีโอบรรยายแล้ว ตอนนี้มีข้อสอบจำลองชุดใหม่ที่เรียบเรียงขึ้นใหม่เปิดให้ฝึกทำ และกำลังทยอยเพิ่มวิชาอื่นต่อเนื่องค่ะ"
+    : scope === "lectures"
+      ? "To align with RU On Demand's Terms of Use, legacy lecture summaries and transcripts have been retired. You can open videos directly on RU On Demand or use the new Syllabus Study Guides below."
+      : scope === "quizzes"
+        ? "To align with RU On Demand's Terms of Use, legacy lecture-based quizzes have been retired. You can still practice Law cases or generate quizzes from your own notes while we add new licensed question sets."
+        : "To align with RU On Demand's Terms of Use, legacy video-linked mock exams have been retired. Newly authored original mock exams are live below, with more courses being added.";
+
+  return (
+    <div
+      className="rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed flex flex-wrap items-center justify-between gap-2"
+      style={{
+        background: "var(--bg-accent)",
+        borderColor: "var(--border)",
+        color: "var(--text-secondary)",
+      }}
+    >
+      <p className="flex-1 min-w-[200px]">
+        <strong style={{ color: "var(--text-primary)" }}>
+          {th ? "ประกาศปรับบริการ (2 ม.ค. 2570): " : "Service update (Jan 2, 2027): "}
+        </strong>
+        {text}
+      </p>
+      <button
+        type="button"
+        onClick={openPolicyNotice}
+        className="text-xs font-semibold underline shrink-0 min-h-9 px-1 cursor-pointer"
+        style={{ color: "var(--accent-text)" }}
+      >
+        {th ? "อ่านประกาศฉบับเต็ม" : "Read full notice"}
+      </button>
+    </div>
+  );
+}
 
 export function PolicyUpdateModal({
   suppressed = false,
@@ -13,6 +60,12 @@ export function PolicyUpdateModal({
   const { lang } = useT();
   const th = lang === "th";
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_NOTICE_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_NOTICE_EVENT, onOpen);
+  }, []);
 
   useEffect(() => {
     if (suppressed) return;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useT } from "../i18n.tsx";
+import { PolicyTransitionBanner } from "../components/PolicyUpdateModal.tsx";
 import {
   getJSON,
   postJSON,
@@ -104,7 +105,12 @@ export default function Quiz() {
           ))}
         </div>
       )}
-      {phase === "setup" && selectedSource === "transcripts" && <LectureQuizzes initialCourseCode={courseFocus?.code} onTaking={setTakingLectureQuiz} onEmpty={onEmptyCatalog}/>}
+      {phase === "setup" && selectedSource === "transcripts" && (
+        <>
+          <PolicyTransitionBanner scope="quizzes" />
+          <LectureQuizzes initialCourseCode={courseFocus?.code} onTaking={setTakingLectureQuiz} onEmpty={onEmptyCatalog}/>
+        </>
+      )}
       {phase === "setup" && selectedSource === "lawCase" && <LawCasePractice initialCourseCode={courseFocus?.code} onTaking={setTakingLawCase} />}
       {source === "personal" && (phase === "setup" || phase === "loading") && (
         // Stay mounted while loading so the error message and picked source survive a failed request.
