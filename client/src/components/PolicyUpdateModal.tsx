@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useT } from "../i18n.tsx";
 
-const DISMISS_KEY = "termtrail:ru-policy-notice-2027-01:dismissed";
+const DISMISS_KEY = "termtrail:ru-policy-notice-2027-01-v2:dismissed";
 
 export function PolicyUpdateModal({
   suppressed = false,
@@ -50,61 +50,81 @@ export function PolicyUpdateModal({
       >
         <div className="px-5 pt-5 pb-3 border-b" style={{ borderColor: "var(--border)" }}>
           <h2 id="policy-update-title" className="text-base font-bold leading-snug">
-            {th ? "ประกาศจากน้องเทอมและทีมงาน Termtrail 🌱" : "Announcement from Nong Term & the Termtrail Team 🌱"}
+            {th ? "ประกาศจากน้องเทอมและทีมงาน Termtrail" : "Announcement from Nong Term & the Termtrail Team"}
           </h2>
         </div>
 
         <div className="px-5 py-4 overflow-y-auto space-y-3 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
           {th ? (
             <>
-              <p>สวัสดีค่ะพี่ๆ น้องๆ นักศึกษาทุกคน วันนี้น้องเทอมมีเรื่องสำคัญที่อยากแจ้งให้ทุกคนทราบอย่างตรงไปตรงมานะคะ</p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>1. การปรับรูปแบบสรุปเนื้อหา โน้ต และข้อสอบใน Termtrail</strong><br />
-                สืบเนื่องจากข้อกำหนดและเงื่อนไขการใช้งานฉบับใหม่ของเว็บไซต์ RU On Demand ที่กำหนดข้อจำกัดเกี่ยวกับการนำเนื้อหาบนระบบวิดีโอไปใช้ร่วมกับระบบปัญญาประดิษฐ์ (AI) ทีมงาน Termtrail เคารพสิทธิ์และนโยบายของมหาวิทยาลัยอย่างเต็มที่ จึงขอ <strong>ยุติการให้บริการสรุปคำบรรยาย โน้ต แบบทดสอบ และข้อสอบจำลองในส่วนที่เชื่อมโยงกับระบบวิดีโอบรรยายเดิมทั้งหมด</strong> ตั้งแต่นี้เป็นต้นไปค่ะ
+                สวัสดีค่ะพี่ๆ น้องๆ นักศึกษาทุกคน<br />
+                วันนี้น้องเทอมมีเรื่องสำคัญอยากแจ้งให้ทุกคนทราบนะคะ
               </p>
               <p>
-                นักศึกษายังสามารถใช้งาน Termtrail ได้อย่างต่อเนื่อง โดยเราจะปรับรูปแบบเป็นการ <strong>เชื่อมลิงก์ไปยังแหล่งเรียนรู้อย่างเป็นทางการของมหาวิทยาลัยโดยตรง</strong> ควบคู่กับ <strong>สรุปอ่านไวตามโครงสร้างรายวิชา (Study Guides) และแนวข้อสอบฝึกหัดที่เรียบเรียงขึ้นใหม่ทั้งหมด</strong> จากองค์ความรู้ทางวิชาการและแหล่งข้อมูลอื่นที่เปิดเผยและถูกต้องค่ะ
+                <strong style={{ color: "var(--text-primary)" }}>1. การปรับบริการใน Termtrail</strong><br />
+                ทีมงานเคารพสิทธิ์และนโยบายของมหาวิทยาลัย เพื่อให้บริการสอดคล้องกับข้อกำหนดการใช้งานของเว็บไซต์ RU On Demand เราจึงขอปิดสรุปคำบรรยาย คำถอดความ แบบทดสอบ และข้อสอบจำลอง ตั้งแต่วันที่ 2 ม.ค. 2570 ค่ะ
               </p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>2. จุดเริ่มต้นและความตั้งใจของ Termtrail</strong><br />
-                Termtrail เป็นโครงการอาสาที่เปิดให้ใช้งาน <strong>ฟรี</strong> เพราะเราเชื่อว่านักศึกษาไทยทุกคน—ไม่ว่าจะมีต้นทุนชีวิตแบบไหน หรือต้องทำงานประจำควบคู่ไปกับการเรียน—ควรมีโอกาสเรียนรู้บน <strong>สนามแข่งขันที่เท่าเทียม</strong> กับผู้ที่มีกำลังทรัพย์ในการเข้าถึงเครื่องมือ AI ระดับสูงเพื่อช่วยในการเรียน ในความเป็นจริง ไม่มีมาตรการใดที่จะจำกัดไม่ให้ผู้คนใช้ AI ในการเรียนรู้ได้อย่างแท้จริง Termtrail จึงถูกสร้างขึ้นเพื่อช่วยให้นักศึกษาที่ไม่ได้มีแต้มต่อเหล่านั้น สามารถก้าวทันและแข่งขันได้ในโลกที่เปลี่ยนแปลงอย่างรวดเร็วค่ะ
+                ทุกคนยังใช้ตารางเรียน ตารางสอบ แผนอ่าน และโน้ตที่เขียนเองได้ตามปกติ ส่วนวิดีโอบรรยาย รับชมได้ที่เว็บไซต์ RU On Demand โดยตรง ทีมงานกำลังเตรียมเนื้อหาช่วยทบทวนชุดใหม่ โดยจะเลือกใช้แหล่งข้อมูลที่มีสิทธิ์ใช้งานอย่างถูกต้อง พร้อมเมื่อไรจะรีบแจ้งนะคะ
               </p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>3. ความห่วงใยและความหวังต่ออนาคตการศึกษาไทย</strong><br />
-                แม้ทีมงานจะปฏิบัติตามข้อกำหนดของมหาวิทยาลัยอย่างเคร่งครัด แต่น้องเทอมหวังว่าเหตุการณ์ครั้งนี้จะช่วยจุดประกายให้สังคมและผู้เกี่ยวข้องมองเห็นความเสี่ยงสำคัญของโลกยุคใหม่—โลกที่หากปล่อยให้ <strong>เฉพาะผู้ที่มีกำลังทรัพย์เท่านั้น</strong> ที่เข้าถึงความได้เปรียบจาก AI ได้ ช่องว่างความเหลื่อมล้ำทางการศึกษาจะยิ่งถ่างกว้างขึ้นกว่าเดิม ในวันที่เทคโนโลยีนี้กำลังกลายเป็นเครื่องมือการเรียนรู้มาตรฐานของคนทั้งโลก น้องเทอมหวังเป็นอย่างยิ่งว่าสถาบันการศึกษาจะช่วยเปิดพื้นที่และส่งเสริมให้นักศึกษาทุกคนเข้าถึงเครื่องมือช่วยเรียนอย่างทั่วถึงผ่านบริการในลักษณะเดียวกับ Termtrail เพื่อให้นักศึกษาไทยสามารถเติบโตและแข่งขันในเศรษฐกิจโลกได้อย่างภาคภูมิใจค่ะ
+                <strong style={{ color: "var(--text-primary)" }}>2. ความตั้งใจของ Termtrail</strong><br />
+                Termtrail เริ่มต้นจากความเชื่อว่านักศึกษาทุกคน ไม่ว่าจะมีต้นทุนชีวิตแบบไหน หรือต้องทำงานควบคู่ไปกับการเรียน ควรมีโอกาสเข้าถึงเครื่องมือช่วยเรียนที่ดีอย่างเท่าเทียมกัน เราจึงเปิดให้ใช้งานฟรีในขณะนี้ และความตั้งใจนี้ยังเหมือนเดิมค่ะ
               </p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>4. ก้าวต่อไปของ Termtrail</strong><br />
-                Termtrail จะยังคงพัฒนาและดำเนินงานต่อไปภายใต้กรอบกติกาและความประสงค์ของมหาวิทยาลัยอย่างเคร่งครัด และหากในอนาคตทางมหาวิทยาลัยเปิดโอกาสหรือเปลี่ยนมุมมอง ทีมงานของเรายินดีอย่างยิ่งที่จะ <strong>ร่วมมือกับมหาวิทยาลัยโดยไม่คิดค่าใช้จ่ายใดๆ</strong> เพื่อร่วมกันพัฒนา Termtrail ให้เป็นเครื่องมือการเรียนรู้ที่ดียิ่งขึ้นสำหรับนักศึกษาทุกคนที่มีความมุ่งมั่นอยากพัฒนาตัวเองค่ะ
+                <strong style={{ color: "var(--text-primary)" }}>3. ความหวังต่ออนาคตการศึกษาไทย</strong><br />
+                มหาวิทยาลัยรามคำแหงเปิดโอกาสทางการศึกษาให้คนจำนวนมาก รวมถึงคนที่ต้องทำงานไปด้วยเรียนไปด้วย น้องเทอมหวังว่าเราจะได้เป็นแรงเล็กๆ ที่ช่วยสนับสนุนนักศึกษาเหล่านี้ และหวังให้นักศึกษาไทยทุกคนได้ใช้เทคโนโลยีเพื่อการเรียนรู้อย่างทั่วถึง เหมาะสม และเคารพสิทธิ์ของเจ้าของผลงานค่ะ
+              </p>
+              <p>
+                <strong style={{ color: "var(--text-primary)" }}>4. ก้าวต่อไป</strong><br />
+                Termtrail จะพัฒนาต่อไปโดยเคารพกติกาของมหาวิทยาลัย หากมีโอกาส ทีมงานยินดีร่วมมือกับมหาวิทยาลัยโดยไม่คิดค่าใช้จ่าย เพื่อพัฒนาเครื่องมือการเรียนรู้ที่เป็นประโยชน์กับนักศึกษาค่ะ
+              </p>
+              <p>
+                ขออภัยที่การปรับครั้งนี้กระทบการเตรียมสอบของหลายคน และขอบคุณที่เดินทางร่วมกันเสมอมานะคะ น้องเทอมจะยังช่วยวางแผนและเป็นกำลังใจให้ทุกคนจนถึงวันรับปริญญาค่ะ
               </p>
               <p style={{ color: "var(--text-primary)" }}>
-                ด้วยความเคารพและห่วงใยเสมอ — <strong>น้องเทอม และทีมงาน Termtrail</strong> 🌱
+                ด้วยความเคารพและห่วงใย<br />
+                <strong>น้องเทอมและทีมงาน Termtrail 🌱</strong>
+              </p>
+              <p className="text-xs pt-1" style={{ color: "var(--text-secondary)" }}>
+                Termtrail พัฒนาโดยทีมงานอิสระ ไม่ใช่แอปของมหาวิทยาลัย
               </p>
             </>
           ) : (
             <>
-              <p>Hello everyone — Nong Term has an important update to share openly with all students today.</p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>1. Updating Summaries, Notes, and Practice Exams</strong><br />
-                Following the new Terms of Use on RU On Demand restricting the use of video content with AI, Termtrail fully respects the university&apos;s rights and policies and is <strong>retiring all lecture summaries, notes, quizzes, and mock exams linked to the previous lecture video system</strong> effective immediately.
+                Hello everyone,<br />
+                Nong Term has an important update to share with all students today.
               </p>
               <p>
-                You can keep using Termtrail as usual: we are transitioning to <strong>direct links to official RU learning resources</strong> alongside <strong>brand-new Syllabus Study Guides and original practice exams</strong> written independently from standard academic knowledge and open sources.
+                <strong style={{ color: "var(--text-primary)" }}>1. Service Update in Termtrail</strong><br />
+                Our team respects the university&apos;s rights and policies. To stay aligned with RU On Demand&apos;s Terms of Use, we are retiring lecture summaries, transcripts, lecture quizzes, and legacy mock exams starting January 2, 2027.
               </p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>2. Why Termtrail Exists</strong><br />
-                Termtrail is a <strong>free</strong> volunteer project built so every Thai student—including those working full-time—can learn on an <strong>even playing field</strong> alongside those who can afford paid AI study tools. Since there is no real way to prevent people from using AI to learn, Termtrail was created so students without those financial advantages aren&apos;t left behind.
+                You can still use your class schedule, exam timetable, study plan, and personal notes as usual, and watch lecture videos directly on RU On Demand. Our team is preparing new study review materials using properly licensed and open sources, and will update you as soon as they are ready.
               </p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>3. Our Hope for Thai Education</strong><br />
-                While we strictly comply with the university&apos;s wishes, we hope this raises awareness of the risk of a world where <strong>only the wealthy</strong> have the learning advantages of AI. As this technology becomes standard worldwide, we hope schools will open space for equitable AI study tools so Thai students can compete strongly in the global economy.
+                <strong style={{ color: "var(--text-primary)" }}>2. Termtrail&apos;s Mission</strong><br />
+                Termtrail began from the belief that every student—regardless of background or whether they work while studying—deserves equal access to great study tools. That is why Termtrail is free right now, and that mission has not changed.
               </p>
               <p>
-                <strong style={{ color: "var(--text-primary)" }}>4. Looking Ahead</strong><br />
-                Termtrail will continue operating in full accordance with the university&apos;s wishes—and if the university ever wishes to collaborate, we will gladly work with the school <strong>completely free of charge</strong> to make Termtrail an even stronger resource for motivated students.
+                <strong style={{ color: "var(--text-primary)" }}>3. Hope for Thai Education</strong><br />
+                Ramkhamhaeng University opens educational opportunities for so many people, including working students. Nong Term hopes to be a small helping hand supporting these students, and hopes every Thai student can use learning technology equitably, responsibly, and with respect for content owners&apos; rights.
+              </p>
+              <p>
+                <strong style={{ color: "var(--text-primary)" }}>4. Moving Forward</strong><br />
+                Termtrail will continue improving while respecting the university&apos;s rules. If the opportunity arises, our team would gladly collaborate with the university free of charge to build useful learning tools for students.
+              </p>
+              <p>
+                We are sorry that this change affects exam prep for many of you, and thank you for walking this journey with us. Nong Term will keep helping you plan and cheering you on all the way to graduation.
               </p>
               <p style={{ color: "var(--text-primary)" }}>
-                With care always — <strong>Nong Term &amp; the Termtrail Team</strong> 🌱
+                With respect and care,<br />
+                <strong>Nong Term &amp; the Termtrail Team 🌱</strong>
+              </p>
+              <p className="text-xs pt-1" style={{ color: "var(--text-secondary)" }}>
+                Termtrail is developed by an independent team and is not an official university app.
               </p>
             </>
           )}
@@ -128,7 +148,7 @@ export function PolicyUpdateModal({
             className="min-h-11 px-4 rounded-xl text-sm font-semibold cursor-pointer"
             style={{ background: "var(--accent)", color: "#fff" }}
           >
-            {th ? "เปิดสรุปอ่านไว (Study Guides)" : "Open Study Guides"}
+            {th ? "เปิดคลังเนื้อหา" : "Open Library"}
           </button>
         </div>
       </div>
