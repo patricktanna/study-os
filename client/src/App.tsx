@@ -28,6 +28,7 @@ import { SpotHeaderPill, SpotToast } from "./components/spot/SpotChrome.tsx";
 // so login, first paint, and idle sessions pay zero initial bundle cost.
 const TermieTour = lazy(() => import("./components/TermieTour.tsx"));
 const SceneryBackdrop = lazy(() => import("./components/SceneryBackdrop.tsx").then((m) => ({ default: m.SceneryBackdrop })));
+import { PolicyUpdateModal } from "./components/PolicyUpdateModal.tsx";
 const SpotPetOverlay = lazy(() => import("./components/spot/SpotPetOverlay.tsx").then((m) => ({ default: m.SpotPetOverlay })));
 const SpotPouchDrawer = lazy(() => import("./components/spot/SpotPouchDrawer.tsx").then((m) => ({ default: m.SpotPouchDrawer })));
 
@@ -653,6 +654,8 @@ function Shell() {
           />
         </Suspense>
       )}
+
+      <PolicyUpdateModal suppressed={tourMode !== null} onGoToLibrary={() => open("library")} />
 
       {shouldMountPet && (
         <Suspense fallback={null}>

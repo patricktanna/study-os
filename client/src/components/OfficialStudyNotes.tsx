@@ -41,10 +41,10 @@ export function OfficialStudyNotes() {
   useCourseSearchMiss("study_notes", query, filtered.length, notes.length > 0);
   if (!notes.length) return error ? <ErrorBox>{th ? "โหลดสรุปจากเอกสารไม่สำเร็จ กรุณาลองเปิดหน้านี้อีกครั้ง" : "Could not load document study notes. Please reopen this page."}</ErrorBox> : null;
   return <Card>
-    <details>
-      <summary className="cursor-pointer min-h-11 font-semibold py-2">{th ? "สรุปจากเอกสารการเรียน" : "Study notes from official documents"} ({notes.length})</summary>
+    <details open>
+      <summary className="cursor-pointer min-h-11 font-semibold py-2">{th ? "สรุปอ่านไวตามโครงสร้างวิชาและเอกสารการเรียน" : "Syllabus Study Guides & Official Notes"} ({notes.length})</summary>
       <p className="text-sm mt-2" style={{ color: "var(--text-secondary)" }}>
-        {th ? "สรุปด้วย AI จากเอกสาร RU ไม่ใช่สรุปวิดีโอคำบรรยายหรือเอกสารที่ RU รับรอง เนื้อหาเป็นภาษาไทย ตรวจสอบรายละเอียดกับต้นฉบับและผู้สอนประจำเทอม" : "AI study notes based on RU documents, not video lecture summaries or RU-endorsed notes. Notes are in Thai. Check details against the source and your current lecturer."}
+        {th ? "สรุปอ่านไวตามโครงสร้างรายวิชา (10-Minute Study Guides) และสรุปเอกสารการเรียน — เราเชื่อมลิงก์ตรงไปยัง RU On Demand เพื่อให้รับชมคำบรรยายบนเว็บไซต์มหาวิทยาลัยอย่างถูกต้อง ควบคู่กับสรุปอ่านไวครบทุกบทที่นี่" : "Original chapter-by-chapter Syllabus Study Guides and document notes — direct links to RU On Demand open on the university's official site, paired with quick-read study guides here."}
       </p>
       <label className="block text-sm mt-3">
         {th ? "ค้นหารหัสวิชา" : "Search course code"}

@@ -31,11 +31,20 @@ const change = z.object({
 }).strict();
 const progressInput = z.object({ revision, position: positive.optional(), changes: z.array(change).max(120).optional() }).strict();
 
-/** Every recording used by the immutable form must still be accessible in the reader under the same alias. */
+/**
+ * Papers visible to a signed-in student:
+ * 1. Standalone original syllabus-based papers (0 rows in course_mock_sources).
+ * 2. Legacy source-linked papers whose recordings are still accessible in the reader.
+ */
 function visiblePapers(db: DB, user: string): Paper[] {
   if (!canReadSharedLectures(user) || !hasCatalog(db, user)) return [];
   const filter = lectureFilter(db, user);
-  return db.prepare(`SELECT p.id,p.course_code,p.form_key,p.active,p.duration_min,p.question_count,
+  const standalone = db.prepare(`SELECT p.id,p.course_code,p.form_key,p.active,p.duration_min,p.question_count,
+    p.course_code AS code,c.name_th,c.name_en FROM course_mock_papers p
+    JOIN courses c ON c.code=p.course_code
+    WHERE p.valid=1 AND NOT EXISTS (SELECT 1 FROM course_mock_sources s WHERE s.paper_id=p.id)
+    ORDER BY p.course_code,p.form_key,p.id`).all() as Paper[];
+  const linked = db.prepare(`SELECT p.id,p.course_code,p.form_key,p.active,p.duration_min,p.question_count,
     cl.course_code AS code,c.name_th,c.name_en FROM course_mock_papers p
     JOIN course_mock_sources s ON s.paper_id=p.id
     JOIN course_lectures cl ON cl.shared_transcript_id=s.transcript_id
@@ -44,6 +53,8 @@ function visiblePapers(db: DB, user: string): Paper[] {
     GROUP BY p.id,cl.course_code
     HAVING COUNT(DISTINCT s.transcript_id)=(SELECT COUNT(*) FROM course_mock_sources linked WHERE linked.paper_id=p.id)
     ORDER BY cl.course_code,p.form_key,p.id`).all(...filter.params) as Paper[];
+  const seen = new Set(standalone.map((p) => `${p.id}:${p.code}`));
+  return [...standalone, ...linked.filter((p) => !seen.has(`${p.id}:${p.code}`))];
 }
 
 // Grade directly against the frozen version and persisted answers. Unanswered
